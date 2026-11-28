@@ -556,8 +556,12 @@ function projectLocalizedValue(
   const record = value as Record<string, unknown>;
   const keys = Object.keys(record);
   if (keys.length > 0 && keys.every((key) => localeKey.test(key))) {
-    const exactKey = locale && record[locale] !== undefined ? locale : undefined;
-    const language = locale?.split('-')[0]?.toLowerCase();
+    // A read with no locale is the site's default locale (an unprefixed path), and the gateway
+    // resolves the entry's top-level fields to it; a map nested below them must follow, not take
+    // whichever locale happens to be stored first.
+    const wanted = locale ?? defaultLocale;
+    const exactKey = wanted && record[wanted] !== undefined ? wanted : undefined;
+    const language = wanted?.split('-')[0]?.toLowerCase();
     const languageKey = language
       ? keys.find((key) => key.split('-')[0]?.toLowerCase() === language)
       : undefined;

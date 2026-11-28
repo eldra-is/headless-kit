@@ -317,6 +317,31 @@ describe('createEldraClient', () => {
       return (data.links as Array<Record<string, unknown>>)[0]!;
     }
 
+    it("resolves a nested locale map to the default locale when the read names none, not to the first key stored", async () => {
+      // An unprefixed path reads with no locale: the site's default (is-IS here), which the gateway
+      // resolves top-level fields to. A list item's locale map is stored en-US first.
+      const doc = {
+        id: 'e1',
+        data: {
+          links: [{ 'en-US': { kind: 'none', label: 'Shop' }, 'is-IS': { kind: 'none', label: 'Verslun' } }],
+          items: [{ title: { 'en-US': 'Ceramics', 'is-IS': 'Keramík' } }],
+        },
+      };
+      fetchMock.mockImplementation(async () => jsonResponse(doc));
+      const c = createEldraClient({
+        gatewayUrl: GATEWAY,
+        orgId: ORG,
+        fetch: fetchMock as unknown as typeof fetch,
+        defaultLocale: 'is-IS',
+      });
+      const entry = await c.getEntry('page', 'e1');
+      expect(firstLink(entry.data).label).toBe('Verslun');
+      expect((entry.data.items as Array<Record<string, unknown>>)[0]!.title).toBe('Keramík');
+      // A read that names a locale still gets that one.
+      const english = await c.getEntry('page', 'e1', { locale: 'en-US' });
+      expect(firstLink(english.data).label).toBe('Shop');
+    });
+
     it("fills an untranslated field (missing group) from the default locale's node, field by field — the own translated field (label) is kept", async () => {
       const doc = linkDoc(
         { kind: 'none', label: 'Collections', group: 'Collections', children: [] },
