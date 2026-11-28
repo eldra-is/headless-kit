@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.1](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.0...theme-core-v0.4.1) (2026-11-28)
+
+
+### Features
+
+* price tokens in any text field, per-currency amounts (WS-1474, WS-1473) ([#180](https://github.com/eldra-is/headless-kit/issues/180)) ([7648335](https://github.com/eldra-is/headless-kit/commit/764833573460c7f23316e3d6d0abc6caf480e56d))
+* **theme-core:** a price in canvas rich text is a chip (WS-1474) ([#185](https://github.com/eldra-is/headless-kit/issues/185)) ([dbc20de](https://github.com/eldra-is/headless-kit/commit/dbc20de7031d085c2004c646fba77e4b62b9215a))
+
+
+### Bug Fixes
+
+* **theme-core:** list-row rich text reports its locale; a price's first click only focuses (WS-1474) ([#184](https://github.com/eldra-is/headless-kit/issues/184)) ([900b65a](https://github.com/eldra-is/headless-kit/commit/900b65a488a1e72d0195d6f69273b315a01f0122))
+
 ## [0.4.0](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.3.6...theme-core-v0.4.0) (2026-11-25)
 
 
