@@ -52,8 +52,8 @@
         "paginationStyle": "load-more",
         "sortOptions": [
           {
-            "option": "featured",
-            "label": "Featured"
+            "option": "newest",
+            "label": "Newest"
           },
           {
             "option": "best-selling",
@@ -66,10 +66,6 @@
           {
             "option": "price-desc",
             "label": "Price high to low"
-          },
-          {
-            "option": "newest",
-            "label": "Newest"
           }
         ],
         "filters": [

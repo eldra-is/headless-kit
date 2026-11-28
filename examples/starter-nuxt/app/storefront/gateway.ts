@@ -1368,6 +1368,13 @@ const GATEWAY_SORT: Readonly<Record<string, string>> = {
  */
 const GATEWAY_UNSORTABLE: readonly string[] = ['best-selling'];
 
+/**
+ * **The catalogue-wide read cannot honour `featured` either.** On a collection it is the
+ * collection's own order, the one the merchant set; the whole catalogue has no such order, and the
+ * list answers newest first, so offering `featured` there is `newest` again under another name.
+ */
+const CATALOGUE_UNSORTABLE: readonly string[] = [...GATEWAY_UNSORTABLE, 'featured'];
+
 // ---------------------------------------------------------------------------------------------
 // The shopper's facets as the catalog list's own query parameters
 // ---------------------------------------------------------------------------------------------
@@ -2368,13 +2375,14 @@ export function createGatewayStorefront(
     // catalogue", which is a different endpoint. Nothing is `unfilterable` here — that list does take
     // a `collectionId`, so the `collection` group filters for real (`StorefrontCatalog.products`).
     // `best-selling` is still `unsortable`, the same as the collection-scoped read: this list has no
-    // more sales data to order by than the other one does (`GATEWAY_UNSORTABLE`).
+    // more sales data to order by than the other one does (`GATEWAY_UNSORTABLE`), and nor is
+    // `featured`, which only a collection has (`CATALOGUE_UNSORTABLE`).
     products: (opts) =>
       productListResult([opts], opts, {
         method: 'catalog.products',
         slug: () => Promise.resolve(false as const),
         collectionIdsFor,
-        unsortable: GATEWAY_UNSORTABLE,
+        unsortable: CATALOGUE_UNSORTABLE,
       }),
     related: (handle, limit) =>
       createGatewayResult(

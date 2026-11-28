@@ -111,7 +111,7 @@
         "sortOptions": [
           {
             "option": "featured",
-            "label": "Featured"
+            "label": "Recommended"
           },
           {
             "option": "best-selling",

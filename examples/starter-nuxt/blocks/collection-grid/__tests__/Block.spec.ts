@@ -844,7 +844,7 @@ describe('collection-grid block', () => {
         .setValue(true);
       expect(gridReads()).toBe(before);
 
-      // The first ArrowDown opens the listbox on the current value (Featured); the second moves to
+      // The first ArrowDown opens the listbox on the current value (Recommended); the second moves to
       // Best selling, which Enter commits — the same three presses the Select's own keyboard test
       // above uses, and the reason two are needed rather than one.
       const trigger = comboboxes(wrapper)[0]!;
@@ -1728,7 +1728,7 @@ describe('collection-grid block', () => {
       const wrapper = mountGrid(mock, { source });
       await wrapper.vm.$nextTick();
       // Falls back to the first configured option, same as no seed at all.
-      expect(comboboxes(wrapper)[1]!.text()).toContain('Featured');
+      expect(comboboxes(wrapper)[1]!.text()).toContain('Recommended');
     });
   });
 
@@ -2036,7 +2036,7 @@ describe('collection-grid block', () => {
       await trigger.trigger('keydown', { key: 'ArrowDown' });
 
       expect(optionLabels()).toEqual([
-        'Featured',
+        'Recommended',
         'Best selling',
         'Price low to high',
         'Price high to low',
@@ -2053,7 +2053,7 @@ describe('collection-grid block', () => {
       await trigger.trigger('keydown', { key: 'ArrowDown' });
 
       expect(optionLabels()).toEqual([
-        'Featured',
+        'Recommended',
         'Price low to high',
         'Price high to low',
         'Newest',
@@ -2072,7 +2072,7 @@ describe('collection-grid block', () => {
       const wrapper = mountGrid(mock, { source });
       await wrapper.vm.$nextTick();
 
-      expect(comboboxes(wrapper)[1]!.text()).toContain('Featured');
+      expect(comboboxes(wrapper)[1]!.text()).toContain('Recommended');
       expect(stub.requests.some((request) => request.sort === 'best-selling')).toBe(false);
     });
 

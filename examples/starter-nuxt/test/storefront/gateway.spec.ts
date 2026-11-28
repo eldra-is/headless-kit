@@ -2521,9 +2521,11 @@ describe('createGatewayStorefront', () => {
     /** Unlike `unfilterable`, `best-selling` is declared unsortable on *this* scope too — the
      *  catalogue-wide list has no more sales data to order by than the collection-scoped one does
      *  (`GATEWAY_UNSORTABLE`). */
-    it('declares best-selling unsortable', async () => {
+    /** `featured` is a collection's own order; the whole catalogue has none, and answers newest
+     *  first, so offering it here would be `newest` under another name. */
+    it('declares best-selling and featured unsortable', async () => {
       const calls = catalogueClient();
-      expect((await read(calls.client))?.unsortable).toEqual(['best-selling']);
+      expect((await read(calls.client))?.unsortable).toEqual(['best-selling', 'featured']);
     });
 
     it('sends a collection clause as a collectionId, resolved by slug', async () => {
