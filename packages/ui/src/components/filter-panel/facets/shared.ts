@@ -42,5 +42,9 @@ export const FACET_ROW_HOVER =
  */
 export const FACET_ROW_GUTTER = 'eldra:-mx-2 eldra:px-2';
 
-/** The same, at the swatch row's own tighter 0.375rem padding (spec → Sizes, Swatch row). */
-export const FACET_SWATCH_GUTTER = 'eldra:-mx-1.5 eldra:px-1.5';
+/**
+ * The swatch row's: the option row's own, so a colour row is exactly as wide as a checkbox row in
+ * the same panel and its swatch starts where a checkbox does. (A tighter 0.375rem gutter made the
+ * colour rows visibly narrower than the checkbox rows beside them.)
+ */
+export const FACET_SWATCH_GUTTER = FACET_ROW_GUTTER;

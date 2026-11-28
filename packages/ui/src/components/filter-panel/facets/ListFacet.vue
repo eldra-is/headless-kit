@@ -102,9 +102,12 @@ const VALUES_BASE = 'eldra:flex eldra:min-w-0 eldra:flex-col eldra:gap-0.5';
  *
  * `Checkbox`'s own root is a `w-fit` two-column grid; a filter row is full width with its count at
  * the far end, which is what these overrides say — nothing about the box, the tick or their states
- * is restated, so every one of `Checkbox`'s own states still paints.
+ * is restated, so every one of `Checkbox`'s own states still paints. Full width is `w-auto` and no
+ * `max-w`, never `w-full`: a block's auto width is what grows by the gutter's negative margins, while
+ * `w-full` (and `Checkbox`'s own `max-w-full`) holds it to the column, so the row only shifted left,
+ * 0.5rem past the text on one side and 0.5rem short of it on the other.
  */
-const ROW_BASE = `eldra:grid eldra:w-full eldra:min-h-9 eldra:grid-cols-[auto_1fr] eldra:items-center eldra:gap-x-2.5 eldra:rounded-sm eldra:py-1 ${FACET_ROW_GUTTER}`;
+const ROW_BASE = `eldra:grid eldra:w-auto eldra:max-w-none eldra:min-h-9 eldra:grid-cols-[auto_1fr] eldra:items-center eldra:gap-x-2.5 eldra:rounded-sm eldra:py-1 ${FACET_ROW_GUTTER}`;
 /** Spec → Sizes, Option row: "Label wraps (breaks long words)." */
 const ROW_LABEL_BASE =
   'eldra:flex eldra:min-w-0 eldra:items-center eldra:gap-2.5 eldra:text-control eldra:break-words';
