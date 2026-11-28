@@ -187,8 +187,11 @@ export const isIS: UiMessages = {
   // the count here — no singular branch, the same reason `showMoreLevels` above has none.
   filterPanelShowAll: (n: number) => `Sýna öll ${n} gildi`,
   filterPanelShowFewer: 'Sýna færri',
-  filterPanelSearchLabel: (facet: string) => `Leita að gildum í ${facet}`,
-  filterPanelSearchPlaceholder: (facet: string) => `Leita í ${facet}`,
+  // The facet's label is a name in the nominative ("Söfn", "Litur"), and "í" takes the dative
+  // ("í söfnum"), which no code can derive. So the label stands in apposition to "síunni" (already
+  // dative) in the field's name, and the placeholder names no facet: the chip above it does.
+  filterPanelSearchLabel: (facet: string) => `Leita að gildi í síunni ${facet}`,
+  filterPanelSearchPlaceholder: (_facet: string) => 'Leita að gildi',
   filterPanelValueName: (label: string, count: number) =>
     `${label}, ${count} ${productsWord(count)}`,
   filterPanelSizeName: (system: string, label: string, count: number) =>

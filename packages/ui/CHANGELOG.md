@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- The Icelandic `FilterPanel` search field no longer puts the facet's label after "í" ("Leita í Collection"): "í" takes the dative, which no code can derive from a label. The placeholder is "Leita að gildi", and the field's name "Leita að gildi í síunni {facet}".
 - `useOverlay` (and so `Popover`, `Select`, `MultiSelect`, `SearchBar`, `Autocomplete` and `NavMenu`'s panels): pressing something inside an open popup that cannot take focus, such as a checkbox row's label text, no longer closes it. When the trigger still had focus, that press dropped focus to `<body>`, which read as focus leaving the popup, so a filter opened from its chip could only be ticked on its box.
 - `Accordion`: opening an item no longer shows its panel fully open for a frame before it animates. The click opens the `<details>` and starts the height animation in the same task, instead of waiting for the browser's later `toggle`, which a busy page could paint before.
 - `Select` and `MultiSelect`: the chevron's icon fills its `chevron` part instead of keeping a fixed 18px, so `classes.chevron` resizes it and an open picker's chevron turns about its own centre (it used to overflow a smaller part and shift as it rotated).
