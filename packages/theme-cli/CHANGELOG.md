@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- The scaffolded starter's `collection-grid` `filter-bar` popovers are plain lists under their chip: the group's own heading row (which repeated the chip and could collapse the popover to nothing) is gone, the panel has the same inset as the header's pickers, and the count sits a step in from the row's end. A value can be ticked by its label, not only its box.
 - The scaffolded starter's cart shipping bar puts the amount where the sentence does ("You're 2.100 kr. away from free shipping"); it used to land at the end, because the message was read with its `{amount}` already emptied.
 - The scaffolded starter's `collection-grid` `filter-bar` keeps its chips on one line that scrolls sideways below 64rem, with the sort pinned after them as a chip of the same shape; from 64rem it is unchanged.
 - The scaffolded starter's product page keeps Add to cart beside the quantity stepper and the heart, and wraps it onto its own line only when its label does not fit, at any width. The heart now sits between the stepper and the button.

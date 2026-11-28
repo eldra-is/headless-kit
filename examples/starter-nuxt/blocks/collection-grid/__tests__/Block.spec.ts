@@ -3318,6 +3318,26 @@ describe('collection-grid — the filter-bar variant', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
+  it('opens a group as a plain list under its chip: no second heading row, a dropdown inset, the count off the edge', async () => {
+    const wrapper = mountGrid(barMock, { attachTo: document.body });
+    await wrapper.vm.$nextTick();
+    const category = barTrigger(wrapper, 'Category').element as HTMLElement;
+    await pressEnter(category);
+    const panel = panelOf(category)!;
+
+    // The chip names the group; the group's own disclosure row inside would only repeat it.
+    const groupTrigger = panel.querySelector('[data-part="group"] [data-part="trigger"]')!;
+    expect(groupTrigger.closest('.hidden')).not.toBeNull();
+    // The values keep a name for assistive technology through the body's legend.
+    expect(panel.querySelector('legend')?.textContent).toBe('Category');
+    expect(panel.querySelectorAll('input[type="checkbox"]').length).toBeGreaterThan(0);
+
+    expect(panel.classList).toContain('p-2');
+    expect(panel.classList).not.toContain('px-4');
+    expect(panel.querySelector('[data-part="body"]')!.classList).toContain('py-0');
+    expect(panel.querySelector('[data-part="count"]')!.classList).toContain('pe-1');
+  });
+
   describe('keyboard', () => {
     it('Enter opens a group, a ticked value applies at once, Escape closes and returns focus', async () => {
       const source = createDemoStorefront();
