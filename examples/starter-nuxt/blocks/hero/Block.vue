@@ -194,10 +194,11 @@ const buttonWidthClass = computed(() =>
 );
 
 /** `card`'s heading is the design's lighter display serif: 2rem on the narrowest phones, 2.25rem
- *  up to 760px, 3.25rem from there. */
+ *  up to 760px, 2.75rem from there: the card's text column is 25rem, and a longer language's words
+ *  (Icelandic "rólegheitum,") broke a two-line heading into three at 3.25rem. */
 const headingClass = computed(() =>
   isCard.value
-    ? 'font-heading text-[2rem] @min-[22.5rem]:text-[2.25rem] @min-[47.5625rem]:text-[3.25rem] leading-[1.02] font-medium tracking-[-0.01em] text-balance'
+    ? 'font-heading text-[2rem] @min-[22.5rem]:text-[2.25rem] @min-[47.5625rem]:text-[2.75rem] leading-[1.05] font-medium tracking-[-0.01em] text-balance'
     : 'font-heading @tablet:text-[3.5rem] text-[2.5rem] leading-[1.05] font-bold tracking-[-0.02em] text-balance'
 );
 const eyebrowSpacingClass = computed(() => (isCard.value ? 'mb-2' : 'mb-4'));

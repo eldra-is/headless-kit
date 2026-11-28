@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- The scaffolded starter's `hero` `card` heading is 2.75rem from 760px (was 3.25rem), so a longer language's words keep it to two lines in the card's 25rem column: Icelandic "Gert í rólegheitum, notað daglega" broke into three.
 - The scaffolded starter's `collection-grid` `filter-bar` popovers are plain lists under their chip: the group's own heading row (which repeated the chip and could collapse the popover to nothing) is gone, the panel has the same inset as the header's pickers, and the count sits a step in from the row's end. A value can be ticked by its label, not only its box.
 - The scaffolded starter's cart shipping bar puts the amount where the sentence does ("You're 2.100 kr. away from free shipping"); it used to land at the end, because the message was read with its `{amount}` already emptied.
 - The scaffolded starter's `collection-grid` `filter-bar` keeps its chips on one line that scrolls sideways below 64rem, with the sort pinned after them as a chip of the same shape; from 64rem it is unchanged.
