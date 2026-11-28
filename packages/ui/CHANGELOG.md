@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- `FilterPanel` option rows reach the same 0.5rem past the text on both sides. A checkbox row was held to the column's width (`w-full`, and `Checkbox`'s `max-w-full`), so its negative side margins only shifted it left: flush on one side of a popover, 1rem short on the other. A colour row uses the same gutter now (it was 0.375rem), so colour and checkbox rows in one panel are the same width.
 - The Icelandic `FilterPanel` search field no longer puts the facet's label after "í" ("Leita í Collection"): "í" takes the dative, which no code can derive from a label. The placeholder is "Leita að gildi", and the field's name "Leita að gildi í síunni {facet}".
 - `useOverlay` (and so `Popover`, `Select`, `MultiSelect`, `SearchBar`, `Autocomplete` and `NavMenu`'s panels): pressing something inside an open popup that cannot take focus, such as a checkbox row's label text, no longer closes it. When the trigger still had focus, that press dropped focus to `<body>`, which read as focus leaving the popup, so a filter opened from its chip could only be ticked on its box.
 - `Accordion`: opening an item no longer shows its panel fully open for a frame before it animates. The click opens the `<details>` and starts the height animation in the same task, instead of waiting for the browser's later `toggle`, which a busy page could paint before.

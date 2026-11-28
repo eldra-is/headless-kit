@@ -67,9 +67,29 @@ describe('ListFacet — counts and names', () => {
   it("replaces the checkbox root's own width and alignment with the full-width row", () => {
     const wrapper = mount([CATEGORY_TREE_FACET]);
     const row = listRows(wrapper)[0]!.classes();
-    expect(row).toEqual(expect.arrayContaining(['eldra:w-full', 'eldra:items-center']));
+    expect(row).toEqual(
+      expect.arrayContaining(['eldra:w-auto', 'eldra:max-w-none', 'eldra:items-center'])
+    );
     expect(row).not.toContain('eldra:w-fit');
     expect(row).not.toContain('eldra:items-start');
+    wrapper.unmount();
+  });
+
+  /**
+   * The gutter's negative margins only widen a block whose width is auto: `w-full` or the checkbox's
+   * own `max-w-full` held the row to the column, so it shifted 0.5rem left and stopped 0.5rem short
+   * on the right. A colour row and a checkbox row share one gutter, so they are the same width.
+   */
+  it('lets the row grow by its gutter on both sides, the same gutter as a colour row', () => {
+    const wrapper = mount([CATEGORY_TREE_FACET, COLOUR_FACET]);
+    const row = listRows(wrapper)[0]!.classes();
+    expect(row).not.toContain('eldra:w-full');
+    expect(row).not.toContain('eldra:max-w-full');
+    const colourRow = wrapper.find('[data-part="row"][data-value="brown"]').classes();
+    for (const gutter of ['eldra:-mx-2', 'eldra:px-2']) {
+      expect(row).toContain(gutter);
+      expect(colourRow).toContain(gutter);
+    }
     wrapper.unmount();
   });
 
