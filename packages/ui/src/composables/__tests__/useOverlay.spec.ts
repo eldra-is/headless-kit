@@ -109,6 +109,24 @@ describe('useOverlay', () => {
       expect(setOpen).not.toHaveBeenCalled();
     });
 
+    it('stays open when a press inside on something unfocusable drops focus from the trigger to the body', () => {
+      // A chip opens the popup and keeps focus; pressing a row's label text sends focus nowhere.
+      const { setOpen, at } = setup();
+      const label = document.createElement('span');
+      at('content').append(label);
+      pointerDown(label);
+      focusOut(at('trigger'), null);
+      expect(setOpen).not.toHaveBeenCalled();
+    });
+
+    it('still closes when focus is dropped after that press has ended in a click', () => {
+      const { setOpen, at } = setup();
+      pointerDown(at('content'));
+      at('content').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      focusOut(at('first'), null);
+      expect(setOpen).toHaveBeenCalledWith(false);
+    });
+
     it('does not close on a pointer press on the trigger, so the trigger can toggle', () => {
       const { setOpen, at } = setup();
       pointerDown(at('trigger'));
@@ -314,6 +332,7 @@ describe('useOverlay', () => {
       await nextTick();
 
       expect(remove.mock.calls.map((call) => call[0]).sort()).toEqual([
+        'click',
         'focusout',
         'keydown',
         'pointerdown',
@@ -332,6 +351,7 @@ describe('useOverlay', () => {
       wrapper.unmount();
 
       expect(remove.mock.calls.map((call) => call[0]).sort()).toEqual([
+        'click',
         'focusout',
         'keydown',
         'pointerdown',

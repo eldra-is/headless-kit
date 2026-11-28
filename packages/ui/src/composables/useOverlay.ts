@@ -89,7 +89,9 @@ export interface UseOverlayReturn {
  * - **Focus leaving** (`focusout`). If the new focus owner is outside the overlay, the popup
  *   closes and focus stays where the user sent it. If focus went *nowhere* (`relatedTarget` is
  *   `null` — the content is about to be removed from under it), `returnFocus` puts it back on the
- *   trigger rather than letting it fall to `<body>`.
+ *   trigger rather than letting it fall to `<body>` — unless a press inside the overlay is what
+ *   sent it there (a click on a label or on padding, which cannot take focus): that one stays
+ *   open, or the press that was meant for the row closes the popup instead.
  * - **`Escape`** (`keydown`, bubbling, so a component that wants the first go at `Escape` — the
  *   Select clears its search query before it closes — can handle it and stop propagation). It
  *   closes, returns focus to the trigger, and both `preventDefault()`s and stops propagation: a
@@ -187,9 +189,27 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     return false;
   };
 
+  /**
+   * Whether the press in progress began inside the overlay. Pressing something inside that cannot
+   * take focus (a row's label text, the panel's padding) sends focus from wherever it was — the
+   * trigger, after a click opened the popup — to `<body>`: a `focusout` with no `relatedTarget`,
+   * which on its own reads exactly like focus being dropped. Closing then ate the press, so a
+   * checkbox row opened from its chip could only be ticked on the box itself. Set on
+   * `pointerdown`, cleared by the `click` that ends the press (a touch tap moves focus on its
+   * compatibility `mousedown`, after `pointerup`, so `pointerup` is too early) and by the next
+   * press.
+   */
+  let pressedInside = false;
+
   const onPointerDown = (event: Event): void => {
-    if (!open.value || !closeOnOutsideClick() || isInside(event.target)) return;
+    if (!open.value) return;
+    pressedInside = isInside(event.target);
+    if (pressedInside || !closeOnOutsideClick()) return;
     close();
+  };
+
+  const onClick = (): void => {
+    pressedInside = false;
   };
 
   const onFocusOut = (event: FocusEvent): void => {
@@ -198,6 +218,8 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     if (!isInside(event.target)) return;
     const next = event.relatedTarget;
     if (isInside(next)) return;
+    // Focus fell to `<body>` because the press landed inside on something unfocusable: still ours.
+    if (next === null && pressedInside) return;
     close();
     if (returnFocus() && next === null) trigger.value?.focus();
   };
@@ -216,6 +238,7 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     if (listening || typeof document === 'undefined') return;
     listening = true;
     document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onClick, true);
     document.addEventListener('focusout', onFocusOut);
     document.addEventListener('keydown', onKeyDown);
   };
@@ -223,7 +246,9 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
   const detach = (): void => {
     if (!listening) return;
     listening = false;
+    pressedInside = false;
     document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('click', onClick, true);
     document.removeEventListener('focusout', onFocusOut);
     document.removeEventListener('keydown', onKeyDown);
   };

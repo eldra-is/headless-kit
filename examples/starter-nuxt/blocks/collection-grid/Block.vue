@@ -1516,12 +1516,24 @@ const SORT_SELECT_CLASSES = {
     '@max-content:min-h-10 @max-content:h-10 @max-content:rounded-full @max-content:border-border-strong @max-content:ps-3.5 @max-content:pe-3 @max-content:text-[0.9375rem] @max-content:font-medium',
   leadingIcon: '@content:hidden',
 };
+/** A dropdown's inset, the same as the header's pickers: the rows' own gutter does the rest. */
 const BAR_POPOVER_CLASSES = {
-  panel: 'w-[20rem] max-w-[calc(100vw-2rem)] max-h-[min(30rem,70vh)] overflow-y-auto px-4 pb-2',
+  panel: 'w-[20rem] max-w-[calc(100vw-2rem)] max-h-[min(30rem,70vh)] overflow-y-auto p-2',
 };
-/** The group's own disclosure row reads as the popover's heading; its rules are the popover's
- *  border already. */
-const BAR_PANEL_CLASSES = { group: 'border-0', foot: 'hidden' };
+/**
+ * The chip already says which group this is, so the group's own disclosure row is not drawn: it
+ * only repeated the chip's word above the values, with a chevron that collapsed the whole popover
+ * to nothing. The values keep their name through the body's `<legend>` and the popover's
+ * `aria-label`. The count sits a step in from the row's end, where the row's hover fill would
+ * otherwise crowd it.
+ */
+const BAR_PANEL_CLASSES = {
+  group: 'border-0',
+  trigger: 'hidden',
+  body: 'px-2 py-0',
+  count: 'pe-1',
+  foot: 'hidden',
+};
 
 /** Widen the window first, resolve an armed sidebar wait second — the ordering `onColumns` explains
  *  at length. Flushing first assigned the mirror on the old window, and the wider one that followed
