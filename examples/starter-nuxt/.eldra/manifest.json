@@ -1544,7 +1544,7 @@
         "sortOptions": [
           {
             "option": "featured",
-            "label": "Featured"
+            "label": "Recommended"
           },
           {
             "option": "best-selling",
@@ -9555,7 +9555,7 @@
         "grid.noResultsTitle": "No products match these filters",
         "grid.clearFilters": "Clear filters",
         "grid.sortBy": "Sort by",
-        "grid.sortFeatured": "Featured",
+        "grid.sortFeatured": "Recommended",
         "grid.sortBestSelling": "Best selling",
         "grid.sortPriceAsc": "Price low to high",
         "grid.sortPriceDesc": "Price high to low",
@@ -10130,7 +10130,7 @@
         "grid.noResultsTitle": "Engar vörur passa við þessar síur",
         "grid.clearFilters": "Hreinsa síur",
         "grid.sortBy": "Raða eftir",
-        "grid.sortFeatured": "Í brennidepli",
+        "grid.sortFeatured": "Mælt með",
         "grid.sortBestSelling": "Mest selt",
         "grid.sortPriceAsc": "Verð, lágt til hátt",
         "grid.sortPriceDesc": "Verð, hátt til lágt",

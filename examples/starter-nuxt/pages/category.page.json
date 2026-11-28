@@ -75,7 +75,7 @@
         "sortOptions": [
           {
             "option": "featured",
-            "label": "Featured"
+            "label": "Recommended"
           },
           {
             "option": "price-asc",

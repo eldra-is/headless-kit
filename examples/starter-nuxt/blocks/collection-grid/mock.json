@@ -4,7 +4,7 @@
   "pageSize": "24",
   "paginationStyle": "load-more",
   "sortOptions": [
-    { "option": "featured", "label": "Featured" },
+    { "option": "featured", "label": "Recommended" },
     { "option": "best-selling", "label": "Best selling" },
     { "option": "price-asc", "label": "Price low to high" },
     { "option": "price-desc", "label": "Price high to low" },
