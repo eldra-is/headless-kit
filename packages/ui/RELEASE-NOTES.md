@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.22](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.21...ui-v0.3.22) (2026-11-28)
+
+
+### Features
+
+* **starter-nuxt:** match the Northwind Goods design 1:1 and print in the organisation's regional format (WS-1277) ([#179](https://github.com/eldra-is/headless-kit/issues/179)) ([3bc484f](https://github.com/eldra-is/headless-kit/commit/3bc484f2d90b6f68a44b1919f1c0dae5de7707c2))
+* **theme-core:** a price in canvas rich text is a chip (WS-1474) ([#185](https://github.com/eldra-is/headless-kit/issues/185)) ([dbc20de](https://github.com/eldra-is/headless-kit/commit/dbc20de7031d085c2004c646fba77e4b62b9215a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.5
+
 ## [0.3.21](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.20...ui-v0.3.21) (2026-11-27)
 
 
