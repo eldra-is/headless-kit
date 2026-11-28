@@ -317,13 +317,18 @@ describe('createEldraClient', () => {
       return (data.links as Array<Record<string, unknown>>)[0]!;
     }
 
-    it("resolves a nested locale map to the default locale when the read names none, not to the first key stored", async () => {
+    it('resolves a nested locale map to the default locale when the read names none, not to the first key stored', async () => {
       // An unprefixed path reads with no locale: the site's default (is-IS here), which the gateway
       // resolves top-level fields to. A list item's locale map is stored en-US first.
       const doc = {
         id: 'e1',
         data: {
-          links: [{ 'en-US': { kind: 'none', label: 'Shop' }, 'is-IS': { kind: 'none', label: 'Verslun' } }],
+          links: [
+            {
+              'en-US': { kind: 'none', label: 'Shop' },
+              'is-IS': { kind: 'none', label: 'Verslun' },
+            },
+          ],
           items: [{ title: { 'en-US': 'Ceramics', 'is-IS': 'Keramík' } }],
         },
       };
