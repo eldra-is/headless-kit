@@ -70,6 +70,7 @@ import {
 import { readThemeMessages, resolveSiteMessages } from './runtime/messages';
 import { listAllEntries } from './runtime/resolveRoute';
 import { prerenderMemoStats } from './runtime/prerenderMemo';
+import { createLiveIdsCollector, type PrerenderedRoute } from './runtime/liveIds';
 import { clearPrerenderMemo } from './runtime/prerenderMemoState';
 import { readSeo } from './runtime/seo';
 import { readSiteIcons, resolveSiteIcons } from './runtime/siteIcons';
@@ -177,16 +178,18 @@ export interface ModuleOptions {
 /** The slice of Nitro's runtime context this module reads from `nitro:init`. */
 interface NitroInitContext {
   hooks: {
-    hook: (name: 'prerender:init' | 'prerender:done' | 'compiled', callback: () => void) => void;
+    hook: ((name: 'prerender:init' | 'prerender:done' | 'compiled', callback: () => void) => void) &
+      ((name: 'prerender:generate', callback: (route: PrerenderedRoute) => void) => void);
   };
   options: { output: { publicDir: string } };
 }
 
 /**
  * What this runtime can do that Studio offers only to a deployment that has it: a draft preview
- * session (`./runtime/previewSession.ts`).
+ * session (`./runtime/previewSession.ts`), and live value markers with their per-route id list
+ * (`./runtime/liveIds.ts`).
  */
-const THEME_NUXT_CAPABILITIES: ThemeManifestCapabilities = { draftPreview: 1 };
+const THEME_NUXT_CAPABILITIES: ThemeManifestCapabilities = { draftPreview: 1, liveValues: 1 };
 
 /**
  * Whether the theme manifest declares `THEME_NUXT_CAPABILITIES`. **Off until Core's manifest ingest
@@ -533,6 +536,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
      * written and no head tag was added, so the theme's own `public/` files are what ships.
      */
     let siteIconFiles: GeneratedIconFile[] = [];
+    /** The live ids each prerendered page renders (`./runtime/liveIds.ts`), one build's worth. */
+    const liveIds = createLiveIdsCollector();
 
     // Nitro's own `nitro:init` hook is real — Nuxt calls it internally — but
     // this version of @nuxt/schema does not declare it on NuxtHooks, so
@@ -611,11 +616,17 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         });
         // One process is one build: start every prerender with an empty shared-read memo, and report
         // at its end how many reads it shared (counts only, no URL or content).
-        nitro.hooks.hook('prerender:init', () => clearPrerenderMemo());
+        nitro.hooks.hook('prerender:init', () => {
+          clearPrerenderMemo();
+          liveIds.clear();
+        });
+        // Every prerendered page's live value markers, for `.eldra/live-ids.json`.
+        nitro.hooks.hook('prerender:generate', (route) => liveIds.add(route));
         nitro.hooks.hook('prerender:done', () => {
           const publicDir = nitro.options.output.publicDir;
           mkdirSync(publicDir, { recursive: true });
           copyGeneratedManifest(nuxt.options.rootDir, publicDir);
+          liveIds.write(publicDir);
           writeSiteIconFiles(publicDir);
           writeCrawlFiles(publicDir);
           writeRedirects(publicDir);

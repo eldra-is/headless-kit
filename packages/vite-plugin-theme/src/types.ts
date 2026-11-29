@@ -442,10 +442,15 @@ export interface ThemeManifest {
  *    published prerender until the draft is on screen, and shows a notice, never the published
  *    page, when the session is refused. Studio disables Preview for a deployment without it.
  *
+ *  * `liveValues: 1` — the build writes `.eldra/live-ids.json`, the records whose live value
+ *    markers (`data-eldra-live`, `@eldrajs/sdk/live`) each prerendered route renders (WS-1525),
+ *    so a router can swap in current prices and stock at serve time.
+ *
  * Declared by the framework wrapper through `EldraThemeOptions.capabilities`, never by a theme.
  */
 export interface ThemeManifestCapabilities {
   draftPreview?: 1;
+  liveValues?: 1;
 }
 
 export interface LegacyThemeTokens {

@@ -1519,6 +1519,15 @@ during development, outside this repository's own history.
 Things this package ships that design spec 1 does not name at all. Each is listed here so a reader
 comparing the package against the spec can tell an addition from a drift.
 
+- **Live value markers** (WS-1525): `Price` (`liveId`, `liveKind`, `liveField`), `StockBadge`
+  (`liveId`, `liveKind`) and `ProductCard` (`product.liveId`) mark their values with
+  `data-eldra-live` so a router can swap in current prices and stock on a prerendered page at serve
+  time; the grammar is `@eldrajs/sdk`'s (README, "Live value markers"). `Price` marks the
+  `currentValue` and `compareAtValue` spans (`price`, or `minPrice` with `from`; `compareAt`) with
+  the amount in minor units, its currency and locale; `StockBadge` marks its root with the level as
+  `stock`; `ProductCard` marks its root as `available` and hands the id to its price and stock line.
+  With no id nothing is marked. `Price` writes its amounts with `@eldrajs/sdk/format`'s
+  `formatMinorAmount`, the function the router writes the fresh ones with, so the two read alike.
 - **`Lightbox`'s `zoom`** (default `false`): for clothing and other detail shots. Over the painted
   image itself (not its letterbox, the caption or the empty stage) the cursor is `zoom-in` and a
   zoom button (`zoomButton`, "Zoom in" / "Zoom out", `lightboxZoomIn` / `lightboxZoomOut`) shows in

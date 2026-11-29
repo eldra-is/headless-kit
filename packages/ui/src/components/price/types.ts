@@ -1,3 +1,5 @@
+import type { LiveKind } from '@eldrajs/sdk/live';
+
 /**
  * The design spec's three sizes (spec "Price" → Sizes). `md` is the odd one out: its current
  * price has no size of its own and inherits whatever the surrounding text sets (1rem by default),
@@ -107,4 +109,16 @@ export interface PriceProps {
   /** Per-part classes, appended to the kit's own (they win by cascade layer). The root is styled
    * with `class`. */
   classes?: Partial<Record<PricePart, string>>;
+  /**
+   * The catalogue record this price belongs to, for live value markers (`@eldrajs/sdk/live`).
+   * Given, `currentValue` carries `data-eldra-live="<liveKind>:<liveId>:<liveField>"` and
+   * `compareAtValue` the same with `compareAt`, each with its baked amount in minor units, its
+   * currency and locale, so a router can rewrite the amount at serve time. Omitted (the default),
+   * nothing is marked. An id outside the grammar (`[A-Za-z0-9._-]`) is not marked either.
+   */
+  liveId?: string | null;
+  /** Whose id `liveId` is. `'product'` by default. */
+  liveKind?: LiveKind;
+  /** Which field the current amount is. Defaults to `'minPrice'` with `from`, else `'price'`. */
+  liveField?: 'price' | 'minPrice' | 'maxPrice';
 }

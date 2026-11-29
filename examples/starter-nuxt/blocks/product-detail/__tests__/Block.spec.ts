@@ -1788,3 +1788,38 @@ describe('a product read that failed after a currency change (WS-1399)', () => {
     expect(refreshes).toHaveLength(1);
   });
 });
+
+/** WS-1525: every price and stock value the page renders is marked for a serve-time rewrite. */
+describe('Product detail — live value markers', () => {
+  it('marks the price, the stock line, the Add to cart price and its availability', async () => {
+    // The demo's variant ids (`merino-crew-sweater::oat::m`) are outside the grammar; a platform
+    // id is a UUID.
+    const wrapper = await mountReady(mock, { storefront: storefrontWith({ variantId: 'v-1' }) });
+    const marked = (marker: string) => wrapper.findAll(`[data-eldra-live="${marker}"]`);
+    const product = wrapper.get('[data-eldra-live$=":available"]');
+    const productId = product.attributes('data-eldra-live')!.split(':')[1]!;
+
+    expect(product.element.tagName).toBe('BUTTON');
+    expect(product.attributes('data-eldra-state')).toBe('true');
+    // The `<Price>` and the span inside the Add to cart label: the same record and amount.
+    const prices = marked(`product:${productId}:price`);
+    expect(prices).toHaveLength(2);
+    for (const price of prices) {
+      expect(price.text()).toBe('$96.00');
+      expect(price.attributes()).toMatchObject({
+        'data-eldra-minor': '9600',
+        'data-eldra-currency': 'USD',
+        'data-eldra-locale': 'en-US',
+      });
+    }
+    expect(addToCart(wrapper).text()).toContain('Add to cart · $96.00');
+    expect(wrapper.find(`[data-eldra-live="product:${productId}:compareAt"]`).exists()).toBe(true);
+    expect(marked('variant:v-1:stock')[0]?.attributes('data-eldra-state')).toBe('in');
+  });
+
+  it('marks no value whose id is outside the grammar, and keeps the baked text', async () => {
+    const wrapper = await mountReady(mock);
+    expect(wrapper.find('[data-eldra-live$=":stock"]').exists()).toBe(false);
+    expect(statusLine(wrapper).text()).toContain('In stock, ready to ship');
+  });
+});

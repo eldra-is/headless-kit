@@ -2,11 +2,9 @@
 import { computed } from 'vue';
 import { useEldraUiCurrency, useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
-import {
-  createNumberFormat,
-  currencyFractionDigits,
-  formatCurrency,
-} from '../../utils/number-format';
+import { formatMinorAmount, type MinorAmountFormat } from '@eldrajs/sdk/format';
+import { liveMoneyAttributes } from '@eldrajs/sdk/live';
+import { createNumberFormat } from '../../utils/number-format';
 import ValueText from '../internal/ValueText.vue';
 import Spinner from '../spinner/Spinner.vue';
 import type { PriceProps, PriceSize } from './types';
@@ -28,6 +26,9 @@ const props = withDefaults(defineProps<PriceProps>(), {
   revalidating: false,
   announce: true,
   classes: undefined,
+  liveId: undefined,
+  liveKind: undefined,
+  liveField: undefined,
 });
 
 /**
@@ -88,38 +89,25 @@ const isSale = computed(() => props.compareAt != null && props.compareAt > props
 
 /**
  * Amounts arrive in minor units (spec "Price" → Properties, `amount` row: "in minor units
- * (cents)"). `currencyFractionDigits` reads the currency's own minor-unit count from ICU data —
- * 2 for `USD`, 0 for `ISK` — so `toMajor` divides by the right power of ten whatever the currency,
- * and a zero-decimal currency's minor units equal its major units untouched.
+ * (cents)") and are written by `@eldrajs/sdk/format`'s `formatMinorAmount` — the one function that
+ * decides a price's text, shared with the router that rewrites a prerendered page's live values
+ * (`@eldrajs/sdk/live`), so a swapped-in amount reads exactly as the baked one did. Its rules, in
+ * short:
  *
- * With **no currency** there is nothing to ask, so the count is ISO 4217's own default of 2 —
- * which is also what `currencyFractionDigits` answers for a code it cannot use, so the scale a
- * caller converted *into* minor units with is the scale this converts back out of either way.
- */
-const ISO_4217_DEFAULT_FRACTION_DIGITS = 2;
-const fractionDigits = computed(() =>
-  currency.value === undefined
-    ? ISO_4217_DEFAULT_FRACTION_DIGITS
-    : currencyFractionDigits(currency.value, locale.value)
-);
-function toMajor(minorUnits: number): number {
-  return minorUnits / 10 ** fractionDigits.value;
-}
-
-/**
- * `Intl.NumberFormat`'s constructor throws `RangeError` for a currency code it does not recognise
- * — an unknown or malformed ISO 4217 code (`'XYZ1'`) — and this runs inside a `computed`,
- * where a throw breaks the whole render, not just the price ("never throw from a computed" — the
- * same rule `src/utils/date.ts#formatDate` follows for a malformed date, for the identical reason).
- * On failure, fall back to a plain decimal formatter and append the raw code after the number
- * (`"1,234 XYZ1"`), and warn once per bad code in dev so the mistake is visible without taking the
- * page down. `currencyFractionDigits` (used by `toMajor` above) already guards the same
- * construction internally and defaults to 2, so it needs no change here.
+ * - the currency's own minor-unit count (2 for `USD`, 0 for `ISK`, from ICU data) divides the
+ *   amount and is both the minimum and the maximum fraction count, so a price reads `"$48.00"`
+ *   rather than `"$48"` and a króna price never grows decimals;
+ * - `narrowSymbol` is the prop, `false` by default and the same default `CurrencyInput` carries:
+ *   `"ISK 2,800"`, not `"kr 2,800"`, under `en-US`/`ISK` (see `PriceProps.narrowSymbol`);
+ * - **no** currency is a plain decimal at ISO 4217's default two digits, with nothing after it — a
+ *   dollar sign in front of krónur is a wrong price where a bare number is only an incomplete one;
+ * - a code `Intl` **rejects** is a plain decimal with the raw code appended (`"1,234 XYZ1"`), the
+ *   one thing a reader can still act on. It never throws, which matters inside a `computed`, where a
+ *   throw breaks the whole render rather than just the price.
  *
- * `lastWarnedInvalidCurrency` is a plain closure variable, not a `ref` — it exists only to
- * de-duplicate the warning, never to drive a re-render — and it is scoped to this component
- * instance (`<script setup>` re-runs per mount), so it neither leaks across unrelated `<Price>`s
- * on the same page nor accumulates for the life of the app.
+ * The rejected code also warns once per bad code in dev, so the mistake is visible without taking
+ * the page down. `lastWarnedInvalidCurrency` is a plain closure variable, not a `ref` — it exists
+ * only to de-duplicate the warning — scoped to this component instance.
  */
 let lastWarnedInvalidCurrency: string | null = null;
 function warnInvalidCurrency(code: string): void {
@@ -131,66 +119,55 @@ function warnInvalidCurrency(code: string): void {
   );
 }
 
-/**
- * Every amount is formatted by the package's own `formatCurrency` — the canonical copy of the
- * private library's currency formatter — so a price, a `CurrencyInput` and a theme's own formatted
- * sentence on the same page cannot write the same money three ways. Two of its arguments are
- * decided here rather than left to its defaults:
- *
- * - `narrowSymbol` is the prop, `false` by default and the same default `CurrencyInput` carries:
- *   `"ISK 2,800"`, not `"kr 2,800"`, under `en-US`/`ISK` (see `PriceProps.narrowSymbol`).
- * - `maxFraction` **and** `minFraction` are both the **currency's** own count (`fractionDigits`,
- *   above). The maximum matters because the util's default of `2` would print `2800.4` krónur as
- *   `"ISK 2,800.4"` and round a three-decimal currency to two. The minimum is the util's
- *   *display* rule, and it is why a price reads `"$48.00"` rather than `"$48"`: called with five
- *   arguments the formatter pads nothing, which is right for a currency *field* showing what
- *   someone typed and ragged in a price list, where one row reading `$96` above another reading
- *   `$96.50` is not a column of money. A zero-decimal currency is unaffected by either — its own
- *   count is `0`, so `"ISK 2,800"` stays exactly that.
- *
- * `suffix` is what `formatAmount` appends after the number, and it is empty in all but one of the
- * three cases. A code `Intl` **rejects** is the exception: `formatCurrency` throws for such a code
- * exactly as the private helper does, and this runs inside a `computed`, where a throw breaks the
- * whole render rather than just the price — so the code is probed once per locale/currency/sign
- * change rather than per amount, and the fallback is a plain decimal with the raw code appended
- * (`"1,234 XYZ1"`), which is the one thing a reader can still act on. **No** currency is not that
- * case: there is no code to print, so the amount is a plain decimal and nothing follows it.
- */
-const currencyFormat = computed<{ format: (major: number) => string; suffix: string }>(() => {
+/** Probed once per locale/currency change rather than per amount. */
+const currencyRejected = computed(() => {
   const code = currency.value;
-
-  // No currency at all: the same `Intl` path, `style: 'decimal'`, and nothing appended. There is
-  // no code to print and a dangling separator would reach the DOM and the accessible text of
-  // every price on the page.
-  if (code === undefined) {
-    const formatter = createNumberFormat({ locale: locale.value, style: 'decimal' });
-    return { format: (major) => formatter.format(major), suffix: '' };
-  }
-
-  const format = (major: number): string =>
-    formatCurrency(
-      major,
-      locale.value,
-      code,
-      props.narrowSymbol,
-      fractionDigits.value,
-      fractionDigits.value
-    );
-
+  if (code === undefined) return false;
   try {
-    format(0);
-    return { format, suffix: '' };
+    createNumberFormat({ locale: locale.value, style: 'currency', currency: code });
+    return false;
   } catch {
-    warnInvalidCurrency(code);
-    const formatter = createNumberFormat({ locale: locale.value, style: 'decimal' });
-    return { format: (major) => formatter.format(major), suffix: ` ${code}` };
+    return true;
   }
 });
 
+const amountFormat = computed<MinorAmountFormat>(() => ({
+  locale: locale.value,
+  currency: currency.value,
+  narrowSymbol: props.narrowSymbol,
+}));
+
 function formatAmount(minorUnits: number): string {
-  const { format, suffix } = currencyFormat.value;
-  return `${format(toMajor(minorUnits))}${suffix}`;
+  if (currencyRejected.value && currency.value !== undefined) warnInvalidCurrency(currency.value);
+  return formatMinorAmount(minorUnits, amountFormat.value);
 }
+
+/**
+ * Live value markers (`PriceProps.liveId`): on the two inner spans whose text *is* the amount, so a
+ * router rewriting the text touches nothing else. Nothing at all without a `liveId`.
+ */
+const currentLive = computed(() =>
+  props.liveId
+    ? liveMoneyAttributes({
+        kind: props.liveKind ?? 'product',
+        id: props.liveId,
+        field: props.liveField ?? (props.from ? 'minPrice' : 'price'),
+        minor: props.amount,
+        ...amountFormat.value,
+      })
+    : {}
+);
+const compareAtLive = computed(() =>
+  props.liveId && props.compareAt != null
+    ? liveMoneyAttributes({
+        kind: props.liveKind ?? 'product',
+        id: props.liveId,
+        field: 'compareAt',
+        minor: props.compareAt,
+        ...amountFormat.value,
+      })
+    : {}
+);
 
 const formattedCurrent = computed(() => formatAmount(props.amount));
 const formattedCompareAt = computed(() =>
@@ -387,7 +364,8 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
         ><ValueText
           data-part="currentValue"
           :class="currentValueClass"
-          :text="formattedCurrent" /></span
+          :text="formattedCurrent"
+          v-bind="currentLive" /></span
       ><template v-if="isSale"
         >{{ ' ' }}<span data-part="srText" :class="srTextClass">{{ regularLabel }}</span
         >{{ ' '
@@ -395,7 +373,8 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
           ><ValueText
             data-part="compareAtValue"
             :class="compareAtValueClass"
-            :text="formattedCompareAt" /></s></template
+            :text="formattedCompareAt"
+            v-bind="compareAtLive" /></s></template
       ><span v-if="isRevalidating" data-part="spinner" :class="spinnerClass" aria-hidden="true"
         ><Spinner class="eldra:absolute eldra:start-[0.25em] eldra:top-0 eldra:size-[1em]" /></span
       ><template v-if="unitPrice"

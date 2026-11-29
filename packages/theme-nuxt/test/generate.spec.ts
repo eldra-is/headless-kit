@@ -413,6 +413,21 @@ describe('theme-nuxt nuxi generate', () => {
     expect(html).toMatch(/<style[^>]*nonce="fixture-layout-nonce"[^>]*>/);
   });
 
+  it('writes the live ids each prerendered page renders (WS-1525)', () => {
+    const file = JSON.parse(readFileSync(output('.eldra/live-ids.json'), 'utf8')) as {
+      version: number;
+      routes: Record<string, { product: string[]; variant: string[] }>;
+    };
+    expect(file.version).toBe(1);
+    // The fixture's hero carries one marker; the home page renders a hero.
+    expect(file.routes['/']).toEqual({ product: ['fixture-product'], variant: [] });
+    for (const [route, ids] of Object.entries(file.routes)) {
+      expect(route.startsWith('/')).toBe(true);
+      expect(route).not.toContain('_payload');
+      expect(ids.product.length + ids.variant.length).toBeGreaterThan(0);
+    }
+  });
+
   it('writes CSP headers, version metadata, manifest, and SPA fallback', () => {
     const headers = readFileSync(output('_headers'), 'utf8');
     expect(headers).toContain("frame-ancestors 'self' https://acme.eldracms.com");

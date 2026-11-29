@@ -1,4 +1,5 @@
 import type { IconComponent } from '../icon/types';
+import type { LiveKind } from '@eldrajs/sdk/live';
 
 /**
  * The design spec's six fill colours (spec "Badge" → Properties). `variant` overrides this:
@@ -85,4 +86,13 @@ export interface StockBadgeProps {
   /** Per-part classes, appended to the kit's own (they win by cascade layer). The root is styled
    * with `class`. */
   classes?: Partial<Record<StockBadgePart, string>>;
+  /**
+   * The catalogue record this stock line belongs to, for live value markers
+   * (`@eldrajs/sdk/live`). Given, the root carries `data-eldra-live="<liveKind>:<liveId>:stock"`,
+   * `data-eldra-state="<level>"` and, with a `quantity`, `data-eldra-quantity`. Omitted (the
+   * default), nothing is marked.
+   */
+  liveId?: string | null;
+  /** Whose id `liveId` is. `'product'` by default. */
+  liveKind?: LiveKind;
 }

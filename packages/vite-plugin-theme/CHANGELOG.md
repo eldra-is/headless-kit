@@ -6,6 +6,7 @@ Release-please writes the generated notes from commit messages and does not repl
 ## Unreleased
 
 - `templates`, `templateRoles` and `formSeeds` take a function as well as a value (`DeclaredValue`, resolved by the exported `resolveDeclared`). A function is called on every scan, so a long-running dev server's rescan writes `.eldra/manifest.json` from the seeds as they are now; seeds passed as a value were the ones captured when the config loaded, and a rescan wrote them back over newer ones (WS-1277).
+- `capabilities.liveValues: 1` (WS-1525): the runtime writes `.eldra/live-ids.json`, the live value markers each prerendered page renders. The scan accepts it beside `draftPreview`.
 - A block field may say `"allowPrices": false` (WS-1474): Core allows price tokens in every `string`, `text` and `rich-text` field of a theme block, and this opts one out — a URL, an email, a code. The scan refuses it unless it is a boolean on one of those types, at any depth, and it reaches the manifest. Changing it never needs a version bump.
 - **A theme can declare its menu as an object: `metadata.tree` takes depth, sections and cards
   (WS-1312).** `tree` on a `link` field is now `boolean | EldraLinkTree` (new types `EldraLinkTree`,
