@@ -18,6 +18,13 @@ import { createSharedRead } from '../storefront/sharedRead';
 import { withAnalytics } from '../storefront/analytics';
 import { createVolatileRefresher } from '../storefront/refresh';
 import {
+  createLiveValues,
+  fetchLiveData,
+  readInlineLiveData,
+  watchStaleTab,
+} from '../storefront/live';
+import {
+  mapPrerenderHandle,
   prerenderThroughAsyncData,
   type KeyedAsyncData,
   type KeyedAsyncDataOptions,
@@ -220,6 +227,42 @@ export default defineNuxtPlugin({
       }
     );
 
+    const commerce = toStorefrontCommerce(publicConfig.eldra?.commerce);
+
+    /**
+     * **Live values** (WS-1528, `app/storefront/live.ts`): when the site's router swapped current
+     * prices and stock into the document it served, it says so with `window.__ELDRA_DATA__`, and
+     * then, for this whole page load:
+     *
+     *   * every prerendered result is painted with those values *before* hydration (`prerender`
+     *     below), so hydration renders what the visitor already sees rather than reverting it;
+     *   * no result joins the volatile refresh or shows `revalidating` — the values are current;
+     *   * a client navigation asks `/_eldra/live/<path>` for the destination, started in
+     *     `router.beforeEach` so it runs beside Nuxt's own `_payload.json` read (whose guard is a
+     *     `beforeResolve` that awaits it), and the page's results take the answer when it lands. A
+     *     404, a 503 or a failure hands that page's results to the volatile refresh, which is what
+     *     a navigation did before live values;
+     *   * a tab restored from the back/forward cache, or visible again after five minutes hidden,
+     *     asks once more for the page it shows. No interval.
+     *
+     * Without `__ELDRA_DATA__` (the router's live values switched off, a dev server, a preview)
+     * nothing of this runs and no `/_eldra/live` request is made: today's refresh after mount.
+     */
+    const live = createLiveValues({
+      inline: import.meta.client ? readInlineLiveData(window) : null,
+      base: commerce?.currency,
+      fetch: (path, signal) =>
+        fetchLiveData(path, { signal, currency: source?.currency.active.value }),
+      currentPath: () => activeRoute.value.path,
+      fallback: (entry) => refresher.register(entry),
+    });
+    if (import.meta.client && live.enabled) {
+      router.beforeEach((to, from) => {
+        if (!nuxtApp.isHydrating && to.path !== from.path) live.navigate(to.path);
+      });
+      watchStaleTab(window, document, () => void live.refresh());
+    }
+
     /**
      * Nuxt's own keyed async data, narrowed to the shape `app/storefront/prerender.ts` works
      * against — which is also where the two options that matter, and why, are written down. The
@@ -263,10 +306,14 @@ export default defineNuxtPlugin({
         // the live values itself (`app/storefront/gateway.ts`'s `ranUnderPrerender`).
         if (import.meta.client && !nuxtApp.isHydrating && !(key in nuxtApp.static.data))
           return null;
-        return prerenderThroughAsyncData<T>(keyedAsyncData, key, load);
+        const handle = prerenderThroughAsyncData<T>(keyedAsyncData, key, load);
+        // The router's live values over the build's, before the first client render.
+        return live.enabled ? mapPrerenderHandle(handle, (data) => live.overlay(data)) : handle;
       },
-      // Only the browser refreshes: on the server the read that just ran *is* the live value.
-      register: import.meta.client ? (entry) => refresher.register(entry) : undefined,
+      // Only the browser refreshes: on the server the read that just ran *is* the live value. With
+      // live values in use the result takes those instead (`live.register` falls back to the
+      // refresh when a page has none).
+      register: import.meta.client ? (entry) => live.register(entry) : undefined,
       // A draft preview session's veil waits for the loads a draft's render starts
       // (`@eldrajs/theme-nuxt`'s `holdPreviewSession`, a no-op outside a covered session).
       hold: import.meta.client ? (load) => holdPreviewSession(load) : undefined,
@@ -280,7 +327,7 @@ export default defineNuxtPlugin({
       // build (`@eldrajs/theme-nuxt`), so a prerendered page already has it. `app/plugins/
       // eldra-ui-messages.ts` provides the currency half to `@eldrajs/ui`; this puts the whole
       // record on `useStorefront()` for the blocks that need the tax-inclusive flag.
-      commerce: toStorefrontCommerce(publicConfig.eldra?.commerce),
+      commerce,
       // The page's own content locale, read fresh on every call so it follows a language switch.
       // Every catalog, search and order read carries it, and it is part of each result's cache key
       // — see `withContentLocale` in `app/storefront/gateway.ts`.

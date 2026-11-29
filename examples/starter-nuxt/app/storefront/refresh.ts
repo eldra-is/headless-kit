@@ -64,6 +64,13 @@ export interface VolatileRefreshEntry {
    * so it re-reads the product and answers with a snapshot of its own.
    */
   own?(current: unknown): Promise<VolatileSnapshot[]>;
+  /**
+   * The live values a router injected (`live.ts`) have put **every** product this result shows in
+   * `currency`, spelled as `GatewayResultOptions.currency` spells it (`undefined`: the store's own).
+   * A later switch to exactly that currency then has nothing left to read, so the result keeps its
+   * data instead of reloading. Never called by the refresh above.
+   */
+  shownIn?(currency: string | undefined): void;
 }
 
 export interface VolatileRefresher {

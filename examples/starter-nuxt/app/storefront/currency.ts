@@ -260,6 +260,81 @@ export function createCurrencyStore(
   return { currency, cart: followingCart };
 }
 
+/** The cookie a site's router reads the visitor's currency from (`live.ts`), a year long. */
+export const CURRENCY_COOKIE = 'eldra_currency';
+const CURRENCY_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/** What `withCurrencyCookie` uses of `document`. */
+export interface CookieJar {
+  cookie: string;
+}
+
+function browserCookies(): CookieJar | null {
+  try {
+    const doc = (globalThis as { document?: CookieJar }).document;
+    return doc !== undefined && typeof doc.cookie === 'string' ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The `eldra_currency` cookie's value, or `null`. */
+export function readCurrencyCookie(jar: CookieJar | null = browserCookies()): string | null {
+  if (jar === null) return null;
+  for (const part of jar.cookie.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name !== CURRENCY_COOKIE) continue;
+    const value = rest.join('=');
+    return /^[A-Z]{3}$/.test(value) ? value : null;
+  }
+  return null;
+}
+
+/** Sets (or, with `null`, clears) the `eldra_currency` cookie: the whole site, a year, readable by script. */
+export function writeCurrencyCookie(
+  code: string | null,
+  jar: CookieJar | null = browserCookies(),
+  secure = (globalThis as { location?: { protocol?: string } }).location?.protocol === 'https:'
+): void {
+  if (jar === null) return;
+  const value = code === null ? '' : encodeURIComponent(code);
+  const maxAge = code === null ? 0 : CURRENCY_COOKIE_MAX_AGE;
+  try {
+    jar.cookie = `${CURRENCY_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure ? '; Secure' : ''}`;
+  } catch {
+    // A sandboxed document refuses cookies; the preference itself is still kept.
+  }
+}
+
+/**
+ * The preference, kept in the `eldra_currency` cookie as well, so a site's router answers the next
+ * request — the document and its live values — in it (`live.ts`). `localStorage` stays the record:
+ * a remembered choice the cookie lacks (one made before the cookie existed) is written to it when
+ * read, and a cookie with no stored choice behind it (storage blocked or cleared) is the choice.
+ */
+export function withCurrencyCookie(
+  preference: EldraCurrencyPreference,
+  jar: CookieJar | null = browserCookies()
+): EldraCurrencyPreference {
+  return {
+    read() {
+      const stored = preference.read();
+      const cookie = readCurrencyCookie(jar);
+      if (stored === null) return cookie;
+      if (cookie !== stored) writeCurrencyCookie(stored, jar);
+      return stored;
+    },
+    remember(code) {
+      preference.remember(code);
+      writeCurrencyCookie(code, jar);
+    },
+    forget() {
+      preference.forget();
+      writeCurrencyCookie(null, jar);
+    },
+  };
+}
+
 /** The visitor's country from the site's own edge route; `null` on any failure or after `timeoutMs`, so a slow edge never holds Add to cart. */
 export function fetchVisitorCountry(timeoutMs = 1500): Promise<string | null> {
   const controller = new AbortController();

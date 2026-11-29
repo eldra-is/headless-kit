@@ -1,0 +1,444 @@
+import { currencyMinorDigits } from '@eldrajs/sdk/format';
+import type { LiveStockState } from '@eldrajs/sdk/live';
+import { applyVolatileWith } from './volatile';
+import type { StorefrontPrice, VolatileSnapshot } from './types';
+import type { VolatileRefreshEntry } from './refresh';
+
+/**
+ * **Live values** (WS-1528): the current prices and stock a router swaps into a prerendered page
+ * when it serves it (`@eldrajs/sdk/live`'s markers), handed to the app so hydration paints what
+ * the visitor already sees instead of reverting the DOM to the build's values.
+ *
+ * The router answers in two places, in one shape (money in ISO 4217 **minor** units):
+ *
+ * - `window.__ELDRA_DATA__`, a script at the end of `<head>` on the document it served.
+ * - `GET /_eldra/live/<path>`, the same for any route, which a client navigation asks for. The
+ *   currency is the `eldra_currency` cookie's, else `?currency=`; 404 when the route marks no
+ *   values or the feature is off, 503 when the router timed out.
+ *
+ * **When the router does not swap there is no `__ELDRA_DATA__`, and the page behaves exactly as it
+ * did before any of this**: the volatile refresh after mount (`refresh.ts`), its `revalidating`
+ * state, and no `/_eldra/live` request at all. Live values are in use for the whole page load or
+ * not at all, decided once by the document the visitor landed on.
+ *
+ * Framework-free and network-free apart from `fetchLiveData`, like `volatile.ts`: the plugin
+ * (`app/plugins/eldra-storefront.ts`) decides *when* — before hydration, on a navigation, on a
+ * stale tab — and this decides *what*.
+ */
+
+/** A product's live values. Minor units, in `currency`. */
+export interface LiveProductValues {
+  /** What the product sells at: its first available variant's price, as the product read answers. */
+  price?: number;
+  compareAt?: number | null;
+  minPrice: number;
+  maxPrice: number;
+  available: boolean;
+  currency: string;
+}
+
+/** A variant's live values. Minor units, in `currency`. */
+export interface LiveVariantValues {
+  price: number;
+  compareAt?: number | null;
+  available: boolean;
+  stock: LiveStockState;
+  currency: string;
+}
+
+/** What the router injects and `/_eldra/live/<path>` answers. */
+export interface LiveData {
+  /** The router's generation of these values; carried, not compared. */
+  gen: unknown;
+  /** The currency the router answered in: the visitor's, else the store's. */
+  currency: string;
+  values: {
+    product: Record<string, LiveProductValues>;
+    variant: Record<string, LiveVariantValues>;
+  };
+}
+
+/** The global the router's inline script assigns. */
+export const LIVE_DATA_GLOBAL = '__ELDRA_DATA__';
+/** The router's live-values route; the page's path follows it. */
+export const LIVE_ENDPOINT = '/_eldra/live';
+
+const STOCK_STATES: ReadonlySet<string> = new Set<LiveStockState>(['in', 'low', 'out', 'preorder']);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const isAmount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+const isCode = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Z]{3}$/.test(value);
+const isOptionalAmount = (value: unknown): boolean =>
+  value === undefined || value === null || isAmount(value);
+
+function productValues(raw: unknown, fallback: string): LiveProductValues | null {
+  if (!isRecord(raw)) return null;
+  if (!isAmount(raw.minPrice) || !isAmount(raw.maxPrice) || typeof raw.available !== 'boolean')
+    return null;
+  if (!isOptionalAmount(raw.price) || !isOptionalAmount(raw.compareAt)) return null;
+  return {
+    ...(isAmount(raw.price) ? { price: raw.price } : {}),
+    compareAt: isAmount(raw.compareAt) ? raw.compareAt : null,
+    minPrice: raw.minPrice,
+    maxPrice: raw.maxPrice,
+    available: raw.available,
+    currency: isCode(raw.currency) ? raw.currency : fallback,
+  };
+}
+
+function variantValues(raw: unknown, fallback: string): LiveVariantValues | null {
+  if (!isRecord(raw)) return null;
+  if (!isAmount(raw.price) || typeof raw.available !== 'boolean') return null;
+  if (typeof raw.stock !== 'string' || !STOCK_STATES.has(raw.stock)) return null;
+  if (!isOptionalAmount(raw.compareAt)) return null;
+  return {
+    price: raw.price,
+    compareAt: isAmount(raw.compareAt) ? raw.compareAt : null,
+    available: raw.available,
+    stock: raw.stock as LiveStockState,
+    currency: isCode(raw.currency) ? raw.currency : fallback,
+  };
+}
+
+function recordsOf<V>(
+  raw: unknown,
+  read: (value: unknown, fallback: string) => V | null,
+  fallback: string
+): Record<string, V> {
+  const out: Record<string, V> = {};
+  if (!isRecord(raw)) return out;
+  for (const [id, value] of Object.entries(raw)) {
+    const parsed = read(value, fallback);
+    // A record this theme cannot read is left out, so the page keeps its baked value for it.
+    if (parsed !== null) out[id] = parsed;
+  }
+  return out;
+}
+
+/** The router's answer, checked; `null` for anything that is not one. */
+export function parseLiveData(raw: unknown): LiveData | null {
+  if (!isRecord(raw) || !isCode(raw.currency) || !isRecord(raw.values)) return null;
+  const currency = raw.currency;
+  return {
+    gen: raw.gen,
+    currency,
+    values: {
+      product: recordsOf(raw.values.product, productValues, currency),
+      variant: recordsOf(raw.values.variant, variantValues, currency),
+    },
+  };
+}
+
+/** The values the router injected into the document, or `null` when it did not. */
+export function readInlineLiveData(scope: object = globalThis): LiveData | null {
+  return parseLiveData((scope as Record<string, unknown>)[LIVE_DATA_GLOBAL]);
+}
+
+/** `/_eldra/live` + the route's path, `?currency=` when one is given (the cookie wins at the router). */
+export function liveDataUrl(path: string, currency?: string): string {
+  const route = path.startsWith('/') ? path : `/${path}`;
+  return `${LIVE_ENDPOINT}${route}${currency ? `?currency=${encodeURIComponent(currency)}` : ''}`;
+}
+
+/** One `/_eldra/live` read: `null` on a 404, a 503, a network failure, a timeout or a bad body. */
+export async function fetchLiveData(
+  path: string,
+  options: {
+    currency?: string;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+    fetch?: typeof fetch;
+  } = {}
+): Promise<LiveData | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 3000);
+  const abort = (): void => controller.abort();
+  options.signal?.addEventListener('abort', abort);
+  try {
+    const response = await (options.fetch ?? fetch)(liveDataUrl(path, options.currency), {
+      signal: controller.signal,
+      credentials: 'same-origin',
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    return parseLiveData(await response.json());
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener('abort', abort);
+  }
+}
+
+/** Minor units in `currency` as the major units every storefront amount is in (`types.ts`). */
+export function liveMajor(minor: number, currency: string): number {
+  const digits = currencyMinorDigits(currency);
+  return Number((minor / 10 ** digits).toFixed(digits));
+}
+
+export interface LiveOverlay<T> {
+  data: T;
+  /** Every product the data shows had live values, so all of it is now in `LiveData.currency`. */
+  covered: boolean;
+}
+
+/**
+ * `data` with every product the live values name swapped to them, through `applyVolatileWith` —
+ * so an item no record names keeps its baked values at its own reference, and data that did not
+ * change comes back as the same object.
+ *
+ * Which amount a product row takes is the one the router writes into the element that shows it:
+ * a card (a list row) shows the product's lowest price (`gateway.ts`'s `mapProductListItem`,
+ * `minPrice`), a product page (a row with a `variantId`) the first available variant's (`price`),
+ * and its stock line is that variant's own `stock`. A card's stock line follows `available`, as the
+ * list mapping derives it.
+ *
+ * `base` is the store's own currency, which a price with no `currency` of its own is in. A price
+ * the live values give in another currency is replaced whole, `from` kept (the price spread is a
+ * shape of the catalogue, not a value); a record whose own currency is not the answer's is the
+ * store's price standing in for one the visitor's currency does not have (`soldInCurrency: false`).
+ */
+export function applyLiveValues<T>(
+  data: T,
+  live: LiveData,
+  base: string | undefined
+): LiveOverlay<T> {
+  let covered = true;
+  const next = applyVolatileWith(data, (item): VolatileSnapshot | undefined => {
+    const record = live.values.product[item.productId];
+    if (record === undefined) {
+      covered = false;
+      return undefined;
+    }
+    const detail = 'variantId' in item && typeof item.variantId === 'string';
+    const variant = detail ? live.values.variant[item.variantId as string] : undefined;
+    const minor = detail ? (record.price ?? record.minPrice) : record.minPrice;
+    const shownIn = item.price?.currency ?? base;
+    const sameCurrency = shownIn === undefined || shownIn === record.currency;
+    // A product page's variants (its structured data's offers) carry no id to look a record up by,
+    // so a page moved to another currency is not wholly in it: the currency switch still reads it.
+    if (!sameCurrency && detail && Array.isArray((item as { variants?: unknown }).variants)) {
+      covered = false;
+    }
+    const amounts = {
+      amount: liveMajor(minor, record.currency),
+      compareAt:
+        record.compareAt === null || record.compareAt === undefined
+          ? null
+          : liveMajor(record.compareAt, record.currency),
+    };
+    // Not sold in the answer's currency: the store's own price stands in, and says so, as a read
+    // in that currency would (`gateway.ts`'s `currencyFields`).
+    const notSold = record.currency !== live.currency;
+    const price: StorefrontPrice =
+      sameCurrency && !notSold
+        ? // Spelled exactly as the page spells it, so only the amounts can count as a change.
+          {
+            ...(item.price ?? {}),
+            ...amounts,
+          }
+        : {
+            ...amounts,
+            ...(item.price?.from === undefined ? {} : { from: item.price.from }),
+            currency: record.currency,
+            ...(notSold ? { soldInCurrency: false } : {}),
+          };
+    return {
+      id: item.productId,
+      price,
+      available: record.available,
+      stock: detail ? (variant?.stock ?? item.stock) : record.available ? 'in' : 'out',
+    };
+  });
+  // A list moved off the store's currency loses its price facet, as a read in that currency does
+  // (`gateway.ts`'s product list: the span is in the store's currency and nothing else).
+  const moved = live.currency !== base && next !== data;
+  return { data: moved ? withoutPriceFacet(next) : next, covered };
+}
+
+function withoutPriceFacet<T>(data: T): T {
+  if (!isRecord(data) || !isRecord(data.facets) || data.facets.price === undefined) return data;
+  return { ...data, facets: { ...data.facets, price: undefined } } as T;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The page-load runtime — which results take which values, and when
+// ---------------------------------------------------------------------------------------------
+
+export interface LiveValuesOptions {
+  /** `readInlineLiveData()` on the document the visitor landed on. `null`: live values are off. */
+  inline: LiveData | null;
+  /** The store's own currency (`StorefrontCommerce.currency`). */
+  base: string | undefined;
+  /** One `/_eldra/live/<path>` read (`fetchLiveData`). */
+  fetch: (path: string, signal: AbortSignal) => Promise<LiveData | null>;
+  /** The page's path now, for a stale tab's refresh. */
+  currentPath: () => string;
+  /** Today's behaviour for a result: the page's volatile refresh (`refresh.ts`). */
+  fallback: (entry: VolatileRefreshEntry) => void;
+}
+
+export interface LiveValues {
+  /** The landing document carried live values; for the whole page load. */
+  readonly enabled: boolean;
+  /** A prerendered value with the current page's live values on it (identity when none). */
+  overlay<T>(data: T): T;
+  /** Takes a prerendered result: live values now or when they answer, else `fallback`. */
+  register(entry: VolatileRefreshEntry): void;
+  /** A client navigation to `path` has started: ask for its values now, beside the payload. */
+  navigate(path: string): void;
+  /** One more read of the current page's values (a tab back from bfcache, or long hidden). */
+  refresh(): Promise<void>;
+}
+
+interface PageState {
+  status: 'answered' | 'pending' | 'failed';
+  data: LiveData | null;
+  entries: Array<{ entry: VolatileRefreshEntry; token: number }>;
+  controller: AbortController | null;
+}
+
+/**
+ * The page load's live values. Off (`inline === null`), every call is today's behaviour: `register`
+ * hands the result straight to the volatile refresh, `overlay` changes nothing, `navigate` and
+ * `refresh` ask for nothing.
+ *
+ * On, each page has one state. The landing page's is the inline values; a navigation's starts
+ * pending and settles when its `/_eldra/live` read does. A result registered on a page takes its
+ * values the moment they are there. **A page whose read fails — 404, 503, an error — falls back
+ * to the volatile refresh for its results**, which is exactly what that page did before live
+ * values: a router that could not answer must not leave build-time values on screen. A result that
+ * has reloaded since it registered (`token`) holds live data of its own and is left alone.
+ */
+export function createLiveValues(options: LiveValuesOptions): LiveValues {
+  const enabled = options.inline !== null;
+  const spelled = (currency: string): string | undefined =>
+    currency === options.base ? undefined : currency;
+  let page: PageState = {
+    status: enabled ? 'answered' : 'failed',
+    data: options.inline,
+    entries: [],
+    controller: null,
+  };
+  let refreshing: Promise<void> | null = null;
+
+  function apply(record: PageState['entries'][number], live: LiveData): void {
+    const { entry, token } = record;
+    if (entry.token() !== token) return;
+    const current = entry.read();
+    const { data, covered } = applyLiveValues(current, live, options.base);
+    if (data !== current) entry.write(data);
+    if (covered) entry.shownIn?.(spelled(live.currency));
+  }
+
+  function settle(state: PageState, live: LiveData | null): void {
+    if (page !== state) return;
+    state.controller = null;
+    if (live === null) {
+      // Only the first answer decides; a stale tab's failed read keeps what the page has.
+      if (state.status !== 'pending') return;
+      state.status = 'failed';
+      for (const { entry } of state.entries) options.fallback(entry);
+      return;
+    }
+    state.status = 'answered';
+    state.data = live;
+    for (const record of state.entries) apply(record, live);
+  }
+
+  return {
+    enabled,
+    overlay(data) {
+      if (!enabled || page.data === null) return data;
+      return applyLiveValues(data, page.data, options.base).data;
+    },
+    register(entry) {
+      if (!enabled) {
+        options.fallback(entry);
+        return;
+      }
+      const record = { entry, token: entry.token() };
+      page.entries.push(record);
+      if (page.status === 'answered' && page.data !== null) apply(record, page.data);
+      else if (page.status === 'failed') options.fallback(entry);
+    },
+    navigate(path) {
+      if (!enabled) return;
+      page.controller?.abort();
+      const controller = new AbortController();
+      const state: PageState = {
+        status: 'pending',
+        data: null,
+        entries: [],
+        controller,
+      };
+      page = state;
+      refreshing = null;
+      options.fetch(path, controller.signal).then(
+        (live) => (controller.signal.aborted ? undefined : settle(state, live)),
+        () => (controller.signal.aborted ? undefined : settle(state, null))
+      );
+    },
+    refresh() {
+      if (!enabled) return Promise.resolve();
+      const state = page;
+      refreshing ??= options
+        .fetch(options.currentPath(), new AbortController().signal)
+        .then(
+          (live) => {
+            if (live !== null) settle(state, live);
+          },
+          () => {}
+        )
+        .finally(() => {
+          refreshing = null;
+        });
+      return refreshing;
+    },
+  };
+}
+
+/** Hidden this long, a tab is stale when it comes back. */
+export const STALE_AFTER_MS = 5 * 60 * 1000;
+
+/**
+ * Calls `onStale` once each time the tab comes back stale: restored from the back/forward cache
+ * (`pageshow` with `persisted`), or visible again after more than `staleAfterMs` hidden. Event
+ * listeners only, never an interval. Returns the function that removes them.
+ */
+export function watchStaleTab(
+  target: Pick<Window, 'addEventListener' | 'removeEventListener'>,
+  doc: Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>,
+  onStale: () => void,
+  options: { now?: () => number; staleAfterMs?: number } = {}
+): () => void {
+  const now = options.now ?? Date.now;
+  const staleAfter = options.staleAfterMs ?? STALE_AFTER_MS;
+  let hiddenAt: number | null = doc.visibilityState === 'hidden' ? now() : null;
+  const onPageShow = (event: Event): void => {
+    if ((event as PageTransitionEvent).persisted) {
+      hiddenAt = null;
+      onStale();
+    }
+  };
+  const onVisibility = (): void => {
+    if (doc.visibilityState === 'hidden') {
+      hiddenAt = now();
+      return;
+    }
+    const since = hiddenAt;
+    hiddenAt = null;
+    if (since !== null && now() - since > staleAfter) onStale();
+  };
+  target.addEventListener('pageshow', onPageShow);
+  doc.addEventListener('visibilitychange', onVisibility);
+  return () => {
+    target.removeEventListener('pageshow', onPageShow);
+    doc.removeEventListener('visibilitychange', onVisibility);
+  };
+}

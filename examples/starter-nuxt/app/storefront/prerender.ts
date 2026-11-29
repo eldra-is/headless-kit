@@ -70,6 +70,22 @@ export function prerenderThroughAsyncData<T>(
   };
 }
 
+/**
+ * The same handle with `map` applied to both of its answers, the synchronous one and the settled
+ * one — so a value the plugin overlays (the router's live values, `live.ts`) is what hydration
+ * paints *and* what the result keeps once the load settles, instead of the payload's copy writing
+ * the build's values back a microtask later.
+ */
+export function mapPrerenderHandle<T>(
+  handle: StorefrontPrerenderHandle<T>,
+  map: (data: T | null) => T | null
+): StorefrontPrerenderHandle<T> {
+  return {
+    answered: handle.answered === null ? null : { data: map(handle.answered.data) },
+    settled: handle.settled.then((outcome) => ({ ...outcome, data: map(outcome.data) })),
+  };
+}
+
 /** A framework's own error object, as the one string a `StorefrontResult` carries. */
 export function asyncDataError(caught: unknown): string | null {
   if (caught === null || caught === undefined) return null;

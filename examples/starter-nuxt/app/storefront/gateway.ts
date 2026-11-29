@@ -1,13 +1,14 @@
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 import {
   createCartSession,
+  createCurrencyPreference,
   EldraHttpError,
   type EldraClient,
   type EldraFormDefinition,
 } from '@eldrajs/sdk';
 import { safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
-import { createCurrencyStore, type CurrencyStore } from './currency';
+import { createCurrencyStore, withCurrencyCookie, type CurrencyStore } from './currency';
 import { createHistoryStore, createWishlistStore } from './history';
 import {
   localizeFormDefinition,
@@ -965,6 +966,8 @@ interface GatewayResultOptions {
 }
 
 const NOTHING_REVALIDATING: ReadonlySet<VolatileKey> = new Set<VolatileKey>();
+/** `createGatewayResult`'s "no live values speak for this data" (`undefined` is a currency there). */
+const NOT_SHOWN = Symbol('not shown');
 
 /**
  * `storefront:<method>:<stable JSON of args>` — the key the framework caches a result's first load
@@ -1100,10 +1103,34 @@ function createGatewayResult<T>(
     return loaded;
   }
 
-  watch(options.currency === undefined ? sources : [...sources, options.currency], run, {
-    immediate: true,
-    deep: true,
-  });
+  /**
+   * The currency the live values a router injected (`live.ts`) have put **all** of this result's
+   * data in, spelled as `options.currency` spells it; `NOT_SHOWN` until they have, and again after
+   * any load (a load's answer is in the currency it asked for, and says so itself).
+   */
+  let shownIn: string | undefined | typeof NOT_SHOWN = NOT_SHOWN;
+  /** The sources as the last load read them, to tell a currency switch from a change of what to read. */
+  let loadedSources = '';
+  const sourcesKey = (): string => stableJson(sources.map((source) => source.value));
+
+  watch(
+    options.currency === undefined ? sources : [...sources, options.currency],
+    () => {
+      // A switch to the currency the data is already in has nothing to read: the router answered
+      // the page in it (WS-1528), so a reload would only fetch what is on screen.
+      if (
+        shownIn !== NOT_SHOWN &&
+        options.currency?.value === shownIn &&
+        sourcesKey() === loadedSources
+      ) {
+        return;
+      }
+      shownIn = NOT_SHOWN;
+      loadedSources = sourcesKey();
+      void run();
+    },
+    { immediate: true, deep: true }
+  );
 
   const volatile = options.volatile;
   // Only a result whose first load went through the prerender takes part in the volatile refresh.
@@ -1120,6 +1147,9 @@ function createGatewayResult<T>(
         revalidating.value = keys;
       },
       token: () => generation,
+      shownIn: (currency) => {
+        shownIn = currency;
+      },
     };
     if (volatile !== 'batch') entry.own = volatile;
     options.runtime.register(entry);
@@ -2138,7 +2168,9 @@ export function createGatewayStorefront(
   );
   const following = createCurrencyStore(
     options.commerce ?? null,
-    createCartStore(createGatewayCartOps(client, requestedNow))
+    createCartStore(createGatewayCartOps(client, requestedNow)),
+    // The cookie too, so a site's router serves the next page in the visitor's currency.
+    withCurrencyCookie(createCurrencyPreference())
   );
   built.currency = following.currency;
   const requested = following.currency.requested;
