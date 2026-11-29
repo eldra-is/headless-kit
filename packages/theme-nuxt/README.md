@@ -259,6 +259,30 @@ other public key. On a prerendered site there is nothing for it to override: the
 each page's payload at build.) It is read at build rather than in the browser because every price on
 a prerendered page is formatted against it.
 
+## The theme options, for tools (`eldra:theme-options`)
+
+`setup()` calls one Nuxt hook, once, with the options it hands `@eldrajs/vite-plugin-theme`'s
+plugin — everything `.eldra/manifest.json` is made from (routes, `customPages`, `templates`,
+`templateRoles`, `formSeeds`, `breakpoints`, capabilities, `framework: 'nuxt'`, the theme root):
+
+```ts
+nuxt.hook('eldra:theme-options', (options) => {
+  // Readonly<EldraThemeOptions>; scan it with scanThemeOptions(options, options.themeDir)
+});
+```
+
+Register it before the modules run (`loadNuxt({ ready: false })`, then `nuxt.ready()`). It is
+typed on `NuxtHooks`. Treat the object as read-only: the plugin closes over it. `resolveMessages`
+and `resolveTokens` are set on it later in `setup()`, once the platform reads settle; they shape
+only `virtual:eldra/messages` and `virtual:eldra/tokens.css`, never the manifest, so a tool that
+reads the hook needs neither.
+
+`eldra-theme manifest` is that tool: it loads the theme with `eldra: { manifestOnly: true }` (an
+option for it, not for a theme), which keeps `setup()` from making its build-time platform reads
+(commerce, locales, region, store amounts, messages, design tokens, icons, SEO, site profile, crawl,
+forms, redirects). None of them shapes the manifest, and with credentials in the environment they
+would otherwise go to the gateway.
+
 ## Live ids per prerendered page
 
 Every price and stock value a page renders can carry a live value marker (`data-eldra-live`, the

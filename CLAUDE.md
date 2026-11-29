@@ -182,7 +182,8 @@ which is not shipped in the tarball; the GitHub release carries the same text.
   modules (`./scan` exposes the scanner standalone for `theme-cli`). Built by tsdown. Framework-free
   — must never import a framework or `@eldra-is/*`.
 - `packages/theme-cli` — `@eldrajs/theme-cli`. Node CLI (`eldra-theme`) over `theme-core` and
-  `vite-plugin-theme`: init/scaffold/validate/types/deploy. Built by tsdown; `prepack` copies
+  `vite-plugin-theme`: init/scaffold/validate/manifest/types/deploy. `manifest` loads the theme's
+  own Nuxt (`nuxt/kit` resolved from the theme directory, never a dependency of the CLI). Built by tsdown; `prepack` copies
   `examples/starter-nuxt` into `template/` (git-ignored) so `eldra-theme init` has something to
   scaffold from. Framework-free — must never import a framework or `@eldra-is/*`.
 - `packages/theme-nuxt` — `@eldrajs/theme-nuxt`. Nuxt module wiring `vite-plugin-theme`,

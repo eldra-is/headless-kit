@@ -17,9 +17,10 @@ import { migrationChecks, validMigrationFieldShape } from './migrations';
 import { checkSeedData } from './seedData';
 import { validateFormSeeds } from './formSeeds';
 import { validatePageSeeds, validateTemplateRoles, validateTemplateSeeds } from './templates';
-import { codePointLength, isRecord, stripPlainTextControls } from './util';
+import { codePointLength, isRecord, resolveDeclared, stripPlainTextControls } from './util';
 import type {
   BlockDefinition,
+  EldraThemeOptions,
   LinkKind,
   ManifestRoute,
   ScanOptions,
@@ -1377,6 +1378,7 @@ function toRelative(themeDir: string, path: string): string {
 
 export type {
   DeclaredTemplateSeed,
+  EldraThemeOptions,
   ManifestRoute,
   ManifestTemplateSeed,
   ScanOptions,
@@ -1434,4 +1436,36 @@ export function readPreviousManifest(
   }
   const parsed = readJsonObject(path, themeDir, errors);
   return parsed === null ? undefined : (parsed as unknown as ThemeManifest);
+}
+
+/**
+ * The scan a build makes at `buildStart`, from the plugin's own options: the previous
+ * `.eldra/manifest.json` read as history, every `DeclaredValue` resolved now, and `framework`
+ * defaulted to `vite`. Errors reading the history come first in `errors`. The one code path from
+ * `EldraThemeOptions` to a manifest: `eldraTheme()` calls it, and so does `eldra-theme manifest`,
+ * which is what keeps that command's dry run identical to a build's manifest.
+ */
+export function scanThemeOptions(options: EldraThemeOptions, themeDir: string): ScanResult {
+  const historyErrors: string[] = [];
+  const previousManifest = readPreviousManifest(themeDir, historyErrors);
+  const scan = scanTheme({
+    previousManifest,
+    themeDir,
+    framework: options.framework ?? 'vite',
+    routes: options.routes,
+    customPages: options.customPages,
+    // Resolved on every scan: see `DeclaredValue`.
+    templates: resolveDeclared(options.templates),
+    templateRoles: resolveDeclared(options.templateRoles),
+    formSeeds: resolveDeclared(options.formSeeds),
+    breakpoints: options.breakpoints,
+    capabilities: options.capabilities,
+  });
+  scan.errors.unshift(...historyErrors);
+  return scan;
+}
+
+/** `.eldra/manifest.json`'s bytes, exactly as a build writes and emits them. */
+export function serializeManifest(manifest: ThemeManifest): string {
+  return `${JSON.stringify(manifest, null, 2)}\n`;
 }

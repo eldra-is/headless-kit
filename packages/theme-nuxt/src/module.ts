@@ -174,6 +174,29 @@ export interface ModuleOptions {
   analytics?: AnalyticsOption;
   /** Keeps a landing's campaign `utm_*` tags for cart adds once the visitor agrees (docs/themes.md, Campaign attribution); `false` leaves it out. */
   campaignAttribution?: boolean;
+  /**
+   * Set by `eldra-theme manifest` (through `loadNuxt`'s overrides), not by a theme: the module is
+   * loaded only to read the theme options (the `eldra:theme-options` hook), so `setup()` registers
+   * everything as usual but makes none of its platform reads. None of them shapes the manifest;
+   * skipping them keeps the dry run off the network and free of their fail-soft warnings.
+   */
+  manifestOnly?: boolean;
+}
+
+declare module '@nuxt/schema' {
+  interface NuxtHooks {
+    /**
+     * Called once from this module's `setup()` with the options it hands `eldraTheme()`, the
+     * `@eldrajs/vite-plugin-theme` plugin: everything `.eldra/manifest.json` is made from (routes,
+     * code pages, seeds, roles, form seeds, breakpoints, capabilities, framework, theme root).
+     * `eldra-theme manifest` reads it after `loadNuxt()` and runs the plugin's own scan
+     * (`scanThemeOptions` from `@eldrajs/vite-plugin-theme/scan`) with no Vite build. Treat the
+     * object as read-only: the plugin closes over this exact object. `resolveMessages` and
+     * `resolveTokens` are set on it later in `setup()`; they shape only the virtual modules,
+     * never the manifest.
+     */
+    'eldra:theme-options': (options: Readonly<EldraThemeOptions>) => void | Promise<void>;
+  }
 }
 
 /** The slice of Nitro's runtime context this module reads from `nitro:init`. */
@@ -240,6 +263,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       tailwind: options.tailwind,
       breakpoints: options.breakpoints,
     };
+    await nuxt.callHook('eldra:theme-options', themeOptions);
     addVitePlugin(eldraTheme(themeOptions));
     addKitTranspile(nuxt.options.build.transpile);
     if (options.tailwind === true) {
@@ -662,6 +686,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         content: packageVersion(resolver.resolve('../package.json')),
       },
     ];
+
+    // `eldra-theme manifest` (`manifestOnly`) stops here: none of the platform reads below shapes
+    // the manifest, and its dry run must make no gateway call.
+    if (options.manifestOnly === true) return;
 
     // The store's currency and the organisation's locales, once per build — see
     // `./runtime/commerce.ts` for why they are read here and not in the browser, and why a failure

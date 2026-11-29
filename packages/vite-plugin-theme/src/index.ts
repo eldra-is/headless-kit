@@ -1,4 +1,5 @@
-export { default, resolveDeclared } from './plugin';
+export { default } from './plugin';
+export { resolveDeclared } from './util';
 export { generateBlockTypes } from './blockTypes';
 export { validateFormSeeds } from './formSeeds';
 export {

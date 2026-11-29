@@ -3,6 +3,7 @@ import { defineCommand, runMain } from 'citty';
 import { resolve } from 'node:path';
 import { DeployError, deployTheme } from './commands/deploy';
 import { initTheme } from './commands/init';
+import { writeThemeManifest } from './commands/manifest';
 import { scaffoldBlock } from './commands/scaffold';
 import { generateBlockTypesFile, generateTypes } from './commands/types';
 import { validateTheme } from './commands/validate';
@@ -85,6 +86,29 @@ const main = defineCommand({
             return;
           }
           console.log(`OK — ${blockCount} block${blockCount === 1 ? '' : 's'} valid`);
+        } catch (error) {
+          reportError(error);
+        }
+      },
+    }),
+    manifest: defineCommand({
+      meta: {
+        description:
+          "Write .eldra/manifest.json as a build would, without building (loads the theme's Nuxt config; no gateway reads)",
+      },
+      args: {
+        out: {
+          type: 'string',
+          description: 'where to write it (default .eldra/manifest.json)',
+        },
+      },
+      async run({ args }) {
+        try {
+          const { path, blockCount } = await writeThemeManifest({
+            themeDir: process.cwd(),
+            out: args.out as string | undefined,
+          });
+          console.log(`wrote ${path} (${blockCount} block${blockCount === 1 ? '' : 's'})`);
         } catch (error) {
           reportError(error);
         }
