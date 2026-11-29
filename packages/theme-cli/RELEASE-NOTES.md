@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.2.12](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.11...theme-cli-v0.2.12) (2026-11-29)
+
+
+### Features
+
+* **starter-nuxt:** hydrate with the router's live values, no refresh after load (WS-1528) ([#195](https://github.com/eldra-is/headless-kit/issues/195)) ([a6421fe](https://github.com/eldra-is/headless-kit/commit/a6421feae9fe43bfc0a53dfb906402ccc99902a3))
+
+
+### Bug Fixes
+
+* **starter-nuxt:** the collection's own sort is "Recommended", and the catalogue grid does not offer it (WS-1277) ([#191](https://github.com/eldra-is/headless-kit/issues/191)) ([cbe9365](https://github.com/eldra-is/headless-kit/commit/cbe9365c2f27b089d27637eb02a9d36ee87ab656))
+* **theme-core:** a nested locale map follows the site's default locale; the card hero heading keeps to two lines (WS-1277) ([#189](https://github.com/eldra-is/headless-kit/issues/189)) ([d03b018](https://github.com/eldra-is/headless-kit/commit/d03b0180a6f7b222a82c1640ff1b716302e4fc27))
+* **ui:** a press inside a popup on something unfocusable keeps it open; filter-bar popovers drop their repeated heading (WS-1277) ([#187](https://github.com/eldra-is/headless-kit/issues/187)) ([dd349d3](https://github.com/eldra-is/headless-kit/commit/dd349d31113f7a671e1bbd1f474d4a61562d72a3))
+* **vite-plugin-theme:** seeds may be a function, called on every scan, so a dev server's rescan keeps them current (WS-1277) ([#193](https://github.com/eldra-is/headless-kit/issues/193)) ([bb59f68](https://github.com/eldra-is/headless-kit/commit/bb59f68b5b81072df89369e926c048be19e27bf9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.2
+    * @eldrajs/vite-plugin-theme bumped to 0.4.2
+
 ## [0.2.11](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.10...theme-cli-v0.2.11) (2026-11-28)
 
 

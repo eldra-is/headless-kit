@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.23](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.22...ui-v0.3.23) (2026-11-29)
+
+
+### Features
+
+* **ui,sdk,theme-nuxt:** mark live price and stock values for serve-time rewrite (WS-1525) ([#194](https://github.com/eldra-is/headless-kit/issues/194)) ([dcd72f2](https://github.com/eldra-is/headless-kit/commit/dcd72f2dde1419bb5bc669be2f1c0a0ad20512c5))
+
+
+### Bug Fixes
+
+* **theme-core:** a nested locale map follows the site's default locale; the card hero heading keeps to two lines (WS-1277) ([#189](https://github.com/eldra-is/headless-kit/issues/189)) ([d03b018](https://github.com/eldra-is/headless-kit/commit/d03b0180a6f7b222a82c1640ff1b716302e4fc27))
+* **ui:** a press inside a popup on something unfocusable keeps it open; filter-bar popovers drop their repeated heading (WS-1277) ([#187](https://github.com/eldra-is/headless-kit/issues/187)) ([dd349d3](https://github.com/eldra-is/headless-kit/commit/dd349d31113f7a671e1bbd1f474d4a61562d72a3))
+* **ui:** filter option rows reach the same gutter on both sides; colour rows match checkbox rows (WS-1277) ([#190](https://github.com/eldra-is/headless-kit/issues/190)) ([39ae90d](https://github.com/eldra-is/headless-kit/commit/39ae90d77b7d4699a18259995ffc42bb9139947f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.6
+
 ## [0.3.22](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.21...ui-v0.3.22) (2026-11-28)
 
 
