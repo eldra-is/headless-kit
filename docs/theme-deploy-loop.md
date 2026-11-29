@@ -119,6 +119,11 @@ hreflang](theme-seo.md#sitemapxml-robotstxt-and-hreflang).
 output — `eldra-theme deploy` reads that exact file, not a fresh scan, so what you deploy is what
 you generated, byte for byte.
 
+`eldra-theme manifest` writes the same manifest without generating — no Vite build, no gateway
+call, about half a second on the starter — for a first build that must have the theme's schemas
+and starting pages installed before the generate reads them
+(`examples/starter-nuxt/test/manifestDryRun.spec.ts` pins it byte for byte against the generate's).
+
 ## 4. Deploy
 
 ```sh

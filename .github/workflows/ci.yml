@@ -74,7 +74,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "$BASE...$HEAD")"
-          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|package\.json$|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|vite-plugin-theme|theme-cli|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|package\.json$|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::no change to a package or file the preview parity and generate specs render through; skipped"

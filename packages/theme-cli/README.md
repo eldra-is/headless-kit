@@ -15,6 +15,7 @@ pnpm add -D @eldrajs/theme-cli
 pnpm exec eldra-theme init my-site
 pnpm exec eldra-theme scaffold block hero
 pnpm exec eldra-theme validate
+pnpm exec eldra-theme manifest
 pnpm exec eldra-theme types --schemas page,hero --out generated/eldra.d.ts
 pnpm exec eldra-theme deploy
 ```
@@ -24,6 +25,23 @@ block that fills the SDK's `EldraProductExtensions` registry, so `product.extens
 `--no-sdk-augmentation` in a project that does not depend on `@eldrajs/sdk`; the file then has plain
 interfaces only and never names a module the project cannot resolve. `eldra-theme types --blocks`
 writes only `.eldra/block-types.d.ts`, from the theme's `block.json` files, with no gateway.
+
+### `eldra-theme manifest`
+
+Writes `.eldra/manifest.json` exactly as `nuxi generate` would emit it, without building: the
+theme's page schema, block schemas, seeds, roles and form seeds, for a first build that has to
+install them before the generate can read them. Run it in the theme directory; `--out <path>`
+writes elsewhere (relative to the theme).
+
+It loads the theme's own `nuxt.config` through the theme's own Nuxt (`nuxt/kit`, resolved from the
+theme directory, so the CLI itself depends on no framework), takes the options
+`@eldrajs/theme-nuxt` hands its Vite plugin from the module's `eldra:theme-options` hook, and runs
+the plugin's own scan over them (`scanThemeOptions` from `@eldrajs/vite-plugin-theme/scan`), with the
+previous `.eldra/manifest.json` as history, as a build does. There is no Vite build, and no gateway
+call: the module is loaded with `eldra.manifestOnly`, which skips its build-time platform reads. On
+the starter it takes about half a second. It exits non-zero, with the reason, when Nuxt is not
+installed, the module never reports its options (not in `modules`, or older than this command), or
+the scan fails. Needs `@eldrajs/theme-nuxt` with the `eldra:theme-options` hook.
 
 See [docs/themes.md](../../docs/themes.md) for the full theme integration guide.
 

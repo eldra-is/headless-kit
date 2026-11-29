@@ -8,19 +8,10 @@ import {
 } from '@eldrajs/theme-core/design-tokens';
 import { DEFAULT_LAYOUT_BREAKPOINTS } from '@eldrajs/theme-core/layout';
 import { generateBlockTypes } from './blockTypes';
-import { readPreviousManifest, scanTheme } from './scan';
-import type {
-  BlockDefinition,
-  DeclaredValue,
-  EldraThemeOptions,
-  ScanResult,
-  ThemeManifest,
-} from './types';
+import { scanThemeOptions, serializeManifest } from './scan';
+import type { BlockDefinition, EldraThemeOptions, ScanResult, ThemeManifest } from './types';
 
-/** A `DeclaredValue`, resolved: the function called, or the value as given. */
-export function resolveDeclared<T>(value: DeclaredValue<T> | undefined): T | undefined {
-  return typeof value === 'function' ? (value as () => T)() : value;
-}
+export { resolveDeclared } from './util';
 
 const MANIFEST_ID = 'virtual:eldra/manifest';
 const BLOCKS_ID = 'virtual:eldra/blocks';
@@ -52,22 +43,7 @@ export default function eldraTheme(options: EldraThemeOptions = {}): Plugin {
   };
 
   function rescanOrThrow(failHard: boolean): void {
-    const historyErrors: string[] = [];
-    const previousManifest = readPreviousManifest(themeDir, historyErrors);
-    scan = scanTheme({
-      previousManifest,
-      themeDir,
-      framework: options.framework ?? 'vite',
-      routes: options.routes,
-      customPages: options.customPages,
-      // Resolved on every scan: see `DeclaredValue`.
-      templates: resolveDeclared(options.templates),
-      templateRoles: resolveDeclared(options.templateRoles),
-      formSeeds: resolveDeclared(options.formSeeds),
-      breakpoints: options.breakpoints,
-      capabilities: options.capabilities,
-    });
-    scan.errors.unshift(...historyErrors);
+    scan = scanThemeOptions(options, themeDir);
     if (scan.errors.length > 0 || scan.manifest === null) {
       scan.manifest = null;
       const message = `eldra theme validation failed:\n  ${scan.errors.join('\n  ')}`;
@@ -260,10 +236,6 @@ function writeBlockTypes(
   if (existsSync(path) && readFileSync(path, 'utf8') === content) return;
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
-}
-
-function serializeManifest(manifest: ThemeManifest): string {
-  return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
 interface ProjectedBlockField {

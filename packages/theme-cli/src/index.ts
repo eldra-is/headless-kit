@@ -8,6 +8,13 @@ export type {
   RetiredFieldMigration,
 } from './deployReport';
 export { initTheme } from './commands/init';
+export { ManifestError, writeThemeManifest } from './commands/manifest';
+export type {
+  ManifestLoadNuxt,
+  ManifestNuxt,
+  ManifestOptions,
+  ManifestResult,
+} from './commands/manifest';
 export { scaffoldBlock } from './commands/scaffold';
 export type { ScaffoldBlockOptions } from './commands/scaffold';
 export { generateBlockTypesFile, generateTypes } from './commands/types';
