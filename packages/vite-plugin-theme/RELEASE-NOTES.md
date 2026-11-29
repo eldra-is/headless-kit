@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.2...vite-plugin-theme-v0.4.3) (2026-11-29)
+
+
+### Features
+
+* **theme-cli:** WS-1538 eldra-theme manifest, the build's manifest without a build ([#198](https://github.com/eldra-is/headless-kit/issues/198)) ([304dd28](https://github.com/eldra-is/headless-kit/commit/304dd2865166b82b79e82d243c2b639092e82084))
+
 ## [0.4.2](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.1...vite-plugin-theme-v0.4.2) (2026-11-29)
 
 
