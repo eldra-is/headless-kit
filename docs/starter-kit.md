@@ -693,6 +693,34 @@ against it carries the fixture's real values rather than a skeleton — the same
 storefront does for the real site.) The wiring lives in `app/plugins/eldra-storefront.ts` (Nuxt's
 half) and `app/storefront/refresh.ts`/`volatile.ts` (the framework-free half).
 
+**Live values: when the site's router has already swapped them in (WS-1528).** A router that
+serves the prerendered pages can swap current prices and stock into the HTML it serves (the
+`data-eldra-live` markers, `@eldrajs/sdk`'s "Live value markers") and then injects
+`window.__ELDRA_DATA__ = {gen, currency, values: {product, variant}}` (minor units) at the end of
+`<head>`. When that global is there, for the whole page load (`app/storefront/live.ts`, wired in the
+plugin):
+
+- every prerendered result is painted with those values **before** hydration — the payload's answer
+  goes through `applyVolatileWith` (the same walk as the refresh), minor units turned into the
+  storefront's major units by the currency's own digits (ISK 0, EUR 2) — so hydration renders what
+  the visitor already sees instead of reverting it. A product the values do not name keeps the
+  build's values. Cards take `minPrice`, a product page its `price` and its variant's `stock`;
+- no result joins the volatile refresh and none shows `revalidating`;
+- a client navigation asks `GET /_eldra/live/<path>` for the destination from `router.beforeEach`,
+  beside Nuxt's own `_payload.json` read, and the page's results take the answer when it lands. A
+  404, a 503 or any failure hands **that page's** results to the volatile refresh, which is what the
+  navigation did before; the page after it asks again;
+- a tab restored from the back/forward cache, or visible again after five minutes hidden, asks once
+  more for the page it shows. There is no interval;
+- the visitor's chosen currency is kept in an `eldra_currency` cookie (`Path=/`, a year,
+  `SameSite=Lax`, readable by script) beside `localStorage`, so the router answers the next request in
+  it; a result the values put wholly in that currency does not read the catalogue again when the
+  currency store settles on it after mount.
+
+Without `__ELDRA_DATA__` — the router's live values switched off, a dev server, a Studio preview —
+none of this runs and no `/_eldra/live` request is made: the refresh above, exactly as before. The
+starter has no customer-price read; a business customer's prices would keep their own read.
+
 **What a block owes the prerender: sources that are final at setup time.** A result is cached under
 a key built from its sources' values when it is created, and that key is how the browser finds the
 value the build left for it. A source that says one thing during `nuxi generate` and another a

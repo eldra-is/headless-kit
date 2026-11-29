@@ -71,7 +71,17 @@ export function applyVolatileSnapshots<T>(data: T, snapshots: readonly VolatileS
   if (snapshots.length === 0) return data;
   const byId = new Map<string, VolatileSnapshot>();
   for (const snapshot of snapshots) byId.set(snapshot.id, snapshot);
-  return applyToContainer(data, byId) as T;
+  return applyToContainer(data, (item) => byId.get(item.productId)) as T;
+}
+
+/**
+ * `applyVolatileSnapshots` with the snapshot chosen **per item** rather than per id: the same walk,
+ * the same rules and the same identity guarantees. For a source whose values depend on which shape
+ * is showing the product — the live values a router injects (`live.ts`) carry a product's lowest
+ * price for a card and the first available variant's for a product page. `undefined` keeps the item.
+ */
+export function applyVolatileWith<T>(data: T, snapshotFor: SnapshotFor): T {
+  return applyToContainer(data, snapshotFor) as T;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -119,15 +129,15 @@ function productItemsOf(data: unknown): readonly VolatileItem[] {
 // Applying — every step returns its input unchanged when nothing about it changed
 // ---------------------------------------------------------------------------------------------
 
-function applyToContainer(data: unknown, byId: Map<string, VolatileSnapshot>): unknown {
-  if (isProductItem(data)) return applyToItem(data, byId);
-  if (Array.isArray(data)) return applyToList(data, byId);
+function applyToContainer(data: unknown, snapshotFor: SnapshotFor): unknown {
+  if (isProductItem(data)) return applyToItem(data, snapshotFor);
+  if (Array.isArray(data)) return applyToList(data, snapshotFor);
   if (isRecord(data)) {
     let next: Record<string, unknown> | null = null;
     for (const key of PRODUCT_LIST_KEYS) {
       const list = data[key];
       if (!Array.isArray(list)) continue;
-      const mapped = applyToList(list, byId);
+      const mapped = applyToList(list, snapshotFor);
       if (mapped === list) continue;
       next ??= { ...data };
       next[key] = mapped;
@@ -142,25 +152,28 @@ function applyToContainer(data: unknown, byId: Map<string, VolatileSnapshot>): u
  * (`StorefrontSearchProduct`), and a full product an `inventory` the other two do not. One working
  * type rather than a cast: the applying code only ever needs to know whether a field is there.
  */
-type VolatileItem = Omit<StorefrontProductListItem, 'price'> & {
+export type VolatileItem = Omit<StorefrontProductListItem, 'price'> & {
   /** `null` on the search path, where this merge is the first read rather than a refresh. */
   price: StorefrontPrice | null;
   inventory?: number | null;
 };
 
-function applyToList(list: readonly unknown[], byId: Map<string, VolatileSnapshot>): unknown[] {
+/** Which snapshot, if any, an item takes. */
+export type SnapshotFor = (item: VolatileItem) => VolatileSnapshot | undefined;
+
+function applyToList(list: readonly unknown[], snapshotFor: SnapshotFor): unknown[] {
   let changed = false;
   const next = list.map((entry) => {
     if (!isProductItem(entry)) return entry;
-    const updated = applyToItem(entry, byId);
+    const updated = applyToItem(entry, snapshotFor);
     if (updated !== entry) changed = true;
     return updated;
   });
   return changed ? next : (list as unknown[]);
 }
 
-function applyToItem(item: VolatileItem, byId: Map<string, VolatileSnapshot>): VolatileItem {
-  const snapshot = byId.get(item.productId);
+function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem {
+  const snapshot = snapshotFor(item);
   if (snapshot === undefined) return item;
 
   const price = applyPrice(item.price, snapshot.price);

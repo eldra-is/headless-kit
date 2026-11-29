@@ -1,0 +1,778 @@
+import { nextTick, ref } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { EldraClient } from '@eldrajs/sdk';
+import {
+  applyLiveValues,
+  createLiveValues,
+  fetchLiveData,
+  liveDataUrl,
+  parseLiveData,
+  readInlineLiveData,
+  watchStaleTab,
+  STALE_AFTER_MS,
+  type LiveData,
+} from '../../app/storefront/live';
+import { readCurrencyCookie, withCurrencyCookie } from '../../app/storefront/currency';
+import {
+  createGatewayStorefront,
+  type StorefrontPrerenderHandle,
+} from '../../app/storefront/gateway';
+import { mapPrerenderHandle } from '../../app/storefront/prerender';
+import { createVolatileRefresher } from '../../app/storefront/refresh';
+import type { VolatileRefreshEntry } from '../../app/storefront/refresh';
+import type {
+  StorefrontProduct,
+  StorefrontProductListItem,
+  StorefrontRoute,
+} from '../../app/storefront/types';
+
+/**
+ * Live values (WS-1528): the router's `window.__ELDRA_DATA__` / `/_eldra/live/<path>` answers,
+ * overlaid on the prerendered storefront results before hydration, and today's volatile refresh
+ * whenever they are absent.
+ */
+
+function card(id: string, amount: number, extra: Partial<StorefrontProductListItem> = {}) {
+  return {
+    handle: id,
+    title: `Product ${id}`,
+    url: `/products/${id}`,
+    price: { amount, compareAt: null, from: false },
+    stock: 'in' as const,
+    available: true,
+    productId: id,
+    ...extra,
+  } satisfies StorefrontProductListItem;
+}
+
+function detail(amount: number): StorefrontProduct {
+  return {
+    ...card('p-1', amount),
+    variantId: 'v-1',
+    images: [],
+    options: [],
+    categoryTrail: [],
+    description: '',
+    inventory: 4,
+  };
+}
+
+function liveData(currency: string, overrides: Partial<LiveData['values']> = {}): LiveData {
+  return parseLiveData({
+    gen: 7,
+    currency,
+    values: {
+      product: {},
+      variant: {},
+      ...overrides,
+    },
+  })!;
+}
+
+describe('applyLiveValues — minor units to the storefront’s major units', () => {
+  it('reads ISK with no minor digits and EUR with two', () => {
+    const isk = liveData('ISK', {
+      product: {
+        'p-1': {
+          price: 5990,
+          minPrice: 4990,
+          maxPrice: 5990,
+          available: true,
+          currency: 'ISK',
+        },
+      },
+    });
+    expect(applyLiveValues(card('p-1', 4500), isk, 'ISK').data.price.amount).toBe(4990);
+
+    const eur = liveData('EUR', {
+      product: {
+        'p-1': {
+          minPrice: 1999,
+          maxPrice: 1999,
+          compareAt: 2499,
+          available: true,
+          currency: 'EUR',
+        },
+      },
+    });
+    const next = applyLiveValues(
+      [card('p-1', 18, { price: { amount: 18, currency: 'EUR' } })],
+      eur,
+      'ISK'
+    );
+    expect(next.data[0]!.price).toEqual({
+      amount: 19.99,
+      compareAt: 24.99,
+      currency: 'EUR',
+    });
+    expect(next.covered).toBe(true);
+  });
+
+  it('gives a product page its first available variant’s price and that variant’s stock line', () => {
+    const live = liveData('ISK', {
+      product: {
+        'p-1': {
+          price: 6000,
+          minPrice: 5000,
+          maxPrice: 6000,
+          available: true,
+          currency: 'ISK',
+        },
+      },
+      variant: {
+        'v-1': { price: 6000, available: true, stock: 'low', currency: 'ISK' },
+      },
+    });
+    const next = applyLiveValues(detail(5800), live, 'ISK').data;
+    expect(next.price.amount).toBe(6000);
+    expect(next.stock).toBe('low');
+    // Stock counts are not in the live values, so the page keeps its own.
+    expect(next.inventory).toBe(4);
+  });
+
+  it('moves a price the build wrote in the store’s currency into the visitor’s, keeping `from`', () => {
+    const live = liveData('EUR', {
+      product: {
+        'p-1': {
+          minPrice: 1250,
+          maxPrice: 1500,
+          available: false,
+          currency: 'EUR',
+        },
+      },
+    });
+    const grid = {
+      items: [card('p-1', 1800, { price: { amount: 1800, from: true } })],
+      total: 1,
+      facets: { price: { min: 1800, max: 2200 } },
+    };
+    const next = applyLiveValues(grid, live, 'ISK').data;
+    expect(next.items[0]!.price).toEqual({
+      amount: 12.5,
+      compareAt: null,
+      from: true,
+      currency: 'EUR',
+    });
+    expect(next.items[0]!.available).toBe(false);
+    expect(next.items[0]!.stock).toBe('out');
+    // The price span is the store's currency's, as a read in EUR would leave it out.
+    expect(next.facets.price).toBeUndefined();
+  });
+
+  it('marks a record in another currency than the answer as not sold in it', () => {
+    const live = liveData('EUR', {
+      product: {
+        'p-1': {
+          minPrice: 4990,
+          maxPrice: 4990,
+          available: true,
+          currency: 'ISK',
+        },
+      },
+    });
+    expect(applyLiveValues(card('p-1', 4500), live, 'ISK').data.price).toMatchObject({
+      amount: 4990,
+      soldInCurrency: false,
+    });
+  });
+
+  it('keeps baked data for ids it does not name, at the very same reference', () => {
+    const items = [card('p-1', 10), card('p-2', 20)];
+    const live = liveData('ISK', {
+      product: {
+        'p-2': { minPrice: 25, maxPrice: 25, available: true, currency: 'ISK' },
+      },
+    });
+    const next = applyLiveValues(items, live, 'ISK');
+    expect(next.data[0]).toBe(items[0]);
+    expect(next.data[1]!.price.amount).toBe(25);
+    expect(next.covered).toBe(false);
+    // Values equal to the build's change nothing at all.
+    const same = liveData('ISK', {
+      product: {
+        'p-1': { minPrice: 10, maxPrice: 10, available: true, currency: 'ISK' },
+      },
+    });
+    expect(applyLiveValues(items, same, 'ISK').data).toBe(items);
+  });
+
+  it('reads no data from what is not the router’s shape', () => {
+    expect(parseLiveData(null)).toBeNull();
+    expect(parseLiveData({ currency: 'isk', values: {} })).toBeNull();
+    expect(readInlineLiveData({})).toBeNull();
+    const parsed = parseLiveData({
+      gen: 1,
+      currency: 'ISK',
+      values: {
+        product: {
+          good: { minPrice: 1, maxPrice: 1, available: true },
+          bad: { minPrice: 'x' },
+        },
+      },
+    });
+    expect(Object.keys(parsed!.values.product)).toEqual(['good']);
+    expect(parsed!.values.product.good!.currency).toBe('ISK');
+    expect(
+      readInlineLiveData({
+        __ELDRA_DATA__: { gen: 1, currency: 'ISK', values: {} },
+      })
+    ).not.toBeNull();
+  });
+});
+
+describe('fetchLiveData', () => {
+  it('asks `/_eldra/live/<path>`, and answers null for a 404, a 503 and a failure', async () => {
+    expect(liveDataUrl('/products/x', 'EUR')).toBe('/_eldra/live/products/x?currency=EUR');
+    expect(liveDataUrl('/')).toBe('/_eldra/live/');
+    const urls: string[] = [];
+    const answer = (status: number, body: unknown = {}) =>
+      (async (url: string) => {
+        urls.push(url);
+        return new Response(JSON.stringify(body), { status });
+      }) as unknown as typeof fetch;
+    const body = {
+      gen: 1,
+      currency: 'ISK',
+      values: { product: {}, variant: {} },
+    };
+    expect(await fetchLiveData('/a', { fetch: answer(200, body) })).toMatchObject({
+      currency: 'ISK',
+    });
+    expect(await fetchLiveData('/a', { fetch: answer(404) })).toBeNull();
+    expect(await fetchLiveData('/a', { fetch: answer(503) })).toBeNull();
+    const failing = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(await fetchLiveData('/a', { fetch: failing })).toBeNull();
+    expect(urls).toEqual(['/_eldra/live/a', '/_eldra/live/a', '/_eldra/live/a']);
+  });
+});
+
+/** A storefront result's refresh entry, over a plain box. */
+function entryOver<T>(initial: T): {
+  entry: VolatileRefreshEntry;
+  box: { data: T; token: number; shownIn: Array<string | undefined> };
+} {
+  const box = {
+    data: initial,
+    token: 1,
+    shownIn: [] as Array<string | undefined>,
+  };
+  return {
+    box,
+    entry: {
+      read: () => box.data,
+      write: (next) => {
+        box.data = next as T;
+      },
+      setRevalidating: () => {},
+      token: () => box.token,
+      shownIn: (currency) => box.shownIn.push(currency),
+    },
+  };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
+const P1_ISK = liveData('ISK', {
+  product: {
+    'p-1': { minPrice: 12, maxPrice: 12, available: true, currency: 'ISK' },
+  },
+});
+
+describe('createLiveValues — the page load', () => {
+  it('without inline values is today’s behaviour: the refresh, and no live read at all', async () => {
+    const fallback = vi.fn();
+    const fetchLive = vi.fn(async () => P1_ISK);
+    const live = createLiveValues({
+      inline: null,
+      base: 'ISK',
+      fetch: fetchLive,
+      currentPath: () => '/',
+      fallback,
+    });
+    const { entry, box } = entryOver([card('p-1', 10)]);
+    live.register(entry);
+    live.navigate('/products/p-1');
+    await live.refresh();
+    expect(live.enabled).toBe(false);
+    expect(fallback).toHaveBeenCalledWith(entry);
+    expect(fetchLive).not.toHaveBeenCalled();
+    const baked = box.data;
+    expect(live.overlay(baked)).toBe(baked);
+  });
+
+  it('paints the inline values, says which currency, and refreshes nothing', () => {
+    const fallback = vi.fn();
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: async () => null,
+      currentPath: () => '/',
+      fallback,
+    });
+    expect(live.overlay([card('p-1', 10)])[0]!.price.amount).toBe(12);
+    const { entry, box } = entryOver([card('p-1', 10)]);
+    live.register(entry);
+    expect(box.data[0]!.price.amount).toBe(12);
+    expect(box.shownIn).toEqual([undefined]);
+    expect(fallback).not.toHaveBeenCalled();
+  });
+
+  it('asks for a navigation’s values when it starts, before the page has a result', async () => {
+    const answer = deferred<LiveData | null>();
+    const paths: string[] = [];
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: (path) => {
+        paths.push(path);
+        return answer.promise;
+      },
+      currentPath: () => '/products/p-1',
+      fallback: vi.fn(),
+    });
+    live.navigate('/products/p-1');
+    // In flight beside the payload, before any block of the destination exists.
+    expect(paths).toEqual(['/products/p-1']);
+    const { entry, box } = entryOver(detail(10));
+    live.register(entry);
+    expect(box.data.price.amount).toBe(10);
+    answer.resolve(
+      liveData('ISK', {
+        product: {
+          'p-1': {
+            price: 15,
+            minPrice: 15,
+            maxPrice: 15,
+            available: true,
+            currency: 'ISK',
+          },
+        },
+      })
+    );
+    await nextTick();
+    expect(box.data.price.amount).toBe(15);
+  });
+
+  it('hands a page whose read fails to the refresh, and leaves a reloaded result alone', async () => {
+    const answer = deferred<LiveData | null>();
+    const fallback = vi.fn();
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: () => answer.promise,
+      currentPath: () => '/b',
+      fallback,
+    });
+    live.navigate('/b');
+    const { entry } = entryOver([card('p-1', 10)]);
+    live.register(entry);
+    answer.resolve(null);
+    await nextTick();
+    expect(fallback).toHaveBeenCalledExactlyOnceWith(entry);
+    // A result registered after the failure goes straight to the refresh too.
+    const late = entryOver([card('p-2', 10)]);
+    live.register(late.entry);
+    expect(fallback).toHaveBeenLastCalledWith(late.entry);
+
+    // A result that reloaded (its own live read) is not overwritten by a later answer.
+    const again = deferred<LiveData | null>();
+    const second = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: () => again.promise,
+      currentPath: () => '/c',
+      fallback: vi.fn(),
+    });
+    second.navigate('/c');
+    const reloaded = entryOver([card('p-1', 10)]);
+    second.register(reloaded.entry);
+    reloaded.box.token = 2;
+    again.resolve(P1_ISK);
+    await nextTick();
+    expect(reloaded.box.data[0]!.price.amount).toBe(10);
+  });
+
+  it('drops the answer for a page the visitor has already left', async () => {
+    const first = deferred<LiveData | null>();
+    const answers = [first.promise, Promise.resolve(null)];
+    const fallback = vi.fn();
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: () => answers.shift()!,
+      currentPath: () => '/b',
+      fallback,
+    });
+    live.navigate('/a');
+    const left = entryOver([card('p-1', 10)]);
+    live.register(left.entry);
+    live.navigate('/b');
+    first.resolve(P1_ISK);
+    await nextTick();
+    expect(left.box.data[0]!.price.amount).toBe(10);
+    expect(fallback).not.toHaveBeenCalledWith(left.entry);
+  });
+
+  it('refreshes a stale page once, however often it is asked meanwhile', async () => {
+    const answer = deferred<LiveData | null>();
+    const fetchLive = vi.fn(() => answer.promise);
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: fetchLive,
+      currentPath: () => '/',
+      fallback: vi.fn(),
+    });
+    const { entry, box } = entryOver([card('p-1', 10)]);
+    live.register(entry);
+    const one = live.refresh();
+    const two = live.refresh();
+    expect(fetchLive).toHaveBeenCalledTimes(1);
+    answer.resolve(
+      liveData('ISK', {
+        product: {
+          'p-1': {
+            minPrice: 30,
+            maxPrice: 30,
+            available: true,
+            currency: 'ISK',
+          },
+        },
+      })
+    );
+    await Promise.all([one, two]);
+    expect(box.data[0]!.price.amount).toBe(30);
+  });
+});
+
+describe('watchStaleTab', () => {
+  function fakeTab() {
+    const listeners = new Map<string, (event: Event) => void>();
+    const target = {
+      addEventListener: (type: string, listener: (event: Event) => void) =>
+        listeners.set(type, listener),
+      removeEventListener: (type: string) => listeners.delete(type),
+    };
+    const doc = {
+      visibilityState: 'visible' as DocumentVisibilityState,
+      ...target,
+    };
+    return { listeners, target, doc };
+  }
+
+  it('fires once on a back/forward-cache restore, and not on an ordinary pageshow', () => {
+    const tab = fakeTab();
+    const onStale = vi.fn();
+    watchStaleTab(tab.target as never, tab.doc as never, onStale);
+    tab.listeners.get('pageshow')!({ persisted: false } as unknown as Event);
+    expect(onStale).not.toHaveBeenCalled();
+    tab.listeners.get('pageshow')!({ persisted: true } as unknown as Event);
+    expect(onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires once when the tab comes back after more than five minutes hidden', () => {
+    const tab = fakeTab();
+    const onStale = vi.fn();
+    let now = 0;
+    const stop = watchStaleTab(tab.target as never, tab.doc as never, onStale, {
+      now: () => now,
+    });
+    const toggle = (state: DocumentVisibilityState) => {
+      tab.doc.visibilityState = state;
+      tab.listeners.get('visibilitychange')!({} as Event);
+    };
+    toggle('hidden');
+    now += 60_000;
+    toggle('visible');
+    expect(onStale).not.toHaveBeenCalled();
+    toggle('hidden');
+    now += STALE_AFTER_MS + 1;
+    toggle('visible');
+    toggle('visible');
+    expect(onStale).toHaveBeenCalledTimes(1);
+    stop();
+    expect(tab.listeners.size).toBe(0);
+  });
+});
+
+describe('the `eldra_currency` cookie', () => {
+  function jar(initial = '') {
+    const writes: string[] = [];
+    let cookies = initial;
+    return {
+      writes,
+      get cookie() {
+        return cookies;
+      },
+      set cookie(value: string) {
+        writes.push(value);
+        const [pair] = value.split(';');
+        cookies = value.includes('Max-Age=0') ? '' : pair!;
+      },
+    };
+  }
+  function memory(initial: string | null = null) {
+    let stored = initial;
+    return {
+      read: () => stored,
+      remember: (code: string) => {
+        stored = code;
+      },
+      forget: () => {
+        stored = null;
+      },
+    };
+  }
+
+  it('is written beside the stored choice: the whole site, a year, Lax, readable by script', () => {
+    const cookies = jar();
+    const preference = withCurrencyCookie(memory(), cookies);
+    preference.remember('EUR');
+    expect(cookies.writes).toEqual(['eldra_currency=EUR; Path=/; Max-Age=31536000; SameSite=Lax']);
+    expect(readCurrencyCookie(cookies)).toBe('EUR');
+    preference.forget();
+    expect(cookies.writes[1]).toBe('eldra_currency=; Path=/; Max-Age=0; SameSite=Lax');
+    expect(readCurrencyCookie(cookies)).toBeNull();
+  });
+
+  it('copies an older stored choice into the cookie, and reads the cookie when storage has none', () => {
+    const cookies = jar();
+    expect(withCurrencyCookie(memory('USD'), cookies).read()).toBe('USD');
+    expect(readCurrencyCookie(cookies)).toBe('USD');
+    expect(withCurrencyCookie(memory(), jar('a=1; eldra_currency=EUR')).read()).toBe('EUR');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Through the gateway storefront, the way the plugin wires it
+// ---------------------------------------------------------------------------------------------
+
+function fakeRoute(): StorefrontRoute {
+  return {
+    productHandle: null,
+    collectionHandle: null,
+    orderToken: null,
+    query: null,
+    page: 1,
+    sort: null,
+    columns: null,
+    filters: {},
+    setQuery: () => {},
+  } as unknown as StorefrontRoute;
+}
+
+const META = { page: 1, pageSize: 24, total: 1, totalPages: 1, rows: 1 };
+
+function listingClient(): {
+  client: EldraClient;
+  reads: Array<Record<string, unknown>>;
+} {
+  const reads: Array<Record<string, unknown>> = [];
+  const client = {
+    catalog: {
+      listProducts: async (query: Record<string, unknown>) => {
+        reads.push(query);
+        return {
+          data: [
+            {
+              id: 'p-1',
+              slug: 'p-1',
+              title: 'P',
+              status: 'ACTIVE',
+              minPrice: 4500,
+              maxPrice: 4500,
+            },
+          ],
+          meta: META,
+        };
+      },
+      listCollectionProducts: async (_slug: string, query: Record<string, unknown>) => {
+        reads.push(query);
+        return {
+          data: [
+            {
+              id: 'p-1',
+              slug: 'p-1',
+              title: 'P',
+              status: 'ACTIVE',
+              minPrice: 4500,
+              maxPrice: 4500,
+            },
+          ],
+          meta: META,
+        };
+      },
+    },
+  } as unknown as EldraClient;
+  return { client, reads };
+}
+
+const COMMERCE = {
+  currency: 'ISK',
+  currencies: ['ISK', 'EUR'],
+  taxInclusivePricing: true,
+  defaultTaxRate: 0.24,
+} as never;
+
+/** A browser hydrating `payload`, with or without the router's inline values. */
+function hydrate(payload: Record<string, unknown>, inline: LiveData | null) {
+  const { client, reads } = listingClient();
+  // Reached through the closure once the storefront below exists, as the plugin's refresher does.
+  const refresher = createVolatileRefresher(
+    (ids) => source.catalog.volatileByIds(ids),
+    () => {}
+  );
+  const live = createLiveValues({
+    inline,
+    base: 'ISK',
+    fetch: async () => null,
+    currentPath: () => '/',
+    fallback: (entry) => refresher.register(entry),
+  });
+  const prerender = <T>(key: string): StorefrontPrerenderHandle<T> => {
+    const value = payload[key] as T | null;
+    const handle = {
+      answered: { data: value },
+      settled: Promise.resolve({ data: value, error: null }),
+    };
+    return live.enabled ? mapPrerenderHandle(handle, (data) => live.overlay(data)) : handle;
+  };
+  const source = createGatewayStorefront(client, {
+    route: fakeRoute(),
+    commerce: COMMERCE,
+    runtime: { prerender, register: (entry) => live.register(entry) },
+  });
+  return { source, reads, refresher };
+}
+
+/** What the build left in the payload for one collection grid. */
+async function buildPayload(): Promise<{
+  payload: Record<string, unknown>;
+  key: string;
+}> {
+  const { client } = listingClient();
+  const payload: Record<string, unknown> = {};
+  const loads: Array<Promise<unknown>> = [];
+  createGatewayStorefront(client, {
+    route: fakeRoute(),
+    commerce: COMMERCE,
+    runtime: {
+      prerender<T>(key: string, load: () => Promise<T | null>) {
+        const settled = load().then((data) => {
+          payload[key] = data;
+          return { data, error: null };
+        });
+        loads.push(settled);
+        return { answered: null, settled };
+      },
+    },
+  }).catalog.collectionProducts(ref({ slug: 'knit' }), ref({ page: 1, pageSize: 24 }));
+  await Promise.all(loads);
+  return { payload, key: Object.keys(payload)[0]! };
+}
+
+async function settle(): Promise<void> {
+  for (let turn = 0; turn < 16; turn += 1) await nextTick();
+}
+
+describe('gateway storefront — live values over the payload', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('hydrates with the live values, keeps them once the load settles, and refreshes nothing', async () => {
+    const { payload } = await buildPayload();
+    const { source, reads, refresher } = hydrate(
+      payload,
+      liveData('ISK', {
+        product: {
+          'p-1': {
+            minPrice: 4990,
+            maxPrice: 4990,
+            available: true,
+            currency: 'ISK',
+          },
+        },
+      })
+    );
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    // Synchronously, before the first client render.
+    expect(grid.data.value?.items[0]?.price.amount).toBe(4990);
+    await settle();
+    expect(grid.data.value?.items[0]?.price.amount).toBe(4990);
+    await refresher.refresh();
+    expect(grid.revalidating.value.size).toBe(0);
+    expect(reads).toEqual([]);
+  });
+
+  it('without live values hydrates the build’s values and refreshes them, as before', async () => {
+    const { payload } = await buildPayload();
+    const { source, reads, refresher } = hydrate(payload, null);
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    expect(grid.data.value?.items[0]?.price.amount).toBe(4500);
+    await refresher.refresh();
+    expect(reads.map((read) => read.filter)).toEqual([['id:in:p-1']]);
+  });
+
+  it('does not read the catalogue again when the visitor’s currency is the one the router answered in', async () => {
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => (key === 'eldra.currency' ? 'EUR' : null),
+      setItem: () => {},
+      removeItem: () => {},
+    });
+    const { payload } = await buildPayload();
+    const eur = liveData('EUR', {
+      product: {
+        'p-1': {
+          minPrice: 3000,
+          maxPrice: 3000,
+          available: true,
+          currency: 'EUR',
+        },
+      },
+    });
+    const { source, reads } = hydrate(payload, eur);
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    expect(grid.data.value?.items[0]?.price).toMatchObject({
+      amount: 30,
+      currency: 'EUR',
+    });
+    await source.currency.start(async () => null);
+    await settle();
+    expect(source.currency.requested.value).toBe('EUR');
+    expect(reads).toEqual([]);
+    expect(grid.data.value?.items[0]?.price.amount).toBe(30);
+  });
+
+  it('still reads the catalogue when the visitor’s currency is not the one the router answered in', async () => {
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => (key === 'eldra.currency' ? 'EUR' : null),
+      setItem: () => {},
+      removeItem: () => {},
+    });
+    const { payload } = await buildPayload();
+    const { source, reads } = hydrate(payload, P1_ISK);
+    source.catalog.collectionProducts(ref({ slug: 'knit' }), ref({ page: 1, pageSize: 24 }));
+    await source.currency.start(async () => null);
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR' });
+  });
+});
