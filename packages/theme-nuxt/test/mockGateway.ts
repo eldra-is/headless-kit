@@ -422,6 +422,9 @@ const listResponse = (data: unknown[]) => ({
 export function startMockGateway(
   options: {
     missingRouteTemplateSchema?: boolean;
+    /** Answer the page schema's reads 404, as Core does for an organisation whose first deploy has
+     *  not installed it yet (WS-1536). */
+    missingPageSchema?: boolean;
     /** Answer a request carrying `X-Preview-Token` or `X-Preview-Session` from `DRAFT_PAGES`, the
      *  way Core serves the draft perspective only to a preview credential; a session's CMS answers
      *  also carry `Eldra-Preview: draft`, as Core's do. Without it every request reads `PAGES`. */
@@ -523,6 +526,12 @@ export function startMockGateway(
       } else if (req.headers['x-org-id'] !== '3fa85f64-5717-4562-b3fc-2c963f66afa6') {
         res.statusCode = 400;
         res.end(JSON.stringify({ error: 'missing org id' }));
+      } else if (
+        options.missingPageSchema === true &&
+        url.pathname.startsWith('/cms/v1/schema/page/entry')
+      ) {
+        res.statusCode = 404;
+        res.end(JSON.stringify({ detail: 'schema not found', errorId: 'NOT_FOUND' }));
       } else if (url.pathname === '/cms/v1/schema/page/entry') {
         for (const page of Object.values(pages)) recordServedEntryIds(page);
         res.end(JSON.stringify(listResponse(Object.values(pages))));

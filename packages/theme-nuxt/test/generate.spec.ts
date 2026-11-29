@@ -475,6 +475,32 @@ describe('theme-nuxt nuxi generate', () => {
     }
   });
 
+  it('builds an organisation that has no page schema yet, rather than failing (WS-1536)', async () => {
+    const firstGateway = await startMockGateway({ missingPageSchema: true });
+    try {
+      rmSync(join(fixtureDir, '.nuxt'), { recursive: true, force: true });
+      rmSync(join(fixtureDir, '.output'), { recursive: true, force: true });
+      const result = await execa(nuxi, ['generate'], {
+        cwd: fixtureDir,
+        env: {
+          ELDRA_GATEWAY_URL: firstGateway.url,
+          ELDRA_ORG_ID: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          ELDRA_BUILD_TARGET: 'preview',
+        },
+        timeout: 300_000,
+        all: true,
+      });
+
+      expect(result.all).toContain('no "page" schema yet');
+      expect(existsSync(output('index.html'))).toBe(true);
+      expect(existsSync(output('.eldra/manifest.json'))).toBe(true);
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        firstGateway.server.close((error) => (error ? reject(error) : resolve()))
+      );
+    }
+  }, 360_000);
+
   it('keeps static pages renderable while an upgraded site awaits its route-template schema', async () => {
     const upgradeGateway = await startMockGateway({ missingRouteTemplateSchema: true });
     try {
