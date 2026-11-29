@@ -43,6 +43,7 @@ import eldraTheme, {
 import type { LayoutBreakpoints } from '@eldrajs/theme-core/layout';
 import { catalogDocRouteRefs, listCatalogDocs, type CatalogRouteKind } from './runtime/catalog';
 import { resolveBuildTarget } from './buildTarget';
+import { addKitTranspile } from './kitTranspile';
 import { resolveAnalyticsConfig, type AnalyticsOption } from './runtime/analytics';
 import { readCrawlSettings, type CrawlSetting } from './runtime/crawl';
 import { buildCrawlFiles, type CrawlRoute } from './runtime/crawlOutput';
@@ -240,6 +241,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       breakpoints: options.breakpoints,
     };
     addVitePlugin(eldraTheme(themeOptions));
+    addKitTranspile(nuxt.options.build.transpile);
     if (options.tailwind === true) {
       nuxt.options.css.push('virtual:eldra/tailwind-theme.css');
     }
