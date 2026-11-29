@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.3](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.2...theme-nuxt-v0.5.3) (2026-11-29)
+
+
+### Features
+
+* **ui,sdk,theme-nuxt:** mark live price and stock values for serve-time rewrite (WS-1525) ([#194](https://github.com/eldra-is/headless-kit/issues/194)) ([dcd72f2](https://github.com/eldra-is/headless-kit/commit/dcd72f2dde1419bb5bc669be2f1c0a0ad20512c5))
+
+
+### Bug Fixes
+
+* **theme-nuxt:** a build for an organisation with no page schema yet builds the theme's own routes (WS-1536) ([#197](https://github.com/eldra-is/headless-kit/issues/197)) ([d31931f](https://github.com/eldra-is/headless-kit/commit/d31931f35f4dae79c2149836a9e0e33e756b6858))
+* **theme-nuxt:** transpile the kit's packages so a published theme prerenders (WS-1521) ([#196](https://github.com/eldra-is/headless-kit/issues/196)) ([b8fc0c5](https://github.com/eldra-is/headless-kit/commit/b8fc0c51f6c37d131764f0a5375bd4828208cec5))
+* **vite-plugin-theme:** seeds may be a function, called on every scan, so a dev server's rescan keeps them current (WS-1277) ([#193](https://github.com/eldra-is/headless-kit/issues/193)) ([bb59f68](https://github.com/eldra-is/headless-kit/commit/bb59f68b5b81072df89369e926c048be19e27bf9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.6
+    * @eldrajs/theme-core bumped to 0.4.2
+    * @eldrajs/theme-vue bumped to 0.2.10
+    * @eldrajs/vite-plugin-theme bumped to 0.4.2
+
 ## [0.5.2](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.1...theme-nuxt-v0.5.2) (2026-11-28)
 
 

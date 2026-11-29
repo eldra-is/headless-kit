@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.1...theme-core-v0.4.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **theme-core:** a nested locale map follows the site's default locale; the card hero heading keeps to two lines (WS-1277) ([#189](https://github.com/eldra-is/headless-kit/issues/189)) ([d03b018](https://github.com/eldra-is/headless-kit/commit/d03b0180a6f7b222a82c1640ff1b716302e4fc27))
+
 ## [0.4.1](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.0...theme-core-v0.4.1) (2026-11-28)
 
 

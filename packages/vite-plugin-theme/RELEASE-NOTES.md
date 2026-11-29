@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.2](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.1...vite-plugin-theme-v0.4.2) (2026-11-29)
+
+
+### Features
+
+* **ui,sdk,theme-nuxt:** mark live price and stock values for serve-time rewrite (WS-1525) ([#194](https://github.com/eldra-is/headless-kit/issues/194)) ([dcd72f2](https://github.com/eldra-is/headless-kit/commit/dcd72f2dde1419bb5bc669be2f1c0a0ad20512c5))
+
+
+### Bug Fixes
+
+* **vite-plugin-theme:** seeds may be a function, called on every scan, so a dev server's rescan keeps them current (WS-1277) ([#193](https://github.com/eldra-is/headless-kit/issues/193)) ([bb59f68](https://github.com/eldra-is/headless-kit/commit/bb59f68b5b81072df89369e926c048be19e27bf9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.2
+
 ## [0.4.1](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.0...vite-plugin-theme-v0.4.1) (2026-11-28)
 
 

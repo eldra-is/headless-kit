@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.5...sdk-v0.5.6) (2026-11-29)
+
+
+### Features
+
+* **ui,sdk,theme-nuxt:** mark live price and stock values for serve-time rewrite (WS-1525) ([#194](https://github.com/eldra-is/headless-kit/issues/194)) ([dcd72f2](https://github.com/eldra-is/headless-kit/commit/dcd72f2dde1419bb5bc669be2f1c0a0ad20512c5))
+
 ## [0.5.5](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.4...sdk-v0.5.5) (2026-11-28)
 
 
