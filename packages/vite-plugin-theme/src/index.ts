@@ -1,4 +1,4 @@
-export { default } from './plugin';
+export { default, resolveDeclared } from './plugin';
 export { generateBlockTypes } from './blockTypes';
 export { validateFormSeeds } from './formSeeds';
 export {
@@ -21,6 +21,7 @@ export type {
   DeclaredTemplateSeed,
   DeclaredTemplateSeedBlock,
   DeclaredThemeCodePage,
+  DeclaredValue,
   EldraLinkTree,
   EldraLinkTreeCards,
   EldraLinkTreeSections,

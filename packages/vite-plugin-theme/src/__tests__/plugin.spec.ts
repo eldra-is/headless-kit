@@ -435,6 +435,50 @@ interface CallablePlugin {
   }): [] | undefined;
 }
 
+describe('eldraTheme — seeds declared as a function', () => {
+  /**
+   * A long-running dev server (Storybook's, `nuxi dev`) rescans on every block-file change and
+   * rewrites `.eldra/manifest.json`. Seeds passed as a value were the ones its config captured at
+   * start-up, so an edit to a seed's source since then was written back out of the manifest. A
+   * function is called on every scan, so the rescan writes the seeds as they are now.
+   */
+  it('calls it on every scan, so a hot update writes the seeds as they are now', () => {
+    const root = copyFixture('valid-theme');
+    let heading = 'Before';
+    const plugin = eldraTheme({
+      framework: 'nuxt',
+      themeDir: root,
+      templates: () => [
+        {
+          routePattern: '/products/:slug',
+          schemaApiId: 'catalog:product',
+          title: 'Product',
+          blocks: [{ id: 'hero-1', apiId: 'hero', data: { heading } }],
+        },
+      ],
+      templateRoles: { header: { apiId: 'hero', data: {} }, footer: { apiId: 'hero', data: {} } },
+    }) as unknown as CallablePlugin;
+    const error = vi.fn();
+    plugin.configResolved({ root, command: 'serve', logger: { error } });
+    plugin.buildStart();
+    expect(error).not.toHaveBeenCalled();
+    const written = (): ThemeManifest =>
+      JSON.parse(readFileSync(join(root, '.eldra', 'manifest.json'), 'utf8')) as ThemeManifest;
+    expect(JSON.stringify(written().templates)).toContain('"Before"');
+
+    heading = 'After';
+    plugin.handleHotUpdate({
+      file: join(root, 'blocks', 'hero', 'block.json'),
+      server: {
+        moduleGraph: { getModuleById: (id) => ({ id }), invalidateModule: () => {} },
+        ws: { send: vi.fn() },
+      },
+    });
+    expect(JSON.stringify(written().templates)).toContain('"After"');
+    expect(JSON.stringify(written().templates)).not.toContain('"Before"');
+  });
+});
+
 function readJavaScript(directory: string): string {
   let output = '';
   for (const name of readdirSync(directory)) {

@@ -515,28 +515,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const fixtures = new Map<string, PageFixture>();
-const fields = new Map<string, ManifestField[]>();
+// Read from disk on every call, never cached: `nuxt.config.ts` and `.storybook/main.ts` pass the
+// seeds as functions the theme plugin calls on each scan, and a long-running dev server's rescan
+// must see a fixture as it is now, not as it was when the config loaded.
 
 function pageFixture(name: string): PageFixture {
-  let fixture = fixtures.get(name);
-  if (fixture === undefined) {
-    fixture = readJson<PageFixture>(`../pages/${name}.page.json`);
-    fixtures.set(name, fixture);
-  }
-  return fixture;
+  return readJson<PageFixture>(`../pages/${name}.page.json`);
 }
 
 /** A block's declared fields, read straight from its `block.json` — the
  * scanner copies them into the manifest verbatim, so these *are* the manifest
  * field types the media walk needs. */
 function blockFields(apiId: string): ManifestField[] {
-  let declared = fields.get(apiId);
-  if (declared === undefined) {
-    declared = fieldList(readJson<{ fields?: unknown }>(`../blocks/${apiId}/block.json`).fields);
-    fields.set(apiId, declared);
-  }
-  return declared;
+  return fieldList(readJson<{ fields?: unknown }>(`../blocks/${apiId}/block.json`).fields);
 }
 
 function readJson<T>(relative: string): T {
