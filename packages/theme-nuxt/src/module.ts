@@ -425,9 +425,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // consulted for the default locale alone.
       const locale = normalizeLocale(options.locale);
       const [pages, templates] = await Promise.all([
-        listAllEntries(client, options.pageSchema, locale),
+        listPageEntries(client, options.pageSchema, locale),
         listRouteTemplateEntries(client, options.routeTemplateSchema, locale),
       ]);
+      // With no builder pages yet, the home page is still built from the theme's own routes.
+      if (pages.length === 0) ctx.routes.add('/');
       const generated = new Set<string>();
       /**
        * One content path, prerendered once per locale: unprefixed for the locale served at `/`,
@@ -823,6 +825,28 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 });
 
 export default eldraModule;
+
+async function listPageEntries(
+  client: EldraClient,
+  schemaApiId: string,
+  locale?: string
+): Promise<EntryDoc[]> {
+  try {
+    return await listAllEntries(client, schemaApiId, locale);
+  } catch (error) {
+    // An organisation's page schema is installed by its first deploy, from this build's own
+    // manifest: a first build (an Eldra Sandbox build of a newly connected repository) runs before
+    // it exists. No page schema means no builder pages yet, not a broken build (WS-1536).
+    if (error instanceof EldraClientError && error.status === 404) {
+      console.warn(
+        `[eldra] no "${schemaApiId}" schema yet: building the theme's own routes only; ` +
+          'the deploy installs the schema and its starting pages'
+      );
+      return [];
+    }
+    throw error;
+  }
+}
 
 async function listRouteTemplateEntries(
   client: EldraClient,
