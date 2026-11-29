@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.4](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.3...theme-nuxt-v0.5.4) (2026-11-29)
+
+
+### Features
+
+* **theme-cli:** WS-1538 eldra-theme manifest, the build's manifest without a build ([#198](https://github.com/eldra-is/headless-kit/issues/198)) ([304dd28](https://github.com/eldra-is/headless-kit/commit/304dd2865166b82b79e82d243c2b639092e82084))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/vite-plugin-theme bumped to 0.4.3
+
 ## [0.5.3](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.2...theme-nuxt-v0.5.3) (2026-11-29)
 
 
