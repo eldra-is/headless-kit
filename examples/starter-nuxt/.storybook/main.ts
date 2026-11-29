@@ -46,10 +46,12 @@ const config: StorybookConfig = {
         themeDir,
         framework: 'nuxt',
         tailwind: false,
-        templates: starterSeeds(),
-        templateRoles: starterTemplateRoles(),
+        // Functions, called on every scan: this dev server rescans on every block-file change and
+        // rewrites `.eldra/manifest.json`, and seeds captured at start-up wrote stale ones back.
+        templates: starterSeeds,
+        templateRoles: starterTemplateRoles,
         // Declared for the same reason: this instance writes `.eldra/manifest.json` too.
-        formSeeds: starterFormSeeds(),
+        formSeeds: starterFormSeeds,
       }),
     ];
     config.resolve = {

@@ -9,7 +9,18 @@ import {
 import { DEFAULT_LAYOUT_BREAKPOINTS } from '@eldrajs/theme-core/layout';
 import { generateBlockTypes } from './blockTypes';
 import { readPreviousManifest, scanTheme } from './scan';
-import type { BlockDefinition, EldraThemeOptions, ScanResult, ThemeManifest } from './types';
+import type {
+  BlockDefinition,
+  DeclaredValue,
+  EldraThemeOptions,
+  ScanResult,
+  ThemeManifest,
+} from './types';
+
+/** A `DeclaredValue`, resolved: the function called, or the value as given. */
+export function resolveDeclared<T>(value: DeclaredValue<T> | undefined): T | undefined {
+  return typeof value === 'function' ? (value as () => T)() : value;
+}
 
 const MANIFEST_ID = 'virtual:eldra/manifest';
 const BLOCKS_ID = 'virtual:eldra/blocks';
@@ -49,9 +60,10 @@ export default function eldraTheme(options: EldraThemeOptions = {}): Plugin {
       framework: options.framework ?? 'vite',
       routes: options.routes,
       customPages: options.customPages,
-      templates: options.templates,
-      templateRoles: options.templateRoles,
-      formSeeds: options.formSeeds,
+      // Resolved on every scan: see `DeclaredValue`.
+      templates: resolveDeclared(options.templates),
+      templateRoles: resolveDeclared(options.templateRoles),
+      formSeeds: resolveDeclared(options.formSeeds),
       breakpoints: options.breakpoints,
       capabilities: options.capabilities,
     });

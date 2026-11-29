@@ -30,9 +30,11 @@ import {
 } from '@eldrajs/theme-core';
 import { createEldraClient as createEldraCommerceClient } from '@eldrajs/sdk';
 import eldraTheme, {
+  resolveDeclared,
   type DeclaredFormSeed,
   type DeclaredSeed,
   type DeclaredThemeCodePage,
+  type DeclaredValue,
   type EldraThemeOptions,
   type ManifestRoute,
   type ManifestTemplateRoles,
@@ -90,16 +92,18 @@ export interface ModuleOptions {
    * and static pages (`{ page: { slug }, title, blocks }`, at most 16) in one
    * list. A seed is ignored once the site has a template for its route pattern,
    * or a page with its slug, so nothing a merchant has edited is overwritten by
-   * a later deploy. */
-  templates?: DeclaredSeed[];
+   * a later deploy. A function is called on every scan, so `nuxi dev` writes the seeds as they
+   * are on disk now rather than as they were when the config loaded (`DeclaredValue`). */
+  templates?: DeclaredValue<DeclaredSeed[]>;
   /** The block data behind the `header`/`footer` roles the declared
    * `templates` layouts may reference. See that package's changelog for the
-   * validation rules. */
-  templateRoles?: ManifestTemplateRoles;
+   * validation rules. A value or a function, as `templates`. */
+  templateRoles?: DeclaredValue<ManifestTemplateRoles>;
   /** The forms a site is created with on its first deploy (at most 8). The build also reads each
    * one's definition from the platform and bakes it into the site, so a form renders with no
-   * request in the visitor's browser. Never overwrites a form the merchant has edited. */
-  formSeeds?: DeclaredFormSeed[];
+   * request in the visitor's browser. Never overwrites a form the merchant has edited. A value or
+   * a function, as `templates`. */
+  formSeeds?: DeclaredValue<DeclaredFormSeed[]>;
   /** Further form keys to bake at build time, for forms a theme references that it does not seed
    * (a merchant-made form a block names by default). Each read is independently fail-soft. */
   forms?: string[];
@@ -714,7 +718,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       nuxt.options.dev
         ? Promise.resolve({} as FormDefinitions)
         : readFormDefinitions(platformClient, [
-            ...(options.formSeeds ?? []).map((seed) => seed.key),
+            ...(resolveDeclared(options.formSeeds) ?? []).map((seed) => seed.key),
             ...(options.forms ?? []),
           ]),
       // The redirect rules are a tenth read on the same terms (build-only, fail-soft): they become

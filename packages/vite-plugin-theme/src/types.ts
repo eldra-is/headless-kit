@@ -559,6 +559,14 @@ export interface ScanOptions {
   breakpoints?: LayoutBreakpoints;
 }
 
+/**
+ * A declared value, or a function that returns it. A function is called on **every** scan — the
+ * first one and each rescan a dev server makes on a theme file change — so a long-running Vite or
+ * Storybook dev server writes `.eldra/manifest.json` from the seeds as they are on disk now, rather
+ * than from a value captured when its config was loaded. A plain value is used as given, every time.
+ */
+export type DeclaredValue<T> = T | (() => T);
+
 export interface EldraThemeOptions {
   framework?: string;
   /** The runtime's capabilities, set by a framework wrapper; see `ThemeManifestCapabilities`. */
@@ -572,15 +580,15 @@ export interface EldraThemeOptions {
    * `/<slug>` whose `required` blocks the author cannot delete. A seed is
    * ignored once the site has a template for its pattern, or a page with its
    * slug, so a merchant's edits are never overwritten. */
-  templates?: DeclaredSeed[];
+  templates?: DeclaredValue<DeclaredSeed[]>;
   /** The block data behind the `header`/`footer` roles the declared
    * `templates` layouts may reference. Required for a role once any template
    * seed's layout places it. */
-  templateRoles?: ManifestTemplateRoles;
+  templateRoles?: DeclaredValue<ManifestTemplateRoles>;
   /** The forms a site is created with on its first deploy (at most 8): fields with a label per
    * locale, and which of notify/confirm/subscribe a submission triggers. Never overwrites a
    * form the merchant has edited. */
-  formSeeds?: DeclaredFormSeed[];
+  formSeeds?: DeclaredValue<DeclaredFormSeed[]>;
   /** Theme source root. Nuxt 4 sets Vite's root to app/, so adapters pass rootDir explicitly. */
   themeDir?: string;
   /** Opt in to the Tailwind v4 virtual theme module; false keeps Tailwind entirely optional. */
