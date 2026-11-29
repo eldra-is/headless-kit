@@ -11,6 +11,7 @@ export default defineConfig({
     'format/display-names': 'src/format/display-names.ts',
     'format/intl': 'src/format/intl.ts',
     tokens: 'src/tokens.ts',
+    live: 'src/live.ts',
   },
   format: 'esm',
   platform: 'neutral',

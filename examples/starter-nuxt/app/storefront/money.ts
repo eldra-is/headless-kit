@@ -1,4 +1,5 @@
 import type { ComputedRef } from 'vue';
+import { liveMoneyAttributes, type LiveKind, type LiveMoneyField } from '@eldrajs/sdk/live';
 import {
   createNumberFormat,
   currencyFractionDigits,
@@ -224,13 +225,32 @@ export function useMoney(): {
   /** `currency` is the amount's own (`StorefrontPrice.currency`, a cart's or an order's); absent, the store's. */
   format: (amount: number, currency?: string) => string;
   minor: (amount: number, currency?: string) => number;
+  /**
+   * The live value marker attributes (`@eldrajs/sdk/live`) for an element whose text is
+   * `format(amount, currency)` — a price inside a sentence, where no `<Price>` can mark it. `{}`
+   * for an id outside the grammar.
+   */
+  live: (
+    record: { kind: LiveKind; id: string; field: LiveMoneyField },
+    amount: number,
+    currency?: string
+  ) => Record<string, string>;
   currency: ComputedRef<string | undefined>;
 } {
   const currency = useStoreCurrency();
   const locale = useEldraUiLocale();
+  const minor = (amount: number, own?: string) =>
+    toMinorUnits(amount, own ?? currency.value, locale.value);
   return {
     format: (amount, own) => formatMoney(amount, own ?? currency.value, locale.value),
-    minor: (amount, own) => toMinorUnits(amount, own ?? currency.value, locale.value),
+    minor,
+    live: (record, amount, own) =>
+      liveMoneyAttributes({
+        ...record,
+        minor: minor(amount, own),
+        currency: own ?? currency.value,
+        locale: locale.value,
+      }),
     currency,
   };
 }

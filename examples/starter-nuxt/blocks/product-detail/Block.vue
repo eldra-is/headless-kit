@@ -71,7 +71,8 @@ import { useWishlist } from '../../app/composables/useWishlist';
 import { useStorefrontFeedback } from '../../app/composables/useStorefrontFeedback';
 import { CART_ADD_TOAST_ID, isOutOfStock, WISHLIST_TOAST_ID } from '../../app/storefront/feedback';
 import { roundMoney, useMoney } from '../../app/storefront/money';
-import { useI18n } from 'vue-i18n';
+import { I18nT, useI18n } from 'vue-i18n';
+import { liveStateAttributes } from '@eldrajs/sdk/live';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
@@ -289,6 +290,20 @@ const formattedPrice = computed(() =>
     : money.format(product.value.price.amount, product.value.price.currency)
 );
 
+/**
+ * Live value markers (`@eldrajs/sdk/live`) for the price inside the Add to cart label: the same
+ * record and amount the `<Price>` above it marks, on a span holding exactly `formattedPrice`.
+ */
+const formattedPriceLive = computed(() =>
+  product.value === null
+    ? {}
+    : money.live(
+        { kind: 'product', id: product.value.productId, field: 'price' },
+        product.value.price.amount,
+        product.value.price.currency
+      )
+);
+
 /** No price in the visitor's currency: shown, but not for sale until they shop in the default. */
 const notSold = computed(() => product.value?.price.soldInCurrency === false);
 const shopperCurrency = computed(() => storefront.currency.active.value ?? '');
@@ -483,6 +498,24 @@ const addToCartLabel = computed(() => {
   if (isBackorder.value) return t('product.backorder');
   return t('product.addToCart', { price: formattedPrice.value });
 });
+/** The label is the one that carries the price, so the price is drawn as its own marked span. */
+const addToCartShowsPrice = computed(
+  () => !notSoldAnywhere.value && !notSold.value && !soldOut.value && !isBackorder.value
+);
+/**
+ * The button's live availability marker: the sold-out state decides what it does (Notify me rather
+ * than Add to cart), so a router can tell the baked state from the current one.
+ */
+const addToCartLive = computed(() =>
+  product.value === null
+    ? {}
+    : liveStateAttributes({
+        kind: 'product',
+        id: product.value.productId,
+        field: 'available',
+        state: !soldOut.value,
+      })
+);
 
 /** The site's own wishlist page (`/wishlist`, seeded from `pages/wishlist.page.json`) — the same destination the header's
  *  heart has, and the only place a saved list can be looked at. */
@@ -773,6 +806,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :currency="product.price.currency"
                 :revalidating="priceRevalidating"
                 :classes="{ current: 'text-[1.5rem] font-semibold' }"
+                :live-id="product.productId"
               />
               <Badge
                 v-if="saving && !notSold"
@@ -844,6 +878,8 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :revalidating="stockRevalidating"
                 :class="stockClass"
                 :classes="STOCK_CLASSES"
+                :live-id="product.variantId"
+                live-kind="variant"
               />
               <span
                 v-if="stockLine.noteKey"
@@ -897,11 +933,22 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                   :loading="cartBusy"
                   :disabled="notSoldAnywhere"
                   :label="addToCartLabel"
+                  v-bind="addToCartLive"
                 >
                   <template v-if="soldOut" #leadingIcon>
                     <EldraIcon name="mail" size="md" />
                   </template>
-                  {{ addToCartLabel }}
+                  <!-- One wrapping span, so the label stays one inline run inside the button. -->
+                  <I18nT
+                    v-if="addToCartShowsPrice"
+                    keypath="product.addToCart"
+                    tag="span"
+                    scope="global"
+                    ><template #price
+                      ><span v-bind="formattedPriceLive">{{ formattedPrice }}</span></template
+                    ></I18nT
+                  >
+                  <template v-else>{{ addToCartLabel }}</template>
                 </Button>
               </div>
             </div>

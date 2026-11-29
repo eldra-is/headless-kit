@@ -56,6 +56,13 @@ export interface ProductCardProduct {
   available?: boolean;
   /** A currency code: the product has no price in it. Replaces the price with a line saying so and turns quick add off. */
   notSoldIn?: string | null;
+  /**
+   * The catalogue product's id, for live value markers (`@eldrajs/sdk/live`). Given, the card's
+   * root carries `data-eldra-live="product:<id>:available"` with `data-eldra-state="true|false"`,
+   * and its `Price` marks the amount as `price` (`minPrice` with `price.from`) and `compareAt`.
+   * Omitted, nothing is marked.
+   */
+  liveId?: string | null;
 }
 
 /** The parts a consumer can restyle through `classes`, named as the spec's anatomy names them,

@@ -120,6 +120,53 @@ later call while it is installed returns one that does nothing. Dates in a zone 
 runtime's default included, stay with the runtime and can print in English; pass `timeZone: 'UTC'`.
 Lists, relative times, names and sorting are not patched; use the functions above.
 
+## Live value markers
+
+A prerendered storefront page keeps its prices and stock baked in, and marks each one so a router
+can swap in current values when it serves the page (Cloudflare `HTMLRewriter`). The baked text is
+always the fallback: a router that cannot read a value leaves the element as it is. `./live` is the
+grammar, framework-free and DOM-free, for the components that write markers, the build that
+collects them and the Worker that rewrites them.
+
+The marker goes on **the element whose text is the value** (or whose state it is), never on a
+container of other text:
+
+| Attribute             | On          | Value                                                                      |
+| --------------------- | ----------- | -------------------------------------------------------------------------- |
+| `data-eldra-live`     | every value | `<kind>:<id>:<field>`                                                      |
+| `data-eldra-minor`    | money       | the baked amount, an integer in minor units                                |
+| `data-eldra-currency` | money       | ISO 4217; absent when the store published none (a plain decimal)           |
+| `data-eldra-locale`   | money       | the BCP 47 tag the text was written in                                     |
+| `data-eldra-narrow`   | money       | present when the narrow sign was used (`kr 4,800` rather than `ISK 4,800`) |
+| `data-eldra-state`    | state       | `available`: `true` or `false`; `stock`: `in`, `low`, `out`, `preorder`    |
+| `data-eldra-quantity` | `stock`     | the baked unit count, when the page showed one                             |
+
+- `kind` is `product` or `variant`; `id` is the catalogue record's id, `[A-Za-z0-9._-]` only (an id
+  outside that gets no marker at all).
+- `field` is a money field — `price` (what the product or variant sells at; for a product, its first
+  available variant's, as the product read answers), `compareAt`, `minPrice` (a "from" price),
+  `maxPrice` — or a state field, `available` or `stock`.
+- One marker per element. Where one element shows two values (an Add to cart button that is the
+  availability and has the price in its label), the price is its own marked span inside it.
+
+```html
+<span
+  data-eldra-live="product:3fa8…:price"
+  data-eldra-minor="4800"
+  data-eldra-locale="is-IS"
+  data-eldra-currency="ISK"
+  >4.800 kr.</span
+>
+<button data-eldra-live="product:3fa8…:available" data-eldra-state="true">…</button>
+```
+
+`formatMinorAmount(minor, { currency, locale, narrowSymbol })` (in `./format`) is the exact text
+`@eldrajs/ui`'s `Price` renders for an amount, and `formatLiveMoney(getAttribute, minor)` (in
+`./live`) writes a fresh amount from a marked element's own attributes with it. Also in `./live`:
+`liveMarker`, `parseLiveMarker`, `liveMoneyAttributes`, `liveStateAttributes` (what a component
+binds) and `collectLiveIds(html)`, every product and variant id a rendered page marks.
+`@eldrajs/theme-nuxt` writes those per prerendered route into `.eldra/live-ids.json`.
+
 ## What is in the client
 
 | Group       | Methods                                                                                                                                                                       |

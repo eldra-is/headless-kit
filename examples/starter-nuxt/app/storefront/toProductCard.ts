@@ -90,6 +90,9 @@ export function toProductCard(
     colours: item.colours,
     badge: isSale ? { variant: 'sale' } : item.isNew === true ? { variant: 'new' } : null,
     available: item.available,
+    // The live value markers' record (`@eldrajs/sdk/live`): the card's price and sold-out state are
+    // the catalogue product's, so a router can swap in current ones at serve time.
+    ...(item.productId ? { liveId: item.productId } : {}),
   };
 }
 

@@ -1,2 +1,3 @@
 export { comparator, compareIcelandic } from './compare';
-export { formatPrice, numberFormat } from './number';
+export { currencyMinorDigits, formatMinorAmount, formatPrice, numberFormat } from './number';
+export type { MinorAmountFormat } from './number';

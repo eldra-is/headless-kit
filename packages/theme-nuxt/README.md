@@ -259,6 +259,30 @@ other public key. On a prerendered site there is nothing for it to override: the
 each page's payload at build.) It is read at build rather than in the browser because every price on
 a prerendered page is formatted against it.
 
+## Live ids per prerendered page
+
+Every price and stock value a page renders can carry a live value marker (`data-eldra-live`, the
+grammar in `@eldrajs/sdk`'s README, "Live value markers"; `@eldrajs/ui`'s `Price`, `StockBadge` and
+`ProductCard` write them when given the record's id). So that a router rewriting a page at serve time
+knows which records' current values to read, the build scans each prerendered HTML page for
+markers (Nitro's `prerender:generate`) and writes one file into the static output,
+`.eldra/live-ids.json`:
+
+```json
+{
+  "version": 1,
+  "routes": {
+    "/products/oat": { "product": ["3fa8…"], "variant": ["9c1e…"] },
+    "/en-US/products/oat": { "product": ["3fa8…"], "variant": ["9c1e…"] }
+  }
+}
+```
+
+The keys are the paths Nitro prerendered (each locale prefix its own), the ids sorted and once
+each; a page that marks nothing is left out, and a build that marks nothing writes `"routes": {}`.
+The runtime's capabilities name `liveValues: 1`; the manifest declares them once
+`DECLARE_MANIFEST_CAPABILITIES` is on (see `docs/themes.md`, draft preview).
+
 ## Which locales the site serves
 
 The module reads the organisation's configured content locales once, during the build, and puts

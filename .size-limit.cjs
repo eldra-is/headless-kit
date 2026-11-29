@@ -82,6 +82,13 @@ module.exports = [
     import: '{ resolveTokens }',
     limit: '40 kB',
   },
+  // Live value markers (WS-1525): the grammar and the HTML scan alone carry no CLDR data.
+  {
+    name: '@eldrajs/sdk/live — collectLiveIds',
+    path: 'packages/sdk/dist/live.js',
+    import: '{ collectLiveIds }',
+    limit: '1 kB',
+  },
   {
     name: '@eldrajs/sdk/format — compareIcelandic',
     path: 'packages/sdk/dist/format.js',

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { liveStateAttributes } from '@eldrajs/sdk/live';
 import { useMessages } from '../../composables/useMessages';
 import { ALERT_TRIANGLE_PATHS } from '../../icons/paths';
 import ValueText from '../internal/ValueText.vue';
@@ -15,6 +16,8 @@ const props = withDefaults(defineProps<StockBadgeProps>(), {
   revalidating: false,
   announce: true,
   classes: undefined,
+  liveId: undefined,
+  liveKind: undefined,
 });
 
 const messages = useMessages();
@@ -118,6 +121,20 @@ const spinnerClass = computed(() => [
  * the visual state stay.
  */
 const srStatusClass = computed(() => ['eldra:sr-only', props.classes?.srStatus]);
+
+/** Live value markers (`StockBadgeProps.liveId`): on the root, whose icon, colour and words are
+ *  all the one state. Nothing at all without a `liveId`. */
+const live = computed(() =>
+  props.liveId
+    ? liveStateAttributes({
+        kind: props.liveKind ?? 'product',
+        id: props.liveId,
+        field: 'stock',
+        state: props.level,
+        quantity: props.quantity,
+      })
+    : {}
+);
 const srStatusText = computed(() => (props.revalidating ? messages.value.updatingStock : ''));
 </script>
 
@@ -128,6 +145,7 @@ const srStatusText = computed(() => (props.revalidating ? messages.value.updatin
     data-part="root"
     :class="rootClass"
     :aria-busy="revalidating ? 'true' : undefined"
+    v-bind="live"
   >
     <svg
       data-part="icon"

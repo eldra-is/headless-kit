@@ -1,0 +1,190 @@
+import { formatMinorAmount } from '@eldrajs/sdk/format';
+import { collectLiveIds } from '@eldrajs/sdk/live';
+import { createSSRApp, h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountWith } from '../../../test/mount';
+import { currencyFractionDigits, formatCurrency } from '../../../utils/number-format';
+import StockBadge from '../../badge/StockBadge.vue';
+import ProductCard from '../../product-card/ProductCard.vue';
+import Price from '../Price.vue';
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+const CASES = [
+  ['ISK', 'is-IS'],
+  ['ISK', 'en-US'],
+  ['EUR', 'en-US'],
+  ['EUR', 'is-IS'],
+  ['USD', 'en-US'],
+  ['USD', 'is-IS'],
+] as const;
+const AMOUNTS = [0, 5, 4800, 123456, 99999999];
+
+/** What `Price` wrote before it formatted through `formatMinorAmount` (WS-1525). */
+function legacyText(minor: number, currency: string, locale: string, narrow: boolean): string {
+  const digits = currencyFractionDigits(currency, locale);
+  return formatCurrency(minor / 10 ** digits, locale, currency, narrow, digits, digits);
+}
+
+describe('Price — the shared formatter', () => {
+  for (const narrowSymbol of [false, true]) {
+    it.each(CASES)(
+      `%s under %s (narrow ${narrowSymbol}) reads as formatMinorAmount`,
+      (currency, locale) => {
+        for (const amount of AMOUNTS) {
+          const wrapper = mountWith(Price, {
+            props: { amount, compareAt: amount + 100, currency, locale, narrowSymbol },
+          });
+          const shared = formatMinorAmount(amount, { currency, locale, narrowSymbol });
+          expect(wrapper.get('[data-part="currentValue"]').text()).toBe(shared);
+          expect(wrapper.get('[data-part="compareAtValue"]').text()).toBe(
+            formatMinorAmount(amount + 100, { currency, locale, narrowSymbol })
+          );
+          expect(shared).toBe(legacyText(amount, currency, locale, narrowSymbol));
+          wrapper.unmount();
+        }
+      }
+    );
+  }
+
+  it('keeps the no-currency and rejected-code fallbacks', () => {
+    expect(
+      mountWith(Price, { props: { amount: 123456, locale: 'en-US' } })
+        .get('[data-part="currentValue"]')
+        .text()
+    ).toBe('1,234.56');
+    expect(
+      mountWith(Price, { props: { amount: 123456, locale: 'en-US', currency: 'XYZ1' } })
+        .get('[data-part="currentValue"]')
+        .text()
+    ).toBe('1,234.56 XYZ1');
+  });
+});
+
+describe('Price — live value markers', () => {
+  it('marks nothing without a liveId', () => {
+    const wrapper = mountWith(Price, {
+      props: { amount: 4800, compareAt: 6000, currency: 'USD', locale: 'en-US' },
+    });
+    expect(wrapper.html()).not.toContain('data-eldra-live');
+    expect(wrapper.html()).not.toContain('data-eldra-minor');
+  });
+
+  it('marks the current and compare-at amounts on the elements holding their text', () => {
+    const wrapper = mountWith(Price, {
+      props: {
+        amount: 4800,
+        compareAt: 6000,
+        currency: 'USD',
+        locale: 'en-US',
+        liveId: 'v1',
+        liveKind: 'variant',
+      },
+    });
+    const current = wrapper.get('[data-part="currentValue"]');
+    expect(current.attributes()).toMatchObject({
+      'data-eldra-live': 'variant:v1:price',
+      'data-eldra-minor': '4800',
+      'data-eldra-currency': 'USD',
+      'data-eldra-locale': 'en-US',
+    });
+    expect(current.attributes()).not.toHaveProperty('data-eldra-narrow');
+    expect(current.text()).toBe('$48.00');
+    const compareAt = wrapper.get('[data-part="compareAtValue"]');
+    expect(compareAt.attributes('data-eldra-live')).toBe('variant:v1:compareAt');
+    expect(compareAt.attributes('data-eldra-minor')).toBe('6000');
+  });
+
+  it('marks a "from" price as minPrice, and says when the sign is narrow', () => {
+    const wrapper = mountWith(Price, {
+      props: {
+        amount: 4800,
+        from: true,
+        currency: 'ISK',
+        locale: 'en-US',
+        narrowSymbol: true,
+        liveId: 'p1',
+      },
+    });
+    const current = wrapper.get('[data-part="currentValue"]');
+    expect(current.attributes('data-eldra-live')).toBe('product:p1:minPrice');
+    expect(current.attributes('data-eldra-narrow')).toBe('');
+    expect(wrapper.find('[data-part="compareAtValue"]').exists()).toBe(false);
+  });
+
+  it('marks nothing for an id outside the grammar', () => {
+    const wrapper = mountWith(Price, { props: { amount: 4800, currency: 'USD', liveId: 'a:b' } });
+    expect(wrapper.html()).not.toContain('data-eldra-live');
+  });
+});
+
+describe('StockBadge — live value markers', () => {
+  it('marks nothing without a liveId', () => {
+    expect(mountWith(StockBadge, { props: { level: 'low', quantity: 3 } }).html()).not.toContain(
+      'data-eldra-live'
+    );
+  });
+
+  it('marks the root with the level and quantity', () => {
+    const wrapper = mountWith(StockBadge, {
+      props: { level: 'low', quantity: 3, liveId: 'v2', liveKind: 'variant' },
+    });
+    expect(wrapper.attributes()).toMatchObject({
+      'data-eldra-live': 'variant:v2:stock',
+      'data-eldra-state': 'low',
+      'data-eldra-quantity': '3',
+    });
+  });
+});
+
+describe('ProductCard — live value markers', () => {
+  const product = {
+    title: 'Oat jumper',
+    url: '/products/oat',
+    price: { amount: 4800, compareAt: 6000, from: true },
+  };
+
+  it('marks nothing without a liveId', () => {
+    const wrapper = mountWith(ProductCard, { props: { product, currency: 'USD' } });
+    expect(wrapper.html()).not.toContain('data-eldra-live');
+  });
+
+  it('marks availability on the root and the price inside', () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: { ...product, liveId: 'p7', available: false }, currency: 'USD' },
+    });
+    expect(wrapper.get('article').attributes()).toMatchObject({
+      'data-eldra-live': 'product:p7:available',
+      'data-eldra-state': 'false',
+    });
+    expect(wrapper.get('[data-part="currentValue"]').attributes('data-eldra-live')).toBe(
+      'product:p7:minPrice'
+    );
+    expect(wrapper.get('[data-part="compareAtValue"]').attributes('data-eldra-live')).toBe(
+      'product:p7:compareAt'
+    );
+  });
+});
+
+describe('live value markers — server render', () => {
+  it('renders markers a build can collect without a DOM', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h('div', [
+            h(ProductCard, {
+              product: { title: 'Oat', url: '/p/oat', price: { amount: 4800 }, liveId: 'p1' },
+              currency: 'USD',
+            }),
+            h(StockBadge, { level: 'in', liveId: 'v1', liveKind: 'variant' }),
+            h(Price, { amount: 100, currency: 'USD' }),
+          ]),
+      })
+    );
+    expect(collectLiveIds(html)).toEqual({ product: ['p1'], variant: ['v1'] });
+    expect(html).toContain('data-eldra-live="product:p1:price" data-eldra-minor="4800"');
+  });
+});

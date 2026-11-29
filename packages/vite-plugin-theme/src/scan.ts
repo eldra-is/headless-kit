@@ -79,6 +79,7 @@ const validateBlockJson = ajv.compile(blockJsonSchema);
 /** Every capability this version knows, at the version it knows. */
 const THEME_MANIFEST_CAPABILITIES: Readonly<Record<keyof ThemeManifestCapabilities, 1>> = {
   draftPreview: 1,
+  liveValues: 1,
 };
 
 /**

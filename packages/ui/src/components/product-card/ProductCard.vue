@@ -3,6 +3,7 @@ import { computed, normalizeClass } from 'vue';
 import { useHeadingTag } from '../../composables/useHeadingTag';
 import { useMessages } from '../../composables/useMessages';
 import Image from '../image/Image.vue';
+import { liveStateAttributes } from '@eldrajs/sdk/live';
 import Price from '../price/Price.vue';
 import Rating from '../rating/Rating.vue';
 import Badge from '../badge/Badge.vue';
@@ -50,6 +51,19 @@ const messages = useMessages();
 /** Spec "Product card" → Variants, "Sold out" row. Drives the media opacity, the badge-stack
  * outline "Sold out" badge, and the quick-add area's disabled state. */
 const isSoldOut = computed(() => props.product.available === false);
+
+/** Live value markers (`ProductCardProduct.liveId`): the sold-out state is the whole card's —
+ *  media, badge and quick add — so it is marked on the root. */
+const liveAvailable = computed(() =>
+  props.product.liveId
+    ? liveStateAttributes({
+        kind: 'product',
+        id: props.product.liveId,
+        field: 'available',
+        state: !isSoldOut.value,
+      })
+    : {}
+);
 const notSoldIn = computed(() => props.product.notSoldIn || null);
 
 /**
@@ -343,7 +357,14 @@ const skeletonClass = computed(() => [
     </div>
   </div>
 
-  <article v-else data-eldra-ui :data-eldra-scope="eldra.scope" data-part="root" :class="rootClass">
+  <article
+    v-else
+    data-eldra-ui
+    :data-eldra-scope="eldra.scope"
+    data-part="root"
+    :class="rootClass"
+    v-bind="liveAvailable"
+  >
     <div data-part="media" :class="mediaClass">
       <Image
         :media="product.featuredImage"
@@ -399,6 +420,7 @@ const skeletonClass = computed(() => [
           :locale="locale"
           :revalidating="revalidating"
           :announce="announce"
+          :live-id="product.liveId"
         />
       </div>
       <p v-if="showVendorLine && !vendorAbove" data-part="vendor" :class="vendorClass">
@@ -408,7 +430,12 @@ const skeletonClass = computed(() => [
         <Rating :value="ratingValue" :count="ratingCount" />
       </div>
       <div v-if="showStockLine" data-part="stockLine" :class="stockLineClass">
-        <StockBadge :level="stockLevel" :revalidating="revalidating" :announce="announce" />
+        <StockBadge
+          :level="stockLevel"
+          :revalidating="revalidating"
+          :announce="announce"
+          :live-id="product.liveId"
+        />
       </div>
       <template v-if="showSwatchesResolved">
         <div data-part="swatches" :class="swatchesClass" aria-hidden="true">
