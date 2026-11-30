@@ -703,14 +703,15 @@ describe('RadioGroup — states', () => {
 });
 
 describe('RadioGroup — the focus ring', () => {
-  it('draws the ring on the radio, in every layout', () => {
-    for (const layout of ['vertical', 'row', 'cards'] as const) {
+  it('draws the ring on the radio in the plain layouts', () => {
+    for (const layout of ['vertical', 'row'] as const) {
       const wrapper = mountWith(RadioGroup, {
         props: { legend: 'Shipping method', options: SHIPPING, layout },
       });
       const classes = wrapper.find('[data-part="radio"]').classes();
       expect(classes).toContain('eldra:eldra-focus');
       expect(classes).toContain('eldra:eldra-focus-proxy');
+      expect(option(wrapper).className).not.toContain('eldra:eldra-focus');
       wrapper.unmount();
     }
   });
@@ -721,11 +722,14 @@ describe('RadioGroup — the focus ring', () => {
     wrapper.unmount();
   });
 
-  it('draws no focus ring around the card itself', () => {
+  it('draws the ring around the card, not the radio inside it', () => {
     const wrapper = mountWith(RadioGroup, {
       props: { legend: 'Shipping method', options: SHIPPING, layout: 'cards' },
     });
-    expect(option(wrapper).className).not.toContain('eldra:eldra-focus');
+    const card = option(wrapper).className;
+    expect(card).toContain('eldra:eldra-focus');
+    expect(card).toContain('eldra:eldra-focus-proxy');
+    expect(wrapper.find('[data-part="radio"]').classes()).not.toContain('eldra:eldra-focus');
     wrapper.unmount();
   });
 });
