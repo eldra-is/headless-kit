@@ -232,11 +232,13 @@ module.exports = [
   // Raised 178 kB -> 179 kB for the amount parser and editor `UnitInput` reads every edit with
   // (WS-1390), less the keydown handling it replaced: measured at 178.35 kB.
   // Raised 179 kB -> 180 kB when the two above met in one tree: measured at 179.71 kB.
+  // Raised 180 kB -> 181 kB for a loading `Button` (and a pending `LoadMore`) that ignores presses,
+  // and radio cards that carry their own focus ring: main measured at 179.996 kB, this at 180.26 kB.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '180 kB',
+    limit: '181 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still

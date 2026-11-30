@@ -318,9 +318,8 @@ const stateClass = computed(() =>
           ? PRESSED_FILL
           : FILL[props.variant],
         VARIANT[props.variant],
-        // A loading button is still clickable (the spec keeps it focusable and named), but the
-        // action is already under way — pressing it again is not a thing that happens, so it gets
-        // no press feedback, the same as a disabled one.
+        // A loading button stays focusable and named but ignores presses (see `onClick`), so it
+        // gets no press feedback, the same as a disabled one.
         props.variant !== 'link' && !isLoading.value && PRESS,
       ]
 );
@@ -503,7 +502,9 @@ if (import.meta.env?.DEV) {
 
 function onClick(event: MouseEvent): void {
   // A native <button disabled> never fires click; an <a> has no disabled, so it is stopped here.
-  if (isDisabled.value) {
+  // A loading button keeps its focus and name but does nothing: the action is already under way,
+  // and a second press would repeat it (a submit button would post the form twice).
+  if (isDisabled.value || isLoading.value) {
     event.preventDefault();
     return;
   }
@@ -544,7 +545,7 @@ const linkTabindex = computed(() => (isInertLink.value ? '-1' : undefined));
     :type="isNativeButton ? type : undefined"
     :tabindex="linkTabindex"
     :disabled="isNativeButton ? isDisabled || undefined : undefined"
-    :aria-disabled="isInertLink ? 'true' : undefined"
+    :aria-disabled="isInertLink || isLoading ? 'true' : undefined"
     :aria-busy="isLoading ? 'true' : undefined"
     :aria-pressed="ariaPressed"
     :aria-label="ariaLabel"

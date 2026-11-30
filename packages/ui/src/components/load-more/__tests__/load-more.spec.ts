@@ -107,7 +107,7 @@ describe('LoadMore — pending (busy) state', () => {
     wrapper.unmount();
   });
 
-  it("the button stays clickable while pending, like Button's own loading state", () => {
+  it("the button is never disabled while pending, like Button's own loading state", () => {
     const wrapper = mountWith(LoadMore, { props: { shown: 24, total: 96, pending: true } });
     const button = wrapper.get('[data-part="button"]').element as HTMLButtonElement;
     expect(button.disabled).toBe(false);
@@ -183,6 +183,18 @@ describe('LoadMore — narrow container', () => {
     const track = wrapper.find('[aria-hidden="true"]').element as HTMLElement;
     expect(track.className).toContain('eldra:w-full');
     expect(track.className).toContain('eldra:max-w-56');
+    wrapper.unmount();
+  });
+});
+
+describe('LoadMore — pending', () => {
+  it('stays focusable but asks for no second load while pending', async () => {
+    const wrapper = mountWith(LoadMore, { props: { shown: 24, total: 96, pending: true } });
+    const button = wrapper.find('button');
+    expect(button.attributes('disabled')).toBeUndefined();
+    expect(button.attributes('aria-disabled')).toBe('true');
+    await button.trigger('click');
+    expect(wrapper.emitted('load')).toBeUndefined();
     wrapper.unmount();
   });
 });

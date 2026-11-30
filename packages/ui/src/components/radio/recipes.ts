@@ -27,12 +27,14 @@ export function optionCursor(disabled: boolean | undefined): string {
  * The drawn radio (spec "Radio group" → Anatomy: "a native `<input type="radio">` with custom
  * appearance, always visible"). Reuses `Checkbox`'s exact proxy-focus shape — the input is
  * `opacity-0` and stretched *over* this element, which is what makes `eldra-focus-proxy`
- * (`:has(:focus-visible)`) draw the one focus ring around the shape a keyboard user can see, in
- * every layout (spec's Focus-visible row: "standard focus ring around the radio", not the card).
+ * (`:has(:focus-visible)`) draw the one focus ring around the shape a keyboard user can see. In the
+ * plain layouts that shape is the circle; a card is itself the visible, clickable shape (spec 1
+ * "Focus ring" → Proxy focus: "draw the ring on the visible shape … the whole card"), so there the
+ * card carries the ring and the circle carries none (`RADIO_FOCUS` left off).
  */
 const RADIO =
-  'eldra:relative eldra:inline-flex eldra:shrink-0 eldra:items-center eldra:justify-center ' +
-  'eldra:rounded-full eldra:eldra-focus eldra:eldra-focus-proxy';
+  'eldra:relative eldra:inline-flex eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-full';
+const RADIO_FOCUS = 'eldra:eldra-focus eldra:eldra-focus-proxy';
 
 /**
  * Spec "Radio group" → Sizes: "1.125rem circle (1.5rem at lg) … nudged 0.1875rem down at md" —
@@ -72,9 +74,11 @@ function radioState({ selected, disabled, invalid }: RadioState): string {
   return invalid ? INVALID : UNSELECTED;
 }
 
-/** The drawn circle, before `classes.radio` is appended. */
-export function radioRecipe(size: RadioGroupSize, state: RadioState): string[] {
-  return [RADIO, RADIO_SIZE[size], radioState(state)];
+/** The drawn circle, before `classes.radio` is appended. Inside a card the card draws the ring. */
+export function radioRecipe(size: RadioGroupSize, state: RadioState, card = false): string[] {
+  return card
+    ? [RADIO, RADIO_SIZE[size], radioState(state)]
+    : [RADIO, RADIO_FOCUS, RADIO_SIZE[size], radioState(state)];
 }
 
 /**

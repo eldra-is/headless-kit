@@ -173,9 +173,12 @@ const optionsClass = computed(() => [
  * card-border` is a variable-driven 1px width of its own (see `tailwind.css`): the spec gives the
  * card a different number than the radio's 1.5px, so it cannot share the checkbox's utility.
  */
+// The card is the visible shape a keyboard user moves between, so it carries the focus ring
+// (`eldra-focus-proxy`, lit by the radio inside it). `eldra-focus` owns the transition list and
+// already fades the border and fill, so `eldra-transition-colors` is not repeated here.
 const CARD_OPTION =
   'eldra:group eldra:relative eldra:grid eldra:w-full eldra:items-start eldra:gap-x-2.5 eldra:gap-y-0.5 ' +
-  'eldra:min-h-14 eldra:rounded-md eldra:px-4 eldra:py-3 eldra:eldra-radio-card-border eldra:eldra-transition-colors';
+  'eldra:min-h-14 eldra:rounded-md eldra:px-4 eldra:py-3 eldra:eldra-radio-card-border eldra:eldra-focus eldra:eldra-focus-proxy';
 
 const CARD_UNSELECTED = 'eldra:bg-background eldra:border-border-strong eldra:hover:border-text';
 const CARD_SELECTED = 'eldra:bg-surface eldra:border-primary eldra:eldra-radio-card-selected';
@@ -229,11 +232,11 @@ function optionClass(option: RadioGroupOption) {
 
 function radioClass(option: RadioGroupOption) {
   return [
-    radioRecipe(radioSize.value, {
-      selected: isSelected(option.value),
-      disabled: option.disabled,
-      invalid: inError.value,
-    }),
+    radioRecipe(
+      radioSize.value,
+      { selected: isSelected(option.value), disabled: option.disabled, invalid: inError.value },
+      props.layout === 'cards'
+    ),
     props.classes?.radio,
   ];
 }
