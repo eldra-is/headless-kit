@@ -782,11 +782,41 @@ describe('Button — states', () => {
       props: { variant: 'primary', loading: true, label: 'Adding to cart' },
       slots: { default: 'Add to cart' },
     });
-    // A loading button stays clickable (it keeps its name and its place in the tab order), so
-    // nothing else would have taken the press class away — it is dropped explicitly, because the
-    // action is already under way.
+    // A loading button is never `disabled` (it keeps its name and its place in the tab order), so
+    // nothing else would have taken the press class away — it is dropped explicitly.
     expect(wrapper.classes().join(' ')).not.toMatch(/active:(scale|translate)/);
     expect(wrapper.attributes('aria-busy')).toBe('true');
+    wrapper.unmount();
+  });
+
+  it('keeps a loading button focusable but makes a press do nothing', async () => {
+    const wrapper = mountWith(Button, {
+      props: { variant: 'primary', loading: true, label: 'Adding to cart' },
+      slots: { default: 'Add to cart' },
+    });
+    expect(wrapper.attributes('disabled')).toBeUndefined();
+    expect(wrapper.attributes('aria-disabled')).toBe('true');
+    await wrapper.trigger('click');
+    expect(wrapper.emitted('click')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('does not submit its form again while loading', () => {
+    const submitted = vi.fn((event: Event) => event.preventDefault());
+    const wrapper = mountWith(
+      defineComponent({
+        setup: () => () =>
+          h('form', { onSubmit: submitted }, [
+            h(
+              Button,
+              { variant: 'primary', type: 'submit', loading: true, label: 'Signing in' },
+              { default: () => 'Sign in' }
+            ),
+          ]),
+      })
+    );
+    (wrapper.find('button').element as HTMLButtonElement).click();
+    expect(submitted).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 

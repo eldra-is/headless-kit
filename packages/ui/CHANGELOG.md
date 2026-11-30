@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- A `loading` `Button` no longer acts on a press: it keeps its focus and accessible name, adds `aria-disabled="true"` beside `aria-busy`, and emits no `click`. A submit button in that state no longer posts its form a second time. `LoadMore` does the same while `pending`: no second `load`.
 - `RadioGroup` cards draw the keyboard focus ring around the card, the shape a keyboard user moves between, instead of around the small radio inside it. Plain layouts keep the ring on the radio.
 - `FilterPanel` option rows reach the same 0.5rem past the text on both sides. A checkbox row was held to the column's width (`w-full`, and `Checkbox`'s `max-w-full`), so its negative side margins only shifted it left: flush on one side of a popover, 1rem short on the other. A colour row uses the same gutter now (it was 0.375rem), so colour and checkbox rows in one panel are the same width.
 - The Icelandic `FilterPanel` search field no longer puts the facet's label after "í" ("Leita í Collection"): "í" takes the dative, which no code can derive from a label. The placeholder is "Leita að gildi", and the field's name "Leita að gildi í síunni {facet}".

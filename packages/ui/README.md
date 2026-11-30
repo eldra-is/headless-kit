@@ -3899,11 +3899,12 @@ flex items-center target-min` frame `linkClass` gives its sibling, so a non-wrap
   `data-part="container"` with no prop to override it. The recipe (`control-h`, `text-button-md`,
   the `eldra-focus` ring, the 98%-scale press) is `Button`'s own `outline` variant, copied rather
   than composed.
-- **`LoadMore`'s button stays clickable while `pending`, and is never `disabled`** — the same "a
-  loading control is still clickable; the action is already under way" rule `Button`'s own
-  `loading` state follows (see that component's own comment). `pending` shows a spinner and sets
-  `aria-busy="true"`; a consumer wanting to prevent a duplicate `load` mid-flight guards its own
-  handler, the same way a consumer of `Button loading` already must.
+- **`LoadMore`'s button is never `disabled` while `pending`, and ignores presses** — the same rule
+  `Button`'s own `loading` state follows (see that component's own comment): it keeps its focus
+  and its name, so a keyboard user is not dropped to `<body>` mid-action, but a press does nothing
+  until the action ends. `pending` shows a spinner and sets `aria-busy="true"` and
+  `aria-disabled="true"`, and no `load` fires; a submit `Button` that is `loading` does not submit
+  its form again.
 - **`Image` gained a `fit?: 'cover' | 'contain'` prop (default `'cover'`, unchanged for every
   existing consumer).** The Image spec is explicit that "the frame always crops; it never
   stretches," but `Lightbox`'s own spec is just as explicit the other way ("Image: fits the stage

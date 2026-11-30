@@ -85,7 +85,8 @@ const buttonClass = computed(() => [
       :class="buttonClass"
       :aria-describedby="statusId"
       :aria-busy="pending ? 'true' : undefined"
-      @click="emit('load')"
+      :aria-disabled="pending ? 'true' : undefined"
+      @click="!pending && emit('load')"
     >
       <!-- Same spinner circle Button draws, from the same `Spinner.vue`: 1.125rem, 2px stroke,
            one turn every 700ms; with reduced motion it pulses 60–100% opacity instead. -->
