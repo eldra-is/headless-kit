@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.24](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.23...ui-v0.3.24) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** radio cards carry the focus ring; a loading Button ignores presses ([#200](https://github.com/eldra-is/headless-kit/issues/200)) ([9808048](https://github.com/eldra-is/headless-kit/commit/98080483a2feaff86c19f545080831599d172332))
+
 ## [0.3.23](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.22...ui-v0.3.23) (2026-11-29)
 
 
