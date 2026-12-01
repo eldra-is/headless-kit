@@ -111,4 +111,12 @@ describe('siteId', () => {
     expect(isSiteScopedRoute('POST', '/site/v1/forms/subscriptions/confirm')).toBe(false);
     expect(isSiteScopedRoute('GET', '/site/v1/preview-session')).toBe(false);
   });
+
+  it('ignores surrounding slashes and stays fast on a long run of them', () => {
+    expect(isSiteScopedRoute('GET', '//site/v1/seo/')).toBe(true);
+    const started = performance.now();
+    expect(isSiteScopedRoute('GET', `site/v1/seo${'/'.repeat(100_000)}x`)).toBe(false);
+    expect(isSiteScopedRoute('GET', `${'/'.repeat(100_000)}x`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(100);
+  });
 });

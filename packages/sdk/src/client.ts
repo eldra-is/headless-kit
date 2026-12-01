@@ -99,21 +99,12 @@ const siteIdEnvKeys = [
  * form subscription confirmations, the catalogue, the cart — never carries it.
  */
 const SITE_SCOPED_GET =
-  /^(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+))$/;
-const SITE_SCOPED_POST = /^site\/v1\/forms\/[^/]+\/submissions$/;
-
-/** Strips leading and trailing `/` in linear time; a `/+$` regex backtracks on long runs of slashes. */
-function trimSlashes(value: string): string {
-  let start = 0;
-  let end = value.length;
-  while (start < end && value.charCodeAt(start) === 47) start++;
-  while (end > start && value.charCodeAt(end - 1) === 47) end--;
-  return value.slice(start, end);
-}
+  /^\/*(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+))\/*$/;
+const SITE_SCOPED_POST = /^\/*site\/v1\/forms\/[^/]+\/submissions\/*$/;
 
 /** Whether the route takes `siteId`. `path` is the request's own, before the base URL. */
 export function isSiteScopedRoute(method: string, path: string): boolean {
-  const bare = trimSlashes(path.split('?')[0]!);
+  const bare = path.split('?')[0]!;
   const verb = method.toUpperCase();
   return verb === 'GET'
     ? SITE_SCOPED_GET.test(bare)
