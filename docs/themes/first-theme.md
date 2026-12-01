@@ -32,10 +32,11 @@ my-site/
   test/            page tests and accessibility checks
   nuxt.config.ts   loads @eldrajs/theme-nuxt
   package.json     scripts, and your theme id
-  .github/workflows/eldra-deploy.yml   a ready deploy pipeline
+  .github/workflows/eldra-deploy.yml   a deploy pipeline, if you build it yourself
 ```
 
-The starter also ships a `.gitlab-ci.yml` and a `bitbucket-pipelines.yml`.
+The starter also ships a `.gitlab-ci.yml` and a `bitbucket-pipelines.yml`. You need none of them
+when Eldra builds the site from your GitHub repository.
 
 The important folder is `blocks/`. Each block is three files:
 
@@ -159,33 +160,23 @@ More: [Validate](../theme-deploy-loop.md#2-validate)
 
 ## 8. See it in the page builder
 
-The page builder does not load your laptop. It loads your theme's deployed preview. So deploy
-once, and the builder picks it up.
+The page builder does not load your laptop. It loads your theme's deployed site. So deploy once,
+and the builder picks it up. The quickest way is to let Eldra build it from GitHub:
 
-1. In Studio, go to **Settings → Site → Deploy token** and create a token.
-2. Build and deploy:
-
-   ```bash
-   ELDRA_GATEWAY_URL=https://web-gateway.example.com ELDRA_ORG_ID=<org-id> pnpm generate
-   ELDRA_API_URL=https://api.studio.example.com \
-   ELDRA_DEPLOY_TOKEN=<deploy-token> pnpm exec eldra-theme deploy
-   ```
-
-3. Wait for `status: SUCCESS`.
+1. Push the theme to a GitHub repository.
+2. In Studio's site settings, choose **Deploy from GitHub**, sign in, and pick the repository and
+   branch.
+3. Press **Create site** and wait for the first build to finish.
 4. Open the page builder in Studio.
 
-The first deploy adds your blocks to Studio and gives the site its starting pages. Insert a hero on
+The first build adds your blocks to Studio and gives the site its starting pages. Insert a hero on
 a page. It arrives with the heading you wrote in `mock.json`. Select it and change its fields.
 
 From now on, the loop is: change a block locally, check it in Storybook and the dev server, then
-deploy. The builder shows the new version after the deploy.
+push. Eldra builds the push, and the builder shows the new version when it is done.
 
-::: warning Keep the deploy token secret
-It can publish your site. Never commit it, and never put it in `nuxt.config.ts` or a `.env` file in
-the repository.
-:::
-
-More: [Deploy and go live](deploy.md)
+Prefer to build it yourself? [Deploy from your own pipeline](deploy.md#deploy-from-your-own-pipeline)
+with `eldra-theme deploy`.
 
 ## Next
 
@@ -193,4 +184,4 @@ More: [Deploy and go live](deploy.md)
 - [Pages, routes and menus](pages-and-routes.md): product pages, starting pages, links and
   languages.
 - [Styling and texts](styling.md): make it look like the brand.
-- [Deploy and go live](deploy.md): ship from CI and let merchants' publishes rebuild the site.
+- [Deploy and go live](deploy.md): how Eldra builds your site, and the CLI route.

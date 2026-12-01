@@ -10,10 +10,10 @@ developer in the loop.
    fields: a heading, an image, a product, a list of links.
 2. **Studio shows your blocks to the merchant.** They drag them onto a page, fill in the fields
    and see the result live, rendered by your theme.
-3. **You deploy the theme.** Your build turns it into static pages, and `eldra-theme deploy`
-   uploads them. Eldra hosts the site.
-4. **The merchant publishes.** Eldra asks your build pipeline, such as GitHub Actions, to build
-   and deploy again with the new content. Once that is set up, you are not needed for it.
+3. **You connect your GitHub repository.** Eldra builds the theme into static pages on its own
+   build servers and hosts the site. Every push builds it again.
+4. **The merchant publishes.** Eldra builds the site again with the new content. You are not
+   needed for that.
 
 ## What you start from
 
@@ -39,7 +39,8 @@ so your blocks stay small.
    languages.
 4. [Styling and texts](styling.md): make it look like the brand, and translate your theme's own
    words.
-5. [Deploy and go live](deploy.md): ship it, and let merchants' publishes rebuild it.
+5. [Deploy and go live](deploy.md): connect GitHub so Eldra builds your site, or deploy from your
+   own pipeline.
 
 Need every detail? The [Theme reference](../theme-reference.md) and the
 [starter kit conventions](../starter-kit.md) cover how everything works under the hood.

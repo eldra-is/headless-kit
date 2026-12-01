@@ -1,5 +1,11 @@
 # The deploy loop
 
+::: tip Building from GitHub
+A site whose GitHub repository is connected in Studio is built and deployed by Eldra, on each push
+or release and each publish. This page is the other route: building and deploying it yourself.
+See [Deploy and go live](themes/deploy.md).
+:::
+
 From `eldra-theme init` to a site a Studio author can edit, a theme goes through the same five
 steps whether it is your first deploy or your hundredth: run it locally against a real
 organisation, `validate`, `generate`, `deploy`, then let a publish in Studio trigger the next

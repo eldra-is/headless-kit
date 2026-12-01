@@ -1,9 +1,76 @@
 # Deploy and go live
 
-You build your theme into a static site and upload it with `eldra-theme deploy`. Eldra hosts it.
-After that, every time a merchant publishes, Eldra asks your CI to build and deploy again.
+There are two ways to put a theme live. Eldra hosts the site either way.
 
-## Deploy by hand
+- **Connect your GitHub repository.** Eldra builds the theme for you, on its own build servers, and
+  deploys it. No CI and no tokens to look after. This is the way to choose for a new site.
+- **Deploy from your own pipeline.** You build the site yourself, in CI or on your machine, and
+  upload it with `eldra-theme deploy`.
+
+A site uses one or the other. While a repository is connected, Studio hides the CLI settings.
+
+## Connect your GitHub repository
+
+1. Push your theme to a GitHub repository. Run `pnpm validate` first and fix what it reports.
+2. In Studio, open the site settings. A new organisation sees **No site yet**: choose
+   **Deploy from GitHub**.
+3. Sign in with GitHub and install the Eldra app on the account that owns the repository. It asks
+   for read access to code only, and you choose which repositories it sees.
+4. Pick the repository, its branch and, if the theme is not at the root, its folder. Studio checks
+   that the folder has a `package.json`.
+5. Choose what starts a build: a push to the branch, a published GitHub release, or only a click in
+   Studio.
+6. Press **Create site**.
+
+The first build starts at once. When it finishes, the site is live and the page builder shows your
+blocks.
+
+### When Eldra builds
+
+- **Your code changes:** a push to the branch, or a new release, depending on what you chose.
+- **A merchant publishes** a page, a menu, a colour or a text.
+- **Shop data changes** that pages show, such as products, redirects or domains.
+- **Someone presses Rebuild** in Studio.
+
+Changes that arrive close together are built once. A site has one build running at a time.
+
+### What the build does
+
+The build runs your theme's own scripts in a sealed sandbox:
+
+1. It checks out the commit and moves into your folder.
+2. It installs with `pnpm install --frozen-lockfile` when there is a `pnpm-lock.yaml`, or `npm ci`
+   for a `package-lock.json`. A lockfile in a parent folder counts, so workspaces work.
+3. It runs your `generate` script, or `build` when there is no `generate`.
+4. It uploads `.output/public` (or `dist`), which must contain `.eldra/manifest.json`. The starter
+   writes it for you.
+
+The build gets the shop's public settings as environment variables: `ELDRA_GATEWAY_URL`,
+`ELDRA_ORG_ID`, `ELDRA_SITE_ID`, `ELDRA_SITE_URL`, `ELDRA_STUDIO_ORIGIN` and `ELDRA_LOCALE`. You set
+none of them.
+
+::: warning The build has no internet
+A build may reach your repository, the npm registry and Eldra's public API, and nothing else. A
+package from a private registry or a git URL fails the install. Data from another service must be
+fetched in the browser instead. A build also has 15 minutes, and holds no secrets.
+:::
+
+### When a build fails
+
+Studio shows the reason and the end of the build log on the deployment. The common reasons:
+
+| Reason                         | What to do                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| `SITE_BUILD_UNSUPPORTED`       | Use pnpm or npm with a committed lockfile, and have a `generate` or `build` script. |
+| `SITE_BUILD_NO_OUTPUT`         | The build wrote no `.output/public` or `dist` with `.eldra/manifest.json`.          |
+| `SITE_BUILD_EGRESS_BLOCKED`    | The build tried to reach a host it may not. The log names it.                       |
+| `SITE_BUILD_TIMEOUT`           | The build took longer than 15 minutes.                                              |
+| `SITE_SOURCE_BRANCH_NOT_FOUND` | The branch was renamed or deleted. Pick it again in Studio.                         |
+| `SITE_BUILD_FAILED`            | Your install or build script failed. The log shows where.                           |
+
+## Deploy from your own pipeline
+
+Use this when you cannot connect GitHub, or want to build somewhere else.
 
 ### 1. Validate
 
@@ -63,7 +130,7 @@ pnpm exec eldra-theme deploy
 `deploy` looks for your build in `.output/public`, then `dist`. Use `--dir <path>` for anywhere
 else. It uploads the site with its manifest, then waits until Eldra has finished.
 
-## What the output means
+### What the output means
 
 ```
 deployment <id> accepted — blocks +2 ~5 -0
@@ -91,10 +158,10 @@ When a deploy is refused, the message says why. The common ones:
 
 More: [Reading the report](../theme-deploy-loop.md#reading-the-report)
 
-## Rebuild when merchants publish
+### Rebuild when merchants publish
 
-A merchant publishes a page, a header, a colour change or a text change. Eldra then starts your CI
-pipeline, which builds and deploys the site again. The change goes live with no developer
+A merchant publishes a page, a header, a colour change or a text change. On a site deployed from
+your own pipeline, Eldra then starts that pipeline, which builds and deploys the site again. The change goes live with no developer
 involved.
 
 You set this up once per site:
@@ -110,7 +177,7 @@ completes the deployment it already opened instead of making a second one.
 
 More: [Publish-triggered rebuilds](../theme-deploy-loop.md#5-publish-triggered-rebuilds)
 
-## Run it in CI
+### Run it in CI
 
 The starter ships this GitHub Actions workflow as `.github/workflows/eldra-deploy.yml`. It runs on
 every push to `main` and on every rebuild Eldra asks for.
@@ -187,8 +254,8 @@ Merchants set titles, descriptions and share images in Studio, under **Website a
 They can also set them per page, or hide a page from search engines. Your theme writes them into
 each page's head with `useEldraSeo`. The starter already does this.
 
-A deploy build is a production build, which search engines may index. Set `ELDRA_SITE_URL`, or
-there are no canonical links. A production build also writes `robots.txt` and `sitemap.xml` from
+A deploy build is a production build, which search engines may index. It needs the site's address
+for canonical links. Eldra's build sets it; in your own pipeline, set `ELDRA_SITE_URL`. A production build also writes `robots.txt` and `sitemap.xml` from
 the merchant's settings. Do not ship your own copies in `public/`, or the generated ones are
 skipped. The preview address is always kept out of search engines.
 
