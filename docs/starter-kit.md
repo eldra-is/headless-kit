@@ -715,7 +715,20 @@ plugin):
 - the visitor's chosen currency is kept in an `eldra_currency` cookie (`Path=/`, a year,
   `SameSite=Lax`, readable by script) beside `localStorage`, so the router answers the next request in
   it; a result the values put wholly in that currency does not read the catalogue again when the
-  currency store settles on it after mount.
+  currency store settles on it after mount;
+- a result created **after** the currency settled (a block that mounts late) keys its read by that
+  currency, which the build never made; when the router's values are in it and cover every product in
+  the build's copy (`StorefrontRuntime.builtInLiveCurrency`, `LiveValues.overlayWhole`), it starts from
+  that copy instead of reading;
+- **a currency switch on the page asks the router once**, `GET /_eldra/live/<path>?currency=<code>`
+  (`LiveValues.switchTo`, `StorefrontRuntime.currencySwitch`): the same values a reload would inject,
+  without the reload. Every result waits for that answer and takes it; only a result it does not cover
+  reads the catalogue, as does every one when the router cannot answer. Back to the currency the page
+  landed in, the values it holds are put back with no request;
+- **a list sorted by price** in a currency other than the build's is re-sorted by the values' prices
+  when the whole list is on the page (`priceOrderInCurrency`, ties keep the build's order); a page of a
+  longer list, or one with a product not sold in that currency, reads the catalogue in it, because the
+  first page by euro price can hold other products than the first by krónur.
 
 Without `__ELDRA_DATA__` — the router's live values switched off, a dev server, a Studio preview —
 none of this runs and no `/_eldra/live` request is made: the refresh above, exactly as before. The
@@ -992,7 +1005,11 @@ Four things worth knowing before a shop goes live:
   the catalogue-wide one alike — because neither reads sales figures to order by; this is the one case
   where the two scopes agree, unlike `unfilterable`'s `collection`, which only one of them cannot honour.
   `featured` is not in that list even though it also maps to no gateway sort parameter: it _is_ the
-  collection's own default order, which the endpoint already answers in. The demo storefront declares
+  collection's own default order, which the endpoint already answers in. The catalogue-wide read has no
+  such order, so it declares `featured` too, and says so **before** it answers
+  (`StorefrontCatalog.catalogueUnsortable`): the grid settles its sort on that at setup, because the
+  build's render never re-runs the answer-driven fallback, and a grid that started on `featured` was
+  prerendered on it and read again, sorted, in every browser (WS-1588). The demo storefront declares
   nothing, so Storybook and the sample pages keep every option, `best-selling` included. An author
   whose own storefront does carry sales data keeps the option in the schema and the seeds — nothing
   here removes it from either, only from a scope that says it cannot honour it.
@@ -1716,7 +1733,8 @@ a currency a product has no price in; while the store's own currency is on, it i
 - **Prerendered pages are in the default.** A URL has one cached page. With the store's own currency
   on, the build reads no currency and its pages do not change; with it off, every catalog read names
   the default. After the app mounts, the chosen
-  currency is applied in the browser: every catalog result reloads with `currency`, and every price
+  currency is applied in the browser: from the router's live values where they cover a result (above),
+  else every catalog result reloads with `currency`; every price
   is formatted with the currency its own data carries (`StorefrontPrice.currency`, the cart's, the
   order's), never the store's over it. Until the visitor's currency is settled, prices show the
   refresh treatment and Add to cart waits. Per-currency prerendered copies were not chosen: they

@@ -1473,6 +1473,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
      */
     products: (opts) =>
       createDemoResult([opts], () => {
+        if (opts.value === null) return null;
         const { page, pageSize, sort, filters, categoryPath } = opts.value;
         // **A category page narrows the scope itself**, before a single filter is applied — the
         // platform's `categoryId` matches a whole subtree, so this is the fixture's own version of

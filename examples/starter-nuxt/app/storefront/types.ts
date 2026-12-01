@@ -711,6 +711,9 @@ export interface StorefrontCatalog {
    * collection's own product list has no `collectionId` parameter — the scope already *is* one
    * collection and the parameter is an OR, so a second id would widen rather than intersect — while
    * the catalogue-wide list does take it, so the `collection` group filters for real.
+   *
+   * `opts` set to `null` reads nothing and answers `null`: a read a block holds before it needs one
+   * (the filter drawer's pending count, until the drawer is first opened).
    */
   products(
     opts: Ref<{
@@ -731,8 +734,15 @@ export interface StorefrontCatalog {
        * never the unscoped catalogue.
        */
       categoryPath?: string;
-    }>
+    } | null>
   ): StorefrontResult<StorefrontCollectionProducts>;
+  /**
+   * What `products` (the catalogue-wide read) cannot sort by, known **before** it answers — the
+   * same list its answers carry as `unsortable`. A grid settles its sort on this at setup, so the
+   * build and the browser key the same read; settling on the answer instead re-read every category
+   * page in the browser (WS-1588). Absent: the storefront sorts the catalogue by every id.
+   */
+  catalogueUnsortable?: readonly string[];
   collection(handle: Ref<string | null>): StorefrontResult<StorefrontCollectionInfo>;
   /**
    * One category by its **canonical path** — the category page's own read: its title, its ancestors

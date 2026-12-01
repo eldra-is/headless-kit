@@ -255,8 +255,8 @@ export default defineNuxtPlugin({
     const live = createLiveValues({
       inline: import.meta.client ? readInlineLiveData(window) : null,
       base: commerce?.currency,
-      fetch: (path, signal) =>
-        fetchLiveData(path, { signal, currency: source?.currency.active.value }),
+      fetch: (path, signal, currency) =>
+        fetchLiveData(path, { signal, currency: currency ?? source?.currency.active.value }),
       currentPath: () => activeRoute.value.path,
       fallback: (entry) => refresher.register(entry),
     });
@@ -313,6 +313,29 @@ export default defineNuxtPlugin({
         const handle = prerenderThroughAsyncData<T>(keyedAsyncData, key, load);
         // The router's live values over the build's, before the first client render.
         return live.enabled ? mapPrerenderHandle(handle, (data) => live.overlay(data)) : handle;
+      },
+      // The build's answer under `baseKey` (the page payload, or a navigation's `_payload.json`),
+      // read directly: after hydration `useAsyncData` no longer looks in the page payload. Only
+      // when the router answered this page in `currency` and its values cover the whole answer,
+      // so the result has nothing to read (WS-1588).
+      builtInLiveCurrency<T>(baseKey: string, currency: string): { data: T | null } | null {
+        if (!import.meta.client) return null;
+        const store = [nuxtApp.payload.data, nuxtApp.static.data].find(
+          (candidate) => candidate !== undefined && baseKey in candidate
+        );
+        if (store === undefined) return null;
+        const answer = (store[baseKey] ?? null) as T | null;
+        if (answer === null) return null;
+        const whole = live.overlayWhole(answer, currency);
+        return whole === null ? null : { data: whole };
+      },
+      // A currency switch takes the page's values in the new currency from the router, once, before
+      // any result reads the catalogue (WS-1588). `undefined` is the store's own currency.
+      currencySwitch: (currency: string | undefined): Promise<void> | null => {
+        const code = currency ?? commerce?.currency;
+        return import.meta.client && live.enabled && code !== undefined
+          ? live.switchTo(code)
+          : null;
       },
       // Only the browser refreshes: on the server the read that just ran *is* the live value. With
       // live values in use the result takes those instead (`live.register` falls back to the

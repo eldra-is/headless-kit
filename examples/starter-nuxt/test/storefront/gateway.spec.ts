@@ -6,7 +6,7 @@ import {
   type EldraClient,
   type EldraHttpRequest,
 } from '@eldrajs/sdk';
-import { createGatewayStorefront } from '../../app/storefront/gateway';
+import { createGatewayStorefront, priceOrderInCurrency } from '../../app/storefront/gateway';
 import { safeHref } from '../../app/utils/links';
 import type {
   CatalogFacets,
@@ -625,6 +625,64 @@ describe('createGatewayStorefront', () => {
     await settle();
     expect(result.data.value).toBeNull();
     expect(result.error.value).toBeNull();
+  });
+
+  it('priceOrderInCurrency orders a whole list by its prices, and gives up on what it cannot know (WS-1588)', () => {
+    const item = (id: string, amount: number, soldInCurrency?: boolean) =>
+      ({
+        productId: id,
+        price: {
+          amount,
+          compareAt: null,
+          from: false,
+          currency: 'EUR',
+          ...(soldInCurrency === false ? { soldInCurrency } : {}),
+        },
+      }) as unknown as StorefrontCollectionProducts['items'][number];
+    const list = (items: StorefrontCollectionProducts['items'], total = items.length) =>
+      ({ items, total }) as StorefrontCollectionProducts;
+    const ids = (answer: ReturnType<typeof priceOrderInCurrency>) =>
+      answer?.data?.items.map((entry) => entry.productId);
+
+    const whole = list([item('a', 40), item('b', 25), item('c', 30)]);
+    expect(ids(priceOrderInCurrency(whole, 'price-asc'))).toEqual(['b', 'c', 'a']);
+    expect(ids(priceOrderInCurrency(whole, 'price-desc'))).toEqual(['a', 'c', 'b']);
+    // Any other sort, and no list at all, are the same in every currency.
+    expect(priceOrderInCurrency(whole, 'newest')).toEqual({ data: whole });
+    expect(priceOrderInCurrency(null, 'price-asc')).toEqual({ data: null });
+    // Already in order: the same reference, so nothing on screen changes.
+    const ordered = list([item('b', 25), item('a', 40)]);
+    expect(priceOrderInCurrency(ordered, 'price-asc')!.data).toBe(ordered);
+    // A page of a longer list, and a product without a price in the currency: only a read knows.
+    expect(priceOrderInCurrency(list([item('a', 40), item('b', 25)], 30), 'price-asc')).toBeNull();
+    expect(
+      priceOrderInCurrency(list([item('a', 40), item('b', 25, false)]), 'price-asc')
+    ).toBeNull();
+  });
+
+  it('products reads nothing for no options, and says before any read what it cannot sort by (WS-1588)', async () => {
+    const listProducts = vi.fn(async () => ({
+      data: [],
+      meta: { page: 1, pageSize: 1, total: 0, totalPages: 0, rows: 0 },
+    }));
+    const client = {
+      ...fakeClient(),
+      catalog: { ...fakeClient().catalog, listProducts },
+    } as unknown as EldraClient;
+    const storefront = createGatewayStorefront(client, { route: fakeRoute() });
+    const opts = ref<{ page: number; pageSize: number } | null>(null);
+    const result = storefront.catalog.products(opts);
+    await settle();
+    expect(result.data.value).toBeNull();
+    expect(listProducts).not.toHaveBeenCalled();
+
+    opts.value = { page: 1, pageSize: 1 };
+    await settle();
+    expect(listProducts).toHaveBeenCalledTimes(1);
+    expect(storefront.catalog.catalogueUnsortable).toEqual(
+      expect.arrayContaining(['featured', 'best-selling'])
+    );
+    expect(result.data.value?.unsortable).toEqual(storefront.catalog.catalogueUnsortable);
   });
 
   /**

@@ -275,8 +275,8 @@ export interface LiveValuesOptions {
   inline: LiveData | null;
   /** The store's own currency (`StorefrontCommerce.currency`). */
   base: string | undefined;
-  /** One `/_eldra/live/<path>` read (`fetchLiveData`). */
-  fetch: (path: string, signal: AbortSignal) => Promise<LiveData | null>;
+  /** One `/_eldra/live/<path>` read (`fetchLiveData`), in `currency` when named, else the visitor's. */
+  fetch: (path: string, signal: AbortSignal, currency?: string) => Promise<LiveData | null>;
   /** The page's path now, for a stale tab's refresh. */
   currentPath: () => string;
   /** Today's behaviour for a result: the page's volatile refresh (`refresh.ts`). */
@@ -288,12 +288,24 @@ export interface LiveValues {
   readonly enabled: boolean;
   /** A prerendered value with the current page's live values on it (identity when none). */
   overlay<T>(data: T): T;
+  /**
+   * A prerendered value wholly in `currency` by the current page's live values, or `null` when the
+   * page has none in that currency or they do not cover every product in it (WS-1588).
+   */
+  overlayWhole<T>(data: T, currency: string): T | null;
   /** Takes a prerendered result: live values now or when they answer, else `fallback`. */
   register(entry: VolatileRefreshEntry): void;
   /** A client navigation to `path` has started: ask for its values now, beside the payload. */
   navigate(path: string): void;
   /** One more read of the current page's values (a tab back from bfcache, or long hidden). */
   refresh(): Promise<void>;
+  /**
+   * The visitor chose `currency` on this page: **one** `/_eldra/live` read in it, its values put on
+   * every result the page's live values cover, settled once they are (WS-1588). The same values a
+   * reload would have the router inject, without the reload. A failed read changes nothing, and the
+   * results read the catalogue as before. Already in `currency`: settled at once.
+   */
+  switchTo(currency: string): Promise<void>;
 }
 
 interface PageState {
@@ -326,10 +338,13 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
     controller: null,
   };
   let refreshing: Promise<void> | null = null;
+  /** The one read a currency switch is waiting on, shared by every result that asks for it. */
+  let switching: { state: PageState; currency: string; promise: Promise<void> } | null = null;
 
-  function apply(record: PageState['entries'][number], live: LiveData): void {
+  /** `switched`: a currency switch, whose values are newer than any load since (WS-1588). */
+  function apply(record: PageState['entries'][number], live: LiveData, switched = false): void {
     const { entry, token } = record;
-    if (entry.token() !== token) return;
+    if (!switched && entry.token() !== token) return;
     const current = entry.read();
     const { data, covered } = applyLiveValues(current, live, options.base);
     if (data !== current) entry.write(data);
@@ -357,6 +372,11 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
       if (!enabled || page.data === null) return data;
       return applyLiveValues(data, page.data, options.base).data;
     },
+    overlayWhole(data, currency) {
+      if (!enabled || page.data === null || page.data.currency !== currency) return null;
+      const { data: next, covered } = applyLiveValues(data, page.data, options.base);
+      return covered ? next : null;
+    },
     register(entry) {
       if (!enabled) {
         options.fallback(entry);
@@ -383,6 +403,32 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
         (live) => (controller.signal.aborted ? undefined : settle(state, live)),
         () => (controller.signal.aborted ? undefined : settle(state, null))
       );
+    },
+    switchTo(currency) {
+      if (!enabled) return Promise.resolve();
+      const state = page;
+      // The page's values are already in it (back to the currency it landed in): put them back on
+      // every result, which may have read another currency since. Nothing to fetch.
+      if (state.status === 'answered' && state.data?.currency === currency) {
+        for (const record of state.entries) apply(record, state.data, true);
+        return Promise.resolve();
+      }
+      if (switching !== null && switching.state === state && switching.currency === currency) {
+        return switching.promise;
+      }
+      const promise = options
+        .fetch(options.currentPath(), new AbortController().signal, currency)
+        .then(
+          (live) => {
+            if (live === null || live.currency !== currency || page !== state) return;
+            state.status = 'answered';
+            state.data = live;
+            for (const record of state.entries) apply(record, live, true);
+          },
+          () => {}
+        );
+      switching = { state, currency, promise };
+      return promise;
     },
     refresh() {
       if (!enabled) return Promise.resolve();
