@@ -910,7 +910,7 @@ text-like fields; RE2 patterns with no lookaround or backreferences; ids compare
 Core refuses a whole manifest over one bad seed. From code,
 `@eldrajs/sdk`'s `client.forms` (`get`, `submit`, `confirm`, `unsubscribe`) is the same API. Forms
 are gated by the organisation's `FORMS` feature, not `PAGE_BUILDER`, and a headless app can use them
-with no theme at all (see `getting-started.md`, "Forms without a theme").
+with no theme at all (see `sdk-reference.md`, "Forms without a theme").
 
 **What a subscription records.** A subscribing form always has real consent wording. The
 `subscribe` action carries a `consentText` sentence per locale (up to 500 characters each, plain

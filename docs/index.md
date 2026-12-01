@@ -6,8 +6,11 @@ hero:
   tagline: Build storefronts and themes on Eldra, in any framework, with the open-source kit.
   actions:
     - theme: brand
-      text: Get started
-      link: /getting-started
+      text: Quickstart
+      link: /quickstart
+    - theme: alt
+      text: Components
+      link: /components/
     - theme: alt
       text: Build a theme
       link: /themes
@@ -18,7 +21,7 @@ features:
     link: /getting-started
   - title: '@eldrajs/ui'
     details: Accessible Vue 3 components for storefronts, styled entirely through design tokens.
-    link: /ui
+    link: /components/
   - title: Themes
     details: Blocks, the Studio page builder preview, the starter kit and the deploy loop.
     link: /themes

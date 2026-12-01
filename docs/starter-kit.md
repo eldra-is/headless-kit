@@ -1311,7 +1311,7 @@ definition), `POST /site/v1/forms/{key}/submissions` and the two emailed links
 them, and a `422` comes back as field-keyed messages (`{ status: 'invalid', errors, form }`), not a
 thrown error. Forms need the organisation's `FORMS` feature (not `PAGE_BUILDER`), and mailed confirm
 and unsubscribe links go to the web gateway's own page, so the storefront needs no route for them;
-see "Forms without a theme" in `getting-started.md`.
+see "Forms without a theme" in `sdk-reference.md`.
 
 - **`useStorefront().forms`** is the starter's view of it: `definition(key)` is a
   `StorefrontResult` of the form with every per-locale text already resolved to the page's content

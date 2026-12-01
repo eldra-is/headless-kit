@@ -19,6 +19,12 @@ function pages(dir) {
 
 const all = pages(docs);
 
+/** A site path's page under docs/: `/` and `/components/` are folders' `index.md`. */
+function sitePage(link) {
+  const path = link.replace(/^\//, '');
+  return path === '' || path.endsWith('/') ? `${path}index.md` : `${path}.md`;
+}
+
 for (const file of all) {
   let fenced = false;
   readFileSync(file, 'utf8')
@@ -31,7 +37,7 @@ for (const file of all) {
         if (/^[a-z][a-z0-9+.-]*:|^#/i.test(target)) continue;
         const path = decodeURIComponent(target.split('#')[0]);
         const resolved = path.startsWith('/')
-          ? join(docs, path === '/' ? 'index.md' : `${path}.md`)
+          ? join(docs, sitePage(path))
           : resolve(dirname(file), path);
         if (!existsSync(resolved)) {
           problems.push(`${relative(root, file)}:${index + 1}: no such file: ${target}`);
@@ -45,7 +51,7 @@ const linked = new Set();
 (function walk(items) {
   for (const item of items) {
     if (item.link) {
-      const page = item.link === '/' ? 'index.md' : `${item.link.replace(/^\//, '')}.md`;
+      const page = sitePage(item.link);
       linked.add(page);
       if (!existsSync(join(docs, page))) {
         problems.push(

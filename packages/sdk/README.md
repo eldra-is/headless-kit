@@ -55,7 +55,7 @@ The full walkthrough is [docs/getting-started.md](../../docs/getting-started.md)
 
 Both `createEldraClient` and the Vite plugin accept `previewToken` as a string or callback and send
 it as `X-Preview-Token`. Configure each separately; the generator never embeds the token in its
-output. See [preview mode](../../docs/getting-started.md#preview-mode) for examples and header
+output. See [preview mode](../../docs/sdk-reference.md#preview-mode) for examples and header
 precedence.
 
 ## Images

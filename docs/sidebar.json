@@ -3,16 +3,27 @@
     "text": "Start here",
     "items": [
       { "text": "Introduction", "link": "/" },
+      { "text": "Quickstart", "link": "/quickstart" },
       { "text": "Getting started", "link": "/getting-started" }
     ]
   },
   {
-    "text": "SDK",
+    "text": "Components",
+    "items": [
+      { "text": "Overview", "link": "/components/" },
+      { "text": "Actions and forms", "link": "/components/actions-and-forms" },
+      { "text": "Selection and search", "link": "/components/selection-and-search" },
+      { "text": "Display and commerce", "link": "/components/display-and-commerce" },
+      { "text": "Navigation", "link": "/components/navigation" },
+      { "text": "Overlays and feedback", "link": "/components/overlays-and-feedback" }
+    ]
+  },
+  {
+    "text": "Guides",
     "items": [
       { "text": "Images", "link": "/images" },
       { "text": "Rich text", "link": "/rich-text" },
-      { "text": "Icelandic formatting", "link": "/icelandic-formatting" },
-      { "text": "Other frameworks", "link": "/frameworks" }
+      { "text": "Icelandic formatting", "link": "/icelandic-formatting" }
     ]
   },
   {
@@ -22,10 +33,6 @@
       { "text": "Customer prices", "link": "/customer-prices" },
       { "text": "Sales orders", "link": "/sales-orders" }
     ]
-  },
-  {
-    "text": "UI components",
-    "items": [{ "text": "@eldrajs/ui", "link": "/ui" }]
   },
   {
     "text": "Themes",
@@ -41,7 +48,13 @@
     ]
   },
   {
-    "text": "Project",
-    "items": [{ "text": "Roadmap", "link": "/roadmap" }]
+    "text": "Reference",
+    "collapsed": true,
+    "items": [
+      { "text": "SDK reference", "link": "/sdk-reference" },
+      { "text": "UI reference", "link": "/ui" },
+      { "text": "Other frameworks", "link": "/frameworks" },
+      { "text": "Roadmap", "link": "/roadmap" }
+    ]
   }
 ]
