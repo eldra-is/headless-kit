@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.5](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.4...theme-nuxt-v0.5.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1576 send siteId on site-scoped public reads ([#202](https://github.com/eldra-is/headless-kit/issues/202)) ([08dc15c](https://github.com/eldra-is/headless-kit/commit/08dc15cdbf310c756fcc8778da03d216a59fb06a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.7
+    * @eldrajs/theme-core bumped to 0.4.3
+    * @eldrajs/theme-vue bumped to 0.2.11
+    * @eldrajs/vite-plugin-theme bumped to 0.4.4
+
 ## [0.5.4](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.3...theme-nuxt-v0.5.4) (2026-11-29)
 
 
