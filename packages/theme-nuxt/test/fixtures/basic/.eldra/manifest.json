@@ -141,5 +141,9 @@
         "banner.welcome": "Velkomin"
       }
     }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
   }
 }

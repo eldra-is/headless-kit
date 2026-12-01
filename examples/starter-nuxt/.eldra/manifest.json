@@ -10379,5 +10379,9 @@
         "ui.currencyPickerLabel": "Gjaldmiðill"
       }
     }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
   }
 }

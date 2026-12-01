@@ -456,7 +456,11 @@ describe('theme-nuxt nuxi generate', () => {
     expect(existsSync(output('.eldra/manifest.json'))).toBe(true);
     const manifest = JSON.parse(readFileSync(output('.eldra/manifest.json'), 'utf8')) as {
       customPages?: unknown;
+      capabilities?: unknown;
     };
+    // What the runtime has, declared so Studio offers draft preview and swaps live values at the
+    // edge instead of rebuilding on a price change (WS-1529).
+    expect(manifest.capabilities).toEqual({ draftPreview: 1, liveValues: 1 });
     expect(manifest.customPages).toEqual([
       {
         path: '/articles/code-owned',
