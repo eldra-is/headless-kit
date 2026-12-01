@@ -909,6 +909,21 @@ export interface StorefrontRuntime {
    * result created after hydration — and the result then loads the ordinary way.
    */
   prerender?<T>(key: string, load: () => Promise<T | null>): StorefrontPrerenderHandle<T> | null;
+  /**
+   * **The build's copy of a read, in the currency the router answered this page in** (WS-1588).
+   * The build reads in the store's own currency, so its keys name none; a result created once the
+   * visitor's currency is settled keys its read by that currency, which the build never made. When
+   * the router's live values (`live.ts`) are in `currency` and the build answered `baseKey`, this
+   * is that answer with the live values on it: what the page already shows, with nothing to read.
+   * `null` otherwise, and the result reads as before.
+   */
+  builtInLiveCurrency?<T>(baseKey: string, currency: string): { data: T | null } | null;
+  /**
+   * The visitor switched to `currency` (`undefined`: the store's own): settles once the router's
+   * values in it are on every result they cover, so a result reads the catalogue only for what they
+   * did not (WS-1588). `null` when there are no live values to wait for.
+   */
+  currencySwitch?(currency: string | undefined): Promise<void> | null;
   /** Takes the result into the page's one batched volatile refresh (`refresh.ts`). */
   register?(entry: VolatileRefreshEntry): void;
   /**
@@ -963,6 +978,13 @@ interface GatewayResultOptions {
   keyArgs?: readonly unknown[];
   /** Omitted for a result that is not about products (a collection's own info, an order). */
   volatile?: VolatileRefresh;
+  /**
+   * Fits data the router's live values have put in another currency to what a read in that
+   * currency would answer — `{ data }`, possibly reordered — or `null` when only a read can
+   * (WS-1588). A list sorted by price is in the build's order, the store currency's; another
+   * currency's prices need not keep it. Omitted: the live values alone are the answer.
+   */
+  fitToCurrency?: (data: unknown) => { data: unknown } | null;
 }
 
 const NOTHING_REVALIDATING: ReadonlySet<VolatileKey> = new Set<VolatileKey>();
@@ -1039,14 +1061,38 @@ function createGatewayResult<T>(
 
     const first = prerenderable;
     prerenderable = false;
+    const keyParts = [
+      ...sources.map((source) => source.value),
+      ...(options.keyArgs ?? []),
+      ...(options.locale?.() === undefined ? [] : [options.locale()]),
+    ];
+    const inCurrency = options.currency?.value;
+    // A result created after the visitor's currency settled (a block that mounts late) asks for a
+    // key the build never made; the build's own copy, in the router's currency, is the same data.
+    const built =
+      first && inCurrency !== undefined
+        ? (options.runtime?.builtInLiveCurrency?.<T>(
+            resultKey(options.method, keyParts),
+            inCurrency
+          ) ?? null)
+        : null;
+    const fitted =
+      built === null || options.fitToCurrency === undefined
+        ? built
+        : (options.fitToCurrency(built.data) as { data: T | null } | null);
+    if (fitted !== null) {
+      ranUnderPrerender = true;
+      data.value = fitted.data;
+      pending.value = false;
+      loading.value = false;
+      return;
+    }
     const handle =
       first && options.runtime?.prerender !== undefined
         ? options.runtime.prerender<T>(
             resultKey(options.method, [
-              ...sources.map((source) => source.value),
-              ...(options.keyArgs ?? []),
-              ...(options.locale?.() === undefined ? [] : [options.locale()]),
-              ...(options.currency?.value === undefined ? [] : [options.currency.value]),
+              ...keyParts,
+              ...(inCurrency === undefined ? [] : [inCurrency]),
             ]),
             // The framework owns this read — it is keyed, deduplicated and awaited by the render
             // itself — so it is deliberately given a controller nothing aborts. A watcher-scoped
@@ -1072,8 +1118,11 @@ function createGatewayResult<T>(
       }
       const outcome = await handle.settled;
       if (!isCurrent(mine)) return;
-      if (outcome.error === null) data.value = outcome.data;
-      else if (data.value === null) error.value = outcome.error;
+      // An answered handle settles on the very answer hydration already painted; writing it again
+      // would undo what has happened to it since (its order fitted to the visitor's currency).
+      if (outcome.error === null) {
+        if (handle.answered === null) data.value = outcome.data;
+      } else if (data.value === null) error.value = outcome.error;
       pending.value = false;
       loading.value = false;
       return;
@@ -1113,21 +1162,58 @@ function createGatewayResult<T>(
   let loadedSources = '';
   const sourcesKey = (): string => stableJson(sources.map((source) => source.value));
 
+  /** The currency the last run of the watch below saw, to tell a currency switch apart. */
+  let watchedCurrency = options.currency?.value;
+  /** Reload, unless the data on screen is already the answer for the sources and currency now. */
+  function reloadUnlessShown(): void {
+    // A switch to the currency the data is already in has nothing to read: the router answered
+    // the page in it (WS-1528), so a reload would only fetch what is on screen.
+    if (
+      shownIn !== NOT_SHOWN &&
+      options.currency?.value === shownIn &&
+      sourcesKey() === loadedSources
+    ) {
+      // The data may still need its order fitted to the currency (a list sorted by price); `null`
+      // is a list only a read can order, so it reads after all.
+      const fitted =
+        options.fitToCurrency === undefined
+          ? { data: data.value }
+          : options.fitToCurrency(data.value);
+      if (fitted !== null) {
+        if (fitted.data !== data.value) data.value = fitted.data as T | null;
+        return;
+      }
+    }
+    shownIn = NOT_SHOWN;
+    loadedSources = sourcesKey();
+    void run();
+  }
+
   watch(
     options.currency === undefined ? sources : [...sources, options.currency],
     () => {
-      // A switch to the currency the data is already in has nothing to read: the router answered
-      // the page in it (WS-1528), so a reload would only fetch what is on screen.
-      if (
-        shownIn !== NOT_SHOWN &&
-        options.currency?.value === shownIn &&
-        sourcesKey() === loadedSources
-      ) {
+      const currency = options.currency?.value;
+      const switched = currency !== watchedCurrency;
+      watchedCurrency = currency;
+      // **A currency switch on a page the router's values cover** waits for their one read in the
+      // new currency rather than reading the catalogue at once (WS-1588); only then is it known
+      // whether this result still has anything to read.
+      // Any result the page's live values know (one that took part in the prerender), whatever it
+      // last loaded: the new currency's values are newer than that load.
+      const waiting =
+        switched && ranUnderPrerender && sourcesKey() === loadedSources
+          ? (options.runtime?.currencySwitch?.(currency) ?? null)
+          : null;
+      if (waiting === null) {
+        reloadUnlessShown();
         return;
       }
-      shownIn = NOT_SHOWN;
-      loadedSources = sourcesKey();
-      void run();
+      const mine = generation;
+      void waiting.then(() => {
+        // Superseded meanwhile: another switch, or a load of its own.
+        if (generation !== mine || options.currency?.value !== currency) return;
+        reloadUnlessShown();
+      });
     },
     { immediate: true, deep: true }
   );
@@ -1386,6 +1472,27 @@ const GATEWAY_SORT: Readonly<Record<string, string>> = {
   'price-asc': 'minPrice',
   'price-desc': '-minPrice',
 };
+
+/**
+ * A list the router's live values have put in another currency, ordered as a read sorted by price
+ * in that currency would order it (WS-1588), or `null` when only that read can: a page of a longer
+ * list (the first page by euro price may hold other products than the first by krónur), or a
+ * product not sold in the currency, whose place the store's price cannot tell. Any other sort is
+ * the same in every currency. Ties keep the build's order.
+ */
+export function priceOrderInCurrency(
+  list: StorefrontCollectionProducts | null,
+  sort: string | undefined
+): { data: StorefrontCollectionProducts | null } | null {
+  const direction = sort === 'price-asc' ? 1 : sort === 'price-desc' ? -1 : 0;
+  if (list === null || direction === 0) return { data: list };
+  if (list.items.length < list.total) return null;
+  if (list.items.some((item) => item.price.soldInCurrency === false)) return null;
+  const items = [...list.items].sort((a, b) => direction * (a.price.amount - b.price.amount));
+  return items.every((item, index) => item === list.items[index])
+    ? { data: list }
+    : { data: { ...list, items } };
+}
 
 /**
  * **The one sort id this gateway can never honour, on either list it reads** (`StorefrontCollectionProducts.unsortable`).
@@ -2251,7 +2358,7 @@ export function createGatewayStorefront(
       /** A category page's own scope — the catalogue-wide read only; see
        *  `StorefrontCatalog.products`. */
       categoryPath?: string;
-    }>,
+    } | null>,
     scope: {
       method: string;
       /** `null` for the catalogue-wide read; a slug resolver for a collection-scoped one. */
@@ -2264,9 +2371,12 @@ export function createGatewayStorefront(
     createGatewayResult(
       sources,
       async (signal) => {
+        // Nothing asked for yet (`StorefrontCatalog.products`): no request.
+        const asked = opts.value;
+        if (asked === null) return null;
         const slug = await scope.slug(signal);
         if (slug === null) return null;
-        const { page, pageSize, sort, filters, categoryPath } = opts.value;
+        const { page, pageSize, sort, filters, categoryPath } = asked;
         const gatewaySort = sort === undefined ? undefined : GATEWAY_SORT[sort];
         // The shopper's facets are the endpoint's own query parameters (contract 3.7.0, see
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
@@ -2322,7 +2432,15 @@ export function createGatewayStorefront(
           ...(facets === undefined ? {} : { facets }),
         };
       },
-      { method: scope.method, runtime, locale, currency: requested, volatile: 'batch' }
+      {
+        method: scope.method,
+        runtime,
+        locale,
+        currency: requested,
+        volatile: 'batch',
+        fitToCurrency: (current) =>
+          priceOrderInCurrency(current as StorefrontCollectionProducts | null, opts.value?.sort),
+      }
     );
 
   const catalog: StorefrontCatalog = {
@@ -2416,6 +2534,8 @@ export function createGatewayStorefront(
         collectionIdsFor,
         unsortable: CATALOGUE_UNSORTABLE,
       }),
+    // The same list, before any read answers, so a grid settles its sort on it (WS-1588).
+    catalogueUnsortable: CATALOGUE_UNSORTABLE,
     related: (handle, limit) =>
       createGatewayResult(
         [handle],

@@ -495,13 +495,25 @@ const configuredSortOptions = computed<SelectOption[]>(() => {
       label: (row.label ?? '').trim() || SORT_LABEL[row.option]!,
     }));
 });
+/**
+ * `configuredSortOptions` minus what this scope's read is **known** not to sort by before it
+ * answers: the catalogue-wide read (`/products` and a category page) has no `featured` order
+ * (`StorefrontCatalog.catalogueUnsortable`). Settling on this rather than on the answer is what
+ * keeps the build and the browser on one key: the build's render never re-runs the answer-driven
+ * correction below, so a grid that started on `featured` was prerendered on it and then read
+ * again, sorted, in every visitor's browser (WS-1588).
+ */
+const settleableSortOptions = computed<SelectOption[]>(() => {
+  const unsortable = storeWideScope.value ? (storefront.catalog.catalogueUnsortable ?? []) : [];
+  return configuredSortOptions.value.filter((option) => !unsortable.includes(option.value));
+});
 const sort = ref(
-  route.sort !== null && configuredSortOptions.value.some((option) => option.value === route.sort)
+  route.sort !== null && settleableSortOptions.value.some((option) => option.value === route.sort)
     ? route.sort
     : ''
 );
 watch(
-  configuredSortOptions,
+  settleableSortOptions,
   (options) => {
     if (options.length === 0) {
       sort.value = '';
@@ -1592,8 +1604,11 @@ const pendingOptions = computed(() => ({
   filters: debouncedPendingFilters.value,
   ...categoryScopeOption.value,
 }));
+// The catalogue-wide read is gated the same way the collection one is by `pendingSelected`: nothing
+// until the drawer is first opened (WS-1588).
+const pendingCatalogueOptions = computed(() => (drawerUsed.value ? pendingOptions.value : null));
 const pendingProducts = storeWideScope.value
-  ? storefront.catalog.products(pendingOptions)
+  ? storefront.catalog.products(pendingCatalogueOptions)
   : storefront.catalog.collectionProducts(pendingSelected, pendingOptions);
 const pendingTotal = computed(() => pendingProducts.data.value?.total ?? total.value);
 
