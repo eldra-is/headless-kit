@@ -8,7 +8,12 @@ import {
 } from '@eldrajs/sdk';
 import { safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
-import { createCurrencyStore, withCurrencyCookie, type CurrencyStore } from './currency';
+import {
+  createCurrencyStore,
+  withCurrencyCookie,
+  type CurrencyPageOptions,
+  type CurrencyStore,
+} from './currency';
 import { createHistoryStore, createWishlistStore } from './history';
 import {
   localizeFormDefinition,
@@ -2179,6 +2184,13 @@ export interface GatewayStorefrontOptions {
    */
   commerce?: StorefrontCommerce | null;
   /**
+   * The page's own build: the currency it was prerendered in when it is a currency copy, the
+   * currencies the site has copies in, and how to load the page again so the router serves the copy
+   * a choice asks for (`createCurrencyStore`'s `CurrencyPageOptions`). Omitted — a story, a spec —
+   * pages start in the default currency and a choice never reloads.
+   */
+  currencyPages?: CurrencyPageOptions;
+  /**
    * The app layer's prerender/refresh abilities. Omitted — Storybook, a spec that only wants a
    * mapping — every result loads client-side the way it always did, and nothing refreshes.
    */
@@ -2277,7 +2289,8 @@ export function createGatewayStorefront(
     options.commerce ?? null,
     createCartStore(createGatewayCartOps(client, requestedNow)),
     // The cookie too, so a site's router serves the next page in the visitor's currency.
-    withCurrencyCookie(createCurrencyPreference())
+    withCurrencyCookie(createCurrencyPreference()),
+    options.currencyPages
   );
   built.currency = following.currency;
   const requested = following.currency.requested;

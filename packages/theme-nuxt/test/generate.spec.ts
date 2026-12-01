@@ -1290,3 +1290,68 @@ describe('theme-nuxt nuxi generate', () => {
     }
   }, 360_000);
 });
+
+describe('theme-nuxt nuxi generate: currency pages', () => {
+  const output = (path: string) => join(fixtureDir, '.output', 'public', path);
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        join(entry.parentPath, entry.name)
+          .slice(dir.length + 1)
+          .split(sep)
+          .join('/')
+      );
+
+  it('writes the file the router reads, naming the copies', () => {
+    expect(JSON.parse(readFileSync(output('.eldra/currency-pages.json'), 'utf8'))).toEqual({
+      version: 1,
+      defaultCurrency: 'ISK',
+      currencies: ['EUR'],
+      prefix: '/_c/',
+    });
+  });
+
+  it('writes an HTML page and a payload in EUR for every page, every locale and code-owned page', () => {
+    const plain = files(output(''))
+      .filter((path) => !path.startsWith('_c/') && /(^|\/)(index\.html|_payload\.json)$/.test(path))
+      .filter((path) => path !== '404/index.html' && !path.startsWith('200'))
+      .sort();
+    const copies = files(output('_c/EUR')).sort();
+    expect(copies).toEqual(plain);
+    expect(copies).toContain('articles/code-owned/index.html');
+    expect(copies).toContain('en-US/about/_payload.json');
+  });
+
+  it('renders a copy at the visitor path, built in its own currency', () => {
+    // Nuxt's inline payload: a devalue array, state keys `$s`-prefixed, values by index.
+    const inline = (path: string): unknown[] => {
+      const html = readFileSync(output(path), 'utf8');
+      const json = /<script[^>]*id="__NUXT_DATA__"[^>]*>([^<]*)<\/script>/.exec(html)?.[1];
+      return JSON.parse(json ?? '[]') as unknown[];
+    };
+    const at = (data: unknown[], key: string): unknown => {
+      const holder = data.find(
+        (value) => typeof value === 'object' && value !== null && key in value
+      ) as Record<string, number> | undefined;
+      return holder === undefined ? undefined : data[holder[key]!];
+    };
+    const copy = inline('_c/EUR/about/index.html');
+    expect(at(copy, '$seldra-page-currency')).toBe('EUR');
+    // The app rendered the visitor's path; only the payload file is named under the copy.
+    expect(at(copy, 'path')).toBe('/about');
+    expect(readFileSync(output('_c/EUR/about/index.html'), 'utf8')).toContain(
+      'data-src="/_c/EUR/about/_payload.json'
+    );
+    expect(readFileSync(output('_c/EUR/about/_payload.json'), 'utf8')).toContain(
+      '"eldra-page:\\u002Fabout"'
+    );
+    expect(at(inline('about/index.html'), '$seldra-page-currency')).toBeNull();
+  });
+
+  it('keeps copies out of the sitemap', () => {
+    for (const path of files(output('')).filter((path) => /^sitemap.*\.xml$/.test(path))) {
+      expect(readFileSync(output(path), 'utf8')).not.toContain('/_c/');
+    }
+  });
+});

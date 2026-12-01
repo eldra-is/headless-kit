@@ -313,6 +313,35 @@ The manifest declares the runtime's capabilities, `{ draftPreview: 1, liveValues
 Studio knows the deployment swaps live values at the edge and offers it draft preview (see
 `docs/theme-reference.md`, draft preview). Core accepts both from site-service v3.21.0.
 
+## Currency pages
+
+A store that offers more than one currency (`commerce.currencies`) gets every page prerendered once
+more per other currency, under a hidden prefix: `/_c/EUR/products/oat/` beside `/products/oat/`,
+HTML and `_payload.json` alike, every locale and every `customPages` path included. The site's router
+(site-deploy-worker, "Currency pages") serves the copy that matches the visitor's `eldra_currency`
+cookie at the visitor's own address, so a visitor in euros gets a page **built** in euros: its prices,
+its price order and its sentences. The address never changes, and the copies are in no sitemap.
+
+- **The default.** Unprefixed pages are built in `commerce.defaultCurrency`, else `commerce.currency`.
+- **In the app.** A copy renders the visitor's path; only its currency differs.
+  `useEldraPageCurrency()` (auto-imported) returns the currency the page was built in, or `null` for a
+  default page. A storefront starts its currency there, so the first render and the hydration agree
+  (the starter's `createCurrencyStore` does). The public runtime config carries the plan at
+  `eldra.currencyPages` (`{ defaultCurrency, currencies }`, or `null`), so a picker knows which
+  currencies have copies and can load the page again after a choice.
+- **The manifest.** The build writes `.eldra/currency-pages.json`, which is how the router knows a
+  deployment has copies:
+
+  ```json
+  { "version": 1, "defaultCurrency": "ISK", "currencies": ["EUR"], "prefix": "/_c/" }
+  ```
+
+- **The budget.** HTML and payload, once per currency, must stay within 18,000 page files (the
+  deploy limit is 20,000). A build that would go over writes no copies, prints one warning, and
+  builds every page in the default only, as before.
+- **Live ids** are read from the default pages only: a copy marks the same records.
+- **Off.** `eldra: { currencyPages: false }` builds no copies.
+
 ## Which locales the site serves
 
 The module reads the organisation's configured content locales once, during the build, and puts
