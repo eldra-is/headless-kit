@@ -3,7 +3,7 @@
 From `eldra-theme init` to a site a Studio author can edit, a theme goes through the same five
 steps whether it is your first deploy or your hundredth: run it locally against a real
 organisation, `validate`, `generate`, `deploy`, then let a publish in Studio trigger the next
-rebuild on its own. This page is the loop; [Themes](themes.md) is the reference for what each piece
+rebuild on its own. This page is the loop; [Themes](theme-reference.md) is the reference for what each piece
 is, and [Starter kit conventions](starter-kit.md) is the worked example underneath it.
 
 ## 1. Create and run locally
@@ -238,7 +238,7 @@ completes the deployment it already created rather than opening a duplicate.
 
 ## Reference
 
-- [Themes](themes.md) — the package map, the framework-free rule, route resolution, locale-prefixed
+- [Themes](theme-reference.md) — the package map, the framework-free rule, route resolution, locale-prefixed
   routing.
 - [Starter kit conventions](starter-kit.md) — the block contract in full, Storybook and generated
   previews, testing and accessibility gates.

@@ -1,4 +1,4 @@
-# Themes
+# Theme reference
 
 A theme is a Nuxt (or other framework) site whose pages are built from **blocks**: a `blocks/`
 directory of `blocks/<apiId>/{block.json,Block.vue,mock.json}`, scanned at build time into a

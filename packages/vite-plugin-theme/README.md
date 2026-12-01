@@ -29,4 +29,4 @@ import { scanTheme } from '@eldrajs/vite-plugin-theme/scan';
 const { manifest, errors } = scanTheme({ themeDir: '.', framework: 'nuxt' });
 ```
 
-See [docs/themes.md](../../docs/themes.md) for the full theme integration guide.
+See [docs/theme-reference.md](../../docs/theme-reference.md) for the full theme integration guide.

@@ -43,7 +43,7 @@ the starter it takes about half a second. It exits non-zero, with the reason, wh
 installed, the module never reports its options (not in `modules`, or older than this command), or
 the scan fails. Needs `@eldrajs/theme-nuxt` with the `eldra:theme-options` hook.
 
-See [docs/themes.md](../../docs/themes.md) for the full theme integration guide.
+See [docs/theme-reference.md](../../docs/theme-reference.md) for the full theme integration guide.
 
 ## Development
 

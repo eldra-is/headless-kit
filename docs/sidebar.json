@@ -112,11 +112,41 @@
     "text": "Themes",
     "items": [
       {
-        "text": "Overview",
-        "link": "/themes"
+        "text": "What a theme is",
+        "link": "/themes/"
       },
       {
-        "text": "Starter kit",
+        "text": "Build your first theme",
+        "link": "/themes/first-theme"
+      },
+      {
+        "text": "Blocks and fields",
+        "link": "/themes/blocks"
+      },
+      {
+        "text": "Pages, routes and menus",
+        "link": "/themes/pages-and-routes"
+      },
+      {
+        "text": "Styling and texts",
+        "link": "/themes/styling"
+      },
+      {
+        "text": "Deploy and go live",
+        "link": "/themes/deploy"
+      }
+    ]
+  },
+  {
+    "text": "Theme reference",
+    "collapsed": true,
+    "items": [
+      {
+        "text": "Theme reference",
+        "link": "/theme-reference"
+      },
+      {
+        "text": "Starter kit conventions",
         "link": "/starter-kit"
       },
       {

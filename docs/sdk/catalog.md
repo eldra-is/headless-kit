@@ -208,7 +208,7 @@ Lists the products in one collection, one page at a time. Use it for the product
 eldra.catalog.listCollectionProducts(slug, options?, context?): Promise<EldraProductList>
 ```
 
-It takes the same options as [`listProducts`](#catalog-listproducts), except `collectionId`. Two differ:
+It takes the same options as [`listProducts`](#cataloglistproducts), except `collectionId`. Two differ:
 
 | Name   | Type       | Default                    | What it does                                                                            |
 | ------ | ---------- | -------------------------- | --------------------------------------------------------------------------------------- |

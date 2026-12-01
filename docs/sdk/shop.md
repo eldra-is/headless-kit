@@ -222,7 +222,7 @@ const { checkoutUrl } = await eldra.platform.config();
 
 ::: tip Use `checkout.url()` for the link
 To send a shopper to checkout, call
-[`checkout.url()`](cart-and-checkout.md#checkout-url). It reads this setting and builds the full
+[`checkout.url()`](cart-and-checkout.md#checkouturl). It reads this setting and builds the full
 address for a cart.
 :::
 

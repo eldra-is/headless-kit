@@ -267,10 +267,10 @@ build-storybook` runs in CI. **Previews** (`blocks/<id>/preview.png`, `.eldra/pr
   implementation), `customer-prices.md`, `sales-orders.md` (its code is
   `examples/node-script/sales-orders.ts`), `frameworks.md` (the contract a
   wrapper for another framework must satisfy), `ui.md` (short: what `@eldrajs/ui` is, install, the
-  five CSS entries, links to `packages/ui/README.md` and Storybook), `themes.md` (theme package
+  five CSS entries, links to `packages/ui/README.md` and Storybook), `theme-reference.md` (theme package
   map, the framework-free rule, the Studio bridge, running the starter), `starter-kit.md` (the
   starter's own conventions — see the `examples/starter-nuxt` entry above) plus the four
-  `theme-*.md` docs `themes.md` links to, and `roadmap.md` (planned work; remove a line in the
+  `theme-*.md` docs `theme-reference.md` links to, and `roadmap.md` (planned work; remove a line in the
   change that builds it).
   The same files are the developer docs site, docs.eldra.is. The private `eldra-is/eldra-docs`
   repository holds its look (a shared VitePress theme), builds it from this repository's `main`
@@ -306,12 +306,12 @@ manifest in, generated artifact out.
   header and footer being ordinary reusable components, editable from any page that hosts one. A
   seed is skipped once the site already has a template for its pattern or a page with its slug, so a
   merchant's own edits are never overwritten. See [Seeding default templates and
-  pages](docs/themes.md#seeding-default-templates-and-pages) and
+  pages](docs/theme-reference.md#seeding-default-templates-and-pages) and
   [Reusable page components](docs/theme-reusable-components.md).
 - **`formSeeds`** — the forms a site starts with (at most 8): `{ key, name, fields, actions, success }`,
   each field with a label per locale. Core creates one only when its key is absent and refreshes an
   unedited one on a version bump, so a merchant's edits win (`ManifestFormSeed`; validated by
-  `validateFormSeeds`). See [Forms](docs/themes.md#forms).
+  `validateFormSeeds`). See [Forms](docs/theme-reference.md#forms).
 - **`tokens`** — the theme's own `tokens.json`, normalized into `--eldra-color-*` /
   `--eldra-container-*` CSS variables. Studio's site settings can override any token marked
   `allowSiteOverride`, live, with no redeploy of the theme's code — but a **deployed** (prerendered)
@@ -351,7 +351,7 @@ Each side advertises what it supports in its first message — `EDITOR_CAPABILIT
 is only ever used once both sides have named it. `@eldrajs/theme-core/overlay` is the runtime that
 turns these messages into DOM selection, rich-text classification and drag handling inside the
 iframe; `@eldrajs/theme-vue`'s `useEldraPreview`/`startEldraPreview` wire a Vue theme up to it. See
-[The Studio bridge](docs/themes.md#the-studio-bridge).
+[The Studio bridge](docs/theme-reference.md#the-studio-bridge).
 
 ### Build-time platform reads
 
@@ -387,7 +387,7 @@ currency among the active delivery methods, minor units, into `runtimeConfig.pub
 Price tokens themselves (`⟦price#a3f EUR=10000⟧` in a string, a `price` node in rich text; every theme text field allows them unless `block.json` says `"allowPrices": false`, as the starter does for its URL fields) are
 `@eldrajs/sdk/tokens`; the starter resolves every block's data in `useBlockData`, and a sentence
 whose price has no amount in the shopper's currency is left out, never converted. See
-[Price tokens](docs/themes.md#price-tokens-prices-inside-any-text-field).
+[Price tokens](docs/theme-reference.md#price-tokens-prices-inside-any-text-field).
 
 ### Virtual modules
 

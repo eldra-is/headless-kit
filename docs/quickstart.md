@@ -159,4 +159,4 @@ cart. Payment, delivery and the receipt all happen there.
 - [Getting started](getting-started.md): typed responses, staging, preview and errors.
 - [Components](components/index.md): everything `@eldrajs/ui` gives you, with live examples.
 - [Images](images.md): show product photos at the right size.
-- [Themes](themes.md): build a site whose pages merchants edit in Studio.
+- [Themes](themes/index.md): build a site whose pages merchants edit in Studio.

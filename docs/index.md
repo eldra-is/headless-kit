@@ -13,7 +13,7 @@ hero:
       link: /components/
     - theme: alt
       text: Build a theme
-      link: /themes
+      link: /themes/
 
 features:
   - title: '@eldrajs/sdk'
@@ -24,5 +24,5 @@ features:
     link: /components/
   - title: Themes
     details: Blocks, the Studio page builder preview, the starter kit and the deploy loop.
-    link: /themes
+    link: /themes/
 ---

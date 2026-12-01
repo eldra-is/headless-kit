@@ -226,7 +226,7 @@ currencyPreference.remember('EUR');
 ```
 
 The shop's currencies come from `features.getCommerce()`; see
-[Shop settings](shop.md#features-getcommerce). `createCurrencyPreference()` keeps the shopper's
+[Shop settings](shop.md#featuresgetcommerce). `createCurrencyPreference()` keeps the shopper's
 choice for their next visit.
 
 ## Discount codes and gift cards

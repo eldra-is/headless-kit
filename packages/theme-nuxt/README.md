@@ -227,7 +227,7 @@ to a path the site answers with its not-found shell.
 
 `studioOrigins` must be explicit — this module never supplies a broad fallback origin for the
 preview bridge. See [examples/starter-nuxt](../../examples/starter-nuxt) for a full theme and
-[docs/themes.md](../../docs/themes.md) for the integration guide.
+[docs/theme-reference.md](../../docs/theme-reference.md) for the integration guide.
 
 ## What the store sells in
 
@@ -311,7 +311,7 @@ The keys are the paths Nitro prerendered (each locale prefix its own), the ids s
 each; a page that marks nothing is left out, and a build that marks nothing writes `"routes": {}`.
 The manifest declares the runtime's capabilities, `{ draftPreview: 1, liveValues: 1 }`, so
 Studio knows the deployment swaps live values at the edge and offers it draft preview (see
-`docs/themes.md`, draft preview). Core accepts both from site-service v3.21.0.
+`docs/theme-reference.md`, draft preview). Core accepts both from site-service v3.21.0.
 
 ## Which locales the site serves
 

@@ -139,7 +139,7 @@ a button, which posts the token back, so a mail scanner that prefetches the link
 ## Analytics tracker
 
 A Nuxt theme on `@eldrajs/theme-nuxt` needs none of this: the module loads the tracker on
-production builds by itself (see [Built-in analytics](themes.md#built-in-analytics)). Everything
+production builds by itself (see [Built-in analytics](theme-reference.md#built-in-analytics)). Everything
 below is for a site that is not a theme-nuxt theme.
 
 The tracker is a script tag served by the same gateway the client reads from. Build it from the
@@ -201,7 +201,7 @@ address set in Studio (Settings, Your sites) and this convention, so serve these
 
 A page is an entry of the organisation's `page` content type: its `slug`, and its `parent` when it
 has one. A site deployed through Eldra as a theme follows its route templates instead
-([themes](themes.md)).
+([themes](theme-reference.md)).
 
 ## Generated types
 

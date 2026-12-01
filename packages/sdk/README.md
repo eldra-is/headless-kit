@@ -266,7 +266,7 @@ consentTool.onChange((choice) =>
   match, "Orders from recipients" in Studio.
 
 A Nuxt theme on `@eldrajs/theme-nuxt` captures by itself and takes the consent answer from the
-window ([Campaign attribution](../../docs/themes.md#campaign-attribution)).
+window ([Campaign attribution](../../docs/theme-reference.md#campaign-attribution)).
 
 **It stores no personal data.** It keeps those four campaign-level tags and nothing else: no click id
 (`gclid`, `fbclid`), no referrer, no visitor id, nothing about the person. `utm_id` is kept as
