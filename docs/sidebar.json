@@ -75,6 +75,15 @@
     ]
   },
   {
+    "text": "Tools",
+    "items": [
+      {
+        "text": "AI assistants (MCP)",
+        "link": "/ai-assistants"
+      }
+    ]
+  },
+  {
     "text": "Guides",
     "items": [
       {
@@ -172,15 +181,6 @@
       {
         "text": "SEO",
         "link": "/theme-seo"
-      }
-    ]
-  },
-  {
-    "text": "Tools",
-    "items": [
-      {
-        "text": "AI assistants (MCP)",
-        "link": "/ai-assistants"
       }
     ]
   },
