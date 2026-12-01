@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.7](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.6...theme-nuxt-v0.5.7) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/vite-plugin-theme bumped to 0.4.5
+
 ## [0.5.6](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.5...theme-nuxt-v0.5.6) (2026-12-01)
 
 

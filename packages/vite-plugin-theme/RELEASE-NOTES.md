@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.5](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.4...vite-plugin-theme-v0.4.5) (2026-12-01)
+
+
+### Features
+
+* **vite-plugin-theme:** a theme may seed 32 route templates (WS-1581) ([#206](https://github.com/eldra-is/headless-kit/issues/206)) ([fd846eb](https://github.com/eldra-is/headless-kit/commit/fd846eb0282acf8f19cc62fc5419fbc6f5307ee6))
+
 ## [0.4.4](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.3...vite-plugin-theme-v0.4.4) (2026-12-01)
 
 
