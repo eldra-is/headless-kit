@@ -365,7 +365,7 @@ nofollow">` and `<meta name="eldra-preview">` in the head, and right after them 
 
 **The manifest declares what the runtime has.** Core opens a session only for a theme whose manifest
 declares `capabilities: { draftPreview: 1 }`, and `theme-nuxt` declares `{ draftPreview: 1,
-liveValues: 1 }` in every manifest it builds (site-service accepts the key from v3.20.0 and drops a
+liveValues: 1 }` in every manifest it builds (site-service accepts both from v3.21.0 and drops a
 capability it does not know). A theme built on an older kit release declares nothing: rebuild it on
 this one and deploy again. A theme keeps its own CMS reads in the covered forms above
 (`@eldrajs/vite-plugin-theme`'s `EldraThemeOptions.capabilities`).

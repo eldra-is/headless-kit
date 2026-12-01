@@ -220,8 +220,8 @@ interface NitroInitContext {
 /**
  * What this runtime can do that Studio offers only to a deployment that has it: a draft preview
  * session (`./runtime/previewSession.ts`), and live value markers with their per-route id list
- * (`./runtime/liveIds.ts`). Declared in every manifest; Core's ingest accepts the key from
- * site-service v3.20.0 and drops a capability it does not know, so a deployment says what it has
+ * (`./runtime/liveIds.ts`). Declared in every manifest; Core's ingest accepts both from
+ * site-service v3.21.0 and drops a capability it does not know, so a deployment says what it has
  * and Studio offers it (a price change is swapped at the edge instead of rebuilding the site).
  */
 const THEME_NUXT_CAPABILITIES: ThemeManifestCapabilities = { draftPreview: 1, liveValues: 1 };

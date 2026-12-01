@@ -311,7 +311,7 @@ The keys are the paths Nitro prerendered (each locale prefix its own), the ids s
 each; a page that marks nothing is left out, and a build that marks nothing writes `"routes": {}`.
 The manifest declares the runtime's capabilities, `{ draftPreview: 1, liveValues: 1 }`, so
 Studio knows the deployment swaps live values at the edge and offers it draft preview (see
-`docs/themes.md`, draft preview). Core accepts the key from site-service v3.20.0.
+`docs/themes.md`, draft preview). Core accepts both from site-service v3.21.0.
 
 ## Which locales the site serves
 
