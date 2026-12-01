@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.5...theme-nuxt-v0.5.6) (2026-12-01)
+
+
+### Features
+
+* **theme-nuxt:** declare draftPreview and liveValues in the manifest (WS-1529) ([#204](https://github.com/eldra-is/headless-kit/issues/204)) ([039b7a5](https://github.com/eldra-is/headless-kit/commit/039b7a548985e01a5e4ffcdaac7710deba6fb7cd))
+
 ## [0.5.5](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.4...theme-nuxt-v0.5.5) (2026-12-01)
 
 
