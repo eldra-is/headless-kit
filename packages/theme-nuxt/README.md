@@ -309,8 +309,9 @@ markers (Nitro's `prerender:generate`) and writes one file into the static outpu
 
 The keys are the paths Nitro prerendered (each locale prefix its own), the ids sorted and once
 each; a page that marks nothing is left out, and a build that marks nothing writes `"routes": {}`.
-The runtime's capabilities name `liveValues: 1`; the manifest declares them once
-`DECLARE_MANIFEST_CAPABILITIES` is on (see `docs/themes.md`, draft preview).
+The manifest declares the runtime's capabilities, `{ draftPreview: 1, liveValues: 1 }`, so
+Studio knows the deployment swaps live values at the edge and offers it draft preview (see
+`docs/themes.md`, draft preview). Core accepts both from site-service v3.21.0.
 
 ## Which locales the site serves
 

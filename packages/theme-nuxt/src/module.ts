@@ -220,17 +220,11 @@ interface NitroInitContext {
 /**
  * What this runtime can do that Studio offers only to a deployment that has it: a draft preview
  * session (`./runtime/previewSession.ts`), and live value markers with their per-route id list
- * (`./runtime/liveIds.ts`).
+ * (`./runtime/liveIds.ts`). Declared in every manifest; Core's ingest accepts both from
+ * site-service v3.21.0 and drops a capability it does not know, so a deployment says what it has
+ * and Studio offers it (a price change is swapped at the edge instead of rebuilding the site).
  */
 const THEME_NUXT_CAPABILITIES: ThemeManifestCapabilities = { draftPreview: 1, liveValues: 1 };
-
-/**
- * Whether the theme manifest declares `THEME_NUXT_CAPABILITIES`. **Off until Core's manifest ingest
- * accepts a `capabilities` key**: site-service decodes the manifest with unknown fields disallowed,
- * so a manifest carrying it fails every deploy on today's Core. Turned on in the release after
- * Core's; until then Studio cannot tell this runtime has the capability from the manifest.
- */
-const DECLARE_MANIFEST_CAPABILITIES: boolean = false;
 
 const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
@@ -265,7 +259,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // whatever is on it by the time they run, not a snapshot taken here.
     const themeOptions: EldraThemeOptions = {
       framework: 'nuxt',
-      capabilities: DECLARE_MANIFEST_CAPABILITIES ? THEME_NUXT_CAPABILITIES : undefined,
+      capabilities: THEME_NUXT_CAPABILITIES,
       routes: options.routes,
       customPages: options.customPages,
       templates: options.templates,

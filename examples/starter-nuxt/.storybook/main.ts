@@ -52,6 +52,9 @@ const config: StorybookConfig = {
         templateRoles: starterTemplateRoles,
         // Declared for the same reason: this instance writes `.eldra/manifest.json` too.
         formSeeds: starterFormSeeds,
+        // `@eldrajs/theme-nuxt`'s runtime capabilities, which its build declares in the manifest
+        // (WS-1529); declared here too, or this instance writes the manifest without them.
+        capabilities: { draftPreview: 1, liveValues: 1 },
       }),
     ];
     config.resolve = {

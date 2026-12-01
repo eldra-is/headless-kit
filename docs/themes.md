@@ -363,13 +363,12 @@ nofollow">` and `<meta name="eldra-preview">` in the head, and right after them 
 
 - **Noindex** is the router's: it sends `X-Robots-Tag` and injects the robots meta.
 
-**Draft preview does not work from this release yet.** Core refuses a session for a theme whose
-manifest does not declare `capabilities: { draftPreview: 1 }`, and `theme-nuxt` does not declare it
-yet (`DECLARE_MANIFEST_CAPABILITIES` is off in `src/module.ts`: today's site-service decodes the
-manifest strictly, so the key would fail every deploy). Preview works only from the kit release
-that turns it on (WS-1375), which ships once a site-service that accepts the key is live in every
-environment; a theme then rebuilds on that release and deploys again, and keeps its own CMS reads
-in the covered forms above (`@eldrajs/vite-plugin-theme`'s `EldraThemeOptions.capabilities`).
+**The manifest declares what the runtime has.** Core opens a session only for a theme whose manifest
+declares `capabilities: { draftPreview: 1 }`, and `theme-nuxt` declares `{ draftPreview: 1,
+liveValues: 1 }` in every manifest it builds (site-service accepts both from v3.21.0 and drops a
+capability it does not know). A theme built on an older kit release declares nothing: rebuild it on
+this one and deploy again. A theme keeps its own CMS reads in the covered forms above
+(`@eldrajs/vite-plugin-theme`'s `EldraThemeOptions.capabilities`).
 
 ## Running the starter
 
