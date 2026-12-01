@@ -40,13 +40,9 @@ function anchorsOf(file) {
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
     const heading = !fenced && /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
     if (!heading) continue;
-    const text = heading[1]
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[`*]/g, '')
-      // Inline HTML in a heading gets no anchor text; a stray `<` or `>` left over is dropped
-      // too (the slug keeps no punctuation, and nothing here is ever rendered).
-      .replace(/<[^>]+>/g, '')
-      .replace(/[<>]/g, '');
+    // Link text stays, link targets go. `<` and `>` (as in `i18n/<tag>.json`) are punctuation the
+    // slug drops, keeping the word between them, as GitHub does.
+    const text = heading[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '');
     const base = githubSlug(text);
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
