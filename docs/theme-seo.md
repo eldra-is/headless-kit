@@ -1,6 +1,6 @@
 # Page titles and SEO metadata
 
-A merchant sets how their pages are titled and shared in Studio (Website and theme, SEO): a title
+A merchant sets how their pages are titled and shared in Studio (Content → Theme and source, the Search and sharing (SEO) card): a title
 pattern and description for the whole site, per-context patterns for product, collection and
 category pages, a default share image and a Twitter handle. A page, or a route template, can
 override its own title and description, pick its own share image, set a canonical URL and opt out

@@ -28,4 +28,4 @@ const app = createApp({
 that `@eldrajs/vite-plugin-theme` generates at build time — this package never bundles a stub for
 it, so it must be consumed through the Vite plugin.
 
-See [docs/themes.md](../../docs/themes.md) for the full theme integration guide.
+See [docs/theme-reference.md](../../docs/theme-reference.md) for the full theme integration guide.

@@ -55,7 +55,7 @@ The full walkthrough is [docs/getting-started.md](../../docs/getting-started.md)
 
 Both `createEldraClient` and the Vite plugin accept `previewToken` as a string or callback and send
 it as `X-Preview-Token`. Configure each separately; the generator never embeds the token in its
-output. See [preview mode](../../docs/getting-started.md#preview-mode) for examples and header
+output. See [preview mode](../../docs/sdk-reference.md#preview-mode) for examples and header
 precedence.
 
 ## Images
@@ -266,7 +266,7 @@ consentTool.onChange((choice) =>
   match, "Orders from recipients" in Studio.
 
 A Nuxt theme on `@eldrajs/theme-nuxt` captures by itself and takes the consent answer from the
-window ([Campaign attribution](../../docs/themes.md#campaign-attribution)).
+window ([Campaign attribution](../../docs/theme-reference.md#campaign-attribution)).
 
 **It stores no personal data.** It keeps those four campaign-level tags and nothing else: no click id
 (`gclid`, `fbclid`), no referrer, no visitor id, nothing about the person. `utm_id` is kept as

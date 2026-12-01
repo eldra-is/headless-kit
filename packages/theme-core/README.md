@@ -67,4 +67,4 @@ createEldraClient({ gatewayUrl: '…', orgId: '…', retry: { attempts: 0 } });
 A Nuxt theme sets this once, as `eldra.retry` in `nuxt.config.ts` — see
 [@eldrajs/theme-nuxt](../theme-nuxt/README.md).
 
-See [docs/themes.md](../../docs/themes.md) for the full theme integration guide.
+See [docs/theme-reference.md](../../docs/theme-reference.md) for the full theme integration guide.

@@ -27,7 +27,7 @@ builds; with one site it can be left out.
 Set your theme's own id before the first deploy: `package.json` declares `"eldra": { "themeId":
 "starter" }`, and Core files the theme's schemas and entries under that id (`starter:hero`), so two
 themes in one organisation need different ids. Lower-case letters, digits and hyphens; it is the
-theme's identity, so choose it once. See [`docs/themes.md`](../../docs/themes.md).
+theme's identity, so choose it once. See [`docs/theme-reference.md`](../../docs/theme-reference.md).
 
 ## Commands
 
@@ -136,25 +136,25 @@ as a filled-in store.
 
 Every theme feature the page builder offers has a working example in this starter:
 
-| Feature                                                                  | Where                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header and footer as reusable components (`@header` / `@footer` regions) | `blocks/navigation`, `blocks/footer`; the roles come from `pages/home.page.json` through `starterTemplateRoles()` in `app/templates.ts`, and every page fixture places them                                                      |
-| Menus with sections, product cards, badges and "see all" links           | `blocks/navigation/block.json` (`links` declares `tree.sections` and `cards`), drawn by `Block.vue` through `@eldrajs/ui`'s `NavMenu`; demo menu in `blocks/navigation/mock.json` / `preview.json`                               |
-| Grouped menu children moved to sections (migration step)                 | `blocks/navigation/block.json`, `migrations` version 5: `groupsToSections`                                                                                                                                                       |
-| Phone menu layout the merchant picks                                     | `blocks/navigation` `drawerLayout` (`accordion` / `sections`)                                                                                                                                                                    |
-| Header info strip, labelled tools, a square mark for small phones        | `blocks/navigation` `infoItems`, `brandMark`, `account`                                                                                                                                                                          |
-| Seeded route templates and static pages                                  | `pages/*.page.json` and `app/templates.ts`; `/cart`, `/wishlist`, `/search`, `/products` are page seeds with their one block `required`                                                                                          |
-| Form seeds                                                               | `app/formSeeds.ts`; rendered by `blocks/contact`, `blocks/newsletter`, `blocks/footer`                                                                                                                                           |
-| Design tokens a merchant can override in Studio                          | `tokens.json`, read by `app/assets/main.css` (the Northwind palette and type)                                                                                                                                                    |
-| Theme texts a merchant can override or translate                         | `i18n/en-US.json`, `i18n/is-IS.json`                                                                                                                                                                                             |
-| Shopping in more than one currency                                       | `CurrencyPicker` in `blocks/navigation` (drawer on phones) and `blocks/footer`; prices through `app/storefront/money.ts` (see [Prices and the store currency](#prices-and-the-store-currency))                                   |
-| Block slots                                                              | `blocks/hero/block.json` `slots` (see [Block slots](#block-slots))                                                                                                                                                               |
-| Variants a merchant switches between                                     | e.g. `hero` `card`, `trust-strip` `numbered`, `feature-grid` `arched`, `collection-grid` `filter-bar`; Storybook draws one story per variant                                                                                     |
-| Image fields with framing                                                | hero, feature-grid, split-content, collection-header and product cards (`app/components/ui/UiImage.vue`)                                                                                                                         |
-| Lightbox zoom                                                            | `blocks/product-detail/parts/Gallery.vue` (`zoom`)                                                                                                                                                                               |
-| A fixed header that does not widen when a dialog opens                   | `blocks/navigation/Block.vue`, `padding-right: var(--eldra-scrollbar-width)` on the fixed bar                                                                                                                                    |
-| Draft preview sessions and live/preview parity                           | runtime behaviour of `@eldrajs/theme-nuxt` (`docs/themes.md`); `test/previewParity.browser.spec.ts` proves a session renders these pages as the live site does. Off until the kit release that declares the capability (WS-1375) |
-| `robots.txt` and `sitemap.xml` from the crawl settings                   | written by `@eldrajs/theme-nuxt` on a production build; nothing to add in the theme                                                                                                                                              |
+| Feature                                                                  | Where                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header and footer as reusable components (`@header` / `@footer` regions) | `blocks/navigation`, `blocks/footer`; the roles come from `pages/home.page.json` through `starterTemplateRoles()` in `app/templates.ts`, and every page fixture places them                                                               |
+| Menus with sections, product cards, badges and "see all" links           | `blocks/navigation/block.json` (`links` declares `tree.sections` and `cards`), drawn by `Block.vue` through `@eldrajs/ui`'s `NavMenu`; demo menu in `blocks/navigation/mock.json` / `preview.json`                                        |
+| Grouped menu children moved to sections (migration step)                 | `blocks/navigation/block.json`, `migrations` version 5: `groupsToSections`                                                                                                                                                                |
+| Phone menu layout the merchant picks                                     | `blocks/navigation` `drawerLayout` (`accordion` / `sections`)                                                                                                                                                                             |
+| Header info strip, labelled tools, a square mark for small phones        | `blocks/navigation` `infoItems`, `brandMark`, `account`                                                                                                                                                                                   |
+| Seeded route templates and static pages                                  | `pages/*.page.json` and `app/templates.ts`; `/cart`, `/wishlist`, `/search`, `/products` are page seeds with their one block `required`                                                                                                   |
+| Form seeds                                                               | `app/formSeeds.ts`; rendered by `blocks/contact`, `blocks/newsletter`, `blocks/footer`                                                                                                                                                    |
+| Design tokens a merchant can override in Studio                          | `tokens.json`, read by `app/assets/main.css` (the Northwind palette and type)                                                                                                                                                             |
+| Theme texts a merchant can override or translate                         | `i18n/en-US.json`, `i18n/is-IS.json`                                                                                                                                                                                                      |
+| Shopping in more than one currency                                       | `CurrencyPicker` in `blocks/navigation` (drawer on phones) and `blocks/footer`; prices through `app/storefront/money.ts` (see [Prices and the store currency](#prices-and-the-store-currency))                                            |
+| Block slots                                                              | `blocks/hero/block.json` `slots` (see [Block slots](#block-slots))                                                                                                                                                                        |
+| Variants a merchant switches between                                     | e.g. `hero` `card`, `trust-strip` `numbered`, `feature-grid` `arched`, `collection-grid` `filter-bar`; Storybook draws one story per variant                                                                                              |
+| Image fields with framing                                                | hero, feature-grid, split-content, collection-header and product cards (`app/components/ui/UiImage.vue`)                                                                                                                                  |
+| Lightbox zoom                                                            | `blocks/product-detail/parts/Gallery.vue` (`zoom`)                                                                                                                                                                                        |
+| A fixed header that does not widen when a dialog opens                   | `blocks/navigation/Block.vue`, `padding-right: var(--eldra-scrollbar-width)` on the fixed bar                                                                                                                                             |
+| Draft preview sessions and live/preview parity                           | runtime behaviour of `@eldrajs/theme-nuxt` (`docs/theme-reference.md`); `test/previewParity.browser.spec.ts` proves a session renders these pages as the live site does. Off until the kit release that declares the capability (WS-1375) |
+| `robots.txt` and `sitemap.xml` from the crawl settings                   | written by `@eldrajs/theme-nuxt` on a production build; nothing to add in the theme                                                                                                                                                       |
 
 Not shown here: `Tabs` `size="sm"`/`fill` (meant for compact tool panels, not a storefront), and
 `@eldrajs/nuxt`'s 404 for unbuilt paths, which would add a dependency to the starter.
@@ -197,7 +197,7 @@ button to show, since there is nowhere to hand the cart off to.
 ## Analytics
 
 On a production build the theme reports to Studio's analytics through `@eldrajs/theme-nuxt` (see
-`docs/themes.md`, _Built-in analytics_), and `app/storefront/analytics.ts` sends `product_view`,
+`docs/theme-reference.md`, _Built-in analytics_), and `app/storefront/analytics.ts` sends `product_view`,
 `add_to_cart`, `remove_from_cart`, `begin_checkout` and `search` by wrapping the storefront source in
 `app/plugins/eldra-storefront.ts`, so blocks never call it. Opt out with `eldra: { analytics: false }`
 in `nuxt.config.ts` or `ELDRA_ANALYTICS=off`. Nothing is written to cookies or storage.
@@ -256,7 +256,7 @@ English chrome around its own content — add a file under `i18n/` (the theme ro
 did before any of this: no prefixes, no switcher, no `locale` on any read.
 
 `ELDRA_LOCALE` still means what it meant — an override of which locale lives at `/`.
-`docs/starter-kit.md` section 6 has the rules a customer editing blocks needs; `docs/themes.md` has
+`docs/starter-kit.md` section 6 has the rules a customer editing blocks needs; `docs/theme-reference.md` has
 the routing itself.
 
 ## Restyling

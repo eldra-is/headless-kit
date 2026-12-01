@@ -1,9 +1,15 @@
 # The deploy loop
 
+::: tip Building from GitHub
+A site whose GitHub repository is connected in Studio is built and deployed by Eldra, on each push
+or release and each publish. This page is the other route: building and deploying it yourself.
+See [Deploy and go live](themes/deploy.md).
+:::
+
 From `eldra-theme init` to a site a Studio author can edit, a theme goes through the same five
 steps whether it is your first deploy or your hundredth: run it locally against a real
 organisation, `validate`, `generate`, `deploy`, then let a publish in Studio trigger the next
-rebuild on its own. This page is the loop; [Themes](themes.md) is the reference for what each piece
+rebuild on its own. This page is the loop; [Themes](theme-reference.md) is the reference for what each piece
 is, and [Starter kit conventions](starter-kit.md) is the worked example underneath it.
 
 ## 1. Create and run locally
@@ -55,7 +61,7 @@ pnpm generate     # nuxi generate — real static build
 ```
 
 The generate step may carry `ELDRA_BUILD_TOKEN`, a read-only **build token** (`eldra_bld_…`).
-Create one in Studio under Settings → Developers → Build tokens (they are per organisation) and
+Create one in Studio under Settings → API & tracking → Build tokens (they are per organisation) and
 store it as the `ELDRA_BUILD_TOKEN` CI secret. The build sends it only from the server-side
 prerender, in an `X-Eldra-Build-Token` header, and the gateway then gives the build its own
 rate-limit budget instead of counting its hundreds of requests against the machine's IP, which a CI
@@ -187,15 +193,14 @@ A deploy can fail before a deployment ever starts, with a message naming the rea
   refused the manifest for a reason your local `validate` should also catch (an unknown field type,
   a malformed seed, a relation naming no target); run `validate` and fix what it reports before
   retrying.
-- **`theme content compatibility requires confirmation`**, followed by one `<block>.<field>:
-<reason>` line per populated location — a version bump whose retirement would touch content that
+- **`theme content compatibility requires confirmation`**, followed by one
+  `<block>.<field>: <reason>` line per populated location — a version bump whose retirement would touch content that
   already exists in drafts or published entries. This is the same signal `validate`'s advisory local
   history gives you ahead of time when `.eldra/manifest.json` is committed; see [Block field
   migrations](theme-field-migrations.md#type-changes-and-removed-fields).
 - **`manifest exceeds the 2 MiB limit`** — reduce block metadata and mock content (most often an
   oversized `mock.json`), then rebuild and redeploy.
-- **`token invalid or revoked`** — generate a fresh deploy token in Studio (Settings → Site → Deploy
-  token). A rejected build token is replaced under Settings → Developers → Build tokens; a token is site-scoped and revocable independently of any other credential.
+- **`token invalid or revoked`** — generate a fresh deploy token in Studio (Content → Theme and source, the Deploy token card). A rejected build token is replaced under Settings → API & tracking → Build tokens; a token is site-scoped and revocable independently of any other credential.
 - **`deploy rate limit hit`** — wait and retry; this is a platform-side throttle, not a build defect.
 
 ### Redirects
@@ -238,7 +243,7 @@ completes the deployment it already created rather than opening a duplicate.
 
 ## Reference
 
-- [Themes](themes.md) — the package map, the framework-free rule, route resolution, locale-prefixed
+- [Themes](theme-reference.md) — the package map, the framework-free rule, route resolution, locale-prefixed
   routing.
 - [Starter kit conventions](starter-kit.md) — the block contract in full, Storybook and generated
   previews, testing and accessibility gates.

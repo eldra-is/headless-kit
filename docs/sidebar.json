@@ -1,0 +1,209 @@
+[
+  {
+    "text": "Start here",
+    "items": [
+      {
+        "text": "Introduction",
+        "link": "/"
+      },
+      {
+        "text": "Quickstart",
+        "link": "/quickstart"
+      },
+      {
+        "text": "Getting started",
+        "link": "/getting-started"
+      }
+    ]
+  },
+  {
+    "text": "SDK",
+    "items": [
+      {
+        "text": "The client",
+        "link": "/sdk/"
+      },
+      {
+        "text": "Catalog",
+        "link": "/sdk/catalog"
+      },
+      {
+        "text": "Content and forms",
+        "link": "/sdk/content"
+      },
+      {
+        "text": "Cart, checkout and orders",
+        "link": "/sdk/cart-and-checkout"
+      },
+      {
+        "text": "Shop settings and B2B",
+        "link": "/sdk/shop"
+      },
+      {
+        "text": "Helpers",
+        "link": "/sdk/helpers"
+      }
+    ]
+  },
+  {
+    "text": "Components",
+    "items": [
+      {
+        "text": "Overview",
+        "link": "/components/"
+      },
+      {
+        "text": "Actions and forms",
+        "link": "/components/actions-and-forms"
+      },
+      {
+        "text": "Selection and search",
+        "link": "/components/selection-and-search"
+      },
+      {
+        "text": "Display and commerce",
+        "link": "/components/display-and-commerce"
+      },
+      {
+        "text": "Navigation",
+        "link": "/components/navigation"
+      },
+      {
+        "text": "Overlays and feedback",
+        "link": "/components/overlays-and-feedback"
+      }
+    ]
+  },
+  {
+    "text": "Tools",
+    "items": [
+      {
+        "text": "AI assistants (MCP)",
+        "link": "/ai-assistants"
+      }
+    ]
+  },
+  {
+    "text": "Guides",
+    "items": [
+      {
+        "text": "Images",
+        "link": "/images"
+      },
+      {
+        "text": "Rich text",
+        "link": "/rich-text"
+      },
+      {
+        "text": "Icelandic formatting",
+        "link": "/icelandic-formatting"
+      }
+    ]
+  },
+  {
+    "text": "Business customers",
+    "items": [
+      {
+        "text": "Business login",
+        "link": "/business-login"
+      },
+      {
+        "text": "Customer prices",
+        "link": "/customer-prices"
+      },
+      {
+        "text": "Sales orders",
+        "link": "/sales-orders"
+      }
+    ]
+  },
+  {
+    "text": "Themes",
+    "items": [
+      {
+        "text": "What a theme is",
+        "link": "/themes/"
+      },
+      {
+        "text": "Build your first theme",
+        "link": "/themes/first-theme"
+      },
+      {
+        "text": "Blocks and fields",
+        "link": "/themes/blocks"
+      },
+      {
+        "text": "Pages, routes and menus",
+        "link": "/themes/pages-and-routes"
+      },
+      {
+        "text": "Styling and texts",
+        "link": "/themes/styling"
+      },
+      {
+        "text": "Deploy and go live",
+        "link": "/themes/deploy"
+      }
+    ]
+  },
+  {
+    "text": "Theme reference",
+    "collapsed": true,
+    "items": [
+      {
+        "text": "Theme reference",
+        "link": "/theme-reference"
+      },
+      {
+        "text": "Starter kit conventions",
+        "link": "/starter-kit"
+      },
+      {
+        "text": "The deploy loop",
+        "link": "/theme-deploy-loop"
+      },
+      {
+        "text": "Design tokens",
+        "link": "/theme-design-tokens"
+      },
+      {
+        "text": "Theme texts",
+        "link": "/theme-texts"
+      },
+      {
+        "text": "Reusable components",
+        "link": "/theme-reusable-components"
+      },
+      {
+        "text": "Field migrations",
+        "link": "/theme-field-migrations"
+      },
+      {
+        "text": "SEO",
+        "link": "/theme-seo"
+      }
+    ]
+  },
+  {
+    "text": "Reference",
+    "collapsed": true,
+    "items": [
+      {
+        "text": "SDK reference",
+        "link": "/sdk-reference"
+      },
+      {
+        "text": "UI reference",
+        "link": "/ui"
+      },
+      {
+        "text": "Other frameworks",
+        "link": "/frameworks"
+      },
+      {
+        "text": "Roadmap",
+        "link": "/roadmap"
+      }
+    ]
+  }
+]

@@ -31,7 +31,7 @@ Icelandic text, [docs/icelandic-formatting.md](docs/icelandic-formatting.md); fo
 [docs/business-login.md](docs/business-login.md); for customer prices,
 [docs/customer-prices.md](docs/customer-prices.md); for orders on account, [docs/sales-orders.md](docs/sales-orders.md).
 Planned work: [docs/roadmap.md](docs/roadmap.md).
-UI components: start with [docs/ui.md](docs/ui.md). Themes: start with [docs/themes.md](docs/themes.md).
+UI components: start with [docs/ui.md](docs/ui.md). Themes: start with [docs/theme-reference.md](docs/theme-reference.md).
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 Security reports: [SECURITY.md](SECURITY.md).
 

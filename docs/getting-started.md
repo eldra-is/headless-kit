@@ -1,8 +1,13 @@
 # Getting started
 
-You need one thing from your Eldra organisation: its **organisation id**. It is on the General
-settings page in Studio. Everything a storefront reads is public data for that organisation, so
-there is no API key.
+`@eldrajs/sdk` is a small client for your shop's public API. It reads products, content and
+carts, and hands the cart to Eldra's checkout. It works in any framework, in the browser and on a
+server.
+
+Want something on screen first? Do the [Quickstart](quickstart.md). This page covers what you need
+for a real project. Every detail is in the [SDK reference](sdk-reference.md).
+
+## Install and connect
 
 ```bash
 pnpm add @eldrajs/sdk
@@ -11,202 +16,31 @@ pnpm add @eldrajs/sdk
 ```ts
 import { createEldraClient } from '@eldrajs/sdk';
 
-const eldra = createEldraClient({ orgId: process.env.ELDRA_ORG_ID! });
-
-const { data: products } = await eldra.catalog.listProducts();
-const product = await eldra.catalog.getProduct(products![0].id);
+export const eldra = createEldraClient({ orgId: 'your-organisation-id' });
 ```
 
-The client is plain `fetch`. It runs in a browser, in Node, in a server-rendered request, in an
-edge function. Create it once per app, or once per request on the server — it holds no state beyond
-its options.
+Your organisation id is in Studio under **Settings → API & tracking**, as **Organization ID**. There is no API key, because
+everything a storefront reads is public.
 
-## Several websites in one organisation
+Create the client once and share it. It keeps no state, so one per server request is fine too.
 
-An organisation can run more than one website, each with its own pages and settings. Name the one
-you read with `siteId` (its id is in Studio under the site's settings; a theme build Eldra runs gets
-it as `ELDRA_SITE_ID`, beside `ELDRA_ORG_ID`):
+## Register your site's address
 
-```ts
-const eldra = createEldraClient({
-  orgId: process.env.ELDRA_ORG_ID!,
-  siteId: process.env.ELDRA_SITE_ID,
-});
-```
+Anyone may read your shop's products and content, from any address. Changing a cart, applying a
+discount, ordering and submitting a form only work from addresses you registered. In Studio, go to
+**Settings → General → Site addresses**: your storefront address counts, and **Other sites** takes
+previews and `http://localhost:5173` (or your dev port).
 
-The client sends it as the `siteId` query parameter on the reads whose answer is one site's — the
-CMS reads by schema (`cms.list`, `cms.get`, `cms.getEntryByUniqueField`), `forms.get` and
-`forms.submit`, and the site reads `/site/v1/theme-messages`, `/design-tokens`, `/site-icons`,
-`/seo`, `/crawl`, `/site-profile` and `/redirects` through `request` — and on no other route. Left
-out (or given `env` without `ELDRA_SITE_ID`), nothing is sent: an organisation with one site answers
-as it always has, and one with several refuses those reads with `400 CMS_SITE_REQUIRED` (CMS) or
-`400 SITE_REQUIRED` (site reads).
+From any other address those calls fail with `ORIGIN_NOT_REGISTERED`, and analytics ignores the
+visits. Calls from a server are not affected.
 
-## Where it points
+## Typed responses
 
-By default at `https://web.eldra.app/api`. For staging or local development pass `apiBaseUrl`:
+Add the Vite plugin, and every call is typed against your own shop: its products, its content
+types, its API version.
 
 ```ts
-createEldraClient({ orgId, apiBaseUrl: 'https://web.staging.eu.eldra.app/api' });
-```
-
-That one setting also decides where checkout lives: `checkout.url()` reads it from the gateway the
-client points at, so a staging cart is handed to the staging checkout with nothing else to set.
-
-Every option can also be a function, so a server-rendered app can read environment at request time:
-
-```ts
-createEldraClient({ orgId: () => useRuntimeConfig().public.eldraOrgId });
-```
-
-## Preview mode
-
-Pass `previewToken` to read CMS content using a preview token. It accepts a string or a callback
-resolved for each request. For a server-side client:
-
-```ts
-const eldra = createEldraClient({
-  orgId: process.env.ELDRA_ORG_ID,
-  previewToken: () => process.env.ELDRA_PREVIEW_TOKEN,
-});
-```
-
-A non-empty token sets `X-Preview-Token` on SDK requests, overriding that header in client or
-request-context headers. Returning `undefined` or an empty string stops setting the header;
-without a custom preview header, requests use the normal published-content behavior. Explicit
-custom headers are preserved when `previewToken` is unset. The SDK does not discover a preview
-token from environment variables automatically.
-
-The Vite plugin accepts the same option separately:
-
-```ts
-eldra({
-  orgId: process.env.ELDRA_ORG_ID,
-  previewToken: () => process.env.ELDRA_PREVIEW_TOKEN,
-});
-```
-
-It sends the header when fetching both CMS types and the gateway contract. It does not put the
-token in request URLs or generated files, and configuring it on the plugin does not configure
-runtime clients. Keep preview tokens in the preview session or server configuration, rather than
-public environment variables or committed generated code. See the type-checked
-[preview example](../examples/node-script/preview.ts).
-
-## Browsers and origins
-
-The API answers a browser only from an origin the organisation has registered — Studio, General
-settings, _Storefront origins_. Add `http://localhost:3000` (or whichever port) while developing;
-a request from an unregistered origin fails with `ORIGIN_NOT_REGISTERED`. Server-side calls are
-not subject to this.
-
-## Forms without a theme
-
-Site forms work for a headless app that has no theme and no page builder:
-
-- **Switch on the `FORMS` feature.** Forms have their own organisation feature, separate from
-  `PAGE_BUILDER`; a platform admin enables it for the organisation. Without it the form read and
-  submit answer `403` with `errorId: FEATURE_DISABLED` (an `EldraHttpError`). The organisation's site, which forms
-  hang off, is created the first time a form is created in Studio.
-- **Register your app's origin** as a storefront origin (Studio, General settings, _Storefront
-  origins_), as above; a browser read or submit from any other origin is refused.
-- **Render it with `SiteForm`.** `@eldrajs/ui`'s `SiteForm` draws any definition and does
-  everything below for you: `<SiteForm :definition="form" :client="eldra" locale="is-IS" />`
-  (see `packages/ui/README.md`, "Site forms"). The rest of this list is what it does, for an app
-  that draws its own.
-- **Call the SDK.** `eldra.forms.get(key)` returns the definition to render, and
-  `eldra.forms.submit(key, { values, locale, pagePath, turnstileToken?, hp? })` posts a submission
-  (a 422 resolves as field-keyed errors). Render the honeypot field the definition names off-screen
-  and send it as `hp`. When the definition carries a Turnstile site key, your app must render the
-  Cloudflare Turnstile widget and send its token as `turnstileToken`; the SDK does not render it.
-- **Consent for a subscribing form.** The definition's `consentText` (a sentence per locale, the
-  shop name already filled in; only on a form that subscribes) is the wording the visitor agrees to.
-  Show it next to the submit button as plain text; your app sends no extra field. The platform
-  stores that sentence in the `locale` you send, followed by the label of each ticked `consent`
-  field, a SHA-256 of it, the form key and name, and `pagePath` (the page the submission came from,
-  supplied by your app, so send `location.pathname`). IP addresses and user agents are deliberately
-  not stored (data minimisation).
-
-`confirm(token)` and `unsubscribe(token)` finish a subscriber's emailed links. You do not need to
-build pages or proxy routes for them: the confirm and unsubscribe links in form mails point straight
-at the web gateway's own page (`<web-gateway origin>/api/site/v1/forms/subscriptions/confirm?token=…`
-and `…/unsubscribe?token=…`), never at your storefront's domain. The page asks the subscriber to press
-a button, which posts the token back, so a mail scanner that prefetches the link changes nothing. Call
-`confirm`/`unsubscribe` yourself only if you want to host that step in your own UI.
-
-## Analytics tracker
-
-A Nuxt theme on `@eldrajs/theme-nuxt` needs none of this: the module loads the tracker on
-production builds by itself (see [Built-in analytics](themes.md#built-in-analytics)). Everything
-below is for a site that is not a theme-nuxt theme.
-
-The tracker is a script tag served by the same gateway the client reads from. Build it from the
-client's configuration so the two can never point at different environments:
-
-```ts
-// nuxt.config.ts or app.vue
-import { analyticsTrackerScript } from '@eldrajs/sdk';
-
-const tracker = analyticsTrackerScript({ orgId: process.env.ELDRA_ORG_ID, apiBaseUrl });
-useHead({ script: tracker ? [tracker] : [] });
-```
-
-It returns `undefined` when no organisation id is configured, so a preview or development build
-that should not report simply leaves the id unset. Events are only counted from a registered
-storefront origin (see above); an unregistered one is silently ignored. Pass `eventOrigin` when
-the script and the event endpoint are proxied through the storefront's own domain.
-
-## What the client covers
-
-| Group       | Methods                                                                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                                                                    |
-| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList` — typed by the generator below                                                                                                                           |
-| `cart`      | `addItem` (creates the cart when there is none), `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry` |
-| `checkout`  | `url({ cartId, locale })` — the platform-hosted checkout takes it from there                                                                                                                                        |
-| `orders`    | `get(orderId, { accessToken })`, `recover(token)`                                                                                                                                                                   |
-| `inventory` | `availability`                                                                                                                                                                                                      |
-| `features`  | the organisation's enabled features                                                                                                                                                                                 |
-| `platform`  | `config()` — the platform's public settings, cached per client; today the checkout URL                                                                                                                              |
-| `forms`     | `get(key)`, `submit(key, { values, locale, pagePath })` (a 422 resolves as field errors), `confirm(token)`, `unsubscribe(token)`                                                                                    |
-
-Totals come from the server. The cart's `totals` are the truth; never sum lines in the storefront.
-
-## Handing the cart to checkout
-
-The checkout page is the platform's, not yours: `await eldra.checkout.url({ cartId, locale })` reads
-where it lives from `GET /platform/v1/config` (public, cached for the life of the client) and returns
-`{checkoutUrl}/checkout/{orgId}/{cartId}`. Resolve it whenever you have a cart id and show your
-Check out control once it does; it rejects — rather than returning a half-built link — when the
-platform published no checkout URL, when the read failed, and when the published value is not an
-absolute `http(s)` URL, with a distinct message for each. A storefront that keeps the control hidden
-in that case stays usable either way. The read takes no organisation header (the route is
-organisation-independent) and is shared by every caller of one client, so its only per-call option
-is a `signal` that abandons your own wait.
-
-## Addresses Eldra links to
-
-Eldra's emails link into your storefront: a campaign may link to a product, collection, category or
-page, and its product cards link to each product. Eldra builds those links from the storefront
-address set in Studio (Settings, Your sites) and this convention, so serve these routes:
-
-| Item       | Path                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| Product    | `/products/<slug>`                                                                    |
-| Collection | `/collections/<slug>`                                                                 |
-| Category   | `/categories/<path>`: the slugs from the top category down, `/categories/men/jackets` |
-| Page       | `/<slug>`, after its parents' slugs when it has a parent: `/about`, `/about/team`     |
-
-A page is an entry of the organisation's `page` content type: its `slug`, and its `parent` when it
-has one. A site deployed through Eldra as a theme follows its route templates instead
-([themes](themes.md)).
-
-## Generated types
-
-The SDK ships with no response types. They come from **your gateway**, generated into your project
-by the Vite plugin on every dev start and build:
-
-```ts
-// vite.config.ts or nuxt.config.ts
+// vite.config.ts
 import { eldra } from '@eldrajs/sdk/vite';
 
 export default defineConfig({
@@ -214,30 +48,12 @@ export default defineConfig({
 });
 ```
 
-It writes `.eldra/web-studio/`:
+The plugin writes a `.eldra/web-studio/` folder when you start the dev server or build.
+**Commit that folder.** Your CI then type-checks without reaching Eldra, and API changes show up in
+pull requests.
 
-- `cms-types.ts` — your organisation's CMS schemas, so `eldra.cms.list('page')` knows the fields
-  of `page`.
-- `contract.ts` — the gateway's own API (cart, orders, catalog, checkout, inventory), from
-  `/api/public/openapi.json`. It fills the SDK's `EldraContract` in, so every method — `cart.get`,
-  `catalog.listProducts`, `orders.recover` — is typed against exactly the gateway you point at.
-  Staging gives you staging's contract; production, production's.
-- `client.ts` and `index.ts` — a `WebStudioClient` wrapper with the CMS types applied.
-
-The folder is written beside the nearest `package.json` — the project root, even where the Vite
-root is a subfolder, as it is in Nuxt (`app/`). A relative `outDir` is resolved against the same
-place.
-
-**Commit the folder.** It then exists without a running gateway: CI type-checks against what was
-last generated and reviewed, and when the backend changes the diff shows in the pull request. A
-fetch that fails at dev start leaves the previous file in place and shows as a build warning saying
-what was skipped and why — a wrong URL or an unknown organisation id is a warning, never an error.
-Keep the folder whole: `index.ts` re-exports the other files, so delete all of it or none.
-
-### Nuxt
-
-Nuxt copies `typescript.tsConfig.include` entries verbatim into `.nuxt/tsconfig*.json`, so the
-path is relative to `.nuxt/`, not to the project:
+::: tip Nuxt
+Add the folder to Nuxt's type check too, or every response stays `unknown`:
 
 ```ts
 // nuxt.config.ts
@@ -247,79 +63,100 @@ export default defineNuxtConfig({
 });
 ```
 
-Without that include the generated `contract.ts` is not in the type-check program, nothing
-augments `EldraContract`, and every response is `unknown` — the same as having no plugin at all,
-which is what makes it easy to miss. Importing anything from `.eldra/web-studio` also pulls it in.
+:::
 
-Without the plugin — a Node script, a framework the plugin does not cover yet — responses are
-`unknown` and you name the type at the call site:
+Without the plugin, name the fields you read at the call site:
 
 ```ts
 const products = await eldra.catalog.listProducts<{ data: { title: string }[] | null }>();
 ```
 
-For any path the client does not wrap by name, once generated:
+## What you can do
+
+| Area       | For example                                                                  |
+| ---------- | ---------------------------------------------------------------------------- |
+| `catalog`  | List and search products, read a product, categories, collections and brands |
+| `cms`      | Read your content types: pages, blog posts, anything you built in Studio     |
+| `cart`     | Add, change and remove items, apply discount codes and gift cards            |
+| `checkout` | Get the address of Eldra's hosted checkout for a cart                        |
+| `orders`   | Show an order after checkout                                                 |
+| `forms`    | Show and submit forms built in Studio                                        |
+
+The [SDK reference](sdk-reference.md#what-the-client-covers) lists every method.
+
+::: warning Let the server do the sums
+Use the cart's `totals` as they come. Never add up lines in your storefront: discounts, tax and
+shipping are worked out by Eldra.
+:::
+
+## Keep the cart between visits
 
 ```ts
-import type { EldraContractResponse } from '@eldrajs/sdk';
-type Categories = EldraContractResponse<'/catalog/v1/categories', 'get'>;
+import { createCartSession } from '@eldrajs/sdk';
+
+const cartSession = createCartSession();
+
+const cart = await eldra.cart.addItem({
+  cartId: cartSession.read() ?? undefined,
+  productId,
+  variantId,
+  quantity: 1,
+});
+cartSession.remember(cart.id);
 ```
 
-The gateway's contract is versioned by semver — a minor bump adds, a major bump changes or removes —
-and the generated `ELDRA_CONTRACT_VERSION` says which one you built against.
+`createCartSession` stores the cart id in the browser. If a request fails with `CART_NOT_FOUND`,
+call `cartSession.forget()` and start a new cart.
 
-## Rich text
+## Send the shopper to checkout
 
-CMS rich text fields hold a TipTap document. Render it with `RichText` from `@eldrajs/vue`, or
-to an HTML string with `toHtml` from `@eldrajs/rich-text` in any framework. See
-[rich-text.md](./rich-text.md).
-
-## Images
-
-A media URL from the API serves an 800 px copy, which is soft anywhere wider. Use
-`responsiveImage` from the SDK, or `EldraImage` from `@eldrajs/vue`, so the browser picks a size:
-
-```vue
-<EldraImage
-  :src="product.thumbnail"
-  :alt="product.thumbnail?.altText || product.title"
-  sizes="(min-width: 1024px) 25vw, 50vw"
-  :aspect-ratio="4 / 5"
-/>
+```ts
+const checkoutUrl = await eldra.checkout.url({ cartId, locale: 'is-IS' });
+window.location.href = checkoutUrl;
 ```
 
-[docs/images.md](images.md) has the variants, how to choose `sizes`, and the hero and banner cases.
+Checkout is hosted by Eldra. Payment, delivery and the receipt happen there, so your site has none
+of that to build.
 
-## Persisting the cart
+## Handle errors
 
-`createCartSession()` keeps the cart id in `localStorage`, `createOrderAccessTokens()` keeps order
-tokens in `sessionStorage`; both take an injectable storage and never throw where storage is
-unavailable. The server may forget a cart; when a request fails with `errorId` `CART_NOT_FOUND`,
-drop the stored id and start a new cart.
+Every failed call throws an `EldraHttpError`. Check its `errorId`, never the message:
 
-## Campaign attribution
+```ts
+import { EldraHttpError } from '@eldrajs/sdk';
 
-Call `captureCampaignAttribution()` in the browser on the first page and after every navigation,
-and `grantCampaignAttributionConsent()` / `withdrawCampaignAttributionConsent()` from your consent
-tool. Once the visitor agrees, the kit keeps a campaign landing's `utm_source`, `utm_medium`,
-`utm_campaign` and `utm_id` for 30 days, and `cart.addItem` sends them with every add so the order is
-credited to the campaign. Without consent nothing is kept. Campaign tags only, nothing about the
-visitor, and nothing on a server. A theme on `@eldrajs/theme-nuxt` captures without code and takes
-the consent answer from the window. Details in
-[`packages/sdk/README.md`](../packages/sdk/README.md#campaign-attribution).
+try {
+  await eldra.cart.applyCode(cartId, code);
+} catch (error) {
+  if (error instanceof EldraHttpError && error.errorId === 'CART_DISCOUNT_EXHAUSTED') {
+    showMessage('That code has been used up.');
+  }
+}
+```
 
-## Errors
+## Staging and local development
 
-Every failed request throws `EldraHttpError` with `status`, `code` and `errorId` from the gateway's
-problem body. `code` is the category, such as `NOT_FOUND` or `CONFLICT`; `errorId` is the specific
-reason, such as `CART_NOT_FOUND`, `CART_INSUFFICIENT_STOCK` or `CART_DISCOUNT_EXHAUSTED`, and
-equals `code` when the gateway has nothing more specific to say. Branch on `errorId`, not on the
-message; the [node script example](../examples/node-script/index.ts) prints both. A refusal that
-says more carries it in `errors`, the problem's `errors` object: a discount code refused with
-`CART_DISCOUNT_NOT_COMBINABLE` names the code on the cart that blocks it in `errors.blockingCode`
-("cannot be combined with SUMMER10"), and `CART_DISCOUNT_CODES_LIMIT_REACHED` the limit in
-`errors.limit`.
+The client talks to production by default. Point it somewhere else with `apiBaseUrl`:
 
-Applying a discount code adds it to the cart's codes (contract 6.9.0): the cart's `discountCodes`
-lists each as `{code, amount}`, `removeDiscountEntry(cartId, code)` takes one off and
-`removeDiscount(cartId)` takes them all off.
+```ts
+createEldraClient({ orgId, apiBaseUrl: 'https://web.staging.eu.eldra.app/api' });
+```
+
+Checkout follows along: a staging cart goes to the staging checkout.
+
+## More than one website
+
+If your organisation runs several websites, say which one you read with `siteId`. You find it in
+Studio under the site's settings.
+
+```ts
+createEldraClient({ orgId, siteId: 'your-site-id' });
+```
+
+## Next
+
+- [Components](components/index.md): ready-made, accessible Vue components for your storefront.
+- [Images](images.md): product photos at the right size on every screen.
+- [Rich text](rich-text.md): render content written in Studio's editor.
+- [SDK reference](sdk-reference.md): preview mode, forms, analytics, campaign tracking and the
+  links Eldra's emails point to.

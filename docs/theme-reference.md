@@ -1,4 +1,4 @@
-# Themes
+# Theme reference
 
 A theme is a Nuxt (or other framework) site whose pages are built from **blocks**: a `blocks/`
 directory of `blocks/<apiId>/{block.json,Block.vue,mock.json}`, scanned at build time into a
@@ -910,7 +910,7 @@ text-like fields; RE2 patterns with no lookaround or backreferences; ids compare
 Core refuses a whole manifest over one bad seed. From code,
 `@eldrajs/sdk`'s `client.forms` (`get`, `submit`, `confirm`, `unsubscribe`) is the same API. Forms
 are gated by the organisation's `FORMS` feature, not `PAGE_BUILDER`, and a headless app can use them
-with no theme at all (see `getting-started.md`, "Forms without a theme").
+with no theme at all (see `sdk-reference.md`, "Forms without a theme").
 
 **What a subscription records.** A subscribing form always has real consent wording. The
 `subscribe` action carries a `consentText` sentence per locale (up to 500 characters each, plain
@@ -1081,7 +1081,7 @@ The module does not serve a first-party proxy; `eventOrigin` only names one that
 events go to the gateway cross-origin, which ad blockers may drop.
 
 **Events must come from a registered origin.** The platform drops an event whose `Origin` is not one of the
-organisation's storefront origins (Studio, General settings, _Storefront origins_) without an error, so a
+organisation's storefront origins (Studio, Settings → General → Site addresses) without an error, so a
 new domain or a `*.pages.dev` URL shows nothing until it is registered.
 
 **Custom events.** `useEldraAnalytics()` (auto-imported) returns `{ track(name, props?), enabled }`. Props

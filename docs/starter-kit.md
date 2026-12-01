@@ -12,7 +12,7 @@ everything else (blocks, `UiImage`, the CSS) stays source the customer edits dir
 This doc covers the conventions a customer inherits: the styling foundation, the primitive layer,
 the block contract, Storybook and generated previews, strings, and the testing/accessibility gates.
 For the theme SDK itself (the manifest, the Studio bridge, the framework-free packages), see
-[themes.md](themes.md); for the token/CSS pipeline in depth, see
+[theme-reference.md](theme-reference.md); for the token/CSS pipeline in depth, see
 [theme-design-tokens.md](theme-design-tokens.md).
 
 ## 1. Styling foundation
@@ -372,11 +372,11 @@ payload's bit characters behind and reads a cleared field as filled. The 35 bloc
 Core's (`string`, `text`, `rich-text`, `media`, `select`, `bool`, `int`, `list`, `composite`,
 `reference`, `link`, …). A `link` field stores one destination the platform understands — a
 product, collection, category, entry or page by id, or an external URL — and the theme derives the
-href with `useEldraLink()` (see `docs/themes.md`, "Links"), so a renamed collection can never leave
+href with `useEldraLink()` (see `docs/theme-reference.md`, "Links"), so a renamed collection can never leave
 a header pointing at a 404. It may narrow what an author can pick with `metadata.kinds`, restrict
 `kind: "entry"` with `metadata.allowedEntrySchemaApiIds`, and — on a top-level `link` or a `link`
 that is a top-level `list`'s `metadata.item` — ask for a menu with `metadata.tree`: `true` is a
-one-level tree, or an object declares `depth`, `sections` and `cards` (see `docs/themes.md`,
+one-level tree, or an object declares `depth`, `sections` and `cards` (see `docs/theme-reference.md`,
 "Declaring a menu"), which is how the header and footer author their navigation. A `reference`
 field carries a `relation` naming what an editor may pick, as any combination of `allowedTagIds`
 (semantic tag names — never schema ids, which are not portable across organizations),
@@ -1311,7 +1311,7 @@ definition), `POST /site/v1/forms/{key}/submissions` and the two emailed links
 them, and a `422` comes back as field-keyed messages (`{ status: 'invalid', errors, form }`), not a
 thrown error. Forms need the organisation's `FORMS` feature (not `PAGE_BUILDER`), and mailed confirm
 and unsubscribe links go to the web gateway's own page, so the storefront needs no route for them;
-see "Forms without a theme" in `getting-started.md`.
+see "Forms without a theme" in `sdk-reference.md`.
 
 - **`useStorefront().forms`** is the starter's view of it: `definition(key)` is a
   `StorefrontResult` of the form with every per-locale text already resolved to the page's content
@@ -1468,7 +1468,7 @@ page fixtures (§3) turned into the manifest's seed shape. Two kinds travel in t
 `catalog:product` / `catalog:collection` / `catalog:category` are the three reserved schema ids for a
 **catalog-backed** template: it has no CMS schema behind it, and the theme resolves the pattern's
 trailing parameter against the public catalog at render time (`useEldraPage().catalog`, see
-[themes.md](themes.md#seeding-default-templates-and-pages)).
+[theme-reference.md](theme-reference.md#seeding-default-templates-and-pages)).
 The category one is the only pattern in the kit that carries a **catch-all** parameter: a category is
 addressed by its whole canonical path — the slugs of its ancestors, root first, then its own — so
 `:path*` matches one or more segments and its `slugField` is `path`. Canonical only, no redirects.
@@ -2112,7 +2112,7 @@ caller would pay for.
 
 The organisation's configured content locales reach the theme through
 `@eldrajs/theme-nuxt` — the default locale at `/`, every other supported locale under a path prefix
-(`/is-IS/products/ash-glaze-mug`). `docs/themes.md` has the whole rule; what the starter adds on top
+(`/is-IS/products/ash-glaze-mug`). `docs/theme-reference.md` has the whole rule; what the starter adds on top
 of it is four things, and a customer editing this theme should know all four.
 
 **The footer's language switcher** (`blocks/footer/Block.vue`, behind the block's own `showLocale`
