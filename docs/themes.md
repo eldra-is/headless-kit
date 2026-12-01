@@ -377,7 +377,9 @@ in the covered forms above (`@eldrajs/vite-plugin-theme`'s `EldraThemeOptions.ca
 pnpm --filter starter-nuxt dev
 ```
 
-with `ELDRA_GATEWAY_URL` (the org's public CMS gateway) and `ELDRA_ORG_ID` set in the environment.
+with `ELDRA_GATEWAY_URL` (the org's public CMS gateway) and `ELDRA_ORG_ID` set in the environment,
+plus `ELDRA_SITE_ID` (the website the theme builds) when the organisation has more than one site:
+the gateway then refuses a page, route-template or site-settings read that names no site.
 [Where each page-builder feature lives](../examples/starter-nuxt/README.md#where-each-page-builder-feature-lives)
 maps every feature above to the starter file that shows it.
 See [examples/starter-nuxt](../examples/starter-nuxt) for the full README, including blocks, slots,

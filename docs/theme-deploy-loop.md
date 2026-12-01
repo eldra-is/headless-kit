@@ -20,7 +20,10 @@ ELDRA_GATEWAY_URL=https://web-gateway.example.com ELDRA_ORG_ID=<org-id> pnpm dev
 day one, apart from `@eldrajs/ui`, which stays an ordinary versioned dependency. `ELDRA_GATEWAY_URL`
 is your organisation's public web-gateway origin and `ELDRA_ORG_ID` its id; without them `pnpm dev`
 still runs, but every commerce block, and the build-time platform reads below, have nothing to read
-from.
+from. An organisation with several websites also needs `ELDRA_SITE_ID`, the id of the site this
+theme builds: the gateway refuses a page, route-template or site-settings read that names no site
+there (`400 CMS_SITE_REQUIRED` / `SITE_REQUIRED`). Eldra's own builds set it; with one site it can
+be left out.
 
 `pnpm dev` runs `nuxi dev` against the Vite plugin's live scan: editing a `block.json`, a
 `mock.json`, `tokens.json`, `i18n/*.json` or `package.json` triggers `handleHotUpdate` and the

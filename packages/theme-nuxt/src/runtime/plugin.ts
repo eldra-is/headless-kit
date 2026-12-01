@@ -46,6 +46,8 @@ import { primePrerenderedRoutes } from './staticRoutes';
 interface RuntimeEldraConfig {
   gatewayUrl: string;
   orgId: string;
+  /** `''` when no site is configured (`ELDRA_SITE_ID`); absent from a build older than the key. */
+  siteId?: string;
   studioOrigins: string[];
   pageSchema: string;
   locale: string | null;
@@ -80,6 +82,7 @@ export default defineNuxtPlugin({
     const client = createEldraClient({
       gatewayUrl: cfg.gatewayUrl,
       orgId: cfg.orgId,
+      siteId: cfg.siteId || undefined,
       stega: true,
       retry: cfg.retry ?? undefined,
       // Server prerender only; `undefined` in the browser. See `./buildToken.ts`.

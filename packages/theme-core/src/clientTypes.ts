@@ -21,6 +21,15 @@ export interface EldraRetryOptions {
 export interface EldraClientOptions {
   gatewayUrl: string; // web-gateway origin, no path suffix
   orgId: string; // sent as X-Org-Id on every request
+  /**
+   * The website the reads are for (a UUID; a theme build gets it as `ELDRA_SITE_ID`). Sent as the
+   * `siteId` query parameter on the reads whose answer is one site's — `getEntries`, `getEntry`,
+   * `getEntryByUniqueField` and `getSiteSetting` — and on no other. An organisation with several
+   * sites refuses those reads without one (`400 CMS_SITE_REQUIRED` / `SITE_REQUIRED`). Omitted or
+   * blank sends nothing: the gateway picks the site as before, and an organisation with one site
+   * answers as it always has.
+   */
+  siteId?: string;
   stega?: boolean; // default false; encoding also requires enablePreview()
   fetch?: typeof globalThis.fetch; // injectable for tests/SSR
   retry?: EldraRetryOptions; // see EldraRetryOptions; defaults documented there

@@ -19,6 +19,8 @@ jobs:
         env:
           ELDRA_GATEWAY_URL: ${{ vars.ELDRA_GATEWAY_URL }}
           ELDRA_ORG_ID: ${{ vars.ELDRA_ORG_ID }}
+          # The website this theme builds; required once the organisation has several sites.
+          ELDRA_SITE_ID: ${{ vars.ELDRA_SITE_ID }}
           # Read-only build token (Studio → Settings → Developers → Build tokens): gives the build's
           # gateway reads their own rate-limit bucket.
           ELDRA_BUILD_TOKEN: ${{ secrets.ELDRA_BUILD_TOKEN }}

@@ -84,6 +84,15 @@ import {
 export interface ModuleOptions {
   gatewayUrl: string;
   orgId: string;
+  /**
+   * The website this theme is built for, when the organisation has several (a UUID). Defaults to
+   * `ELDRA_SITE_ID`, which Eldra's builds set. Sent as `siteId` on the gateway reads whose answer
+   * is one site's — the CMS page and route-template reads, theme texts, design tokens, site icons,
+   * SEO, crawl, site profile, redirects and forms — at build time and from the browser. Without
+   * it an organisation with several sites refuses those reads (`400 CMS_SITE_REQUIRED` /
+   * `SITE_REQUIRED`); one with a single site needs none.
+   */
+  siteId?: string;
   studioOrigins: string[];
   pageSchema: string;
   routeTemplateSchema: string;
@@ -232,6 +241,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   defaults: {
     gatewayUrl: process.env.ELDRA_GATEWAY_URL ?? '',
     orgId: process.env.ELDRA_ORG_ID ?? '',
+    siteId: process.env.ELDRA_SITE_ID ?? '',
     locale: process.env.ELDRA_LOCALE ?? undefined,
     // A preview bridge must be explicitly scoped by the consuming theme.
     // Never supply a broad fallback origin.
@@ -246,6 +256,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const studioOrigins = validateStudioOrigins(options.studioOrigins);
     // Resolved here, not in `defaults`, so a mistyped ELDRA_BUILD_TARGET warns once, in context.
     const buildTarget = options.buildTarget ?? resolveBuildTarget(process.env.ELDRA_BUILD_TARGET);
+    // Blank is "no site": the gateway then picks it as it always has (an organisation's only site).
+    const siteId = (options.siteId ?? '').trim();
 
     // A named, mutable object — not an inline literal — because `resolveMessages` below is set
     // only after this module's own platform read settles, near the end of `setup()`. `eldraTheme`
@@ -279,6 +291,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ...existingRuntimeConfig,
       gatewayUrl: options.gatewayUrl,
       orgId: options.orgId,
+      // `''` rather than `undefined` for no site: the key has to survive the payload.
+      siteId,
       studioOrigins: [...studioOrigins],
       pageSchema: options.pageSchema,
       routeTemplateSchema: options.routeTemplateSchema,
@@ -439,6 +453,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       const client = createEldraClient({
         gatewayUrl: options.gatewayUrl,
         orgId: options.orgId,
+        siteId: siteId || undefined,
         retry: options.retry,
         buildToken: buildToken || undefined,
       });
@@ -711,6 +726,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         : createEldraCommerceClient({
             apiBaseUrl: options.gatewayUrl,
             orgId: options.orgId,
+            siteId: siteId || undefined,
             retry: options.retry,
             // Not for `nuxi dev`: only a build claims the build bucket.
             buildToken: nuxt.options.dev ? undefined : buildToken || undefined,

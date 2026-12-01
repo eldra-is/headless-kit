@@ -21,6 +21,27 @@ The client is plain `fetch`. It runs in a browser, in Node, in a server-rendered
 edge function. Create it once per app, or once per request on the server — it holds no state beyond
 its options.
 
+## Several websites in one organisation
+
+An organisation can run more than one website, each with its own pages and settings. Name the one
+you read with `siteId` (its id is in Studio under the site's settings; a theme build Eldra runs gets
+it as `ELDRA_SITE_ID`, beside `ELDRA_ORG_ID`):
+
+```ts
+const eldra = createEldraClient({
+  orgId: process.env.ELDRA_ORG_ID!,
+  siteId: process.env.ELDRA_SITE_ID,
+});
+```
+
+The client sends it as the `siteId` query parameter on the reads whose answer is one site's — the
+CMS reads by schema (`cms.list`, `cms.get`, `cms.getEntryByUniqueField`), `forms.get` and
+`forms.submit`, and the site reads `/site/v1/theme-messages`, `/design-tokens`, `/site-icons`,
+`/seo`, `/crawl`, `/site-profile` and `/redirects` through `request` — and on no other route. Left
+out (or given `env` without `ELDRA_SITE_ID`), nothing is sent: an organisation with one site answers
+as it always has, and one with several refuses those reads with `400 CMS_SITE_REQUIRED` (CMS) or
+`400 SITE_REQUIRED` (site reads).
+
 ## Where it points
 
 By default at `https://web.eldra.app/api`. For staging or local development pass `apiBaseUrl`:

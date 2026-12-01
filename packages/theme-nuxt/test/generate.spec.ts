@@ -4,7 +4,12 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DRAFT_MARKER, startMockGateway, TEMPLATE_HEADER_NODE_ID } from './mockGateway';
+import {
+  DRAFT_MARKER,
+  isSiteScopedRead,
+  startMockGateway,
+  TEMPLATE_HEADER_NODE_ID,
+} from './mockGateway';
 
 const fixtureDir = fileURLToPath(new URL('./fixtures/basic', import.meta.url));
 const nuxi = fileURLToPath(new URL('../node_modules/.bin/nuxi', import.meta.url));
@@ -604,7 +609,11 @@ describe('theme-nuxt nuxi generate', () => {
   async function generateWith(
     options: Parameters<typeof startMockGateway>[0],
     env: Record<string, string> = {}
-  ): Promise<{ buildTokens: Array<string | null>; previewTokens: Array<string | null> }> {
+  ): Promise<{
+    buildTokens: Array<string | null>;
+    previewTokens: Array<string | null>;
+    requests: string[];
+  }> {
     const scenarioGateway = await startMockGateway(options);
     try {
       rmSync(join(fixtureDir, '.nuxt'), { recursive: true, force: true });
@@ -622,6 +631,7 @@ describe('theme-nuxt nuxi generate', () => {
       return {
         buildTokens: [...scenarioGateway.buildTokens],
         previewTokens: [...scenarioGateway.previewTokens],
+        requests: [...scenarioGateway.requests],
       };
     } finally {
       await new Promise<void>((resolve, reject) =>
@@ -629,6 +639,29 @@ describe('theme-nuxt nuxi generate', () => {
       );
     }
   }
+
+  /**
+   * **WS-1576: an organisation with several sites.** The gateway refuses a CMS read by schema API id
+   * or a site read that names no site (`400 CMS_SITE_REQUIRED` / `SITE_REQUIRED`), so a build of one
+   * of its sites must send `ELDRA_SITE_ID` as `siteId` on every such read — and on no other route.
+   */
+  it('sends ELDRA_SITE_ID as siteId on every site read of a several-site organisation', async () => {
+    const site = '7d0c2e1a-4b5f-4e3a-9c8d-1f2e3a4b5c6d';
+    const { requests } = await generateWith({ siteId: site }, { ELDRA_SITE_ID: site });
+
+    expect(readFileSync(output('index.html'), 'utf8')).toContain('Generated heading');
+    const siteOf = (request: string) =>
+      new URL(request, 'http://gateway.test').searchParams.get('siteId');
+    const pathOf = (request: string) => new URL(request, 'http://gateway.test').pathname;
+    const scoped = requests.filter((request) => isSiteScopedRead('GET', pathOf(request)));
+    expect(
+      scoped.some((request) => request.startsWith('/cms/v1/schema/route-template/entry'))
+    ).toBe(true);
+    expect(scoped.some((request) => request.startsWith('/site/v1/theme-messages'))).toBe(true);
+    expect(scoped.filter((request) => siteOf(request) !== site)).toEqual([]);
+    const others = requests.filter((request) => !isSiteScopedRead('GET', pathOf(request)));
+    expect(others.filter((request) => siteOf(request) !== null)).toEqual([]);
+  }, 360_000);
 
   /**
    * **No icon set** is the default for every site: the fixture theme ships its own
