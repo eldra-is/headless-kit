@@ -66,6 +66,7 @@ export default function eldraTheme(options: EldraThemeOptions = {}): Plugin {
         define: {
           'import.meta.env.ELDRA_GATEWAY_URL': JSON.stringify(process.env.ELDRA_GATEWAY_URL ?? ''),
           'import.meta.env.ELDRA_ORG_ID': JSON.stringify(process.env.ELDRA_ORG_ID ?? ''),
+          'import.meta.env.ELDRA_SITE_ID': JSON.stringify(process.env.ELDRA_SITE_ID ?? ''),
         },
       };
     },

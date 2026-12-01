@@ -60,6 +60,19 @@ export interface EldraRetryOptions {
 export interface EldraClientOptions {
   apiBaseUrl?: RuntimeValue<string>;
   orgId?: RuntimeValue<string>;
+  /**
+   * The website the reads are for, when the organisation has several (a UUID). Sent as the
+   * `siteId` query parameter on the public reads whose answer is one site's: the CMS reads by
+   * schema (`cms.list`, `cms.get`, `cms.getEntryByUniqueField`), `forms.get` / `forms.submit`, and
+   * the site reads `GET /site/v1/theme-messages`, `/design-tokens`, `/site-icons`, `/seo`,
+   * `/crawl`, `/site-profile` and `/redirects` (through `request`) — never on any other route.
+   * Read from `env` (`ELDRA_SITE_ID` and its framework-prefixed spellings) when not given. Omitted,
+   * no `siteId` is sent and the gateway picks the site as before: an organisation with one site
+   * answers as always, one with several refuses a CMS read by schema API id with
+   * `400 CMS_SITE_REQUIRED` and a site read with `400 SITE_REQUIRED`. A theme build gets its site
+   * as `ELDRA_SITE_ID`. A `siteId` the call's own `query` names wins.
+   */
+  siteId?: RuntimeValue<string>;
   /** Sends X-Preview-Token on requests, overriding the same header in headers/context. */
   previewToken?: RuntimeValue<string>;
   /**
@@ -92,11 +105,15 @@ export interface EldraPaginationOptions {
 export interface EldraCmsListOptions extends EldraPaginationOptions {
   locale?: string;
   depth?: number;
+  /** The website to read, overriding the client's own `siteId` for this call. */
+  siteId?: string;
 }
 
 export interface EldraCmsGetOptions {
   locale?: string;
   depth?: number;
+  /** The website to read, overriding the client's own `siteId` for this call. */
+  siteId?: string;
 }
 
 export type EldraCmsGetEntryByUniqueFieldOptions = EldraCmsGetOptions;

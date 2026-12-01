@@ -84,6 +84,33 @@ const orgIdEnvKeys = [
   'PUBLIC_ELDRA_ORG_ID',
 ] as const;
 
+const siteIdEnvKeys = [
+  'ELDRA_SITE_ID',
+  'VITE_ELDRA_SITE_ID',
+  'NEXT_PUBLIC_ELDRA_SITE_ID',
+  'NUXT_PUBLIC_ELDRA_SITE_ID',
+  'PUBLIC_ELDRA_SITE_ID',
+] as const;
+
+/**
+ * The operations that take the optional `siteId` query parameter (web contract 6.28.0): the reads
+ * whose answer is one site's. Matched on method and path, so a typed method and a plain `request`
+ * to the same route behave alike, and every other route — `POST /cms/v1/entry-list/resolve`, the
+ * form subscription confirmations, the catalogue, the cart — never carries it.
+ */
+const SITE_SCOPED_GET =
+  /^\/*(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+))\/*$/;
+const SITE_SCOPED_POST = /^\/*site\/v1\/forms\/[^/]+\/submissions\/*$/;
+
+/** Whether the route takes `siteId`. `path` is the request's own, before the base URL. */
+export function isSiteScopedRoute(method: string, path: string): boolean {
+  const bare = path.split('?')[0]!;
+  const verb = method.toUpperCase();
+  return verb === 'GET'
+    ? SITE_SCOPED_GET.test(bare)
+    : verb === 'POST' && SITE_SCOPED_POST.test(bare);
+}
+
 let defaultClient: EldraClient | undefined;
 
 export class EldraHttpError extends Error {
@@ -1050,12 +1077,35 @@ function createHttpRequest(
   }
 
   return {
-    url: buildUrl(resolveApiBaseUrl(clientOptions), requestOptions.path, requestOptions.query),
+    url: buildUrl(
+      resolveApiBaseUrl(clientOptions),
+      requestOptions.path,
+      withSiteId(clientOptions, method, requestOptions)
+    ),
     method,
     headers,
     body,
     signal: requestOptions.signal,
   };
+}
+
+/**
+ * The request's query with the client's `siteId` added, on a route that takes it and only when the
+ * query names none itself. Unchanged (the same object) otherwise, so a client without a site sends
+ * exactly what it always has.
+ */
+function withSiteId(
+  clientOptions: EldraClientOptions,
+  method: string,
+  requestOptions: InternalRequestOptions
+): object | undefined {
+  const query = requestOptions.query;
+  const own = (query as { siteId?: unknown } | undefined)?.siteId;
+  if (own !== undefined && own !== null && own !== '') return query;
+  if (!isSiteScopedRoute(method, requestOptions.path)) return query;
+  const siteId = resolveSiteId(clientOptions);
+  if (!siteId) return query;
+  return { ...query, siteId };
 }
 
 function createFetchHttpClient(
@@ -1121,6 +1171,14 @@ export function resolveOrgId(options: EldraClientOptions): string | undefined {
     resolveRuntimeValue(options.orgId) ??
     readFirstEnvValue(resolveRuntimeValue(options.env), orgIdEnvKeys)
   );
+}
+
+export function resolveSiteId(options: EldraClientOptions): string | undefined {
+  const value =
+    resolveRuntimeValue(options.siteId) ??
+    readFirstEnvValue(resolveRuntimeValue(options.env), siteIdEnvKeys);
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
 }
 
 function readFirstEnvValue(

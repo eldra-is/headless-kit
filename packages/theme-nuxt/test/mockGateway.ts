@@ -419,8 +419,26 @@ const listResponse = (data: unknown[]) => ({
  * resolution delivered the slot-descendant entry, which the layout-driven
  * draft projection (normalizeLayoutDocument().blockEntryIds) then keeps.
  */
+/** Whether the 6.28.0 web contract declares the optional `siteId` query on this route. */
+export function isSiteScopedRead(method: string, pathname: string): boolean {
+  const verb = method.toUpperCase();
+  if (verb === 'POST') return /^\/site\/v1\/forms\/[^/]+\/submissions$/.test(pathname);
+  return (
+    verb === 'GET' &&
+    (/^\/cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?$/.test(pathname) ||
+      /^\/site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects)$/.test(
+        pathname
+      ) ||
+      /^\/site\/v1\/forms\/[^/]+$/.test(pathname))
+  );
+}
+
 export function startMockGateway(
   options: {
+    /** Act as an organisation with several sites, this one among them: a read the 6.28.0 contract
+     *  takes `siteId` on (`isSiteScopedRead`) is refused `400 CMS_SITE_REQUIRED` / `SITE_REQUIRED`
+     *  unless it names this site, as Core refuses one that names none. */
+    siteId?: string;
     missingRouteTemplateSchema?: boolean;
     /** Answer the page schema's reads 404, as Core does for an organisation whose first deploy has
      *  not installed it yet (WS-1536). */
@@ -526,6 +544,18 @@ export function startMockGateway(
       } else if (req.headers['x-org-id'] !== '3fa85f64-5717-4562-b3fc-2c963f66afa6') {
         res.statusCode = 400;
         res.end(JSON.stringify({ error: 'missing org id' }));
+      } else if (
+        options.siteId !== undefined &&
+        isSiteScopedRead(req.method ?? 'GET', url.pathname) &&
+        url.searchParams.get('siteId') !== options.siteId
+      ) {
+        res.statusCode = 400;
+        res.setHeader('content-type', 'application/problem+json');
+        res.end(
+          JSON.stringify({
+            errorId: url.pathname.startsWith('/cms/') ? 'CMS_SITE_REQUIRED' : 'SITE_REQUIRED',
+          })
+        );
       } else if (
         options.missingPageSchema === true &&
         url.pathname.startsWith('/cms/v1/schema/page/entry')

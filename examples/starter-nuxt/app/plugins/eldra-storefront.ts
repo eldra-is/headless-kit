@@ -182,6 +182,7 @@ export default defineNuxtPlugin({
       eldra?: {
         gatewayUrl?: string;
         orgId?: string;
+        siteId?: string;
         commerce?: unknown;
         retry?: EldraRetryOptions | null;
         forms?: Record<string, EldraFormDefinition> | '';
@@ -194,6 +195,9 @@ export default defineNuxtPlugin({
     const client = createEldraClient({
       apiBaseUrl: publicConfig.eldra?.gatewayUrl || undefined,
       orgId: publicConfig.eldra?.orgId || undefined,
+      // The website this build is for (`ELDRA_SITE_ID`): forms are one site's, and an organisation
+      // with several sites refuses a form read that names none.
+      siteId: publicConfig.eldra?.siteId || undefined,
       // The theme's own retry policy, set once in `nuxt.config.ts`'s `eldra`
       // block and carried here in the runtime config: a prerender of this site
       // reads the catalogue through this client and the pages through

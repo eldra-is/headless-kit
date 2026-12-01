@@ -38,6 +38,9 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
   const retryPolicy = resolveRetryPolicy(opts.retry);
   const stegaEnabled = opts.stega === true;
   const defaultLocale = opts.defaultLocale ?? null;
+  const siteId = opts.siteId?.trim() || null;
+  /** The `siteId` query of a read whose answer is one site's (contract 6.28.0); empty without one. */
+  const siteQuery: Record<string, string> = siteId === null ? {} : { siteId };
   let previewToken: string | null = null;
   /** The draft preview session's proxy (`enableSessionPreview`), or `null` outside one. */
   let sessionProxyBase: string | null = null;
@@ -98,10 +101,11 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
   async function cmsRequest(
     path: string,
     query?: EntryQuery,
-    init?: RequestInit
+    init?: RequestInit,
+    extra?: Record<string, string>
   ): Promise<Response> {
-    if (sessionProxyBase === null) return request(buildUrl(path, query), init);
-    return sessionRequest(buildUrl(path, query, undefined, sessionProxyBase), init);
+    if (sessionProxyBase === null) return request(buildUrl(path, query, extra), init);
+    return sessionRequest(buildUrl(path, query, extra, sessionProxyBase), init);
   }
 
   /**
@@ -157,8 +161,9 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
 
   /** `getSiteSetting`: see its doc comment in `./clientTypes.ts`. */
   async function siteSetting(path: EldraSiteReadPath): Promise<unknown> {
-    if (sessionProxyBase === null) return (await request(buildUrl(path))).json();
-    const url = buildUrl(path, undefined, undefined, sessionProxyBase);
+    if (sessionProxyBase === null)
+      return (await request(buildUrl(path, undefined, siteQuery))).json();
+    const url = buildUrl(path, undefined, siteQuery, sessionProxyBase);
     const res = await fetchWithRetry(
       doFetch,
       url.toString(),
@@ -232,7 +237,9 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     async getEntries(schemaIdentifier, query) {
       const res = await cmsRequest(
         `/cms/v1/schema/${encodeURIComponent(schemaIdentifier)}/entry`,
-        query
+        query,
+        undefined,
+        siteQuery
       );
       const list = (await res.json()) as Omit<EntryList, 'data'> & { data?: EntryDoc[] | null };
       if (list.data !== undefined && list.data !== null && !Array.isArray(list.data)) {
@@ -246,14 +253,18 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     async getEntry(schemaIdentifier, entryId, query) {
       const res = await cmsRequest(
         `/cms/v1/schema/${encodeURIComponent(schemaIdentifier)}/entry/${encodeURIComponent(entryId)}`,
-        query
+        query,
+        undefined,
+        siteQuery
       );
       return maybeStega((await res.json()) as EntryDoc, query?.locale ?? null);
     },
     async getEntryByUniqueField(schemaIdentifier, fieldId, value, query) {
       const res = await cmsRequest(
         `/cms/v1/schema/${encodeURIComponent(schemaIdentifier)}/entry/unique/${encodeURIComponent(fieldId)}/${encodeURIComponent(value)}`,
-        query
+        query,
+        undefined,
+        siteQuery
       );
       return maybeStega((await res.json()) as EntryDoc, query?.locale ?? null);
     },
