@@ -307,7 +307,8 @@ const tracker = analyticsTrackerScript({ env: process.env });
 useHead({ script: tracker ? [tracker] : [] });
 ```
 
-Events count only from a storefront origin registered in Studio. See
+Events count only from a site address registered in Studio, under **Settings → General → Site
+addresses**. See
 [Analytics tracker](../sdk-reference.md#analytics-tracker).
 
 ## Campaign attribution

@@ -12,15 +12,22 @@ A site uses one or the other. While a repository is connected, Studio hides the 
 ## Connect your GitHub repository
 
 1. Push your theme to a GitHub repository. Run `pnpm validate` first and fix what it reports.
-2. In Studio, open the site settings. A new organisation sees **No site yet**: choose
-   **Deploy from GitHub**.
-3. Sign in with GitHub and install the Eldra app on the account that owns the repository. It asks
+2. In Studio, go to **Content → Websites** and press **New website**.
+3. Under **Deploy from GitHub**, press **Connect to GitHub**.
+4. Sign in with GitHub and install the Eldra app on the account that owns the repository. It asks
    for read access to code only, and you choose which repositories it sees.
-4. Pick the repository, its branch and, if the theme is not at the root, its folder. Studio checks
-   that the folder has a `package.json`.
-5. Choose what starts a build: a push to the branch, a published GitHub release, or only a click in
-   Studio.
+5. Back in Studio, fill in the form:
+   - **Repository:** the theme's repository. Not in the list? Use **Choose which repositories
+     Eldra can see on GitHub**, then **Refresh list**.
+   - **Branch:** the branch Eldra builds from.
+   - **Folder (optional):** the folder the theme is in, such as `apps/web`. Leave it empty when
+     the theme is at the top. Studio checks that the folder has a `package.json`.
+   - **Build when:** **A change is pushed to the branch**, **A release is published**, or **Only
+     when I build it in Studio**.
+   - **Site name:** what Studio calls the site.
 6. Press **Create site**.
+
+The repository is on another GitHub account? Use **Install on another GitHub account**.
 
 The first build starts at once. When it finishes, the site is live and the page builder shows your
 blocks.
@@ -98,7 +105,7 @@ fields.
   it.
 - `ELDRA_BUILD_TOKEN` is optional and read-only. With it, the build gets its own request budget
   instead of sharing your network's with real visitors. Create one in Studio under
-  **Settings → Developers → Build tokens**.
+  **Settings → API & tracking → Build tokens**.
 - Add `ELDRA_SITE_ID` when the organisation has more than one website.
 
 ::: warning Check the org id
@@ -110,7 +117,7 @@ More: [Generate](../theme-deploy-loop.md#3-generate-against-the-platforms-enviro
 
 ### 3. Get a deploy token
 
-In Studio, go to **Settings → Site → Deploy token** and create one. It belongs to one site and you
+In Studio, go to **Content → Theme and source** and create one on the **Deploy token** card. It belongs to one site and you
 can revoke it at any time.
 
 The deploy token can publish your site. Keep it in your CI's secret store, never in the
@@ -167,7 +174,7 @@ involved.
 You set this up once per site:
 
 1. Put the deploy pipeline in your repository. The starter's is below.
-2. In Studio, open the site's **Rebuild on publish** setting. Pick your CI provider and give it the
+2. In Studio, open the **Rebuild on publish** card on **Content → Theme and source**. Pick your CI provider and give it the
    trigger address and a token that may start the pipeline.
 
 For GitHub, the address is `https://api.github.com/repos/<owner>/<repo>/dispatches`.
@@ -250,7 +257,8 @@ More: [Wiring rebuilds](../../examples/starter-nuxt/README.md#wiring-rebuilds)
 
 ## SEO basics
 
-Merchants set titles, descriptions and share images in Studio, under **Website and theme → SEO**.
+Merchants set titles, descriptions and share images in Studio, on the **Search and sharing (SEO)**
+card under **Content → Theme and source**.
 They can also set them per page, or hide a page from search engines. Your theme writes them into
 each page's head with `useEldraSeo`. The starter already does this.
 
@@ -279,7 +287,7 @@ the page builder.
 
 Two things to know:
 
-- Visits only count from addresses in **Settings → General → Storefront origins**. Add the live
+- Visits only count from addresses in **Settings → General → Site addresses**. Add the live
   domain when it is connected.
 - To switch analytics off, set `eldra: { analytics: false }` in `nuxt.config.ts`, or
   `ELDRA_ANALYTICS=off`.

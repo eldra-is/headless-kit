@@ -15,13 +15,15 @@ pnpm add @eldrajs/sdk @eldrajs/ui
 
 ## 2. Let your app talk to Eldra
 
-Open Studio and go to **Settings → General**.
+In Studio:
 
-1. Copy your **organisation id**.
-2. Under **Storefront origins**, add `http://localhost:5173`, where Vite serves your app.
+1. Go to **Settings → API & tracking** and copy the **Organization ID**.
+2. Go to **Settings → General → Site addresses**. Under **Other sites**, add
+   `http://localhost:5173`, where Vite serves your app.
 
-Eldra only answers browsers on an origin you have added. There is no API key: everything a
-storefront reads is public.
+There is no API key: everything a storefront reads is public, from any address. Adding to a cart
+and ordering only work from addresses you registered, so a stranger's page cannot spend in your
+shop.
 
 Put the id in a `.env` file at the root of the app:
 

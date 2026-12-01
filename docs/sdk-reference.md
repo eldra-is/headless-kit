@@ -97,10 +97,14 @@ public environment variables or committed generated code. See the type-checked
 
 ## Browsers and origins
 
-The API answers a browser only from an origin the organisation has registered — Studio, General
-settings, _Storefront origins_. Add `http://localhost:3000` (or whichever port) while developing;
-a request from an unregistered origin fails with `ORIGIN_NOT_REGISTERED`. Server-side calls are
-not subject to this.
+A browser may read anything from any address: products, content, carts and orders. Only requests
+that spend something are tied to the organisation's own addresses: every cart change, applying or
+removing a discount, placing an order, a sales order, a booking and a form submission. From an
+address the organisation has not registered they fail with `403 ORIGIN_NOT_REGISTERED`. Analytics
+events from such an address are dropped. Register addresses in Studio under **Settings → General →
+Site addresses**: the storefront address, plus **Other sites** for previews, staging and
+`http://localhost:3000` (or whichever port) while developing. A registered `https://shop.is` also
+covers `https://www.shop.is`. Calls from a server send no `Origin` and are not subject to this.
 
 ## Forms without a theme
 
@@ -110,8 +114,7 @@ Site forms work for a headless app that has no theme and no page builder:
   `PAGE_BUILDER`; a platform admin enables it for the organisation. Without it the form read and
   submit answer `403` with `errorId: FEATURE_DISABLED` (an `EldraHttpError`). The organisation's site, which forms
   hang off, is created the first time a form is created in Studio.
-- **Register your app's origin** as a storefront origin (Studio, General settings, _Storefront
-  origins_), as above; a browser read or submit from any other origin is refused.
+- **Register your app's origin** in Studio, under Settings → General → Site addresses, as above; a browser read or submit from any other origin is refused.
 - **Render it with `SiteForm`.** `@eldrajs/ui`'s `SiteForm` draws any definition and does
   everything below for you: `<SiteForm :definition="form" :client="eldra" locale="is-IS" />`
   (see `packages/ui/README.md`, "Site forms"). The rest of this list is what it does, for an app

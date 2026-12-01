@@ -10,7 +10,7 @@ pnpm add @eldrajs/sdk
 
 ## Create a client
 
-Call `createEldraClient` with your organisation id. The id is on the General settings page in
+Call `createEldraClient` with your organisation id. The id is on the API & tracking settings page in
 Studio. A storefront reads public data, so there is no API key.
 
 ```ts

@@ -1081,7 +1081,7 @@ The module does not serve a first-party proxy; `eventOrigin` only names one that
 events go to the gateway cross-origin, which ad blockers may drop.
 
 **Events must come from a registered origin.** The platform drops an event whose `Origin` is not one of the
-organisation's storefront origins (Studio, General settings, _Storefront origins_) without an error, so a
+organisation's storefront origins (Studio, Settings → General → Site addresses) without an error, so a
 new domain or a `*.pages.dev` URL shows nothing until it is registered.
 
 **Custom events.** `useEldraAnalytics()` (auto-imported) returns `{ track(name, props?), enabled }`. Props

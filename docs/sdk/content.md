@@ -169,7 +169,6 @@ eldra.forms.get(key, context?): Promise<EldraFormDefinition>
 **Errors worth handling**
 
 - `FEATURE_DISABLED` (403): the organisation does not have the `FORMS` feature.
-- `ORIGIN_NOT_REGISTERED`: a browser call from an origin not registered in Studio. See [Browsers and origins](../sdk-reference.md#browsers-and-origins).
 - A 404 means there is no form with that key.
 
 ```ts
@@ -201,7 +200,7 @@ eldra.forms.submit(key, input, context?): Promise<EldraFormSubmitResult>
 - `{ status: 'ok', pending }`: saved. `pending` is `true` when a confirmation email is on its way.
 - `{ status: 'invalid', errors, form }`: `errors` maps field ids to messages; `form` holds messages about the whole form. Show them inline.
 
-**Errors worth handling**: a 404 (unknown form), 413 (too large) or 429 (rate limited) rejects with `EldraHttpError`. `FEATURE_DISABLED` (403) as for `forms.get`.
+**Errors worth handling**: a 404 (unknown form), 413 (too large) or 429 (rate limited) rejects with `EldraHttpError`. `FEATURE_DISABLED` (403) as for `forms.get`. From a browser, `ORIGIN_NOT_REGISTERED` (403) when the site's address is not registered: see [Browsers and origins](../sdk-reference.md#browsers-and-origins).
 
 ```ts
 const result = await eldra.forms.submit('frettabref', {

@@ -69,14 +69,14 @@ More: [Theme id and schema ownership](../theme-reference.md#theme-id-and-schema-
 The theme reads content and products from your organisation. It needs two values:
 
 - `ELDRA_GATEWAY_URL`: your organisation's public API address.
-- `ELDRA_ORG_ID`: your organisation id. Find it in Studio under **Settings → General**.
+- `ELDRA_ORG_ID`: your organisation id. Find it in Studio under **Settings → API & tracking**.
 
 If your organisation has more than one website, also set `ELDRA_SITE_ID`. That is the site this
 theme builds. With one site, leave it out.
 
-::: tip Allow your dev address
-The browser reads products and carts straight from Eldra. Add `http://localhost:3000` in Studio
-under **Settings → General → Storefront origins**, or those reads fail.
+::: tip Register your dev address
+Reading works from anywhere, but adding to the cart does not. Add `http://localhost:3000` in Studio
+under **Settings → General → Site addresses**, in **Other sites**, so the cart works locally.
 :::
 
 ## 4. Run it locally
@@ -164,8 +164,8 @@ The page builder does not load your laptop. It loads your theme's deployed site.
 and the builder picks it up. The quickest way is to let Eldra build it from GitHub:
 
 1. Push the theme to a GitHub repository.
-2. In Studio's site settings, choose **Deploy from GitHub**, sign in, and pick the repository and
-   branch.
+2. In Studio, go to **Content → Websites**, press **New website**, then **Connect to GitHub**.
+   Sign in, and pick the repository and branch.
 3. Press **Create site** and wait for the first build to finish.
 4. Open the page builder in Studio.
 

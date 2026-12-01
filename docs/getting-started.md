@@ -19,18 +19,20 @@ import { createEldraClient } from '@eldrajs/sdk';
 export const eldra = createEldraClient({ orgId: 'your-organisation-id' });
 ```
 
-Your organisation id is in Studio under **Settings → General**. There is no API key, because
+Your organisation id is in Studio under **Settings → API & tracking**, as **Organization ID**. There is no API key, because
 everything a storefront reads is public.
 
 Create the client once and share it. It keeps no state, so one per server request is fine too.
 
-## Allow your site's address
+## Register your site's address
 
-Browsers only get answers from addresses you have allowed. In Studio, go to **Settings → General →
-Storefront origins** and add each one, including `http://localhost:5173` (or your dev port).
+Anyone may read your shop's products and content, from any address. Changing a cart, applying a
+discount, ordering and submitting a form only work from addresses you registered. In Studio, go to
+**Settings → General → Site addresses**: your storefront address counts, and **Other sites** takes
+previews and `http://localhost:5173` (or your dev port).
 
-A request from an address that is not on the list fails with `ORIGIN_NOT_REGISTERED`. Calls from a
-server are not affected.
+From any other address those calls fail with `ORIGIN_NOT_REGISTERED`, and analytics ignores the
+visits. Calls from a server are not affected.
 
 ## Typed responses
 

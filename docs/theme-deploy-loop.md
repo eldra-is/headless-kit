@@ -61,7 +61,7 @@ pnpm generate     # nuxi generate — real static build
 ```
 
 The generate step may carry `ELDRA_BUILD_TOKEN`, a read-only **build token** (`eldra_bld_…`).
-Create one in Studio under Settings → Developers → Build tokens (they are per organisation) and
+Create one in Studio under Settings → API & tracking → Build tokens (they are per organisation) and
 store it as the `ELDRA_BUILD_TOKEN` CI secret. The build sends it only from the server-side
 prerender, in an `X-Eldra-Build-Token` header, and the gateway then gives the build its own
 rate-limit budget instead of counting its hundreds of requests against the machine's IP, which a CI
@@ -200,8 +200,7 @@ A deploy can fail before a deployment ever starts, with a message naming the rea
   migrations](theme-field-migrations.md#type-changes-and-removed-fields).
 - **`manifest exceeds the 2 MiB limit`** — reduce block metadata and mock content (most often an
   oversized `mock.json`), then rebuild and redeploy.
-- **`token invalid or revoked`** — generate a fresh deploy token in Studio (Settings → Site → Deploy
-  token). A rejected build token is replaced under Settings → Developers → Build tokens; a token is site-scoped and revocable independently of any other credential.
+- **`token invalid or revoked`** — generate a fresh deploy token in Studio (Content → Theme and source, the Deploy token card). A rejected build token is replaced under Settings → API & tracking → Build tokens; a token is site-scoped and revocable independently of any other credential.
 - **`deploy rate limit hit`** — wait and retry; this is a platform-side throttle, not a build defect.
 
 ### Redirects

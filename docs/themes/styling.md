@@ -212,7 +212,7 @@ fails the build.
 `vue-i18n` treats `@` as syntax. Write a literal one as `{'@'}`, as in `"name{'@'}example.com"`.
 :::
 
-**What the merchant can do.** In Studio, Site settings → "Theme texts" lists every key. A merchant
+**What the merchant can do.** In Studio, **Content → Theme texts** lists every key. A merchant
 can change any text, or translate it into a language you ship no file for. The preview updates at
 once, and the live site at the next rebuild. Studio can also export a language as a JSON file, so
 you can commit their wording into `i18n/`.
