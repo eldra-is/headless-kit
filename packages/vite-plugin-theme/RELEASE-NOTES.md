@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.4](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.3...vite-plugin-theme-v0.4.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1576 send siteId on site-scoped public reads ([#202](https://github.com/eldra-is/headless-kit/issues/202)) ([08dc15c](https://github.com/eldra-is/headless-kit/commit/08dc15cdbf310c756fcc8778da03d216a59fb06a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.3
+
 ## [0.4.3](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.2...vite-plugin-theme-v0.4.3) (2026-11-29)
 
 

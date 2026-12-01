@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.7](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.6...sdk-v0.5.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1576 send siteId on site-scoped public reads ([#202](https://github.com/eldra-is/headless-kit/issues/202)) ([08dc15c](https://github.com/eldra-is/headless-kit/commit/08dc15cdbf310c756fcc8778da03d216a59fb06a))
+
 ## [0.5.6](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.5...sdk-v0.5.6) (2026-11-29)
 
 

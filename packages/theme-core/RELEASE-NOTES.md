@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.2...theme-core-v0.4.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1576 send siteId on site-scoped public reads ([#202](https://github.com/eldra-is/headless-kit/issues/202)) ([08dc15c](https://github.com/eldra-is/headless-kit/commit/08dc15cdbf310c756fcc8778da03d216a59fb06a))
+
 ## [0.4.2](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.1...theme-core-v0.4.2) (2026-11-29)
 
 
