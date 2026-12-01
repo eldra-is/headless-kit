@@ -593,7 +593,13 @@ export function startMockGateway(
             id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
             name: 'Mock store',
             features: [{ feature: 'ECOMMERCE', enabled: true }],
-            commerce: { currency: 'ISK', taxInclusivePricing: true, defaultTaxRate: 0.24 },
+            // Two currencies, so the build also writes its currency pages (`/_c/EUR/...`).
+            commerce: {
+              currency: 'ISK',
+              currencies: ['ISK', 'EUR'],
+              taxInclusivePricing: true,
+              defaultTaxRate: 0.24,
+            },
             locales: { default: 'is', supported: ['is', 'en-US'] },
             // The regional format (`src/runtime/region.ts`) — Icelandic, on both locales' pages.
             region: {

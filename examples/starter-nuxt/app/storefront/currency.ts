@@ -48,11 +48,25 @@ function refusedForCurrency(failure: StorefrontFailure | null): boolean {
   return failure?.errorId === CURRENCY_NOT_SOLD;
 }
 
+/**
+ * The page's own build (`@eldrajs/theme-nuxt`'s currency pages, docs/starter-kit.md "Currencies"):
+ * the currency it was prerendered in, and which currencies the site has prerendered copies in.
+ */
+export interface CurrencyPageOptions {
+  /** What this page was built in when it is a currency copy (`useEldraPageCurrency()`), else `null`. */
+  pageCurrency?: string | null;
+  /** The currencies the build wrote page copies in, besides the default. */
+  copies?: readonly string[];
+  /** Loads the page again, so the site's router serves the copy in the currency just chosen. */
+  reload?: () => void;
+}
+
 /** Builds the store over `cart`; the returned cart's `add` retries once when its currency is refused. */
 export function createCurrencyStore(
   commerce: { currency: string; currencies?: readonly string[]; defaultCurrency?: string } | null,
   cart: CartStore,
-  preference: EldraCurrencyPreference = createCurrencyPreference()
+  preference: EldraCurrencyPreference = createCurrencyPreference(),
+  page: CurrencyPageOptions = {}
 ): { currency: CurrencyStore; cart: CartStore } {
   const base = commerce?.currency;
   const defaultCurrency = commerce?.defaultCurrency ?? base;
@@ -66,9 +80,26 @@ export function createCurrencyStore(
   const ownCurrencyOnly = ref(false);
   let signInChanges = 0;
   const fallback = (): string | undefined => (ownCurrencyOnly.value ? base : defaultCurrency);
+  // A currency copy is built in its own currency, and starts in it: the first render and the
+  // hydration agree, and its catalog reads at build ask for it.
+  const builtIn =
+    page.pageCurrency !== null &&
+    page.pageCurrency !== undefined &&
+    listed.includes(page.pageCurrency)
+      ? page.pageCurrency
+      : defaultCurrency;
+  /** The site has a page copy built in `code` (the default's pages are the unprefixed ones). */
+  const hasCopy = (code: string): boolean =>
+    page.reload !== undefined &&
+    (page.copies?.length ?? 0) > 0 &&
+    (code === defaultCurrency || (page.copies?.includes(code) ?? false));
+  /** After an explicit choice: loads the copy built in it, when this page is not that copy. */
+  const reloadInto = (code: string): void => {
+    if (code !== builtIn && active.value === code && hasCopy(code)) page.reload?.();
+  };
 
   const active = computed(() => {
-    if (!started.value) return defaultCurrency;
+    if (!started.value) return builtIn;
     const own = cart.currency.value;
     if (own !== undefined) return own;
     if (preferred.value !== null && offered.value.includes(preferred.value)) return preferred.value;
@@ -187,9 +218,10 @@ export function createCurrencyStore(
       if (hasNoCart() && !cart.pending.value) {
         preferred.value = code;
         preference.remember(code);
+        reloadInto(code);
         return;
       }
-      void move(code);
+      void move(code).then(() => reloadInto(code));
     },
     dispose() {
       if (listens) window.removeEventListener('storage', onStorage);

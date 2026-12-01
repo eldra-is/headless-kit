@@ -184,6 +184,7 @@ export default defineNuxtPlugin({
         orgId?: string;
         siteId?: string;
         commerce?: unknown;
+        currencyPages?: unknown;
         retry?: EldraRetryOptions | null;
         forms?: Record<string, EldraFormDefinition> | '';
       };
@@ -355,6 +356,13 @@ export default defineNuxtPlugin({
       // eldra-ui-messages.ts` provides the currency half to `@eldrajs/ui`; this puts the whole
       // record on `useStorefront()` for the blocks that need the tax-inclusive flag.
       commerce,
+      // Currency pages (`@eldrajs/theme-nuxt`): a page built in a currency starts in it, and a
+      // choice of a currency the site has a copy in loads that copy. No copies: as before.
+      currencyPages: {
+        pageCurrency: useEldraPageCurrency(),
+        copies: currencyCopies(publicConfig.eldra?.currencyPages),
+        reload: import.meta.client ? () => window.location.reload() : undefined,
+      },
       // The page's own content locale, read fresh on every call so it follows a language switch.
       // Every catalog, search and order read carries it, and it is part of each result's cache key
       // — see `withContentLocale` in `app/storefront/gateway.ts`.
@@ -399,3 +407,11 @@ export default defineNuxtPlugin({
     );
   },
 });
+
+/** The currencies `@eldrajs/theme-nuxt` built page copies in (`runtimeConfig.public.eldra.currencyPages`). */
+function currencyCopies(value: unknown): string[] {
+  const list = (value as { currencies?: unknown } | null | undefined)?.currencies;
+  return Array.isArray(list)
+    ? list.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code))
+    : [];
+}

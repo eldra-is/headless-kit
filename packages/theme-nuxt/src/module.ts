@@ -1,4 +1,12 @@
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   addImports,
@@ -54,6 +62,16 @@ import {
   type RedirectsSetting,
 } from './runtime/redirects';
 import { readStoreCommerce, type StoreCommerce } from './runtime/commerce';
+import {
+  CURRENCY_PAGES_FILE,
+  CURRENCY_PAGES_MAX_PAGE_FILES,
+  CURRENCY_PAGES_PREFIX,
+  currencyCopyPath,
+  currencyPagesFile,
+  currencyPagesFit,
+  planCurrencyPages,
+  type CurrencyPages,
+} from './runtime/currencyPages';
 import { readStoreRegion, type StoreRegion } from './runtime/region';
 import { readStoreAmounts } from './runtime/storeAmounts';
 import type { StoreAmounts } from '@eldrajs/sdk';
@@ -184,6 +202,13 @@ export interface ModuleOptions {
   /** Keeps a landing's campaign `utm_*` tags for cart adds once the visitor agrees (docs/themes.md, Campaign attribution); `false` leaves it out. */
   campaignAttribution?: boolean;
   /**
+   * **Currency pages** (docs/themes.md, "Currency pages"): a store that sells in more than one
+   * currency gets every page prerendered once more per other currency under `/_c/<CUR>/`, which the
+   * site's router serves at the visitor's own path from their `eldra_currency` cookie. On by
+   * default; `false` builds every page in the default currency only, as before.
+   */
+  currencyPages?: boolean;
+  /**
    * Set by `eldra-theme manifest` (through `loadNuxt`'s overrides), not by a theme: the module is
    * loaded only to read the theme options (the `eldra:theme-options` hook), so `setup()` registers
    * everything as usual but makes none of its platform reads. None of them shapes the manifest;
@@ -308,6 +333,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // The store's amounts for `⟦store …⟧` price tokens (the free-shipping threshold per
       // currency), filled in below from the same platform read. See `./runtime/storeAmounts.ts`.
       storeAmounts: null as StoreAmounts | null,
+      // The currencies this build writes page copies in (`./runtime/currencyPages.ts`), filled in
+      // below from the commerce read; `null` for a store selling in one currency, or with the
+      // option off.
+      currencyPages: null as CurrencyPages | null,
       // The organisation's resolved design-token catalog (the theme's own tokens with the site's
       // overrides already applied), filled in below from the same platform read settling. Written
       // here first for the same reason `commerce`/`locales` are: the key has to exist before
@@ -357,6 +386,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       src: resolver.resolve('./runtime/previewSessionRoute'),
       mode: 'client',
     });
+    // A currency copy's render: before Nuxt's router, so the app sees the visitor's own path.
+    addPlugin(resolver.resolve('./runtime/currencyPagesPlugin'));
     addPlugin(resolver.resolve('./runtime/plugin'));
     addServerHandler({
       route: VISITOR_COUNTRY_PATH,
@@ -374,6 +405,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       {
         name: 'useEldraBuildToken',
         from: resolver.resolve('./runtime/composables/useEldraBuildToken'),
+      },
+      {
+        name: 'useEldraPageCurrency',
+        from: resolver.resolve('./runtime/composables/useEldraPageCurrency'),
       },
       {
         name: 'useEldraPage',
@@ -431,6 +466,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     /** Every content path the prerender pass discovered, for `sitemap.xml` (`./runtime/crawlOutput.ts`). */
     const crawlRoutes: CrawlRoute[] = [];
+    /** The currencies this build writes page copies in; set from the commerce read at the end of `setup()`. */
+    let currencyPlan: CurrencyPages | null = null;
+    /** Whether the prerender pass added the copies (`false` when they would not fit the deploy limit). */
+    let currencyCopiesAdded = false;
     /** The platform's crawl settings (production builds only), filled in at the end of `setup()`. */
     let crawlSetting: CrawlSetting | null = null;
     let crawlSiteUrl = options.siteUrl ?? '';
@@ -461,8 +500,13 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         listPageEntries(client, options.pageSchema, locale),
         listRouteTemplateEntries(client, options.routeTemplateSchema, locale),
       ]);
+      /** Every page route this pass adds, every locale, for its currency copies at the end. */
+      const pageRoutes = new Set<string>();
       // With no builder pages yet, the home page is still built from the theme's own routes.
-      if (pages.length === 0) ctx.routes.add('/');
+      if (pages.length === 0) {
+        ctx.routes.add('/');
+        pageRoutes.add('/');
+      }
       const generated = new Set<string>();
       /**
        * One content path, prerendered once per locale: unprefixed for the locale served at `/`,
@@ -472,8 +516,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       const addRoute = (path: string, meta: Omit<CrawlRoute, 'path'> = {}): void => {
         crawlRoutes.push({ path, ...meta });
         ctx.routes.add(path);
+        pageRoutes.add(path);
         for (const prefixed of localeRouting.prefixed) {
-          ctx.routes.add(localePathFor(path, prefixed, localeRouting));
+          const localized = localePathFor(path, prefixed, localeRouting);
+          ctx.routes.add(localized);
+          pageRoutes.add(localized);
         }
       };
       for (const page of pages) {
@@ -563,6 +610,25 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       for (const page of options.customPages ?? []) {
         if (/[:*]/.test(page.path) || generated.has(page.path)) continue;
         crawlRoutes.push({ path: page.path, codeOwned: true });
+        // Its prices are the store's like any other page's, so it gets its copies too.
+        pageRoutes.add(page.path);
+      }
+      // Every page once more per other currency (`./runtime/currencyPages.ts`). Only the HTML route
+      // is added: Nuxt adds each copy's own `_payload.json` as it renders it.
+      currencyCopiesAdded = false;
+      if (currencyPlan !== null) {
+        if (!currencyPagesFit(pageRoutes.size, currencyPlan)) {
+          console.warn(
+            `[eldra] currency pages skipped: ${pageRoutes.size} pages in ${1 + currencyPlan.currencies.length} currencies would be more than ${CURRENCY_PAGES_MAX_PAGE_FILES} page files; pages are built in ${currencyPlan.defaultCurrency} only`
+          );
+        } else {
+          for (const route of pageRoutes) {
+            for (const currency of currencyPlan.currencies) {
+              ctx.routes.add(currencyCopyPath(currency, route));
+            }
+          }
+          currencyCopiesAdded = true;
+        }
       }
     });
 
@@ -658,12 +724,26 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           liveIds.clear();
         });
         // Every prerendered page's live value markers, for `.eldra/live-ids.json`.
-        nitro.hooks.hook('prerender:generate', (route) => liveIds.add(route));
+        // A currency copy carries the same ids as its page: the router looks them up by the visitor's path.
+        nitro.hooks.hook('prerender:generate', (route) => {
+          if (!route.route.startsWith(CURRENCY_PAGES_PREFIX)) liveIds.add(route);
+        });
         nitro.hooks.hook('prerender:done', () => {
           const publicDir = nitro.options.output.publicDir;
           mkdirSync(publicDir, { recursive: true });
           copyGeneratedManifest(nuxt.options.rootDir, publicDir);
           liveIds.write(publicDir);
+          // Re-generation can retain the prior static output: a build without copies removes the file.
+          const currencyPagesPath = join(publicDir, CURRENCY_PAGES_FILE);
+          if (currencyCopiesAdded && currencyPlan !== null) {
+            mkdirSync(join(publicDir, '.eldra'), { recursive: true });
+            writeFileSync(
+              currencyPagesPath,
+              `${JSON.stringify(currencyPagesFile(currencyPlan))}\n`
+            );
+          } else {
+            rmSync(currencyPagesPath, { force: true });
+          }
           writeSiteIconFiles(publicDir);
           writeCrawlFiles(publicDir);
           writeRedirects(publicDir);
@@ -790,6 +870,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       locales: StoreLocales | null;
       region: StoreRegion | null;
       storeAmounts: StoreAmounts | null;
+      currencyPages: CurrencyPages | null;
       designTokens: ThemeDesignTokens | null;
       siteProfile: ResolvedSiteProfile | null;
       forms: FormDefinitions;
@@ -798,6 +879,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     runtimeEldra.locales = locales;
     runtimeEldra.region = region;
     runtimeEldra.storeAmounts = storeAmounts;
+    currencyPlan = options.currencyPages === false ? null : planCurrencyPages(commerce);
+    runtimeEldra.currencyPages = currencyPlan;
     runtimeEldra.designTokens = platformDesignTokens;
     runtimeEldra.forms = platformForms;
     (

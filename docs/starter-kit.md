@@ -1730,15 +1730,21 @@ a currency a product has no price in; while the store's own currency is on, it i
   `@eldrajs/theme-core`. A remembered currency the store no longer shows is forgotten, with a one-time
   "Prices are now in EUR" naming the default (silently when the store offers one currency, as there
   is no picker and nothing on screen moves).
-- **Prerendered pages are in the default.** A URL has one cached page. With the store's own currency
-  on, the build reads no currency and its pages do not change; with it off, every catalog read names
-  the default. After the app mounts, the chosen
-  currency is applied in the browser: from the router's live values where they cover a result (above),
-  else every catalog result reloads with `currency`; every price
-  is formatted with the currency its own data carries (`StorefrontPrice.currency`, the cart's, the
-  order's), never the store's over it. Until the visitor's currency is settled, prices show the
-  refresh treatment and Add to cart waits. Per-currency prerendered copies were not chosen: they
-  multiply the build by the number of currencies, and the visitor's choice is not in the URL.
+- **Prerendered pages per currency.** Every page is also built in each other currency the store
+  offers (`@eldrajs/theme-nuxt`'s README, "Currency pages"). The site's router serves the one that
+  matches the visitor's `eldra_currency` cookie (`withCurrencyCookie`), at the same address, so a
+  returning visitor's page arrives with its prices, price order and sentences in their currency. A
+  copy starts the currency store in the currency it was built in (`useEldraPageCurrency()`). A choice
+  in the picker of a currency the site has copies in loads the page again once the choice is saved
+  (with a cart, once the cart has moved), so the router serves that copy. The first visit, before
+  the cookie is set, gets the default page and the rest below.
+- **Without a copy, the browser converts.** With the store's own currency on, the build reads no
+  currency and the default pages do not change; with it off, every catalog read names the default.
+  After the app mounts, a currency other than the page's is applied in the browser: from the router's
+  live values where they cover a result (above), else every catalog result reloads with `currency`;
+  every price is formatted with the currency its own data carries (`StorefrontPrice.currency`, the
+  cart's, the order's), never the store's over it. Until the visitor's currency is settled, prices
+  show the refresh treatment and Add to cart waits.
 - **Not sold in a currency.** A product with no price in the chosen one keeps its price in the store's
   currency with `soldInCurrency: false`. The product page says so and its button becomes "Shop in"
   the default; a card shows `ProductCard`'s `notSoldIn` line. In the default itself there is no way

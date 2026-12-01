@@ -843,3 +843,96 @@ describe('CodeRabbit review on #162', () => {
     expect(currency.active.value).toBe('ISK');
   });
 });
+
+describe('currency pages (a site with page copies per currency)', () => {
+  function pagedShop(
+    server: ReturnType<typeof fakeServer>,
+    page: { pageCurrency?: string | null; copies?: readonly string[] },
+    preference = memoryPreference()
+  ) {
+    const reload = vi.fn();
+    const built = createCurrencyStore(SHOP, createCartStore(server.ops), preference, {
+      ...page,
+      reload,
+    });
+    server.sendsIn(() => built.currency.requested.value);
+    return { ...built, preference, reload };
+  }
+
+  it('a copy starts in the currency it was built in, so the first render matches the page', () => {
+    const gateway = fakeServer();
+    const { currency } = pagedShop(gateway, { pageCurrency: 'EUR', copies: ['EUR', 'USD'] });
+    expect(currency.active.value).toBe('EUR');
+  });
+
+  it('a page currency the shop does not list is ignored', () => {
+    const gateway = fakeServer();
+    const { currency } = pagedShop(gateway, { pageCurrency: 'GBP', copies: ['GBP'] });
+    expect(currency.active.value).toBe('ISK');
+  });
+
+  it('choosing a currency with a copy, with no cart, remembers it and loads that copy', async () => {
+    const gateway = fakeServer();
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR', 'USD'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    expect(store.preference.value).toBe('EUR');
+    expect(store.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('choosing back to the default currency from a copy loads the default page', async () => {
+    const gateway = fakeServer();
+    const store = pagedShop(
+      gateway,
+      { pageCurrency: 'EUR', copies: ['EUR'] },
+      memoryPreference('EUR')
+    );
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('ISK');
+    expect(store.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('choosing the currency the page was built in, or one with no copy, does not reload', async () => {
+    const gateway = fakeServer();
+    const store = pagedShop(
+      gateway,
+      { pageCurrency: 'EUR', copies: ['EUR'] },
+      memoryPreference('EUR')
+    );
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('USD');
+    store.currency.choose('EUR');
+    expect(store.reload).not.toHaveBeenCalled();
+  });
+
+  it('with a cart, reloads only once the move has landed', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    await settle();
+    expect(store.reload).not.toHaveBeenCalled();
+    gateway.next('setCurrency').release();
+    await settle();
+    expect(store.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('with a cart, a failed move does not reload', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    await settle();
+    gateway.next('setCurrency').release(OFFLINE);
+    await settle();
+    expect(store.reload).not.toHaveBeenCalled();
+  });
+
+  it('a site without copies never reloads', async () => {
+    const gateway = fakeServer();
+    const store = pagedShop(gateway, { pageCurrency: null, copies: [] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    expect(store.reload).not.toHaveBeenCalled();
+  });
+});
