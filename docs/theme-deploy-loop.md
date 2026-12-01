@@ -187,8 +187,8 @@ A deploy can fail before a deployment ever starts, with a message naming the rea
   refused the manifest for a reason your local `validate` should also catch (an unknown field type,
   a malformed seed, a relation naming no target); run `validate` and fix what it reports before
   retrying.
-- **`theme content compatibility requires confirmation`**, followed by one `<block>.<field>:
-<reason>` line per populated location — a version bump whose retirement would touch content that
+- **`theme content compatibility requires confirmation`**, followed by one
+  `<block>.<field>: <reason>` line per populated location — a version bump whose retirement would touch content that
   already exists in drafts or published entries. This is the same signal `validate`'s advisory local
   history gives you ahead of time when `.eldra/manifest.json` is committed; see [Block field
   migrations](theme-field-migrations.md#type-changes-and-removed-fields).

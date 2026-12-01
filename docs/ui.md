@@ -10,6 +10,30 @@ its own.
 pnpm add @eldrajs/ui vue
 ```
 
+<script setup>
+import { Badge, Button, Price } from '@eldrajs/ui';
+</script>
+
+<div class="eldra-demo">
+  <Button>Add to cart</Button>
+  <Button variant="outline">Save for later</Button>
+  <Badge variant="sale">Sale</Badge>
+  <Price :amount="349000" :compare-at="429000" currency="ISK" locale="is-IS" />
+</div>
+
+```vue
+<script setup lang="ts">
+import { Badge, Button, Price } from '@eldrajs/ui';
+</script>
+
+<template>
+  <Button>Add to cart</Button>
+  <Button variant="outline">Save for later</Button>
+  <Badge variant="sale">Sale</Badge>
+  <Price :amount="349000" :compare-at="429000" currency="ISK" locale="is-IS" />
+</template>
+```
+
 Components are exported unprefixed from the root entry (`Button`, `Select`, …) and are not
 registered globally — import what you use, or opt into `<EldraButton>`-style auto-imports with the
 `@eldrajs/ui/resolver` entry for

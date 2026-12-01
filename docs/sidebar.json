@@ -1,0 +1,47 @@
+[
+  {
+    "text": "Start here",
+    "items": [
+      { "text": "Introduction", "link": "/" },
+      { "text": "Getting started", "link": "/getting-started" }
+    ]
+  },
+  {
+    "text": "SDK",
+    "items": [
+      { "text": "Images", "link": "/images" },
+      { "text": "Rich text", "link": "/rich-text" },
+      { "text": "Icelandic formatting", "link": "/icelandic-formatting" },
+      { "text": "Other frameworks", "link": "/frameworks" }
+    ]
+  },
+  {
+    "text": "Business customers",
+    "items": [
+      { "text": "Business login", "link": "/business-login" },
+      { "text": "Customer prices", "link": "/customer-prices" },
+      { "text": "Sales orders", "link": "/sales-orders" }
+    ]
+  },
+  {
+    "text": "UI components",
+    "items": [{ "text": "@eldrajs/ui", "link": "/ui" }]
+  },
+  {
+    "text": "Themes",
+    "items": [
+      { "text": "Overview", "link": "/themes" },
+      { "text": "Starter kit", "link": "/starter-kit" },
+      { "text": "The deploy loop", "link": "/theme-deploy-loop" },
+      { "text": "Design tokens", "link": "/theme-design-tokens" },
+      { "text": "Theme texts", "link": "/theme-texts" },
+      { "text": "Reusable components", "link": "/theme-reusable-components" },
+      { "text": "Field migrations", "link": "/theme-field-migrations" },
+      { "text": "SEO", "link": "/theme-seo" }
+    ]
+  },
+  {
+    "text": "Project",
+    "items": [{ "text": "Roadmap", "link": "/roadmap" }]
+  }
+]

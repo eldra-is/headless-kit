@@ -272,6 +272,18 @@ build-storybook` runs in CI. **Previews** (`blocks/<id>/preview.png`, `.eldra/pr
   starter's own conventions — see the `examples/starter-nuxt` entry above) plus the four
   `theme-*.md` docs `themes.md` links to, and `roadmap.md` (planned work; remove a line in the
   change that builds it).
+  The same files are the developer docs site, docs.eldra.is. The private `eldra-is/eldra-docs`
+  repository holds its look (a shared VitePress theme), builds it from this repository's `main`
+  and deploys it; nothing here holds a deploy token. `docs/sidebar.json` is the site's sidebar,
+  so a new page gets its entry there in the same change; `scripts/check-docs.mjs` (in
+  `lint:check`) fails on a page missing from it and on a relative link to a file that does not
+  exist. `index.md` is the site's home page. The pages still read on GitHub, so keep writing plain
+  Markdown: the site sends a relative link that leaves `docs/` (`../packages/…`) to the file on
+  GitHub's `main`, never evaluates inline code as a Vue template, and renders a live example
+  written as a `<script setup>` importing `@eldrajs/ui` plus markup inside
+  `<div class="eldra-demo">`, followed by the same code as a fenced block (see `ui.md`). The
+  example renders the published `@eldrajs/ui`, not this workspace. To preview, run
+  `pnpm dev:developers` in an `eldra-docs` checkout next to this one.
 
 ## How a theme meets the page builder
 
