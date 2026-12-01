@@ -744,7 +744,7 @@ field is selectable but never typed into, where typing would save "€100.00" ov
 
 A theme can ship the pages a site starts with. `@eldrajs/theme-nuxt`'s `eldra.templates` (forwarded
 to `@eldrajs/vite-plugin-theme`, which validates it and writes it into `.eldra/manifest.json`)
-declares at most **8** route templates Core seeds a site with on its **first** deploy — a pattern
+declares at most **32** route templates Core seeds a site with on its **first** deploy — a pattern
 that already has a template on the site is left alone, so a merchant's edits are never overwritten
 — and, in the same list, at most **16** static **page** seeds, each a Page at `/<slug>`.
 

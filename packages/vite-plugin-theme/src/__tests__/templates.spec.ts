@@ -169,15 +169,17 @@ describe('validateTemplateSeeds', () => {
     ]);
   });
 
-  it('errors above eight seeds and validates only the first eight', () => {
-    const seeds = Array.from({ length: 9 }, (_, index) => ({
-      ...heroSeed(),
-      routePattern: `/p${index}/:slug`,
-    }));
-    const { templates, errors } = validate(seeds);
+  it('takes 32 seeds, errors above that and validates only the first 32', () => {
+    const seedsOf = (length: number) =>
+      Array.from({ length }, (_, index) => ({ ...heroSeed(), routePattern: `/p${index}/:slug` }));
 
-    expect(errors).toEqual(['templates: contains 9 templates — exceeds 8']);
-    expect(templates).toHaveLength(8);
+    const atLimit = validate(seedsOf(32));
+    expect(atLimit.errors).toEqual([]);
+    expect(atLimit.templates).toHaveLength(32);
+
+    const { templates, errors } = validate(seedsOf(33));
+    expect(errors).toEqual(['templates: contains 33 templates — exceeds 32']);
+    expect(templates).toHaveLength(32);
   });
 
   it('errors on an unknown schemaApiId, an invalid routePattern and a duplicate pattern', () => {

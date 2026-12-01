@@ -17,7 +17,7 @@ import type {
 } from './types';
 import { codePointLength, isRecord, stripPlainTextControls } from './util';
 
-const MAX_TEMPLATES = 8;
+const MAX_TEMPLATES = 32;
 const MAX_PAGE_SEEDS = 16;
 const MAX_TEMPLATE_BLOCKS = 50;
 const MAX_TITLE_LENGTH = 80;
