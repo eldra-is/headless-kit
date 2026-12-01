@@ -19,8 +19,9 @@ module.exports = [
     // 4.53 kB. `features.getRegion()` (the organisation's regional format, WS-1277) takes it to
     // 4.73 kB. `features.getStoreAmounts()` (the delivery read behind `⟦store …⟧` price tokens and
     // its threshold mapping, WS-1473) takes it to 5.01 kB; the mapping uses the runtime's own `Intl`
-    // for a currency's decimals, so the client still carries no bundled formatter.
-    limit: '5.1 kB',
+    // for a currency's decimals, so the client still carries no bundled formatter. `siteId` on the
+    // site-scoped reads (the route match and its env lookup, WS-1576) takes it to 5.26 kB.
+    limit: '5.3 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -47,8 +48,9 @@ module.exports = [
     // B2B work on top (business login: OIDC with PKCE, `customerHeaders`; the sales-order calls and
     // `isEldraError`) it measures 6.49 kB. `cart.setCurrency` (WS-1391) takes it to 6.56 kB,
     // and `features.getRegion()` (WS-1277) to 6.73 kB. `features.getStoreAmounts()` and
-    // `storeAmountsFromDelivery` (price tokens, WS-1473) take it to 7 kB.
-    limit: '7.1 kB',
+    // `storeAmountsFromDelivery` (price tokens, WS-1473) take it to 7 kB, and `siteId` (WS-1576)
+    // to 7.24 kB.
+    limit: '7.3 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
