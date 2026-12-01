@@ -176,6 +176,15 @@
     ]
   },
   {
+    "text": "Tools",
+    "items": [
+      {
+        "text": "AI assistants (MCP)",
+        "link": "/ai-assistants"
+      }
+    ]
+  },
+  {
     "text": "Reference",
     "collapsed": true,
     "items": [
