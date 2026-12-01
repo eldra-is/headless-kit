@@ -51,7 +51,7 @@ Replace `src/App.vue`:
 ```vue
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { ProductCard } from '@eldrajs/ui';
+import { ProductCard, toMinorUnits } from '@eldrajs/ui';
 import '@eldrajs/ui/style.css';
 import { eldra } from './eldra';
 
@@ -73,7 +73,7 @@ onMounted(async () => {
       :product="{
         title: product.title,
         url: `/products/${product.slug}`,
-        price: { amount: product.minPrice },
+        price: { amount: toMinorUnits(product.minPrice, 'ISK') },
       }"
       currency="ISK"
       locale="is-IS"
@@ -93,9 +93,10 @@ onMounted(async () => {
 
 Run `pnpm dev` and open <http://localhost:5173>. You should see a card for each product.
 
-::: tip Prices are in minor units
-`minPrice` is in the currency's smallest unit, as every amount in Eldra is. `ProductCard` converts
-it for you. Set `currency` to your shop's currency.
+::: tip Two ways of writing a price
+The API sends prices as plain numbers: `179.9` is 179,90 €. `ProductCard` and `Price` take the
+currency's smallest unit instead (`17990` cents), so convert with `toMinorUnits`. Krónur have no
+smaller unit, so for ISK the number stays the same. Set `currency` to your shop's currency.
 :::
 
 ## 5. Add to cart and check out
@@ -134,7 +135,7 @@ async function checkOut() {
   :product="{
     title: product.title,
     url: `/products/${product.slug}`,
-    price: { amount: product.minPrice },
+    price: { amount: toMinorUnits(product.minPrice, 'ISK') },
   }"
   currency="ISK"
   locale="is-IS"
