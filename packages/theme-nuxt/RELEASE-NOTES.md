@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.8](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.7...theme-nuxt-v0.5.8) (2026-12-01)
+
+
+### Features
+
+* **theme-nuxt:** prerender every page once more per selling currency (WS-1605) ([#210](https://github.com/eldra-is/headless-kit/issues/210)) ([e59c134](https://github.com/eldra-is/headless-kit/commit/e59c134f01b58ac4bc0c8e88dad406002581d240))
+
 ## [0.5.7](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.6...theme-nuxt-v0.5.7) (2026-12-01)
 
 
