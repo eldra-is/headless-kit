@@ -59,6 +59,12 @@ export interface CurrencyPageOptions {
   copies?: readonly string[];
   /** Loads the page again, so the site's router serves the copy in the currency just chosen. */
   reload?: () => void;
+  /**
+   * Tells the site's router which currency to serve the next page in (the `eldra_currency`
+   * cookie), without making it the visitor's choice: a currency their country picked. Without it
+   * the router serves every page in the default and each page load moves it again.
+   */
+  serveIn?: (code: string) => void;
 }
 
 /** Builds the store over `cart`; the returned cart's `add` retries once when its currency is refused. */
@@ -265,7 +271,11 @@ export function createCurrencyStore(
               offered: offered.value,
               country: visitorCountry,
             });
-            if (fromCountry !== defaultCurrency) preferred.value = fromCountry;
+            if (fromCountry !== defaultCurrency) {
+              preferred.value = fromCountry;
+              // This page moves in place; the next is served in it (a copy where the site has one).
+              page.serveIn?.(fromCountry);
+            }
           }
         }
       }

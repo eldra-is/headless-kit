@@ -989,6 +989,41 @@ describe('currency pages (a site with page copies per currency)', () => {
     expect(store.reload).not.toHaveBeenCalled();
   });
 
+  it('a currency the country picks goes in the cookie, so the next page loads as its copy', async () => {
+    const gateway = fakeServer();
+    const serveIn = vi.fn();
+    const built = createCurrencyStore(SHOP, createCartStore(gateway.ops), memoryPreference(), {
+      pageCurrency: null,
+      copies: ['EUR', 'USD'],
+      reload: vi.fn(),
+      serveIn,
+    });
+    gateway.next('init').release();
+    await settle();
+    await built.currency.start(async () => 'DE');
+    expect(built.currency.active.value).toBe('EUR');
+    expect(serveIn).toHaveBeenCalledExactlyOnceWith('EUR');
+  });
+
+  it('the country picking the default, or a remembered choice, writes no cookie of its own', async () => {
+    const serveIn = vi.fn();
+    const home = fakeServer();
+    const iceland = createCurrencyStore(SHOP, createCartStore(home.ops), memoryPreference(), {
+      serveIn,
+    });
+    home.next('init').release();
+    await settle();
+    await iceland.currency.start(async () => 'IS');
+    const away = fakeServer();
+    const chosen = createCurrencyStore(SHOP, createCartStore(away.ops), memoryPreference('USD'), {
+      serveIn,
+    });
+    away.next('init').release();
+    await settle();
+    await chosen.currency.start(async () => 'DE');
+    expect(serveIn).not.toHaveBeenCalled();
+  });
+
   it('a site without copies never reloads', async () => {
     const gateway = fakeServer();
     const store = pagedShop(gateway, { pageCurrency: null, copies: [] });
