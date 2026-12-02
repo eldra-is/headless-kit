@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.16](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.15...theme-cli-v0.2.16) (2026-12-02)
+
+
+### Bug Fixes
+
+* country currency in the cookie, kit advisories, RFC 3339 article fixtures (WS-1647, WS-1648, WS-1549) ([#217](https://github.com/eldra-is/headless-kit/issues/217)) ([753caa4](https://github.com/eldra-is/headless-kit/commit/753caa46dbaa54932f218c10cef03878a07193b9))
+
 ## [0.2.15](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.14...theme-cli-v0.2.15) (2026-12-01)
 
 
