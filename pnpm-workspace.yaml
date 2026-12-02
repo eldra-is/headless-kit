@@ -35,6 +35,10 @@ overrides:
   # they do. @eldrajs/theme-cli asks for tar 8 itself.
   tar@7: ^8.0.2
   minimatch@10: ^11.0.8
+  # glob 13 (ignore patterns lack the brace-expansion limit, fixed in 14.0.6 only) through
+  # js-beautify's command line, which uses only globSync and hasMagic; both are unchanged in 14
+  # (WS-1656). Remove once js-beautify takes glob 14.
+  glob@13: ^14.0.6
   # Patch releases inside the ranges asked for; set here because `pnpm update` would also move
   # vitest-axe's vitest peer to a second vitest. Remove once the lockfile has them anyway.
   fast-uri@3: ^3.1.9 # CVE-2026-110180, -110306, -110095, -110725
