@@ -80,6 +80,34 @@ export function splitCurrencyCopy(
   return { currency, path: rest.startsWith('?') ? `/${rest}` : rest };
 }
 
+/** Nuxt's shared prerender data, as a render's SSR context carries it (`~sharedPrerenderCache`). */
+export interface SharedPrerenderCache {
+  get(key: string): unknown;
+  set(key: string, value: unknown): unknown;
+}
+
+/** The SSR context key Nuxt keeps its shared prerender data under. */
+export const SHARED_PRERENDER_CACHE = '~sharedPrerenderCache';
+
+/**
+ * Nuxt's shared prerender data seen from a copy in `currency`. During `nuxi generate` Nuxt hands a
+ * `useAsyncData` key's answer from one page to every later page asking for that key. A copy renders
+ * at the visitor's path, so its keys are the default page's keys: unscoped, a copy would be served
+ * the default currency's catalog reads (and, once Nuxt has stored them, a copy of them that lost
+ * its `Map`s). Scoped, copies in one currency still share with each other and never with another
+ * currency's pages.
+ */
+export function currencySharedCache(
+  cache: SharedPrerenderCache,
+  currency: string
+): SharedPrerenderCache {
+  const scoped = (key: string) => `eldra-currency:${currency}:${key}`;
+  return {
+    get: (key) => cache.get(scoped(key)),
+    set: (key, value) => cache.set(scoped(key), value),
+  };
+}
+
 /** The payload route of a page route, as Nuxt names it: `/x/_payload.json`, `/_payload.json` for `/`. */
 export function payloadRoute(path: string): string {
   return `${path.replace(/\/+$/, '')}/_payload.json`;

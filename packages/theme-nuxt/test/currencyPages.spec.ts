@@ -4,6 +4,7 @@ import {
   currencyCopyPath,
   currencyPagesFile,
   currencyPagesFit,
+  currencySharedCache,
   payloadRoute,
   planCurrencyPages,
   splitCurrencyCopy,
@@ -77,5 +78,35 @@ describe('the file budget', () => {
       currencies: ['EUR', 'USD'],
       prefix: '/_c/',
     });
+  });
+});
+
+describe('currencySharedCache', () => {
+  /** Nuxt's shared prerender data: one map of `useAsyncData` keys across every prerendered page. */
+  const nuxtCache = () => {
+    const items = new Map<string, unknown>();
+    return {
+      items,
+      get: (key: string) => items.get(key),
+      set: (key: string, value: unknown) => items.set(key, value),
+    };
+  };
+
+  it('never hands a copy what a page in another currency read under the same key', () => {
+    const cache = nuxtCache();
+    cache.set('eldra-page:/products/x', 'ISK read');
+    const eur = currencySharedCache(cache, 'EUR');
+    expect(eur.get('eldra-page:/products/x')).toBeUndefined();
+    eur.set('eldra-page:/products/x', 'EUR read');
+    expect(cache.get('eldra-page:/products/x')).toBe('ISK read');
+    expect(currencySharedCache(cache, 'USD').get('eldra-page:/products/x')).toBeUndefined();
+  });
+
+  it('still shares a read between copies in one currency', () => {
+    const cache = nuxtCache();
+    currencySharedCache(cache, 'EUR').set('storefront:catalog.category:[null]', 'EUR list');
+    expect(currencySharedCache(cache, 'EUR').get('storefront:catalog.category:[null]')).toBe(
+      'EUR list'
+    );
   });
 });

@@ -1349,6 +1349,18 @@ describe('theme-nuxt nuxi generate: currency pages', () => {
     expect(at(inline('about/index.html'), '$seldra-page-currency')).toBeNull();
   });
 
+  /**
+   * Nuxt shares a `useAsyncData` key's answer between prerendered pages, and a copy's keys are the
+   * default page's: a copy that read nothing of its own would be built from the default currency's
+   * catalog answers.
+   */
+  it('reads a copy’s content itself, never from a default-currency page', () => {
+    const reads = gateway.requests.filter(
+      (request) => request === '/catalog/v1/products/merino-crew?locale=is'
+    );
+    expect(reads.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('keeps copies out of the sitemap', () => {
     for (const path of files(output('')).filter((path) => /^sitemap.*\.xml$/.test(path))) {
       expect(readFileSync(output(path), 'utf8')).not.toContain('/_c/');
