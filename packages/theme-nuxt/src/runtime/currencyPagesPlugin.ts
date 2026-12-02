@@ -1,6 +1,11 @@
 import { defineNuxtPlugin, useRuntimeConfig, useState } from 'nuxt/app';
 import { PAGE_CURRENCY_STATE } from './composables/useEldraPageCurrency';
-import { splitCurrencyCopy } from './currencyPages';
+import {
+  currencySharedCache,
+  SHARED_PRERENDER_CACHE,
+  splitCurrencyCopy,
+  type SharedPrerenderCache,
+} from './currencyPages';
 
 /**
  * A currency copy's render (WS-1605, `./currencyPages.ts`). Nitro prerenders `/_c/EUR/products/x`
@@ -9,7 +14,8 @@ import { splitCurrencyCopy } from './currencyPages';
  * at. So, before Nuxt's router reads it, the SSR context's URL (and the payload's `path`, which
  * Nuxt copied from it) become the visitor's path and the page's currency is put in state; once
  * the app has rendered the URL is put back, so the payload is cached and named under the copy's
- * own URL and never mixed with the default page's.
+ * own URL and never mixed with the default page's. Nuxt's data shared between prerendered pages is
+ * scoped to the copy's currency for the same reason (`currencySharedCache`).
  */
 export default defineNuxtPlugin({
   name: 'eldra:currency-pages',
@@ -29,6 +35,10 @@ export default defineNuxtPlugin({
     const copy = splitCurrencyCopy(ssr.url, currencies);
     if (copy === null) return;
     const own = ssr.url;
+    const context = ssr as unknown as Record<string, unknown>;
+    const shared = context[SHARED_PRERENDER_CACHE] as SharedPrerenderCache | undefined;
+    if (shared !== undefined)
+      context[SHARED_PRERENDER_CACHE] = currencySharedCache(shared, copy.currency);
     pageCurrency.value = copy.currency;
     ssr.url = copy.path;
     nuxtApp.payload.path = copy.path.replace(/\?.*$/, '');
