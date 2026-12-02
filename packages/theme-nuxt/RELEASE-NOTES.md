@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.9](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.8...theme-nuxt-v0.5.9) (2026-12-02)
+
+
+### Bug Fixes
+
+* **theme-nuxt:** a currency page builds from its own reads, never the default page's (WS-1607) ([#212](https://github.com/eldra-is/headless-kit/issues/212)) ([55a9806](https://github.com/eldra-is/headless-kit/commit/55a98067e0846173aae285a7861e0e4059dbb71f))
+
 ## [0.5.8](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.7...theme-nuxt-v0.5.8) (2026-12-01)
 
 

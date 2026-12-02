@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.26](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.25...ui-v0.3.26) (2026-12-02)
+
+
+### Bug Fixes
+
+* **ui:** a dialog that unmounts as it closes no longer leaves the page unscrollable ([#213](https://github.com/eldra-is/headless-kit/issues/213)) ([51d01d1](https://github.com/eldra-is/headless-kit/commit/51d01d1aef3e826ced92d39757a05a6be2acfe51))
+
 ## [0.3.25](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.24...ui-v0.3.25) (2026-12-01)
 
 
