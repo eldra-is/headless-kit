@@ -454,9 +454,10 @@ installs it every run. `packages/ui` needs the same Chromium for
 `src/components/tabs/__tests__/tabsRing.browser.spec.ts`, which compiles the package's own Tailwind
 entry over the component's server-rendered markup and measures a focused tab's ring in pixels after
 a real `Tab` press — the kind of defect (a scroll container clipping a ring; `:focus-visible` not
-being what `element.focus()` produces) that no class or declaration assertion can see. It is one of
-two specs in that package declaring `environment: node` per file (the other is
-`src/components/select/__tests__/teleportSsr.spec.ts`, which server-renders with no DOM at all):
+being what `element.focus()` produces) that no class or declaration assertion can see. `src/composables/__tests__/useDialog.browser.spec.ts` uses the same Chromium to unmount a
+dialog between `close()` and its native `close` event, which happy-dom fires at once. Both declare
+`environment: node` per file, as does `src/components/select/__tests__/teleportSsr.spec.ts`, which
+server-renders with no DOM at all:
 under the package's default happy-dom, closing Playwright's browser raises an unhandled
 `ECONNRESET` on the driver connection, which vitest reports as a worker crash rather than a test
 result. `packages/sdk` needs the same Chromium for `src/__tests__/format/chromium.browser.spec.ts`,

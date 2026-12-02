@@ -325,7 +325,8 @@ export function useDialog(options: UseDialogOptions): UseDialogReturn {
     const el = dialog.value;
     if (el === null) return;
     detach(el);
-    if (el.open) closeDialog(el);
+    // Not gated on `el.open`: after close() the native close event is still queued and detach() just dropped its listener.
+    closeDialog(el);
   });
 
   const isTop = computed(() => dialog.value !== null && isOpenDialog(dialog.value));
