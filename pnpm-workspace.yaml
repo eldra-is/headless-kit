@@ -44,3 +44,6 @@ overrides:
   fast-uri@3: ^3.1.9 # CVE-2026-110180, -110306, -110095, -110725
   node-forge@1: ^1.4.4 # CVE-2026-125332 to -125335, CVE-2026-140099
   terser@5: ^5.51.3 # CVE-2026-140012
+  # cross-spawn below 7.1.0 has GHSA-ghv9-86vm-4v8m; every dependent asks for ^7, and pnpm update
+  # leaves some of them on 7.0.6. Drop this when the lockfile no longer holds a cross-spawn below 7.1.0.
+  'cross-spawn@<7.1.0': ^7.1.2
