@@ -1736,7 +1736,9 @@ a currency a product has no price in; while the store's own currency is on, it i
   returning visitor's page arrives with its prices, price order and sentences in their currency. A
   copy starts the currency store in the currency it was built in (`useEldraPageCurrency()`). A choice
   in the picker of a currency the site has copies in loads the page again once the choice is saved
-  (with a cart, once the cart has moved), so the router serves that copy. The first visit, before
+  (with a cart, once the cart has moved), so the router serves that copy. Until it goes, the page
+  stays in the currency it was built in (`currency.active` does not move), so nothing on it reads
+  live values or the catalogue again for a page about to be replaced. The first visit, before
   the cookie is set, gets the default page and the rest below.
 - **Without a copy, the browser converts.** With the store's own currency on, the build reads no
   currency and the default pages do not change; with it off, every catalog read names the default.

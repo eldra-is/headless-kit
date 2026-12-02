@@ -93,18 +93,25 @@ export function createCurrencyStore(
     page.reload !== undefined &&
     (page.copies?.length ?? 0) > 0 &&
     (code === defaultCurrency || (page.copies?.includes(code) ?? false));
-  /** After an explicit choice: loads the copy built in it, when this page is not that copy. */
-  const reloadInto = (code: string): void => {
-    if (code !== builtIn && active.value === code && hasCopy(code)) page.reload?.();
-  };
+  /** An explicit choice of `code` loads the copy built in it rather than moving this page. */
+  const loadsCopy = (code: string): boolean => code !== builtIn && hasCopy(code);
+  /**
+   * The currency a choice is leaving this page for, until the copy built in it loads. Meanwhile
+   * the page stays in the currency it was built in: moving it would have every price on it read
+   * again in the new currency (the router's live values, then the catalogue) for a page about to
+   * be replaced by one that already has them.
+   */
+  const leavingFor = ref<string | null>(null);
 
-  const active = computed(() => {
+  /** Where the visitor's choice, their cart and the store's rules put prices. */
+  const settled = computed(() => {
     if (!started.value) return builtIn;
     const own = cart.currency.value;
     if (own !== undefined) return own;
     if (preferred.value !== null && offered.value.includes(preferred.value)) return preferred.value;
     return fallback();
   });
+  const active = computed(() => (leavingFor.value === null ? settled.value : builtIn));
   const requested = computed(() => (active.value === base ? undefined : active.value));
   const pending = computed(() => !started.value && offered.value.length > 1);
 
@@ -214,14 +221,22 @@ export function createCurrencyStore(
     },
     choose(code) {
       if (!offered.value.includes(code)) return;
+      const reloads = loadsCopy(code);
+      // A newer choice replaces one still on its way to another page.
+      leavingFor.value = reloads ? code : null;
       // Only with no cart and nothing in flight is a choice just a preference; else it queues behind that work.
       if (hasNoCart() && !cart.pending.value) {
         preferred.value = code;
         preference.remember(code);
-        reloadInto(code);
+        if (reloads) page.reload?.();
         return;
       }
-      void move(code).then(() => reloadInto(code));
+      void move(code).then(() => {
+        if (!reloads || leavingFor.value !== code) return;
+        // The move landed: load the copy. It did not (refused, offline): this page stays as it was.
+        if (settled.value === code) page.reload?.();
+        else leavingFor.value = null;
+      });
     },
     dispose() {
       if (listens) window.removeEventListener('storage', onStorage);

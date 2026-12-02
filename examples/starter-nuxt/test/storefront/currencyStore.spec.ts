@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { EldraHttpError } from '@eldrajs/sdk';
 import { createCartStore, type CartOps, type CartSnapshot } from '../../app/storefront/cart';
 import { createCurrencyStore } from '../../app/storefront/currency';
@@ -878,6 +878,67 @@ describe('currency pages (a site with page copies per currency)', () => {
     store.currency.choose('EUR');
     expect(store.preference.value).toBe('EUR');
     expect(store.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('a choice that loads a copy leaves this page in its own currency until it goes', async () => {
+    // Prices on this page re-read in a new currency when `active` moves (the router's live values,
+    // then the catalogue). The copy about to load has them already, so this page must not move.
+    const gateway = fakeServer();
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR', 'USD'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    const seen: Array<string | undefined> = [];
+    watch(store.currency.active, (code) => seen.push(code), { flush: 'sync' });
+    store.currency.choose('EUR');
+    await settle();
+    expect(store.reload).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([]);
+    expect(store.currency.active.value).toBe('ISK');
+    expect(store.currency.requested.value).toBeUndefined();
+  });
+
+  it('with a cart, the page keeps its currency while the move is out and once it lands', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    const seen: Array<string | undefined> = [];
+    watch(store.currency.active, (code) => seen.push(code), { flush: 'sync' });
+    store.currency.choose('EUR');
+    await settle();
+    expect(store.currency.active.value).toBe('ISK');
+    gateway.next('setCurrency').release();
+    await settle();
+    expect(store.reload).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([]);
+  });
+
+  it('with a cart, choosing this page’s own currency again while a move is out stays here', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    await settle();
+    store.currency.choose('ISK');
+    gateway.next('setCurrency').release();
+    await settle();
+    while (gateway.requests.some((request) => request.kind === 'setCurrency')) {
+      gateway.next('setCurrency').release();
+      await settle();
+    }
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('ISK');
+  });
+
+  it('with a cart, a failed move leaves the page where it was and says why', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = pagedShop(gateway, { pageCurrency: null, copies: ['EUR'] });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    store.currency.choose('EUR');
+    await settle();
+    gateway.next('setCurrency').release(OFFLINE);
+    await settle();
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('ISK');
+    expect(store.currency.failure.value).not.toBeNull();
   });
 
   it('choosing back to the default currency from a copy loads the default page', async () => {
