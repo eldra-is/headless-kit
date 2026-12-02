@@ -6,7 +6,7 @@
       "href": "/journal/slower-morning-coffee",
       "categoryLabel": "At home",
       "categoryHref": "/journal/home",
-      "publishedAt": "2026-10-02",
+      "publishedAt": "2026-10-02T12:00:00Z",
       "readingTime": "4 min read",
       "image": {
         "assetId": "demo-journal-1",
@@ -22,7 +22,7 @@
       "href": "/journal/harbour-pottery",
       "categoryLabel": "Workshop visit",
       "categoryHref": "/journal/makers",
-      "publishedAt": "2026-09-24",
+      "publishedAt": "2026-09-24T12:00:00Z",
       "readingTime": "6 min read",
       "image": {
         "assetId": "demo-journal-2",
@@ -38,7 +38,7 @@
       "href": "/journal/layering-throws",
       "categoryLabel": "Knitting",
       "categoryHref": "/journal/care",
-      "publishedAt": "2026-09-12",
+      "publishedAt": "2026-09-12T12:00:00Z",
       "readingTime": "3 min read",
       "image": {
         "assetId": "demo-journal-3",
@@ -54,7 +54,7 @@
       "href": "/journal/porto-linen-mill",
       "categoryLabel": "Makers",
       "categoryHref": "/journal/makers",
-      "publishedAt": "2026-08-14",
+      "publishedAt": "2026-08-14T12:00:00Z",
       "readingTime": "7 min read",
       "image": {
         "assetId": "demo-gallery-4",
@@ -70,7 +70,7 @@
       "href": "/journal/slow-table-for-six",
       "categoryLabel": "Home",
       "categoryHref": "/journal/home",
-      "publishedAt": "2026-07-30",
+      "publishedAt": "2026-07-30T12:00:00Z",
       "readingTime": "5 min read",
       "image": {
         "assetId": "demo-gallery-5",

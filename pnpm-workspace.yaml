@@ -27,3 +27,16 @@ trustPolicy: no-downgrade
 trustPolicyExclude:
   - 'rollup@3.30.0' # 3.x backport of the CVE-2026-27606 fix
   - 'semver@6.3.1' # 6.x backport of the CVE-2022-25883 fix
+
+overrides:
+  # tar 7 (CVE-2026-140234 and 17 more, fixed in 8.0.2) through @mapbox/node-pre-gyp, and
+  # minimatch 10 (CVE-2026-118764, CVE-2026-140006, fixed in 11.0.8) through archiver and
+  # js-beautify: neither upstream takes the fixed major yet (WS-1648). Remove each line once
+  # they do. @eldrajs/theme-cli asks for tar 8 itself.
+  tar@7: ^8.0.2
+  minimatch@10: ^11.0.8
+  # Patch releases inside the ranges asked for; set here because `pnpm update` would also move
+  # vitest-axe's vitest peer to a second vitest. Remove once the lockfile has them anyway.
+  fast-uri@3: ^3.1.9 # CVE-2026-110180, -110306, -110095, -110725
+  node-forge@1: ^1.4.4 # CVE-2026-125332 to -125335, CVE-2026-140099
+  terser@5: ^5.51.3 # CVE-2026-140012

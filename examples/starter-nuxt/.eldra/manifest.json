@@ -250,7 +250,7 @@
         "dek": "Every Northwind mug and bowl passes through two firings and three pairs of hands. Here is what happens between the wheel and your kitchen shelf.",
         "categoryLabel": "Ceramics",
         "categoryHref": "",
-        "publishedAt": "2026-09-18",
+        "publishedAt": "2026-09-18T12:00:00Z",
         "readingTime": "6 min read",
         "coverCaption": "Bisqueware waiting for its glaze bath in the Portland studio.",
         "body": {
@@ -1031,7 +1031,7 @@
             "href": "/journal/how-we-glaze-our-stoneware",
             "categoryLabel": "Ceramics",
             "categoryHref": "",
-            "publishedAt": "2026-09-18",
+            "publishedAt": "2026-09-18T12:00:00Z",
             "readingTime": "6 min read"
           },
           {
@@ -1040,7 +1040,7 @@
             "href": "/journal/caring-for-merino",
             "categoryLabel": "Care",
             "categoryHref": "",
-            "publishedAt": "2026-09-09",
+            "publishedAt": "2026-09-09T12:00:00Z",
             "readingTime": "4 min read"
           },
           {
@@ -1049,7 +1049,7 @@
             "href": "/journal/brown-butter-oats",
             "categoryLabel": "Recipes",
             "categoryHref": "",
-            "publishedAt": "2026-08-28",
+            "publishedAt": "2026-08-28T12:00:00Z",
             "readingTime": "3 min read"
           },
           {
@@ -1058,7 +1058,7 @@
             "href": "/journal/porto-linen-mill",
             "categoryLabel": "Makers",
             "categoryHref": "",
-            "publishedAt": "2026-08-14",
+            "publishedAt": "2026-08-14T12:00:00Z",
             "readingTime": "7 min read"
           },
           {
@@ -1067,7 +1067,7 @@
             "href": "/journal/slow-table-for-six",
             "categoryLabel": "Home",
             "categoryHref": "",
-            "publishedAt": "2026-07-30",
+            "publishedAt": "2026-07-30T12:00:00Z",
             "readingTime": "5 min read"
           }
         ]
