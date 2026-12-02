@@ -49,12 +49,12 @@
     "@eldrajs/theme-core": "workspace:^",
     "@eldrajs/vite-plugin-theme": "workspace:^",
     "citty": "^0.1.6",
-    "tar": "^7.4.3"
+    "tar": "^8.0.2"
   },
   "devDependencies": {
     "execa": "^9.5.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
