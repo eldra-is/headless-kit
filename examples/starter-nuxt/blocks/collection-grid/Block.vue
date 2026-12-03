@@ -2219,9 +2219,12 @@ function hrefForPage(page: number): string {
                into the spec's 2-column grid (`auto | 1fr`); its `border-t`/`bg-background` are the
                Drawer's own foot chrome already, which is exactly the top rule and background fill
                the spec asks for. -->
+          <!-- Named after the drawer: the sidebar's panel is in the page too, and two forms both named
+               "Product filters" are one landmark twice (axe 4.14 `landmark-unique`). -->
           <FilterPanel
             ref="drawerPanelEl"
             mode="drawer"
+            :label="t('grid.filter')"
             :show-head="false"
             show-applied
             :facets="drawerView.filterFacets.value"
