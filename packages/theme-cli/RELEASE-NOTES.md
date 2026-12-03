@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.20](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.19...theme-cli-v0.2.20) (2026-12-03)
+
+
+### Bug Fixes
+
+* **starter-nuxt:** the filter drawer's form is its own landmark beside the sidebar's (WS-1731) ([#227](https://github.com/eldra-is/headless-kit/issues/227)) ([cd4a162](https://github.com/eldra-is/headless-kit/commit/cd4a162ca3969ef6e389a461d88dad4a8a2892be))
+
 ## [0.2.19](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.18...theme-cli-v0.2.19) (2026-12-03)
 
 
