@@ -30,9 +30,17 @@ import searchMock from '../../blocks/search/mock.json';
 import Wishlist from '../../blocks/wishlist/Block.vue';
 import wishlistMock from '../../blocks/wishlist/mock.json';
 import { createDemoStorefront } from '../../app/storefront/demo';
-import { createGatewayStorefront, type StorefrontRuntime } from '../../app/storefront/gateway';
+import {
+  createGatewayStorefront,
+  type StorefrontPrerenderHandle,
+  type StorefrontRuntime,
+} from '../../app/storefront/gateway';
+import { createLiveValues, parseLiveData, type LiveData } from '../../app/storefront/live';
+import { mapPrerenderHandle } from '../../app/storefront/prerender';
 import { STOREFRONT_KEY } from '../../app/storefront/types';
 import type {
+  StorefrontCollectionProducts,
+  StorefrontProduct,
   StorefrontResult,
   StorefrontRoute,
   StorefrontSource,
@@ -553,5 +561,257 @@ describe('hydrating a prerendered commerce block', () => {
       expect(run.container.innerHTML).toContain('Merino crew sweater');
       expect(run.container.innerHTML).not.toContain(enUS.wishlist.emptyTitle);
     });
+  });
+});
+
+/**
+ * **Live values over a prerendered page** (WS-1528, WS-1725). The site router swaps current prices
+ * and stock into the HTML it serves, but only a money marker's *text* changes: a state marker
+ * (`available`, a variant's `stock`) gets `data-eldra-state` and nothing else, so a product sold out
+ * since the build is still served as the in-stock card, quick add and all. The browser's first
+ * render has to be that card too; the sold-out card is the update that follows hydration. Before
+ * WS-1725 the first render took `available: false` straight from `window.__ELDRA_DATA__`, and Vue
+ * reported "Hydration completed but contains mismatches" on every such page.
+ *
+ * Both halves run the **real** gateway storefront and the real `createLiveValues`, wired the way
+ * `app/plugins/eldra-storefront.ts` wires them: the prerender handle mapped through
+ * `live.overlay`, `register` handing results to `live.register`, `hydrating` true for the mount and
+ * the `afterHydration` queue run once it is over (the plugin runs it on `app:suspense:resolve`).
+ */
+describe('hydrating a prerendered page the router served with live values', () => {
+  /** What the build read, per storefront method; everything else answered nothing. */
+  function builtRuntime(values: Record<string, unknown>): StorefrontRuntime['prerender'] {
+    return <T>(key: string): StorefrontPrerenderHandle<T> => {
+      const method = key.slice('storefront:'.length, key.indexOf(':', 'storefront:'.length));
+      const data = (key.includes(':[null') ? null : (values[method] ?? null)) as T | null;
+      return { answered: { data }, settled: Promise.resolve({ data, error: null }) };
+    };
+  }
+
+  /** A gateway client that records every call and answers none: nothing may be read. */
+  function recordingClient(): { client: EldraClient; calls: string[] } {
+    const calls: string[] = [];
+    const area = (name: string): unknown =>
+      new Proxy(
+        {},
+        {
+          get: (_target, method) => async () => {
+            calls.push(`${name}.${String(method)}`);
+            throw new Error('not expected');
+          },
+        }
+      );
+    const client = {
+      catalog: area('catalog'),
+      inventory: area('inventory'),
+      checkout: { url: async () => '' },
+    } as unknown as EldraClient;
+    return { client, calls };
+  }
+
+  function route(patch: Partial<StorefrontRoute>): StorefrontRoute {
+    return { ...routeFor(''), productHandle: null, ...patch } as StorefrontRoute;
+  }
+
+  /** The router's rewrite of the served HTML: `data-eldra-state` on the named markers, nothing else. */
+  function routerRewrite(html: string, states: Record<string, string>): string {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    for (const [marker, state] of Object.entries(states)) {
+      const marked = template.content.querySelectorAll(`[data-eldra-live="${marker}"]`);
+      expect(marked.length, marker).toBeGreaterThan(0);
+      for (const element of marked) element.setAttribute('data-eldra-state', state);
+    }
+    return template.innerHTML;
+  }
+
+  /** The browser: the real storefront over the router's values, hydrating `html`. */
+  function hydrateLive(
+    component: Component,
+    entry: BlockEntry,
+    html: string,
+    options: { routeTo: StorefrontRoute; built: Record<string, unknown>; inline: LiveData }
+  ) {
+    let hydrating = true;
+    const queued: Array<() => void> = [];
+    const liveReads: string[] = [];
+    const fallbacks: unknown[] = [];
+    const live = createLiveValues({
+      inline: options.inline,
+      base: undefined,
+      fetch: async (path) => {
+        liveReads.push(path);
+        return null;
+      },
+      currentPath: () => '/',
+      fallback: (result) => fallbacks.push(result),
+      hydrating: () => hydrating,
+      afterHydration: (run) => queued.push(run),
+    });
+    const built = builtRuntime(options.built);
+    const { client, calls } = recordingClient();
+    const source = createGatewayStorefront(client, {
+      route: options.routeTo,
+      runtime: {
+        prerender: <T>(key: string) =>
+          mapPrerenderHandle(
+            built!<T>(key, async () => null)!,
+            (data) => live.overlay(data)
+          ),
+        register: (result) => live.register(result),
+      },
+    });
+    const run = hydrateBlock(component, entry, html, { [STOREFRONT_KEY]: source });
+    runs.push(run);
+    return {
+      run,
+      calls,
+      liveReads,
+      fallbacks,
+      /** What `app:suspense:resolve` does in the plugin. */
+      async hydrated(): Promise<void> {
+        hydrating = false;
+        for (const next of queued.splice(0)) next();
+        for (let turn = 0; turn < 4; turn += 1) await nextTick();
+      },
+    };
+  }
+
+  /** Minor units for a demo amount, in the two-digit currency the live values below are in. */
+  const minor = (amount: number): number => Math.round(amount * 100);
+
+  it('renders a card sold out since the build as built, then sold out once hydrated', async () => {
+    const grid = (await demoValue((source) =>
+      source.catalog.collectionProducts(
+        ref({ slug: 'winter-knitwear' }),
+        ref({ page: 1, pageSize: 24 })
+      )
+    )) as StorefrontCollectionProducts;
+    const [gone, ...rest] = grid.items;
+    expect(gone?.available).toBe(true);
+    const built = { 'catalog.collectionProducts': grid };
+    const routeTo = route({ collectionHandle: 'winter-knitwear' });
+    const entry: BlockEntry = {
+      id: 'h-live-grid',
+      data: collectionGridMock as unknown as Record<string, unknown>,
+    };
+
+    const prerendered = await renderBlockHtml(CollectionGrid, entry, {
+      [STOREFRONT_KEY]: createGatewayStorefront(recordingClient().client, {
+        route: routeTo,
+        runtime: { prerender: builtRuntime(built) },
+      }),
+    });
+    // The router: every price unchanged, the first product sold out since the build.
+    const served = routerRewrite(prerendered, {
+      [`product:${gone!.productId}:available`]: 'false',
+    });
+    const inline = parseLiveData({
+      gen: 1,
+      currency: 'USD',
+      values: {
+        product: Object.fromEntries(
+          [gone!, ...rest].map((item) => [
+            item.productId,
+            {
+              minPrice: minor(item.price.amount),
+              maxPrice: minor(item.price.amount),
+              compareAt: item.price.compareAt == null ? null : minor(item.price.compareAt),
+              available: item !== gone && item.available,
+              currency: 'USD',
+            },
+          ])
+        ),
+        variant: {},
+      },
+    })!;
+
+    const page = hydrateLive(CollectionGrid, entry, served, { routeTo, built, inline });
+    const card = (): Element =>
+      page.run.container.querySelector(`[data-eldra-live="product:${gone!.productId}:available"]`)!;
+
+    expect(hydrationWarnings(page.run)).toEqual([]);
+    expect(withoutPackageEnhancement(page.run.firstPaint)).toBe(
+      withoutPackageEnhancement(page.run.expected)
+    );
+    // The in-stock card the router served, its marker saying otherwise.
+    expect(card().getAttribute('data-eldra-state')).toBe('false');
+    expect(card().textContent).not.toContain('Sold out');
+
+    await page.hydrated();
+
+    expect(card().getAttribute('data-eldra-state')).toBe('false');
+    expect(card().textContent).toContain('Sold out');
+    // Taken from the values the page already has: no catalogue read, no `/_eldra/live` read, no
+    // volatile refresh.
+    expect(page.calls).toEqual([]);
+    expect(page.liveReads).toEqual([]);
+    expect(page.fallbacks).toEqual([]);
+  });
+
+  it('renders a product page sold out since the build as built, then sold out once hydrated', async () => {
+    const product = (await demoValue((source) =>
+      source.catalog.product(ref('merino-crew-sweater'))
+    )) as StorefrontProduct;
+    expect(product.available).toBe(true);
+    const built = { 'catalog.product': product };
+    const routeTo = route({ productHandle: 'merino-crew-sweater' });
+    const entry: BlockEntry = {
+      id: 'h-live-detail',
+      data: productDetailMock as unknown as Record<string, unknown>,
+    };
+
+    const prerendered = await renderBlockHtml(ProductDetail, entry, {
+      [STOREFRONT_KEY]: createGatewayStorefront(recordingClient().client, {
+        route: routeTo,
+        runtime: { prerender: builtRuntime(built) },
+      }),
+    });
+    expect(prerendered).toContain(enUS.product.addToCart.split('{')[0]!.trim());
+    const served = routerRewrite(prerendered, {
+      [`product:${product.productId}:available`]: 'false',
+    });
+    const price = minor(product.price.amount);
+    const inline = parseLiveData({
+      gen: 1,
+      currency: 'USD',
+      values: {
+        product: {
+          [product.productId]: {
+            price,
+            minPrice: price,
+            maxPrice: price,
+            compareAt: product.price.compareAt == null ? null : minor(product.price.compareAt),
+            available: false,
+            currency: 'USD',
+          },
+        },
+        variant: {
+          [product.variantId]: { price, available: false, stock: 'out', currency: 'USD' },
+        },
+      },
+    })!;
+
+    const page = hydrateLive(ProductDetail, entry, served, { routeTo, built, inline });
+    const addToCart = (): Element =>
+      page.run.container.querySelector(
+        `button[data-eldra-live="product:${product.productId}:available"]`
+      )!;
+
+    expect(hydrationWarnings(page.run)).toEqual([]);
+    expect(withoutPackageEnhancement(page.run.firstPaint)).toBe(
+      withoutPackageEnhancement(page.run.expected)
+    );
+    expect(addToCart().textContent).not.toContain(enUS.product.notifyMe);
+
+    await page.hydrated();
+
+    // Add to cart is Notify me now, and the stock line says sold out.
+    expect(addToCart().textContent).toContain(enUS.product.notifyMe);
+    expect(addToCart().getAttribute('data-eldra-state')).toBe('false');
+    expect(page.run.container.innerHTML).toContain(enUS.product.soldOut);
+    expect(page.calls).toEqual([]);
+    expect(page.liveReads).toEqual([]);
+    expect(page.fallbacks).toEqual([]);
   });
 });
