@@ -145,6 +145,50 @@ const linkEntries = computed(() =>
 const links = computed(() => linkEntries.value.map((entry) => entry.resolved));
 
 /**
+ * A product card's price in the page's currency (WS-1719). The resolved card's `price` is the
+ * store's own (the build reads link targets in it, once, for every page and every currency copy),
+ * so on a page shown in another currency — a currency copy, or a visitor's currency applied in the
+ * browser — the product cards are read again by slug through the storefront, in that currency,
+ * as every other price on the page is: prerendered under a key naming it, and read again when it
+ * moves. In the store's own currency nothing is read.
+ */
+const cardSlugs = computed(() => {
+  const slugs = new Set<string>();
+  const add = (link: ResolvedLink): void => {
+    if (link.card?.slug !== undefined && link.card.price !== undefined) slugs.add(link.card.slug);
+  };
+  for (const link of links.value) {
+    link.children.forEach(add);
+    for (const section of link.sections ?? []) section.links.forEach(add);
+  }
+  return [...slugs].sort();
+});
+const cardsInCurrency = computed(() =>
+  storefront.currency.requested.value === undefined ? [] : cardSlugs.value
+);
+const cardProducts = storefront.catalog.byHandles(cardsInCurrency);
+const cardProductBySlug = computed(
+  () => new Map((cardProducts.data.value ?? []).map((product) => [product.handle, product]))
+);
+
+/** The card as the menu draws it: priced in the page's currency, or with no price until it is known. */
+function cardInCurrency(card: ResolvedLink['card']): NavMenuLink['card'] {
+  if (card === undefined) return undefined;
+  const { slug, price, ...drawn } = card;
+  if (price === undefined) return drawn;
+  if (storefront.currency.requested.value === undefined) return { ...drawn, price };
+  const product = slug === undefined ? undefined : cardProductBySlug.value.get(slug);
+  // Not read yet, gone, or with no price in this currency: no price rather than the store's.
+  if (product === undefined || product.price.soldInCurrency === false) return drawn;
+  // The read asked for `requested`; an answer that does not name its currency is in it.
+  return {
+    ...drawn,
+    price: product.price.amount,
+    currency: product.price.currency ?? storefront.currency.requested.value,
+  };
+}
+
+/**
  * A section link's `badge` ("New") and `description` (a dropdown's second line), which `NavMenu`
  * draws but the resolved link does not carry: `@eldrajs/theme-core`'s link value has no such keys,
  * so Studio's link editor cannot set them yet and they only ever arrive as extra keys on the stored
@@ -215,7 +259,7 @@ function toNavLink(link: ResolvedLink, extras: LinkExtras = {}, held = true): Na
     group: link.group,
     current: held && isCurrent(link.href),
     display: link.display,
-    card: link.card,
+    card: cardInCurrency(link.card),
     badge: extras.badge,
     description: extras.description,
   };

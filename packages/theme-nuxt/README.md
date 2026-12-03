@@ -76,6 +76,13 @@ goes out twice. Only one of the two instances ever mounts, so nothing in the DOM
 content under — so the move is a no-op. Themes scaffolded before this was added should add the
 binding.
 
+The module also takes that trailing slash off the address again before Nuxt's router reads it
+(`history.replaceState`, no navigation), when it is the only difference from the path the page was
+prerendered at: otherwise the catch-all page has other route params in the browser than at build
+(`['about', '']` against `['about']`), a link to the page itself is exact-active on the server and
+not in the browser, and the page fails to hydrate cleanly. The address is then the one every link on
+the site points at, and the browser's canonical URL and breadcrumb data match the prerendered ones.
+
 ## Route resolution on a generated site
 
 On a **static build in a browser**, `useEldraPage()` resolves routes from the build, not from the

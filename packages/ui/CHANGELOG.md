@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- `CurrencyPicker` names currencies through `@eldrajs/sdk/format`'s `displayNames`, so the server and every browser print the same names. The server named them in Icelandic and Chromium, which has no Icelandic data, in English, so every page with a picker logged a hydration mismatch (WS-1720).
 - `Dialog`, `Drawer` and every other modal on `useDialog`: the page no longer stays unscrollable after a dialog closes and unmounts in the same moment (closed by its button, Escape, the backdrop or a swipe while the parent removes it, or a link inside it that leaves the page). The browser sends the dialog's `close` event a task later, after the unmount had already removed its listener, so the dialog never left the open list and every later modal left the page locked.
 - A `loading` `Button` no longer acts on a press: it keeps its focus and accessible name, adds `aria-disabled="true"` beside `aria-busy`, and emits no `click`. A submit button in that state no longer posts its form a second time. `LoadMore` does the same while `pending`: no second `load`.
 - `RadioGroup` cards draw the keyboard focus ring around the card, the shape a keyboard user moves between, instead of around the small radio inside it. Plain layouts keep the ring on the radio.
@@ -18,6 +19,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Added
 
+- `NavMenu`'s card takes an optional `currency` (`NavMenuCard.currency`): its `price` is written in that currency rather than the ambient store currency, for a page shown in another one (WS-1719).
 - **Live value markers (WS-1525).** `Price`, `StockBadge` and `ProductCard` mark their values for a serve-time rewrite (`@eldrajs/sdk/live`) when given the record: `Price`'s `liveId`/`liveKind`/`liveField` mark `currentValue` and `compareAtValue` with the amount in minor units, its currency and locale; `StockBadge`'s `liveId`/`liveKind` mark the root with the level; `ProductCardProduct.liveId` marks the card's availability and passes the id to its price and stock line. Without them nothing is marked. `Price` now formats through `@eldrajs/sdk/format`'s `formatMinorAmount`, which prints the same text it did.
 - **`NavMenuLink.current` takes `'true'` (WS-1468).** `current: 'true'` (or `'page'`, same as `true`) sets `aria-current="true"` on an entry that holds the current page without being it, such as a category's ancestor; a top-level trigger with a panel carries `aria-current` too. `containsCurrent` reads every value; new helper `currentMark` in `navLinks`.
 - **`NavMenu` link descriptions are a description, not part of the name (WS-1464).** A linked panel entry with a `description` is named by its label (and the hidden new-tab text) through `aria-labelledby` and described by the description through `aria-describedby`; an entry without one carries neither and draws no empty element. The drawer shows the descriptions too.

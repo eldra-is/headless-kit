@@ -14,6 +14,7 @@ import {
   type CurrencyPageOptions,
   type CurrencyStore,
 } from './currency';
+import { createInFlightReads, type InFlightReads } from './inFlight';
 import { createHistoryStore, createWishlistStore } from './history';
 import {
   localizeFormDefinition,
@@ -990,6 +991,8 @@ interface GatewayResultOptions {
    * currency's prices need not keep it. Omitted: the live values alone are the answer.
    */
   fitToCurrency?: (data: unknown) => { data: unknown } | null;
+  /** Shares a read with every other result asking for the same key at once (`inFlight.ts`). */
+  inFlight?: InFlightReads;
 }
 
 const NOTHING_REVALIDATING: ReadonlySet<VolatileKey> = new Set<VolatileKey>();
@@ -1136,7 +1139,18 @@ function createGatewayResult<T>(
     const controller = new AbortController();
     onWatcherCleanup(() => controller.abort(), true);
     try {
-      const result = await resolve(controller.signal);
+      // Under the same key the prerender used: another result over the same read, settling on the
+      // same currency switch, shares this request rather than making its own (WS-1718).
+      const result = await (options.inFlight === undefined
+        ? resolve(controller.signal)
+        : options.inFlight(
+            resultKey(options.method, [
+              ...keyParts,
+              ...(inCurrency === undefined ? [] : [inCurrency]),
+            ]),
+            resolve,
+            controller.signal
+          ));
       if (controller.signal.aborted || !isCurrent(mine)) return;
       data.value = result;
     } catch (caught) {
@@ -2276,6 +2290,13 @@ export function createGatewayStorefront(
 ): StorefrontSource {
   const runtime = options.runtime;
   const locale = options.locale;
+  // Every result of this storefront shares a read another one is already making (`inFlight.ts`).
+  const inFlight = createInFlightReads();
+  const gatewayResult = <T>(
+    sources: Ref<unknown>[],
+    resolve: (signal: AbortSignal) => Promise<T | null>,
+    resultOptions: GatewayResultOptions
+  ): StorefrontResult<T> => createGatewayResult(sources, resolve, { ...resultOptions, inFlight });
   // Every read below — and every module-level helper it hands this client to — carries the page's
   // content locale. See `withContentLocale`.
   // The cart and the catalog ask for the currency the store they help build will show.
@@ -2381,7 +2402,7 @@ export function createGatewayStorefront(
       collectionIdsFor?: (slugs: readonly string[]) => Promise<ReadonlyMap<string, string>>;
     }
   ): StorefrontResult<StorefrontCollectionProducts> =>
-    createGatewayResult(
+    gatewayResult(
       sources,
       async (signal) => {
         // Nothing asked for yet (`StorefrontCatalog.products`): no request.
@@ -2458,7 +2479,7 @@ export function createGatewayStorefront(
 
   const catalog: StorefrontCatalog = {
     product: (handle) =>
-      createGatewayResult(
+      gatewayResult(
         [handle],
         async (signal) => {
           if (!handle.value) return null;
@@ -2487,7 +2508,7 @@ export function createGatewayStorefront(
         }
       ),
     collection: (handle) =>
-      createGatewayResult(
+      gatewayResult(
         [handle],
         async (signal) => {
           if (!handle.value) return null;
@@ -2511,7 +2532,7 @@ export function createGatewayStorefront(
      * blank heading.
      */
     category: (path) =>
-      createGatewayResult(
+      gatewayResult(
         [path],
         async () => {
           if (!path.value) return null;
@@ -2550,20 +2571,16 @@ export function createGatewayStorefront(
     // The same list, before any read answers, so a grid settles its sort on it (WS-1588).
     catalogueUnsortable: CATALOGUE_UNSORTABLE,
     related: (handle, limit) =>
-      createGatewayResult(
-        [handle],
-        (signal) => relatedProducts(client, handle.value, limit, signal),
-        {
-          method: 'catalog.related',
-          runtime,
-          locale,
-          currency: requested,
-          keyArgs: [limit],
-          volatile: 'batch',
-        }
-      ),
+      gatewayResult([handle], (signal) => relatedProducts(client, handle.value, limit, signal), {
+        method: 'catalog.related',
+        runtime,
+        locale,
+        currency: requested,
+        keyArgs: [limit],
+        volatile: 'batch',
+      }),
     byHandles: (handles) =>
-      createGatewayResult(
+      gatewayResult(
         [handles],
         async (signal) => {
           const filter = inFilter('slug', handles.value);
@@ -2583,7 +2600,7 @@ export function createGatewayStorefront(
 
   const search: StorefrontSearch = {
     run: (query) =>
-      createGatewayResult(
+      gatewayResult(
         [query],
         async (signal) => {
           if (!query.value)
@@ -2610,7 +2627,7 @@ export function createGatewayStorefront(
 
   const orders: StorefrontOrders = {
     current: (token) =>
-      createGatewayResult(
+      gatewayResult(
         [token],
         async (signal) => {
           if (!token.value) return null;
@@ -2624,7 +2641,7 @@ export function createGatewayStorefront(
   const formLocale = (): string => options.formLocale?.() ?? locale?.() ?? 'en-US';
   const forms: StorefrontForms = {
     definition: (key) => {
-      const result = createGatewayResult(
+      const result = gatewayResult(
         [key],
         async (signal) => {
           // Re-resolved against the page's locale on every read, so a language switch relabels a

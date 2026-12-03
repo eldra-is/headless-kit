@@ -57,7 +57,9 @@ export function sessionStartPath(
   if (!isSamePath(renderedPath, NOT_FOUND_PATH)) return undefined;
   const displayed = withoutBase(pathname, baseURL);
   if (isSamePath(displayed, renderedPath)) return undefined;
-  return displayed;
+  // Without the slash a host adds, as the live page is rendered (and `renderedPathPlugin.ts`
+  // then takes it off the address), so the draft's canonical URL is the live page's (WS-1720).
+  return displayed.replace(/\/+$/, '') || '/';
 }
 
 /** `ufo`'s `withoutBase`, which Nuxt's router applies to the address bar's path. */

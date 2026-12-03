@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref, watch } from 'vue';
 import { EldraHttpError } from '@eldrajs/sdk';
 import { createCartStore, type CartOps, type CartSnapshot } from '../../app/storefront/cart';
-import { createCurrencyStore } from '../../app/storefront/currency';
+import {
+  createCurrencyStore,
+  readCurrencyCookie,
+  withCurrencyCookie,
+  type CookieJar,
+} from '../../app/storefront/currency';
 import type { StorefrontCartLine } from '../../app/storefront/types';
 
 const SHOP = { currency: 'ISK', currencies: ['ISK', 'EUR', 'USD'] };
@@ -1030,5 +1035,235 @@ describe('currency pages (a site with page copies per currency)', () => {
     await opened(gateway, store as unknown as ReturnType<typeof shop>);
     store.currency.choose('EUR');
     expect(store.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('the cookie follows where the visitor settles (WS-1718)', () => {
+  /** A cookie jar that keeps what was last written, or refuses every write. */
+  function jar(initial: string | null, refuses = false): CookieJar {
+    let value = initial === null ? '' : `eldra_currency=${initial}`;
+    return {
+      get cookie() {
+        return value;
+      },
+      set cookie(next: string) {
+        if (!refuses) value = next;
+      },
+    };
+  }
+
+  function servedShop(
+    server: ReturnType<typeof fakeServer>,
+    options: {
+      pageCurrency?: string | null;
+      copies?: readonly string[];
+      cookie?: string | null;
+      stored?: string | null;
+      refuses?: boolean;
+      servedIn?: boolean;
+    } = {}
+  ) {
+    const cookies = jar(options.cookie ?? null, options.refuses);
+    const stored = memoryPreference(options.stored ?? null);
+    const reload = vi.fn();
+    const serveIn = vi.fn((code: string) => {
+      cookies.cookie = `eldra_currency=${code}`;
+    });
+    const built = createCurrencyStore(
+      SHOP,
+      createCartStore(server.ops),
+      withCurrencyCookie(stored, cookies),
+      {
+        pageCurrency: options.pageCurrency ?? null,
+        copies: options.copies ?? ['EUR', 'USD'],
+        reload,
+        serveIn,
+        ...(options.servedIn === false ? {} : { servedIn: () => readCurrencyCookie(cookies) }),
+      }
+    );
+    server.sendsIn(() => built.currency.requested.value);
+    const seen: Array<string | undefined> = [];
+    watch(built.currency.active, (code) => seen.push(code), { flush: 'sync' });
+    return {
+      ...built,
+      stored,
+      reload,
+      serveIn,
+      seen,
+      cookie: () => readCurrencyCookie(cookies),
+    };
+  }
+
+  it('a cart moved to ISK in checkout, back on a EUR copy: the cookie and the preference follow it and the ISK page loads once, without moving this one', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = servedShop(gateway, { pageCurrency: 'EUR', cookie: 'EUR', stored: 'EUR' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.cookie()).toBe('ISK');
+    expect(store.stored.value).toBe('ISK');
+    expect(store.reload).toHaveBeenCalledTimes(1);
+    expect(store.seen).toEqual([]);
+    expect(store.currency.active.value).toBe('EUR');
+  });
+
+  it('the page that reload serves (ISK, cookie ISK) settles there and does not reload again', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = servedShop(gateway, { pageCurrency: null, cookie: 'ISK', stored: 'ISK' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('ISK');
+    expect(store.cookie()).toBe('ISK');
+  });
+
+  it('a browser that refuses the cookie never reloads: the page moves in place instead', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = servedShop(gateway, {
+      pageCurrency: 'EUR',
+      cookie: 'EUR',
+      stored: 'EUR',
+      refuses: true,
+    });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.stored.value).toBe('ISK');
+    expect(store.currency.active.value).toBe('ISK');
+  });
+
+  it('waits for the cart read before it decides, so a remembered cart never costs two reloads', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = servedShop(gateway, { pageCurrency: 'EUR', cookie: 'EUR', stored: 'EUR' });
+    await store.currency.start(async () => null);
+    await settle();
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.cookie()).toBe('EUR');
+    gateway.next('init').release();
+    await settle();
+    expect(store.reload).toHaveBeenCalledTimes(1);
+    expect(store.cookie()).toBe('ISK');
+    expect(store.seen).toEqual([]);
+  });
+
+  it('a cart in a currency with no copy, on the default page, writes the cookie and moves in place', async () => {
+    const gateway = fakeServer({ currency: 'USD' });
+    const store = servedShop(gateway, { pageCurrency: null, copies: ['EUR'], cookie: null });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.cookie()).toBe('USD');
+    expect(store.stored.value).toBe('USD');
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('USD');
+  });
+
+  it('the same cart on a copy loads the default page once, which then moves in place', async () => {
+    const gateway = fakeServer({ currency: 'USD' });
+    const store = servedShop(gateway, {
+      pageCurrency: 'EUR',
+      copies: ['EUR'],
+      cookie: 'EUR',
+      stored: 'EUR',
+    });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.cookie()).toBe('USD');
+    expect(store.reload).toHaveBeenCalledTimes(1);
+
+    const next = fakeServer({ currency: 'USD' });
+    const reloaded = servedShop(next, {
+      pageCurrency: null,
+      copies: ['EUR'],
+      cookie: 'USD',
+      stored: 'USD',
+    });
+    await opened(next, reloaded as unknown as ReturnType<typeof shop>);
+    expect(reloaded.reload).not.toHaveBeenCalled();
+    expect(reloaded.currency.active.value).toBe('USD');
+  });
+
+  it('a cart in the currency of the copy it was served changes nothing', async () => {
+    const gateway = fakeServer({ currency: 'EUR' });
+    const store = servedShop(gateway, { pageCurrency: 'EUR', cookie: 'EUR', stored: 'EUR' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.cookie()).toBe('EUR');
+    expect(store.stored.value).toBe('EUR');
+  });
+
+  it('a remembered choice the cookie lost (served the default page) loads its copy once', async () => {
+    const gateway = fakeServer();
+    const store = servedShop(gateway, { pageCurrency: null, cookie: null, stored: 'EUR' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.cookie()).toBe('EUR');
+    expect(store.reload).toHaveBeenCalledTimes(1);
+    expect(store.seen).toEqual([]);
+  });
+
+  it('a first visit with no cart and no country stays on the default page and remembers nothing', async () => {
+    const gateway = fakeServer();
+    const store = servedShop(gateway, { pageCurrency: null, cookie: null });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.cookie()).toBeNull();
+    expect(store.stored.value).toBeNull();
+  });
+
+  it('a first visit whose country picks EUR writes only the cookie and moves this page in place', async () => {
+    const gateway = fakeServer();
+    const store = servedShop(gateway, { pageCurrency: null, cookie: null });
+    gateway.next('init').release();
+    await settle();
+    await store.currency.start(async () => 'DE');
+    await settle();
+    expect(store.serveIn).toHaveBeenCalledExactlyOnceWith('EUR');
+    expect(store.cookie()).toBe('EUR');
+    expect(store.stored.value).toBeNull();
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('EUR');
+  });
+
+  it('a choice made before the cart read lands is left to the choice, which does not reload here', async () => {
+    const gateway = fakeServer({ currency: 'EUR' });
+    const store = servedShop(gateway, { pageCurrency: null, cookie: null });
+    await store.currency.start(async () => null);
+    store.currency.choose('ISK');
+    gateway.next('init').release();
+    await settle();
+    gateway.next('setCurrency').release();
+    await settle();
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('ISK');
+    expect(store.cookie()).toBe('ISK');
+  });
+
+  it('a cart in a currency the store dropped is moved with its notice, and this page does not reload over it', async () => {
+    const gateway = fakeServer({ currency: 'SEK' });
+    const store = servedShop(gateway, { pageCurrency: 'EUR', cookie: 'EUR', stored: 'EUR' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    gateway.next('setCurrency').release();
+    await settle();
+    expect(store.currency.movedTo.value).toBe('ISK');
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.cookie()).toBe('ISK');
+  });
+
+  it('after it has settled, another tab moving the cart does not reload this one', async () => {
+    const gateway = fakeServer({ currency: 'EUR' });
+    const store = servedShop(gateway, { pageCurrency: 'EUR', cookie: 'EUR', stored: 'EUR' });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    gateway.server.currency = 'ISK';
+    void store.cart.reload();
+    gateway.next('init').release();
+    await settle();
+    expect(store.currency.active.value).toBe('ISK');
+    expect(store.reload).not.toHaveBeenCalled();
+  });
+
+  it('without a cookie to read (the server, a story) it never reloads', async () => {
+    const gateway = fakeServer({ currency: 'ISK' });
+    const store = servedShop(gateway, {
+      pageCurrency: 'EUR',
+      cookie: 'EUR',
+      stored: 'EUR',
+      servedIn: false,
+    });
+    await opened(gateway, store as unknown as ReturnType<typeof shop>);
+    expect(store.reload).not.toHaveBeenCalled();
+    expect(store.currency.active.value).toBe('ISK');
   });
 });

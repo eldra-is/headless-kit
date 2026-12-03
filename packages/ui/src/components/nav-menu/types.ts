@@ -7,8 +7,10 @@ export interface NavMenuCard {
   /** The picture's URL: the card's own image, else its target's. The panel's card draws it with an empty `alt` beside the printed `title`; a custom card names it with `title`. */
   image: string;
   title: string;
-  /** A product's lowest price in the store's major units; format it with the store's currency. */
+  /** A product's lowest price in major units, in `currency`, else in the store's currency. */
   price?: number;
+  /** The ISO 4217 code `price` is in, when it is not the store's (a page shown in another currency). */
+  currency?: string;
 }
 
 /** One entry; `@eldrajs/theme-core`'s `ResolvedLink` (a resolved Studio link tree) fits it as is. */
@@ -215,7 +217,8 @@ export interface NavMenuProps {
   /**
    * The crop of every card's picture, as `width:height` (`4:3`, `16:9`): the aspect the theme's block
    * declares in `cards.aspect`. Default `4:3`; a value that is not two positive numbers is `4:3`.
-   * A card's price is written in the ambient store currency and locale, as `Price` is.
+   * A card's price is written in its own `currency`, else the ambient store currency, in the ambient
+   * locale, as `Price` is.
    */
   cardAspect?: string;
   /** Message overrides. See `useMessages`. */

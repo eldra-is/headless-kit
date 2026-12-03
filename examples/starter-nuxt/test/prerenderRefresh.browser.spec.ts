@@ -114,8 +114,10 @@ interface Visit {
     created: Record<string, number>;
     mounted: Record<string, number>;
   };
-  /** Where the browser ended up — the host's redirect included, which is the point on a page route. */
+  /** Where the browser ended up: the rendered path, once the app took the host's slash off (WS-1720). */
   url: string;
+  /** Where the host served the document — its redirect included, which is the point on a page route. */
+  served: string;
 }
 
 /** Just the block components' counts, which is what "built once" is about. */
@@ -146,7 +148,7 @@ async function visit(path: string): Promise<Visit> {
   });
   page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message.slice(0, 200)}`));
   try {
-    await page.goto(`${statics.origin}${path}`, {
+    const response = await page.goto(`${statics.origin}${path}`, {
       waitUntil: 'domcontentloaded',
     });
     const samples: Treatment[] = [];
@@ -186,6 +188,7 @@ async function visit(path: string): Promise<Visit> {
       prices,
       instances,
       url: page.url(),
+      served: response?.url() ?? '',
     };
   } finally {
     await page.close();
@@ -356,6 +359,7 @@ async function visitCollection(path: string): Promise<{
   requests: string[];
   warnings: string[];
   url: string;
+  served: string;
 }> {
   gateway.reset();
   const page = await browser.newPage();
@@ -368,13 +372,14 @@ async function visitCollection(path: string): Promise<{
   });
   page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message.slice(0, 200)}`));
   try {
-    await page.goto(`${statics.origin}${path}`, { waitUntil: 'domcontentloaded' });
+    const response = await page.goto(`${statics.origin}${path}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(CATALOG_DELAY_MS + 2500);
     return {
       grid: await readGrid(page),
       requests: gateway.requests.map((request) => decodeURIComponent(request)),
       warnings,
       url: page.url(),
+      served: response?.url() ?? '',
     };
   } finally {
     await page.close();
@@ -691,7 +696,10 @@ describe('prerendered commerce data on the generated static site', () => {
     // The premise first: the host really did redirect, so the browser is hydrating a payload
     // prerendered at a different path from the one it is sitting on. Without this the rest of the
     // case would keep passing while quietly testing nothing.
-    expect(visited.url).toBe(`${statics.origin}${productPage}/`);
+    expect(visited.served).toBe(`${statics.origin}${productPage}/`);
+    // The app takes the host's slash off before its router reads the address, so the catch-all
+    // page has the route params it was rendered with (WS-1720).
+    expect(visited.url).toBe(`${statics.origin}${productPage}`);
     const instances = blockInstances(visited);
     // The page's own five, plus the shell's hosted cart drawer (see the control above).
     expect(Object.keys(instances.created).length).toBe(6);
@@ -1455,7 +1463,8 @@ describe('prerendered commerce data on the generated static site', () => {
       // The server rendered the unfiltered page; the client applies the query after mounting, so
       // the first paint is still the server's and Vue has nothing to complain about.
       expect(visited.warnings).toEqual([]);
-      expect(visited.url).toBe(`${statics.origin}${collectionPage}/?price=40-60`);
+      expect(visited.served).toBe(`${statics.origin}${collectionPage}/?price=40-60`);
+      expect(visited.url).toBe(`${statics.origin}${collectionPage}?price=40-60`);
     });
 
     it('re-reads and re-renders when the query changes under the block', async () => {

@@ -65,6 +65,15 @@ export interface CurrencyPageOptions {
    * the router serves every page in the default and each page load moves it again.
    */
   serveIn?: (code: string) => void;
+  /**
+   * The currency the site's router is asked to serve pages in (the `eldra_currency` cookie), or
+   * `null` without one. Read once when the store is made, before anything on the page writes it,
+   * as the currency this page was served by, and again once the page has settled: a page served
+   * by one cookie whose visitor settles in another currency for a reason that is not their choice
+   * on this page (the cart, moved in checkout) writes it and loads the right page once, only when
+   * the cookie did change, so a browser that refuses cookies never reloads in a loop.
+   */
+  servedIn?: () => string | null;
 }
 
 /** Builds the store over `cart`; the returned cart's `add` retries once when its currency is refused. */
@@ -108,6 +117,17 @@ export function createCurrencyStore(
    * be replaced by one that already has them.
    */
   const leavingFor = ref<string | null>(null);
+  /** The cookie this page was served by (`CurrencyPageOptions.servedIn`); no cookie is the default. */
+  const servedWith = page.servedIn?.() ?? null;
+  /** `start` has finished, its notice included; `started` turns on before that. */
+  const startDone = ref(false);
+  /** The page's one look at where it settled (`settleServed`) has been taken, or is not needed. */
+  const servedChecked = ref(false);
+  /** This page may be loaded again in the currency it settles in: the site has copies and a cookie. */
+  const checksServed =
+    page.reload !== undefined && page.servedIn !== undefined && (page.copies?.length ?? 0) > 0;
+  /** The currency the visitor's country picked on this page, written with `serveIn`, not remembered. */
+  let byCountry: string | null = null;
 
   /** Where the visitor's choice, their cart and the store's rules put prices. */
   const settled = computed(() => {
@@ -117,9 +137,18 @@ export function createCurrencyStore(
     if (preferred.value !== null && offered.value.includes(preferred.value)) return preferred.value;
     return fallback();
   });
-  const active = computed(() => (leavingFor.value === null ? settled.value : builtIn));
+  /**
+   * Started, but not yet known whether this page is the right one (`settleServed`): it stays in the
+   * currency it was built in meanwhile, so it never moves in place only to be loaded again.
+   */
+  const holding = computed(
+    () => checksServed && started.value && !servedChecked.value && !ownCurrencyOnly.value
+  );
+  const active = computed(() =>
+    leavingFor.value === null && !holding.value ? settled.value : builtIn
+  );
   const requested = computed(() => (active.value === base ? undefined : active.value));
-  const pending = computed(() => !started.value && offered.value.length > 1);
+  const pending = computed(() => (!started.value || holding.value) && offered.value.length > 1);
 
   function withdraw(code: string): void {
     if (code === defaultCurrency) return;
@@ -193,6 +222,61 @@ export function createCurrencyStore(
     void move(to, true);
   });
 
+  /**
+   * The page was served by the cookie, the visitor settles where their cart and preference put
+   * them (WS-1718). A cart moved in another app (the hosted checkout's "Pay in ISK") leaves the
+   * cookie and the stored preference behind, so every page would be served in the old currency and
+   * moved in the browser, reading every price again. Once, when the visitor's currency has settled
+   * (start done, the cart read, nothing on its way to another page): the cookie and the preference
+   * are written to it, and a page in another currency than that is loaded again, so the router
+   * serves the right one. Synchronous, so the page never moves in place first.
+   *
+   * Not for a choice made on this page (`choose` reloads itself), a currency the country picked
+   * (written with `serveIn`, and that first page moves in place), a business customer's ISK, a
+   * notice that must stay on screen, or a cart in a currency the store no longer offers (it is
+   * moved, and the move writes the preference).
+   */
+  function settleServed(): void {
+    if (servedChecked.value || !startDone.value || leavingFor.value !== null) return;
+    // A cart that cannot be read says nothing about where the visitor is; a business customer stays in `base`.
+    if (cart.loadFailed.value || ownCurrencyOnly.value) {
+      servedChecked.value = true;
+      return;
+    }
+    if (cart.loadState.value === 'unloaded' || cart.pending.value) return;
+    const code = settled.value;
+    const fromCountry =
+      cart.currency.value === undefined && byCountry !== null && preferred.value === byCountry;
+    if (code === undefined || !offered.value.includes(code) || fromCountry) {
+      servedChecked.value = true;
+      return;
+    }
+    // No preference is the default: a visitor who never chose is not given a choice.
+    if (preferred.value !== code && !(preferred.value === null && code === defaultCurrency)) {
+      preferred.value = code;
+      preference.remember(code);
+    }
+    const served = (cookie: string | null): string | undefined => cookie ?? defaultCurrency;
+    const reloads =
+      checksServed &&
+      code !== builtIn &&
+      movedTo.value === null &&
+      (hasCopy(code) || builtIn !== defaultCurrency) &&
+      // Only when the cookie now names `code` and did not when the page was served: one reload.
+      served(page.servedIn?.() ?? null) === code &&
+      served(servedWith) !== code;
+    if (reloads) leavingFor.value = code;
+    servedChecked.value = true;
+    if (reloads) page.reload?.();
+  }
+  watch(
+    [startDone, settled, cart.loadState, cart.pending, cart.loadFailed, leavingFor],
+    settleServed,
+    {
+      flush: 'sync',
+    }
+  );
+
   const onStorage = (event: StorageEvent): void => {
     if (event.key !== CURRENCY_PREFERENCE_KEY) return;
     preferred.value = event.newValue;
@@ -227,6 +311,8 @@ export function createCurrencyStore(
     },
     choose(code) {
       if (!offered.value.includes(code)) return;
+      // The visitor's own choice decides where this page goes; `settleServed` has nothing to add.
+      servedChecked.value = true;
       const reloads = loadsCopy(code);
       // A newer choice replaces one still on its way to another page.
       leavingFor.value = reloads ? code : null;
@@ -272,6 +358,7 @@ export function createCurrencyStore(
               country: visitorCountry,
             });
             if (fromCountry !== defaultCurrency) {
+              byCountry = fromCountry;
               preferred.value = fromCountry;
               // This page moves in place; the next is served in it (a copy where the site has one).
               page.serveIn?.(fromCountry);
@@ -281,7 +368,10 @@ export function createCurrencyStore(
       }
       started.value = true;
       // A cart in a dropped currency is about to move; the move says where prices are.
-      if (forgotten && !leavingDropped()) movedTo.value = active.value ?? null;
+      // Where prices are once the page is no longer held for `settleServed`.
+      if (forgotten && !leavingDropped())
+        movedTo.value = (leavingFor.value === null ? settled.value : builtIn) ?? null;
+      startDone.value = true;
     },
   };
 

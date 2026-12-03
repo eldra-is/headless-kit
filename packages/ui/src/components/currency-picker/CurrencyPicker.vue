@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { displayNames } from '@eldrajs/sdk/format/display-names';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
@@ -28,8 +29,10 @@ const locale = computed(() => props.locale ?? uiLocale.value);
 
 function currencyName(code: string): string {
   try {
-    // The runtime's own names: the list only opens in the browser, so no server render depends on them.
-    const name = new Intl.DisplayNames(locale.value, { type: 'currency' }).of(code) ?? code;
+    // The same names on every runtime (`@eldrajs/sdk/format`): the server renders the options too,
+    // and a browser with no Icelandic data named them in English, so every page with a picker
+    // failed to hydrate cleanly ("Íslensk króna" on the server, "Icelandic Króna" in Chromium).
+    const name = displayNames(locale.value, { type: 'currency' }).of(code) ?? code;
     return name.charAt(0).toLocaleUpperCase(locale.value) + name.slice(1);
   } catch {
     return code;
