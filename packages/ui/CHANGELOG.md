@@ -7,7 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
-- `CurrencyPicker` names currencies through `@eldrajs/sdk/format`'s `displayNames`, so the server and every browser print the same names. The server named them in Icelandic and Chromium, which has no Icelandic data, in English, so every page with a picker logged a hydration mismatch (WS-1720).
+- `CurrencyPicker` names the selling currencies in Icelandic from its own table (the names `@eldrajs/sdk/format` has), so the server and every browser print the same names. The server named them in Icelandic and Chromium, which has no Icelandic data, in English, so every page with a picker logged a hydration mismatch (WS-1720).
 - `Dialog`, `Drawer` and every other modal on `useDialog`: the page no longer stays unscrollable after a dialog closes and unmounts in the same moment (closed by its button, Escape, the backdrop or a swipe while the parent removes it, or a link inside it that leaves the page). The browser sends the dialog's `close` event a task later, after the unmount had already removed its listener, so the dialog never left the open list and every later modal left the page locked.
 - A `loading` `Button` no longer acts on a press: it keeps its focus and accessible name, adds `aria-disabled="true"` beside `aria-busy`, and emits no `click`. A submit button in that state no longer posts its form a second time. `LoadMore` does the same while `pending`: no second `load`.
 - `RadioGroup` cards draw the keyboard focus ring around the card, the shape a keyboard user moves between, instead of around the small radio inside it. Plain layouts keep the ring on the radio.
