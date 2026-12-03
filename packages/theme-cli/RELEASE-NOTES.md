@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.19](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.18...theme-cli-v0.2.19) (2026-12-03)
+
+
+### Bug Fixes
+
+* **theme-cli:** init copies an installed template; the starter's checks pass in a copy (WS-1731) ([#225](https://github.com/eldra-is/headless-kit/issues/225)) ([b889892](https://github.com/eldra-is/headless-kit/commit/b88989261797d31c86c1b24a34194b631d7074ab))
+
 ## [0.2.18](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.17...theme-cli-v0.2.18) (2026-12-03)
 
 
