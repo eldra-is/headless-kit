@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.18](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.17...theme-cli-v0.2.18) (2026-12-03)
+
+
+### Bug Fixes
+
+* **starter-nuxt:** a page served with live values hydrates on built state, live state after (WS-1725) ([#223](https://github.com/eldra-is/headless-kit/issues/223)) ([c6cfaf0](https://github.com/eldra-is/headless-kit/commit/c6cfaf0fb2fecda52b36a7f8dd8e5fafaf7ca05a))
+
 ## [0.2.17](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.16...theme-cli-v0.2.17) (2026-12-03)
 
 
