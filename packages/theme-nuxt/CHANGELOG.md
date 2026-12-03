@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `useEldraPage().reusableComponentProjection` is typed `ReusableComponentProjection | undefined` (was `unknown`), what `EldraLayout` takes, so a theme's page passes it without a type error under newer vue-tsc (WS-1731). The expansion still checks it.
 - A prerendered page hydrates at the path it was rendered for: when the host has added a trailing slash to the address (`/about` answered at `/about/`), it is taken off again (`history.replaceState`) before Nuxt's router reads it. The catch-all page had other route params in the browser than on the server, so a link to the page itself kept `router-link-exact-active` and `aria-current` from the server and every such page logged "Hydration completed but contains mismatches." A draft preview session does the same, and starts a draft-only page at its path without the slash, so the builder shows what Publish puts live (WS-1720).
 - **The theme options, for a manifest dry run (WS-1538).** `setup()` calls the new Nuxt hook `eldra:theme-options` once with the options it hands `@eldrajs/vite-plugin-theme` (typed on `NuxtHooks`), which is what `eldra-theme manifest` reads. New option `manifestOnly` (set by that command, not by a theme) skips the build-time platform reads.
 - `eldra.templates`, `eldra.templateRoles` and `eldra.formSeeds` take a function as well as a value, called on every scan (`@eldrajs/vite-plugin-theme`'s `DeclaredValue`), so `nuxi dev` writes the manifest from the seeds as they are now (WS-1277).

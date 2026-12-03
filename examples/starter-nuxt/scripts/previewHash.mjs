@@ -78,7 +78,7 @@ function uiSourceFiles(dir, prefix = '') {
   return out.sort();
 }
 
-function uiPackageDigest(rootDir) {
+export function uiPackageDigest(rootDir) {
   try {
     const require = createRequire(join(rootDir, 'package.json'));
     const manifestPath = require.resolve('@eldrajs/ui/package.json');
@@ -104,9 +104,11 @@ function uiPackageDigest(rootDir) {
 
 /**
  * sha256 of every file under `blocks/<id>/` except `__tests__/` and the screenshot itself, plus
- * `app/assets/main.css` (a shared style change invalidates every block) and the resolved
- * `@eldrajs/ui` digest (its source in this workspace, its version in a scaffolded theme), per the
- * previews.json contract.
+ * `app/assets/main.css` (a shared style change invalidates every block), per the previews.json
+ * contract. The `@eldrajs/ui` digest is recorded once beside the block hashes
+ * (`uiPackageDigest`), not folded into each: its source digest exists only in the kit's workspace,
+ * so a copy of the starter (Northwind, a theme from `eldra-theme init`) could never match a hash
+ * that contained it, while it can still check the blocks it edits.
  *
  * Each file's path is folded into the digest alongside its bytes, so moving content between two
  * files inside a block changes the hash too.
@@ -120,6 +122,10 @@ export function hashBlock(rootDir, id) {
   }
   hash.update('app/assets/main.css');
   hash.update(readFileSync(join(rootDir, 'app', 'assets', 'main.css')));
-  hash.update(uiPackageDigest(rootDir));
   return hash.digest('hex');
+}
+
+/** True when `digest` is the ui package's source digest, which only the kit's workspace has. */
+export function isUiSourceDigest(digest) {
+  return digest.startsWith('@eldrajs/ui#src:');
 }

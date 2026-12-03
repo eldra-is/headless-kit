@@ -23,6 +23,10 @@ const cli = join(
   'cli.js'
 );
 const nuxi = join(templateDir, 'node_modules', '.bin', 'nuxi');
+// True in the kit's workspace, where this directory is the template `eldra-theme init` copies. A
+// copy of the starter (Northwind) leaves the provider workflows out and installs a published
+// theme-cli, so the two tests about the template itself run only here.
+const inKit = existsSync(join(templateDir, '..', '..', 'packages', 'theme-cli', 'package.json'));
 const expectedBlocks = [
   'announcement-bar',
   'article',
@@ -497,7 +501,7 @@ describe('starter theme', () => {
     expect(avatar?.metadata?.multiple).toBe(false);
   });
 
-  it('ships the Nuxt shell, documentation, and all provider deploy workflows', () => {
+  it.runIf(inKit)('ships the Nuxt shell, documentation, and all provider deploy workflows', () => {
     for (const path of [
       'nuxt.config.ts',
       'app/app.vue',
@@ -631,36 +635,42 @@ describe('starter theme', () => {
     );
   }, 360_000);
 
-  it('initializes, validates, and generates a working theme in a scratch directory', async () => {
-    const scratchRoot = mkdtempSync(join(tmpdir(), 'eldra-starter-'));
-    const themeDir = join(scratchRoot, 'site');
-    try {
-      const initialized = await execa('node', [cli, 'init', themeDir], { reject: false });
-      expect(initialized.exitCode, initialized.stderr).toBe(0);
-      const packageJson = JSON.parse(readFileSync(join(themeDir, 'package.json'), 'utf8')) as {
-        dependencies: Record<string, string>;
-      };
-      expect(packageJson.dependencies['@eldrajs/theme-nuxt']).toBe('^0.1.0');
+  it.runIf(inKit)(
+    'initializes, validates, and generates a working theme in a scratch directory',
+    async () => {
+      const scratchRoot = mkdtempSync(join(tmpdir(), 'eldra-starter-'));
+      const themeDir = join(scratchRoot, 'site');
+      try {
+        const initialized = await execa('node', [cli, 'init', themeDir], { reject: false });
+        expect(initialized.exitCode, initialized.stderr).toBe(0);
+        const packageJson = JSON.parse(readFileSync(join(themeDir, 'package.json'), 'utf8')) as {
+          dependencies: Record<string, string>;
+        };
+        expect(packageJson.dependencies['@eldrajs/theme-nuxt']).toBe('^0.1.0');
 
-      // Equivalent to the dependency-install boundary, but deterministic and offline in this monorepo test.
-      symlinkSync(join(templateDir, 'node_modules'), join(themeDir, 'node_modules'), 'dir');
-      const validated = await execa('node', [cli, 'validate'], { cwd: themeDir, reject: false });
-      expect(validated.exitCode, validated.stderr).toBe(0);
-      expect(validated.stdout).toContain(`${expectedBlocks.length} blocks valid`);
+        // Equivalent to the dependency-install boundary, but deterministic and offline in this monorepo test.
+        symlinkSync(join(templateDir, 'node_modules'), join(themeDir, 'node_modules'), 'dir');
+        const validated = await execa('node', [cli, 'validate'], { cwd: themeDir, reject: false });
+        expect(validated.exitCode, validated.stderr).toBe(0);
+        expect(validated.stdout).toContain(`${expectedBlocks.length} blocks valid`);
 
-      const generated = await execa(nuxi, ['generate'], {
-        cwd: themeDir,
-        env: { ELDRA_GATEWAY_URL: '', ELDRA_ORG_ID: '' },
-        reject: false,
-        timeout: 300_000,
-      });
-      expect(generated.exitCode, `${generated.stdout}\n${generated.stderr}`).toBe(0);
-      expect(existsSync(join(themeDir, '.output', 'public', 'index.html'))).toBe(true);
-      expect(existsSync(join(themeDir, '.output', 'public', '.eldra', 'manifest.json'))).toBe(true);
-    } finally {
-      rmSync(scratchRoot, { recursive: true, force: true });
-    }
-  }, 360_000);
+        const generated = await execa(nuxi, ['generate'], {
+          cwd: themeDir,
+          env: { ELDRA_GATEWAY_URL: '', ELDRA_ORG_ID: '' },
+          reject: false,
+          timeout: 300_000,
+        });
+        expect(generated.exitCode, `${generated.stdout}\n${generated.stderr}`).toBe(0);
+        expect(existsSync(join(themeDir, '.output', 'public', 'index.html'))).toBe(true);
+        expect(existsSync(join(themeDir, '.output', 'public', '.eldra', 'manifest.json'))).toBe(
+          true
+        );
+      } finally {
+        rmSync(scratchRoot, { recursive: true, force: true });
+      }
+    },
+    360_000
+  );
   /**
    * The name→icon-component adapter lives in exactly one place
    * (`app/composables/iconComponent.ts`). It used to be copy-pasted into eight blocks — nine copies

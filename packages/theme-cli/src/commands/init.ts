@@ -1,7 +1,7 @@
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shouldCopyTemplatePath } from '../templateExclude.mjs';
+import { templateFilter } from '../templateExclude.mjs';
 
 export function initTheme(targetDir: string): void {
   if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
@@ -10,7 +10,7 @@ export function initTheme(targetDir: string): void {
   const source = templateSource();
   cpSync(source, targetDir, {
     recursive: true,
-    filter: shouldCopyTemplatePath,
+    filter: templateFilter(source),
   });
   rewriteWorkspaceVersions(join(targetDir, 'package.json'));
 }
