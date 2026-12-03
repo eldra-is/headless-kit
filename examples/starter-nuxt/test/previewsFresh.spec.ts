@@ -6,14 +6,20 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error — plain JS module, shared with scripts/previews.mjs so the
 // hash written to .eldra/previews.json and the hash checked here can never
 // drift apart; see previewHash.mjs's own comment.
-import { hashBlock, listBlockIds } from '../scripts/previewHash.mjs';
+import {
+  hashBlock,
+  isUiSourceDigest,
+  listBlockIds,
+  uiPackageDigest,
+} from '../scripts/previewHash.mjs';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 
 describe('block previews', () => {
-  const recorded: Record<string, string> = JSON.parse(
+  const { ui: recordedUi, blocks: recorded } = JSON.parse(
     readFileSync(new URL('../.eldra/previews.json', import.meta.url), 'utf8')
-  );
+  ) as { ui: string; blocks: Record<string, string> };
+  const currentUi: string = uiPackageDigest(rootDir);
   const ids: string[] = listBlockIds(rootDir);
 
   it('has a recorded hash for every block', () => {
@@ -26,6 +32,17 @@ describe('block previews', () => {
       recorded[id],
       `preview for ${id} is stale — run pnpm --filter starter-nuxt previews`
     ).toBe(current);
+  });
+
+  // Only the kit's workspace has `@eldrajs/ui`'s source; a copy of the starter resolves the
+  // published package, whose digest is its version and never the one the kit recorded. A copy
+  // still checks every block it edits above; a new ui release reaches it as a starter sync, which
+  // brings the kit's regenerated previews with it.
+  it.skipIf(!isUiSourceDigest(currentUi))('previews are current for @eldrajs/ui', () => {
+    expect(
+      recordedUi,
+      'previews are stale for @eldrajs/ui — run pnpm --filter starter-nuxt previews'
+    ).toBe(currentUi);
   });
 
   /**

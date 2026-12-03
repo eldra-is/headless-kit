@@ -1,4 +1,8 @@
-import { EldraClientError, type EntryDoc } from '@eldrajs/theme-core';
+import {
+  EldraClientError,
+  type EntryDoc,
+  type ReusableComponentProjection,
+} from '@eldrajs/theme-core';
 import { useEldra } from '@eldrajs/theme-vue';
 import {
   clearNuxtData,
@@ -49,7 +53,7 @@ export function useEldraPage(): {
   catalog: ComputedRef<CatalogRouteRef | null>;
   layout: ComputedRef<unknown | null>;
   blocks: ComputedRef<EntryDoc[]>;
-  reusableComponentProjection: ComputedRef<unknown | undefined>;
+  reusableComponentProjection: ComputedRef<ReusableComponentProjection | undefined>;
   links: ComputedRef<ResolvedEldraRoute['links']>;
   pending: Ref<boolean>;
   /** Readonly: it is derived from the resolution (`ResolvedEldraRoute.error`), not held here. */
@@ -402,8 +406,14 @@ export function useEldraPage(): {
   // and never a merge — `@eldrajs/theme-core`'s expansion refuses a projection
   // carrying a binding the rendered document does not place (`COMPONENT_STALE`),
   // which is what a merged projection would be.
-  const reusableComponentProjection = computed<unknown | undefined>(
-    () => page.value?.reusableComponentProjection ?? template.value?.reusableComponentProjection
+  // Typed as what `EldraLayout` takes; the wire value is not checked here because the expansion
+  // checks every projection it is given (`validateProjection` in `@eldrajs/theme-core`) and
+  // refuses a malformed one there.
+  const reusableComponentProjection = computed(
+    () =>
+      (page.value?.reusableComponentProjection ?? template.value?.reusableComponentProjection) as
+        | ReusableComponentProjection
+        | undefined
   );
 
   /**

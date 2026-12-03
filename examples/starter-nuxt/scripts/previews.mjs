@@ -16,7 +16,7 @@ import { execa } from 'execa';
 // CLAUDE.md's Chromium browser-test note); run `pnpm exec playwright install
 // chromium` once locally before the first `pnpm previews`.
 import { chromium } from '@playwright/test';
-import { hashBlock, listBlockIds } from './previewHash.mjs';
+import { hashBlock, listBlockIds, uiPackageDigest } from './previewHash.mjs';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const blocksDir = join(rootDir, 'blocks');
@@ -138,7 +138,10 @@ async function main() {
     server.close();
   }
 
-  const previews = Object.fromEntries(ids.map((id) => [id, hashBlock(rootDir, id)]));
+  const previews = {
+    ui: uiPackageDigest(rootDir),
+    blocks: Object.fromEntries(ids.map((id) => [id, hashBlock(rootDir, id)])),
+  };
   writeFileSync(join(rootDir, '.eldra', 'previews.json'), `${JSON.stringify(previews, null, 2)}\n`);
   console.log('[eldra] wrote .eldra/previews.json');
 }

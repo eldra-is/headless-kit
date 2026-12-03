@@ -1,3 +1,5 @@
+import { relative } from 'node:path';
+
 // Shared by `scripts/copy-template.mjs` (packs the public `template/` directory on `prepack`)
 // and `src/commands/init.ts` (`eldra-theme init`'s own copy, run directly against
 // `examples/starter-nuxt` whenever `template/` has not been built yet — which is every unit
@@ -50,4 +52,13 @@ export function shouldCopyTemplatePath(path) {
   return !parts.some((part, index) =>
     EXCLUDE_NESTED_DIRS.some((nested) => part === nested.parent && parts[index + 1] === nested.name)
   );
+}
+
+/**
+ * `cpSync`'s filter for copying the template rooted at `source`: it judges each path relative to
+ * `source`, because an installed `@eldrajs/theme-cli` (and so its `template/`) always sits under a
+ * `node_modules` directory, and judging the absolute path refused the whole template there.
+ */
+export function templateFilter(source) {
+  return (path) => shouldCopyTemplatePath(relative(source, path));
 }

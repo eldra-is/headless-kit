@@ -25,6 +25,7 @@ export default defineConfig({
       'virtual:eldra/breakpoints': fileURLToPath(
         new URL('./test/mocks/breakpoints.ts', import.meta.url)
       ),
+      'virtual:eldra/messages': fileURLToPath(new URL('./test/mocks/messages.ts', import.meta.url)),
     },
     // One Vue instance: @vue/test-utils and @eldrajs/theme-vue must share Vue's injection state.
     dedupe: ['vue'],
@@ -38,6 +39,11 @@ export default defineConfig({
       'blocks/*/__tests__/*.spec.ts',
     ],
     setupFiles: ['./test/setup.ts', './test/support/dialog.ts'],
+    // In the kit `@eldrajs/theme-vue` is a workspace package, which Vitest processes, so the aliases
+    // above apply. In a copy of the starter it comes from node_modules, which Vitest hands to Node
+    // unprocessed, and Node cannot load its `virtual:eldra/*` imports. Inlining it applies the
+    // aliases in both.
+    server: { deps: { inline: ['@eldrajs/theme-vue'] } },
     testTimeout: 120_000,
     hookTimeout: 120_000,
   },

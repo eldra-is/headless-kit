@@ -6,6 +6,7 @@ import {
   EXCLUDE_DIR_NAMES,
   EXCLUDE_NESTED_DIRS,
   shouldCopyTemplatePath,
+  templateFilter,
 } from '../templateExclude.mjs';
 
 // `shouldCopyTemplatePath` is the one list driving both `scripts/copy-template.mjs` (the
@@ -120,5 +121,32 @@ describe('copying a template source with cpSync', () => {
     for (const { parent, name } of EXCLUDE_NESTED_DIRS) {
       expect(readdirSync(join(target, parent))).not.toContain(name);
     }
+  });
+});
+
+// An installed theme-cli's `template/` is always under `node_modules` (npx's cache included), so a
+// filter judging absolute paths refused the whole template and `eldra-theme init` copied nothing.
+describe('templateFilter', () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'eldra-template-filter-'));
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('copies a template that sits under node_modules, still leaving out its excluded dirs', () => {
+    const source = join(root, 'node_modules', '@eldrajs', 'theme-cli', 'template');
+    const target = join(root, 'site');
+    mkdirSync(join(source, 'blocks', 'hero'), { recursive: true });
+    writeFileSync(join(source, 'package.json'), '{}');
+    writeFileSync(join(source, 'blocks', 'hero', 'block.json'), '{}');
+    mkdirSync(join(source, 'node_modules', 'dep'), { recursive: true });
+    writeFileSync(join(source, 'node_modules', 'dep', 'index.js'), '');
+
+    cpSync(source, target, { recursive: true, filter: templateFilter(source) });
+
+    expect(readdirSync(target).sort()).toEqual(['blocks', 'package.json']);
+    expect(readdirSync(join(target, 'blocks', 'hero'))).toEqual(['block.json']);
   });
 });
