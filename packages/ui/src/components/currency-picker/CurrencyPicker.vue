@@ -47,7 +47,8 @@ const ICELANDIC_NAMES: Readonly<Record<string, string>> = {
 function currencyName(code: string): string {
   try {
     const icelandic = /^is(-|$)/i.test(locale.value) ? ICELANDIC_NAMES[code] : undefined;
-    const name = icelandic ?? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(code) ?? code;
+    const name =
+      icelandic ?? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(code) ?? code;
     return name.charAt(0).toLocaleUpperCase(locale.value) + name.slice(1);
   } catch {
     return code;
