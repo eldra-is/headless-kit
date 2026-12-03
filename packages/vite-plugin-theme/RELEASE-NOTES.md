@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.6](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.5...vite-plugin-theme-v0.4.6) (2026-12-03)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.4
+
 ## [0.4.5](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.4...vite-plugin-theme-v0.4.5) (2026-12-01)
 
 

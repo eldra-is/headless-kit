@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.17](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.16...theme-cli-v0.2.17) (2026-12-03)
+
+
+### Bug Fixes
+
+* **starter-nuxt:** cookie follows the cart, menu cards in the page's currency, no hydration mismatch (WS-1718, WS-1719, WS-1720) ([#221](https://github.com/eldra-is/headless-kit/issues/221)) ([bf1487e](https://github.com/eldra-is/headless-kit/commit/bf1487e25db601d19ec87ed94f98da6599aff9c1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.4
+    * @eldrajs/vite-plugin-theme bumped to 0.4.6
+
 ## [0.2.16](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.15...theme-cli-v0.2.16) (2026-12-02)
 
 

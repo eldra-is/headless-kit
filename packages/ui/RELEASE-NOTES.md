@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.27](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.26...ui-v0.3.27) (2026-12-03)
+
+
+### Bug Fixes
+
+* **starter-nuxt:** cookie follows the cart, menu cards in the page's currency, no hydration mismatch (WS-1718, WS-1719, WS-1720) ([#221](https://github.com/eldra-is/headless-kit/issues/221)) ([bf1487e](https://github.com/eldra-is/headless-kit/commit/bf1487e25db601d19ec87ed94f98da6599aff9c1))
+
 ## [0.3.26](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.25...ui-v0.3.26) (2026-12-02)
 
 
