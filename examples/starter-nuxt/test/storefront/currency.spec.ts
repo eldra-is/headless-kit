@@ -130,6 +130,31 @@ describe('catalog reads in the chosen currency', () => {
     expect(product.data.value?.price.amount).toBe(19.9);
   });
 
+  it('several results over one product read it once on a switch in place, stock included (WS-1718)', async () => {
+    installStorage();
+    const { client, productOptions } = catalogClient();
+    const availability = vi.fn(async () => []);
+    (client as unknown as { inventory: { availability: unknown } }).inventory.availability =
+      availability;
+    const storefront = createGatewayStorefront(client, { route: fakeRoute(), commerce: MULTI });
+    // The product block, the breadcrumbs, the navigation, the SEO and the structured data.
+    const results = Array.from({ length: 5 }, () => storefront.catalog.product(ref('mug')));
+    await vi.waitFor(() => {
+      for (const result of results) expect(result.data.value).not.toBeNull();
+    });
+    expect(productOptions).toHaveLength(1);
+    const stockReads = availability.mock.calls.length;
+
+    await storefront.currency.start(async () => null);
+    storefront.currency.choose('EUR');
+    await nextTick();
+    await vi.waitFor(() => {
+      for (const result of results) expect(result.data.value?.price.currency).toBe('EUR');
+    });
+    expect(productOptions).toEqual([{}, { currency: 'EUR' }]);
+    expect(availability.mock.calls.length).toBe(stockReads * 2);
+  });
+
   it('marks a product with no price in the chosen currency as not sold, keeping its own currency', async () => {
     installStorage();
     const { client } = catalogClient();
@@ -492,7 +517,7 @@ describe('a cart read that fails (K3)', () => {
     expect(storefront.cart.lines.value).toHaveLength(1);
   });
 
-  it('forgets a cart the gateway says is gone, and the preference applies again', async () => {
+  it('forgets a cart the gateway says is gone, and the visitor stays in the currency it was in', async () => {
     const data = installStorage({ 'eldra.cartId': 'cart-1', [CURRENCY_STORAGE_KEY]: 'USD' });
     const client = cartReads([
       () => cartResponse('EUR'),
@@ -507,7 +532,10 @@ describe('a cart read that fails (K3)', () => {
     expect(await storefront.cart.reload()).toBeNull();
     expect(data.has('eldra.cartId')).toBe(false);
     expect(storefront.cart.currency.value).toBeUndefined();
-    expect(storefront.currency.active.value).toBe('USD');
+    // The cart's currency became the preference once the page settled on it (WS-1718): a cart
+    // moved elsewhere (checkout) is where the visitor shops, the older choice is not.
+    expect(data.get(CURRENCY_STORAGE_KEY)).toBe('EUR');
+    expect(storefront.currency.active.value).toBe('EUR');
   });
 });
 

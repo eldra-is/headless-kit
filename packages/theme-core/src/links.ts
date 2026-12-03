@@ -106,6 +106,12 @@ export interface ResolvedCard {
   title: string;
   /** A product's lowest price in **major units** (the /web product list's `minPrice`, `28` for 28 kr.), with no currency: format it with the store's. */
   price?: number;
+  /**
+   * A product card's product slug, when its target has one: what a theme reads the product by to
+   * price the card in another currency than the store's own (a currency page, a visitor's choice),
+   * since `price` is always the store's.
+   */
+  slug?: string;
 }
 
 /** One resolved column of a link's `sections`. */
@@ -344,6 +350,9 @@ function resolveCard(
   const card: ResolvedCard = { image, title };
   if (kind === 'product' && typeof info?.price === 'number' && Number.isFinite(info.price)) {
     card.price = info.price;
+  }
+  if (kind === 'product' && typeof info?.slug === 'string' && plain(info.slug) !== '') {
+    card.slug = plain(info.slug);
   }
   return card;
 }

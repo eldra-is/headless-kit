@@ -59,9 +59,9 @@ const aspectStyle = computed(() => ({
   '--eldra-nav-menu-card-aspect': cardAspectRatio(props.cardAspect),
 }));
 
-/** A card's price in the store currency, or a plain number when the store has none the runtime knows. */
-function priceText(amount: number): string {
-  const code = currency.value;
+/** A card's price in its own currency, else the store's, or a plain number when there is none the runtime knows. */
+function priceText(amount: number, own?: string): string {
+  const code = own !== undefined && own !== '' ? own : currency.value;
   if (code !== undefined && code !== '') {
     try {
       return formatPrice(amount, code, locale.value);
@@ -362,7 +362,7 @@ function listLabel(group: string | null, index: number): string | undefined {
                     v-if="link.card!.price !== undefined"
                     :data-part="part('cardPrice')"
                     :class="cardPriceClass"
-                    >{{ priceText(link.card!.price) }}</span
+                    >{{ priceText(link.card!.price, link.card!.currency) }}</span
                   >
                 </span>
               </span>

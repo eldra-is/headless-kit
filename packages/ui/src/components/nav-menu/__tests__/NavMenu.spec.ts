@@ -1378,6 +1378,32 @@ describe('NavMenu — sections', () => {
     wrapper.unmount();
   });
 
+  it("writes a card's price in the card's own currency over the store's", async () => {
+    const items = [
+      {
+        label: 'Shop',
+        children: [
+          {
+            label: 'Mug',
+            href: '/mug',
+            display: 'card' as const,
+            card: { image: '/mug.jpg', title: 'Mug', price: 19.9, currency: 'EUR' },
+          },
+        ],
+      },
+    ];
+    const wrapper = mount(
+      { items, modelValue: 0 },
+      {},
+      { [CURRENCY_KEY as symbol]: 'ISK', [LOCALE_KEY as symbol]: 'is-IS' }
+    );
+    await nextTick();
+    expect(panel(wrapper, 0).querySelector('[data-part="cardPrice"]')!.textContent).toBe(
+      formatPrice(19.9, 'EUR', 'is-IS')
+    );
+    wrapper.unmount();
+  });
+
   it('lays cards in two columns beside a text column, and a plain entry takes a whole row', async () => {
     const wrapper = mount({ items: CARDS, modelValue: 0 });
     await nextTick();

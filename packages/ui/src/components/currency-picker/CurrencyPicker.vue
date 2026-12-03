@@ -26,10 +26,29 @@ const messages = useMessages();
 const uiLocale = useEldraUiLocale();
 const locale = computed(() => props.locale ?? uiLocale.value);
 
+/**
+ * The selling currencies' Icelandic names, as `@eldrajs/sdk/format`'s bundled data has them. The server
+ * renders the options too, and a browser with no Icelandic data (Chromium) named them in English, so
+ * every page with a picker failed to hydrate cleanly ("Íslensk króna" on the server, "Icelandic Króna"
+ * in Chromium). The sdk's whole display-names table would add about 18 kB to this package; every runtime
+ * has English and the other locales, so only these are carried.
+ */
+const ICELANDIC_NAMES: Readonly<Record<string, string>> = {
+  ISK: 'íslensk króna',
+  EUR: 'evra',
+  USD: 'Bandaríkjadalur',
+  GBP: 'sterlingspund',
+  CAD: 'Kanadadalur',
+  DKK: 'dönsk króna',
+  NOK: 'norsk króna',
+  SEK: 'sænsk króna',
+};
+
 function currencyName(code: string): string {
   try {
-    // The runtime's own names: the list only opens in the browser, so no server render depends on them.
-    const name = new Intl.DisplayNames(locale.value, { type: 'currency' }).of(code) ?? code;
+    const icelandic = /^is(-|$)/i.test(locale.value) ? ICELANDIC_NAMES[code] : undefined;
+    const name =
+      icelandic ?? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(code) ?? code;
     return name.charAt(0).toLocaleUpperCase(locale.value) + name.slice(1);
   } catch {
     return code;

@@ -583,11 +583,12 @@ describe('resolveLink — cards', () => {
   const child = (link: object, ctx = cardContext()) =>
     resolveLink({ kind: 'none', children: [link] }, ctx)?.children[0];
 
-  it("a product card takes the product's thumbnail, its title and its price", () => {
+  it("a product card takes the product's thumbnail, its title, its price and its slug", () => {
     expect(child({ ...product, display: 'card' })?.card).toEqual({
       image: 'https://m.test/p.jpg',
       title: 'Ash glaze mug',
       price: 28,
+      slug: 'ash-glaze-mug',
     });
   });
 

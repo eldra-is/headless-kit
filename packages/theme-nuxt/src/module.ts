@@ -386,6 +386,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       src: resolver.resolve('./runtime/previewSessionRoute'),
       mode: 'client',
     });
+    // A prerendered page hydrates at the path it was rendered for, not the host's trailing slash.
+    addPlugin({
+      src: resolver.resolve('./runtime/renderedPathPlugin'),
+      mode: 'client',
+    });
     // A currency copy's render: before Nuxt's router, so the app sees the visitor's own path.
     addPlugin(resolver.resolve('./runtime/currencyPagesPlugin'));
     addPlugin(resolver.resolve('./runtime/plugin'));

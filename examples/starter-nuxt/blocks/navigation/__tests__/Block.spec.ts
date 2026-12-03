@@ -9,7 +9,8 @@ import Block from '../Block.vue';
 import seed from '../mock.json';
 import menuFixture from './fixtures/menu.json';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { computed, nextTick, ref, type Ref } from 'vue';
+import { computed, nextTick, ref, watch, type Ref } from 'vue';
+import { formatPrice } from '@eldrajs/sdk/format';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
 import type { StorefrontResult, StorefrontSearchResponse } from '../../../app/storefront/types';
 import { createDemoStorefront } from '../../../app/storefront/demo';
@@ -404,6 +405,162 @@ describe('header block (navigation apiId)', () => {
     // A plain link beside the cards is still a link.
     expect(panel.findAll('a').some((a) => a.text() === 'Care guides')).toBe(true);
     expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it("prices a product card in the page's currency, at first render and after the currency moves (WS-1719)", async () => {
+    // The resolved card's price is the store's own (USD here), read once at build. On a page in
+    // another currency (a EUR copy, or a currency applied in the browser) the card is read again by
+    // slug through the storefront, in that currency, like every other price on the page.
+    const targets = new Map(resolved.links.targets);
+    targets.set('product:p-1', {
+      slug: 'ash-mug',
+      title: 'Ash glaze mug',
+      image: 'https://media.test/mug-md.jpg',
+      price: 28,
+    });
+    const base = mountOptions(
+      {
+        entry: {
+          id: 'e1',
+          data: {
+            ...resolved.data,
+            links: [
+              {
+                kind: 'none',
+                label: 'Shop',
+                sections: [
+                  {
+                    heading: 'Featured',
+                    display: 'card',
+                    links: [{ kind: 'product', target: { _type: 'product', id: 'p-1' } }],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      { links: { ...resolved.links, targets }, locale: 'en-US' }
+    );
+    const demo = createDemoStorefront();
+    const requested = ref<string | undefined>('EUR');
+    const asked: string[][] = [];
+    const storefront = {
+      ...demo,
+      currency: { ...demo.currency, requested: computed(() => requested.value) },
+      catalog: {
+        ...demo.catalog,
+        byHandles: (handles: Ref<string[]>) => {
+          const data = ref<unknown[] | null>(null);
+          const load = (): void => {
+            asked.push([...handles.value]);
+            const currency = requested.value;
+            data.value = handles.value.map((handle) => ({
+              handle,
+              price:
+                currency === 'EUR'
+                  ? { amount: 19.9, compareAt: null, currency: 'EUR' }
+                  : { amount: 21.5, compareAt: null, currency: 'GBP' },
+            }));
+          };
+          load();
+          watch([handles, requested], load);
+          return { data, pending: ref(false), loading: ref(false), error: ref(null) };
+        },
+      },
+    };
+    const wrapper = mount(Block, {
+      ...base,
+      global: {
+        ...base.global,
+        provide: { ...base.global.provide, [STOREFRONT_KEY]: storefront },
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.findAll('button').find((b) => b.text().includes('Shop'))!;
+    await trigger.trigger('click');
+    const price = (): string =>
+      wrapper
+        .get(`#${trigger.attributes('aria-controls')}`)
+        .get('[data-part="cardPrice"]')
+        .text();
+    expect(asked).toEqual([['ash-mug']]);
+    expect(price()).toBe(formatPrice(19.9, 'EUR', 'en-US'));
+
+    requested.value = 'GBP';
+    await nextTick();
+    await nextTick();
+    expect(price()).toBe(formatPrice(21.5, 'GBP', 'en-US'));
+
+    // Back in the store's own currency, the build's price is the answer and nothing is read.
+    requested.value = undefined;
+    await nextTick();
+    await nextTick();
+    expect(asked.at(-1)).toEqual([]);
+    expect(price()).toBe(formatPrice(28, 'USD', 'en-US'));
+    wrapper.unmount();
+  });
+
+  it('a product card on a page in another currency shows no price until it is read there', async () => {
+    const targets = new Map(resolved.links.targets);
+    targets.set('product:p-1', {
+      slug: 'ash-mug',
+      title: 'Ash glaze mug',
+      image: 'https://media.test/mug-md.jpg',
+      price: 28,
+    });
+    const base = mountOptions(
+      {
+        entry: {
+          id: 'e1',
+          data: {
+            ...resolved.data,
+            links: [
+              {
+                kind: 'none',
+                label: 'Shop',
+                sections: [
+                  {
+                    heading: 'Featured',
+                    display: 'card',
+                    links: [{ kind: 'product', target: { _type: 'product', id: 'p-1' } }],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      { links: { ...resolved.links, targets } }
+    );
+    const demo = createDemoStorefront();
+    const storefront = {
+      ...demo,
+      currency: { ...demo.currency, requested: computed(() => 'EUR') },
+      catalog: {
+        ...demo.catalog,
+        byHandles: () => ({
+          data: ref(null),
+          pending: ref(true),
+          loading: ref(true),
+          error: ref(null),
+        }),
+      },
+    };
+    const wrapper = mount(Block, {
+      ...base,
+      global: {
+        ...base.global,
+        provide: { ...base.global.provide, [STOREFRONT_KEY]: storefront },
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.findAll('button').find((b) => b.text().includes('Shop'))!;
+    await trigger.trigger('click');
+    const panel = wrapper.get(`#${trigger.attributes('aria-controls')}`);
+    expect(panel.find('[data-part="card"]').exists()).toBe(true);
+    expect(panel.find('[data-part="cardPrice"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

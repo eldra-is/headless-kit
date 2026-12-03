@@ -8,7 +8,11 @@ import {
   type VolatileSnapshot,
 } from '../storefront/types';
 import { toStorefrontCommerce } from '../storefront/commerce';
-import { fetchVisitorCountry, writeCurrencyCookie } from '../storefront/currency';
+import {
+  fetchVisitorCountry,
+  readCurrencyCookie,
+  writeCurrencyCookie,
+} from '../storefront/currency';
 import {
   createGatewayStorefront,
   type StorefrontPrerenderHandle,
@@ -363,6 +367,8 @@ export default defineNuxtPlugin({
         copies: currencyCopies(publicConfig.eldra?.currencyPages),
         reload: import.meta.client ? () => window.location.reload() : undefined,
         serveIn: import.meta.client ? (code) => writeCurrencyCookie(code) : undefined,
+        // The cookie the router served this page by: a cart moved elsewhere (checkout) writes it again.
+        servedIn: import.meta.client ? () => readCurrencyCookie() : undefined,
       },
       // The page's own content locale, read fresh on every call so it follows a language switch.
       // Every catalog, search and order read carries it, and it is part of each result's cache key

@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- A product card (`ResolvedCard`) carries its product's `slug` when the target has one, so a theme can read the product and price the card in the page's currency: `price` is always the store's own (WS-1719).
 - A locale map nested below an entry's top-level fields (a list row's text, a `link` field's labels) resolves to `defaultLocale` when the read names no locale, as the gateway resolves the top-level fields. It took the first locale stored, so a site whose default is not that one (an Icelandic store with English beside it) showed English menus, list rows and link labels at its unprefixed paths (WS-1277).
 - A price in a rich-text field edited on the canvas is a chip (`contenteditable=false`, styled like a plain-text field's) rather than editable page text. A click on it, once the field has focus, posts `theme:price-clicked` with the `price` node's `pos` and an empty `token` (WS-1474).
 - `isBlockFieldLocalized` follows a data path into a `list` row (`items.0.answer`), as `isBlockFieldSelect` already did, so `EldraRichText` with `api-id` reports a list row's localized rich text with its locale. Before, it reported `locale: null`, Studio refused it, and typing on the canvas did nothing (WS-1474).

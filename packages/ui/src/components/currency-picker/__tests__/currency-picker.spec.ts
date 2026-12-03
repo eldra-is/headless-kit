@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { h } from 'vue';
 import { axe } from '../../../test/axe';
 import { mountWith } from '../../../test/mount';
@@ -29,6 +29,34 @@ describe('CurrencyPicker', () => {
     await flushPromises();
     expect(wrapper.emitted('update:modelValue')).toEqual([['ISK']]);
     expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('names currencies the same in a runtime with no Icelandic data, as the server did (WS-1720)', async () => {
+    // Chromium ships no Icelandic display names and answers in English; the server (Node, full
+    // ICU) answered in Icelandic, so every page with a picker failed to hydrate cleanly.
+    const RealDisplayNames = Intl.DisplayNames;
+    class EnglishOnly extends RealDisplayNames {
+      constructor(_locales: string | string[] | undefined, options: Intl.DisplayNamesOptions) {
+        super('en', options);
+      }
+    }
+    (Intl as { DisplayNames: unknown }).DisplayNames = EnglishOnly;
+    onTestFinished(() => {
+      (Intl as { DisplayNames: unknown }).DisplayNames = RealDisplayNames;
+    });
+    const wrapper = mountWith(CurrencyPicker, {
+      props: { currencies: ['ISK', 'EUR'], modelValue: 'EUR', locale: 'is-IS' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get('button[role="combobox"]');
+    (trigger.element as HTMLElement).focus();
+    await trigger.trigger('keydown', { key: 'ArrowDown' });
+    await flushPromises();
+    const options = [...document.querySelectorAll('[role="option"]')].map((node) =>
+      (node.textContent ?? '').trim()
+    );
+    expect(options).toEqual(['Íslensk króna (ISK)', 'Evra (EUR)']);
     wrapper.unmount();
   });
 

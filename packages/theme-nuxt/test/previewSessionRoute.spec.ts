@@ -20,7 +20,7 @@ const { default: plugin, sessionStartPath } = await import('../src/runtime/previ
 describe('sessionStartPath', () => {
   it('starts a draft-only page at the address bar’s path, not the not-found document’s', () => {
     expect(sessionStartPath('/404', '/draft-only')).toBe('/draft-only');
-    expect(sessionStartPath('/404/', '/draft-only/')).toBe('/draft-only/');
+    expect(sessionStartPath('/404/', '/draft-only/')).toBe('/draft-only');
     expect(sessionStartPath('/404?x=1', '/journal/new')).toBe('/journal/new');
   });
 

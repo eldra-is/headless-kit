@@ -216,7 +216,11 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
   one for the parent's own page). `NavMenu` marks each panel with `data-layout`, and the block styles
   the two layouts apart through `data-[layout=…]:` and `in-data-[layout=…]:`. The block declares
   **sections** (`tree.sections`: a heading, linked or plain, its links and a See all) and **cards**
-  (`tree.cards`, 4:5 product or collection cards with their price, drawn by `NavMenu`). A single
+  (`tree.cards`, 4:5 product or collection cards with their price, drawn by `NavMenu`). A product
+  card's price is the store's own as the link resolves it; on a page in another currency (a currency
+  copy, or a currency applied in the browser) the block reads the cards' products by slug
+  (`ResolvedCard.slug`, `catalog.byHandles`) in that currency and prints that price, with none until
+  it is read or when the product has no price there. A single
   section with no heading and no cards opens as a narrow dropdown instead (the Journal menu): a
   21rem rounded card of padded rows, each a semibold title with a muted line of description under
   it and `surface` on hover, its "see all" lined up with them. A link's `badge` ("New") and `description` are read from the
@@ -1743,10 +1747,23 @@ a currency a product has no price in; while the store's own currency is on, it i
   picks is written to the cookie as well (`CurrencyPageOptions.serveIn`, not to `localStorage`,
   since it is not their choice), so only that first page moves in the browser and every later one
   is served as the copy.
+- **The cookie follows the visitor.** The page settles once per load, when `start` is done and the
+  cart has been read (`createCurrencyStore`'s `settleServed`). If the visitor then shows another
+  currency than the cookie that served the page for any reason but a choice on this page — mostly a
+  cart moved elsewhere (the hosted checkout's "Pay in ISK"), or a remembered choice whose cookie was
+  lost — the preference and the cookie are written to it, and, where the site has a copy in it or
+  this page is a copy, the page is loaded again once so the router serves the right one. Until it
+  settles a page that may be reloaded keeps the currency it was built in (prices show the refresh
+  treatment), so it never moves in place first. Only a cookie this load changed reloads, so a
+  browser that refuses cookies moves the page in place instead of looping. Not for the country's
+  currency (that first page moves in place), a business customer, a cart in a currency the store
+  dropped (it is moved, with its notice), or another tab's choice later on.
 - **Without a copy, the browser converts.** With the store's own currency on, the build reads no
   currency and the default pages do not change; with it off, every catalog read names the default.
   After the app mounts, a currency other than the page's is applied in the browser: from the router's
-  live values where they cover a result (above), else every catalog result reloads with `currency`;
+  live values where they cover a result (above), else every catalog result reloads with `currency`
+  (results asking for the same read at once — a product page's product block, breadcrumbs, header
+  and SEO — share one request);
   every price is formatted with the currency its own data carries (`StorefrontPrice.currency`, the
   cart's, the order's), never the store's over it. Until the visitor's currency is settled, prices
   show the refresh treatment and Add to cart waits.
