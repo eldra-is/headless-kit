@@ -325,6 +325,69 @@ describe('createLiveValues — the page load', () => {
     expect(fallback).not.toHaveBeenCalled();
   });
 
+  it('paints only the money while the app hydrates, and the state once it has (WS-1725)', () => {
+    const soldOut = liveData('ISK', {
+      product: {
+        'p-1': { price: 12, minPrice: 12, maxPrice: 12, available: false, currency: 'ISK' },
+      },
+      variant: { 'v-1': { price: 12, available: false, stock: 'out', currency: 'ISK' } },
+    });
+    let hydrating = true;
+    const queued: Array<() => void> = [];
+    const live = createLiveValues({
+      inline: soldOut,
+      base: 'ISK',
+      fetch: async () => null,
+      currentPath: () => '/',
+      fallback: () => {},
+      hydrating: () => hydrating,
+      afterHydration: (run) => queued.push(run),
+    });
+    // The router changed the amounts' text and only the state markers' attributes: the first
+    // client render takes the one and keeps the other as built.
+    const cards = live.overlay([card('p-1', 10)]);
+    expect(cards[0]).toMatchObject({ price: { amount: 12 }, available: true, stock: 'in' });
+    const page = live.overlay(detail(10));
+    expect(page).toMatchObject({ price: { amount: 12 }, available: true, stock: 'in' });
+
+    const { entry, box } = entryOver(cards);
+    live.register(entry);
+    const detailResult = entryOver(page);
+    live.register(detailResult.entry);
+    expect(box.data).toBe(cards);
+    expect(box.shownIn).toEqual([undefined]);
+
+    hydrating = false;
+    for (const run of queued.splice(0)) run();
+    expect(box.data[0]).toMatchObject({ price: { amount: 12 }, available: false, stock: 'out' });
+    expect(detailResult.box.data).toMatchObject({ available: false, stock: 'out' });
+    // After hydration an overlay is whole again: a navigation's page is not a hydration.
+    expect(live.overlay([card('p-1', 10)])[0]).toMatchObject({ available: false, stock: 'out' });
+  });
+
+  it('leaves a result that reloaded before hydration ended with its own answer (WS-1725)', () => {
+    let hydrating = true;
+    const queued: Array<() => void> = [];
+    const live = createLiveValues({
+      inline: liveData('ISK', {
+        product: { 'p-1': { minPrice: 12, maxPrice: 12, available: false, currency: 'ISK' } },
+      }),
+      base: 'ISK',
+      fetch: async () => null,
+      currentPath: () => '/',
+      fallback: () => {},
+      hydrating: () => hydrating,
+      afterHydration: (run) => queued.push(run),
+    });
+    const { entry, box } = entryOver(live.overlay([card('p-1', 10)]));
+    live.register(entry);
+    box.token = 2;
+    box.data = [card('p-1', 15)];
+    hydrating = false;
+    for (const run of queued.splice(0)) run();
+    expect(box.data[0]).toMatchObject({ price: { amount: 15 }, available: true });
+  });
+
   it('puts a value wholly in the answer’s currency, or answers null (WS-1588)', () => {
     const eur = liveData('EUR', {
       product: { 'p-1': { minPrice: 3000, maxPrice: 3000, available: true, currency: 'EUR' } },

@@ -1512,4 +1512,145 @@ describe('prerendered commerce data on the generated static site', () => {
       }
     });
   });
+
+  /**
+   * **Live values the router swapped in** (WS-1528, WS-1725), on Nuxt's own hydration. The site
+   * router serves a prerendered page with the current prices in its money markers' text, a state
+   * marker's `data-eldra-state` changed and nothing else, and `window.__ELDRA_DATA__` at the end of
+   * `<head>`. Here `page.route` plays the router over the generated file: every amount as built,
+   * one product sold out since the build.
+   *
+   * The first client render has to be the in-stock markup the router served — Vue said "Hydration
+   * completed but contains mismatches" on every such page while it took `available: false` before
+   * hydrating — and the sold-out state arrives right after, from the values the page already has:
+   * no catalogue read, no `/_eldra/live` read.
+   */
+  describe('live values the router swapped in', () => {
+    const MARKER = /<[^>]*\sdata-eldra-live="(product|variant):([^":]+):(\w+)"[^>]*>/g;
+
+    /**
+     * The router's answer for every product the page marks a price for, the first product it marks
+     * availability for sold out — with, on a product page, that product's variant (the stock line's
+     * `variant:<id>:stock` marker, the one variant a page marks) out of stock.
+     */
+    function liveFor(html: string): { soldOut: string; variants: string[]; script: string } {
+      const currency = /\sdata-eldra-currency="([A-Z]{3})"/.exec(html)?.[1];
+      expect(currency).toBeDefined();
+      const product: Record<string, Record<string, unknown>> = {};
+      const variants: string[] = [];
+      let soldOut: string | undefined;
+      for (const [tag, kind, id, field] of html.matchAll(MARKER)) {
+        if (kind === 'variant' && field === 'stock') variants.push(id!);
+        if (kind !== 'product') continue;
+        if (field === 'available') soldOut ??= id;
+        const minor = /\sdata-eldra-minor="(\d+)"/.exec(tag)?.[1];
+        if (minor === undefined || (field !== 'minPrice' && field !== 'price')) continue;
+        const amount = Number(minor);
+        product[id!] ??= { minPrice: amount, maxPrice: amount, available: true, currency };
+        if (field === 'price') product[id!]!.price = amount;
+      }
+      expect(soldOut).toBeDefined();
+      const gone = product[soldOut!];
+      expect(gone).toBeDefined();
+      gone!.available = false;
+      const variant = Object.fromEntries(
+        variants.map((id) => [
+          id,
+          { price: gone!.price ?? gone!.minPrice, available: false, stock: 'out', currency },
+        ])
+      );
+      const data = { gen: 1, currency, values: { product, variant } };
+      return {
+        soldOut: soldOut!,
+        variants,
+        script: `<script>window.__ELDRA_DATA__=${JSON.stringify(data)}</script>`,
+      };
+    }
+
+    /** The router's rewrite: the sold-out product's state markers change, and nothing else. */
+    function served(html: string, live: ReturnType<typeof liveFor>): string {
+      return html
+        .replace(MARKER, (tag: string, kind: string, id: string, field: string) => {
+          if (kind === 'product' && id === live.soldOut && field === 'available') {
+            return tag.replace('data-eldra-state="true"', 'data-eldra-state="false"');
+          }
+          if (kind === 'variant' && live.variants.includes(id) && field === 'stock') {
+            return tag.replace(/data-eldra-state="\w+"/, 'data-eldra-state="out"');
+          }
+          return tag;
+        })
+        .replace('</head>', `${live.script}</head>`);
+    }
+
+    it.each([
+      ['a collection page’s card', collectionPage, enUS.ui.soldOut],
+      ['a product page', productPage, enUS.product.notifyMe],
+    ])(
+      'hydrates %s sold out since the build as built, then shows it sold out',
+      async (_name, path, soldOutText) => {
+        const live = liveFor(staticHtml(path));
+        const { soldOut } = live;
+        gateway.reset();
+        const page = await browser.newPage();
+        const warnings: string[] = [];
+        const liveReads: string[] = [];
+        page.on('console', (message) => {
+          const text = message.text();
+          if (/hydrat|mismatch/i.test(text) || message.type() === 'error') {
+            warnings.push(`${message.type()}: ${text.slice(0, 200)}`);
+          }
+        });
+        page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message.slice(0, 200)}`));
+        await page.route(
+          (url) => url.pathname.startsWith('/_eldra/live/'),
+          async (route) => {
+            liveReads.push(route.request().url());
+            await route.fulfill({ status: 404 });
+          }
+        );
+        // The served URL itself: the host's 308 to the slash is the static server's, as ever.
+        await page.route(`${statics.origin}${path}/`, async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({ response, body: served(await response.text(), live) });
+        });
+        try {
+          await page.goto(`${statics.origin}${path}/`, { waitUntil: 'domcontentloaded' });
+          const marked = `[data-eldra-live="product:${soldOut}:available"]`;
+          await page.waitForFunction(
+            ([selector, text]) =>
+              [...document.querySelectorAll(selector!)].some((node) =>
+                (node.textContent ?? '').includes(text!)
+              ),
+            [marked, soldOutText],
+            { timeout: 5000 }
+          );
+          await page.waitForTimeout(CATALOG_DELAY_MS + 500);
+          const states = await page.evaluate(
+            (selector) =>
+              [...document.querySelectorAll(selector)].map((node) =>
+                node.getAttribute('data-eldra-state')
+              ),
+            marked
+          );
+          expect(states.length).toBeGreaterThan(0);
+          expect(new Set(states)).toEqual(new Set(['false']));
+          // A product page's stock line, sold out too.
+          for (const variant of live.variants) {
+            expect(
+              await page.getAttribute(
+                `[data-eldra-live="variant:${variant}:stock"]`,
+                'data-eldra-state'
+              )
+            ).toBe('out');
+          }
+          expect(warnings).toEqual([]);
+          // Nothing read: the values were in the document.
+          expect(gateway.requests.filter((request) => request.startsWith('/catalog/'))).toEqual([]);
+          expect(liveReads).toEqual([]);
+        } finally {
+          await page.close();
+        }
+      }
+    );
+  });
 });

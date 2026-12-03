@@ -21,6 +21,14 @@ import type { VolatileRefreshEntry } from './refresh';
  * state, and no `/_eldra/live` request at all. Live values are in use for the whole page load or
  * not at all, decided once by the document the visitor landed on.
  *
+ * **Money before hydration, state after it** (WS-1725). The router replaces a money marker's text,
+ * so hydration must render the live amount or Vue would put the build's back. A state marker
+ * (`available`, a variant's `stock`) only gets its `data-eldra-state` attribute: the words, the
+ * badge, the quick-add button and every other element that state decides stay as built. So the
+ * first client render keeps the build's state too, and the live state is applied once the app has
+ * hydrated (`LiveValuesOptions.hydrating` / `afterHydration`); rendering a sold-out card over the
+ * in-stock card the router served is a hydration mismatch Vue reports and then repaints.
+ *
  * Framework-free and network-free apart from `fetchLiveData`, like `volatile.ts`: the plugin
  * (`app/plugins/eldra-storefront.ts`) decides *when* — before hydration, on a navigation, on a
  * stale tab — and this decides *what*.
@@ -202,12 +210,18 @@ export interface LiveOverlay<T> {
  * the live values give in another currency is replaced whole, `from` kept (the price spread is a
  * shape of the catalogue, not a value); a record whose own currency is not the answer's is the
  * store's price standing in for one the visitor's currency does not have (`soldInCurrency: false`).
+ *
+ * `state: false` swaps the money alone and keeps every item's `available` and `stock` as they are:
+ * what a hydrating page renders, because the router changed only the state markers' attributes,
+ * never what that state draws (WS-1725).
  */
 export function applyLiveValues<T>(
   data: T,
   live: LiveData,
-  base: string | undefined
+  base: string | undefined,
+  options: { state?: boolean } = {}
 ): LiveOverlay<T> {
+  const withState = options.state ?? true;
   let covered = true;
   const next = applyVolatileWith(data, (item): VolatileSnapshot | undefined => {
     const record = live.values.product[item.productId];
@@ -248,6 +262,8 @@ export function applyLiveValues<T>(
             currency: record.currency,
             ...(notSold ? { soldInCurrency: false } : {}),
           };
+    if (!withState)
+      return { id: item.productId, price, available: item.available, stock: item.stock };
     return {
       id: item.productId,
       price,
@@ -281,19 +297,32 @@ export interface LiveValuesOptions {
   currentPath: () => string;
   /** Today's behaviour for a result: the page's volatile refresh (`refresh.ts`). */
   fallback: (entry: VolatileRefreshEntry) => void;
+  /**
+   * The app is hydrating the document the router served (WS-1725). While it is, a result takes the
+   * live money only, and its live state waits for `afterHydration`. Omitted: never hydrating.
+   */
+  hydrating?: () => boolean;
+  /** Runs `run` once hydration has finished. Omitted: at once. */
+  afterHydration?: (run: () => void) => void;
 }
 
 export interface LiveValues {
   /** The landing document carried live values; for the whole page load. */
   readonly enabled: boolean;
-  /** A prerendered value with the current page's live values on it (identity when none). */
+  /**
+   * A prerendered value with the current page's live values on it (identity when none). While the
+   * app hydrates, the money only: the state stays as built until `register`'s result takes it.
+   */
   overlay<T>(data: T): T;
   /**
    * A prerendered value wholly in `currency` by the current page's live values, or `null` when the
    * page has none in that currency or they do not cover every product in it (WS-1588).
    */
   overlayWhole<T>(data: T, currency: string): T | null;
-  /** Takes a prerendered result: live values now or when they answer, else `fallback`. */
+  /**
+   * Takes a prerendered result: live values now or when they answer, else `fallback`. Registered
+   * while the app hydrates, its live state (`available`, `stock`) is written after hydration.
+   */
   register(entry: VolatileRefreshEntry): void;
   /** A client navigation to `path` has started: ask for its values now, beside the payload. */
   navigate(path: string): void;
@@ -341,12 +370,25 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
   /** The one read a currency switch is waiting on, shared by every result that asks for it. */
   let switching: { state: PageState; currency: string; promise: Promise<void> } | null = null;
 
+  /** Only with somewhere to put the state off to; a caller that names no `afterHydration` gets it at once. */
+  const hydrating = (): boolean =>
+    options.afterHydration !== undefined && (options.hydrating?.() ?? false);
+
   /** `switched`: a currency switch, whose values are newer than any load since (WS-1588). */
   function apply(record: PageState['entries'][number], live: LiveData, switched = false): void {
     const { entry, token } = record;
     if (!switched && entry.token() !== token) return;
     const current = entry.read();
-    const { data, covered } = applyLiveValues(current, live, options.base);
+    const state = !hydrating();
+    const { data, covered } = applyLiveValues(current, live, options.base, { state });
+    if (!state) {
+      // The state the router only marked: applied once the app has hydrated, from the page's
+      // values then (a stale tab's refresh may have replaced them meanwhile).
+      const landing = page;
+      options.afterHydration?.(() => {
+        if (page === landing && landing.data !== null) apply(record, landing.data, switched);
+      });
+    }
     if (data !== current) entry.write(data);
     if (covered) entry.shownIn?.(spelled(live.currency));
   }
@@ -370,11 +412,13 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
     enabled,
     overlay(data) {
       if (!enabled || page.data === null) return data;
-      return applyLiveValues(data, page.data, options.base).data;
+      return applyLiveValues(data, page.data, options.base, { state: !hydrating() }).data;
     },
     overlayWhole(data, currency) {
       if (!enabled || page.data === null || page.data.currency !== currency) return null;
-      const { data: next, covered } = applyLiveValues(data, page.data, options.base);
+      const { data: next, covered } = applyLiveValues(data, page.data, options.base, {
+        state: !hydrating(),
+      });
       return covered ? next : null;
     },
     register(entry) {

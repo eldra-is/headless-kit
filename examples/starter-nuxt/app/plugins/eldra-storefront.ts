@@ -243,8 +243,11 @@ export default defineNuxtPlugin({
      * prices and stock into the document it served, it says so with `window.__ELDRA_DATA__`, and
      * then, for this whole page load:
      *
-     *   * every prerendered result is painted with those values *before* hydration (`prerender`
-     *     below), so hydration renders what the visitor already sees rather than reverting it;
+     *   * every prerendered result is painted with the live **money** *before* hydration
+     *     (`prerender` below), so hydration renders the amounts the router wrote rather than
+     *     reverting them; the live **state** (`available`, `stock`) the router only marked with
+     *     `data-eldra-state`, so hydration renders it as built and the result takes it right after
+     *     (WS-1725) — the sold-out card replaces the in-stock one as an update, not a mismatch;
      *   * no result joins the volatile refresh or shows `revalidating` — the values are current;
      *   * a client navigation asks `/_eldra/live/<path>` for the destination, started in
      *     `router.beforeEach` so it runs beside Nuxt's own `_payload.json` read (whose guard is a
@@ -257,6 +260,17 @@ export default defineNuxtPlugin({
      * Without `__ELDRA_DATA__` (the router's live values switched off, a dev server, a preview)
      * nothing of this runs and no `/_eldra/live` request is made: today's refresh after mount.
      */
+    // Live state waits for the end of hydration (WS-1725, `live.ts`): Nuxt clears `isHydrating` and
+    // calls `app:suspense:resolve` once the root `<Suspense>` has resolved, lazily imported blocks
+    // included; a tick later the hydrated DOM is Vue's to patch.
+    const afterHydration: Array<() => void> = [];
+    if (import.meta.client) {
+      nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+        void nextTick(() => {
+          for (const run of afterHydration.splice(0)) run();
+        });
+      });
+    }
     const live = createLiveValues({
       inline: import.meta.client ? readInlineLiveData(window) : null,
       base: commerce?.currency,
@@ -264,6 +278,11 @@ export default defineNuxtPlugin({
         fetchLiveData(path, { signal, currency: currency ?? source?.currency.active.value }),
       currentPath: () => activeRoute.value.path,
       fallback: (entry) => refresher.register(entry),
+      hydrating: () => nuxtApp.isHydrating === true,
+      afterHydration: (run) => {
+        if (nuxtApp.isHydrating) afterHydration.push(run);
+        else void nextTick(run);
+      },
     });
     if (import.meta.client && live.enabled) {
       router.beforeEach((to, from) => {
@@ -316,7 +335,8 @@ export default defineNuxtPlugin({
         if (import.meta.client && !nuxtApp.isHydrating && !(key in nuxtApp.static.data))
           return null;
         const handle = prerenderThroughAsyncData<T>(keyedAsyncData, key, load);
-        // The router's live values over the build's, before the first client render.
+        // The router's live values over the build's, before the first client render (the money
+        // only while hydrating; `live.overlay`).
         return live.enabled ? mapPrerenderHandle(handle, (data) => live.overlay(data)) : handle;
       },
       // The build's answer under `baseKey` (the page payload, or a navigation's `_payload.json`),

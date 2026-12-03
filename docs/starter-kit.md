@@ -704,11 +704,20 @@ serves the prerendered pages can swap current prices and stock into the HTML it 
 `<head>`. When that global is there, for the whole page load (`app/storefront/live.ts`, wired in the
 plugin):
 
-- every prerendered result is painted with those values **before** hydration — the payload's answer
-  goes through `applyVolatileWith` (the same walk as the refresh), minor units turned into the
-  storefront's major units by the currency's own digits (ISK 0, EUR 2) — so hydration renders what
-  the visitor already sees instead of reverting it. A product the values do not name keeps the
-  build's values. Cards take `minPrice`, a product page its `price` and its variant's `stock`;
+- every prerendered result is painted with the live **money** **before** hydration — the payload's
+  answer goes through `applyVolatileWith` (the same walk as the refresh), minor units turned into the
+  storefront's major units by the currency's own digits (ISK 0, EUR 2) — so hydration renders the
+  amounts the router wrote instead of reverting them. A product the values do not name keeps the
+  build's values. Cards take `minPrice`, a product page its `price`;
+- the live **state** — `available`, and a product page's variant `stock` — is applied right **after**
+  hydration (WS-1725), because the router never changes what state draws: a state marker only gets
+  its `data-eldra-state` attribute, and the in-stock card, its quick add, the stock line and Add to
+  cart stay in the served HTML as built. A first client render that took the sold-out state would be
+  a different tree from the one served, which Vue reports as a hydration mismatch and repaints. So
+  `LiveValues.overlay` keeps each item's `available`/`stock` while the app hydrates
+  (`LiveValuesOptions.hydrating`), and a result registered then takes them from the same values on
+  `app:suspense:resolve` and a tick (`afterHydration`): no request, no refresh treatment. A client
+  navigation is not a hydration and takes both at once;
 - no result joins the volatile refresh and none shows `revalidating`;
 - a client navigation asks `GET /_eldra/live/<path>` for the destination from `router.beforeEach`,
   beside Nuxt's own `_payload.json` read, and the page's results take the answer when it lands. A
