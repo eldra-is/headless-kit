@@ -197,7 +197,10 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
    * checkbox row opened from its chip could only be ticked on the box itself. Set on
    * `pointerdown`, cleared by the `click` that ends the press (a touch tap moves focus on its
    * compatibility `mousedown`, after `pointerup`, so `pointerup` is too early) and by the next
-   * press.
+   * press. The `click` is heard as it bubbles, after the target's own handler: a control that
+   * removes itself there (an "Edit" button swapped for its form) drops focus to `<body>` too, and
+   * clearing on the way down closed the panel under it. A handler that stops the click leaves the
+   * flag set until the next press, which only keeps the overlay open.
    */
   let pressedInside = false;
 
@@ -238,7 +241,7 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     if (listening || typeof document === 'undefined') return;
     listening = true;
     document.addEventListener('pointerdown', onPointerDown, true);
-    document.addEventListener('click', onClick, true);
+    document.addEventListener('click', onClick);
     document.addEventListener('focusout', onFocusOut);
     document.addEventListener('keydown', onKeyDown);
   };
@@ -248,7 +251,7 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     listening = false;
     pressedInside = false;
     document.removeEventListener('pointerdown', onPointerDown, true);
-    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('click', onClick);
     document.removeEventListener('focusout', onFocusOut);
     document.removeEventListener('keydown', onKeyDown);
   };

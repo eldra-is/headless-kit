@@ -127,6 +127,17 @@ describe('useOverlay', () => {
       expect(setOpen).toHaveBeenCalledWith(false);
     });
 
+    it('stays open when the clicked control inside removes itself and focus falls to the body', () => {
+      // A panel's "Edit" button swaps itself for a form: the focused button leaves the page in its
+      // own click handler, and the browser drops focus to the body before the click reaches us.
+      const { setOpen, at } = setup();
+      const button = at('first');
+      button.addEventListener('click', () => focusOut(button, null));
+      pointerDown(button);
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(setOpen).not.toHaveBeenCalled();
+    });
+
     it('does not close on a pointer press on the trigger, so the trigger can toggle', () => {
       const { setOpen, at } = setup();
       pointerDown(at('trigger'));
