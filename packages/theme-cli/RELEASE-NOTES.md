@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.22](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.21...theme-cli-v0.2.22) (2026-12-04)
+
+
+### Bug Fixes
+
+* **theme-cli:** new themes start on Vite 8.4, Vitest 5.1 and Nuxt 4.7.1 (WS-1731) ([#234](https://github.com/eldra-is/headless-kit/issues/234)) ([fa20d1a](https://github.com/eldra-is/headless-kit/commit/fa20d1a4a20e9f87d7ac293df25e2ba2c5387b2b))
+
 ## [0.2.21](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.20...theme-cli-v0.2.21) (2026-12-04)
 
 
