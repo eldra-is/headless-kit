@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- The scaffolded starter asks for Nuxt 4.7.1, Vitest 5.1.2 and `@vitejs/plugin-vue` 6.1.1 (Vite 8.4, rolldown 1.3, which Nuxt 4.7.0 refused); its tests run with axe-core 4.14.
 - The scaffolded starter declares `typescript` as a devDependency: its `typecheck:storybook` runs `tsc`, which a fresh install of a copy did not have (WS-1731).
 - The scaffolded starter's `collection-grid` names its filter drawer's form after the drawer ("Filter"), so with the sidebar's "Product filters" form also on the page the two are distinct landmarks (axe 4.14 `landmark-unique`, WS-1731).
 - `eldra-theme init` from an installed theme-cli (npm, npx) copied nothing and failed on the missing `package.json`: the template's copy filter judged absolute paths, and an installed `template/` always sits under `node_modules`. It now judges each path relative to the template (WS-1731). The scaffolded starter's tests also pass in a copy of it: Vitest processes `@eldrajs/theme-vue` so its `virtual:eldra/*` imports resolve (`virtual:eldra/messages` gets a mock), `.eldra/previews.json` records the `@eldrajs/ui` digest once beside the block hashes so a copy checks the blocks it edits, and the two tests about the kit's template run only in the kit.
