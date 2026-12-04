@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.21](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.20...theme-cli-v0.2.21) (2026-12-04)
+
+
+### Bug Fixes
+
+* **starter-nuxt:** declare typescript, which typecheck:storybook runs (WS-1731) ([#229](https://github.com/eldra-is/headless-kit/issues/229)) ([a065862](https://github.com/eldra-is/headless-kit/commit/a0658624f809e553535d5bae9f3d28dd81201ca9))
+
 ## [0.2.20](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.19...theme-cli-v0.2.20) (2026-12-03)
 
 
