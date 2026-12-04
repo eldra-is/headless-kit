@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.28](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.27...ui-v0.3.28) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ui:** WS-1734 a popup stays open when the clicked control inside removes itself ([#231](https://github.com/eldra-is/headless-kit/issues/231)) ([3c6c2da](https://github.com/eldra-is/headless-kit/commit/3c6c2da2f40dbb7efca4fc9876f0d47be3ce1e2d))
+
 ## [0.3.27](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.26...ui-v0.3.27) (2026-12-03)
 
 
