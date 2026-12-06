@@ -286,6 +286,7 @@ const footerClass = computed(() => [
     <div
       ref="panelEl"
       data-part="panel"
+      data-drawer-panel
       :class="panelClass"
       :style="panelStyle"
       @pointerdown="drag.onPointerDown"

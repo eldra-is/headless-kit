@@ -701,3 +701,16 @@ describe('Drawer — swipe', () => {
     wrapper.unmount();
   });
 });
+
+describe('Drawer — motion stays on its own panel', () => {
+  it("marks its panel, and its motion selects that mark rather than any child named 'panel'", async () => {
+    const wrapper = mountWith(Drawer, { props: { modelValue: true, title: 'Filters' } });
+    expect(panel(wrapper).hasAttribute('data-drawer-panel')).toBe(true);
+    // A Select or Popover panel is teleported into the open dialog as another `[data-part="panel"]`
+    // child; selecting by data-part slid it in from the bottom of a mobile sheet with the drawer.
+    const css = await compileKitCss(['eldra:eldra-drawer-motion']);
+    expect(css).toContain('[data-drawer-panel]');
+    expect(css).not.toMatch(/>\s*\[data-part=['"]?panel/);
+    wrapper.unmount();
+  });
+});
