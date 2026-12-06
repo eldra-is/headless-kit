@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.29](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.28...ui-v0.3.29) (2026-12-06)
+
+
+### Features
+
+* **ui:** toast button actions close their toast, toasts with an action stay 10s (WS-1753) ([#236](https://github.com/eldra-is/headless-kit/issues/236)) ([c08ec79](https://github.com/eldra-is/headless-kit/commit/c08ec79c31c327ac5faa59d480dff3b1d92ee1bc))
+
 ## [0.3.28](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.27...ui-v0.3.28) (2026-12-04)
 
 
