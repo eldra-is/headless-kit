@@ -205,15 +205,16 @@ const prevNextDisabledClass =
   'eldra:inline-flex eldra:control-h eldra:items-center eldra:gap-1 eldra:rounded-md eldra:px-3 eldra:font-medium eldra:text-muted/60 eldra:pointer-events-none';
 
 /** Spec → Sizes: "Compact arrows: 2.75rem square outline icon buttons." `target-touch` is the
- *  shared 2.75rem token/utility (also the minimum touch target elsewhere in this package). */
+ *  shared 2.75rem token/utility (also the minimum touch target elsewhere in this package); it sets
+ *  only the height, so the width is the same token, or the arrow is a tall pill as wide as its icon. */
 const compactArrowClass = [
-  'eldra:inline-flex eldra:target-touch eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md eldra:border',
+  'eldra:inline-flex eldra:target-touch eldra:min-w-(--eldra-target-touch) eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md eldra:border',
   'eldra:border-border-strong eldra:bg-background eldra:text-text eldra:cursor-pointer eldra:eldra-focus',
   'eldra:hover:border-text eldra:hover:bg-surface',
 ];
 
 const compactArrowDisabledClass =
-  'eldra:inline-flex eldra:target-touch eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md eldra:border ' +
+  'eldra:inline-flex eldra:target-touch eldra:min-w-(--eldra-target-touch) eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md eldra:border ' +
   'eldra:border-transparent eldra:text-muted/60 eldra:pointer-events-none';
 
 /** Spec → Sizes: "Compact status: 0.9375rem, padding 0 0.75rem, tabular numbers, no wrap." Reuses

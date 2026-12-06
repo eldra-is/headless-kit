@@ -1874,12 +1874,14 @@
     opacity: 0;
     transition-duration: var(--eldra-drawer-exit);
   }
-  & > [data-part='panel'] {
+  /* The drawer's own panel, by its own attribute: a Select's or Popover's panel teleported into the
+     open dialog is also a `[data-part='panel']` child, and must not take the drawer's slide. */
+  & > [data-drawer-panel] {
     transition-property: translate, opacity;
     transition-duration: var(--eldra-drawer-enter);
     transition-timing-function: var(--eldra-drawer-curve);
   }
-  &:not([open]) > [data-part='panel'] {
+  &:not([open]) > [data-drawer-panel] {
     translate: calc(
         var(--eldra-drawer-slide-x) * var(--eldra-drawer-axis-x, 1) + 100% *
           var(--eldra-drawer-away-x, 0)
@@ -1889,7 +1891,7 @@
     transition-duration: var(--eldra-drawer-exit);
   }
   @starting-style {
-    &[open] > [data-part='panel'] {
+    &[open] > [data-drawer-panel] {
       translate: calc(
           var(--eldra-drawer-slide-x) * var(--eldra-drawer-axis-x, 1) + 100% *
             var(--eldra-drawer-away-x, 0)
@@ -1905,7 +1907,7 @@
     user-select: none;
     cursor: grabbing;
   }
-  &[data-dragging] > [data-part='panel'],
+  &[data-dragging] > [data-drawer-panel],
   &[data-dragging]::backdrop {
     transition-duration: 0s;
   }

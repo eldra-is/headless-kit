@@ -8,6 +8,7 @@ import FieldWrapper from '../field-wrapper/FieldWrapper.vue';
 import Input from '../input/Input.vue';
 import Price from '../price/Price.vue';
 import QuantityStepper from '../quantity-stepper/QuantityStepper.vue';
+import Select from '../select/Select.vue';
 import Drawer from './Drawer.vue';
 
 /**
@@ -339,8 +340,18 @@ export const LongContent: Story = {
 export const MobileSheet: Story = {
   args: { title: 'Edit option', mobileSheet: true },
   render: (args) => ({
-    components: { Drawer, Button, FieldWrapper, Input },
-    setup: () => ({ args, open: ref(true), values: ['Red', 'Green', 'Navy'] }),
+    components: { Drawer, Button, FieldWrapper, Input, Select },
+    setup: () => ({
+      args,
+      open: ref(true),
+      values: ['Red', 'Green', 'Navy'],
+      display: ref('swatch'),
+      displays: [
+        { value: 'swatch', label: 'Swatches' },
+        { value: 'button', label: 'Buttons' },
+        { value: 'dropdown', label: 'Dropdown' },
+      ],
+    }),
     template: `
       <div>
         <Button variant="outline" @click="open = true">Edit option</Button>
@@ -348,6 +359,10 @@ export const MobileSheet: Story = {
           <div class="flex flex-col gap-6">
             <FieldWrapper label="Name">
               <Input model-value="Color" name="option-name" />
+            </FieldWrapper>
+            <!-- A select's panel opens inside the sheet's dialog and must not rise with the sheet. -->
+            <FieldWrapper label="Shown as">
+              <Select v-model="display" :options="displays" name="option-display" />
             </FieldWrapper>
             <FieldWrapper v-for="(value, i) in values" :key="value" :label="'Value ' + (i + 1)">
               <Input :model-value="value" :name="'option-value-' + i" />

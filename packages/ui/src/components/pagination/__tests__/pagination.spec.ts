@@ -624,3 +624,19 @@ describe('Pagination — messages prop', () => {
     wrapper.unmount();
   });
 });
+
+describe('Pagination — compact arrows are square', () => {
+  it('gives each arrow the touch target as its width too, not only its height', async () => {
+    const wrapper = mountWith(Pagination, { props: { page: 2, totalPages: 12, compact: true } });
+    const arrows = [...compactRow(wrapper).querySelectorAll('a, button, span')].filter((el) =>
+      el.className.includes('eldra:target-touch')
+    );
+    expect(arrows.length).toBeGreaterThanOrEqual(2);
+    for (const arrow of arrows) {
+      expect(arrow.className).toContain('eldra:min-w-(--eldra-target-touch)');
+    }
+    const css = await compileKitCss(['eldra:min-w-(--eldra-target-touch)']);
+    expect(css).toContain('min-width: var(--eldra-target-touch)');
+    wrapper.unmount();
+  });
+});
