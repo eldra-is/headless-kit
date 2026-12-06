@@ -49,10 +49,14 @@ const meta = {
           '— `root` (styled with `class`), `icon`, `title`, `text`, `action`, `close`.',
           '',
           '**Variants and timing**: `success` (default) auto-dismisses after 6s; `warning` after',
-          '10s; `danger` never — it is `role="alert"`, the other two sit inside the always-present,',
+          '10s; with an action, after at least 10s; `danger` never — it is `role="alert"`, the',
+          'others sit inside the always-present,',
           'always-polite `list`. Every timer pauses while the pointer is over the stack or focus is',
           'inside it, and resumes for whatever was left on leave. At most three toasts show at once;',
           'the oldest leaves when a fourth arrives, newest at the bottom.',
+          '',
+          '**Actions**: a button action (`onActivate`) closes its toast when clicked, unless it',
+          'sets `closeOnActivate: false`; a link action does not.',
           '',
           '**Keyboard**: `Tab` reaches each toast’s action and close button in document order;',
           '`Esc` closes whichever toast holds focus — only that one, even when the toast is',
@@ -145,6 +149,39 @@ export const WithAction: Story = {
       return {};
     },
     template: '<Toaster />',
+  }),
+};
+
+/**
+ * A button action that closes its toast (WS-1753): "Print label" runs its `onActivate` and the
+ * toast leaves at once (`Toaster` emits `dismiss(id, "action")`). A toast with an action is timed
+ * for 10s rather than success's 6s, paused while hovered or focused. "Show again" raises it anew.
+ */
+export const ButtonAction: Story = {
+  render: () => ({
+    components: { Toaster, Button },
+    setup() {
+      const toast = useToast();
+      const printed = ref(0);
+      function raise(): void {
+        toast.show({
+          id: 'ready',
+          title: 'Ready to send',
+          text: 'Order #1042 · 2 parcels',
+          action: { label: 'Print label', onActivate: () => void (printed.value += 1) },
+        });
+      }
+      toast.clear();
+      raise();
+      return { raise, printed };
+    },
+    template: `
+      <div>
+        <Button @click="raise">Show again</Button>
+        <p>Labels printed: {{ printed }}</p>
+        <Toaster />
+      </div>
+    `,
   }),
 };
 

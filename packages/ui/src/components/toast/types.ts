@@ -9,10 +9,33 @@ export type ToastVariant = 'success' | 'info' | 'warning' | 'danger';
  * ('View cart (3)') or a button ('Try again')." A discriminated union rather than one interface
  * with two optional fields, matching the API contract's own type verbatim — `href` and `onActivate` are
  * mutually exclusive, never both given for the same toast.
+ *
+ * A toast with either action is timed for at least 10s by `useToast` (see its `ACTION_DURATION`),
+ * so a person has time to reach and press it.
  */
-export type ToastAction =
-  | { label: string; href: string }
-  | { label: string; onActivate: () => void };
+export type ToastAction = ToastLinkAction | ToastButtonAction;
+
+/** A link action: a real `<a href>`. Following it does not close the toast. */
+export interface ToastLinkAction {
+  label: string;
+  href: string;
+}
+
+/** A button action: a real `<button type="button">`, named by `label`. */
+export interface ToastButtonAction {
+  label: string;
+  /** Runs on click. A returned promise is not awaited: the toast does not wait for it. */
+  onActivate: () => void | Promise<void>;
+  /**
+   * Closes the toast when the button is clicked, before `onActivate` settles (`Toaster` emits
+   * `dismiss(id, "action")`). Default `true`. `false` keeps it open, for a "Try again" whose toast
+   * the app closes itself with `dismiss(id)` once the retry has finished.
+   */
+  closeOnActivate?: boolean;
+}
+
+/** Why a toast left the `Toaster`: its close button, `Escape`, its timer, or its button action. */
+export type ToastDismissReason = 'button' | 'escape' | 'timeout' | 'action';
 
 /** The parts a consumer can restyle through `classes` (spec "Toast" -> Anatomy). */
 export type ToastPart = 'icon' | 'title' | 'text' | 'action' | 'close';

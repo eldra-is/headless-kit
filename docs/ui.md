@@ -152,7 +152,8 @@ table and Storybook for the full contract of each).
 - `Toast` / `Toaster` — a brief, non-blocking status message in a fixed bottom-right region, raised
   from anywhere with `useToast()` (a module-level queue, not a `provide`d instance) and rendered by
   one `<Toaster />` mounted near an app's root. Auto-dismisses per variant (success 6s, warning
-  10s, danger never), pauses while hovered or focused, and teleports into an open `Dialog` instead
+  10s, danger never; at least 10s with an action, and a button action closes its toast when
+  pressed), pauses while hovered or focused, and teleports into an open `Dialog` instead
   of `<body>` while one is open (see `packages/ui/README.md`'s Composables section).
 - `Carousel` — a native scroll-snap track with arrows, an optional counter and dots, and optional
   autoplay with a mandatory Pause/Play button (WCAG 2.2.2); never loops except autoplay wrapping

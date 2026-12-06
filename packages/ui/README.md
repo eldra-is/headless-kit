@@ -717,7 +717,11 @@ toast.toasts; // Readonly<Ref<ToastItem[]>> — what a mounted `Toaster` renders
 
 `show` resolves `variant` (default `"success"`) and `duration` together: `success` defaults to
 6000ms, `warning` to 10000ms, both overridable per call, and `danger` is always `0` (never
-auto-dismissed) regardless of what is passed. An `id` is a dedupe key — a second `show()` with the
+auto-dismissed) regardless of what is passed. A toast with an `action` defaults to at least
+10000ms, so there is time to reach and press it. A button action (`{ label, onActivate }`;
+`onActivate` may return a promise, which is not awaited) closes its toast when clicked, and the
+`Toaster` emits `dismiss(id, "action")`; `closeOnActivate: false` keeps it open, for a "Try again"
+the app closes itself with `dismiss(id)`. A link action (`{ label, href }`) does not close it. An `id` is a dedupe key — a second `show()` with the
 same `id` replaces that toast in place (same position, a fresh timer) instead of adding a second
 one; omitted, one is generated. At most three toasts are queued at once; a fourth evicts the
 oldest.

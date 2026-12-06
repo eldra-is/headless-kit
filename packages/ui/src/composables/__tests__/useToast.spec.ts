@@ -102,6 +102,44 @@ describe('useToast — the queue', () => {
     expect(button?.action).toEqual({ label: 'Try again', onActivate });
   });
 
+  it('gives a toast with an action at least 10s, so there is time to press it (WS-1753)', () => {
+    const toast = useToast();
+    toast.show({
+      id: 'button',
+      title: 'Ready to send',
+      action: { label: 'Print label', onActivate: () => {} },
+    });
+    toast.show({
+      id: 'link',
+      variant: 'info',
+      title: 'Saved',
+      action: { label: 'Open', href: '/x' },
+    });
+    toast.show({
+      id: 'warning',
+      variant: 'warning',
+      title: 'Low',
+      action: { label: 'Restock', href: '/r' },
+    });
+    expect(toast.toasts.value.map((t) => t.duration)).toEqual([10000, 10000, 10000]);
+  });
+
+  it('keeps an explicit duration, and danger at 0, for a toast with an action', () => {
+    const toast = useToast();
+    const action = { label: 'Print label', onActivate: () => {} };
+    toast.show({ id: 'explicit', title: 'Ready to send', action, duration: 3000 });
+    toast.show({ id: 'forever', title: 'Ready to send', action, duration: 0 });
+    toast.show({ id: 'danger', variant: 'danger', title: 'Failed', action });
+    expect(toast.toasts.value.map((t) => t.duration)).toEqual([3000, 0, 0]);
+  });
+
+  it('leaves a toast without an action on its variant default', () => {
+    const toast = useToast();
+    toast.show({ id: 'a', title: 'Saved' });
+    toast.show({ id: 'b', variant: 'info', title: 'Synced' });
+    expect(toast.toasts.value.map((t) => t.duration)).toEqual([6000, 6000]);
+  });
+
   it('every call to useToast() shares the one queue', () => {
     useToast().show({ id: 'shared', title: 'One queue' });
     expect(useToast().toasts.value.map((t) => t.id)).toEqual(['shared']);

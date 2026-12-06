@@ -69,9 +69,10 @@ const actionHref = computed<string | undefined>(() =>
 );
 const hasButtonAction = computed(() => props.action !== undefined && 'onActivate' in props.action);
 
+/** `onActivate` may return a promise; it is not awaited (a rejection stays the caller's to see). */
 function onActionClick(): void {
   emit('action');
-  if (props.action !== undefined && 'onActivate' in props.action) props.action.onActivate();
+  if (props.action !== undefined && 'onActivate' in props.action) void props.action.onActivate();
 }
 
 function onClose(): void {
