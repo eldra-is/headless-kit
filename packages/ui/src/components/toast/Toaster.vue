@@ -29,7 +29,7 @@ import { TOAST_HOST_KEY } from '../../composables/dialogStack';
 import { useMessages } from '../../composables/useMessages';
 import { useToast } from '../../composables/useToast';
 import Toast from './Toast.vue';
-import type { ToasterPosition, ToasterProps, ToasterToast } from './types';
+import type { ToastDismissReason, ToasterPosition, ToasterProps, ToasterToast } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
 
 const eldra = useEldraScope();
@@ -46,8 +46,8 @@ const props = withDefaults(defineProps<ToasterProps>(), {
 
 const emit = defineEmits<{
   /** Fires with a toast's id when it closes (spec "Toast" -> Events, `dismiss`), and how:
-   *  `"button"`, `"escape"`, or `"timeout"`. */
-  dismiss: [id: string, reason: 'button' | 'escape' | 'timeout'];
+   *  `"button"`, `"escape"`, `"timeout"`, or `"action"` (its button action was clicked). */
+  dismiss: [id: string, reason: ToastDismissReason];
   /** Fires with a toast's id when its action is activated. */
   action: [id: string];
 }>();
@@ -174,8 +174,15 @@ function onToastClose(id: string, reason: 'button' | 'escape'): void {
   emit('dismiss', id, reason);
 }
 
+/** A button action closes its toast unless it says `closeOnActivate: false`; a link does not.
+ *  `Toast` emits `action` before it calls `onActivate`, so the handler still runs. */
 function onToastAction(id: string): void {
   emit('action', id);
+  const action = toasts.value.find((toast) => toast.id === id)?.action;
+  if (action === undefined || !('onActivate' in action) || action.closeOnActivate === false) return;
+  clearTimer(id);
+  dismiss(id);
+  emit('dismiss', id, 'action');
 }
 
 function onFocusIn(): void {

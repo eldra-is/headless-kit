@@ -239,22 +239,6 @@ describe('Toaster — Esc closes only the focused toast', () => {
   });
 });
 
-describe('Toaster — action', () => {
-  it('re-emits the toast id when an action activates, without dismissing it on its own', async () => {
-    const wrapper = mount();
-    useToast().show({
-      id: 't',
-      title: "Couldn't update your cart",
-      action: { label: 'Try again', onActivate: () => {} },
-    });
-    await nextTick();
-    const action = new DOMWrapper(document.querySelector('[data-part="action"]') as Element);
-    await action.trigger('click');
-    expect(wrapper.emitted('action')).toEqual([['t']]);
-    expect(toastTitles()).toEqual(["Couldn't update your cart"]);
-  });
-});
-
 describe('Toaster — inside an open dialog (TOAST_HOST_KEY)', () => {
   it('teleports its region into the open dialog, and back to <body> once it closes', async () => {
     const dialog = mountDialog(true);
@@ -291,6 +275,121 @@ describe('Toaster — accessibility', () => {
     toast.show({ id: 'd', variant: 'danger', title: "Couldn't update your cart" });
     await nextTick();
     expect(await axe(region().element)).toHaveNoViolations();
+  });
+});
+
+describe('Toaster — a button action (WS-1753)', () => {
+  function actionButton(): DOMWrapper<HTMLButtonElement> {
+    return new DOMWrapper(document.querySelector<HTMLButtonElement>('[data-part="action"]')!);
+  }
+
+  it('renders a real, named button inside the toast, the message still in the polite region', async () => {
+    mount();
+    useToast().show({
+      title: 'Ready to send',
+      action: { label: 'Print label', onActivate: () => {} },
+    });
+    await nextTick();
+    const button = actionButton();
+    expect(button.element.tagName).toBe('BUTTON');
+    expect(button.attributes('type')).toBe('button');
+    expect(button.text()).toBe('Print label');
+    expect(list().element.contains(button.element)).toBe(true);
+    expect(list().text()).toContain('Ready to send');
+    button.element.focus();
+    expect(document.activeElement).toBe(button.element);
+    expect(await axe(region().element)).toHaveNoViolations();
+  });
+
+  it('runs onActivate and closes the toast on click, emitting action then dismiss("action")', async () => {
+    const onActivate = vi.fn(() => Promise.resolve());
+    const wrapper = mount();
+    useToast().show({
+      id: 'r',
+      title: 'Ready to send',
+      action: { label: 'Print label', onActivate },
+    });
+    await nextTick();
+    await actionButton().trigger('click');
+    expect(onActivate).toHaveBeenCalledTimes(1);
+    expect(toastTitles()).toEqual([]);
+    expect(useToast().toasts.value).toEqual([]);
+    expect(wrapper.emitted('action')).toEqual([['r']]);
+    expect(wrapper.emitted('dismiss')).toEqual([['r', 'action']]);
+  });
+
+  it('stays open with closeOnActivate: false, for a retry the app closes itself', async () => {
+    const onActivate = vi.fn();
+    const wrapper = mount();
+    useToast().show({
+      id: 'r',
+      variant: 'danger',
+      title: "Couldn't update your cart",
+      action: { label: 'Try again', onActivate, closeOnActivate: false },
+    });
+    await nextTick();
+    await actionButton().trigger('click');
+    expect(onActivate).toHaveBeenCalledTimes(1);
+    expect(toastTitles()).toEqual(["Couldn't update your cart"]);
+    expect(wrapper.emitted('dismiss')).toBeUndefined();
+  });
+
+  it('does not close on a link action', async () => {
+    mount();
+    useToast().show({ title: 'Added to cart', action: { label: 'View cart (3)', href: '#cart' } });
+    await nextTick();
+    await actionButton().trigger('click');
+    expect(toastTitles()).toEqual(['Added to cart']);
+  });
+
+  it('stays 10s rather than 6s, and its timer stops once closed by the action', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount();
+    useToast().show({
+      id: 'r',
+      title: 'Ready to send',
+      action: { label: 'Print label', onActivate: () => {} },
+    });
+    await nextTick();
+    vi.advanceTimersByTime(9999);
+    await nextTick();
+    expect(toastTitles()).toEqual(['Ready to send']);
+    await actionButton().trigger('click');
+    vi.advanceTimersByTime(60_000);
+    await nextTick();
+    expect(wrapper.emitted('dismiss')).toEqual([['r', 'action']]);
+  });
+
+  it('closes on its action in an external queue only by emitting dismiss', async () => {
+    const wrapper = mountWith(Toaster, {
+      props: {
+        toasts: [
+          {
+            id: 'a',
+            title: 'Ready to send',
+            action: { label: 'Print label', onActivate: () => {} },
+          },
+        ],
+      },
+    }) as unknown as VueWrapper;
+    mounted.push(wrapper);
+    await nextTick();
+    await actionButton().trigger('click');
+    expect(wrapper.emitted('dismiss')).toEqual([['a', 'action']]);
+    expect(toastTitles()).toEqual(['Ready to send']);
+  });
+
+  it('leaves a toast without an action unchanged: no action part, 6s, closed only by its own button', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount();
+    useToast().show({ id: 't', title: 'Saved' });
+    await nextTick();
+    expect(document.querySelector('[data-part="action"]')).toBeNull();
+    vi.advanceTimersByTime(6000);
+    await nextTick();
+    expect(toastTitles()).toEqual([]);
+    expect(wrapper.emitted('action')).toBeUndefined();
+    expect(wrapper.emitted('dismiss')).toEqual([['t', 'timeout']]);
   });
 });
 

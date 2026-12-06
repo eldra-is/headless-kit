@@ -324,6 +324,9 @@ export type { TablerIconProps } from './components/tabler-icon/types';
 export type { TextareaPart, TextareaProps } from './components/textarea/types';
 export type {
   ToastAction,
+  ToastButtonAction,
+  ToastDismissReason,
+  ToastLinkAction,
   ToastPart,
   ToastProps,
   ToastVariant,

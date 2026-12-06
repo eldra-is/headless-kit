@@ -8,13 +8,15 @@ export interface ToastOptions {
   title: string;
   /** One supporting line. */
   text?: string;
-  /** One action: a link (`{ label, href }`) or a button (`{ label, onActivate }`). */
+  /** One action: a link (`{ label, href }`) or a button (`{ label, onActivate }`, which closes the
+   *  toast when clicked unless `closeOnActivate: false`). */
   action?: ToastAction;
   /** Shows the close button and closes on `Escape`. Default `true`. */
   closable?: boolean;
   /** Auto-dismiss time in ms; `0` stays until closed. Ignored for `variant: "danger"` — it is
    *  always `0` (spec "Toast" -> Properties, `duration` row: "Danger is always `0`."). Defaults to
-   *  the variant's own timing (see `DEFAULT_DURATION` below) when omitted. */
+   *  the variant's own timing (see `DEFAULT_DURATION` below) when omitted, and to at least 10s
+   *  for a toast with an `action` (`ACTION_DURATION`). */
   duration?: number;
   /** Dedupe key: a new toast raised with an `id` already in the queue replaces that toast in
    *  place (same position, a fresh full-length timer) rather than adding a second one. */
@@ -74,9 +76,24 @@ function generateId(): string {
   return `eldra-toast-${counter}`;
 }
 
-function resolveDuration(variant: ToastVariant, duration: number | undefined): number {
+/**
+ * The shortest default for a toast with an action (WS-1753): a person has to read it, find the
+ * action and press it, which 6s does not leave time for (WCAG 2.2.1). 10s is the package's own
+ * longest timed default, `warning`'s. It is not "until closed": a confirmation with a shortcut on
+ * it ("Ready to send — Print label") is stale once the moment passes, and the timer already pauses
+ * while the pointer is over the stack or focus is inside it, so reaching the button stops it.
+ */
+const ACTION_DURATION = 10000;
+
+function resolveDuration(
+  variant: ToastVariant,
+  duration: number | undefined,
+  hasAction: boolean
+): number {
   if (variant === 'danger') return 0;
-  return duration ?? DEFAULT_DURATION[variant];
+  if (duration !== undefined) return duration;
+  const base = DEFAULT_DURATION[variant];
+  return hasAction ? Math.max(base, ACTION_DURATION) : base;
 }
 
 /**
@@ -104,7 +121,7 @@ function show(options: ToastOptions): string {
     text: options.text,
     action: options.action,
     closable: options.closable,
-    duration: resolveDuration(variant, options.duration),
+    duration: resolveDuration(variant, options.duration, options.action !== undefined),
   };
 
   const existingIndex = toasts.value.findIndex((toast) => toast.id === id);
