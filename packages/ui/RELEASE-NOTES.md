@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.30](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.29...ui-v0.3.30) (2026-12-06)
+
+
+### Bug Fixes
+
+* **ui:** WS-1794 square compact pagination arrows; a select inside a drawer no longer slides with the sheet ([#238](https://github.com/eldra-is/headless-kit/issues/238)) ([ee7d090](https://github.com/eldra-is/headless-kit/commit/ee7d090b32c776fe6c55d7dabbe6dbdbfd53f734))
+
 ## [0.3.29](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.28...ui-v0.3.29) (2026-12-06)
 
 
