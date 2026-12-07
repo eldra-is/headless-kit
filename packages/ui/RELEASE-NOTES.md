@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.31](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.30...ui-v0.3.31) (2026-12-07)
+
+
+### Features
+
+* **ui:** WS-1794 Drawer closable=false hides the close button ([#240](https://github.com/eldra-is/headless-kit/issues/240)) ([e4779fa](https://github.com/eldra-is/headless-kit/commit/e4779fa4a35e425a424aa9c99489be3881383728))
+
 ## [0.3.30](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.29...ui-v0.3.30) (2026-12-06)
 
 
