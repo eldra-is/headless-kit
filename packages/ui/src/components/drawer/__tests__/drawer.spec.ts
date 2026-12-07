@@ -328,6 +328,29 @@ describe('Drawer — open and close (useDialog)', () => {
     wrapper.unmount();
   });
 
+  it('closable=false draws no close button, and Esc still closes it', async () => {
+    const wrapper = mountWith(Drawer, {
+      props: { title: 'Filter orders', modelValue: true, closable: false },
+    });
+    expect(wrapper.find('[data-part="close"]').exists()).toBe(false);
+    root(wrapper).dispatchEvent(new Event('cancel', { cancelable: true }));
+    await nextTick();
+    expect(root(wrapper).open).toBe(false);
+    expect(wrapper.emitted('close')?.[0]).toEqual(['escape']);
+    wrapper.unmount();
+  });
+
+  it('closable=false: a backdrop click still closes it', async () => {
+    const wrapper = mountWith(Drawer, {
+      props: { title: 'Filter orders', modelValue: true, closable: false },
+    });
+    root(wrapper).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await nextTick();
+    expect(root(wrapper).open).toBe(false);
+    expect(wrapper.emitted('close')?.[0]).toEqual(['backdrop']);
+    wrapper.unmount();
+  });
+
   it('a click inside the panel does not close it — the target is a descendant, not the dialog', async () => {
     const wrapper = mountWith(Drawer, { props: { title: 'Your cart', modelValue: true } });
     panel(wrapper).dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -447,6 +470,17 @@ describe('Drawer — initial focus', () => {
     await nextTick();
     await nextTick();
     expect(document.activeElement).toBe(closeButton(wrapper));
+    wrapper.unmount();
+  });
+
+  it('right side without a close button: focuses the first control in the drawer', async () => {
+    const wrapper = mountWith(Drawer, {
+      props: { title: 'Filter orders', modelValue: true, closable: false },
+      slots: { default: '<a href="#" data-testid="first">Continue shopping</a>' },
+    });
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(wrapper.find('[data-testid="first"]').element);
     wrapper.unmount();
   });
 

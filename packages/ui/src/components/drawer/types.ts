@@ -47,6 +47,13 @@ export interface DrawerProps {
    * gone `--eldra-drawer-swipe-threshold` (24px) toward the edge. Default `true`.
    */
   swipe?: boolean;
+  /**
+   * Shows the close button in the header. Set `false` when the header's own action takes its
+   * place (a filter sheet's "Clear all"); `Esc`, a backdrop click and a swipe still close it, so
+   * keep a way out in the drawer itself (a footer button) for anyone who uses none of those.
+   * Default `true`.
+   */
+  closable?: boolean;
   /** Message overrides (only `close` applies here, unless a name is available — see
    *  `closeDrawer`). See `useMessages`. */
   messages?: Partial<UiMessages>;

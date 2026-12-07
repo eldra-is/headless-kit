@@ -35,6 +35,7 @@ const props = withDefaults(defineProps<DrawerProps>(), {
   width: undefined,
   mobileSheet: false,
   swipe: true,
+  closable: true,
   messages: undefined,
   classes: undefined,
 });
@@ -88,6 +89,7 @@ const initialFocus = computed<HTMLElement | null>(() => {
   if (props.side !== 'right') return null;
   const el = dialogEl.value;
   if (el === null) return null;
+  // Without a close button (`closable: false`) this is null, and `useDialog` picks the first control.
   return el.querySelector<HTMLElement>('[autofocus]') ?? closeButtonEl.value;
 });
 
@@ -309,6 +311,7 @@ const footerClass = computed(() => [
           <slot name="header" />
         </div>
         <button
+          v-if="closable"
           ref="closeButtonEl"
           type="button"
           data-part="close"

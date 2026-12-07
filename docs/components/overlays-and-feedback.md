@@ -196,14 +196,15 @@ const menuOpen = ref(false);
 </template>
 ```
 
-| Prop           | Default   | What it does                                                       |
-| -------------- | --------- | ------------------------------------------------------------------ |
-| `v-model`      | `false`   | Opens and closes the drawer.                                       |
-| `side`         | `"right"` | `"left"` for the mobile menu, `"right"` for everything else.       |
-| `title`        | none      | The visible heading, such as "Your cart".                          |
-| `aria-label`   | none      | A name for screen readers when there is no visible title.          |
-| `count`        | none      | A number after the title: "Your cart (3)".                         |
-| `mobile-sheet` | `false`   | On phones, open as a sheet from the bottom instead of full screen. |
+| Prop           | Default   | What it does                                                                    |
+| -------------- | --------- | ------------------------------------------------------------------------------- |
+| `v-model`      | `false`   | Opens and closes the drawer.                                                    |
+| `side`         | `"right"` | `"left"` for the mobile menu, `"right"` for everything else.                    |
+| `title`        | none      | The visible heading, such as "Your cart".                                       |
+| `aria-label`   | none      | A name for screen readers when there is no visible title.                       |
+| `count`        | none      | A number after the title: "Your cart (3)".                                      |
+| `mobile-sheet` | `false`   | On phones, open as a sheet from the bottom instead of full screen.              |
+| `closable`     | `true`    | `false` hides the close button; `Esc`, the backdrop and a swipe still close it. |
 
 ::: tip
 Give every drawer a `title` or an `aria-label`. Without one, screen reader users do not know what opened.
