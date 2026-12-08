@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createEldraClient, EldraHttpError, isEldraError } from '../index';
 import type {
   EldraHttpRequest,
+  EldraProductDrop,
   EldraWaitlistJoinInput,
   EldraWaitlistJoinResult,
   EldraWaitlistNotice,
@@ -101,5 +102,57 @@ describe('eldra sdk waitlists', () => {
       expect(error.errors?.field).toBe('email');
       expectTypeOf(error.errors?.field).toEqualTypeOf<string | undefined>();
     }
+  });
+
+  it('asks for the drop list words only when told to', async () => {
+    const { client, requests } = recording(() => ({ show: true }));
+
+    await client.waitlists.notice(undefined, { kind: 'DROP' });
+    await client.waitlists.notice();
+
+    expect(requests[0].url).toBe(
+      'https://api.example.test/api/marketing/v1/waitlists/notice?kind=DROP'
+    );
+    expect(requests[1].url).toBe('https://api.example.test/api/marketing/v1/waitlists/notice');
+  });
+
+  it('signs up to a drop with its id and no variant', async () => {
+    const { client, requests } = recording(() => ({ status: 'pending' }));
+    const { variantId: _variant, ...rest } = input;
+
+    await client.waitlists.join({ ...rest, dropId: 'd-1' });
+
+    const body = JSON.parse(requests[0].body as string);
+    expect(body.dropId).toBe('d-1');
+    expect('variantId' in body).toBe(false);
+  });
+});
+
+describe('eldra sdk product drop', () => {
+  const drop: EldraProductDrop = {
+    id: 'd-1',
+    phase: 'UPCOMING',
+    launchAt: '2026-12-12T12:00:00Z',
+    earlyAccessStartsAt: '2026-12-12T11:00:00Z',
+    quantity: 50,
+    perCustomerLimit: 1,
+    remaining: 50,
+  };
+
+  it('reads the drop on the product path and unwraps it', async () => {
+    const { client, requests } = recording(() => ({ drop }));
+
+    const result = await client.catalog.getProductDrop('p 1');
+
+    expect(requests[0].method).toBe('GET');
+    expect(requests[0].url).toBe('https://api.example.test/api/catalog/v1/products/p%201/drop');
+    expect(result).toEqual(drop);
+    expectTypeOf(result).toEqualTypeOf<EldraProductDrop | null>();
+  });
+
+  it('answers null for a product with no drop', async () => {
+    const { client } = recording(() => ({}));
+
+    expect(await client.catalog.getProductDrop('p-1')).toBeNull();
   });
 });

@@ -77,7 +77,7 @@ table and Storybook for the full contract of each).
 - `SiteForm`: any form built in Studio, drawn from its definition and submitted through the SDK,
   with the platform's own checks, the honeypot and Turnstile (`useSiteForm` for markup of your own;
   see `packages/ui/README.md`, "Site forms").
-- `NotifyMeForm`: the "notify me" form for a sold-out variant, through the SDK's `waitlists`, with
+- `NotifyMeForm`: the "notify me" form for a sold-out variant or an upcoming drop, through the SDK's `waitlists`, with
   double opt-in, a separate newsletter box, the honeypot and Turnstile (see `packages/ui/README.md`,
   "Notify me").
 - `Icon` — the shared icon frame the rest of the package draws its icons through.

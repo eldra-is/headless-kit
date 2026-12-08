@@ -20,6 +20,7 @@ import type {
   EldraFormTokenResult,
   EldraWaitlistJoinInput,
   EldraWaitlistJoinResult,
+  EldraWaitlistKind,
   EldraWaitlistNotice,
   EldraHttpClient,
   EldraHttpRequest,
@@ -31,6 +32,7 @@ import type {
   EldraPlatformConfig,
   EldraPlatformReadOptions,
   EldraProductDetails,
+  EldraProductDrop,
   EldraProductList,
   EldraAddCartItemInput,
   EldraBrand,
@@ -516,6 +518,13 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: '/search/v1',
           query: { ...searchOptions, q: query },
         }),
+      getProductDrop: async (productId: string, context?: EldraRequestContext) =>
+        (
+          await request<{ drop?: EldraProductDrop }>({
+            ...context,
+            path: `/catalog/v1/products/${encodeURIComponent(productId)}/drop`,
+          })
+        ).drop ?? null,
     },
     cart: {
       /**
@@ -741,8 +750,12 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
         }),
     },
     waitlists: {
-      notice: (context?: EldraRequestContext) =>
-        request<EldraWaitlistNotice>({ ...context, path: '/marketing/v1/waitlists/notice' }),
+      notice: (context?: EldraRequestContext, options?: { kind?: EldraWaitlistKind }) =>
+        request<EldraWaitlistNotice>({
+          ...context,
+          path: '/marketing/v1/waitlists/notice',
+          ...(options?.kind ? { query: { kind: options.kind } } : {}),
+        }),
       join: (input: EldraWaitlistJoinInput, context?: EldraRequestContext) =>
         request<EldraWaitlistJoinResult>({
           ...context,
@@ -867,6 +880,7 @@ function buildCheckoutUrl(
     throw unusableCheckoutUrl(checkoutUrl);
   }
   if (handoff.locale) url.searchParams.set('lang', handoff.locale);
+  if (handoff.dropAccessToken) url.searchParams.set('dropAccess', handoff.dropAccessToken);
   return url.toString();
 }
 

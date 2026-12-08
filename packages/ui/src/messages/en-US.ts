@@ -583,6 +583,22 @@ export const enUS = {
   notifyMeChangeEmail: 'Use a different email',
   /** A `409`: the variant can be bought now. Shown as news, not as an error. */
   notifyMeInStock: 'This is back in stock. Reload the page to buy it.',
+  /** `NotifyMeForm`'s heading over a drop's sign-up, before the drop opens. */
+  notifyMeDropHeading: 'Coming soon',
+  notifyMeDropPendingMessage:
+    'Open it, and we will email you when you can buy, before everyone else.',
+  /**
+   * `NotifyMeForm` with `quantity` or `launchAt`: the drop's line under the heading, given the
+   * number, the day and the time already formatted ("100 units go on sale on Dec 12 at 12:00.").
+   */
+  notifyMeDropLine: (quantity?: string, day?: string, time?: string) =>
+    quantity && day
+      ? `${quantity} units go on sale on ${day} at ${time}.`
+      : quantity
+        ? `${quantity} units available.`
+        : `On sale on ${day} at ${time}.`,
+  /** A `409`: the drop is open to everyone. Shown as news, not as an error. */
+  notifyMeDropOpen: 'This is on sale now. Reload the page to buy it.',
   /**
    * `StepIndicator`: what a screen reader hears, in brackets after a step's label, for a step
    * before the current one. The current step says so with `aria-current="step"`, so it has no

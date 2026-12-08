@@ -460,15 +460,16 @@ Answers the address of the platform's hosted checkout for a cart. Send the shopp
 press Check out.
 
 ```ts
-eldra.checkout.url(options: { cartId: string; locale?: string; orgId?: string }, readOptions?: { signal?: AbortSignal }): Promise<string>
+eldra.checkout.url(options: { cartId: string; locale?: string; orgId?: string; dropAccessToken?: string }, readOptions?: { signal?: AbortSignal }): Promise<string>
 ```
 
-| Name                 | Type          | Required | What it does                                                |
-| -------------------- | ------------- | -------- | ----------------------------------------------------------- |
-| `options.cartId`     | `string`      | yes      | The cart to check out.                                      |
-| `options.locale`     | `string`      | no       | The checkout's language, sent as `lang`, such as `is-IS`.   |
-| `options.orgId`      | `string`      | no       | Another organisation than the client's own.                 |
-| `readOptions.signal` | `AbortSignal` | no       | Stops your own wait. The shared read carries on for others. |
+| Name                      | Type          | Required | What it does                                                                                                                                                                                 |
+| ------------------------- | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options.cartId`          | `string`      | yes      | The cart to check out.                                                                                                                                                                       |
+| `options.locale`          | `string`      | no       | The checkout's language, sent as `lang`, such as `is-IS`.                                                                                                                                    |
+| `options.orgId`           | `string`      | no       | Another organisation than the client's own.                                                                                                                                                  |
+| `options.dropAccessToken` | `string`      | no       | A drop's early-access token: the `dropAccess` query on the product link in the drop's early-access email. Before the launch, a checkout without it is refused with `ORDER_DROP_NOT_STARTED`. |
+| `readOptions.signal`      | `AbortSignal` | no       | Stops your own wait. The shared read carries on for others.                                                                                                                                  |
 
 **Returns** a URL string. The client reads the checkout's address from `platform.config()` once
 per client and reuses it.

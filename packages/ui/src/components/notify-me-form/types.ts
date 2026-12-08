@@ -16,11 +16,12 @@ export interface NotifyMeFormSuccess {
   newsletter: boolean;
 }
 
-/** `in-stock` and `closed` are `409`s (`closed` hides the form), `rate-limited` a `429`, `refused` a `400`, `spam-check` the Turnstile refusal. */
+/** `in-stock`, `launched` and `closed` are `409`s (`closed` hides the form), `rate-limited` a `429`, `refused` a `400`, `spam-check` the Turnstile refusal. */
 export type NotifyMeFormFailureReason =
   | 'refused'
   | 'spam-check'
   | 'in-stock'
+  | 'launched'
   | 'closed'
   | 'rate-limited'
   | 'unavailable';
@@ -35,6 +36,7 @@ export type NotifyMeFormPart =
   | 'form'
   | 'heading'
   | 'sentence'
+  | 'dropLine'
   | 'field'
   | 'control'
   | 'newsletter'
@@ -50,13 +52,19 @@ export type NotifyMeFormPart =
 export interface NotifyMeFormProps {
   /** Posts the sign-up, and reads the notice when there is no `notice`. */
   client: NotifyMeFormClient;
-  /** The product the sold-out variant belongs to. */
+  /** The product the sold-out variant or the drop belongs to. */
   productId: string;
-  /** The sold-out variant; changing it starts the form over. */
-  variantId: string;
+  /** The sold-out variant; changing it starts the form over. Leave it out with `dropId`. */
+  variantId?: string;
+  /** The product's upcoming drop (`catalog.getProductDrop`): the form signs up to its waiting list instead of a variant's. */
+  dropId?: string;
+  /** With `dropId`: the drop's quantity, stated in a line under the heading as the law asks. */
+  quantity?: number;
+  /** With `dropId`: when the drop goes on sale (ISO), stated in the same line in Iceland time. */
+  launchAt?: string;
   /** The visitor's locale (`is-IS`): the words shown and the language of the mails. */
   locale: string;
-  /** As `client.waitlists.notice()` answers it, read in your data loader so the form is server-rendered. */
+  /** As `client.waitlists.notice()` answers it (with `{ kind: 'DROP' }` for a drop), read in your data loader so the form is server-rendered. */
   notice?: EldraWaitlistNotice | null;
   /** The product page's path, which the back-in-stock mail links to. Defaults to `location.pathname`. */
   pagePath?: string;

@@ -21,7 +21,8 @@ module.exports = [
     // its threshold mapping, WS-1473) takes it to 5.01 kB; the mapping uses the runtime's own `Intl`
     // for a currency's decimals, so the client still carries no bundled formatter. `siteId` on the
     // site-scoped reads (the route match and its env lookup, WS-1576) takes it to 5.26 kB.
-    limit: '5.3 kB',
+    // `waitlists` (WS-575) and `catalog.getProductDrop` with the notice `kind` (WS-578) take it to 5.32 kB.
+    limit: '5.4 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -49,8 +50,8 @@ module.exports = [
     // `isEldraError`) it measures 6.49 kB. `cart.setCurrency` (WS-1391) takes it to 6.56 kB,
     // and `features.getRegion()` (WS-1277) to 6.73 kB. `features.getStoreAmounts()` and
     // `storeAmountsFromDelivery` (price tokens, WS-1473) take it to 7 kB, and `siteId` (WS-1576)
-    // to 7.24 kB.
-    limit: '7.3 kB',
+    // to 7.24 kB, and `waitlists` with drops (WS-575, WS-578) to 7.32 kB.
+    limit: '7.4 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
@@ -237,11 +238,12 @@ module.exports = [
   // Raised 180 kB -> 181 kB for a loading `Button` (and a pending `LoadMore`) that ignores presses,
   // and radio cards that carry their own focus ring: main measured at 179.996 kB, this at 180.26 kB.
   // Raised 181 kB -> 182 kB for `NotifyMeForm` (WS-575): measured at 181.99 kB.
+  // Raised 182 kB -> 183 kB for its drop mode (WS-578): measured at 182.04 kB.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '182 kB',
+    limit: '183 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still

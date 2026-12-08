@@ -396,6 +396,31 @@ export interface EldraCatalogClient {
     options?: EldraSearchOptions,
     context?: EldraRequestContext
   ): Promise<EldraSearchResponse>;
+  /** `GET /catalog/v1/products/{productId}/drop` (contract 6.35.0): the product's drop, or `null` when it has none. Never cache it. */
+  getProductDrop(
+    productId: string,
+    context?: EldraRequestContext
+  ): Promise<EldraProductDrop | null>;
+}
+
+/** `UPCOMING` and `EARLY_ACCESS`: show the drop's form (sign-ups run to launch), and the list may buy in `EARLY_ACCESS`; `OPEN`: anyone; `SOLD_OUT`: the variant's form. */
+export type EldraProductDropPhase = 'UPCOMING' | 'EARLY_ACCESS' | 'OPEN' | 'SOLD_OUT';
+
+/** A product's limited release (contract 6.35.0). State `quantity` on the page. */
+export interface EldraProductDrop {
+  /** Send it as `dropId` with a sign-up to the drop's waiting list. */
+  id: string;
+  phase: EldraProductDropPhase;
+  /** When anyone may buy, ISO 8601. */
+  launchAt: string;
+  /** When the waiting list may buy; equals `launchAt` with no early window. */
+  earlyAccessStartsAt: string;
+  /** The units in the drop. */
+  quantity: number;
+  /** The most units one customer may buy. */
+  perCustomerLimit: number;
+  /** Units left, counting orders still being paid for, so it can rise when one lapses. Never below 0. */
+  remaining: number;
 }
 
 export interface EldraFeatureClient {
@@ -567,6 +592,12 @@ export interface EldraCheckoutUrlOptions {
   locale?: string;
   /** Overrides the client's own `orgId` — a storefront serving several organisations. */
   orgId?: string;
+  /**
+   * A drop's early-access token: the `dropAccess` query of the product link in the drop's
+   * early-access email. Pass it on so the checkout can buy before the launch; without it the order
+   * is refused with `ORDER_DROP_NOT_STARTED` until the drop opens (contract 6.35.0).
+   */
+  dropAccessToken?: string;
 }
 
 /**
@@ -843,6 +874,9 @@ export interface EldraProblemErrors {
   ORDER_PRODUCT_UNAVAILABLE: { variantIds: string[]; itemIds: string[] };
   SHIPPING_CART_NOT_EXPORTABLE: { itemIds: string[] };
   MARKETING_WAITLIST_INVALID: { field: string; detail: string };
+  ORDER_DROP_NOT_STARTED: { productId: string };
+  ORDER_DROP_LIMIT_REACHED: { productId: string; perCustomerLimit: number };
+  ORDER_DROP_SOLD_OUT: { productId: string };
 }
 
 /** A problem's `errorId`: the ids above, or any other the gateway answers. */
@@ -997,6 +1031,9 @@ export interface EldraFormTokenResult {
   status: 'confirmed' | 'unsubscribed';
 }
 
+/** Which list a "notify me" form signs up to: a sold-out variant's or a drop's (contract 6.35.0). */
+export type EldraWaitlistKind = 'VARIANT' | 'DROP';
+
 /** The words a "notify me" form shows (web contract 6.34.0). Only `show` is present when it is `false`. */
 export interface EldraWaitlistNotice {
   /** `false` while the shop takes no back-in-stock sign-ups: draw no form. */
@@ -1013,10 +1050,12 @@ export interface EldraWaitlistNotice {
 
 export interface EldraWaitlistJoinInput {
   productId: string;
-  /** The sold-out variant. */
-  variantId: string;
+  /** The sold-out variant; leave it out with `dropId`. */
+  variantId?: string;
+  /** The product's drop (`catalog.getProductDrop`) instead of a variant; mailed when its early window starts. */
+  dropId?: string;
   email: string;
-  /** The language of the confirmation mail and the back-in-stock mail. */
+  /** The language of the confirmation mail and the back-in-stock or early-access mail. */
   locale?: string;
   /** The product page's path, starting with one `/`; the back-in-stock mail links to it. */
   pagePath?: string;
@@ -1037,10 +1076,13 @@ export interface EldraWaitlistJoinResult {
   status: 'pending';
 }
 
-/** Back-in-stock sign-ups (`MARKETING`); `join` rejects with `EldraHttpError`: 400 `MARKETING_WAITLIST_INVALID` (a bad field, the spam check on `turnstileToken`, or `siteId` when an organisation with several sites names none), 404 `MARKETING_WAITLIST_VARIANT_NOT_FOUND`, 409 `MARKETING_WAITLIST_IN_STOCK` or `MARKETING_WAITLIST_CLOSED`, 429. */
+/** Back-in-stock and drop sign-ups (`MARKETING`); `join` rejects with `EldraHttpError`: 400 `MARKETING_WAITLIST_INVALID` (a bad field, the spam check on `turnstileToken`, or `siteId` when an organisation with several sites names none), 404 `MARKETING_WAITLIST_VARIANT_NOT_FOUND` or `MARKETING_WAITLIST_DROP_NOT_FOUND`, 409 `MARKETING_WAITLIST_IN_STOCK`, `MARKETING_WAITLIST_DROP_LAUNCHED` or `MARKETING_WAITLIST_CLOSED`, 429. */
 export interface EldraWaitlistsClient {
-  /** `GET /marketing/v1/waitlists/notice`. */
-  notice(context?: EldraRequestContext): Promise<EldraWaitlistNotice>;
+  /** `GET /marketing/v1/waitlists/notice`; `kind` defaults to `VARIANT`. */
+  notice(
+    context?: EldraRequestContext,
+    options?: { kind?: EldraWaitlistKind }
+  ): Promise<EldraWaitlistNotice>;
   /** `POST /marketing/v1/waitlists`. */
   join(
     input: EldraWaitlistJoinInput,

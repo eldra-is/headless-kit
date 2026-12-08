@@ -119,6 +119,36 @@ console.log(formatPrice(cheapest!.price, 'ISK', 'is-IS')); // "24.900 kr."
 
 Custom fields in `extensions` are typed once you generate types. See [Generated types](../sdk-reference.md#generated-types).
 
+## catalog.getProductDrop
+
+Reads a product's drop: a limited release with a launch time, a number of units and a limit per customer. Read it on every view of the product page and never cache it, because `phase` and `remaining` change by the minute. Needs gateway contract 6.35.0 or later.
+
+```ts
+eldra.catalog.getProductDrop(productId, context?): Promise<EldraProductDrop | null>
+```
+
+**Returns** `null` when the product has no drop, else:
+
+| Field                 | What it is                                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`                  | Send it as `dropId` with a sign-up to the drop's waiting list (`NotifyMeForm`'s `drop-id`).                     |
+| `phase`               | `UPCOMING` (before the early window), `EARLY_ACCESS` (the list may buy), `OPEN` (anyone may buy) or `SOLD_OUT`. |
+| `launchAt`            | When anyone may buy, ISO 8601.                                                                                  |
+| `earlyAccessStartsAt` | When the waiting list may buy. Equals `launchAt` when the drop has no early window.                             |
+| `quantity`            | The units in the drop. Say it on the page.                                                                      |
+| `perCustomerLimit`    | The most units one customer may buy.                                                                            |
+| `remaining`           | Units left, counting orders still being paid for, so it can rise when one lapses. Never below 0.                |
+
+Show the drop's sign-up form while `phase` is `UPCOMING` or `EARLY_ACCESS`, and Add to cart once it is `OPEN`, or in `EARLY_ACCESS` when the page was opened from the early-access email. That email's product link carries a `dropAccess` query: pass it to `checkout.url({ cartId, dropAccessToken })`. A checkout can be refused with `ORDER_DROP_NOT_STARTED`, `ORDER_DROP_LIMIT_REACHED` (`errors.perCustomerLimit`) or `ORDER_DROP_SOLD_OUT`.
+
+```ts
+const drop = await eldra.catalog.getProductDrop(product.id);
+const dropAccessToken = new URLSearchParams(location.search).get('dropAccess') ?? undefined;
+if (drop?.phase === 'OPEN' || (drop?.phase === 'EARLY_ACCESS' && dropAccessToken)) {
+  // show Add to cart, and later: eldra.checkout.url({ cartId, locale, dropAccessToken })
+}
+```
+
 ## catalog.listCategories
 
 Lists every active category in one flat list. Use it to build the category menu and breadcrumbs.

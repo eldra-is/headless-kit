@@ -715,8 +715,11 @@ const eldra = createEldraClient({ orgId: useRuntimeConfig().public.eldraOrgId })
 | Prop           | Default     | What it does                                                               |
 | -------------- | ----------- | -------------------------------------------------------------------------- |
 | `client`       | required    | The Eldra SDK client. It reads the shop's words and sends the sign-up.     |
-| `product-id`   | required    | The product the sold-out variant belongs to.                               |
-| `variant-id`   | required    | The sold-out variant. Changing it starts the form over.                    |
+| `product-id`   | required    | The product the sold-out variant or the drop belongs to.                   |
+| `variant-id`   |             | The sold-out variant. Changing it starts the form over.                    |
+| `drop-id`      |             | An upcoming drop instead of a variant: signs up to its waiting list.       |
+| `quantity`     |             | With `drop-id`: the drop's number of units, stated under the heading.      |
+| `launch-at`    |             | With `drop-id`: when the drop goes on sale, stated in the same line.       |
 | `locale`       | required    | The shopper's language, such as `is-IS`. It picks the words and the mails. |
 | `heading`      | "Sold out"  | The heading over the form. Pass `null` when the page already says it.      |
 | `submit-label` | "Notify me" | The submit button's text.                                                  |
@@ -726,3 +729,5 @@ The form uses the client's site, as `SiteForm` does: an organisation with severa
 ::: tip
 When the product comes back while the page is open, the form says so and emits `error` with the reason `in-stock`. Read the stock again then, and show Add to cart.
 :::
+
+For a drop, read `eldra.catalog.getProductDrop(product.id)` on each page view and pass its `id` as `drop-id` while its `phase` is `UPCOMING` or `EARLY_ACCESS`: sign-ups are taken until the launch, and someone who confirms in the early window is mailed too. Pass its `quantity` and `launchAt` and the form states them ("100 units go on sale on Dec 12 at 12:00."); otherwise say on the page how many units the drop has. Say the most one customer may buy (`perCustomerLimit`) on the page. If the drop opens while the page is open, the form emits `error` with the reason `launched`. The early-access mail links to the product page with a `dropAccess` query: pass it on as `checkout.url({ cartId, dropAccessToken })`, or the checkout is refused with `ORDER_DROP_NOT_STARTED` until the launch.
