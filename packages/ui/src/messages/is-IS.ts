@@ -240,6 +240,16 @@ export const isIS: UiMessages = {
     'Með því að smella á hlekkinn skráir þú þig líka á póstlista verslunarinnar með fréttum og tilboðum.',
   notifyMeChangeEmail: 'Nota annað netfang',
   notifyMeInStock: 'Varan er komin aftur. Endurhlaðaðu síðuna til að kaupa hana.',
+  notifyMeDropHeading: 'Væntanlegt',
+  notifyMeDropPendingMessage:
+    'Smelltu á hann og þá sendum við þér póst þegar þú getur keypt, á undan öðrum.',
+  notifyMeDropLine: (quantity?: string, day?: string, time?: string) =>
+    quantity && day
+      ? `${quantity} stk. fara í sölu ${day} kl. ${time}.`
+      : quantity
+        ? `${quantity} stk. í boði.`
+        : `Fer í sölu ${day} kl. ${time}.`,
+  notifyMeDropOpen: 'Salan er hafin. Endurhlaðaðu síðuna til að kaupa vöruna.',
   stepCompleted: 'lokið',
   stepNotStarted: 'ekki hafið',
   suggestions: 'Tillögur',

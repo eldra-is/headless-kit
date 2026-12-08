@@ -535,9 +535,16 @@ import { isIS } from '@eldrajs/ui/messages/is-IS';
   news, and the storefront should read the stock again and put Add to cart back), `closed` (the
   form hides), `rate-limited`, `spam-check`, `refused` or `unavailable`. Changing `variantId`
   starts the form over.
+- **A drop.** Pass `dropId` (`catalog.getProductDrop(productId)`'s `id`, while its `phase` is
+  `UPCOMING` or `EARLY_ACCESS`, as sign-ups run until the launch) instead of `variantId`: the form reads `notice(undefined, { kind: 'DROP' })`, heads
+  itself "Coming soon", signs up to the drop's waiting list, and says the mail comes when the shopper can buy, before
+  everyone else. Pass the drop's `quantity` and `launchAt` too and it states them in a line under
+  the heading ("100 units go on sale on Dec 12 at 12:00.", Iceland time; `notifyMeDropLine`), as the
+  law asks a limited offer to state its number; without them the page must say it. Once the drop
+  is open to everyone it shows that as news and emits `launched`.
 - **Heading.** `heading` defaults to the `notifyMeHeading` message ("Sold out"); pass your own,
   or `null` for none, when the page already says it. `headingLevel` picks its element.
-- **Styling.** `classes` takes the parts in `NotifyMeFormPart`: `sentence`, `turnstile`, `inStock`,
+- **Styling.** `classes` takes the parts in `NotifyMeFormPart`: `dropLine`, `sentence`, `turnstile`, `inStock`,
   `success`, `successTitle`, `successMessage` and `changeEmail` are its own; `form`, `heading` and
   `error` reach `FormLayout`; `field` the `FieldWrapper`, `control` the `Input`, `newsletter` the
   `Checkbox`, `submit` the full-width `Button`. The `success` slot takes

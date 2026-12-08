@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { EldraWaitlistNotice } from '@eldrajs/sdk';
+import { numberFormat } from '@eldrajs/sdk/format';
+import { dateTimeFormat } from '@eldrajs/sdk/format/date';
 import { computed, nextTick, onMounted, ref, watch, type ComponentPublicInstance } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useMessages } from '../../composables/useMessages';
@@ -22,6 +24,10 @@ import type {
 const eldra = useEldraScope();
 
 const props = withDefaults(defineProps<NotifyMeFormProps>(), {
+  variantId: undefined,
+  dropId: undefined,
+  quantity: undefined,
+  launchAt: undefined,
   notice: undefined,
   pagePath: undefined,
   heading: undefined,
@@ -80,7 +86,10 @@ const turnstile = useTurnstile(turnstileKey, turnstileRoot);
 onMounted(async () => {
   if (props.notice !== undefined) return;
   try {
-    fetched.value = await props.client.waitlists.notice();
+    fetched.value = await props.client.waitlists.notice(
+      undefined,
+      props.dropId ? { kind: 'DROP' } : undefined
+    );
   } catch (cause) {
     emit('error', { reason: 'unavailable', cause });
   }
@@ -92,7 +101,7 @@ function startOver(): void {
   formError.value = undefined;
 }
 
-watch(() => props.variantId, startOver);
+watch(() => [props.variantId, props.dropId], startOver);
 watch(email, () => {
   emailError.value = undefined;
 });
@@ -124,6 +133,7 @@ function problemOf(error: unknown): {
 function failureOf(error: unknown): NotifyMeFormFailureReason {
   const problem = problemOf(error);
   if (problem.errorId === 'MARKETING_WAITLIST_IN_STOCK') return 'in-stock';
+  if (problem.errorId === 'MARKETING_WAITLIST_DROP_LAUNCHED') return 'launched';
   if (problem.errorId === 'MARKETING_WAITLIST_CLOSED') return 'closed';
   if (problem.status === 429) return 'rate-limited';
   if (problem.status === 400) return problem.field === 'turnstileToken' ? 'spam-check' : 'refused';
@@ -133,7 +143,7 @@ function failureOf(error: unknown): NotifyMeFormFailureReason {
 function showFailure(reason: NotifyMeFormFailureReason, error: unknown): void {
   const problem = problemOf(error);
   if (reason === 'closed') closed.value = true;
-  else if (reason === 'in-stock') inStock.value = true;
+  else if (reason === 'in-stock' || reason === 'launched') inStock.value = true;
   else if (reason === 'refused' && problem.field === 'email') {
     emailError.value = m.value.formInvalidEmail;
   } else if (reason === 'spam-check') {
@@ -163,7 +173,7 @@ async function onSubmit({ event }: { event: SubmitEvent }): Promise<void> {
   try {
     await props.client.waitlists.join({
       productId: props.productId,
-      variantId: props.variantId,
+      ...(props.dropId ? { dropId: props.dropId } : { variantId: props.variantId }),
       email: address,
       locale: props.locale,
       pagePath: props.pagePath ?? window.location.pathname,
@@ -187,11 +197,41 @@ async function onSubmit({ event }: { event: SubmitEvent }): Promise<void> {
 }
 
 const successTitle = computed(() => m.value.formPendingTitle);
-const successMessage = computed(() => m.value.notifyMePendingMessage);
+const successMessage = computed(() =>
+  props.dropId ? m.value.notifyMeDropPendingMessage : m.value.notifyMePendingMessage
+);
+const inStockText = computed(() =>
+  props.dropId ? m.value.notifyMeDropOpen : m.value.notifyMeInStock
+);
 const submitText = computed(() => props.submitLabel ?? m.value.notifyMeSubmit);
 const headingText = computed(() =>
-  props.heading === null ? undefined : (props.heading ?? m.value.notifyMeHeading)
+  props.heading === null
+    ? undefined
+    : (props.heading ?? (props.dropId ? m.value.notifyMeDropHeading : m.value.notifyMeHeading))
 );
+
+const dropLine = computed(() => {
+  if (!props.dropId) return undefined;
+  const quantity =
+    props.quantity !== undefined && props.quantity > 0
+      ? numberFormat(props.locale).format(props.quantity)
+      : undefined;
+  const launch = props.launchAt ? new Date(props.launchAt) : undefined;
+  const opens = launch && !Number.isNaN(launch.getTime()) ? launch : undefined;
+  if (!quantity && !opens) return undefined;
+  const day =
+    opens && dateTimeFormat(props.locale, { day: 'numeric', month: 'short' }).format(opens);
+  const time =
+    opens &&
+    dateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+      opens
+    );
+  return m.value.notifyMeDropLine(quantity, day, time);
+});
+const dropLineClass = computed(() => [
+  'eldra:text-body eldra:text-text eldra:font-medium',
+  props.classes?.dropLine,
+]);
 
 const sentenceClass = computed(() => [
   'eldra:text-body-sm eldra:text-muted',
@@ -232,7 +272,7 @@ const changeEmailClass = computed(() => ['eldra:justify-self-start', props.class
       role="status"
       :class="noticeClass"
     >
-      {{ m.notifyMeInStock }}
+      {{ inStockText }}
     </p>
 
     <div
@@ -286,6 +326,15 @@ const changeEmailClass = computed(() => ['eldra:justify-self-start', props.class
       <template v-if="formError" #errorSummary>
         <p :data-eldra-scope="eldra.scope" class="eldra:m-0">{{ formError }}</p>
       </template>
+
+      <p
+        v-if="dropLine"
+        :data-eldra-scope="eldra.scope"
+        data-part="dropLine"
+        :class="dropLineClass"
+      >
+        {{ dropLine }}
+      </p>
 
       <p
         v-if="sentence"

@@ -259,6 +259,96 @@ describe('NotifyMeForm', () => {
   });
 });
 
+describe('NotifyMeForm: a drop', () => {
+  const dropProps = { variantId: undefined, dropId: 'd-1' };
+
+  it('reads the drop list words and signs up to the drop, not a variant', async () => {
+    const { client, waitlists } = clientWith(async () => ({ status: 'pending' }));
+    const wrapper = mountForm(client, dropProps);
+    await settle();
+    expect(waitlists.notice).toHaveBeenCalledWith(undefined, { kind: 'DROP' });
+    expect(wrapper.find('h2').text()).toBe('Coming soon');
+    await fill(wrapper, 'a@b.is');
+    await submit(wrapper);
+
+    const sent = waitlists.join.mock.calls[0]![0];
+    expect(sent.dropId).toBe('d-1');
+    expect('variantId' in sent).toBe(false);
+    expect(wrapper.find('[data-part="successMessage"]').text()).toContain(
+      'when you can buy, before everyone else'
+    );
+  });
+
+  it('states the quantity and the launch in Iceland time when given, and nothing when not', async () => {
+    const { client } = clientWith(async () => ({ status: 'pending' }));
+    const launch = { quantity: 1200, launchAt: '2026-12-12T12:00:00Z' };
+    const english = mountForm(client, { ...dropProps, ...launch });
+    await settle();
+    expect(english.find('[data-part="dropLine"]').text()).toBe(
+      '1,200 units go on sale on Dec 12 at 12:00.'
+    );
+
+    const icelandic = mountForm(client, {
+      ...dropProps,
+      ...launch,
+      locale: 'is-IS',
+      messages: isIS,
+    });
+    await settle();
+    expect(icelandic.find('[data-part="dropLine"]').text()).toBe(
+      '1.200 stk. fara í sölu 12. des. kl. 12:00.'
+    );
+
+    const quantityOnly = mountForm(client, { ...dropProps, quantity: 100 });
+    await settle();
+    expect(quantityOnly.find('[data-part="dropLine"]').text()).toBe('100 units available.');
+
+    const bare = mountForm(client, dropProps);
+    const variant = mountForm(client, launch);
+    await settle();
+    expect(bare.find('[data-part="dropLine"]').exists()).toBe(false);
+    expect(variant.find('[data-part="dropLine"]').exists()).toBe(false);
+  });
+
+  it('reads the variant list words for a variant', async () => {
+    const { client, waitlists } = clientWith(async () => ({ status: 'pending' }));
+    mountForm(client);
+    await settle();
+    expect(waitlists.notice).toHaveBeenCalledWith(undefined, undefined);
+  });
+
+  it('tells the drop opened as news and emits launched', async () => {
+    const { client } = clientWith(async () => {
+      throw problem(409, 'MARKETING_WAITLIST_DROP_LAUNCHED');
+    });
+    const wrapper = mountForm(client, dropProps);
+    await settle();
+    await fill(wrapper, 'a@b.is');
+    await submit(wrapper);
+    expect(wrapper.find('[data-part="inStock"]').text()).toBe(
+      'This is on sale now. Reload the page to buy it.'
+    );
+    expect(wrapper.find('form').exists()).toBe(false);
+    expect(wrapper.emitted('error')?.[0]?.[0]).toMatchObject({ reason: 'launched' });
+  });
+
+  it('starts over for another drop', async () => {
+    const { client } = clientWith(async () => ({ status: 'pending' }));
+    const wrapper = mountForm(client, dropProps);
+    await settle();
+    await fill(wrapper, 'a@b.is');
+    await submit(wrapper);
+    await wrapper.setProps({ dropId: 'd-2' } as never);
+    expect(wrapper.find('form').exists()).toBe(true);
+  });
+
+  it('has Icelandic words for each drop state', () => {
+    expect(isIS.notifyMeDropHeading).toBe('Væntanlegt');
+    expect(isIS.notifyMeDropPendingMessage).toBeTruthy();
+    expect(isIS.notifyMeDropOpen).toBeTruthy();
+  });
+});
+
 describe('NotifyMeForm: Turnstile', () => {
   const WITH_TURNSTILE: EldraWaitlistNotice = {
     ...NOTICE,

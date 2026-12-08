@@ -125,6 +125,8 @@ export type {
 export type {
   EldraCatalogClient,
   EldraProductDetails,
+  EldraProductDrop,
+  EldraProductDropPhase,
   EldraProductExtensions,
   EldraProductList,
   EldraProductListItem,
@@ -163,6 +165,7 @@ export type {
   EldraFormTokenResult,
   EldraWaitlistJoinInput,
   EldraWaitlistJoinResult,
+  EldraWaitlistKind,
   EldraWaitlistNotice,
   EldraWaitlistsClient,
   EldraHttpClient,

@@ -1,5 +1,5 @@
 {
-  "ui": "@eldrajs/ui#src:08aec53e2698c2fd71f5a0ac09a6507e2a4fcf6641dd029582d498deacbe672b",
+  "ui": "@eldrajs/ui#src:c6228035d97d841532b6e135c8387089c3558cc61fe2c70f99a59c7ee40a8719",
   "blocks": {
     "announcement-bar": "16487ba60e331ca2b86f8559970a5bb8b507f5dcf2214afc1b38fff7c6aa6bd4",
     "article": "65be0343edc901e14adf496566d78976b814a671912acde5dac167a5f3f21357",

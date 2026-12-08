@@ -372,6 +372,19 @@ describe('eldra sdk checkout', () => {
     );
   });
 
+  it("carries a drop's early-access token to the checkout, encoded", async () => {
+    const { client } = platformRecording(() => ({ checkoutUrl: 'https://checkout.eldra.app' }));
+
+    await expect(
+      client.checkout.url({ cartId: 'c', locale: 'is-IS', dropAccessToken: 'a+b/c' })
+    ).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/c?lang=is-IS&dropAccess=a%2Bb%2Fc'
+    );
+    await expect(client.checkout.url({ cartId: 'c', dropAccessToken: '' })).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/c'
+    );
+  });
+
   it('refuses when the platform published no checkout url', async () => {
     const { client } = platformRecording(() => ({ checkoutUrl: null }));
 

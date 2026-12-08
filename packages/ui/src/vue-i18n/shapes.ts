@@ -71,6 +71,15 @@ export const SHAPES: { readonly [K in FunctionMessageKey]: MessageShape } = {
     variants: { '': () => [], date: (sample) => sample },
   },
   perUnit: text('per'),
+  notifyMeDropLine: {
+    params: ['quantity', 'day', 'time'],
+    variant: (quantity, day) => (quantity && day ? undefined : quantity ? 'quantity' : 'launch'),
+    variants: {
+      '': (sample) => sample,
+      quantity: ([quantity]) => [quantity],
+      launch: ([, day, time]) => [undefined, day, time],
+    },
+  },
   rating: { params: ['value', 'count'], count: 'count', numbers: ['value'] },
   reviewCount: counted(),
   resultsCount: withQuery,
