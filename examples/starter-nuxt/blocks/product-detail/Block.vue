@@ -46,12 +46,10 @@ import {
   Badge,
   Button,
   Container,
-  Dialog,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
+  NotifyMeForm,
   Price,
   QuantityStepper,
   Rating,
@@ -59,7 +57,6 @@ import {
   StockBadge,
   VariantPicker,
   useToast,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
 import { EldraRichText, useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
@@ -414,8 +411,8 @@ const variantAvailable = computed(() =>
  * (`gateway.ts` reads real inventory for it), but the cart service is the one that actually
  * commits it: when the two disagree, the cart has just proved it knows something the read did not,
  * and continuing to offer a button that cannot work is the worse of the two errors. So the page
- * holds that one fact locally and shows the sold-out state the spec already defines — Notify me, the
- * sold-out line, no stepper — rather than inventing a fifth state for it.
+ * holds that one fact locally and shows the sold-out state the spec already defines — the notify-me
+ * form, the sold-out line, no stepper — rather than inventing a fifth state for it.
  *
  * Dropped as soon as anything fresher could contradict it: a product read that came back *different*
  * — which is exactly what "the refresh said otherwise" means, since a refresh that changes nothing
@@ -494,7 +491,6 @@ const cartBusy = computed(
 const addToCartLabel = computed(() => {
   if (notSoldAnywhere.value) return t('currency.notSoldIn', { currency: defaultCurrency.value });
   if (notSold.value) return t('currency.shopIn', { currency: defaultCurrency.value });
-  if (soldOut.value) return t('product.notifyMe');
   if (isBackorder.value) return t('product.backorder');
   return t('product.addToCart', { price: formattedPrice.value });
 });
@@ -503,8 +499,8 @@ const addToCartShowsPrice = computed(
   () => !notSoldAnywhere.value && !notSold.value && !soldOut.value && !isBackorder.value
 );
 /**
- * The button's live availability marker: the sold-out state decides what it does (Notify me rather
- * than Add to cart), so a router can tell the baked state from the current one.
+ * The button's live availability marker: sold out, the button is hidden and the notify-me form takes
+ * its place, but it stays in the markup so a router can tell the baked state from the current one.
  */
 const addToCartLive = computed(() =>
   product.value === null
@@ -604,11 +600,7 @@ async function primaryAction(): Promise<void> {
     else storefront.currency.chooseBase();
     return;
   }
-  if (storefront.currency.pending.value) return;
-  if (soldOut.value) {
-    notifyOpen.value = true;
-    return;
-  }
+  if (storefront.currency.pending.value || soldOut.value) return;
   const buyable = product.value;
   // Both ids, because the backend resolves the pair (`app/storefront/cart.ts`'s `CartAddInput`). A
   // product read that answered no buyable variant has nothing to add — `mapProductDetails` leaves
@@ -641,49 +633,14 @@ async function primaryAction(): Promise<void> {
 }
 
 /* ------------------------------------------------------------------------- */
-/* Back-in-stock dialog                                                      */
+/* Back in stock                                                             */
 /* ------------------------------------------------------------------------- */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const waitlistClient = { waitlists: storefront.waitlists };
 
-const notifyOpen = ref(false);
-const notifyEmail = ref('');
-const notifyError = ref<string | null>(null);
-const notifySubmitting = ref(false);
-const notifySucceeded = ref(false);
-
-/** `FormLayout` refuses to emit `submit` while any field still carries `aria-invalid` (see its own
- *  doc comment), so the error clears as soon as the value changes rather than only on the next
- *  successful submit — the same shape the `newsletter` block documents. */
-watch(notifyEmail, () => {
-  notifyError.value = null;
-});
-watch(notifyOpen, (open) => {
-  if (open) return;
-  notifyError.value = null;
-  notifySucceeded.value = false;
-  notifyEmail.value = '';
-});
-
-async function submitNotify(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
-  if (notifySubmitting.value) return;
-  const email = String(payload.data.get('email') ?? '').trim();
-  if (!EMAIL_PATTERN.test(email)) {
-    notifyError.value = t('product.notifyInvalid');
-    return;
-  }
-  const variantId = product.value?.variantId;
-  if (variantId === undefined || variantId === '') return;
-  notifySubmitting.value = true;
-  const ack = await storefront.catalog.notifyBackInStock({ email, variantId });
-  notifySubmitting.value = false;
-  if (ack.ok) {
-    notifySucceeded.value = true;
-    return;
-  }
-  notifyError.value =
-    ack.reason === 'unsupported' ? t('product.notifyUnsupported') : t('product.notifyInvalid');
+/** The form says the variant came back; read the product again so Add to cart returns. */
+function onNotifyError(failure: { reason: string }): void {
+  if (failure.reason === 'in-stock') void productResult.refresh();
 }
 
 /* ------------------------------------------------------------------------- */
@@ -923,7 +880,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                   <EldraIcon name="heart" size="md" />
                 </template>
               </Button>
-              <div ref="addToCartEl" class="min-w-max flex-1">
+              <div v-show="!soldOut" ref="addToCartEl" class="min-w-max flex-1">
                 <Button
                   type="submit"
                   variant="primary"
@@ -935,9 +892,6 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                   :label="addToCartLabel"
                   v-bind="addToCartLive"
                 >
-                  <template v-if="soldOut" #leadingIcon>
-                    <EldraIcon name="mail" size="md" />
-                  </template>
                   <!-- One wrapping span, so the label stays one inline run inside the button. -->
                   <I18nT
                     v-if="addToCartShowsPrice"
@@ -956,6 +910,20 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
               {{ t('currency.cartWillSwitch', { currency: defaultCurrency }) }}
             </p>
           </form>
+
+          <!-- Outside the buy form, which is a form of its own; it draws nothing until the shop's
+               words load, and nothing at all while the shop takes no back-in-stock sign-ups. -->
+          <NotifyMeForm
+            v-if="soldOut && !notSold && product.variantId !== ''"
+            data-eldra-notify-me
+            :client="waitlistClient"
+            :product-id="product.productId"
+            :variant-id="product.variantId"
+            :locale="storefront.waitlists.locale()"
+            :heading="t('product.notifyHeading')"
+            :heading-level="2"
+            @error="onNotifyError"
+          />
 
           <ul
             v-if="perks.length > 0"
@@ -1025,7 +993,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
       </div>
 
       <StickyBuyBar
-        v-if="stickyBarEnabled && !notSold"
+        v-if="stickyBarEnabled && !notSold && !soldOut"
         :target="addToCartTarget"
         :title="product.title"
         :meta="
@@ -1038,36 +1006,6 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
         :pending="cartBusy"
         @add="primaryAction"
       />
-
-      <Dialog v-model="notifyOpen" :title="t('product.notifyTitle')" size="sm">
-        <!-- Mounted before the sign-up is sent, and empty until there is something to say, so the
-             confirmation is announced when it lands rather than appearing silently (4.1.3). -->
-        <div role="status">
-          <p v-if="notifySucceeded" class="text-text">{{ t('product.notifySuccess') }}</p>
-        </div>
-        <FormLayout
-          v-if="!notifySucceeded"
-          novalidate
-          :submitting="notifySubmitting"
-          @submit="submitNotify"
-        >
-          <FieldWrapper :label="t('product.notifyEmail')" :error="notifyError ?? undefined">
-            <Input
-              v-model="notifyEmail"
-              type="email"
-              name="email"
-              autocomplete="email"
-              required
-              autofocus
-            />
-          </FieldWrapper>
-          <template #actions>
-            <Button type="submit" variant="primary" :label="t('product.notifySubmit')">
-              {{ t('product.notifySubmit') }}
-            </Button>
-          </template>
-        </FormLayout>
-      </Dialog>
     </Container>
   </Section>
 

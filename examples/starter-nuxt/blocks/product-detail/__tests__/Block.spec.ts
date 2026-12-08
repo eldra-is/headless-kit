@@ -120,6 +120,13 @@ function statusLine(wrapper: Wrapper) {
 function addToCart(wrapper: Wrapper) {
   return wrapper.get('button[type="submit"]');
 }
+/** Sold out, Add to cart stays in the markup for its live marker, hidden, and the notify-me form shows. */
+function showsNotifyMe(wrapper: Wrapper): boolean {
+  return (
+    addToCart(wrapper).element.closest('[style*="display: none"]') !== null &&
+    wrapper.find('[data-eldra-notify-me]').exists()
+  );
+}
 /**
  * One option as a storefront would hand it over: the merchant's facts, with `type` **derived** by the
  * same function both storefront sources use. Writing `type` by hand here would make every render
@@ -276,7 +283,7 @@ describe('add to cart feedback', () => {
     expect(toasts()).toEqual([{ title: 'This item is out of stock.', variant: 'danger' }]);
     // …and the page stops offering a button that cannot work: the spec's own sold-out state.
     expect(statusLine(wrapper).text()).toContain('Sold out in Oat / XS');
-    expect(addToCart(wrapper).text()).toContain('Notify me');
+    expect(showsNotifyMe(wrapper)).toBe(true);
     expect(wrapper.find('[role="spinbutton"]').exists()).toBe(false);
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
@@ -329,7 +336,7 @@ describe('add to cart feedback', () => {
     await wrapper.get('form').trigger('submit');
     await flushPromises();
     await nextTick();
-    expect(addToCart(wrapper).text()).toContain('Notify me');
+    expect(showsNotifyMe(wrapper)).toBe(true);
 
     // Another variant chosen is not the variant the backend refused.
     await optionByLabel(wrapper, 'L').setValue();
@@ -1017,12 +1024,12 @@ describe('product-detail block', () => {
       expect(statusLine(off).text()).toContain('In stock, ready to ship');
     });
 
-    it('swaps the button for Notify me and hides the stepper when sold out, axe-clean', async () => {
+    it('hides Add to cart and the stepper for the notify-me form when sold out, axe-clean', async () => {
       const wrapper = await mountReady(mock, {
         storefront: storefrontWith({ stock: 'out', inventory: 0 }),
       });
       expect(statusLine(wrapper).text()).toContain('Sold out in Oat / XS');
-      expect(addToCart(wrapper).text()).toContain('Notify me');
+      expect(showsNotifyMe(wrapper)).toBe(true);
       expect(wrapper.find('[role="spinbutton"]').exists()).toBe(false);
       expect(await axe(wrapper.element)).toHaveNoViolations();
     });
@@ -1271,69 +1278,75 @@ describe('product-detail block', () => {
     expect(wrapper.find('button[aria-pressed]').exists()).toBe(false);
   });
 
-  describe('back-in-stock dialog', () => {
+  describe('back in stock', () => {
     const soldOut = () => storefrontWith({ stock: 'out', inventory: 0 });
+    const notifyForm = (wrapper: Wrapper) => wrapper.get('[data-eldra-notify-me] form');
 
-    async function open(wrapper: Wrapper) {
-      const button = addToCart(wrapper);
-      button.element.focus();
-      await wrapper.get('form').trigger('submit');
-      await nextTick();
-      return button;
-    }
-
-    it('opens on Notify me, focuses the email field, and Esc returns focus', async () => {
+    it('mounts the notify-me form on a sold-out variant with the shop’s words, axe-clean', async () => {
       const wrapper = await mountReady(mock, { storefront: soldOut() });
-      const opener = await open(wrapper);
-
-      const dialog = wrapper.get('dialog[aria-labelledby]');
-      expect(dialog.attributes('open')).toBe('');
-      await flushPromises();
-      await nextTick();
-      const email = dialog.get<HTMLInputElement>('input[type="email"]');
-      expect(document.activeElement).toBe(email.element);
+      const form = wrapper.get('[data-eldra-notify-me]');
+      expect(form.get('h2').text()).toBe('Get an email when it is back');
+      expect(form.text()).toContain("We'll email you a link to confirm your address");
+      expect(form.text()).toContain('news and offers from Northwind Goods');
+      expect(wrapper.find('dialog input[type="email"]').exists()).toBe(false);
       expect(await axe(wrapper.element)).toHaveNoViolations();
-
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      await new Promise((resolve) => setTimeout(resolve));
-      await nextTick();
-      expect(wrapper.get('dialog[aria-labelledby]').attributes('open')).toBeUndefined();
-      expect(document.activeElement).toBe(opener.element);
     });
 
-    it('refuses a malformed address before anything is sent', async () => {
-      const wrapper = await mountReady(mock, { storefront: soldOut() });
-      await open(wrapper);
-      const dialog = wrapper.get('dialog[aria-labelledby]');
-      await dialog.get('input[type="email"]').setValue('not-an-address');
-      await dialog.get('form').trigger('submit');
-      await flushPromises();
-      expect(dialog.text()).toContain('Enter an email address like name@example.com.');
+    it('draws no notify-me form for a variant in stock', async () => {
+      const wrapper = await mountReady(mock);
+      expect(wrapper.find('[data-eldra-notify-me]').exists()).toBe(false);
+      expect(addToCart(wrapper).element.closest('[style*="display: none"]')).toBeNull();
     });
 
-    it('confirms a successful sign-up', async () => {
-      const wrapper = await mountReady(mock, { storefront: soldOut() });
-      await open(wrapper);
-      const dialog = wrapper.get('dialog[aria-labelledby]');
-      await dialog.get('input[type="email"]').setValue('maren@example.com');
-      await dialog.get('form').trigger('submit');
-      await flushPromises();
-      expect(dialog.text()).toContain('we will email you as soon as it is back');
-    });
-
-    it('explains a store that does not support back-in-stock emails', async () => {
+    it('signs up through the platform’s waitlists with the variant and the page’s locale', async () => {
       const storefront = soldOut();
-      storefront.catalog.notifyBackInStock = async () => ({
-        ok: false as const,
-        reason: 'unsupported' as const,
-      });
+      const join = vi.spyOn(storefront.waitlists, 'join');
       const wrapper = await mountReady(mock, { storefront });
-      await open(wrapper);
-      const dialog = wrapper.get('dialog[aria-labelledby]');
-      await dialog.get('input[type="email"]').setValue('maren@example.com');
-      await dialog.get('form').trigger('submit');
+      await notifyForm(wrapper).get('input[type="email"]').setValue('maren@example.com');
+      await notifyForm(wrapper).trigger('submit');
       await flushPromises();
-      expect(dialog.text()).toContain('Back-in-stock emails are not set up for this store yet.');
+
+      expect(join).toHaveBeenCalledTimes(1);
+      expect(join.mock.calls[0]![0]).toMatchObject({
+        email: 'maren@example.com',
+        locale: 'en-US',
+        noticeVersion: '2026-12-07',
+        newsletter: false,
+      });
+      expect(join.mock.calls[0]![0].productId).not.toBe('');
+      expect(join.mock.calls[0]![0].variantId).not.toBe('');
+      expect(wrapper.get('[data-eldra-notify-me]').text()).toContain('maren@example.com');
+    });
+
+    it('reads the product again when the form learns the variant is back', async () => {
+      const source = soldOut();
+      const refresh = vi.fn(async () => undefined);
+      const storefront = {
+        ...source,
+        catalog: {
+          ...source.catalog,
+          product: (handle: Parameters<typeof source.catalog.product>[0]) => ({
+            ...source.catalog.product(handle),
+            refresh,
+          }),
+        },
+        waitlists: {
+          ...source.waitlists,
+          join: async () => {
+            throw Object.assign(new Error('in stock'), {
+              status: 409,
+              errorId: 'MARKETING_WAITLIST_IN_STOCK',
+            });
+          },
+        },
+      };
+      const wrapper = await mountReady(mock, { storefront });
+      await notifyForm(wrapper).get('input[type="email"]').setValue('maren@example.com');
+      await notifyForm(wrapper).trigger('submit');
+      await flushPromises();
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(wrapper.get('[data-eldra-notify-me]').text()).toContain('This is back in stock.');
     });
   });
 

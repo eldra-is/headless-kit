@@ -471,6 +471,7 @@ export interface EldraClient {
   orders: EldraOrdersClient;
   platform: EldraPlatformClient;
   forms: EldraFormsClient;
+  waitlists: EldraWaitlistsClient;
   checkout: EldraCheckoutClient;
   inventory: EldraInventoryClient;
   customer: EldraCustomerClient;
@@ -841,6 +842,7 @@ export interface EldraProblemErrors {
   SALES_ORDER_LINE_INVALID: { variantId: string };
   ORDER_PRODUCT_UNAVAILABLE: { variantIds: string[]; itemIds: string[] };
   SHIPPING_CART_NOT_EXPORTABLE: { itemIds: string[] };
+  MARKETING_WAITLIST_INVALID: { field: string; detail: string };
 }
 
 /** A problem's `errorId`: the ids above, or any other the gateway answers. */
@@ -993,6 +995,57 @@ export type EldraFormSubmitResult =
 
 export interface EldraFormTokenResult {
   status: 'confirmed' | 'unsubscribed';
+}
+
+/** The words a "notify me" form shows (web contract 6.34.0). Only `show` is present when it is `false`. */
+export interface EldraWaitlistNotice {
+  /** `false` while the shop takes no back-in-stock sign-ups: draw no form. */
+  show: boolean;
+  /** Send it back as `noticeVersion`; the platform keeps that version's words as proof of consent. */
+  version?: string;
+  /** Shown above the email field, keyed by locale (`is-IS`, `en-US`). */
+  sentence?: Record<string, string>;
+  /** The label of the separate, unticked newsletter box, keyed by locale; it names the shop. */
+  newsletterLabel?: Record<string, string>;
+  /** Cloudflare Turnstile site key when the shop's site asks for the spam check; send its token as `turnstileToken`. */
+  turnstileSiteKey?: string | null;
+}
+
+export interface EldraWaitlistJoinInput {
+  productId: string;
+  /** The sold-out variant. */
+  variantId: string;
+  email: string;
+  /** The language of the confirmation mail and the back-in-stock mail. */
+  locale?: string;
+  /** The product page's path, starting with one `/`; the back-in-stock mail links to it. */
+  pagePath?: string;
+  /** `version` from `notice()`. */
+  noticeVersion: string;
+  /** The newsletter box; ticked, confirming the mailed link also signs the address up. */
+  newsletter?: boolean;
+  /** The Turnstile token, when the notice carried `turnstileSiteKey`. */
+  turnstileToken?: string;
+  /** The honeypot field's value, which a person never fills. */
+  hp?: string;
+  /** The form's site; without it, the client's `siteId`. An organisation with several sites must name one. */
+  siteId?: string;
+}
+
+/** Always `pending`, whether or not the address was already on the list, so the answer tells nobody who waits. */
+export interface EldraWaitlistJoinResult {
+  status: 'pending';
+}
+
+/** Back-in-stock sign-ups (`MARKETING`); `join` rejects with `EldraHttpError`: 400 `MARKETING_WAITLIST_INVALID` (a bad field, the spam check on `turnstileToken`, or `siteId` when an organisation with several sites names none), 404 `MARKETING_WAITLIST_VARIANT_NOT_FOUND`, 409 `MARKETING_WAITLIST_IN_STOCK` or `MARKETING_WAITLIST_CLOSED`, 429. */
+export interface EldraWaitlistsClient {
+  /** `GET /marketing/v1/waitlists/notice`. */
+  notice(context?: EldraRequestContext): Promise<EldraWaitlistNotice>;
+  /** `POST /marketing/v1/waitlists`. */
+  join(
+    input: EldraWaitlistJoinInput,
+    context?: EldraRequestContext
+  ): Promise<EldraWaitlistJoinResult>;
 }
 
 /**

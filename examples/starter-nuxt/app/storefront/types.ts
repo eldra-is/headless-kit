@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from 'vue';
-import type { EldraClient } from '@eldrajs/sdk';
+import type { EldraClient, EldraWaitlistsClient } from '@eldrajs/sdk';
 // Type-only, so nothing of the Nuxt module (a build-time entry that reaches for `@nuxt/kit` and
 // `node:fs`) can reach an app bundle or a Storybook story through this import.
 import type { StoreCommerce } from '@eldrajs/theme-nuxt/commerce';
@@ -770,7 +770,15 @@ export interface StorefrontCatalog {
    * pending/error/refresh life cycle.
    */
   volatileByIds(ids: string[]): Promise<VolatileSnapshot[]>;
-  notifyBackInStock(input: { email: string; variantId: string }): Promise<StorefrontAck>;
+}
+
+/**
+ * Back-in-stock sign-ups, the platform's own (`client.waitlists`): what `@eldrajs/ui`'s
+ * `NotifyMeForm` reads and posts through, plus the locale its words and mails are in.
+ */
+export interface StorefrontWaitlists extends Pick<EldraWaitlistsClient, 'notice' | 'join'> {
+  /** The page's active content locale, the default included. */
+  locale(): string;
 }
 
 /** The field types a form definition carries (the platform's `site/v1/forms` contract). */
@@ -935,6 +943,7 @@ export interface StorefrontSource {
   search: StorefrontSearch;
   orders: StorefrontOrders;
   forms: StorefrontForms;
+  waitlists: StorefrontWaitlists;
   wishlist: WishlistStore;
   history: HistoryStore;
 }

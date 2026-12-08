@@ -383,3 +383,32 @@ describe('forms.submit', () => {
     });
   });
 });
+
+describe('waitlists', () => {
+  it('reads the notice and posts a sign-up to the platform, never to formsEndpoint', async () => {
+    const { storefront, requests } = setup(
+      (request) =>
+        request.method === 'GET' ? { show: true, version: 'v1' } : { status: 'pending' },
+      { formsEndpoint: 'https://forms.example.test/submit', formLocale: () => 'is-IS' }
+    );
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    expect(await storefront.waitlists.notice()).toEqual({ show: true, version: 'v1' });
+    const input = {
+      productId: 'p-1',
+      variantId: 'v-1',
+      email: 'a@b.is',
+      locale: storefront.waitlists.locale(),
+      noticeVersion: 'v1',
+    };
+    expect(await storefront.waitlists.join(input)).toEqual({ status: 'pending' });
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://api.example.test/api/marketing/v1/waitlists/notice',
+      'POST https://api.example.test/api/marketing/v1/waitlists',
+    ]);
+    expect(JSON.parse(requests[1]!.body as string)).toEqual({ ...input, locale: 'is-IS' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});

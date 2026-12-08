@@ -3,6 +3,7 @@ import { starterFormSeeds } from '../formSeeds';
 import { localizeFormDefinition } from './forms';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
 import { createCurrencyStore } from './currency';
+import type { EldraWaitlistNotice } from '@eldrajs/sdk';
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import { createHistoryStore, createWishlistStore } from './history';
 import { roundMoney } from './money';
@@ -21,7 +22,7 @@ import {
   type CategoryRow,
 } from './categories';
 import type {
-  StorefrontAck,
+  StorefrontWaitlists,
   StorefrontCartLine,
   StorefrontCartTotals,
   StorefrontCatalog,
@@ -1330,6 +1331,22 @@ export const DEMO_STORE_AMOUNTS: StoreAmounts = {
   freeShippingThreshold: { USD: 8000, EUR: 7500, ISK: 15000 },
 };
 
+/** The words the demo shop's "notify me" form shows, as the platform's notice read answers them. */
+export const DEMO_WAITLIST_NOTICE: EldraWaitlistNotice = {
+  show: true,
+  version: '2026-12-07',
+  sentence: {
+    'is-IS':
+      'Við sendum þér póst til að staðfesta netfangið. Þú færð svo einn póst þegar varan kemur aftur.',
+    'en-US':
+      "We'll email you a link to confirm your address, then one email when this is back in stock.",
+  },
+  newsletterLabel: {
+    'is-IS': 'Já takk, sendið mér líka fréttir og tilboð frá Northwind Goods í tölvupósti',
+    'en-US': 'Yes, also send me news and offers from Northwind Goods by email',
+  },
+};
+
 export interface DemoStorefrontOptions {
   orderStatus?: StorefrontOrderStatus;
   /** What the demo store sells in; `DEMO_COMMERCE` by default, `null` for a store that publishes
@@ -1339,7 +1356,7 @@ export interface DemoStorefrontOptions {
   query?: string;
   collectionHandle?: string;
   productHandle?: string;
-  /** Makes `forms.submit` (and `catalog.notifyBackInStock`) fail, for the "service is down" states. */
+  /** Makes `forms.submit` and `waitlists.join` fail, for the "service is down" states. */
   failForms?: boolean;
   /** The locale the demo forms are written in; `en-US` by default. */
   formLocale?: string;
@@ -1406,11 +1423,6 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
       }
     },
   });
-
-  async function ack(): Promise<StorefrontAck> {
-    await nextTick();
-    return options.failForms ? { ok: false, reason: 'failed' } : { ok: true };
-  }
 
   const catalog: StorefrontCatalog = {
     product: (handle) =>
@@ -1511,7 +1523,16 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
           .filter((product): product is StorefrontProductListItem => Boolean(product))
       ),
     volatileByIds: (ids) => Promise.resolve(demoVolatileSnapshots(ids)),
-    notifyBackInStock: () => ack(),
+  };
+
+  const waitlists: StorefrontWaitlists = {
+    notice: async () => DEMO_WAITLIST_NOTICE,
+    join: async () => {
+      await nextTick();
+      if (options.failForms) throw Object.assign(new Error('unavailable'), { status: 503 });
+      return { status: 'pending' };
+    },
+    locale: () => options.formLocale ?? 'en-US',
   };
 
   const search: StorefrontSearch = {
@@ -1583,6 +1604,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     search,
     orders,
     forms,
+    waitlists,
     wishlist: createWishlistStore(),
     history: createHistoryStore({
       initialRecentlyViewed: options.recentlyViewed ?? DEFAULT_RECENTLY_VIEWED,

@@ -1584,7 +1584,8 @@ describe('prerendered commerce data on the generated static site', () => {
 
     it.each([
       ['a collection page’s card', collectionPage, enUS.ui.soldOut],
-      ['a product page', productPage, enUS.product.notifyMe],
+      // Empty: a product page's Add to cart stays in the markup, hidden, when it sells out.
+      ['a product page', productPage, ''],
     ])(
       'hydrates %s sold out since the build as built, then shows it sold out',
       async (_name, path, soldOutText) => {
@@ -1608,6 +1609,19 @@ describe('prerendered commerce data on the generated static site', () => {
             await route.fulfill({ status: 404 });
           }
         );
+        // A sold-out product page reads the notify-me words; a fulfilled document counts as public to
+        // Chromium, which then refuses its reads of the loopback gateway, so this one is answered here.
+        await page.route(
+          (url) => url.pathname === '/marketing/v1/waitlists/notice',
+          async (route) => {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+              body: JSON.stringify({ show: false }),
+            });
+          }
+        );
         // The served URL itself: the host's 308 to the slash is the static server's, as ever.
         await page.route(`${statics.origin}${path}/`, async (route) => {
           const response = await route.fetch();
@@ -1619,7 +1633,9 @@ describe('prerendered commerce data on the generated static site', () => {
           await page.waitForFunction(
             ([selector, text]) =>
               [...document.querySelectorAll(selector!)].some((node) =>
-                (node.textContent ?? '').includes(text!)
+                text === ''
+                  ? node.closest('[style*="display: none"]') !== null
+                  : (node.textContent ?? '').includes(text!)
               ),
             [marked, soldOutText],
             { timeout: 5000 }

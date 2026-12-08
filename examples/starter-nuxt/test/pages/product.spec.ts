@@ -13,7 +13,7 @@
 // own module doc comment), leaving 6, and the fixture's `limit` of 4 shows the first four — which
 // is where `RELATED_COUNT` below comes from. The product's own gallery has 2 images
 // (`buildFullProduct`: `[demoImage(index + 1, …), demoImage(index + 7, …)]`), and its `colour`
-// option carries one unavailable value ("Moss") used below to reach the back-in-stock dialog.
+// option carries one unavailable value ("Moss") used below to reach the back-in-stock form.
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../support/axe';
@@ -291,29 +291,26 @@ describe('product sample page', () => {
       wrapper.unmount();
     });
 
-    it('back-in-stock dialog: Notify me on an unavailable colour opens a dialog and Esc returns focus', async () => {
+    it('back in stock: an unavailable colour shows the notify-me form, and a keyboard signs up', async () => {
       const wrapper = await mountProductPage();
       // "Moss" is the demo catalogue's one unavailable colour value (app/storefront/demo.ts);
       // sold-out options are never disabled (VariantPicker), so selecting it is a real user path.
-      const moss = wrapper.get('input[type="radio"][value="moss"]');
-      await moss.setValue();
+      await wrapper.get('input[type="radio"][value="moss"]').setValue();
       await flushPromises();
 
-      const notifyButton = wrapper.get('button[type="submit"]');
-      expect(notifyButton.text()).toContain('Notify me');
-      notifyButton.element.focus();
-      await notifyButton.trigger('click');
+      const form = wrapper.get('[data-eldra-notify-me] form');
+      const email = form.get<HTMLInputElement>('input[type="email"]');
+      email.element.focus();
+      expect(document.activeElement).toBe(email.element);
+      await email.setValue('maren@example.com');
+      // Enter in the field submits its own form, never the buy form around Add to cart.
+      await form.trigger('submit');
       await flushPromises();
 
-      const dialog = wrapper.get('dialog[aria-labelledby]');
-      expect(dialog.attributes('open')).toBe('');
-
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      await new Promise((resolve) => setTimeout(resolve));
-      await flushPromises();
-
-      expect(wrapper.get('dialog[aria-labelledby]').attributes('open')).toBeUndefined();
-      expect(document.activeElement).toBe(notifyButton.element);
+      const success = wrapper.get('[data-eldra-notify-me] [data-part="success"]');
+      expect(document.activeElement).toBe(success.element);
+      expect(success.text()).toContain('maren@example.com');
+      expect(await axe(wrapper.element)).toHaveNoViolations();
       wrapper.unmount();
     });
   });

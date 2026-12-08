@@ -688,3 +688,41 @@ const { data: contact } = await useAsyncData('form:contact', () => eldra.forms.g
 ::: tip
 Pass `definition` rather than only `form-key`. Then the form is in the first HTML, and shoppers never see it load.
 :::
+
+## NotifyMeForm
+
+`NotifyMeForm` is the "notify me" form for a sold-out product. The shopper gives an email address, confirms it from a mailed link, and gets one email when the product is back in stock. There is no live example here, because it needs the Eldra SDK and a shop that takes back-in-stock sign-ups.
+
+```vue
+<script setup lang="ts">
+import { createEldraClient } from '@eldrajs/sdk';
+import { NotifyMeForm } from '@eldrajs/ui';
+
+const eldra = createEldraClient({ orgId: useRuntimeConfig().public.eldraOrgId });
+</script>
+
+<template>
+  <NotifyMeForm
+    v-if="soldOut"
+    :client="eldra"
+    :product-id="product.id"
+    :variant-id="variant.id"
+    locale="is-IS"
+  />
+</template>
+```
+
+| Prop           | Default     | What it does                                                               |
+| -------------- | ----------- | -------------------------------------------------------------------------- |
+| `client`       | required    | The Eldra SDK client. It reads the shop's words and sends the sign-up.     |
+| `product-id`   | required    | The product the sold-out variant belongs to.                               |
+| `variant-id`   | required    | The sold-out variant. Changing it starts the form over.                    |
+| `locale`       | required    | The shopper's language, such as `is-IS`. It picks the words and the mails. |
+| `heading`      | "Sold out"  | The heading over the form. Pass `null` when the page already says it.      |
+| `submit-label` | "Notify me" | The submit button's text.                                                  |
+
+The form uses the client's site, as `SiteForm` does: an organisation with several sites creates the client with `siteId`.
+
+::: tip
+When the product comes back while the page is open, the form says so and emits `error` with the reason `in-stock`. Read the stock again then, and show Add to cart.
+:::

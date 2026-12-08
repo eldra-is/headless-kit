@@ -802,12 +802,13 @@ describe('hydrating a prerendered page the router served with live values', () =
     expect(withoutPackageEnhancement(page.run.firstPaint)).toBe(
       withoutPackageEnhancement(page.run.expected)
     );
-    expect(addToCart().textContent).not.toContain(enUS.product.notifyMe);
+    const hidden = (): boolean => addToCart().closest('[style*="display: none"]') !== null;
+    expect(hidden()).toBe(false);
 
     await page.hydrated();
 
-    // Add to cart is Notify me now, and the stock line says sold out.
-    expect(addToCart().textContent).toContain(enUS.product.notifyMe);
+    // Add to cart is hidden now (the notify-me form takes its place), and the stock line says sold out.
+    expect(hidden()).toBe(true);
     expect(addToCart().getAttribute('data-eldra-state')).toBe('false');
     expect(page.run.container.innerHTML).toContain(enUS.product.soldOut);
     expect(page.calls).toEqual([]);

@@ -166,9 +166,7 @@ Forms come from the platform: a merchant builds them on Studio's Forms page, and
 `newsletter` forms) renders and submits them through `useStorefront().forms`. `app/formSeeds.ts` is
 what a fresh site starts with (the `newsletter` seed carries its consent sentence per locale, which the `form` block shows under the button). See `docs/starter-kit.md`, "Forms".
 
-`formsEndpoint` overrides where a form _submission_ goes, and is where the back-in-stock form
-(`catalog.notifyBackInStock`, which has no platform endpoint) posts. Without it that one resolves
-`{ ok: false, reason: 'unsupported' }` and the block renders its own "isn't set up yet" copy:
+`formsEndpoint` overrides where a form _submission_ goes:
 
 ```ts
 export default defineNuxtConfig({
@@ -182,8 +180,16 @@ export default defineNuxtConfig({
 
 or set the matching `NUXT_PUBLIC_FORMS_ENDPOINT` environment variable at build/deploy time. A form
 submission is posted as `{ kind: 'form', key, values, locale, pagePath, turnstileToken?, hp? }` JSON (the last two are the
-spam signals the form collected; verify them or ignore them), a back-in-stock
-request as `{ kind: 'notifyBackInStock', ... }`; a non-2xx is a recoverable failure.
+spam signals the form collected; verify them or ignore them); a non-2xx is a recoverable failure.
+
+## Back in stock
+
+On a sold-out variant the `product-detail` block hides Add to cart and shows `@eldrajs/ui`'s
+`NotifyMeForm` in its place, posting through `useStorefront().waitlists` (the platform's own
+`client.waitlists`, `POST /marketing/v1/waitlists`). The shopper confirms the address from a mailed
+link and gets one email when the variant is back. The form draws nothing while the shop has
+Marketing's "Back in stock" flow off, and a variant that comes back while the page is open reads the
+product again, so Add to cart returns. Nothing to configure.
 
 ## Checkout
 

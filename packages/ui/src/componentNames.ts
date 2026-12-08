@@ -52,6 +52,7 @@ export const componentNames = [
   'MultiSelect',
   'NavMenu',
   'Notice',
+  'NotifyMeForm',
   'Pagination',
   'Popover',
   'Price',

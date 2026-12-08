@@ -39,7 +39,6 @@ import {
 import type { VolatileRefreshEntry } from './refresh';
 import type {
   CatalogFacets,
-  StorefrontAck,
   StorefrontCartLine,
   StorefrontCartTotals,
   StorefrontCatalog,
@@ -74,9 +73,8 @@ import type {
  * generated *test* fixture never imported here) — the same thing a real customer theme has to do
  * before its own `eldra()` Vite plugin has generated a contract against their tenant.
  *
- * `catalog.notifyBackInStock` has no gateway endpoint today: this posts to `options.formsEndpoint`
- * when the plugin configured one, and resolves `{ ok: false, reason: 'unsupported' }` otherwise.
- * Forms are the platform's own (`client.forms`, `GET /site/v1/forms/{key}`); `formsEndpoint` only
+ * Back-in-stock sign-ups are the platform's own (`client.waitlists`, `waitlists` below). Forms are
+ * the platform's own (`client.forms`, `GET /site/v1/forms/{key}`); `formsEndpoint` only
  * overrides where a *submission* goes.
  */
 
@@ -1418,27 +1416,6 @@ function createGatewayCartOps(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Forms / back-in-stock — no gateway endpoint today; post to the plugin-configured endpoint.
-// ---------------------------------------------------------------------------------------------
-
-async function postToEndpoint(
-  endpoint: string | undefined,
-  body: Record<string, unknown>
-): Promise<StorefrontAck> {
-  if (!endpoint) return { ok: false, reason: 'unsupported' };
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    return response.ok ? { ok: true } : { ok: false, reason: 'failed' };
-  } catch {
-    return { ok: false, reason: 'failed' };
-  }
-}
-
-// ---------------------------------------------------------------------------------------------
 // Gateway filter and sort tokens
 // ---------------------------------------------------------------------------------------------
 
@@ -2174,7 +2151,7 @@ export interface GatewayStorefrontOptions {
   shared?: <T>(name: string, load: () => Promise<T>, locale: string | undefined) => Promise<T>;
   /**
    * Overrides where form submissions go (`forms.submit`); see `postToFormsEndpoint`. Form
-   * definitions still come from the platform. Also the endpoint `catalog.notifyBackInStock` posts to.
+   * definitions still come from the platform.
    */
   formsEndpoint?: string;
   /**
@@ -2594,8 +2571,6 @@ export function createGatewayStorefront(
         { method: 'catalog.byHandles', runtime, locale, currency: requested, volatile: 'batch' }
       ),
     volatileByIds: (ids) => volatileSnapshots(client, ids),
-    notifyBackInStock: (input) =>
-      postToEndpoint(options.formsEndpoint, { kind: 'notifyBackInStock', ...input }),
   };
 
   const search: StorefrontSearch = {
@@ -2717,6 +2692,11 @@ export function createGatewayStorefront(
     search,
     orders,
     forms,
+    waitlists: {
+      notice: (context) => rawClient.waitlists.notice(context),
+      join: (input, context) => rawClient.waitlists.join(input, context),
+      locale: formLocale,
+    },
     wishlist: createWishlistStore(),
     history: createHistoryStore(),
   };

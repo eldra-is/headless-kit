@@ -42,6 +42,7 @@ export { default as LogoItem } from './components/logo-item/LogoItem.vue';
 export { default as MultiSelect } from './components/select/MultiSelect.vue';
 export { default as NavMenu } from './components/nav-menu/NavMenu.vue';
 export { default as Notice } from './components/notice/Notice.vue';
+export { default as NotifyMeForm } from './components/notify-me-form/NotifyMeForm.vue';
 export { default as Pagination } from './components/pagination/Pagination.vue';
 export { default as Popover } from './components/popover/Popover.vue';
 export { default as Price } from './components/price/Price.vue';
@@ -232,6 +233,14 @@ export type {
   NavMenuVariant,
 } from './components/nav-menu/types';
 export type { NoticePart, NoticeProps, NoticeTone } from './components/notice/types';
+export type {
+  NotifyMeFormClient,
+  NotifyMeFormFailure,
+  NotifyMeFormFailureReason,
+  NotifyMeFormPart,
+  NotifyMeFormProps,
+  NotifyMeFormSuccess,
+} from './components/notify-me-form/types';
 export type { PaginationPart, PaginationProps } from './components/pagination/types';
 export type { PopoverPart, PopoverProps } from './components/popover/types';
 export type { PricePart, PriceProps, PriceSize } from './components/price/types';

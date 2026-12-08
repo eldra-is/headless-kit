@@ -569,6 +569,20 @@ export const enUS = {
   /** A subscribing form's success: the address is confirmed from an email. */
   formPendingTitle: 'Check your inbox',
   formPendingMessage: 'We sent you an email. Open the link in it to confirm.',
+  /** `NotifyMeForm`'s heading over the form, on a sold-out variant. */
+  notifyMeHeading: 'Sold out',
+  /** `NotifyMeForm`'s submit button. */
+  notifyMeSubmit: 'Notify me',
+  notifyMeEmailLabel: 'Email',
+  /** The confirmation email is on its way: this, then the address in bold. The title is `formPendingTitle`. */
+  notifyMePendingSentTo: 'We sent a link to',
+  notifyMePendingMessage: 'Open it, and we will let you know when it is back.',
+  /** Added to the pending state only when the newsletter box was ticked. */
+  notifyMePendingNewsletter: 'Opening the link also signs you up for the shop’s news and offers.',
+  /** Back to the form with the address kept, to fix a typo. */
+  notifyMeChangeEmail: 'Use a different email',
+  /** A `409`: the variant can be bought now. Shown as news, not as an error. */
+  notifyMeInStock: 'This is back in stock. Reload the page to buy it.',
   /**
    * `StepIndicator`: what a screen reader hears, in brackets after a step's label, for a step
    * before the current one. The current step says so with `aria-current="step"`, so it has no
