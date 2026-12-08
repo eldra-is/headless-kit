@@ -56,7 +56,7 @@ function observe(): void {
 }
 
 onMounted(observe);
-// The main button is re-created whenever the action changes (Add to cart ⇄ Notify me), so the
+// The main button is re-created whenever its label changes (Add to cart ⇄ Back-order), so the
 // observer has to follow the new element rather than hold a reference to a detached one.
 watch(() => props.target, observe);
 onBeforeUnmount(() => {

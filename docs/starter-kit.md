@@ -1325,11 +1325,10 @@ write and (in the drawer) a batched apply.
   collection), while the pre-rename `?availability=in-stock` still is — it is folded into
   `in_stock` on the way in, and a value from no vocabulary at all is dropped rather than guessed.
 
-`catalog.notifyBackInStock` (the back-in-stock form) has no gateway endpoint today:
-`createGatewayStorefront` posts `{ kind: 'notifyBackInStock', ...input }` as JSON to
-`runtimeConfig.public.formsEndpoint` when a site has configured one, and resolves
-`{ ok: false, reason: 'unsupported' }` (rendered as the form's own "isn't set up yet" copy, not a
-crash) when it hasn't. Every other form goes through the platform's forms API — see "Forms" below.
+Back-in-stock sign-ups are the platform's (`client.waitlists`): `useStorefront().waitlists` hands
+them to `@eldrajs/ui`'s `NotifyMeForm`, which the `product-detail` block shows in place of the
+hidden Add to cart on a sold-out variant. Every other form goes through the platform's forms API, see
+"Forms" below.
 
 ### Forms
 

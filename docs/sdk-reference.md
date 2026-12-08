@@ -40,10 +40,12 @@ const eldra = createEldraClient({
 The client sends it as the `siteId` query parameter on the reads whose answer is one site's — the
 CMS reads by schema (`cms.list`, `cms.get`, `cms.getEntryByUniqueField`), `forms.get` and
 `forms.submit`, and the site reads `/site/v1/theme-messages`, `/design-tokens`, `/site-icons`,
-`/seo`, `/crawl`, `/site-profile` and `/redirects` through `request` — and on no other route. Left
+`/seo`, `/crawl`, `/site-profile` and `/redirects` through `request`, and `waitlists.notice` — and on
+no other route; `waitlists.join` sends it as the body's `siteId` unless the input names one. Left
 out (or given `env` without `ELDRA_SITE_ID`), nothing is sent: an organisation with one site answers
-as it always has, and one with several refuses those reads with `400 CMS_SITE_REQUIRED` (CMS) or
-`400 SITE_REQUIRED` (site reads).
+as it always has, and one with several refuses those reads with `400 CMS_SITE_REQUIRED` (CMS),
+`400 SITE_REQUIRED` (site reads) or `400 MARKETING_WAITLIST_INVALID` with `errors.field` `siteId`
+(waitlists).
 
 ## Where it points
 

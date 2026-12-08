@@ -18,6 +18,9 @@ import type {
   EldraFormSubmitInput,
   EldraFormSubmitResult,
   EldraFormTokenResult,
+  EldraWaitlistJoinInput,
+  EldraWaitlistJoinResult,
+  EldraWaitlistNotice,
   EldraHttpClient,
   EldraHttpRequest,
   EldraOrganizationDetails,
@@ -93,13 +96,13 @@ const siteIdEnvKeys = [
 ] as const;
 
 /**
- * The operations that take the optional `siteId` query parameter (web contract 6.28.0): the reads
- * whose answer is one site's. Matched on method and path, so a typed method and a plain `request`
+ * The operations that take the optional `siteId` query parameter (web contract 6.28.0, and the
+ * waitlist notice from 6.34.0): the reads whose answer is one site's. Matched on method and path, so a typed method and a plain `request`
  * to the same route behave alike, and every other route — `POST /cms/v1/entry-list/resolve`, the
  * form subscription confirmations, the catalogue, the cart — never carries it.
  */
 const SITE_SCOPED_GET =
-  /^\/*(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+))\/*$/;
+  /^\/*(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+)|marketing\/v1\/waitlists\/notice)\/*$/;
 const SITE_SCOPED_POST = /^\/*site\/v1\/forms\/[^/]+\/submissions\/*$/;
 
 /** Whether the route takes `siteId`. `path` is the request's own, before the base URL. */
@@ -735,6 +738,18 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           method: 'POST',
           path: '/site/v1/forms/subscriptions/unsubscribe',
           query: { token },
+        }),
+    },
+    waitlists: {
+      notice: (context?: EldraRequestContext) =>
+        request<EldraWaitlistNotice>({ ...context, path: '/marketing/v1/waitlists/notice' }),
+      join: (input: EldraWaitlistJoinInput, context?: EldraRequestContext) =>
+        request<EldraWaitlistJoinResult>({
+          ...context,
+          method: 'POST',
+          path: '/marketing/v1/waitlists',
+          // A sign-up names its site in the body (contract 6.34.0): the input's own, else the client's.
+          body: { ...input, siteId: input.siteId || resolveSiteId(options) },
         }),
     },
     checkout: {
