@@ -2249,6 +2249,50 @@ describe('createGatewayStorefront', () => {
     }
   });
 
+  describe('search language', () => {
+    // `GET /api/search/v1` without `locale` searches every language, so search names its language
+    // even for the default, while catalog reads send none for it.
+    const run = async (locale: string | undefined, searchLocale: string) => {
+      const seen: Array<{ what: string; query: Record<string, unknown> | undefined }> = [];
+      const client = {
+        catalog: {
+          listProducts: async (query?: Record<string, unknown>) => {
+            seen.push({ what: 'listProducts', query });
+            return { data: [], meta: { page: 1, pageSize: 24, total: 0, totalPages: 0, rows: 0 } };
+          },
+          search: async (_q: string, query?: Record<string, unknown>) => {
+            seen.push({ what: 'search', query });
+            return { query: 'merino', total: 0, results: [] };
+          },
+        },
+        inventory: { availability: async () => ({ items: [] }) },
+      } as unknown as EldraClient;
+      const storefront = createGatewayStorefront(client, {
+        route: fakeRoute(),
+        locale: () => locale,
+        searchLocale: () => searchLocale,
+      });
+      storefront.search.run(ref('merino'));
+      storefront.catalog.byHandles(ref(['merino-crew-sweater']));
+      await settle();
+      return seen;
+    };
+
+    it('sends the default locale on search while catalog reads send none', async () => {
+      const seen = await run(undefined, 'is-IS');
+      const search = seen.find((r) => r.what === 'search');
+      expect(search?.query?.locale).toBe('is-IS');
+      const catalog = seen.filter((r) => r.what !== 'search');
+      expect(catalog.length).toBeGreaterThan(0);
+      for (const { query } of catalog) expect(query ?? {}).not.toHaveProperty('locale');
+    });
+
+    it('still sends a non-default locale on search', async () => {
+      const seen = await run('en-US', 'en-US');
+      expect(seen.find((r) => r.what === 'search')?.query?.locale).toBe('en-US');
+    });
+  });
+
   it('sends no locale at all on a single-locale store, exactly as it always did', async () => {
     // The overwhelming majority of stores, and every story and mapping spec. An empty `?locale=`
     // is a locale the gateway answers with 400, so "no locale" has to mean no key.

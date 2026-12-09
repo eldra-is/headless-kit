@@ -392,7 +392,8 @@ export default defineNuxtPlugin({
       },
       // The page's own content locale, read fresh on every call so it follows a language switch.
       // Every catalog, search and order read carries it, and it is part of each result's cache key
-      // — see `withContentLocale` in `app/storefront/gateway.ts`.
+      // — see `withContentLocale` in `app/storefront/gateway.ts`. Search is the exception to the
+      // `undefined` rule below: see `searchLocale`.
       //
       // `undefined` for the locale served at `/`, which is the same rule `@eldrajs/theme-nuxt`
       // applies to its own CMS reads (`localeForPath`): that locale's content *is* what the gateway
@@ -404,6 +405,10 @@ export default defineNuxtPlugin({
         activeLocale.active === null || activeLocale.active === activeLocale.defaultLocale
           ? undefined
           : activeLocale.active,
+      // Search always names its language, the default included: `GET /api/search/v1` without a
+      // `locale` searches EVERY language (it is not "the default one", as catalog reads are), so
+      // `locale` above being `undefined` would show the default-language shopper every translation.
+      searchLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
       formsEndpoint: publicConfig.formsEndpoint,
       // The form definitions the build baked (`@eldrajs/theme-nuxt`'s `forms` read); a form the
       // build could not read, or the merchant made after it, is fetched when the page opens.

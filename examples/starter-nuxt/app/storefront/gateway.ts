@@ -2191,6 +2191,15 @@ export interface GatewayStorefrontOptions {
    */
   formLocale?: () => string | undefined;
   /**
+   * The language a search runs in: the page's active content locale, the default locale included.
+   * `locale` is `undefined` for the default locale because the catalog answers *that* language when
+   * it is given none — but `GET /api/search/v1` without a `locale` searches **every** language, so
+   * a shopper on the default language would see titles from all of them. Search is therefore the
+   * one read that always names its language. Omitted — a story, a spec, a store with one language —
+   * search falls back to `locale`, as before.
+   */
+  searchLocale?: () => string | undefined;
+  /**
    * What the store sells in (`StorefrontCommerce`) — the platform's own answer, which only the app
    * layer can read (`app/plugins/eldra-storefront.ts`, off the runtime config). Omitted — a
    * Storybook story, a spec that only wants a mapping — the storefront reports `null`, and every
@@ -2258,7 +2267,15 @@ function withCurrency(client: EldraClient, currency: () => string | undefined): 
  *
  * `inventory` is deliberately untouched: stock counts carry no language.
  */
-function withContentLocale(client: EldraClient, locale: () => string | undefined): EldraClient {
+function withContentLocale(
+  client: EldraClient,
+  locale: () => string | undefined,
+  searchLocale?: () => string | undefined
+): EldraClient {
+  // Search is the exception to "no locale for the default language": without one the search
+  // endpoint covers every language, not the default one. See `GatewayStorefrontOptions.searchLocale`.
+  const qSearch = <T extends object | undefined>(options: T): T =>
+    withReadParam(options, 'locale', searchLocale?.() ?? locale());
   const q = <T extends object | undefined>(options: T): T =>
     withReadParam(options, 'locale', locale());
   const catalog = client.catalog;
@@ -2275,7 +2292,7 @@ function withContentLocale(client: EldraClient, locale: () => string | undefined
       getCollection: (slug, options, context) => catalog.getCollection(slug, q(options), context),
       listCollectionProducts: (slug, options, context) =>
         catalog.listCollectionProducts(slug, q(options), context),
-      search: (query, options, context) => catalog.search(query, q(options), context),
+      search: (query, options, context) => catalog.search(query, qSearch(options), context),
     },
     orders: {
       ...orders,
@@ -2303,7 +2320,9 @@ export function createGatewayStorefront(
   const built: { currency?: CurrencyStore } = {};
   const requestedNow = (): string | undefined => built.currency?.requested.value;
   const client = withCurrency(
-    locale === undefined ? rawClient : withContentLocale(rawClient, locale),
+    locale === undefined && options.searchLocale === undefined
+      ? rawClient
+      : withContentLocale(rawClient, locale ?? (() => undefined), options.searchLocale),
     requestedNow
   );
   const following = createCurrencyStore(
@@ -2614,6 +2633,7 @@ export function createGatewayStorefront(
             };
           const raw = (await client.catalog.search(
             query.value,
+            // The language comes from `withContentLocale` (`searchLocale`, default included).
             {},
             { signal }
           )) as unknown as RawSearchResponse;
@@ -2621,7 +2641,13 @@ export function createGatewayStorefront(
           // both from the catalogue before this result is published. See its own comment.
           return await enrichedSearchResponse(client, mapSearchResponse(raw, query.value), signal);
         },
-        { method: 'search.run', runtime, locale, currency: requested }
+        {
+          method: 'search.run',
+          runtime,
+          // Keyed by the language searched, which is named even for the default one.
+          locale: options.searchLocale ?? locale,
+          currency: requested,
+        }
       ),
   };
 
