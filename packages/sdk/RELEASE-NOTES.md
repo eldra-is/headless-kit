@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.8](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.7...sdk-v0.5.8) (2026-12-09)
+
+
+### Features
+
+* **sdk:** WS-996 the client keeps and sends a cart's access token ([#247](https://github.com/eldra-is/headless-kit/issues/247)) ([a4e21d4](https://github.com/eldra-is/headless-kit/commit/a4e21d492cad45425b8759df37dd77f7a255d304))
+
 ## [0.5.7](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.6...sdk-v0.5.7) (2026-12-01)
 
 
