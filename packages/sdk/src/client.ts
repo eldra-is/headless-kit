@@ -26,6 +26,7 @@ import type {
   EldraOrganizationLocales,
   EldraOrganizationOptions,
   EldraOrganizationRegion,
+  EldraCheckoutAddress,
   EldraPlatformConfig,
   EldraPlatformReadOptions,
   EldraProductDetails,
@@ -317,6 +318,42 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
         throw error;
       });
     return withAbort(platformConfig, readOptions?.signal);
+  };
+
+  /**
+   * Where this organisation's shoppers check out (`GET /order/v1/checkout/address`, web contract
+   * 6.38.0): the shop's own checkout domain when the site has one, else the platform's hosted
+   * checkout. Read once per organisation for the life of the client, like the platform config.
+   *
+   * Unlike that read it is organisation-scoped, and a browser's `Origin` tells the gateway which of
+   * the organisation's sites is asking; a client with a `siteId` names it. A gateway that predates
+   * the route answers 404, 405 or 422, which is remembered as "no answer" so an older gateway costs
+   * one request and not one per hand-off. Any other failure is not remembered. Either way the
+   * caller falls back to the platform config, so a hand-off never fails because of this read.
+   */
+  const checkoutAddresses = new Map<string, Promise<EldraCheckoutAddress | null>>();
+  const readCheckoutAddress = (
+    orgId: string,
+    readOptions?: EldraPlatformReadOptions
+  ): Promise<EldraCheckoutAddress | null> => {
+    let pending = checkoutAddresses.get(orgId);
+    if (!pending) {
+      const siteId = resolveSiteId(options);
+      pending = request<unknown>({
+        path: '/order/v1/checkout/address',
+        orgId,
+        ...(siteId ? { query: { siteId } } : {}),
+      })
+        .then(toCheckoutAddress)
+        .catch((error: unknown) => {
+          const routeMissing =
+            error instanceof EldraHttpError && [404, 405, 422].includes(error.status);
+          if (!routeMissing) checkoutAddresses.delete(orgId);
+          return null;
+        });
+      checkoutAddresses.set(orgId, pending);
+    }
+    return withAbort(pending, readOptions?.signal);
   };
 
   const getOrganizationFeatureMap = async (
@@ -779,6 +816,22 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
         // not one *message*: the two have completely different fixes, and a caller that logs only
         // `error.message` (or a storefront that swallows the error, as the starter does) would
         // otherwise be told the platform is misconfigured when the gateway was simply unreachable.
+        //
+        // A shop may check out on a domain of its own, which only the gateway knows: that answer is
+        // asked first, and it names the address form too. Without one (an older gateway, a failed
+        // read, a platform answer with no URL) the platform config decides, as before.
+        const cartAccessToken = cartTokens?.read(handoff.cartId) ?? null;
+        const orgId = handoff.orgId ?? resolveOrgId(options);
+        const address = orgId ? await readCheckoutAddress(orgId, readOptions) : null;
+        if (address?.checkoutUrl) {
+          return buildCheckoutUrl(
+            address.checkoutUrl,
+            handoff,
+            options,
+            cartAccessToken,
+            address.ownDomain
+          );
+        }
         let checkoutUrl: string | null = null;
         let cause: unknown;
         try {
@@ -794,12 +847,7 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
                 { cause }
               );
         }
-        return buildCheckoutUrl(
-          checkoutUrl,
-          handoff,
-          options,
-          cartTokens?.read(handoff.cartId) ?? null
-        );
+        return buildCheckoutUrl(checkoutUrl, handoff, options, cartAccessToken);
       },
     },
     customer: {
@@ -874,14 +922,18 @@ function buildCheckoutUrl(
   checkoutUrl: string,
   handoff: EldraCheckoutUrlOptions,
   options: EldraClientOptions,
-  cartAccessToken: string | null = null
+  cartAccessToken: string | null = null,
+  ownDomain = false
 ): string {
   const orgId = handoff.orgId ?? resolveOrgId(options);
   if (!orgId) {
     throw new Error('Missing Web Studio organization ID.');
   }
   const base = checkoutUrl.replace(/\/+$/, '');
-  const path = `/checkout/${encodeURIComponent(orgId)}/${encodeURIComponent(handoff.cartId)}`;
+  // A shop's own checkout domain names the shop, so its address carries no organisation id.
+  const path = ownDomain
+    ? `/${encodeURIComponent(handoff.cartId)}`
+    : `/checkout/${encodeURIComponent(orgId)}/${encodeURIComponent(handoff.cartId)}`;
   let url: URL;
   try {
     url = new URL(`${base}${path}`);
@@ -944,6 +996,14 @@ function toPlatformConfig(body: unknown): EldraPlatformConfig {
   const value = (body as { checkoutUrl?: unknown } | null | undefined)?.checkoutUrl;
   const checkoutUrl = typeof value === 'string' ? value.trim() : '';
   return { checkoutUrl: checkoutUrl === '' ? null : checkoutUrl };
+}
+
+/** The gateway's checkout address, or null when the body carries no usable URL. */
+function toCheckoutAddress(body: unknown): EldraCheckoutAddress | null {
+  const answer = body as { checkoutUrl?: unknown; ownDomain?: unknown } | null | undefined;
+  const checkoutUrl = typeof answer?.checkoutUrl === 'string' ? answer.checkoutUrl.trim() : '';
+  if (checkoutUrl === '') return null;
+  return { checkoutUrl, ownDomain: answer?.ownDomain === true };
 }
 
 function resolveRequestOrgId(

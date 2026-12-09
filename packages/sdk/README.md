@@ -208,10 +208,15 @@ stored.
 Subscribers and this record are owned by the platform's marketing service; `confirm` and
 `unsubscribe` keep calling the same `/site/v1/forms/subscriptions/*` paths, so nothing changes in an app.
 
-`checkout.url({ cartId, locale })` is where a storefront sends the shopper. The platform hosts the
-checkout page, so the client asks the platform where (`platform.config()`, a public read cached per
-client instance, sent without the organisation header because the route takes none) and returns
-`{checkoutUrl}/checkout/{orgId}/{cartId}`. It rejects — with a different message for each cause, and
+`checkout.url({ cartId, locale })` is where a storefront sends the shopper. The client first asks
+the gateway where this organisation checks out (`GET /order/v1/checkout/address`, read once per
+organisation and cached per client instance). A shop with a checkout domain of its own is sent
+there, at `{checkoutUrl}/{cartId}`; every other to the platform's hosted checkout, at
+`{checkoutUrl}/checkout/{orgId}/{cartId}`. In a browser the page's origin tells the gateway which of
+the organisation's sites is asking; a client with a `siteId` names it. Against a gateway without
+that read, or when it fails, the client falls back to `platform.config()` (a public read cached per
+client instance, sent without the organisation header because the route takes none) and the
+platform form. Treat the result as an opaque link: do not build or parse it yourself. It rejects — with a different message for each cause, and
 the read failure as `cause` where there was one — when the platform published no checkout URL, when
 the config could not be read, and when what was published is not an absolute `http(s)` URL. A
 storefront should treat all three as "no Check out to show" rather than something to report to a

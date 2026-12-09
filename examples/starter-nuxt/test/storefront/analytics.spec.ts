@@ -79,6 +79,12 @@ describe('formatValue / cartIdFromCheckoutUrl', () => {
   it('reads the cart id off the platform checkout URL', () => {
     expect(cartIdFromCheckoutUrl('https://pay.example/checkout/org-1/cart-9')).toBe('cart-9');
     expect(cartIdFromCheckoutUrl('https://pay.example/elsewhere')).toBeUndefined();
+    // A shop's own checkout domain: the address is the cart alone.
+    expect(
+      cartIdFromCheckoutUrl(
+        'https://checkout.shop.example/9f3a8d2b-6e0c-4a11-8b1f-6c1e2a4d4c7e?lang=is#t=x'
+      )
+    ).toBe('9f3a8d2b-6e0c-4a11-8b1f-6c1e2a4d4c7e');
     expect(cartIdFromCheckoutUrl(null)).toBeUndefined();
   });
 });
