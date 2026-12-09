@@ -20,8 +20,10 @@ module.exports = [
     // 4.73 kB. `features.getStoreAmounts()` (the delivery read behind `⟦store …⟧` price tokens and
     // its threshold mapping, WS-1473) takes it to 5.01 kB; the mapping uses the runtime's own `Intl`
     // for a currency's decimals, so the client still carries no bundled formatter. `siteId` on the
-    // site-scoped reads (the route match and its env lookup, WS-1576) takes it to 5.26 kB.
-    limit: '5.3 kB',
+    // site-scoped reads (the route match and its env lookup, WS-1576) takes it to 5.26 kB. The cart's
+    // access token (kept on create and recover, sent on every cart call, put in the checkout
+    // address; WS-996) takes it to 5.54 kB.
+    limit: '5.6 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -49,8 +51,8 @@ module.exports = [
     // `isEldraError`) it measures 6.49 kB. `cart.setCurrency` (WS-1391) takes it to 6.56 kB,
     // and `features.getRegion()` (WS-1277) to 6.73 kB. `features.getStoreAmounts()` and
     // `storeAmountsFromDelivery` (price tokens, WS-1473) take it to 7 kB, and `siteId` (WS-1576)
-    // to 7.24 kB.
-    limit: '7.3 kB',
+    // to 7.24 kB. The cart's access token and `createCartAccessTokens` (WS-996) take it to 7.48 kB.
+    limit: '7.55 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',

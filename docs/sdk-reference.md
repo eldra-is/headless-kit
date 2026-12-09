@@ -303,6 +303,16 @@ tokens in `sessionStorage`; both take an injectable storage and never throw wher
 unavailable. The server may forget a cart; when a request fails with `errorId` `CART_NOT_FOUND`,
 drop the stored id and start a new cart.
 
+A cart also has an access token (gateway contract 6.36.0), answered once as `accessToken` when
+`cart.addItem` creates the cart and as `cartAccessToken` by `orders.recover`. The client keeps it in
+`localStorage` (`eldra.cartAccessToken.<cartId>`), sends it as `X-Cart-Token` on every call that
+names the cart and adds it to the fragment of `checkout.url()` (`…/checkout/{orgId}/{cartId}#t=…`),
+where the hosted checkout reads it. A cart is 48 hours old at most without a change, and a wrong or
+missing token reads as `CART_NOT_FOUND` too, so the same recovery applies: drop the id and start a
+new cart. `cartAccessTokens` on `createEldraClient` takes your own store
+(`createCartAccessTokens({ storage })`) or `false`. For your privacy notice: this is one more
+`localStorage` key per cart, holding a random token and nothing about the visitor.
+
 ## Campaign attribution
 
 Call `captureCampaignAttribution()` in the browser on the first page and after every navigation,

@@ -1,3 +1,4 @@
+import type { EldraCartAccessTokens } from './storage';
 import type { StoreAmounts } from './tokens';
 import type { EldraCampaignAttributionOptions } from './attribution';
 import type {
@@ -91,6 +92,13 @@ export interface EldraClientOptions {
   retry?: EldraRetryOptions;
   /** Where `cart.addItem` reads the landing it sends as `attribution`: browser `localStorage` by default, `false` for none. */
   campaignAttribution?: Pick<EldraCampaignAttributionOptions, 'storage'> | false;
+  /**
+   * Where the client keeps each cart's access token (contract 6.36.0): browser `localStorage` by
+   * default. It remembers the token `cart.addItem` and `orders.recover` answer, sends it as
+   * `X-Cart-Token` on every call that names the cart, and puts it in the fragment of
+   * `checkout.url()`. `false` keeps and sends none.
+   */
+  cartAccessTokens?: EldraCartAccessTokens | false;
 }
 
 export interface EldraPaginationOptions {

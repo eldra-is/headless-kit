@@ -21,6 +21,18 @@ export interface EldraOrderAccessTokens {
   read(orderId: string): string | null;
 }
 
+/** The access token of each cart this browser created, by cart id. */
+export interface EldraCartAccessTokens {
+  remember(cartId: string, token: string | undefined): void;
+  read(cartId: string): string | null;
+  forget(cartId: string): void;
+}
+
+export interface EldraCartAccessTokenOptions {
+  storage?: EldraKeyValueStorage | null;
+  keyPrefix?: string;
+}
+
 export interface EldraCartSessionOptions {
   storage?: EldraKeyValueStorage | null;
   key?: string;
@@ -34,6 +46,7 @@ export interface EldraOrderAccessTokenOptions {
 const DEFAULT_CART_KEY = 'eldra.cartId';
 const DEFAULT_CURRENCY_KEY = 'eldra.currency';
 const DEFAULT_ORDER_TOKEN_PREFIX = 'eldra.orderAccessToken.';
+const DEFAULT_CART_TOKEN_PREFIX = 'eldra.cartAccessToken.';
 
 export function browserStorage(
   name: 'localStorage' | 'sessionStorage'
@@ -108,5 +121,25 @@ export function createOrderAccessTokens(
       if (token) safeWrite(storage, prefix + orderId, token);
     },
     read: (orderId) => safeRead(storage, prefix + orderId),
+  };
+}
+
+/**
+ * A cart's access token (contract 6.36.0): the gateway answers it once, when the cart is created,
+ * and wants it back as `X-Cart-Token` on every call that names the cart. Kept in `localStorage`
+ * beside the cart id, so the basket still opens after a closed tab. The client does all of this by
+ * itself; build one only to keep the tokens somewhere else.
+ */
+export function createCartAccessTokens(
+  options: EldraCartAccessTokenOptions = {}
+): EldraCartAccessTokens {
+  const storage = options.storage === undefined ? browserStorage('localStorage') : options.storage;
+  const prefix = options.keyPrefix ?? DEFAULT_CART_TOKEN_PREFIX;
+  return {
+    remember: (cartId, token) => {
+      if (token) safeWrite(storage, prefix + cartId, token);
+    },
+    read: (cartId) => safeRead(storage, prefix + cartId),
+    forget: (cartId) => safeWrite(storage, prefix + cartId, null),
   };
 }
