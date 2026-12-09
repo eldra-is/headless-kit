@@ -1,6 +1,7 @@
 import { storeAmountsFromDelivery } from './storeAmounts';
 import { readCampaignAttribution } from './attribution';
 import { fetchWithRetry, resolveRetryPolicy } from './retry';
+import { createCartAccessTokens } from './storage';
 import type {
   EldraCatalogGetProductOptions,
   EldraCatalogListProductsOptions,
@@ -247,8 +248,34 @@ export function getEldraClient(): EldraClient {
 export function createEldraClient(options: EldraClientOptions): EldraClient {
   const httpClient = options.httpClient ?? createFetchHttpClient(options.fetch, options.retry);
 
-  const request = <T = unknown>(requestOptions: InternalRequestOptions) =>
-    httpClient<T>(createHttpRequest(options, requestOptions));
+  const cartTokens =
+    options.cartAccessTokens === false
+      ? null
+      : (options.cartAccessTokens ?? createCartAccessTokens());
+
+  // A call that names a cart carries the cart's access token, when this browser holds it.
+  const request = <T = unknown>(requestOptions: InternalRequestOptions) => {
+    const cartId = cartIdOfRequest(requestOptions);
+    const token = cartId ? cartTokens?.read(cartId) : null;
+    return httpClient<T>(
+      createHttpRequest(
+        options,
+        token
+          ? {
+              ...requestOptions,
+              headers: mergeHeaders(requestOptions.headers, { 'X-Cart-Token': token }),
+            }
+          : requestOptions
+      )
+    );
+  };
+
+  /** Keeps the token a new cart was answered with; the cart is handed on as it came. */
+  const rememberCartToken = <T>(cart: T): T => {
+    const { id, accessToken } = (cart ?? {}) as { id?: string; accessToken?: string };
+    if (id && accessToken) cartTokens?.remember(id, accessToken);
+    return cart;
+  };
 
   const getOrganization = (
     organizationOptions?: EldraOrganizationOptions,
@@ -530,7 +557,7 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           method: 'POST',
           path: '/shopping-cart/v1/cart/items',
           body: attribution === null ? input : { ...input, attribution },
-        });
+        }).then(rememberCartToken);
       },
       /**
        * Reads a cart by id. Reads stay open for a cart bound to a customer (hosted checkout).
@@ -687,6 +714,13 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           method: 'POST',
           path: '/order/v1/recover',
           body: { token: token.trim() },
+        }).then((basket) => {
+          const { cartId, cartAccessToken } = (basket ?? {}) as {
+            cartId?: string;
+            cartAccessToken?: string;
+          };
+          if (cartId && cartAccessToken) cartTokens?.remember(cartId, cartAccessToken);
+          return basket;
         }),
     },
     platform: {
@@ -760,7 +794,12 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
                 { cause }
               );
         }
-        return buildCheckoutUrl(checkoutUrl, handoff, options);
+        return buildCheckoutUrl(
+          checkoutUrl,
+          handoff,
+          options,
+          cartTokens?.read(handoff.cartId) ?? null
+        );
       },
     },
     customer: {
@@ -834,7 +873,8 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
 function buildCheckoutUrl(
   checkoutUrl: string,
   handoff: EldraCheckoutUrlOptions,
-  options: EldraClientOptions
+  options: EldraClientOptions,
+  cartAccessToken: string | null = null
 ): string {
   const orgId = handoff.orgId ?? resolveOrgId(options);
   if (!orgId) {
@@ -852,6 +892,9 @@ function buildCheckoutUrl(
     throw unusableCheckoutUrl(checkoutUrl);
   }
   if (handoff.locale) url.searchParams.set('lang', handoff.locale);
+  // The cart's access token rides in the fragment: a browser sends a fragment to no server and puts
+  // it in no Referer, and the checkout reads it and takes it out of its address bar.
+  if (cartAccessToken) url.hash = `t=${encodeURIComponent(cartAccessToken)}`;
   return url.toString();
 }
 
@@ -1045,6 +1088,26 @@ function toFormInvalid(body: unknown): Extract<EldraFormSubmitResult, { status: 
  * 200. It stays internal because no consumer has a public route that needs it.
  */
 type InternalRequestOptions = EldraRequestOptions & { orgScoped?: boolean };
+
+const CART_PATH = /^\/shopping-cart\/v1\/cart\/([^/]+)/;
+
+/**
+ * The cart a request names: the one in a cart route's path, or the one `cart.addItem` adds to. A
+ * call that creates a cart names none.
+ */
+function cartIdOfRequest(requestOptions: InternalRequestOptions): string | null {
+  const segment = CART_PATH.exec(requestOptions.path)?.[1];
+  if (!segment) return null;
+  if (segment !== 'items') {
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
+  }
+  const cartId = (requestOptions.body as { cartId?: unknown } | undefined)?.cartId;
+  return typeof cartId === 'string' && cartId ? cartId : null;
+}
 
 function createHttpRequest(
   clientOptions: EldraClientOptions,

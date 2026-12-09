@@ -49,10 +49,17 @@ export type {
   EldraRefreshTokensOptions,
   EldraTokenClientOptions,
 } from './oidc';
-export { createCartSession, createCurrencyPreference, createOrderAccessTokens } from './storage';
+export {
+  createCartAccessTokens,
+  createCartSession,
+  createCurrencyPreference,
+  createOrderAccessTokens,
+} from './storage';
 export { analyticsTrackerScript } from './tracker';
 export type { EldraTrackerScript, EldraTrackerScriptOptions } from './tracker';
 export type {
+  EldraCartAccessTokenOptions,
+  EldraCartAccessTokens,
   EldraCartSession,
   EldraCartSessionOptions,
   EldraCurrencyPreference,

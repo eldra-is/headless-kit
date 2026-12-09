@@ -327,3 +327,12 @@ that says more carries it in `errors`, the problem's `errors` object: a discount
 and `CART_DISCOUNT_CODES_LIMIT_REACHED` the limit (6) in `errors.limit`.
 `createCartSession`, `createCurrencyPreference` and `createOrderAccessTokens` persist the cart id,
 the visitor's chosen currency and order tokens without throwing where storage is unavailable.
+
+A cart has an access token (gateway contract 6.36.0). The client handles it by itself: it keeps the
+`accessToken` that `cart.addItem` answers when it creates a cart (and the `cartAccessToken` of
+`orders.recover`) in `localStorage`, sends it as `X-Cart-Token` on every call that names the cart,
+and puts it in the fragment of `checkout.url()` so the hosted checkout can open the cart. Create
+carts and build the checkout address through the client and there is nothing to do. Pass
+`cartAccessTokens` to keep the tokens somewhere else (`createCartAccessTokens({ storage })`), or
+`false` to keep none. The gateway will come to refuse a call without the token for a cart that has
+one, so a storefront that calls the cart routes with its own `fetch` must send the header itself.
