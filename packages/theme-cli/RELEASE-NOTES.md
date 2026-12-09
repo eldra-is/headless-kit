@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.23](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.22...theme-cli-v0.2.23) (2026-12-09)
+
+
+### Bug Fixes
+
+* **starter:** WS-1843 search sends the default language too ([#245](https://github.com/eldra-is/headless-kit/issues/245)) ([6e97f50](https://github.com/eldra-is/headless-kit/commit/6e97f50717d1db5b591305df2cf17d29ca49a4d0))
+
 ## [0.2.22](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.21...theme-cli-v0.2.22) (2026-12-04)
 
 
