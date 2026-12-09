@@ -295,12 +295,12 @@ Searches the shop's public content: products, CMS entries and categories. Use it
 eldra.catalog.search(query, options?, context?): Promise<EldraSearchResponse>
 ```
 
-| Name     | Type                                         | Default | What it does                     |
-| -------- | -------------------------------------------- | ------- | -------------------------------- |
-| `query`  | `string`                                     | —       | What the shopper typed.          |
-| `types`  | `('PRODUCT' \| 'CMS_ENTRY' \| 'CATEGORY')[]` | all     | Which kinds of result to return. |
-| `limit`  | `number`                                     | —       | Most results to return.          |
-| `locale` | `string`                                     | —       | Language to search in.           |
+| Name     | Type                                         | Default | What it does                                                                                                                  |
+| -------- | -------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `query`  | `string`                                     | —       | What the shopper typed.                                                                                                       |
+| `types`  | `('PRODUCT' \| 'CMS_ENTRY' \| 'CATEGORY')[]` | all     | Which kinds of result to return.                                                                                              |
+| `limit`  | `number`                                     | —       | Most results to return.                                                                                                       |
+| `locale` | `string`                                     | —       | Language to search in. Leave it out and every language is searched, so pass the shopper's language, the default one included. |
 
 **Returns** `{ results, total }`. `results` can be `null` when nothing matched.
 
