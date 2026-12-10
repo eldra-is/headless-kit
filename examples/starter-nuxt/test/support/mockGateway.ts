@@ -927,6 +927,12 @@ export function startMockGateway(
         return;
       }
 
+      // Where this organisation checks out: the platform's hosted checkout, like the config above.
+      if (url.pathname === '/order/v1/checkout/address') {
+        answer({ checkoutUrl: 'https://checkout.example', ownDomain: false });
+        return;
+      }
+
       const filters = url.searchParams.getAll('filter');
       const segments = url.pathname.split('/').filter(Boolean);
 

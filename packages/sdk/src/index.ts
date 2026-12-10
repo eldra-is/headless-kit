@@ -119,6 +119,7 @@ export type {
   EldraOrderReadOptions,
   EldraOrdersClient,
   EldraPlatformClient,
+  EldraCheckoutAddress,
   EldraPlatformConfig,
   EldraPlatformReadOptions,
   EldraRecoveredBasket,

@@ -46,12 +46,24 @@ export function formatValue(amount: number): string {
   return String(Math.round(amount * 10000) / 10000);
 }
 
-/** The cart id a checkout URL ends with (`{checkoutUrl}/checkout/{orgId}/{cartId}`), if it does. */
+const CART_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The cart id a checkout URL ends with, if it does: `{checkoutUrl}/checkout/{orgId}/{cartId}` on the
+ * platform's checkout, `{checkoutUrl}/{cartId}` on a shop's own checkout domain.
+ */
 export function cartIdFromCheckoutUrl(url: string | null): string | undefined {
   if (url === null) return undefined;
-  const segments = url.split(/[?#]/)[0]!.split('/').filter(Boolean);
-  return segments.length >= 3 && segments[segments.length - 3] === 'checkout'
-    ? segments[segments.length - 1]
+  const address = url.split(/[?#]/)[0]!;
+  const segments = address.split('/').filter(Boolean);
+  if (segments.length >= 3 && segments[segments.length - 3] === 'checkout') {
+    return segments[segments.length - 1];
+  }
+  // An absolute address whose whole path is one id: scheme, host, cart. Only an id counts, so any
+  // other one-segment address is still not a checkout.
+  const last = segments[2];
+  return /^https?:\/\//.test(address) && segments.length === 3 && last && CART_ID.test(last)
+    ? last
     : undefined;
 }
 

@@ -590,6 +590,19 @@ export interface EldraPlatformConfig {
 }
 
 /**
+ * Mirrors `GET /order/v1/checkout/address` on the web gateway (contract 6.38.0): where one
+ * organisation's shoppers check out. `ownDomain` says which address form the base takes: `true` is
+ * a checkout domain of the shop's own, whose pages carry no organisation id
+ * (`{checkoutUrl}/{cartId}`); `false` is the platform's hosted checkout
+ * (`{checkoutUrl}/checkout/{orgId}/{cartId}`). Written by hand until the generated contract
+ * carries the path.
+ */
+export interface EldraCheckoutAddress {
+  checkoutUrl: string;
+  ownDomain: boolean;
+}
+
+/**
  * The only per-call option the platform reads take. There is no request context to pass: the route
  * carries no organisation, no preview token and no auth, and the answer is shared by every caller of
  * one client — so headers or an `orgId` per call could not mean anything.
@@ -730,11 +743,16 @@ export interface EldraOrdersClient {
 
 export interface EldraCheckoutClient {
   /**
-   * Where a storefront sends the customer: `{checkoutUrl}/checkout/{orgId}/{cartId}`, with the
-   * locale as `lang`. The base URL is the platform's — read from `platform.config()`, cached per
-   * client — so this is async, and it rejects when the platform published no checkout URL, when the
-   * read failed (with that failure as the error's `cause`), and when what the platform published is
-   * not an absolute `http(s)` URL. Each refusal says which it was.
+   * Where a storefront sends the customer, with the locale as `lang`. A shop with a checkout domain
+   * of its own is sent there, at `{checkoutUrl}/{cartId}`; every other to the platform's hosted
+   * checkout, at `{checkoutUrl}/checkout/{orgId}/{cartId}`. The gateway says which
+   * (`GET /order/v1/checkout/address`, read once per organisation and cached per client; in a
+   * browser the page's origin tells it which of the organisation's sites is asking, and a client
+   * with a `siteId` names it). Against a gateway without that read, or when it fails, the base is
+   * the platform's from `platform.config()`. So this is async, and it rejects when the platform
+   * published no checkout URL, when the config read failed (with that failure as the error's
+   * `cause`), and when the published URL is not an absolute `http(s)` URL. Each refusal says which
+   * it was.
    */
   url(options: EldraCheckoutUrlOptions, readOptions?: EldraPlatformReadOptions): Promise<string>;
 }

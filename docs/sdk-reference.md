@@ -179,9 +179,12 @@ Totals come from the server. The cart's `totals` are the truth; never sum lines 
 
 ## Handing the cart to checkout
 
-The checkout page is the platform's, not yours: `await eldra.checkout.url({ cartId, locale })` reads
-where it lives from `GET /platform/v1/config` (public, cached for the life of the client) and returns
-`{checkoutUrl}/checkout/{orgId}/{cartId}`. Resolve it whenever you have a cart id and show your
+The checkout page is the platform's, not yours: `await eldra.checkout.url({ cartId, locale })` asks
+the gateway where this shop checks out (cached for the life of the client) and returns the link. A
+shop with a checkout domain of its own gets `{checkoutUrl}/{cartId}` on that domain; every other
+gets `{checkoutUrl}/checkout/{orgId}/{cartId}` on the platform's hosted checkout, which is also the
+fallback (from `GET /platform/v1/config`) against a gateway that cannot say. Use the link as it is
+returned. Resolve it whenever you have a cart id and show your
 Check out control once it does; it rejects — rather than returning a half-built link — when the
 platform published no checkout URL, when the read failed, and when the published value is not an
 absolute `http(s)` URL, with a distinct message for each. A storefront that keeps the control hidden

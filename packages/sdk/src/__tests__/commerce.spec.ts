@@ -372,6 +372,116 @@ describe('eldra sdk checkout', () => {
     );
   });
 
+  /** Answers the two reads a hand-off may make: the organisation's checkout address, and the platform config. */
+  function checkoutRecording(address: () => unknown, siteId?: string) {
+    const requests: EldraHttpRequest[] = [];
+    const client = createEldraClient({
+      apiBaseUrl: 'https://api.example.test/api',
+      orgId: 'org-123',
+      siteId,
+      httpClient: stubHttpClient((request) => {
+        requests.push(request);
+        return request.url.includes('/order/v1/checkout/address')
+          ? address()
+          : { checkoutUrl: 'https://checkout.eldra.app' };
+      }),
+    });
+    return { client, requests };
+  }
+
+  it("sends the shopper to the shop's own checkout domain, with no organisation id in the address", async () => {
+    const { client, requests } = checkoutRecording(() => ({
+      checkoutUrl: 'https://checkout.shop.test/',
+      ownDomain: true,
+    }));
+
+    await expect(client.checkout.url({ cartId: 'cart 1', locale: 'is-IS' })).resolves.toBe(
+      'https://checkout.shop.test/cart%201?lang=is-IS'
+    );
+    await expect(client.checkout.url({ cartId: 'c' })).resolves.toBe(
+      'https://checkout.shop.test/c'
+    );
+    // Asked once for the organisation, as itself; the platform config is never needed.
+    expect(requests).toHaveLength(1);
+    expect(requests[0].url).toBe('https://api.example.test/api/order/v1/checkout/address');
+    expect(requests[0].headers.get('X-Org-Id')).toBe('org-123');
+  });
+
+  it("names the client's site, and asks again for another organisation", async () => {
+    const { client, requests } = checkoutRecording(
+      () => ({ checkoutUrl: 'https://checkout.shop.test', ownDomain: true }),
+      'site-9'
+    );
+
+    await client.checkout.url({ cartId: 'c' });
+    await client.checkout.url({ cartId: 'c', orgId: 'org-2' });
+
+    expect(requests.map((request) => request.url)).toEqual([
+      'https://api.example.test/api/order/v1/checkout/address?siteId=site-9',
+      'https://api.example.test/api/order/v1/checkout/address?siteId=site-9',
+    ]);
+    expect(requests[1].headers.get('X-Org-Id')).toBe('org-2');
+  });
+
+  it('keeps the platform form when the shop has no domain of its own', async () => {
+    const { client, requests } = checkoutRecording(() => ({
+      checkoutUrl: 'https://checkout.eldra.app',
+      ownDomain: false,
+    }));
+
+    await expect(client.checkout.url({ cartId: 'c' })).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/c'
+    );
+    expect(requests).toHaveLength(1);
+  });
+
+  it('falls back to the platform config against a gateway without the address read, and remembers that', async () => {
+    const { client, requests } = checkoutRecording(() => {
+      throw new EldraHttpError(
+        new Response(null, { status: 422, statusText: 'Unprocessable Entity' }),
+        null
+      );
+    });
+
+    await expect(client.checkout.url({ cartId: 'a' })).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/a'
+    );
+    await expect(client.checkout.url({ cartId: 'b' })).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/b'
+    );
+    // One address read that found no route, one config read; the second hand-off asks nothing.
+    expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+      '/api/order/v1/checkout/address',
+      '/api/platform/v1/config',
+    ]);
+  });
+
+  it('falls back when the address read fails otherwise, and asks again next time', async () => {
+    let failing = true;
+    const { client, requests } = checkoutRecording(() => {
+      if (failing) throw new Error('gateway unreachable');
+      return { checkoutUrl: 'https://checkout.shop.test', ownDomain: true };
+    });
+
+    await expect(client.checkout.url({ cartId: 'a' })).resolves.toBe(
+      'https://checkout.eldra.app/checkout/org-123/a'
+    );
+    failing = false;
+    await expect(client.checkout.url({ cartId: 'a' })).resolves.toBe(
+      'https://checkout.shop.test/a'
+    );
+    expect(requests).toHaveLength(3);
+  });
+
+  it('refuses a shop domain that is not an absolute http(s) url', async () => {
+    const { client } = checkoutRecording(() => ({
+      checkoutUrl: 'javascript:alert(1)',
+      ownDomain: true,
+    }));
+
+    await expect(client.checkout.url({ cartId: 'c' })).rejects.toThrow('unusable checkout URL');
+  });
+
   it('refuses when the platform published no checkout url', async () => {
     const { client } = platformRecording(() => ({ checkoutUrl: null }));
 
