@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.9](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.8...sdk-v0.5.9) (2026-12-10)
+
+
+### Features
+
+* **sdk:** WS-1854 checkout.url() links to a shop's own checkout domain when it has one ([#249](https://github.com/eldra-is/headless-kit/issues/249)) ([cb193fe](https://github.com/eldra-is/headless-kit/commit/cb193fec2410c68e9ac045566047208fc97c32dc))
+
 ## [0.5.8](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.7...sdk-v0.5.8) (2026-12-09)
 
 
