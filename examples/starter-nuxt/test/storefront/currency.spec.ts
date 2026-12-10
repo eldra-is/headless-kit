@@ -343,6 +343,44 @@ describe('the cart follows the chosen currency', () => {
   });
 });
 
+describe('the checkout opens in the page language', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives checkout.url the active language and asks again when it changes', async () => {
+    installStorage({ 'eldra.cartId': 'cart-1' });
+    const { client } = cartClient(cartResponse('ISK'));
+    const asked: unknown[] = [];
+    client.checkout.url = async (handoff) => {
+      asked.push(handoff);
+      return `https://checkout.example/cart-1${handoff.locale ? `?lang=${handoff.locale}` : ''}`;
+    };
+    const language = ref<string | undefined>('is-IS');
+    const storefront = createGatewayStorefront(client, {
+      route: fakeRoute(),
+      commerce: MULTI,
+      checkoutLocale: () => language.value,
+    });
+    await vi.waitFor(() =>
+      expect(storefront.cart.checkoutUrl.value).toBe('https://checkout.example/cart-1?lang=is-IS')
+    );
+    expect(asked).toEqual([{ cartId: 'cart-1', locale: 'is-IS' }]);
+
+    language.value = 'en-US';
+    await vi.waitFor(() =>
+      expect(storefront.cart.checkoutUrl.value).toBe('https://checkout.example/cart-1?lang=en-US')
+    );
+    language.value = undefined;
+    await vi.waitFor(() =>
+      expect(storefront.cart.checkoutUrl.value).toBe('https://checkout.example/cart-1')
+    );
+    expect(asked).toEqual([
+      { cartId: 'cart-1', locale: 'is-IS' },
+      { cartId: 'cart-1', locale: 'en-US' },
+      { cartId: 'cart-1' },
+    ]);
+  });
+});
+
 describe('price filters in the chosen currency', () => {
   it('sends no price filter and shows no price facet outside the store currency', async () => {
     installStorage();
