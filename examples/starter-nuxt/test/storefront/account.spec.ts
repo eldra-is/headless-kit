@@ -1,0 +1,294 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import {
+  createEldraClient,
+  EldraHttpError,
+  type EldraAccountSessionClient,
+  type EldraHttpRequest,
+} from '@eldrajs/sdk';
+import {
+  accountOrderHref,
+  createGatewayAccount,
+  mapOrderDetail,
+  mapSalesOrderDetail,
+} from '../../app/storefront/account';
+
+const SIGNED_IN = {
+  signedIn: true,
+  user: { email: 'a@example.is', firstName: 'Ásta', lastName: 'Jóns' },
+  activeCustomer: { id: 'cust-2', name: 'Fyrirtæki ehf.', type: 'COMPANY', role: 'BUYER' },
+  customers: [{ id: 'cust-2', name: 'Fyrirtæki ehf.', type: 'COMPANY', role: 'BUYER' }],
+};
+
+function sessions(overrides: Partial<EldraAccountSessionClient> = {}): EldraAccountSessionClient {
+  return {
+    loginUrl: (returnTo) => `/_eldra/account/login?returnTo=${encodeURIComponent(returnTo ?? '/')}`,
+    session: vi.fn(async () => SIGNED_IN),
+    logout: vi.fn(async () => undefined),
+    register: vi.fn(async () => undefined),
+    setActiveCustomer: vi.fn(async () => undefined),
+    ...overrides,
+  };
+}
+
+function gateway(answer: (request: EldraHttpRequest) => unknown) {
+  const requests: EldraHttpRequest[] = [];
+  const client = createEldraClient({
+    apiBaseUrl: 'https://shop.example/_eldra/api',
+    orgId: 'org-1',
+    cartAccessTokens: false,
+    httpClient: (async (request: EldraHttpRequest) => {
+      requests.push(request);
+      return answer(request);
+    }) as never,
+  });
+  return { client, requests };
+}
+
+function problem(status: number, errorId: string, errors?: Record<string, unknown>): Response {
+  return new Response(JSON.stringify({ status, errorId, ...(errors ? { errors } : {}) }), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+}
+
+describe('createGatewayAccount', () => {
+  it('is unavailable without the router: no session read, every call refused', async () => {
+    const session = sessions();
+    const { client, requests } = gateway(() => ({}));
+    const account = createGatewayAccount(client, {
+      available: false,
+      registrationSiteKey: null,
+      locale: () => 'is-IS',
+      session,
+    });
+
+    await expect(account.loadSession()).resolves.toBeNull();
+    await expect(account.profile()).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    expect(session.session).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('marks sign-in unavailable when the shop has no session route, never as a failure', async () => {
+    const outcomes: Array<[string, () => Promise<never | null>, boolean]> = [
+      ['a 404 (no router, or no customer accounts)', async () => null, true],
+      [
+        'FEATURE_DISABLED',
+        async () => {
+          throw new EldraHttpError(problem(403, 'FEATURE_DISABLED'), {
+            errorId: 'FEATURE_DISABLED',
+          });
+        },
+        true,
+      ],
+      [
+        'a 503',
+        async () => {
+          throw new EldraHttpError(problem(503, 'SESSION_UNAVAILABLE'), {});
+        },
+        true,
+      ],
+      [
+        'a network failure',
+        async () => {
+          throw new TypeError('Failed to fetch');
+        },
+        false,
+      ],
+    ];
+    for (const [label, answer, unavailable] of outcomes) {
+      const { client } = gateway(() => ({}));
+      const account = createGatewayAccount(client, {
+        available: true,
+        registrationSiteKey: 'key',
+        locale: () => 'is-IS',
+        session: sessions({ session: vi.fn(answer) }),
+      });
+      await expect(account.loadSession(), label).resolves.toBeNull();
+      expect(account.signInUnavailable.value, label).toBe(unavailable);
+      expect(account.session.value, label).toBeNull();
+    }
+  });
+
+  it('reads the session once and acts for its active customer', async () => {
+    const session = sessions();
+    const { client, requests } = gateway(() => ({ data: [], meta: { page: 1, totalPages: 0 } }));
+    const account = createGatewayAccount(client, {
+      available: true,
+      registrationSiteKey: 'key',
+      locale: () => 'is-IS',
+      session,
+    });
+
+    await Promise.all([account.loadSession(), account.loadSession()]);
+    await account.orders('SALES_ORDER', 2);
+
+    expect(session.session).toHaveBeenCalledOnce();
+    expect(account.session.value?.activeCustomer?.id).toBe('cust-2');
+    expect(requests[0]!.url).toBe(
+      'https://shop.example/_eldra/api/account/v1/orders?kind=SALES_ORDER&page=2&pageSize=10'
+    );
+    expect(requests[0]!.headers.get('X-Customer-Id')).toBe('cust-2');
+  });
+
+  it('reads a sales order through the sales order route', async () => {
+    const { client, requests } = gateway(() => ({ id: 'so-1', orderNumber: 9, lines: [] }));
+    const account = createGatewayAccount(client, {
+      available: true,
+      registrationSiteKey: null,
+      locale: () => 'en-US',
+      session: sessions(),
+    });
+
+    const result = await account.order('so-1', 'SALES_ORDER');
+    expect(requests[0]!.url).toBe('https://shop.example/_eldra/api/sales-order/v1/so-1');
+    expect(result).toMatchObject({ ok: true, data: { kind: 'SALES_ORDER', number: '9' } });
+  });
+
+  it('turns refusals into reasons, and a 401 into a signed-out session', async () => {
+    let next: Response = problem(401, 'SHOP_TOKEN_INVALID');
+    const client = createEldraClient({
+      apiBaseUrl: 'https://shop.example/_eldra/api',
+      orgId: 'org-1',
+      cartAccessTokens: false,
+      retry: { attempts: 0 },
+      fetch: (async () => next.clone()) as typeof fetch,
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      registrationSiteKey: null,
+      locale: () => 'en-US',
+      session: sessions(),
+    });
+    await account.loadSession();
+
+    await expect(account.profile()).resolves.toEqual({
+      ok: false,
+      reason: 'signed-out',
+      errorId: 'SHOP_TOKEN_INVALID',
+    });
+    expect(account.session.value?.signedIn).toBe(false);
+
+    next = problem(400, 'ACCOUNT_PROFILE_INVALID', { field: 'phone' });
+    await expect(account.updateProfile({ phone: 'x' })).resolves.toEqual({
+      ok: false,
+      reason: 'invalid',
+      errorId: 'ACCOUNT_PROFILE_INVALID',
+      field: 'phone',
+    });
+    next = problem(429, 'ACCOUNT_MAIL_TOO_SOON');
+    await expect(account.requestPasswordMail()).resolves.toMatchObject({ reason: 'too-soon' });
+    next = problem(409, 'ACCOUNT_DELETE_BUSINESS_LOGIN');
+    await expect(account.deleteAccount()).resolves.toMatchObject({
+      reason: 'conflict',
+      errorId: 'ACCOUNT_DELETE_BUSINESS_LOGIN',
+    });
+    next = problem(403, 'FEATURE_DISABLED');
+    await expect(account.addresses()).resolves.toMatchObject({ reason: 'unavailable' });
+  });
+
+  it('registers in the page’s language and signs out through the session routes', async () => {
+    const session = sessions();
+    const { client } = gateway(() => undefined);
+    const account = createGatewayAccount(client, {
+      available: true,
+      registrationSiteKey: 'key',
+      locale: () => 'is-IS',
+      session,
+    });
+    await account.loadSession();
+
+    await account.register({ email: 'a@b.is', firstName: 'A', lastName: 'B', turnstileToken: 't' });
+    expect(session.register).toHaveBeenCalledWith({
+      email: 'a@b.is',
+      firstName: 'A',
+      lastName: 'B',
+      turnstileToken: 't',
+      locale: 'is-IS',
+    });
+    await expect(account.signOut()).resolves.toEqual({ ok: true, data: null });
+    expect(account.session.value?.signedIn).toBe(false);
+    expect(account.signInHref('/account')).toBe('/_eldra/account/login?returnTo=%2Faccount');
+  });
+});
+
+describe('the account order mappers', () => {
+  it('maps a web order, leaving shipping out of a till sale', () => {
+    const order = mapOrderDetail({
+      id: 'o-1',
+      orderNumber: 12,
+      channel: 'POS',
+      placedAt: '2026-10-01T10:00:00Z',
+      currency: 'ISK',
+      status: 'PAID',
+      subtotalAmount: 1000,
+      discountAmount: 0,
+      shippingAmount: 0,
+      taxAmount: 194,
+      totalAmount: 1000,
+      lines: [
+        {
+          productId: 'p',
+          productName: 'Kaffi',
+          sku: 'K1',
+          quantity: 2,
+          unitPrice: 500,
+          discountAmount: 0,
+          finalPrice: 1000,
+        },
+      ],
+    });
+    expect(order.totals.shipping).toBeNull();
+    expect(order.address).toEqual([]);
+    expect(order.lines[0]).toMatchObject({ title: 'Kaffi', quantity: 2, lineTotal: 1000 });
+  });
+
+  it('maps a web order’s address and delivery', () => {
+    const order = mapOrderDetail({
+      id: 'o-2',
+      orderNumber: 13,
+      channel: 'ONLINE_STORE',
+      shippingAddress: {
+        name: 'Ásta',
+        address: 'Laugavegur 1',
+        postalCode: '101',
+        town: 'Reykjavík',
+      },
+      delivery: { kind: 'PICKUP_POINT', carrier: 'Dropp', place: 'Kringlan' },
+      lines: [],
+    });
+    expect(order.address).toEqual(['Ásta', 'Laugavegur 1', '101 Reykjavík']);
+    expect(order.delivery).toEqual({ kind: 'PICKUP_POINT', carrier: 'Dropp', place: 'Kringlan' });
+  });
+
+  it('maps a sales order with its purchase order number', () => {
+    const order = mapSalesOrderDetail({
+      id: 'so-1',
+      orderNumber: 5,
+      salesStatus: 'OPEN',
+      purchaseOrderNumber: 'PO-1',
+      currency: 'ISK',
+      subtotalAmount: 100,
+      taxAmount: 24,
+      totalAmount: 124,
+      delivery: { name: 'Lager', address: 'Höfði 2', postalCode: '110', town: 'Reykjavík' },
+      lines: [
+        { lineId: 'l1', sku: 'S', title: 'Kassi', quantity: 1, unitPrice: 100, finalPrice: 100 },
+      ],
+    });
+    expect(order).toMatchObject({
+      kind: 'SALES_ORDER',
+      channel: 'ON_ACCOUNT',
+      status: 'OPEN',
+      reference: 'PO-1',
+      address: ['Lager', 'Höfði 2', '110 Reykjavík'],
+    });
+  });
+
+  it('links an order to its page, naming a sales order’s kind', () => {
+    expect(accountOrderHref({ id: 'o 1', kind: 'ORDER' })).toBe('/account-order?id=o+1');
+    expect(accountOrderHref({ id: 'so-1', kind: 'SALES_ORDER' })).toBe(
+      '/account-order?id=so-1&kind=SALES_ORDER'
+    );
+  });
+});

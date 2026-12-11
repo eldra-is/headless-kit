@@ -1,0 +1,581 @@
+import { shallowRef, type Ref } from 'vue';
+import {
+  createEldraAccountSession,
+  EldraHttpError,
+  type EldraAccountSession,
+  type EldraAccountSessionClient,
+  type EldraClient,
+} from '@eldrajs/sdk';
+import type { StorefrontMedia } from './types';
+
+// Blocks may not import `@eldrajs/sdk` themselves (test/starter.spec.ts), so the one helper they need
+// comes from here.
+export { safeReturnTo } from '@eldrajs/sdk';
+
+/**
+ * **My account**, in the theme's own view types (docs/my-account.md). The platform holds the
+ * session; this site holds one HttpOnly cookie, which the site router sends with every
+ * `/_eldra/account/*` and `/_eldra/api/*` request. So none of this runs at build time and none of
+ * it is prerendered: an account block renders its signed-out shell into the static file and reads
+ * the session after mount, the way `wishlist` reads the shopper's saved list.
+ *
+ * Every call answers an `AccountResult` and never throws: a refusal is a reason a block can say
+ * something about. Money is in major units, as everywhere in this theme.
+ */
+
+/** Why an account call did not answer. `signed-out` also marks the session as signed out. */
+export type AccountFailure =
+  | 'signed-out'
+  | 'not-found'
+  | 'invalid'
+  | 'forbidden'
+  | 'conflict'
+  | 'too-soon'
+  | 'unavailable'
+  | 'failed';
+
+export type AccountResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; reason: AccountFailure; errorId?: string; field?: string };
+
+export interface AccountCustomer {
+  id: string;
+  name: string;
+  /** `COMPANY`, `PERSON` or `FOREIGN`. */
+  type: string;
+  /** `BUYER` or `ADMIN`, when known. A company's buyer may read its addresses, not change them. */
+  role?: string;
+  number?: string;
+}
+
+export interface AccountSession {
+  signedIn: boolean;
+  user: { email: string; firstName: string; lastName: string } | null;
+  activeCustomer: AccountCustomer | null;
+  customers: AccountCustomer[];
+}
+
+export interface AccountProfile {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  /** Only a consumer's own phone is theirs to change. */
+  phoneEditable: boolean;
+  activeCustomer: AccountCustomer | null;
+  customers: AccountCustomer[];
+}
+
+export type AccountProfilePatch = {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+};
+
+export interface AccountAddress {
+  id: string;
+  name: string;
+  addressLine1: string;
+  addressLine2: string;
+  postalCode: string;
+  city: string;
+  countryCode: string;
+  phone: string;
+  isDefault: boolean;
+}
+
+export type AccountAddressInput = Omit<AccountAddress, 'id' | 'isDefault'> & {
+  isDefault?: boolean;
+};
+
+export type AccountOrderKind = 'ORDER' | 'SALES_ORDER';
+
+export interface AccountOrderSummary {
+  id: string;
+  kind: AccountOrderKind;
+  /** The shop's own order number, as text. */
+  number: string;
+  /** `ONLINE_STORE`, `POS` (the shop's till) or `ON_ACCOUNT` (a sales order). */
+  channel: string;
+  placedAt: string;
+  currency: string;
+  total: number;
+  /** The platform's status word (`PAID`, `SHIPPED`, `OPEN`); `null` when it sent none. */
+  status: string | null;
+}
+
+export interface AccountOrderPage {
+  items: AccountOrderSummary[];
+  page: number;
+  totalPages: number;
+  total: number;
+}
+
+export interface AccountOrderLine {
+  id: string;
+  title: string;
+  variantLabel: string;
+  sku: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  image: StorefrontMedia | null;
+}
+
+export interface AccountOrderDetail {
+  id: string;
+  kind: AccountOrderKind;
+  number: string;
+  channel: string;
+  placedAt: string;
+  currency: string;
+  status: string | null;
+  lines: AccountOrderLine[];
+  totals: {
+    subtotal: number;
+    discount: number;
+    shipping: number | null;
+    tax: number;
+    giftCard: number;
+    total: number;
+  };
+  /** The delivery address, one line per entry; `[]` for none (a till sale). */
+  address: string[];
+  /** How it is delivered: `HOME`, `PICKUP_POINT`, `POST_OFFICE`, `STORE`, with the carrier and place. */
+  delivery: { kind: string; carrier?: string; place?: string } | null;
+  /** A sales order's purchase order number. */
+  reference?: string;
+}
+
+export interface AccountRegisterInput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  turnstileToken: string;
+}
+
+export interface StorefrontAccount {
+  /**
+   * Whether this site can sign anyone in: a deployed site Eldra's router serves. False under
+   * `nuxi dev`, on a preview, on a host of your own and in the page builder.
+   */
+  available: boolean;
+  /** The Cloudflare Turnstile site key the register form needs; `null`: registration is unavailable. */
+  registrationSiteKey: string | null;
+  /**
+   * True once the session read found that this host signs nobody in although `available` said it
+   * would: `/_eldra/account/session` answers 404 (no router in front, or the shop has no customer
+   * accounts), something that is not the router's answer, `FEATURE_DISABLED` or 503. Blocks then
+   * show the calm "not available" state, never an error.
+   */
+  signInUnavailable: Readonly<Ref<boolean>>;
+  /** Who is signed in; `null` until `loadSession()` has answered (and for good when unavailable). */
+  session: Readonly<Ref<AccountSession | null>>;
+  /** Reads the session once per page (later calls share the read); `null` when it cannot be read. */
+  loadSession(): Promise<AccountSession | null>;
+  /** Where a "Sign in" link goes: the platform's sign-in, which comes back to `returnTo`. */
+  signInHref(returnTo: string): string;
+  signOut(): Promise<AccountResult<null>>;
+  register(input: AccountRegisterInput): Promise<AccountResult<null>>;
+  profile(): Promise<AccountResult<AccountProfile>>;
+  updateProfile(patch: AccountProfilePatch): Promise<AccountResult<AccountProfile>>;
+  requestPasswordMail(): Promise<AccountResult<null>>;
+  signOutEverywhere(): Promise<AccountResult<null>>;
+  deleteAccount(): Promise<AccountResult<null>>;
+  addresses(): Promise<AccountResult<AccountAddress[]>>;
+  /** Creates an address (`id` null) or changes one. */
+  saveAddress(
+    id: string | null,
+    input: AccountAddressInput
+  ): Promise<AccountResult<AccountAddress>>;
+  deleteAddress(id: string): Promise<AccountResult<null>>;
+  orders(kind: AccountOrderKind, page: number): Promise<AccountResult<AccountOrderPage>>;
+  order(id: string, kind: AccountOrderKind): Promise<AccountResult<AccountOrderDetail>>;
+}
+
+/** The orders a page lists at once. */
+export const ACCOUNT_ORDERS_PAGE_SIZE = 10;
+
+/** Where the starter's account pages are (`pages/account*.page.json`, `sign-in`, `register`). */
+export const ACCOUNT_PATHS = {
+  signIn: '/sign-in',
+  register: '/register',
+  profile: '/account',
+  orders: '/account-orders',
+  order: '/account-order',
+  addresses: '/account-addresses',
+} as const;
+
+/** `/account-order?id=…`, with the kind for a sales order. */
+export function accountOrderHref(order: { id: string; kind: AccountOrderKind }): string {
+  const query = new URLSearchParams({ id: order.id });
+  if (order.kind === 'SALES_ORDER') query.set('kind', 'SALES_ORDER');
+  return `${ACCOUNT_PATHS.order}?${query.toString()}`;
+}
+
+/** A session that says nobody is signed in. */
+export const SIGNED_OUT: AccountSession = {
+  signedIn: false,
+  user: null,
+  activeCustomer: null,
+  customers: [],
+};
+
+/** Whether the login buys for a company: it has sales orders, and only an admin changes addresses. */
+export function isBusinessLogin(session: AccountSession | null): boolean {
+  return (session?.customers ?? []).some((customer) => customer.type !== 'PERSON');
+}
+
+/** The refusal an account call met, as a reason a block can word. */
+export function accountFailure(caught: unknown): Extract<AccountResult<never>, { ok: false }> {
+  if (!(caught instanceof EldraHttpError)) return { ok: false, reason: 'failed' };
+  const errorId = caught.errorId;
+  const field = typeof caught.errors?.field === 'string' ? caught.errors.field : undefined;
+  const detail = { ...(errorId ? { errorId } : {}), ...(field ? { field } : {}) };
+  const reason: AccountFailure = (() => {
+    if (caught.status === 401) return 'signed-out';
+    if (errorId === 'FEATURE_DISABLED') return 'unavailable';
+    switch (caught.status) {
+      case 400:
+      case 422:
+        return 'invalid';
+      case 403:
+        return 'forbidden';
+      case 404:
+        return 'not-found';
+      case 409:
+        return 'conflict';
+      case 429:
+        return 'too-soon';
+      case 503:
+        return 'unavailable';
+      default:
+        return 'failed';
+    }
+  })();
+  return { ok: false, reason, ...detail };
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function number(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+function toCustomer(raw: unknown): AccountCustomer | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.id !== 'string' || typeof record.name !== 'string') return null;
+  return {
+    id: record.id,
+    name: record.name,
+    type: text(record.type) || 'PERSON',
+    ...(typeof record.role === 'string' ? { role: record.role } : {}),
+    ...(typeof record.number === 'string' && record.number ? { number: record.number } : {}),
+  };
+}
+
+function toSession(raw: EldraAccountSession): AccountSession {
+  return {
+    signedIn: raw.signedIn,
+    user: raw.user,
+    activeCustomer: raw.activeCustomer,
+    customers: raw.customers,
+  };
+}
+
+export function mapProfile(raw: unknown): AccountProfile {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const user = (record.user ?? {}) as Record<string, unknown>;
+  const customers = Array.isArray(record.customers)
+    ? record.customers.flatMap((entry) => toCustomer(entry) ?? [])
+    : [];
+  return {
+    email: text(user.email),
+    firstName: text(user.firstName),
+    lastName: text(user.lastName),
+    phone: text(user.phone),
+    phoneEditable: user.phoneEditable === true,
+    activeCustomer: toCustomer(record.activeCustomer),
+    customers,
+  };
+}
+
+export function mapAddress(raw: unknown): AccountAddress {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  return {
+    id: text(record.id),
+    name: text(record.name),
+    addressLine1: text(record.addressLine1),
+    addressLine2: text(record.addressLine2),
+    postalCode: text(record.postalCode),
+    city: text(record.city),
+    countryCode: text(record.countryCode) || 'IS',
+    phone: text(record.phone),
+    isDefault: record.isDefault === true,
+  };
+}
+
+export function mapOrderSummary(raw: unknown): AccountOrderSummary {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  return {
+    id: text(record.id),
+    kind: record.kind === 'SALES_ORDER' ? 'SALES_ORDER' : 'ORDER',
+    number: String(record.orderNumber ?? ''),
+    channel: text(record.channel) || 'ONLINE_STORE',
+    placedAt: text(record.placedAt),
+    currency: text(record.currency),
+    total: number(record.totalAmount),
+    status: text(record.status) || null,
+  };
+}
+
+function joinAddress(parts: unknown[]): string[] {
+  const [name, address, line2, postalTown, country] = parts.map(text);
+  return [name, address, line2, postalTown, country].filter((line): line is string => !!line);
+}
+
+/** A web order or till sale (`GET /account/v1/orders/{orderId}`). */
+export function mapOrderDetail(raw: unknown): AccountOrderDetail {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const shipping = record.shippingAddress as Record<string, unknown> | undefined;
+  const delivery = record.delivery as Record<string, unknown> | undefined;
+  const lines = Array.isArray(record.lines) ? record.lines : [];
+  return {
+    id: text(record.id),
+    kind: 'ORDER',
+    number: String(record.orderNumber ?? ''),
+    channel: text(record.channel) || 'ONLINE_STORE',
+    placedAt: text(record.placedAt),
+    currency: text(record.currency),
+    status: text(record.status) || null,
+    lines: lines.map((entry, index) => {
+      const line = (entry ?? {}) as Record<string, unknown>;
+      const title = text(line.productName);
+      return {
+        id: text(line.variantId) || text(line.sku) || `line-${index}`,
+        title,
+        variantLabel: text(line.variantName),
+        sku: text(line.sku),
+        quantity: number(line.quantity),
+        unitPrice: number(line.unitPrice),
+        lineTotal: number(line.finalPrice),
+        image: typeof line.imageUrl === 'string' ? { src: line.imageUrl, alt: title } : null,
+      };
+    }),
+    totals: {
+      subtotal: number(record.subtotalAmount),
+      discount: number(record.discountAmount),
+      shipping: record.channel === 'POS' ? null : number(record.shippingAmount),
+      tax: number(record.taxAmount),
+      giftCard: number(record.giftCardAmount),
+      total: number(record.totalAmount),
+    },
+    address: shipping
+      ? joinAddress([
+          shipping.name,
+          shipping.address,
+          shipping.addressLine2,
+          [text(shipping.postalCode), text(shipping.town)].filter(Boolean).join(' '),
+          shipping.countryCode,
+        ])
+      : [],
+    delivery:
+      delivery && typeof delivery.kind === 'string'
+        ? {
+            kind: delivery.kind,
+            ...(typeof delivery.carrier === 'string' ? { carrier: delivery.carrier } : {}),
+            ...(typeof delivery.place === 'string' ? { place: delivery.place } : {}),
+          }
+        : null,
+  };
+}
+
+/** A business customer's order on account (`GET /sales-order/v1/{salesOrderId}`). */
+export function mapSalesOrderDetail(raw: unknown): AccountOrderDetail {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const address = record.delivery as Record<string, unknown> | undefined;
+  const lines = Array.isArray(record.lines) ? record.lines : [];
+  return {
+    id: text(record.id),
+    kind: 'SALES_ORDER',
+    number: String(record.orderNumber ?? ''),
+    channel: 'ON_ACCOUNT',
+    placedAt: text(record.placedAt),
+    currency: text(record.currency),
+    status: text(record.salesStatus) || null,
+    lines: lines.map((entry, index) => {
+      const line = (entry ?? {}) as Record<string, unknown>;
+      const title = text(line.title);
+      return {
+        id: text(line.lineId) || `line-${index}`,
+        title,
+        variantLabel: '',
+        sku: text(line.sku),
+        quantity: number(line.quantity),
+        unitPrice: number(line.unitPrice),
+        lineTotal: number(line.finalPrice),
+        image: typeof line.imageUrl === 'string' ? { src: line.imageUrl, alt: title } : null,
+      };
+    }),
+    totals: {
+      subtotal: number(record.subtotalAmount),
+      discount: 0,
+      shipping: null,
+      tax: number(record.taxAmount),
+      giftCard: 0,
+      total: number(record.totalAmount),
+    },
+    address: address
+      ? joinAddress([
+          address.name,
+          address.address,
+          '',
+          [text(address.postalCode), text(address.town)].filter(Boolean).join(' '),
+          address.countryCode,
+        ])
+      : [],
+    delivery: null,
+    ...(text(record.purchaseOrderNumber) ? { reference: text(record.purchaseOrderNumber) } : {}),
+  };
+}
+
+export interface GatewayAccountOptions {
+  available: boolean;
+  registrationSiteKey: string | null;
+  /** The page's locale: the language of the registration mail. */
+  locale: () => string;
+  /** The session routes; `createEldraAccountSession()` on the page's own origin by default. */
+  session?: EldraAccountSessionClient;
+}
+
+/**
+ * The account on a deployed site: the session routes on the site's own host and the account API
+ * through the same-origin `/_eldra/api` (`useEldraApiBase` in `app/plugins/eldra-storefront.ts`).
+ * The client is the plain one, without the content locale and currency the catalogue reads carry.
+ */
+export function createGatewayAccount(
+  client: EldraClient,
+  options: GatewayAccountOptions
+): StorefrontAccount {
+  const sessions = options.session ?? createEldraAccountSession();
+  const session = shallowRef<AccountSession | null>(null);
+  const signInUnavailable = shallowRef(false);
+  let reading: Promise<AccountSession | null> | null = null;
+
+  const loadSession = (): Promise<AccountSession | null> => {
+    if (!options.available || typeof window === 'undefined') return Promise.resolve(null);
+    reading ??= sessions
+      .session()
+      .then((answer) => {
+        if (answer === null) {
+          signInUnavailable.value = true;
+          return null;
+        }
+        session.value = toSession(answer);
+        return session.value;
+      })
+      .catch((caught: unknown) => {
+        if (accountFailure(caught).reason === 'unavailable') {
+          signInUnavailable.value = true;
+          return null;
+        }
+        reading = null;
+        return null;
+      });
+    return reading;
+  };
+
+  /** The customer the calls act for: the session's, for a login that acts for several. */
+  const context = (): { headers?: Record<string, string> } => {
+    const customerId = session.value?.activeCustomer?.id;
+    return customerId ? { headers: { 'X-Customer-Id': customerId } } : {};
+  };
+
+  async function call<T>(run: () => Promise<T>): Promise<AccountResult<T>> {
+    if (!options.available) return { ok: false, reason: 'unavailable' };
+    try {
+      return { ok: true, data: await run() };
+    } catch (caught: unknown) {
+      const failure = accountFailure(caught);
+      if (failure.reason === 'signed-out') session.value = SIGNED_OUT;
+      return failure;
+    }
+  }
+
+  const signedOutAfter = async (run: () => Promise<unknown>): Promise<AccountResult<null>> => {
+    const result = await call(async () => {
+      await run();
+      return null;
+    });
+    if (result.ok) {
+      session.value = SIGNED_OUT;
+      reading = Promise.resolve(SIGNED_OUT);
+    }
+    return result;
+  };
+
+  return {
+    available: options.available,
+    registrationSiteKey: options.registrationSiteKey,
+    signInUnavailable,
+    session,
+    loadSession,
+    signInHref: (returnTo) => sessions.loginUrl(returnTo),
+    signOut: () => signedOutAfter(() => sessions.logout()),
+    register: (input) =>
+      call(async () => {
+        await sessions.register({ ...input, locale: options.locale() });
+        return null;
+      }),
+    profile: () => call(async () => mapProfile(await client.account.me(context()))),
+    updateProfile: (patch) =>
+      call(async () => mapProfile(await client.account.updateMe(patch, context()))),
+    requestPasswordMail: () =>
+      call(async () => {
+        await client.account.requestPasswordMail(context());
+        return null;
+      }),
+    signOutEverywhere: () => signedOutAfter(() => client.account.signOutEverywhere(context())),
+    deleteAccount: () => signedOutAfter(() => client.account.deleteMe(context())),
+    addresses: () =>
+      call(async () => {
+        const answer = (await client.account.addresses(context())) as { data?: unknown[] };
+        return (answer?.data ?? []).map(mapAddress);
+      }),
+    saveAddress: (id, input) =>
+      call(async () =>
+        mapAddress(
+          id === null
+            ? await client.account.createAddress(input, context())
+            : await client.account.updateAddress(id, input, context())
+        )
+      ),
+    deleteAddress: (id) =>
+      call(async () => {
+        await client.account.deleteAddress(id, context());
+        return null;
+      }),
+    orders: (kind, page) =>
+      call(async () => {
+        const answer = (await client.account.orders(
+          { kind, page, pageSize: ACCOUNT_ORDERS_PAGE_SIZE },
+          context()
+        )) as { data?: unknown[]; meta?: Record<string, unknown> };
+        return {
+          items: (answer?.data ?? []).map(mapOrderSummary),
+          page: number(answer?.meta?.page) || page,
+          totalPages: number(answer?.meta?.totalPages),
+          total: number(answer?.meta?.total),
+        };
+      }),
+    order: (id, kind) =>
+      call(async () =>
+        kind === 'SALES_ORDER'
+          ? mapSalesOrderDetail(await client.salesOrders.get(id, context()))
+          : mapOrderDetail(await client.account.order(id, context()))
+      ),
+  };
+}

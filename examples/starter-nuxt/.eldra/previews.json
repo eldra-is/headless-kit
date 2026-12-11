@@ -1,6 +1,12 @@
 {
   "ui": "@eldrajs/ui#src:73dac092daf74cdfef2567ffbbb78a270271d12c5d6c28eac10bc3d98e107c44",
   "blocks": {
+    "account-addresses": "d332e693ee3e98ec3eff01a790e7b8f6875641d5f1e22811db30edfff5a25ec9",
+    "account-order": "5cc545e3079b03db764138b6ed9719c5046a7fa63e028225153bb2f4e9272eab",
+    "account-orders": "37775519521afed4fc7c862ef6ba0f315227ba32969f0cab146ddd32a0f4ee4e",
+    "account-profile": "5fcdf1c71fa4305929c3b855be5b29718598d126fac970135825d24c3a1373af",
+    "account-register": "76b3a8f83b121e7e1a8d23a82dedae735d445bef886276f860a990a1d342d91e",
+    "account-sign-in": "3827376771a180c4de6d8f6cd319758d0f2f946443a4baebeb7f4319ca9b964d",
     "announcement-bar": "16487ba60e331ca2b86f8559970a5bb8b507f5dcf2214afc1b38fff7c6aa6bd4",
     "article": "65be0343edc901e14adf496566d78976b814a671912acde5dac167a5f3f21357",
     "article-list": "1caa7c6081de848db9785f926201cd399d4f451e98932a90c496039f4a42cab6",
@@ -18,7 +24,7 @@
     "hero": "8eac087911b0e5bee7301921ef85a7128bca394d69962c8380c8c16c16ce7c60",
     "image": "b0b3eea0ce510bfc985818921f76c77757867190e7a3c42351cf4822dd575951",
     "logo-cloud": "9689d859fe191d42fad85bf0fa852449fb1e5605f4e0e79cd35cbf6f3bc538be",
-    "navigation": "eae355027a70bad23ae20c6c7b2adde1366a50fa90621730a3683dee84184011",
+    "navigation": "cf014a3203c0b85532ce54ded371ba0e8bc7e768413cdf63bb487cc687e1b6c0",
     "newsletter": "7f7fba631e5cb6872a420ec7cf31bddcdb0b5ee502b3f1bdcc1a2ea33342437f",
     "order-status": "7df23d0ff717cf95268ae19f7c160bebac058d606a48ceeb7fe52ee904ec35db",
     "pricing-table": "be2db2782061200e32394666da1bb75624d884ee9abc231c88c4dd10d366ea08",

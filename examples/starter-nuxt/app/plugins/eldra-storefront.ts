@@ -193,12 +193,17 @@ export default defineNuxtPlugin({
         forms?: Record<string, EldraFormDefinition> | '';
       };
       formsEndpoint?: string;
+      accountTurnstileSiteKey?: string;
     };
 
     // Build-wide reads (the category tree) are shared across the routes of a prerender (WS-406).
     const shared = createSharedRead(publicConfig.eldra);
+    // The site's own `/_eldra/api` in a browser on a site Eldra's router serves, so a signed-in
+    // shopper's session cookie goes with every call; the gateway itself in the build
+    // (`@eldrajs/theme-nuxt`'s `useEldraApiBase`, auto-imported).
+    const api = useEldraApiBase();
     const client = createEldraClient({
-      apiBaseUrl: publicConfig.eldra?.gatewayUrl || undefined,
+      apiBaseUrl: api.apiBase || undefined,
       orgId: publicConfig.eldra?.orgId || undefined,
       // The website this build is for (`ELDRA_SITE_ID`): forms are one site's, and an organisation
       // with several sites refuses a form read that names none.
@@ -419,6 +424,12 @@ export default defineNuxtPlugin({
       formLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
       // The hosted checkout opens in the language of the page the shopper leaves.
       checkoutLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
+      // My account: sign-in exists only on a deployed site the router serves (`api.accounts`), and
+      // registration needs the platform's Turnstile site key (`accountTurnstileSiteKey`, README).
+      account: {
+        available: api.accounts,
+        registrationSiteKey: publicConfig.accountTurnstileSiteKey?.trim() || null,
+      },
       runtime,
     });
 

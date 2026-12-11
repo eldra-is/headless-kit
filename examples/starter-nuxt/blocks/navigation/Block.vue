@@ -364,11 +364,29 @@ const hasCta = computed(() => Boolean(ctaLabel.value && ctaHref.value));
 
 // --- account -----------------------------------------------------------------------------------
 
-/** The Account button: only when the merchant links it somewhere. The theme has no account page of
- *  its own, so there is nothing to point it at by default. */
+/** The Account button: only when the merchant links it somewhere, usually the seeded `/account`
+ *  page. Off by default: a shop without customer accounts has nothing to sign in to. */
 const accountLink = computed(() => resolveLink(data.value.account));
 const accountHref = computed(() => accountLink.value?.href ?? undefined);
 const accountLinkAs = computed(() => toLinkAs(accountHref.value));
+/**
+ * The button says who is signed in once the session has answered: "Account" with the person's name
+ * in its accessible name, or "Sign in" for a visitor who is not. Until then, and in the prerendered
+ * file, it says "Account", so hydration matches.
+ */
+const accountSession = computed(() => (mounted.value ? storefront.account.session.value : null));
+const accountName = computed(() => {
+  const user = accountSession.value?.signedIn ? accountSession.value.user : null;
+  return user ? user.firstName || user.email : null;
+});
+const accountLabel = computed(() =>
+  accountSession.value !== null && !accountSession.value.signedIn
+    ? t('header.signIn')
+    : t('header.account')
+);
+const accountAriaLabel = computed(() =>
+  accountName.value ? t('header.accountSignedIn', { name: accountName.value }) : undefined
+);
 
 // --- info strip --------------------------------------------------------------------------------
 
@@ -556,6 +574,9 @@ const TOOL_ICON_CLASSES = 'size-[1.375rem]';
 const mounted = ref(false);
 onMounted(() => {
   mounted.value = true;
+  // Who is signed in, for the Account button: read only when the header has one, and only where
+  // this host can sign anyone in (`app/storefront/account.ts`).
+  if (accountHref.value && storefront.account.available) void storefront.account.loadSession();
 });
 const cartCount = computed(() => (mounted.value ? storefront.cart.count.value : 0));
 /**
@@ -1464,9 +1485,10 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                   :underline="false"
                   class="text-text font-medium"
                   :classes="{ label: 'inline-flex items-center gap-2' }"
+                  :aria-label="accountAriaLabel"
                   @click="close"
                 >
-                  <EldraIcon name="user" size="md" />{{ t('header.account') }}
+                  <EldraIcon name="user" size="md" />{{ accountLabel }}
                 </Link>
               </li>
               <li v-if="variant !== 'minimal'">
@@ -1601,12 +1623,14 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
             size="sm"
             :href="accountHref"
             :as="accountLinkAs"
+            :aria-label="accountAriaLabel"
+            data-eldra-header-account
             :class="[TOOL_CLASSES, '@max-[68.8125rem]:hidden']"
           >
             <template #leadingIcon>
               <EldraIcon name="user" size="md" :class="TOOL_ICON_CLASSES" />
             </template>
-            {{ t('header.account') }}
+            {{ accountLabel }}
           </Button>
 
           <!-- In every header but `minimal`, prerendered ones included: see `wishlist` in the

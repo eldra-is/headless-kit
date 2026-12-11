@@ -1,3 +1,4 @@
+import { createGatewayAccount } from './account';
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 import {
   createCartSession,
@@ -2239,6 +2240,11 @@ export interface GatewayStorefrontOptions {
    */
   runtime?: StorefrontRuntime;
   /**
+   * My account (`./account.ts`): whether this site can sign anyone in, and the register form's
+   * Turnstile key. Omitted (a story, a spec): unavailable.
+   */
+  account?: { available: boolean; registrationSiteKey: string | null };
+  /**
    * The active content locale, read fresh on every call (`app/plugins/eldra-storefront.ts` derives
    * it from the route, so it follows a language switch). Every catalog, search and order read goes
    * out with it, and it is part of each result's cache key — see `withContentLocale` and
@@ -2765,5 +2771,10 @@ export function createGatewayStorefront(
     forms,
     wishlist: createWishlistStore(),
     history: createHistoryStore(),
+    account: createGatewayAccount(rawClient, {
+      available: options.account?.available ?? false,
+      registrationSiteKey: options.account?.registrationSiteKey ?? null,
+      locale: formLocale,
+    }),
   };
 }

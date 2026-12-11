@@ -1,0 +1,32 @@
+{
+  "apiId": "account-register",
+  "name": "Create account",
+  "description": "A customer creates an account: name and email, a spam check, then a mail with a link to set a password. Says registration is unavailable when the site has no spam check key.",
+  "icon": "user",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "The page heading. Empty uses \"Create an account\".",
+      "validators": { "maxLength": 80 }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "helpText": "What happens next. Empty says a link to set a password is mailed."
+    },
+    {
+      "fieldId": "showSignInLink",
+      "name": "Show sign in link",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}

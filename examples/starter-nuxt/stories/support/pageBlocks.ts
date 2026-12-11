@@ -23,6 +23,12 @@ import { partitionPageBlocks } from '../../app/utils/pageStructure';
 // Extend it by adding one import + one entry per block a new page fixture introduces, and drop
 // an entry when the last fixture that named it stops doing so: an entry no fixture uses still
 // pulls that block into every page spec's and page story's bundle.
+import AccountAddresses from '../../blocks/account-addresses/Block.vue';
+import AccountOrder from '../../blocks/account-order/Block.vue';
+import AccountOrders from '../../blocks/account-orders/Block.vue';
+import AccountProfile from '../../blocks/account-profile/Block.vue';
+import AccountRegister from '../../blocks/account-register/Block.vue';
+import AccountSignIn from '../../blocks/account-sign-in/Block.vue';
 import Article from '../../blocks/article/Block.vue';
 import ArticleList from '../../blocks/article-list/Block.vue';
 import Breadcrumbs from '../../blocks/breadcrumbs/Block.vue';
@@ -44,6 +50,12 @@ import TrustStrip from '../../blocks/trust-strip/Block.vue';
 import Wishlist from '../../blocks/wishlist/Block.vue';
 
 export const pageBlockComponents: Record<string, Component> = {
+  'account-addresses': AccountAddresses,
+  'account-order': AccountOrder,
+  'account-orders': AccountOrders,
+  'account-profile': AccountProfile,
+  'account-register': AccountRegister,
+  'account-sign-in': AccountSignIn,
   article: Article,
   'article-list': ArticleList,
   breadcrumbs: Breadcrumbs,

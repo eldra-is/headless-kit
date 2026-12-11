@@ -48,6 +48,15 @@ import isISMessages from '../i18n/is-IS.json';
  * nowhere else.
  */
 const CART_STORY_TITLE = 'Blocks/cart';
+const ACCOUNT_ORDER_STORY_TITLES = ['Blocks/account-order', 'Pages/Account order'];
+// A signed-in visitor sees only a link on these, so their stories (and the builder's preview tile)
+// show the form a visitor who is signed out gets.
+const SIGNED_OUT_STORY_TITLES = [
+  'Blocks/account-sign-in',
+  'Blocks/account-register',
+  'Pages/Sign in',
+  'Pages/Create account',
+];
 /**
  * The category sample page's own story, and the one place the demo route is a **category** page.
  *
@@ -113,8 +122,12 @@ export const withEldraContext: Decorator = (story, storyContext) => ({
     const isCategoryPageStory =
       storyContext.title === CATEGORY_PAGE_STORY_TITLE ||
       storyContext.id.endsWith(CATEGORY_SCOPE_STORY_SUFFIX);
+    // An order page reads its order from `?id=`; Storybook has no query, so the demo names one.
+    const isAccountOrderStory = ACCOUNT_ORDER_STORY_TITLES.includes(storyContext.title);
     const storefront = createDemoStorefront({
       query: 'linen',
+      account: SIGNED_OUT_STORY_TITLES.includes(storyContext.title) ? 'signed-out' : undefined,
+      filters: isAccountOrderStory ? { id: ['order-10482'] } : undefined,
       cartLines: isCartStory ? DEMO_CART_LINES : undefined,
       categoryPath: isCategoryPageStory ? DEMO_CATEGORY_PATH : undefined,
     });

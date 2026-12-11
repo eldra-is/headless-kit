@@ -1,0 +1,28 @@
+{
+  "apiId": "account-orders",
+  "name": "Account orders",
+  "description": "The signed-in customer's orders, newest first: web orders and purchases in the shop, and a business customer's orders on account in a second tab. Each links to the order's own page.",
+  "icon": "receipt",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "The page heading. Empty uses \"Your orders\".",
+      "validators": { "maxLength": 80 }
+    },
+    {
+      "fieldId": "shopLink",
+      "name": "Start shopping",
+      "type": "link",
+      "helpText": "Where the button goes when there are no orders yet. Empty goes to the home page.",
+      "metadata": {
+        "kinds": ["product", "collection", "category", "entry", "page", "url"]
+      }
+    }
+  ]
+}

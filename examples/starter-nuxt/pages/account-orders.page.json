@@ -1,0 +1,47 @@
+{
+  "page": {
+    "slug": "account-orders"
+  },
+  "title": "Your orders",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-orders-navigation",
+      "data": {
+        "variant": "default",
+        "brandText": "Northwind Goods",
+        "links": [],
+        "drawerLayout": "accordion",
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false
+      }
+    },
+    {
+      "apiId": "account-orders",
+      "id": "account-orders-account-orders",
+      "data": {
+        "heading": "Your orders"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "account-orders-footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": "Northwind Goods",
+        "groups": [],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": "Letters from the workshop",
+        "newsletterText": "New pieces, maker stories and the occasional early sale. Once a month.",
+        "social": [],
+        "legalText": "© 2026 Northwind Goods",
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true
+      }
+    }
+  ]
+}

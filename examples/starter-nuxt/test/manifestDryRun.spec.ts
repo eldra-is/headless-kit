@@ -96,7 +96,7 @@ describe('eldra-theme manifest', () => {
 
   it('writes .eldra/manifest.json without a gateway request or a build', () => {
     expect(dryRun.exitCode, `${dryRun.stdout}\n${dryRun.stderr}`).toBe(0);
-    expect(dryRun.stdout).toContain('35 blocks');
+    expect(dryRun.stdout).toContain('41 blocks');
     expect(requestsDuringDryRun).toEqual([]);
     // No Vite build: nothing in `.output`.
     expect(builtByDryRun).toBe(false);
