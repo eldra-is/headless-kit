@@ -757,7 +757,7 @@
       "signOutEverywhere": "Skrá út alls staðar",
       "signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
       "deleteTitle": "Eyða aðgangi",
-      "deleteText": "Eyðir aðganginum og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins og lög gera ráð fyrir.",
+      "deleteText": "Eyðir innskráningunni, vistuðum heimilisföngum og kortum og upplýsingum um þig sem viðskiptavin, og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins lengi og lög um bókhald krefjast (sjö ár). Áskrift að fréttabréfi og skilaboð sem þú sendir í gegnum form verslunarinnar eru ekki fjarlægð hér: afskráðu þig með hlekknum í pósti frá versluninni, eða biddu hana að eyða öllu sem hún geymir um þig.",
       "deleteButton": "Eyða aðgangi",
       "deleteConfirmTitle": "Eyða aðganginum?",
       "deleteConfirmText": "Ekki er hægt að afturkalla þetta. Innskráningum í öllum tækjum verður lokið.",

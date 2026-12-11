@@ -757,7 +757,7 @@
       "signOutEverywhere": "Sign out everywhere",
       "signOutFailed": "We couldn't sign you out. Try again.",
       "deleteTitle": "Delete account",
-      "deleteText": "Deletes your account and signs you out everywhere. Your orders and receipts stay with the shop, as the law requires.",
+      "deleteText": "Deletes your login, your saved addresses and cards and your customer details, and signs you out everywhere. Orders and receipts stay with the shop for as long as bookkeeping law requires (seven years). A newsletter subscription and messages you sent through the shop's forms are not removed here: unsubscribe with the link in the shop's mail, or ask the shop to erase everything it holds about you.",
       "deleteButton": "Delete account",
       "deleteConfirmTitle": "Delete your account?",
       "deleteConfirmText": "This can't be undone. You'll be signed out on every device.",
