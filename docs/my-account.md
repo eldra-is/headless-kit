@@ -15,7 +15,7 @@ Everything runs through the site's own host, so the browser treats it as the sit
 
 | Path                 | What answers it                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------- |
-| `/_eldra/account/*`  | The platform's sign-in routes: sign in, sign out, the session, registration.        |
+| `/_eldra/account/*`  | The platform's sign-in routes: sign in, sign out, the session.                      |
 | `/_eldra/api/<rest>` | The web gateway's `/api/<rest>`: every API read and write, with the session cookie. |
 
 Signing in sets one cookie on the site's host, `__Host-eldra_session`. It is `HttpOnly`, so page
@@ -27,17 +27,31 @@ in on a preview, and the starter's account pages say so there.
 
 ### The sign-in routes
 
-| Route                                   | Does                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `GET /_eldra/account/login?returnTo=/x` | Sends the browser to the shop's sign-in, then back to `/x` (a path on this site).           |
-| `GET /_eldra/account/session`           | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached.    |
-| `POST /_eldra/account/logout`           | Ends the session and clears both cookies.                                                   |
-| `POST /_eldra/account/register`         | `{ email, firstName, lastName, locale, turnstileToken }`. Always 202, whatever the address. |
-| `POST /_eldra/account/active-customer`  | `{ customerId }`: switches which company a login that buys for several acts for.            |
+| Route                                                        | Does                                                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `GET /_eldra/account/login?returnTo=/x&email=…&locale=is-IS` | Sends the browser to the shop's sign-in, then back to `/x` (a path on this site).        |
+| `GET /_eldra/account/session`                                | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached. |
+| `POST /_eldra/account/logout`                                | Ends the session and clears both cookies.                                                |
+| `POST /_eldra/account/active-customer`                       | `{ customerId }`: switches which company a login that buys for several acts for.         |
 
 Every write must come from the site's own page (the platform checks `Sec-Fetch-Site`, else
-`Origin`). Registration never says whether an address has an account: the mail does, with a link to
-verify it and set a password, or a note that it already has one.
+`Origin`).
+
+### Signing in, and making an account
+
+The shop's sign-in page is the platform's, not the storefront's. It asks for the email address
+first; `email` on the login route fills it in and `locale` picks the page's language (and the
+language of the code mail). Then:
+
+- **A personal login** (a consumer) gets a six-digit code by email and has no password.
+- **A business login** (a company's buyer, invited by the shop) signs in with its password, with
+  Forgot password on the same page.
+
+There is no registration form and no register route. Where the shop lets anyone make an account
+(a setting in Studio), the first sign-in with a code creates the personal account. A shop that only
+invites its customers sends no code to an address it does not know, and the page looks the same
+either way, so it never says whether an address has an account. A storefront cannot tell which of
+the two a shop does, which is why the starter's note about it is off by default (below).
 
 ## The SDK
 
@@ -50,14 +64,15 @@ const session = createEldraAccountSession(); // the page's own origin
 const client = createEldraClient({ apiBaseUrl: '/_eldra/api', orgId });
 
 const who = await session.session(); // null: this shop signs nobody in
-if (who && !who.signedIn) location.assign(session.loginUrl('/account'));
+if (who && !who.signedIn) location.assign(session.loginUrl('/account', { locale: 'is-IS' }));
 
 const me = await client.account.me();
 const { data: orders } = await client.account.orders({ kind: 'ORDER', page: 1, pageSize: 10 });
 ```
 
-`createEldraAccountSession({ origin?, fetch? })` answers `loginUrl(returnTo)`, `session()`,
-`logout()`, `register(input)` and `setActiveCustomer(customerId)`. Every request is same-origin with
+`createEldraAccountSession({ origin?, fetch? })` answers `loginUrl(returnTo, { email?, locale? })`,
+`session()`, `logout()` and `setActiveCustomer(customerId)`. `loginUrl` adds `email` and `locale`
+only when given and not blank. Every request is same-origin with
 `credentials: 'include'` and `cache: 'no-store'`, and a refusal is an `EldraHttpError`. `session()`
 answers `null` where the host signs nobody in: the route answers 404 (no router in front of the site,
 or a shop without customer accounts) or answers something that is not the router's JSON. `loginUrl` replaces a `returnTo` that is not a path on this site with `/`
@@ -84,6 +99,11 @@ the generated contract, like every other response.
 | `requestPasswordMail()`                    | `POST /account/v1/password`                |
 | `signOutEverywhere()`                      | `POST /account/v1/sign-out-everywhere`     |
 
+`me()` says how the login signs in, `signInMethod: 'CODE' | 'PASSWORD'`, once the platform's
+contract carries it. Only a `PASSWORD` login (a business login) has a password, so only it is
+offered `requestPasswordMail()`; for a `CODE` login the route refuses with
+`ACCOUNT_SIGNS_IN_WITH_CODE`. An older platform sends no `signInMethod`: treat that as a password.
+
 `kind: 'ORDER'` (the default) is web orders and purchases in the shop; `kind: 'SALES_ORDER'` is a
 business customer's orders on account, read one at a time with `salesOrders.get(id)`. A login that
 buys for several companies names the one it acts for with an `X-Customer-Id` header. Every answer is
@@ -100,6 +120,7 @@ Refusals are `EldraHttpError`s; branch on `errorId`:
 | 409    | `ACCOUNT_FIELD_NOT_EDITABLE`                                                                | A business login's phone, or one the shop's books keep.            |
 | 409    | `ACCOUNT_ADDRESS_LIMIT`, `LOCATION_MANAGED_BY_SOURCE`                                       | Too many addresses; an address the shop's books keep.              |
 | 409    | `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED` | The account cannot be deleted here; the shop can. Nothing changed. |
+| 409    | `ACCOUNT_SIGNS_IN_WITH_CODE`                                                                | A password mail for a login that signs in with a code by email.    |
 | 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                            |
 
 Order, checkout and payment calls are not part of the SDK: they stay in the platform's hosted
@@ -136,13 +157,12 @@ module's own content client uses it, and so does the starter's commerce client
 
 ## The starter's pages
 
-The starter seeds six pages, each a header, one account block (its node locked, so it cannot be
+The starter seeds five pages, each a header, one account block (its node locked, so it cannot be
 deleted) and a footer:
 
 | Path                  | Block               | What it is                                                                                       |
 | --------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
 | `/sign-in`            | `account-sign-in`   | A sign-in button to the platform, and who is signed in once they are.                            |
-| `/register`           | `account-register`  | Name, email and the spam check; a mail does the rest.                                            |
 | `/account`            | `account-profile`   | Details (edit names and a consumer's phone), password mail, sign out here or everywhere, delete. |
 | `/account-orders`     | `account-orders`    | Orders newest first, ten to a page; a business login gets a tab for orders on account.           |
 | `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.           |
@@ -152,6 +172,16 @@ Page slugs are one path segment, which is why the account's pages are `account-�
 read from the query: one prerendered file serves every order. The header's Account link (the
 `navigation` block's `account` field, usually `/account`) says "Sign in" to a visitor who is not
 signed in and names the person in its accessible name once they are.
+
+The sign-in button is also the way to make an account, so there is no register page. The
+`account-sign-in` block's **Say that signing in creates an account** setting
+(`showCreateAccountNote`, off by default) adds the line "No account yet? Sign in with your email and
+we'll create one for you."; turn it on for a shop whose registration is open. The starter's sign-in
+links pass the page's language as `locale`.
+
+`account-profile` shows its password section ("Email me a link") only to a login whose
+`signInMethod` is `PASSWORD`, a business login; a personal login, which signs in with a code, has no
+password to set. When the platform does not say (`signInMethod` absent), the section stays.
 
 Nothing of a person is prerendered. Each block renders a loading line into the static file, reads
 the session after the page opens, and draws the signed-in content or a sign-in prompt.
@@ -167,11 +197,3 @@ Commerce data reaches the blocks through `useStorefront().account` (`app/storefr
 the gateway implementation on a real page, an in-memory Northwind customer in Storybook and the
 block specs (`createDemoStorefront({ account: 'consumer' | 'business' | 'signed-out' | 'unavailable' |
 'no-accounts' })`; `no-accounts` is a shop whose session route answers 404).
-
-### Registration needs a Turnstile key
-
-Registration is protected by Cloudflare Turnstile with the platform's registration site key, which
-the build takes from `ELDRA_ACCOUNT_TURNSTILE_SITE_KEY` (the starter's
-`runtimeConfig.public.accountTurnstileSiteKey`). Without one the register page says registration is
-unavailable rather than draw a form the platform would refuse. A shop that only invites its
-customers turns the sign-in page's register link off, and can remove the register page.

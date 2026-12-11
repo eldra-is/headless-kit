@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import {
+  createEldraAccountSession,
   createEldraClient,
   EldraHttpError,
   type EldraAccountSessionClient,
@@ -10,6 +11,7 @@ import {
   accountOrderHref,
   createGatewayAccount,
   mapOrderDetail,
+  mapProfile,
   mapSalesOrderDetail,
 } from '../../app/storefront/account';
 
@@ -22,10 +24,9 @@ const SIGNED_IN = {
 
 function sessions(overrides: Partial<EldraAccountSessionClient> = {}): EldraAccountSessionClient {
   return {
-    loginUrl: (returnTo) => `/_eldra/account/login?returnTo=${encodeURIComponent(returnTo ?? '/')}`,
+    loginUrl: createEldraAccountSession().loginUrl,
     session: vi.fn(async () => SIGNED_IN),
     logout: vi.fn(async () => undefined),
-    register: vi.fn(async () => undefined),
     setActiveCustomer: vi.fn(async () => undefined),
     ...overrides,
   };
@@ -58,7 +59,6 @@ describe('createGatewayAccount', () => {
     const { client, requests } = gateway(() => ({}));
     const account = createGatewayAccount(client, {
       available: false,
-      registrationSiteKey: null,
       locale: () => 'is-IS',
       session,
     });
@@ -100,7 +100,6 @@ describe('createGatewayAccount', () => {
       const { client } = gateway(() => ({}));
       const account = createGatewayAccount(client, {
         available: true,
-        registrationSiteKey: 'key',
         locale: () => 'is-IS',
         session: sessions({ session: vi.fn(answer) }),
       });
@@ -115,7 +114,6 @@ describe('createGatewayAccount', () => {
     const { client, requests } = gateway(() => ({ data: [], meta: { page: 1, totalPages: 0 } }));
     const account = createGatewayAccount(client, {
       available: true,
-      registrationSiteKey: 'key',
       locale: () => 'is-IS',
       session,
     });
@@ -135,7 +133,6 @@ describe('createGatewayAccount', () => {
     const { client, requests } = gateway(() => ({ id: 'so-1', orderNumber: 9, lines: [] }));
     const account = createGatewayAccount(client, {
       available: true,
-      registrationSiteKey: null,
       locale: () => 'en-US',
       session: sessions(),
     });
@@ -156,7 +153,6 @@ describe('createGatewayAccount', () => {
     });
     const account = createGatewayAccount(client, {
       available: true,
-      registrationSiteKey: null,
       locale: () => 'en-US',
       session: sessions(),
     });
@@ -187,28 +183,43 @@ describe('createGatewayAccount', () => {
     await expect(account.addresses()).resolves.toMatchObject({ reason: 'unavailable' });
   });
 
-  it('registers in the page’s language and signs out through the session routes', async () => {
+  it('signs in in the page’s language and signs out through the session routes', async () => {
+    let locale = 'is-IS';
     const session = sessions();
     const { client } = gateway(() => undefined);
     const account = createGatewayAccount(client, {
       available: true,
-      registrationSiteKey: 'key',
-      locale: () => 'is-IS',
+      locale: () => locale,
       session,
     });
     await account.loadSession();
 
-    await account.register({ email: 'a@b.is', firstName: 'A', lastName: 'B', turnstileToken: 't' });
-    expect(session.register).toHaveBeenCalledWith({
-      email: 'a@b.is',
-      firstName: 'A',
-      lastName: 'B',
-      turnstileToken: 't',
-      locale: 'is-IS',
-    });
+    expect(account.signInHref('/account')).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&locale=is-IS'
+    );
+    locale = 'en-US';
+    expect(account.signInHref('/account-orders')).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount-orders&locale=en-US'
+    );
+    expect('register' in account).toBe(false);
     await expect(account.signOut()).resolves.toEqual({ ok: true, data: null });
+    expect(session.logout).toHaveBeenCalledOnce();
     expect(account.session.value?.signedIn).toBe(false);
-    expect(account.signInHref('/account')).toBe('/_eldra/account/login?returnTo=%2Faccount');
+  });
+});
+
+describe('mapProfile', () => {
+  const me = { user: { email: 'a@example.is', firstName: 'Ásta', lastName: 'Jóns' } };
+
+  it('reads how the login signs in', () => {
+    expect(mapProfile({ ...me, signInMethod: 'CODE' }).signInMethod).toBe('CODE');
+    expect(mapProfile({ ...me, signInMethod: 'PASSWORD' }).signInMethod).toBe('PASSWORD');
+  });
+
+  it('reads a platform that does not say, or says something else, as not knowing', () => {
+    expect(mapProfile(me).signInMethod).toBeNull();
+    expect(mapProfile({ ...me, signInMethod: 'code' }).signInMethod).toBeNull();
+    expect(mapProfile({ ...me, signInMethod: 1 }).signInMethod).toBeNull();
   });
 });
 

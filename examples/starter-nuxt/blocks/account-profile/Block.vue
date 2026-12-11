@@ -2,7 +2,8 @@
 /**
  * Account details (`/account`): who is signed in and what they can do about it. Names and, for a
  * consumer, the phone are edited in place; the password is never typed here, the platform mails a
- * link to set one; sign out ends this browser's session, sign out everywhere every session of the
+ * link to set one, and only a business login has one (a personal login signs in with an emailed
+ * code, `signInMethod: 'CODE'`; a platform that does not say keeps the section); sign out ends this browser's session, sign out everywhere every session of the
  * login; delete erases a consumer's account behind a confirmation. Every write that ends the
  * session sends the visitor to the home page.
  *
@@ -64,6 +65,7 @@ watch(
   { immediate: true }
 );
 
+const hasPassword = computed(() => profile.value?.signInMethod !== 'CODE');
 const fullName = computed(() =>
   [profile.value?.firstName, profile.value?.lastName].filter(Boolean).join(' ')
 );
@@ -105,9 +107,9 @@ async function saveDetails(payload: FormLayoutSubmitPayload): Promise<void> {
   payload.event.preventDefault();
   if (saving.value || profile.value === null) return;
   formErrors.firstName =
-    form.firstName.trim() === '' ? t('account.register.firstNameRequired') : undefined;
+    form.firstName.trim() === '' ? t('account.profile.firstNameRequired') : undefined;
   formErrors.lastName =
-    form.lastName.trim() === '' ? t('account.register.lastNameRequired') : undefined;
+    form.lastName.trim() === '' ? t('account.profile.lastNameRequired') : undefined;
   if (formErrors.firstName || formErrors.lastName) {
     await nextTick();
     document.getElementById(fieldId(formErrors.firstName ? 'firstName' : 'lastName'))?.focus();
@@ -332,7 +334,12 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
             </template>
           </section>
 
-          <section :class="CARD" :aria-labelledby="`${headingId}-password`">
+          <section
+            v-if="hasPassword"
+            :class="CARD"
+            :aria-labelledby="`${headingId}-password`"
+            data-account-password
+          >
             <h2 :id="`${headingId}-password`" class="text-h4 text-text font-semibold">
               {{ t('account.profile.passwordTitle') }}
             </h2>

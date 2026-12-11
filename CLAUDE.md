@@ -206,13 +206,14 @@ which is not shipped in the tarball; the GitHub release carries the same text.
   controls come from `@eldrajs/ui` (a real dependency, restyled through the `--eldra-*` tokens,
   never forked); everything else is copied source the customer owns — `app/components/ui/` is down
   to just `UiImage` now (every other hand-rolled primitive was replaced, block by block, by the
-  matching `@eldrajs/ui` component). **41 blocks** ship under `blocks/`, `block.json`'s `category`
+  matching `@eldrajs/ui` component). **40 blocks** ship under `blocks/`, `block.json`'s `category`
   grouping them `structure`/`marketing`/`content`/`commerce` (see `docs/starter-kit.md` for the
-  full set); fifteen hand-authored sample pages, `pages/*.page.json`
+  full set); fourteen hand-authored sample pages, `pages/*.page.json`
   (`{template,title,blocks:[{apiId,id,data}]}`, the same shape a real CMS page document has, with
-  `page: {slug}` in place of `template` on the ten that seed a static Page — `/cart`,
-  `/wishlist`, `/search`, the six account pages (`/sign-in`, `/register`, `/account`,
-  `/account-orders`, `/account-order`, `/account-addresses`; `docs/my-account.md`) and `/products` (the catalogue; a page, not a template, which is also what
+  `page: {slug}` in place of `template` on the nine that seed a static Page — `/cart`,
+  `/wishlist`, `/search`, the five account pages (`/sign-in`, `/account`,
+  `/account-orders`, `/account-order`, `/account-addresses`; `docs/my-account.md`; no register
+  page: a first sign-in with an emailed code creates a personal account) and `/products` (the catalogue; a page, not a template, which is also what
   lets it sit beside the product template's `/products/:slug` — `resolveRoute` matches an exact page
   before any pattern), which Core creates with the one block each exists for `required`, i.e.
   locked against deletion), render every block in a fixture in one place and back both a Storybook

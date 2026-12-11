@@ -29,13 +29,42 @@ describe('account-profile', () => {
     expect(details).toContain('+1 503 555 0142');
     for (const label of [
       enUS.account.profile.edit,
-      enUS.account.profile.passwordButton,
       enUS.account.profile.signOut,
       enUS.account.profile.signOutEverywhere,
       enUS.account.profile.deleteButton,
     ]) {
       expect(button(wrapper, label).exists()).toBe(true);
     }
+  });
+
+  it('shows no password section to a login that signs in with an emailed code', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock);
+
+    expect(wrapper.find('[data-account-password]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain(enUS.account.profile.passwordTitle);
+    expect(wrapper.text()).not.toContain(enUS.account.profile.passwordButton);
+  });
+
+  it('shows the password section to a business login, which signs in with a password', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock, { account: 'business' });
+
+    expect(wrapper.find('[data-account-password]').exists()).toBe(true);
+    expect(button(wrapper, enUS.account.profile.passwordButton).exists()).toBe(true);
+  });
+
+  it('keeps the password section when the platform does not say how the login signs in', async () => {
+    const base = await mountAccountBlock(Block, mock);
+    const profile = await base.storefront.account.profile();
+    base.wrapper.unmount();
+    if (!profile.ok) throw new Error('the demo profile did not load');
+    const { wrapper } = await mountAccountBlock(Block, mock, {
+      override: {
+        profile: async () => ({ ok: true, data: { ...profile.data, signInMethod: null } }),
+      },
+    });
+
+    expect(button(wrapper, enUS.account.profile.passwordButton).exists()).toBe(true);
+    expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
   it('asks a signed-out visitor to sign in, coming back to this page', async () => {
@@ -75,6 +104,7 @@ describe('account-profile', () => {
         lastName: patch.lastName!,
         phone: patch.phone!,
         phoneEditable: true,
+        signInMethod: 'CODE' as const,
         activeCustomer: null,
         customers: [],
       },
@@ -117,12 +147,13 @@ describe('account-profile', () => {
   });
 
   it('mails a password link, and says when one went a few minutes ago', async () => {
-    const sent = await mountAccountBlock(Block, mock);
+    const sent = await mountAccountBlock(Block, mock, { account: 'business' });
     await button(sent.wrapper, enUS.account.profile.passwordButton).trigger('click');
     await settle();
     expect(sent.wrapper.text()).toContain('A link is on its way to avery@example.com.');
 
     const tooSoon = await mountAccountBlock(Block, mock, {
+      account: 'business',
       override: { requestPasswordMail: async () => ({ ok: false, reason: 'too-soon' }) },
     });
     await button(tooSoon.wrapper, enUS.account.profile.passwordButton).trigger('click');
@@ -219,7 +250,7 @@ describe('account-profile', () => {
     });
 
     it('every action is a native button', async () => {
-      const { wrapper } = await mountAccountBlock(Block, mock);
+      const { wrapper } = await mountAccountBlock(Block, mock, { account: 'business' });
       const actions = wrapper.findAll('[data-account-profile] button');
       expect(actions.length).toBeGreaterThanOrEqual(5);
       for (const action of actions) expect(action.attributes('type')).toBe('button');

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 /**
- * Sign in: the page a "Sign in" link leads to. The platform signs the visitor in on its own page
- * (`/_eldra/account/login`) and brings them back to `returnTo`, so this block holds no password
- * field and no secret: it is a link, a line about registering, and, once the session says someone
- * is signed in, who they are with a way to their account and a sign-out.
+ * Sign in: the page a "Sign in" link leads to. The platform signs the visitor in on the shop's own
+ * sign-in page (`/_eldra/account/login`: a code by email for a personal login, a password for a
+ * business one) and brings them back to `returnTo`, so this block holds no email field, no password
+ * field and no secret. There is no register form either: where the shop's registration is open, the
+ * first sign-in creates the account, which the optional note says. Once the session says someone
+ * is signed in, the block says who they are, with a way to their account and a sign-out.
  *
  * The prerendered file shows the sign-in button: it works before the session has been read, and a
  * visitor who is signed in sees it replaced a moment after the page opens.
  */
 import { computed, ref } from 'vue';
-import { Button, Container, EditorPlaceholder, Link, Notice, Section } from '@eldrajs/ui';
+import { Button, Container, EditorPlaceholder, Notice, Section } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import { useAccount, useQueryValue } from '../../app/composables/useAccount';
 import { useBlockData } from '../../app/composables/useBlockData';
@@ -30,7 +32,7 @@ const headingId = `account-sign-in-heading-${useUiId()}`;
 
 const heading = computed(() => authorText(data.value.heading));
 const text = computed(() => authorText(data.value.text));
-const showRegister = computed(() => data.value.showRegisterLink !== false);
+const showCreateAccountNote = computed(() => data.value.showCreateAccountNote === true);
 /** A `?returnTo=` is read after mount only: the prerendered file has no query, and hydration must match it. */
 const destination = computed(() =>
   safeReturnTo(
@@ -105,11 +107,8 @@ async function signOut(): Promise<void> {
         <template v-else>
           <p class="text-muted">{{ text || t('account.signInBlock.text') }}</p>
           <Button variant="primary" block :href="signInHref" :label="t('account.signIn')" />
-          <p v-if="showRegister" class="text-body-sm text-muted">
-            {{ t('account.signInBlock.registerPrompt') }}
-            <Link :href="ACCOUNT_PATHS.register" :as="EldraRouterLink">
-              {{ t('account.createAccount') }}
-            </Link>
+          <p v-if="showCreateAccountNote" class="text-body-sm text-muted" data-create-account-note>
+            {{ t('account.signInBlock.createAccountNote') }}
           </p>
         </template>
       </div>

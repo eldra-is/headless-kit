@@ -18,10 +18,7 @@ describe('account-sign-in', () => {
     expect(wrapper.find('h1').text()).toBe('Sign in');
     const signIn = wrapper.findAll('a').find((link) => link.text() === enUS.account.signIn);
     expect(signIn?.attributes('href')).toBe('/_eldra/account/login?returnTo=%2Faccount');
-    const register = wrapper
-      .findAll('a')
-      .find((link) => link.text() === enUS.account.createAccount);
-    expect(register?.attributes('href')).toBe('/register');
+    expect(wrapper.find('a[href="/register"]').exists()).toBe(false);
   });
 
   it('takes a returnTo from the query, but only a path on this site', async () => {
@@ -58,13 +55,30 @@ describe('account-sign-in', () => {
     expect(wrapper.find('a[href^="/_eldra/account/login"]').exists()).toBe(false);
   });
 
-  it('hides the register link when the shop only invites', async () => {
-    const { wrapper } = await mountAccountBlock(
+  it('says that signing in creates an account only when the author turns the note on', async () => {
+    const off = await mountAccountBlock(Block, mock, { account: 'signed-out' });
+    expect(off.wrapper.find('[data-create-account-note]').exists()).toBe(false);
+    expect(off.wrapper.text()).not.toContain(enUS.account.signInBlock.createAccountNote);
+    off.wrapper.unmount();
+
+    const on = await mountAccountBlock(
       Block,
-      { ...mock, showRegisterLink: false },
+      { ...mock, showCreateAccountNote: true },
       { account: 'signed-out' }
     );
-    expect(wrapper.find('a[href="/register"]').exists()).toBe(false);
+    expect(on.wrapper.find('[data-create-account-note]').text()).toBe(
+      enUS.account.signInBlock.createAccountNote
+    );
+    expect(await axe(on.wrapper.element)).toHaveNoViolations();
+  });
+
+  it('leaves the note off for a block with no data, and once someone is signed in', async () => {
+    const empty = await mountAccountBlock(Block, {}, { account: 'signed-out' });
+    expect(empty.wrapper.find('[data-create-account-note]').exists()).toBe(false);
+    empty.wrapper.unmount();
+
+    const signedIn = await mountAccountBlock(Block, { ...mock, showCreateAccountNote: true });
+    expect(signedIn.wrapper.find('[data-create-account-note]').exists()).toBe(false);
   });
 
   it('falls back to its own copy with no data at all', async () => {
@@ -82,12 +96,15 @@ describe('account-sign-in', () => {
   });
 
   describe('keyboard', () => {
-    it('reaches the sign-in link, then the register link, as real links', async () => {
-      const { wrapper } = await mountAccountBlock(Block, mock, { account: 'signed-out' });
+    it('reaches the sign-in link as a real link, and nothing else, with the note on', async () => {
+      const { wrapper } = await mountAccountBlock(
+        Block,
+        { ...mock, showCreateAccountNote: true },
+        { account: 'signed-out' }
+      );
       const focusables = [...wrapper.element.querySelectorAll<HTMLElement>('a[href], button')];
       expect(focusables.map((element) => element.textContent?.trim())).toEqual([
         enUS.account.signIn,
-        enUS.account.createAccount,
       ]);
       focusables[0]!.focus();
       expect(document.activeElement).toBe(focusables[0]);

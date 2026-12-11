@@ -2240,10 +2240,10 @@ export interface GatewayStorefrontOptions {
    */
   runtime?: StorefrontRuntime;
   /**
-   * My account (`./account.ts`): whether this site can sign anyone in, and the register form's
-   * Turnstile key. Omitted (a story, a spec): unavailable.
+   * My account (`./account.ts`): whether this site can sign anyone in. Omitted (a story, a spec):
+   * unavailable.
    */
-  account?: { available: boolean; registrationSiteKey: string | null };
+  account?: { available: boolean };
   /**
    * The active content locale, read fresh on every call (`app/plugins/eldra-storefront.ts` derives
    * it from the route, so it follows a language switch). Every catalog, search and order read goes
@@ -2773,7 +2773,6 @@ export function createGatewayStorefront(
     history: createHistoryStore(),
     account: createGatewayAccount(rawClient, {
       available: options.account?.available ?? false,
-      registrationSiteKey: options.account?.registrationSiteKey ?? null,
       locale: formLocale,
     }),
   };

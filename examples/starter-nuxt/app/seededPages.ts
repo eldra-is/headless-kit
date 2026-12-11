@@ -10,7 +10,6 @@ export const SEEDED_PAGE_SLUGS: readonly string[] = [
   'search',
   'products',
   'sign-in',
-  'register',
   'account',
   'account-orders',
   'account-order',

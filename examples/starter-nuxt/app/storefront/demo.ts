@@ -1363,8 +1363,6 @@ export interface DemoStorefrontOptions {
   path?: string;
   /** Who is signed in (`./accountDemo.ts`): a consumer by default. */
   account?: DemoAccountMode;
-  /** The register form's Turnstile key; Cloudflare's test key by default, `null` for none. */
-  registrationSiteKey?: string | null;
 }
 
 /** Northwind fixtures in the theme's own view types — the "knobs" are exactly what a block spec
@@ -1595,9 +1593,6 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     account: createDemoAccount({
       mode: options.account,
       lines: ORDER_LINES,
-      ...(options.registrationSiteKey === undefined
-        ? {}
-        : { registrationSiteKey: options.registrationSiteKey }),
     }),
   };
 }

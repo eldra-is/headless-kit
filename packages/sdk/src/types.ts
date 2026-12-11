@@ -951,6 +951,7 @@ export type EldraAccountErrorId =
   | 'ACCOUNT_ADDRESS_LIMIT'
   | 'ACCOUNT_ORDER_NOT_FOUND'
   | 'ACCOUNT_MAIL_TOO_SOON'
+  | 'ACCOUNT_SIGNS_IN_WITH_CODE'
   | 'CUSTOMER_COUNTRY_INVALID'
   | 'LOCATION_MANAGED_BY_SOURCE';
 
@@ -966,7 +967,11 @@ export type EldraAccountErrorId =
  * `EldraHttpError`s; branch on `errorId`. Only 401 `SHOP_TOKEN_INVALID` means sign in again.
  */
 export interface EldraAccountClient {
-  /** The person, their active customer (absent when they act for several and none is named) and every customer they act for. */
+  /**
+   * The person, their active customer (absent when they act for several and none is named) and every
+   * customer they act for. A platform that carries it says how the login signs in, `signInMethod`:
+   * `CODE` (a personal login, an emailed code, no password) or `PASSWORD` (a business login).
+   */
   me(context?: EldraRequestContext): Promise<EldraAccountMe>;
   /** Changes names and, for a consumer (`user.phoneEditable`), the phone; answers as `me()`. 400 `ACCOUNT_PROFILE_INVALID` (`errors.field`), 409 `ACCOUNT_FIELD_NOT_EDITABLE`. */
   updateMe(input: EldraAccountProfileInput, context?: EldraRequestContext): Promise<EldraAccountMe>;
@@ -997,7 +1002,7 @@ export interface EldraAccountClient {
   ): Promise<EldraAccountOrderList>;
   /** One web order or till sale; 404 `ACCOUNT_ORDER_NOT_FOUND` for one that is not the customer's. A sales order is `salesOrders.get`. */
   order(orderId: string, context?: EldraRequestContext): Promise<EldraAccountOrder>;
-  /** Mails the person a link to set a new password. 429 `ACCOUNT_MAIL_TOO_SOON`. */
+  /** Mails the person a link to set a new password. 429 `ACCOUNT_MAIL_TOO_SOON`; 409 `ACCOUNT_SIGNS_IN_WITH_CODE` for a login with no password. */
   requestPasswordMail(context?: EldraRequestContext): Promise<void>;
   /** Ends every session of the login, this one included. */
   signOutEverywhere(context?: EldraRequestContext): Promise<void>;

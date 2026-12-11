@@ -5,8 +5,6 @@ import { axe } from '../support/axe';
 import { mountAccountBlock } from '../support/mountAccountBlock';
 import SignIn from '../../blocks/account-sign-in/Block.vue';
 import signInMock from '../../blocks/account-sign-in/mock.json';
-import Register from '../../blocks/account-register/Block.vue';
-import registerMock from '../../blocks/account-register/mock.json';
 import Profile from '../../blocks/account-profile/Block.vue';
 import profileMock from '../../blocks/account-profile/mock.json';
 import Orders from '../../blocks/account-orders/Block.vue';
@@ -26,7 +24,6 @@ import isIS from '../../i18n/is-IS.json';
  */
 const BLOCKS: Array<[string, Component, Record<string, unknown>]> = [
   ['account-sign-in', SignIn, signInMock],
-  ['account-register', Register, registerMock],
   ['account-profile', Profile, profileMock],
   ['account-orders', Orders, ordersMock],
   ['account-order', Order, orderMock],

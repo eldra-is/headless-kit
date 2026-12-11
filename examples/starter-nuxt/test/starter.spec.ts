@@ -32,7 +32,6 @@ const expectedBlocks = [
   'account-order',
   'account-orders',
   'account-profile',
-  'account-register',
   'account-sign-in',
   'announcement-bar',
   'article',
@@ -114,11 +113,10 @@ describe('starter theme', () => {
       ])
     );
     const expectedFields: Record<string, string[]> = {
-      // Every one of the 41 blocks has its field list here — the map used to cover 31, leaving
+      // Every one of the 40 blocks has its field list here — the map used to cover 31, leaving
       // `announcement-bar` and `newsletter` with only the manifest version rule behind a field
       // rename or reorder, not the explicit list every sibling block has.
-      'account-sign-in': ['heading', 'text', 'returnTo', 'showRegisterLink'],
-      'account-register': ['heading', 'text', 'showSignInLink'],
+      'account-sign-in': ['heading', 'text', 'returnTo', 'showCreateAccountNote'],
       'account-profile': ['heading', 'showDelete'],
       'account-orders': ['heading', 'shopLink'],
       'account-order': ['backLabel'],
@@ -567,7 +565,6 @@ describe('starter theme', () => {
       'search',
       'products',
       'sign-in',
-      'register',
       'account',
       'account-orders',
       'account-order',
@@ -986,7 +983,6 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       ['search', 'Search'],
       ['products', 'All products'],
       ['sign-in', 'Sign in'],
-      ['register', 'Create an account'],
       ['account', 'Your account'],
       ['account-orders', 'Your orders'],
       ['account-order', 'Order'],
@@ -1014,7 +1010,6 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       // page a merchant should be able to empty by accident.
       ['collection-grid'],
       ['account-sign-in'],
-      ['account-register'],
       ['account-profile'],
       ['account-orders'],
       ['account-order'],

@@ -178,6 +178,22 @@ describe('createEldraAccountSession', () => {
     );
   });
 
+  it('passes the email and the locale on to the sign-in page only when given', () => {
+    const session = createEldraAccountSession();
+    expect(session.loginUrl('/account', { email: ' a+b@example.test ', locale: 'is-IS' })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&email=a%2Bb%40example.test&locale=is-IS'
+    );
+    expect(session.loginUrl('/account', { locale: 'en-US' })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&locale=en-US'
+    );
+    expect(session.loginUrl('/account', { email: '  ', locale: '' })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount'
+    );
+    expect(session.loginUrl('https://evil.example/', { email: 'a@example.test' })).toBe(
+      '/_eldra/account/login?returnTo=%2F&email=a%40example.test'
+    );
+  });
+
   it('never returns a visitor anywhere but this site', () => {
     expect(safeReturnTo('https://evil.example/')).toBe('/');
     expect(safeReturnTo('//evil.example/')).toBe('/');
@@ -221,40 +237,25 @@ describe('createEldraAccountSession', () => {
     expect(toAccountSession('<html>')).toEqual(signedOut);
   });
 
-  it('posts logout, register and the active customer as JSON', async () => {
-    const { fetch, calls } = stubFetch((url) =>
-      url.endsWith('/register')
-        ? json({ status: 'ACCEPTED' }, 202)
-        : new Response(null, { status: 204 })
-    );
+  it('posts logout and the active customer as JSON', async () => {
+    const { fetch, calls } = stubFetch(() => new Response(null, { status: 204 }));
     const session = createEldraAccountSession({ fetch });
 
     await session.logout();
-    await session.register({
-      email: ' a@example.test ',
-      firstName: 'Ásta',
-      lastName: 'Jóns',
-      locale: 'is-IS',
-      turnstileToken: 'tok',
-    });
     await session.setActiveCustomer('c-2');
 
     expect(calls.map((call) => `${call.init.method} ${call.url}`)).toEqual([
       'POST /_eldra/account/logout',
-      'POST /_eldra/account/register',
       'POST /_eldra/account/active-customer',
     ]);
     expect(calls[0]!.init.body).toBeUndefined();
-    expect(JSON.parse(calls[1]!.init.body as string)).toEqual({
-      email: 'a@example.test',
-      firstName: 'Ásta',
-      lastName: 'Jóns',
-      locale: 'is-IS',
-      turnstileToken: 'tok',
-    });
     expect(new Headers(calls[1]!.init.headers).get('Content-Type')).toBe('application/json');
-    expect(JSON.parse(calls[2]!.init.body as string)).toEqual({ customerId: 'c-2' });
+    expect(JSON.parse(calls[1]!.init.body as string)).toEqual({ customerId: 'c-2' });
     expect(calls.every((call) => call.init.credentials === 'include')).toBe(true);
+  });
+
+  it('has no registration: a first sign-in by code creates the account', () => {
+    expect('register' in createEldraAccountSession()).toBe(false);
   });
 
   it('answers null where this host signs nobody in', async () => {

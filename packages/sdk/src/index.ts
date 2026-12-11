@@ -15,7 +15,7 @@ export {
   safeReturnTo,
 } from './session';
 export type {
-  EldraAccountRegisterInput,
+  EldraAccountLoginOptions,
   EldraAccountSession,
   EldraAccountSessionClient,
   EldraAccountSessionCustomer,

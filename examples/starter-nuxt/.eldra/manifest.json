@@ -132,49 +132,9 @@
       "previewImage": ".eldra/previews/account-profile.png"
     },
     {
-      "apiId": "account-register",
-      "name": "Create account",
-      "description": "A customer creates an account: name and email, a spam check, then a mail with a link to set a password. Says registration is unavailable when the site has no spam check key.",
-      "icon": "user",
-      "category": "commerce",
-      "version": 1,
-      "fields": [
-        {
-          "fieldId": "heading",
-          "name": "Heading",
-          "type": "string",
-          "isTitle": true,
-          "localized": true,
-          "helpText": "The page heading. Empty uses \"Create an account\".",
-          "validators": {
-            "maxLength": 80
-          }
-        },
-        {
-          "fieldId": "text",
-          "name": "Text",
-          "type": "text",
-          "localized": true,
-          "helpText": "What happens next. Empty says a link to set a password is mailed."
-        },
-        {
-          "fieldId": "showSignInLink",
-          "name": "Show sign in link",
-          "type": "bool",
-          "default": true
-        }
-      ],
-      "mock": {
-        "heading": "Create an account",
-        "text": "Enter your name and email. We'll send you a link to set your password.",
-        "showSignInLink": true
-      },
-      "previewImage": ".eldra/previews/account-register.png"
-    },
-    {
       "apiId": "account-sign-in",
       "name": "Sign in",
-      "description": "The way into a customer's account: a sign-in button that takes the visitor to the shop's sign-in and back, a link to create an account, and, once signed in, who they are with a link to their account.",
+      "description": "The way into a customer's account: a sign-in button that takes the visitor to the shop's sign-in and back, an optional line saying that signing in creates an account, and, once signed in, who they are with a link to their account.",
       "icon": "lock",
       "category": "commerce",
       "version": 1,
@@ -206,18 +166,18 @@
           "helpText": "The page on this site a visitor lands on after signing in, such as /account. A link that brought them here with ?returnTo= wins."
         },
         {
-          "fieldId": "showRegisterLink",
-          "name": "Show create account link",
+          "fieldId": "showCreateAccountNote",
+          "name": "Say that signing in creates an account",
           "type": "bool",
-          "default": true,
-          "helpText": "Turn off when the shop only invites its customers."
+          "default": false,
+          "helpText": "Turn on when anyone may make an account with the shop: a first sign-in with an email address creates one. Leave off when the shop only invites its customers."
         }
       ],
       "mock": {
         "heading": "Sign in",
         "text": "Sign in to see your orders and keep your addresses.",
         "returnTo": "/account",
-        "showRegisterLink": true
+        "showCreateAccountNote": false
       },
       "previewImage": ".eldra/previews/account-sign-in.png"
     },
@@ -9188,28 +9148,7 @@
             "heading": "Sign in",
             "text": "Sign in to see your orders and keep your addresses.",
             "returnTo": "/account",
-            "showRegisterLink": true
-          },
-          "required": true
-        },
-        {
-          "type": "@footer"
-        }
-      ]
-    },
-    {
-      "slug": "register",
-      "title": "Create an account",
-      "blocks": [
-        {
-          "type": "@header"
-        },
-        {
-          "type": "account-register",
-          "data": {
-            "heading": "Create an account",
-            "text": "Enter your name and email. We'll send you a link to set your password.",
-            "showSignInLink": true
+            "showCreateAccountNote": false
           },
           "required": true
         },
@@ -10140,7 +10079,6 @@
         "account.signedOutTitle": "Sign in to see your account",
         "account.signedOutText": "Your orders, addresses and details are kept with your account.",
         "account.signIn": "Sign in",
-        "account.createAccount": "Create an account",
         "account.errorTitle": "We couldn't load your account",
         "account.retry": "Try again",
         "account.editorHintLabel": "The signed-in customer's account appears here",
@@ -10164,31 +10102,11 @@
         "account.status.partDelivered": "Partly delivered",
         "account.signInBlock.title": "Sign in",
         "account.signInBlock.text": "Sign in to see your orders and keep your addresses.",
-        "account.signInBlock.registerPrompt": "Don't have an account?",
+        "account.signInBlock.createAccountNote": "No account yet? Sign in with your email and we'll create one for you.",
         "account.signInBlock.signedInAs": "Signed in as {name}.",
         "account.signInBlock.goToAccount": "Go to your account",
         "account.signInBlock.signOut": "Sign out",
         "account.signInBlock.signOutFailed": "We couldn't sign you out. Try again.",
-        "account.register.title": "Create an account",
-        "account.register.text": "Enter your name and email. We'll send you a link to set your password.",
-        "account.register.firstName": "First name",
-        "account.register.lastName": "Last name",
-        "account.register.email": "Email",
-        "account.register.submit": "Create account",
-        "account.register.submitting": "Sending…",
-        "account.register.successTitle": "Check your inbox",
-        "account.register.successText": "If {email} can be used for an account, a link is on its way. Open it to set your password.",
-        "account.register.unavailableTitle": "Registration isn't available",
-        "account.register.unavailableText": "This shop doesn't take new accounts here yet. Contact the shop if you need one.",
-        "account.register.alreadySignedIn": "You already have an account and are signed in.",
-        "account.register.signInPrompt": "Already have an account?",
-        "account.register.firstNameRequired": "Enter your first name.",
-        "account.register.lastNameRequired": "Enter your last name.",
-        "account.register.emailRequired": "Enter your email.",
-        "account.register.emailInvalid": "Enter a full email address.",
-        "account.register.tooLong": "Use at most {max} characters.",
-        "account.register.tooSoon": "Too many tries. Wait a few minutes and try again.",
-        "account.register.failed": "We couldn't send the link. Try again in a moment.",
         "account.profile.title": "Your account",
         "account.profile.details": "Your details",
         "account.profile.name": "Name",
@@ -10217,7 +10135,7 @@
         "account.profile.signOutEverywhere": "Sign out everywhere",
         "account.profile.signOutFailed": "We couldn't sign you out. Try again.",
         "account.profile.deleteTitle": "Delete account",
-        "account.profile.deleteText": "Deletes your account and signs you out everywhere. Your orders and receipts stay with the shop, as the law requires.",
+        "account.profile.deleteText": "Deletes your login, your saved addresses and cards and your customer details, and signs you out everywhere. Orders and receipts stay with the shop for as long as bookkeeping law requires (seven years). A newsletter subscription and messages you sent through the shop's forms are not removed here: unsubscribe with the link in the shop's mail, or ask the shop to erase everything it holds about you.",
         "account.profile.deleteButton": "Delete account",
         "account.profile.deleteConfirmTitle": "Delete your account?",
         "account.profile.deleteConfirmText": "This can't be undone. You'll be signed out on every device.",
@@ -10226,6 +10144,8 @@
         "account.profile.deleteShared": "Someone else also signs in for this customer. Contact the shop to remove your login.",
         "account.profile.deleteBlocked": "The shop still invoices you, so your account can't be deleted yet. Contact the shop.",
         "account.profile.deleteFailed": "We couldn't delete your account. Try again.",
+        "account.profile.firstNameRequired": "Enter your first name.",
+        "account.profile.lastNameRequired": "Enter your last name.",
         "account.orders.title": "Your orders",
         "account.orders.tabsLabel": "Kind of order",
         "account.orders.ordersTab": "Orders",
@@ -10890,7 +10810,6 @@
         "account.signedOutTitle": "Skráðu þig inn til að sjá aðganginn þinn",
         "account.signedOutText": "Pantanir, heimilisföng og upplýsingar þínar eru geymdar í aðganginum.",
         "account.signIn": "Skrá inn",
-        "account.createAccount": "Stofna aðgang",
         "account.errorTitle": "Ekki tókst að sækja aðganginn þinn",
         "account.retry": "Reyna aftur",
         "account.editorHintLabel": "Aðgangur innskráðs viðskiptavinar birtist hér",
@@ -10914,31 +10833,11 @@
         "account.status.partDelivered": "Afhent að hluta",
         "account.signInBlock.title": "Innskráning",
         "account.signInBlock.text": "Skráðu þig inn til að sjá pantanirnar þínar og geyma heimilisföng.",
-        "account.signInBlock.registerPrompt": "Ertu ekki með aðgang?",
+        "account.signInBlock.createAccountNote": "Ertu ekki með aðgang? Skráðu þig inn með netfanginu þínu og við stofnum aðgang fyrir þig.",
         "account.signInBlock.signedInAs": "Innskráning: {name}.",
         "account.signInBlock.goToAccount": "Fara á aðganginn",
         "account.signInBlock.signOut": "Skrá út",
         "account.signInBlock.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
-        "account.register.title": "Stofna aðgang",
-        "account.register.text": "Sláðu inn nafn og netfang. Við sendum þér hlekk til að velja lykilorð.",
-        "account.register.firstName": "Fornafn",
-        "account.register.lastName": "Eftirnafn",
-        "account.register.email": "Netfang",
-        "account.register.submit": "Stofna aðgang",
-        "account.register.submitting": "Sendi…",
-        "account.register.successTitle": "Athugaðu pósthólfið",
-        "account.register.successText": "Ef hægt er að stofna aðgang með {email} er hlekkur á leiðinni. Opnaðu hann til að velja lykilorð.",
-        "account.register.unavailableTitle": "Nýskráning er ekki í boði",
-        "account.register.unavailableText": "Verslunin tekur ekki við nýskráningum hér enn. Hafðu samband við verslunina ef þig vantar aðgang.",
-        "account.register.alreadySignedIn": "Þú ert þegar með aðgang og innskráningu.",
-        "account.register.signInPrompt": "Ertu með aðgang?",
-        "account.register.firstNameRequired": "Sláðu inn fornafn.",
-        "account.register.lastNameRequired": "Sláðu inn eftirnafn.",
-        "account.register.emailRequired": "Sláðu inn netfang.",
-        "account.register.emailInvalid": "Sláðu inn fullt netfang.",
-        "account.register.tooLong": "Notaðu í mesta lagi {max} stafi.",
-        "account.register.tooSoon": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur.",
-        "account.register.failed": "Ekki tókst að senda hlekkinn. Reyndu aftur eftir smástund.",
         "account.profile.title": "Aðgangurinn þinn",
         "account.profile.details": "Upplýsingar",
         "account.profile.name": "Nafn",
@@ -10967,7 +10866,7 @@
         "account.profile.signOutEverywhere": "Skrá út alls staðar",
         "account.profile.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
         "account.profile.deleteTitle": "Eyða aðgangi",
-        "account.profile.deleteText": "Eyðir aðganginum og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins og lög gera ráð fyrir.",
+        "account.profile.deleteText": "Eyðir innskráningunni, vistuðum heimilisföngum og kortum og upplýsingum um þig sem viðskiptavin, og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins lengi og lög um bókhald krefjast (sjö ár). Áskrift að fréttabréfi og skilaboð sem þú sendir í gegnum form verslunarinnar eru ekki fjarlægð hér: afskráðu þig með hlekknum í pósti frá versluninni, eða biddu hana að eyða öllu sem hún geymir um þig.",
         "account.profile.deleteButton": "Eyða aðgangi",
         "account.profile.deleteConfirmTitle": "Eyða aðganginum?",
         "account.profile.deleteConfirmText": "Ekki er hægt að afturkalla þetta. Innskráningum í öllum tækjum verður lokið.",
@@ -10976,6 +10875,8 @@
         "account.profile.deleteShared": "Annar aðili skráir sig líka inn fyrir þennan viðskiptavin. Hafðu samband við verslunina til að fjarlægja innskráninguna þína.",
         "account.profile.deleteBlocked": "Verslunin er enn með reikninga á þig og því er ekki hægt að eyða aðganginum strax. Hafðu samband við verslunina.",
         "account.profile.deleteFailed": "Ekki tókst að eyða aðganginum. Reyndu aftur.",
+        "account.profile.firstNameRequired": "Sláðu inn fornafn.",
+        "account.profile.lastNameRequired": "Sláðu inn eftirnafn.",
         "account.orders.title": "Pantanirnar þínar",
         "account.orders.tabsLabel": "Tegund pantana",
         "account.orders.ordersTab": "Pantanir",

@@ -9,8 +9,6 @@ import { Button, EmptyState, Notice, Spinner } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import { iconComponent } from '../composables/iconComponent';
 import type { AccountPhase } from '../composables/useAccount';
-import { ACCOUNT_PATHS } from '../storefront/account';
-import EldraRouterLink from './EldraRouterLink.vue';
 
 const props = defineProps<{
   phase: AccountPhase;
@@ -63,12 +61,6 @@ const UserIcon = iconComponent('user');
   >
     <template #actions>
       <Button variant="primary" :href="props.signInHref" :label="t('account.signIn')" />
-      <Button
-        variant="outline"
-        :href="ACCOUNT_PATHS.register"
-        :as="EldraRouterLink"
-        :label="t('account.createAccount')"
-      />
     </template>
   </EmptyState>
 </template>

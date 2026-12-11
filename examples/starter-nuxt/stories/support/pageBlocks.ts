@@ -27,7 +27,6 @@ import AccountAddresses from '../../blocks/account-addresses/Block.vue';
 import AccountOrder from '../../blocks/account-order/Block.vue';
 import AccountOrders from '../../blocks/account-orders/Block.vue';
 import AccountProfile from '../../blocks/account-profile/Block.vue';
-import AccountRegister from '../../blocks/account-register/Block.vue';
 import AccountSignIn from '../../blocks/account-sign-in/Block.vue';
 import Article from '../../blocks/article/Block.vue';
 import ArticleList from '../../blocks/article-list/Block.vue';
@@ -54,7 +53,6 @@ export const pageBlockComponents: Record<string, Component> = {
   'account-order': AccountOrder,
   'account-orders': AccountOrders,
   'account-profile': AccountProfile,
-  'account-register': AccountRegister,
   'account-sign-in': AccountSignIn,
   article: Article,
   'article-list': ArticleList,

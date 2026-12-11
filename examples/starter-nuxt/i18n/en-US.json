@@ -671,7 +671,6 @@
     "signedOutTitle": "Sign in to see your account",
     "signedOutText": "Your orders, addresses and details are kept with your account.",
     "signIn": "Sign in",
-    "createAccount": "Create an account",
     "errorTitle": "We couldn't load your account",
     "retry": "Try again",
     "editorHintLabel": "The signed-in customer's account appears here",
@@ -700,33 +699,11 @@
     "signInBlock": {
       "title": "Sign in",
       "text": "Sign in to see your orders and keep your addresses.",
-      "registerPrompt": "Don't have an account?",
+      "createAccountNote": "No account yet? Sign in with your email and we'll create one for you.",
       "signedInAs": "Signed in as {name}.",
       "goToAccount": "Go to your account",
       "signOut": "Sign out",
       "signOutFailed": "We couldn't sign you out. Try again."
-    },
-    "register": {
-      "title": "Create an account",
-      "text": "Enter your name and email. We'll send you a link to set your password.",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "email": "Email",
-      "submit": "Create account",
-      "submitting": "Sending…",
-      "successTitle": "Check your inbox",
-      "successText": "If {email} can be used for an account, a link is on its way. Open it to set your password.",
-      "unavailableTitle": "Registration isn't available",
-      "unavailableText": "This shop doesn't take new accounts here yet. Contact the shop if you need one.",
-      "alreadySignedIn": "You already have an account and are signed in.",
-      "signInPrompt": "Already have an account?",
-      "firstNameRequired": "Enter your first name.",
-      "lastNameRequired": "Enter your last name.",
-      "emailRequired": "Enter your email.",
-      "emailInvalid": "Enter a full email address.",
-      "tooLong": "Use at most {max} characters.",
-      "tooSoon": "Too many tries. Wait a few minutes and try again.",
-      "failed": "We couldn't send the link. Try again in a moment."
     },
     "profile": {
       "title": "Your account",
@@ -765,7 +742,9 @@
       "deleteBusiness": "This login buys for a company, so the shop removes it. Contact the shop.",
       "deleteShared": "Someone else also signs in for this customer. Contact the shop to remove your login.",
       "deleteBlocked": "The shop still invoices you, so your account can't be deleted yet. Contact the shop.",
-      "deleteFailed": "We couldn't delete your account. Try again."
+      "deleteFailed": "We couldn't delete your account. Try again.",
+      "firstNameRequired": "Enter your first name.",
+      "lastNameRequired": "Enter your last name."
     },
     "orders": {
       "title": "Your orders",

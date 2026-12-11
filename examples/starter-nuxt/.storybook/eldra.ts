@@ -50,13 +50,8 @@ import isISMessages from '../i18n/is-IS.json';
 const CART_STORY_TITLE = 'Blocks/cart';
 const ACCOUNT_ORDER_STORY_TITLES = ['Blocks/account-order', 'Pages/Account order'];
 // A signed-in visitor sees only a link on these, so their stories (and the builder's preview tile)
-// show the form a visitor who is signed out gets.
-const SIGNED_OUT_STORY_TITLES = [
-  'Blocks/account-sign-in',
-  'Blocks/account-register',
-  'Pages/Sign in',
-  'Pages/Create account',
-];
+// show the sign-in a visitor who is signed out gets.
+const SIGNED_OUT_STORY_TITLES = ['Blocks/account-sign-in', 'Pages/Sign in'];
 /**
  * The category sample page's own story, and the one place the demo route is a **category** page.
  *

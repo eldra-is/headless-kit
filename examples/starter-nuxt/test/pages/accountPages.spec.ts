@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The seeded account pages (`pages/{sign-in,register,account,account-orders,account-order,
+// The seeded account pages (`pages/{sign-in,account,account-orders,account-order,
 // account-addresses}.page.json`, docs/my-account.md): the shared header, the one account block the
 // page exists for, the shared footer. What a block spec cannot see: the landmarks around it, one
 // `h1` on the whole page, and the seed Core ingests, with the account block's node required.
@@ -16,7 +16,6 @@ import {
 } from '../support/mountPage';
 import { settle } from '../support/mountAccountBlock';
 import signInPage from '../../pages/sign-in.page.json';
-import registerPage from '../../pages/register.page.json';
 import accountPage from '../../pages/account.page.json';
 import ordersPage from '../../pages/account-orders.page.json';
 import orderPage from '../../pages/account-order.page.json';
@@ -41,13 +40,6 @@ const PAGES: AccountPage[] = [
     title: 'Sign in',
     block: 'account-sign-in',
     heading: 'Sign in',
-  },
-  {
-    fixture: registerPage as unknown as PageFixture,
-    slug: 'register',
-    title: 'Create an account',
-    block: 'account-register',
-    heading: 'Create an account',
   },
   {
     fixture: accountPage as unknown as PageFixture,

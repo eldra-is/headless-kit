@@ -455,7 +455,6 @@ describe('prerendered commerce data on the generated static site', () => {
       '/search',
       '/products',
       '/sign-in',
-      '/register',
       '/account',
       '/account-orders',
       '/account-order',

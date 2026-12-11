@@ -205,11 +205,11 @@ const PAGE_SEEDS: ReadonlyArray<{ fixture: string; required: string }> = [
   // and the page wins its own path. Its grid is the required block: a catalogue page without the
   // catalogue is not a page a merchant should be able to empty by accident.
   { fixture: 'products', required: 'collection-grid' },
-  // My account (docs/my-account.md): sign in, register and the three account pages, plus one order.
+  // My account (docs/my-account.md): sign in and the three account pages, plus one order. There is
+  // no register page: a first sign-in with an emailed code creates a personal account.
   // Core page slugs are one path segment, so the account's own pages are `account-…` rather than
   // `/account/orders`, and an order is `/account-order?id=…` (one prerendered file for every order).
   { fixture: 'sign-in', required: 'account-sign-in' },
-  { fixture: 'register', required: 'account-register' },
   { fixture: 'account', required: 'account-profile' },
   { fixture: 'account-orders', required: 'account-orders' },
   { fixture: 'account-order', required: 'account-order' },

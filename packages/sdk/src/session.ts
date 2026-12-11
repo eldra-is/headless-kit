@@ -46,24 +46,24 @@ export interface EldraAccountSession {
   customers: EldraAccountSessionCustomer[];
 }
 
-/** `POST /_eldra/account/register`. Always answered 202 with the same body: it says nothing about the address. */
-export interface EldraAccountRegisterInput {
-  email: string;
-  firstName: string;
-  lastName: string;
-  /** The page's locale (`is-IS`), the language of the mail. */
-  locale: string;
-  /** Cloudflare Turnstile's token for the platform's registration site key. */
-  turnstileToken: string;
+/** What `loginUrl` passes on to the shop's hosted sign-in page. */
+export interface EldraAccountLoginOptions {
+  /** Fills in the sign-in page's email field. */
+  email?: string;
+  /** The page's language (`is-IS`): the sign-in page and its emailed code are written in it. */
+  locale?: string;
 }
 
 export interface EldraAccountSessionClient {
   /**
    * `/_eldra/account/login?returnTo=…`: send the browser there (a link or `location.assign`), and the
-   * platform signs the visitor in and brings them back to `returnTo`. `returnTo` must be a path on
-   * this site; anything else is replaced by `/`.
+   * platform signs the visitor in on the shop's hosted sign-in page and brings them back to
+   * `returnTo`. `returnTo` must be a path on this site; anything else is replaced by `/`. `email`
+   * and `locale` are passed on only when given and not blank. A personal login gets a code by
+   * email, a business login a password; a first sign-in by code creates the account where the
+   * shop's registration is open.
    */
-  loginUrl(returnTo?: string): string;
+  loginUrl(returnTo?: string, options?: EldraAccountLoginOptions): string;
   /**
    * Who is signed in on this browser, `{ signedIn: false }` for nobody. Never cached. `null` where
    * this host signs nobody in: the route answers 404 (no site router, or the shop has no customer
@@ -72,8 +72,6 @@ export interface EldraAccountSessionClient {
   session(options?: { signal?: AbortSignal }): Promise<EldraAccountSession | null>;
   /** Ends this browser's session at the platform and clears its cookies. */
   logout(): Promise<void>;
-  /** Asks the platform to mail a sign-up link. Resolves the same whether or not the address has an account. */
-  register(input: EldraAccountRegisterInput): Promise<void>;
   /** Switches the customer a login that acts for several acts for. */
   setActiveCustomer(customerId: string): Promise<void>;
 }
@@ -118,8 +116,14 @@ export function createEldraAccountSession(
     });
 
   return {
-    loginUrl: (returnTo?: string) =>
-      `${url('/login')}?returnTo=${encodeURIComponent(safeReturnTo(returnTo))}`,
+    loginUrl: (returnTo?: string, loginOptions?: EldraAccountLoginOptions) => {
+      const query = new URLSearchParams({ returnTo: safeReturnTo(returnTo) });
+      const email = loginOptions?.email?.trim();
+      const locale = loginOptions?.locale?.trim();
+      if (email) query.set('email', email);
+      if (locale) query.set('locale', locale);
+      return `${url('/login')}?${query.toString()}`;
+    },
     session: async (sessionOptions) => {
       let body: unknown;
       try {
@@ -132,15 +136,6 @@ export function createEldraAccountSession(
     },
     logout: async () => {
       await post('/logout');
-    },
-    register: async (input) => {
-      await post('/register', {
-        email: input.email.trim(),
-        firstName: input.firstName.trim(),
-        lastName: input.lastName.trim(),
-        locale: input.locale,
-        turnstileToken: input.turnstileToken,
-      });
     },
     setActiveCustomer: async (customerId) => {
       await post('/active-customer', { customerId });

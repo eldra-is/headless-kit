@@ -55,6 +55,8 @@ export interface AccountSession {
   customers: AccountCustomer[];
 }
 
+export type AccountSignInMethod = 'CODE' | 'PASSWORD';
+
 export interface AccountProfile {
   email: string;
   firstName: string;
@@ -62,6 +64,12 @@ export interface AccountProfile {
   phone: string;
   /** Only a consumer's own phone is theirs to change. */
   phoneEditable: boolean;
+  /**
+   * How the login signs in: `CODE` (an emailed code, a personal login, no password) or `PASSWORD`
+   * (a business login). `null` when the platform does not say (an older one): treat it as before,
+   * with a password.
+   */
+  signInMethod: AccountSignInMethod | null;
   activeCustomer: AccountCustomer | null;
   customers: AccountCustomer[];
 }
@@ -147,21 +155,12 @@ export interface AccountOrderDetail {
   reference?: string;
 }
 
-export interface AccountRegisterInput {
-  email: string;
-  firstName: string;
-  lastName: string;
-  turnstileToken: string;
-}
-
 export interface StorefrontAccount {
   /**
    * Whether this site can sign anyone in: a deployed site Eldra's router serves. False under
    * `nuxi dev`, on a preview, on a host of your own and in the page builder.
    */
   available: boolean;
-  /** The Cloudflare Turnstile site key the register form needs; `null`: registration is unavailable. */
-  registrationSiteKey: string | null;
   /**
    * True once the session read found that this host signs nobody in although `available` said it
    * would: `/_eldra/account/session` answers 404 (no router in front, or the shop has no customer
@@ -173,10 +172,13 @@ export interface StorefrontAccount {
   session: Readonly<Ref<AccountSession | null>>;
   /** Reads the session once per page (later calls share the read); `null` when it cannot be read. */
   loadSession(): Promise<AccountSession | null>;
-  /** Where a "Sign in" link goes: the platform's sign-in, which comes back to `returnTo`. */
+  /**
+   * Where a "Sign in" link goes: the platform's sign-in, in the page's language, which comes back to
+   * `returnTo`. It is also the way to create an account: where the shop's registration is open, a
+   * first sign-in with an emailed code makes one.
+   */
   signInHref(returnTo: string): string;
   signOut(): Promise<AccountResult<null>>;
-  register(input: AccountRegisterInput): Promise<AccountResult<null>>;
   profile(): Promise<AccountResult<AccountProfile>>;
   updateProfile(patch: AccountProfilePatch): Promise<AccountResult<AccountProfile>>;
   requestPasswordMail(): Promise<AccountResult<null>>;
@@ -196,10 +198,9 @@ export interface StorefrontAccount {
 /** The orders a page lists at once. */
 export const ACCOUNT_ORDERS_PAGE_SIZE = 10;
 
-/** Where the starter's account pages are (`pages/account*.page.json`, `sign-in`, `register`). */
+/** Where the starter's account pages are (`pages/account*.page.json`, `sign-in`). */
 export const ACCOUNT_PATHS = {
   signIn: '/sign-in',
-  register: '/register',
   profile: '/account',
   orders: '/account-orders',
   order: '/account-order',
@@ -298,6 +299,10 @@ export function mapProfile(raw: unknown): AccountProfile {
     lastName: text(user.lastName),
     phone: text(user.phone),
     phoneEditable: user.phoneEditable === true,
+    signInMethod:
+      record.signInMethod === 'CODE' || record.signInMethod === 'PASSWORD'
+        ? record.signInMethod
+        : null,
     activeCustomer: toCustomer(record.activeCustomer),
     customers,
   };
@@ -444,8 +449,7 @@ export function mapSalesOrderDetail(raw: unknown): AccountOrderDetail {
 
 export interface GatewayAccountOptions {
   available: boolean;
-  registrationSiteKey: string | null;
-  /** The page's locale: the language of the registration mail. */
+  /** The page's locale: the language of the platform's sign-in page and of its emailed code. */
   locale: () => string;
   /** The session routes; `createEldraAccountSession()` on the page's own origin by default. */
   session?: EldraAccountSessionClient;
@@ -519,17 +523,11 @@ export function createGatewayAccount(
 
   return {
     available: options.available,
-    registrationSiteKey: options.registrationSiteKey,
     signInUnavailable,
     session,
     loadSession,
-    signInHref: (returnTo) => sessions.loginUrl(returnTo),
+    signInHref: (returnTo) => sessions.loginUrl(returnTo, { locale: options.locale() }),
     signOut: () => signedOutAfter(() => sessions.logout()),
-    register: (input) =>
-      call(async () => {
-        await sessions.register({ ...input, locale: options.locale() });
-        return null;
-      }),
     profile: () => call(async () => mapProfile(await client.account.me(context()))),
     updateProfile: (patch) =>
       call(async () => mapProfile(await client.account.updateMe(patch, context()))),

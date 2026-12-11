@@ -28,12 +28,7 @@ export interface DemoAccountOptions {
   mode?: DemoAccountMode;
   /** The demo's own order lines, reused for the past orders. */
   lines: StorefrontCartLine[];
-  /** Cloudflare's documented always-passing test key by default; `null` for "registration unavailable". */
-  registrationSiteKey?: string | null;
 }
-
-/** Cloudflare Turnstile's public test site key that always passes (developers.cloudflare.com). */
-export const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 
 const CONSUMER = { id: 'cust-avery', name: 'Avery Lindqvist', type: 'PERSON', role: 'ADMIN' };
 const COMPANY = {
@@ -134,6 +129,8 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     lastName: 'Lindqvist',
     phone: mode === 'business' ? '' : '+1 503 555 0142',
     phoneEditable: mode !== 'business',
+    // A personal login signs in with an emailed code; a business login keeps its password.
+    signInMethod: mode === 'business' ? 'PASSWORD' : 'CODE',
     activeCustomer: mode === 'business' ? COMPANY : CONSUMER,
     customers: [mode === 'business' ? COMPANY : CONSUMER],
   };
@@ -234,10 +231,6 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
 
   return {
     available,
-    registrationSiteKey:
-      options.registrationSiteKey === undefined
-        ? TURNSTILE_TEST_SITE_KEY
-        : options.registrationSiteKey,
     signInUnavailable,
     session,
     loadSession: async () => {
@@ -248,10 +241,6 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     },
     signInHref: (returnTo) => `/_eldra/account/login?returnTo=${encodeURIComponent(returnTo)}`,
     signOut: endSession,
-    register: async () => {
-      await nextTick();
-      return available ? { ok: true, data: null } : { ok: false, reason: 'unavailable' };
-    },
     profile: () => after(profile),
     updateProfile: (patch) => {
       profile = { ...profile, ...patch };

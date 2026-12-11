@@ -161,7 +161,7 @@ runtime config.
 
 ### The starter's own blocks
 
-`blocks/` ships 41 blocks, `block.json`'s `category` grouping them the same way Studio's insert
+`blocks/` ships 40 blocks, `block.json`'s `category` grouping them the same way Studio's insert
 palette does:
 
 - **structure** (4) — `navigation` (display name "Header"), `announcement-bar`, `breadcrumbs`,
@@ -170,11 +170,13 @@ palette does:
   `logo-cloud`, `testimonials`, `faq`, `pricing-table`, `newsletter`, `contact` ("Contact and
   map"), `form`, `video-embed`, `team`, `timeline`.
 - **content** (7) — `article`, `article-list`, `rich-text`, `gallery`, `image`, `quote`, `tabs`.
-- **commerce** (15) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
-  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`, and the six account blocks
-  `account-sign-in` ("Sign in"), `account-register` ("Create account"), `account-profile`
-  ("Account details"), `account-orders`, `account-order` and `account-addresses`, each seeded on a
-  page of its own ([My account](my-account.md)).
+- **commerce** (14) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
+  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`, and the five account blocks
+  `account-sign-in` ("Sign in"), `account-profile` ("Account details"), `account-orders`,
+  `account-order` and `account-addresses`, each seeded on a page of its own
+  ([My account](my-account.md)). There is no register block: a personal login signs in with a code
+  sent to its email, and where the shop's registration is open the first sign-in creates the
+  account.
 
 The ten pre-existing blocks (`navigation`, `footer`, `hero`, `cta`, `feature-grid`, `faq`,
 `testimonials`, `gallery`, `image`, `article`) were rebuilt in place, not renamed; every other

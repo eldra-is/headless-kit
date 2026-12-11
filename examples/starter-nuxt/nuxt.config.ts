@@ -145,14 +145,6 @@ export default defineNuxtConfig({
     // platform and bakes it into the site (`app/formSeeds.ts`, "Forms" in `docs/starter-kit.md`).
     formSeeds: starterFormSeeds,
   },
-  runtimeConfig: {
-    public: {
-      // The platform's Cloudflare Turnstile site key for customer registration (`account-register`).
-      // Empty: the register form says registration is unavailable. `NUXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY`
-      // at build time sets it.
-      accountTurnstileSiteKey: process.env.ELDRA_ACCOUNT_TURNSTILE_SITE_KEY ?? '',
-    },
-  },
   typescript: {
     tsConfig: {
       // Nuxt's generated tsconfig has no generic "every .d.ts under rootDir"

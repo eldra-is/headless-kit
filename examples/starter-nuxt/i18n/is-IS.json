@@ -671,7 +671,6 @@
     "signedOutTitle": "Skráðu þig inn til að sjá aðganginn þinn",
     "signedOutText": "Pantanir, heimilisföng og upplýsingar þínar eru geymdar í aðganginum.",
     "signIn": "Skrá inn",
-    "createAccount": "Stofna aðgang",
     "errorTitle": "Ekki tókst að sækja aðganginn þinn",
     "retry": "Reyna aftur",
     "editorHintLabel": "Aðgangur innskráðs viðskiptavinar birtist hér",
@@ -700,33 +699,11 @@
     "signInBlock": {
       "title": "Innskráning",
       "text": "Skráðu þig inn til að sjá pantanirnar þínar og geyma heimilisföng.",
-      "registerPrompt": "Ertu ekki með aðgang?",
+      "createAccountNote": "Ertu ekki með aðgang? Skráðu þig inn með netfanginu þínu og við stofnum aðgang fyrir þig.",
       "signedInAs": "Innskráning: {name}.",
       "goToAccount": "Fara á aðganginn",
       "signOut": "Skrá út",
       "signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur."
-    },
-    "register": {
-      "title": "Stofna aðgang",
-      "text": "Sláðu inn nafn og netfang. Við sendum þér hlekk til að velja lykilorð.",
-      "firstName": "Fornafn",
-      "lastName": "Eftirnafn",
-      "email": "Netfang",
-      "submit": "Stofna aðgang",
-      "submitting": "Sendi…",
-      "successTitle": "Athugaðu pósthólfið",
-      "successText": "Ef hægt er að stofna aðgang með {email} er hlekkur á leiðinni. Opnaðu hann til að velja lykilorð.",
-      "unavailableTitle": "Nýskráning er ekki í boði",
-      "unavailableText": "Verslunin tekur ekki við nýskráningum hér enn. Hafðu samband við verslunina ef þig vantar aðgang.",
-      "alreadySignedIn": "Þú ert þegar með aðgang og innskráningu.",
-      "signInPrompt": "Ertu með aðgang?",
-      "firstNameRequired": "Sláðu inn fornafn.",
-      "lastNameRequired": "Sláðu inn eftirnafn.",
-      "emailRequired": "Sláðu inn netfang.",
-      "emailInvalid": "Sláðu inn fullt netfang.",
-      "tooLong": "Notaðu í mesta lagi {max} stafi.",
-      "tooSoon": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur.",
-      "failed": "Ekki tókst að senda hlekkinn. Reyndu aftur eftir smástund."
     },
     "profile": {
       "title": "Aðgangurinn þinn",
@@ -765,7 +742,9 @@
       "deleteBusiness": "Þessi innskráning kaupir fyrir fyrirtæki og því fjarlægir verslunin hana. Hafðu samband við verslunina.",
       "deleteShared": "Annar aðili skráir sig líka inn fyrir þennan viðskiptavin. Hafðu samband við verslunina til að fjarlægja innskráninguna þína.",
       "deleteBlocked": "Verslunin er enn með reikninga á þig og því er ekki hægt að eyða aðganginum strax. Hafðu samband við verslunina.",
-      "deleteFailed": "Ekki tókst að eyða aðganginum. Reyndu aftur."
+      "deleteFailed": "Ekki tókst að eyða aðganginum. Reyndu aftur.",
+      "firstNameRequired": "Sláðu inn fornafn.",
+      "lastNameRequired": "Sláðu inn eftirnafn."
     },
     "orders": {
       "title": "Pantanirnar þínar",
