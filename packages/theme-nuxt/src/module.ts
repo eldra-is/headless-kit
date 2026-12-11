@@ -62,6 +62,7 @@ import {
   type RedirectsSetting,
 } from './runtime/redirects';
 import { readStoreCommerce, type StoreCommerce } from './runtime/commerce';
+import { resolveSameOriginApi } from './runtime/apiBase';
 import {
   CURRENCY_PAGES_FILE,
   CURRENCY_PAGES_MAX_PAGE_FILES,
@@ -209,6 +210,19 @@ export interface ModuleOptions {
    */
   currencyPages?: boolean;
   /**
+   * **The same-origin API** (`./runtime/apiBase.ts`, docs/my-account.md): in a browser, every
+   * gateway read and write goes to the site's own `/_eldra/api`, which Eldra's site router passes
+   * to the gateway with the shopper's session cookie. That is what signs in a customer's account
+   * calls on a static site. The prerender always reads `gatewayUrl` directly, and a loopback host
+   * (a local `nuxi generate` served from your machine) keeps reading it too.
+   *
+   * **Off by default.** Turn it on (this option, or `ELDRA_SAME_ORIGIN_API=on`) once your platform
+   * serves `/_eldra/api`, that is once the site router and Core sessions are live; a later release
+   * of this module flips the default. The option wins over the variable. A site you host yourself,
+   * not through `eldra-theme deploy`, leaves it off: no router answers `/_eldra/api` there.
+   */
+  sameOriginApi?: boolean;
+  /**
    * Set by `eldra-theme manifest` (through `loadNuxt`'s overrides), not by a theme: the module is
    * loaded only to read the theme options (the `eldra:theme-options` hook), so `setup()` registers
    * everything as usual but makes none of its platform reads. None of them shapes the manifest;
@@ -309,6 +323,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     nuxt.options.runtimeConfig.public.eldra = {
       ...existingRuntimeConfig,
       gatewayUrl: options.gatewayUrl,
+      // Whether a browser on the deployed site reads through its own `/_eldra/api` (`useEldraApiBase`).
+      sameOriginApi: resolveSameOriginApi({ option: options.sameOriginApi, env: process.env }),
       orgId: options.orgId,
       // `''` rather than `undefined` for no site: the key has to survive the payload.
       siteId,
@@ -443,6 +459,12 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       {
         name: 'useEldraRegion',
         from: resolver.resolve('./runtime/composables/useEldraRegion'),
+      },
+      // Where a gateway client sends requests in this context: the site's own `/_eldra/api` on a
+      // site Eldra's router serves (`./runtime/apiBase.ts`).
+      {
+        name: 'useEldraApiBase',
+        from: resolver.resolve('./runtime/composables/useEldraApiBase'),
       },
       { name: 'useEldra', from: '@eldrajs/theme-vue' },
       // The active content locale and the path helpers around it. Re-exported from theme-vue
