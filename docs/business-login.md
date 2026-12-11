@@ -5,12 +5,19 @@ Business customers sign in through the organization's shop realm in Keycloak, th
 authorize and logout endpoints, PKCE, the code exchange and the refresh. It owns no session and
 no routes; your server does.
 
-**Reference implementation:** the
-[storefront starter](https://github.com/eldra-is/storefront-starter) (`server/routes/auth/`,
-`server/utils/shop-session.ts`) does all of this in Nuxt, with refresh races between servers,
-Redis sessions and tests. Start from it. This page states the rules it follows, and
+**Reference implementation:** the storefront starter's
+[`feat/b2b-customers` branch](https://github.com/eldra-is/storefront-starter/tree/feat/b2b-customers)
+(`server/routes/auth/`, `server/utils/shop-session.ts`) does all of this in Nuxt, with refresh races
+between servers, Redis sessions and tests. It is not on the starter's `main`. Start from it. This
+page states the rules it follows, and
 [examples/node-script/business-login.ts](../examples/node-script/business-login.ts) is a
 type-checked sketch of them as Web-standard `Request` → `Response` handlers.
+
+> **Coming: sign-in held by the platform.** Eldra is moving the session into the platform: the
+> platform will run sign-in on your site's own host under `/_eldra/account/`, hold the tokens and
+> the client secret, and give the browser one opaque cookie. Once it ships, a storefront no longer
+> needs its own login routes, session store or client secret, and this page will describe that
+> flow instead. Until then, the rules below apply.
 
 > **Never call the token endpoint from the browser with a client secret.** `exchangeAuthorizationCode`
 > and `refreshTokens` take the storefront client's `clientSecret`. Anything bundled into client code
