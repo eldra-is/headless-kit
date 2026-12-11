@@ -38,7 +38,7 @@ async function removeThenCheckout(): Promise<void> {
   const checkout = safeHref(cart.checkoutUrl.value);
   if (checkout !== null && cart.lines.value.length > 0) {
     cart.beginCheckout();
-    window.location.assign(checkout);
+    cart.goToCheckout();
   }
 }
 </script>

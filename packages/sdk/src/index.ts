@@ -13,6 +13,7 @@ export {
   ELDRA_ACCOUNT_PATH,
   ELDRA_SAME_ORIGIN_API_PATH,
   safeReturnTo,
+  withCheckoutHandoff,
 } from './session';
 export type {
   EldraAccountLoginOptions,

@@ -28,6 +28,7 @@ function sessions(overrides: Partial<EldraAccountSessionClient> = {}): EldraAcco
     session: vi.fn(async () => SIGNED_IN),
     logout: vi.fn(async () => undefined),
     setActiveCustomer: vi.fn(async () => undefined),
+    checkoutHandoff: vi.fn(async () => 'h-code'),
     ...overrides,
   };
 }
@@ -205,6 +206,51 @@ describe('createGatewayAccount', () => {
     await expect(account.signOut()).resolves.toEqual({ ok: true, data: null });
     expect(session.logout).toHaveBeenCalledOnce();
     expect(account.session.value?.signedIn).toBe(false);
+  });
+});
+
+describe('createGatewayAccount().checkoutHandoff', () => {
+  it('asks for a code only for a session it knows is signed in', async () => {
+    const session = sessions();
+    const { client } = gateway(() => ({}));
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session,
+    });
+    const controller = new AbortController();
+
+    await expect(account.checkoutHandoff('cart-1')).resolves.toBeNull();
+    expect(session.checkoutHandoff).not.toHaveBeenCalled();
+
+    await account.loadSession();
+    await expect(account.checkoutHandoff('cart-1', { signal: controller.signal })).resolves.toBe(
+      'h-code'
+    );
+    expect(session.checkoutHandoff).toHaveBeenCalledWith('cart-1', { signal: controller.signal });
+  });
+
+  it('asks for nothing for a signed-out visitor or where nobody signs in', async () => {
+    const signedOut = sessions({ session: vi.fn(async () => ({ signedIn: false }) as never) });
+    const { client } = gateway(() => ({}));
+    const visitor = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: signedOut,
+    });
+    await visitor.loadSession();
+    await expect(visitor.checkoutHandoff('cart-1')).resolves.toBeNull();
+    expect(signedOut.checkoutHandoff).not.toHaveBeenCalled();
+
+    const noRouter = sessions();
+    const unavailable = createGatewayAccount(client, {
+      available: false,
+      locale: () => 'is-IS',
+      session: noRouter,
+    });
+    await unavailable.loadSession();
+    await expect(unavailable.checkoutHandoff('cart-1')).resolves.toBeNull();
+    expect(noRouter.checkoutHandoff).not.toHaveBeenCalled();
   });
 });
 

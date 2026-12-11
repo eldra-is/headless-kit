@@ -1,5 +1,6 @@
 import { EldraHttpError } from './client';
 import { trimTrailingSlashes } from './oidc';
+import { createCartAccessTokens, type EldraCartAccessTokens } from './storage';
 
 /**
  * Where a site served by Eldra's site router signs its customers in: the platform holds the
@@ -22,6 +23,12 @@ export interface EldraAccountSessionOptions {
    */
   origin?: string;
   fetch?: typeof fetch;
+  /**
+   * Where the cart access tokens are, so `checkoutHandoff` can show the platform the cart is this
+   * browser's (`X-Cart-Token`): browser `localStorage` by default, the same store
+   * `createEldraClient` keeps them in. `false` sends none.
+   */
+  cartAccessTokens?: EldraCartAccessTokens | false;
 }
 
 /** The customer a signed-in login acts for, as the session read names it. */
@@ -74,17 +81,30 @@ export interface EldraAccountSessionClient {
   logout(): Promise<void>;
   /** Switches the customer a login that acts for several acts for. */
   setActiveCustomer(customerId: string): Promise<void>;
+  /**
+   * `POST /_eldra/account/handoff`: a code that signs the hosted checkout in as this browser's
+   * customer, for this cart. It works once, within 60 seconds, and only with the session and the cart
+   * it was made for; add it to the checkout link with `withCheckoutHandoff`. `null` when nobody is
+   * signed in (401), where this host signs nobody in (404), or when the answer carries no code: send
+   * the shopper to the plain link, as a guest. Any other refusal rejects with an `EldraHttpError`,
+   * among them 409 `ACCOUNT_HANDOFF_CART_NOT_YOURS` for a cart bound to another customer.
+   */
+  checkoutHandoff(cartId: string, options?: { signal?: AbortSignal }): Promise<string | null>;
 }
 
 /**
  * The session helpers for a site served by Eldra's site router. Every request is same-origin with
  * `credentials: 'include'` and `cache: 'no-store'`; a refusal is an `EldraHttpError`, except that
- * `session()` answers `null` on a host that signs nobody in. Framework-free.
+ * `session()` and `checkoutHandoff()` answer `null` on a host that signs nobody in. Framework-free.
  */
 export function createEldraAccountSession(
   options: EldraAccountSessionOptions = {}
 ): EldraAccountSessionClient {
   const origin = trimTrailingSlashes(options.origin ?? '');
+  const cartTokens =
+    options.cartAccessTokens === false
+      ? null
+      : (options.cartAccessTokens ?? createCartAccessTokens());
   const url = (path: string): string => `${origin}${ELDRA_ACCOUNT_PATH}${path}`;
 
   async function send(path: string, init: RequestInit): Promise<unknown> {
@@ -140,7 +160,46 @@ export function createEldraAccountSession(
     setActiveCustomer: async (customerId) => {
       await post('/active-customer', { customerId });
     },
+    checkoutHandoff: async (cartId, handoffOptions) => {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      const cartToken = cartTokens?.read(cartId);
+      if (cartToken) headers['X-Cart-Token'] = cartToken;
+      let body: unknown;
+      try {
+        body = await send('/handoff', {
+          method: 'POST',
+          body: JSON.stringify({ cartId }),
+          headers,
+          signal: handoffOptions?.signal,
+        });
+      } catch (caught) {
+        if (caught instanceof EldraHttpError && (caught.status === 401 || caught.status === 404)) {
+          return null;
+        }
+        throw caught;
+      }
+      const code =
+        body !== null && typeof body === 'object' ? (body as Record<string, unknown>).code : null;
+      return typeof code === 'string' && code !== '' ? code : null;
+    },
   };
+}
+
+/**
+ * The checkout link from `checkout.url()` with a handoff code from `checkoutHandoff` in its
+ * fragment: `…#t=<cart token>&h=<code>`, or `…#h=<code>` when the link carries no token. Whatever the
+ * fragment held is kept except an earlier code, which is replaced, because the checkout reads the
+ * first `h=`. A fragment reaches no server and no Referer, and the checkout takes it out of its
+ * address bar as it reads it. A blank code leaves the link as it was.
+ */
+export function withCheckoutHandoff(checkoutUrl: string, code: string): string {
+  if (code === '') return checkoutUrl;
+  const hashAt = checkoutUrl.indexOf('#');
+  const base = hashAt === -1 ? checkoutUrl : checkoutUrl.slice(0, hashAt);
+  const kept = (hashAt === -1 ? '' : checkoutUrl.slice(hashAt + 1))
+    .split('&')
+    .filter((part) => part !== '' && part !== 'h' && !part.startsWith('h='));
+  return `${base}#${[...kept, `h=${encodeURIComponent(code)}`].join('&')}`;
 }
 
 /**

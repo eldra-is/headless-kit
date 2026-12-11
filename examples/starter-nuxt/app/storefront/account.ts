@@ -193,6 +193,13 @@ export interface StorefrontAccount {
   deleteAddress(id: string): Promise<AccountResult<null>>;
   orders(kind: AccountOrderKind, page: number): Promise<AccountResult<AccountOrderPage>>;
   order(id: string, kind: AccountOrderKind): Promise<AccountResult<AccountOrderDetail>>;
+  /**
+   * A code that signs the hosted checkout in as this customer for `cartId` (docs/my-account.md, "The
+   * checkout handoff"): single use, 60 seconds, carried in the checkout link's fragment. `null` when
+   * nobody is signed in or this site signs nobody in; rejects on any other refusal. The cart calls it
+   * (`app/storefront/checkout.ts`); a block has no reason to.
+   */
+  checkoutHandoff(cartId: string, options?: { signal?: AbortSignal }): Promise<string | null>;
 }
 
 /** The orders a page lists at once. */
@@ -575,5 +582,9 @@ export function createGatewayAccount(
           ? mapSalesOrderDetail(await client.salesOrders.get(id, context()))
           : mapOrderDetail(await client.account.order(id, context()))
       ),
+    checkoutHandoff: async (cartId, handoffOptions) => {
+      if (!options.available || session.value?.signedIn !== true) return null;
+      return sessions.checkoutHandoff(cartId, handoffOptions);
+    },
   };
 }

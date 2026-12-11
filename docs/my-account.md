@@ -33,6 +33,7 @@ in on a preview, and the starter's account pages say so there.
 | `GET /_eldra/account/session`                                | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached. |
 | `POST /_eldra/account/logout`                                | Ends the session and clears both cookies.                                                |
 | `POST /_eldra/account/active-customer`                       | `{ customerId }`: switches which company a login that buys for several acts for.         |
+| `POST /_eldra/account/handoff`                               | `{ cartId }`: a single-use code for the checkout link (below).                           |
 
 Every write must come from the site's own page (the platform checks `Sec-Fetch-Site`, else
 `Origin`).
@@ -70,8 +71,9 @@ const me = await client.account.me();
 const { data: orders } = await client.account.orders({ kind: 'ORDER', page: 1, pageSize: 10 });
 ```
 
-`createEldraAccountSession({ origin?, fetch? })` answers `loginUrl(returnTo, { email?, locale? })`,
-`session()`, `logout()` and `setActiveCustomer(customerId)`. `loginUrl` adds `email` and `locale`
+`createEldraAccountSession({ origin?, fetch?, cartAccessTokens? })` answers
+`loginUrl(returnTo, { email?, locale? })`, `session()`, `logout()`, `setActiveCustomer(customerId)`
+and `checkoutHandoff(cartId)` (below). `loginUrl` adds `email` and `locale`
 only when given and not blank. Every request is same-origin with
 `credentials: 'include'` and `cache: 'no-store'`, and a refusal is an `EldraHttpError`. `session()`
 answers `null` where the host signs nobody in: the route answers 404 (no router in front of the site,
@@ -124,7 +126,43 @@ Refusals are `EldraHttpError`s; branch on `errorId`:
 | 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                            |
 
 Order, checkout and payment calls are not part of the SDK: they stay in the platform's hosted
-checkout, which gets the session by a one-time handoff of its own.
+checkout, which gets the session by the handoff below.
+
+### The checkout handoff
+
+The hosted checkout runs on its own host, so the session cookie on the shop's host never reaches it.
+A signed-in shopper who clicks Check out would arrive there as a guest. The handoff carries the
+session across: just before leaving, the storefront asks for a code and adds it to the checkout
+link, and the checkout exchanges it for a session of its own. The shopper then checks out signed in:
+their email is filled in and locked, and their saved addresses and cards are offered.
+
+```ts
+import { createEldraAccountSession, withCheckoutHandoff } from '@eldrajs/sdk';
+
+const plain = await client.checkout.url({ cartId, locale: 'is-IS' }); // …/cart-1?lang=is-IS#t=…
+const code = await session.checkoutHandoff(cartId).catch(() => null);
+location.assign(code ? withCheckoutHandoff(plain, code) : plain); // …#t=…&h=…
+```
+
+- **The code works once, for 60 seconds**, and only with the session and the cart it was made for.
+  Ask for it at the click, never ahead of time, and never store it.
+- **It rides in the fragment** (`#t=<cart token>&h=<code>`), never in the query: a browser sends a
+  fragment to no server and puts it in no Referer, and the checkout takes it out of its address bar
+  as it reads it. `withCheckoutHandoff` keeps the link's cart token and replaces any earlier code.
+- **`checkoutHandoff` answers `null`** when nobody is signed in (401) or the host signs nobody in
+  (404); send the shopper to the plain link. Any other refusal rejects with an `EldraHttpError`, such
+  as 409 `ACCOUNT_HANDOFF_CART_NOT_YOURS` for a cart bound to another customer; fall back to the
+  plain link then too. It sends the cart's access token as `X-Cart-Token`, from the same browser
+  store `createEldraClient` keeps it in (`cartAccessTokens`).
+- **The plain link still works.** A guest, a visitor without JavaScript, and a middle or modified
+  click (a new tab) go to the checkout exactly as before, as a guest.
+
+The starter's Check out is a real `<a href>` to the plain link. A plain left click by a shopper the
+page already knows is signed in is taken over: it asks for a code and goes to the link with it, or to
+the plain link when there is no code, the call fails or it takes more than five seconds. One code is
+asked for at a time, so a double click goes once. Every other click is the link's own. Blocks call
+`useStorefront().cart.goToCheckout(event)` (`app/storefront/checkout.ts`); the storefront reads the
+session once a cart has a checkout link, unless something on the page has read it already.
 
 ## Themes: the same-origin API
 

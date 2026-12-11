@@ -236,7 +236,9 @@ rest of the group reads, so a caller already holding an `EldraOrganizationDetail
 the platform holds in an HttpOnly cookie on the site's own origin, so a client for it is made with the
 same-origin base, `createEldraClient({ apiBaseUrl: ELDRA_SAME_ORIGIN_API_PATH, orgId })` (`/_eldra/api`,
 which the router proxies to the gateway). `createEldraAccountSession()` is the sign-in side:
-`loginUrl(returnTo, { email?, locale? })`, `session()`, `logout()` and `setActiveCustomer(id)`. There is
+`loginUrl(returnTo, { email?, locale? })`, `session()`, `logout()`, `setActiveCustomer(id)` and
+`checkoutHandoff(cartId)`, a single-use code that `withCheckoutHandoff(checkoutUrl, code)` puts in the
+checkout link's fragment so the hosted checkout opens signed in. There is
 no registration call: a personal login signs in with a code sent to its email on the shop's hosted
 sign-in page, and where the shop's registration is open the first sign-in creates the account. See
 [My account](../../docs/my-account.md).

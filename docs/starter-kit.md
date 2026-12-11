@@ -1683,6 +1683,11 @@ otherwise, while the add that triggered it succeeds either way. Nothing runs on 
 a prerender, and nothing needs a guard for that — the cart id is browser state, so there is no cart
 to resolve a URL for until the page is in a browser.
 
+Check out stays a plain link to that URL. Its click goes through `cart.goToCheckout(event)`, which
+takes over only a plain left click by a signed-in shopper, to add a single-use handoff code so the
+checkout opens signed in ([My account](my-account.md#the-checkout-handoff)); a guest's click, a
+modified click and a visit without JavaScript follow the link as before.
+
 `/cart` is a **page the theme seeds**, not a route it owns: `pages/cart.page.json` (above, "Seeded
 templates and pages"). It is the drawer's own "View cart" destination, the deep link somebody can
 bookmark or be sent, and the no-JavaScript fallback above — and now also a document an author can

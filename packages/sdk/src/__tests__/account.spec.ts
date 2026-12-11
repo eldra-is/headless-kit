@@ -5,9 +5,11 @@ import {
   EldraHttpError,
   isEldraError,
   safeReturnTo,
+  withCheckoutHandoff,
 } from '../index';
 import type { EldraHttpRequest } from '../index';
 import { toAccountSession } from '../session';
+import { createCartAccessTokens } from '../storage';
 import { stubHttpClient } from './support';
 
 function recording(response: unknown = {}) {
@@ -281,5 +283,133 @@ describe('createEldraAccountSession', () => {
 
     expect(error).toBeInstanceOf(EldraHttpError);
     expect((error as EldraHttpError).status).toBe(503);
+  });
+
+  describe('checkoutHandoff', () => {
+    const cartId = '7b1c4f0e-0000-4000-8000-000000000001';
+
+    function tokens(entries: Record<string, string> = {}) {
+      const store = new Map(Object.entries(entries));
+      return createCartAccessTokens({
+        storage: {
+          getItem: (key) => store.get(key) ?? null,
+          setItem: (key, value) => void store.set(key, value),
+          removeItem: (key) => void store.delete(key),
+        },
+        keyPrefix: '',
+      });
+    }
+
+    it('posts the cart with the cookie and the cart token, and answers the code', async () => {
+      const { fetch, calls } = stubFetch(() =>
+        json({ code: 'h-abc', expiresAt: '2026-12-11T12:01:00Z' })
+      );
+      const controller = new AbortController();
+
+      const code = await createEldraAccountSession({
+        fetch,
+        cartAccessTokens: tokens({ [cartId]: 'cart-token' }),
+      }).checkoutHandoff(cartId, { signal: controller.signal });
+
+      expect(code).toBe('h-abc');
+      expect(calls[0]!.url).toBe('/_eldra/account/handoff');
+      expect(calls[0]!.init).toMatchObject({
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ cartId });
+      const headers = new Headers(calls[0]!.init.headers);
+      expect(headers.get('Content-Type')).toBe('application/json');
+      expect(headers.get('X-Cart-Token')).toBe('cart-token');
+    });
+
+    it('sends no cart token when the browser holds none, or when told to keep none', async () => {
+      const held = stubFetch(() => json({ code: 'h-1' }));
+      await createEldraAccountSession({
+        fetch: held.fetch,
+        cartAccessTokens: tokens(),
+      }).checkoutHandoff(cartId);
+      expect(new Headers(held.calls[0]!.init.headers).has('X-Cart-Token')).toBe(false);
+
+      const none = stubFetch(() => json({ code: 'h-1' }));
+      await createEldraAccountSession({
+        fetch: none.fetch,
+        cartAccessTokens: false,
+      }).checkoutHandoff(cartId);
+      expect(new Headers(none.calls[0]!.init.headers).has('X-Cart-Token')).toBe(false);
+    });
+
+    it('answers null when nobody is signed in or the host signs nobody in', async () => {
+      const signedOut = stubFetch(() => json({ errorId: 'SHOP_SESSION_INVALID' }, 401));
+      expect(
+        await createEldraAccountSession({ fetch: signedOut.fetch }).checkoutHandoff(cartId)
+      ).toBeNull();
+
+      const noRouter = stubFetch(
+        () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } })
+      );
+      expect(
+        await createEldraAccountSession({ fetch: noRouter.fetch }).checkoutHandoff(cartId)
+      ).toBeNull();
+    });
+
+    it('answers null for an answer that carries no usable code', async () => {
+      for (const answer of [
+        json({}),
+        json({ code: '' }),
+        json({ code: 42 }),
+        json(null),
+        json('h-abc'),
+        new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }),
+      ]) {
+        const { fetch } = stubFetch(() => answer);
+        expect(await createEldraAccountSession({ fetch }).checkoutHandoff(cartId)).toBeNull();
+      }
+    });
+
+    it('rejects any other refusal with an EldraHttpError', async () => {
+      const { fetch } = stubFetch(() =>
+        json({ status: 409, errorId: 'ACCOUNT_HANDOFF_CART_NOT_YOURS' }, 409)
+      );
+
+      const error = await createEldraAccountSession({ fetch })
+        .checkoutHandoff(cartId)
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(EldraHttpError);
+      expect((error as EldraHttpError).status).toBe(409);
+      expect((error as EldraHttpError).errorId).toBe('ACCOUNT_HANDOFF_CART_NOT_YOURS');
+    });
+  });
+});
+
+describe('withCheckoutHandoff', () => {
+  const base = 'https://checkout.eldra.app/checkout/org-1/cart-1?lang=is-IS';
+
+  it('adds the code after the cart token', () => {
+    expect(withCheckoutHandoff(`${base}#t=tok%2Fen`, 'h-abc')).toBe(`${base}#t=tok%2Fen&h=h-abc`);
+  });
+
+  it('makes the fragment when the link carries no token', () => {
+    expect(withCheckoutHandoff(base, 'h-abc')).toBe(`${base}#h=h-abc`);
+    expect(withCheckoutHandoff(`${base}#`, 'h-abc')).toBe(`${base}#h=h-abc`);
+  });
+
+  it('encodes the code', () => {
+    expect(withCheckoutHandoff(base, 'a&b=c#d e')).toBe(`${base}#h=a%26b%3Dc%23d%20e`);
+  });
+
+  it('replaces an earlier code, which the checkout would read first', () => {
+    expect(withCheckoutHandoff(`${base}#h=old&t=tok`, 'new')).toBe(`${base}#t=tok&h=new`);
+  });
+
+  it('leaves the link as it was for a blank code', () => {
+    expect(withCheckoutHandoff(`${base}#t=tok`, '')).toBe(`${base}#t=tok`);
+  });
+
+  it('works on a relative link', () => {
+    expect(withCheckoutHandoff('/checkout/demo-cart', 'h-1')).toBe('/checkout/demo-cart#h=h-1');
   });
 });

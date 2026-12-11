@@ -35,12 +35,14 @@ module.exports = [
     limit: '1 kB',
   },
   // The platform-held sign-in (`/_eldra/account/*`): login and register URLs, the session read
-  // and its validation, sign-out and the company switch (WS-1903).
+  // and its validation, sign-out and the company switch (WS-1903). 1.5 kB until the checkout
+  // handoff (`checkoutHandoff`, which reads the cart's access token through
+  // `createCartAccessTokens`) took it to 1.57 kB.
   {
     name: '@eldrajs/sdk — account session',
     path: 'packages/sdk/dist/index.js',
     import: '{ createEldraAccountSession }',
-    limit: '1.5 kB',
+    limit: '1.65 kB',
   },
   {
     name: '@eldrajs/sdk — business login helpers',
@@ -65,8 +67,9 @@ module.exports = [
     // to 7.24 kB. The cart's access token and `createCartAccessTokens` (WS-996) take it to 7.48 kB,
     // and the checkout address read behind `checkout.url()` (WS-1854) to 7.7 kB. `client.account`
     // and `createEldraAccountSession` (the platform-held sign-in, its `returnTo` check and session
-    // validation; WS-1903) take it to 8.54 kB.
-    limit: '8.6 kB',
+    // validation; WS-1903) take it to 8.54 kB, and the checkout handoff (`checkoutHandoff`,
+    // `withCheckoutHandoff`; WS-1903) to 8.76 kB.
+    limit: '8.85 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
