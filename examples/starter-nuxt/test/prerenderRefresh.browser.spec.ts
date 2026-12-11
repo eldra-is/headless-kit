@@ -449,7 +449,17 @@ describe('prerendered commerce data on the generated static site', () => {
    * block the page exists for.
    */
   it('prerenders every seeded page from the gateway\u2019s own page list', () => {
-    expect(SEEDED_PAGE_PATHS).toEqual(['/cart', '/wishlist', '/search', '/products']);
+    expect(SEEDED_PAGE_PATHS).toEqual([
+      '/cart',
+      '/wishlist',
+      '/search',
+      '/products',
+      '/sign-in',
+      '/account',
+      '/account-orders',
+      '/account-order',
+      '/account-addresses',
+    ]);
     for (const path of SEEDED_PAGE_PATHS) {
       expect(existsInOutput(join(path, 'index.html')), `${path}/index.html`).toBe(true);
     }

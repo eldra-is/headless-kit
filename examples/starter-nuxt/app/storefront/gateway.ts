@@ -1,3 +1,4 @@
+import { createGatewayAccount, type StorefrontAccount } from './account';
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 import {
   createCartSession,
@@ -8,6 +9,7 @@ import {
 } from '@eldrajs/sdk';
 import { safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
+import type { CheckoutHandoff } from './checkout';
 import {
   createCurrencyStore,
   withCurrencyCookie,
@@ -1292,7 +1294,8 @@ function cartGone(caught: unknown): boolean {
 function createGatewayCartOps(
   client: EldraClient,
   requestedCurrency: () => string | undefined,
-  checkoutLocale: () => string | undefined = () => undefined
+  checkoutLocale: () => string | undefined = () => undefined,
+  account?: Pick<StorefrontAccount, 'session' | 'checkoutHandoff'>
 ): CartOps {
   const session = createCartSession();
   let cartId = session.read();
@@ -1427,6 +1430,16 @@ function createGatewayCartOps(
       return mapCart(raw);
     },
     checkoutUrl,
+    // A signed-in shopper's code is for the cart the link points at: `remember()` clears the link
+    // whenever the cart changes, so a link on screen is always this cart's.
+    ...(account
+      ? {
+          checkoutHandoff: {
+            signedIn: () => account.session.value?.signedIn === true,
+            code: async (signal) => (cartId ? account.checkoutHandoff(cartId, { signal }) : null),
+          } satisfies CheckoutHandoff,
+        }
+      : {}),
   };
 }
 
@@ -2239,6 +2252,11 @@ export interface GatewayStorefrontOptions {
    */
   runtime?: StorefrontRuntime;
   /**
+   * My account (`./account.ts`): whether this site can sign anyone in. Omitted (a story, a spec):
+   * unavailable.
+   */
+  account?: { available: boolean };
+  /**
    * The active content locale, read fresh on every call (`app/plugins/eldra-storefront.ts` derives
    * it from the route, so it follows a language switch). Every catalog, search and order read goes
    * out with it, and it is part of each result's cache key — see `withContentLocale` and
@@ -2327,6 +2345,11 @@ export function createGatewayStorefront(
 ): StorefrontSource {
   const runtime = options.runtime;
   const locale = options.locale;
+  const formLocale = (): string => options.formLocale?.() ?? locale?.() ?? 'en-US';
+  const account = createGatewayAccount(rawClient, {
+    available: options.account?.available ?? false,
+    locale: formLocale,
+  });
   // Every result of this storefront shares a read another one is already making (`inFlight.ts`).
   const inFlight = createInFlightReads();
   const gatewayResult = <T>(
@@ -2347,12 +2370,22 @@ export function createGatewayStorefront(
   );
   const following = createCurrencyStore(
     options.commerce ?? null,
-    createCartStore(createGatewayCartOps(client, requestedNow, options.checkoutLocale)),
+    createCartStore(createGatewayCartOps(client, requestedNow, options.checkoutLocale, account)),
     // The cookie too, so a site's router serves the next page in the visitor's currency.
     withCurrencyCookie(createCurrencyPreference()),
     options.currencyPages
   );
   built.currency = following.currency;
+  // Check out signs a shopper in at the checkout only when the page knows they are signed in, so the
+  // session is read once there is a checkout link, unless something on the page has read it already
+  // (`loadSession` shares one read per page). Nothing is read on a site that signs nobody in.
+  watch(
+    following.cart.checkoutUrl,
+    (url) => {
+      if (url !== null) void account.loadSession();
+    },
+    { immediate: true }
+  );
   const requested = following.currency.requested;
   // What the store sells in, which is the scale every price parameter and the facets' own span are
   // expressed in (`CatalogFilterQuery`, `mapFacets`). `undefined` for a store that published none —
@@ -2684,7 +2717,6 @@ export function createGatewayStorefront(
       ),
   };
 
-  const formLocale = (): string => options.formLocale?.() ?? locale?.() ?? 'en-US';
   const forms: StorefrontForms = {
     definition: (key) => {
       const result = gatewayResult(
@@ -2765,5 +2797,6 @@ export function createGatewayStorefront(
     forms,
     wishlist: createWishlistStore(),
     history: createHistoryStore(),
+    account,
   };
 }

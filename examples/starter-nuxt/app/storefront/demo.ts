@@ -3,6 +3,7 @@ import { starterFormSeeds } from '../formSeeds';
 import { localizeFormDefinition } from './forms';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
 import { createCurrencyStore } from './currency';
+import { createDemoAccount, type DemoAccountMode } from './accountDemo';
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import { createHistoryStore, createWishlistStore } from './history';
 import { roundMoney } from './money';
@@ -1360,6 +1361,8 @@ export interface DemoStorefrontOptions {
   categoryPath?: string;
   /** Seeds `route.path`, which a spec then changes to navigate; empty (the default) is no router. */
   path?: string;
+  /** Who is signed in (`./accountDemo.ts`): a consumer by default. */
+  account?: DemoAccountMode;
 }
 
 /** Northwind fixtures in the theme's own view types — the "knobs" are exactly what a block spec
@@ -1586,6 +1589,10 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     wishlist: createWishlistStore(),
     history: createHistoryStore({
       initialRecentlyViewed: options.recentlyViewed ?? DEFAULT_RECENTLY_VIEWED,
+    }),
+    account: createDemoAccount({
+      mode: options.account,
+      lines: ORDER_LINES,
     }),
   };
 }

@@ -1,0 +1,50 @@
+{
+  "page": {
+    "slug": "sign-in"
+  },
+  "title": "Sign in",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "sign-in-navigation",
+      "data": {
+        "variant": "default",
+        "brandText": "Northwind Goods",
+        "links": [],
+        "drawerLayout": "accordion",
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false
+      }
+    },
+    {
+      "apiId": "account-sign-in",
+      "id": "sign-in-account-sign-in",
+      "data": {
+        "heading": "Sign in",
+        "text": "Sign in to see your orders and keep your addresses.",
+        "returnTo": "/account",
+        "showCreateAccountNote": false
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "sign-in-footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": "Northwind Goods",
+        "groups": [],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": "Letters from the workshop",
+        "newsletterText": "New pieces, maker stories and the occasional early sale. Once a month.",
+        "social": [],
+        "legalText": "© 2026 Northwind Goods",
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true
+      }
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EldraHttpError } from '@eldrajs/sdk';
 import { useToast } from '@eldrajs/ui';
 import { axe } from '../../../test/support/axe';
 import Summary from '../parts/Summary.vue';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront, DEMO_CART_LINES } from '../../../app/storefront/demo';
+import { createCheckoutLauncher } from '../../../app/storefront/checkout';
 import { toStorefrontFailure } from '../../../app/storefront/feedback';
 import { STOREFRONT_KEY, type StorefrontSource } from '../../../app/storefront/types';
 
@@ -27,9 +28,9 @@ function toasts(): Array<{ title: string; variant: string }> {
 }
 
 async function mountSummary(
-  props: Partial<{ showDiscount: boolean; showPaymentIcons: boolean; note: string }> = {}
+  props: Partial<{ showDiscount: boolean; showPaymentIcons: boolean; note: string }> = {},
+  storefront: StorefrontSource = createDemoStorefront({ cartLines: DEMO_CART_LINES })
 ): Promise<{ wrapper: VueWrapper; storefront: StorefrontSource }> {
-  const storefront = createDemoStorefront({ cartLines: DEMO_CART_LINES });
   const base = mountOptions({ entry: { id: 'cart', data: {} } });
   const wrapper = mount(Summary, {
     props: { headingId: 'cart-summary-test', ...props },
@@ -88,6 +89,46 @@ describe('cart summary', () => {
     const checkout = wrapper.get('a[href="/checkout/demo-cart"]');
     expect(checkout.text()).toContain('Check out');
     expect(storefront.cart.checkoutUrl.value).toBe('/checkout/demo-cart');
+  });
+
+  it('hands Check out’s click to the storefront and keeps the link for everyone else', async () => {
+    const { wrapper, storefront } = await mountSummary();
+    const goToCheckout = vi.spyOn(storefront.cart, 'goToCheckout');
+    const beginCheckout = vi.spyOn(storefront.cart, 'beginCheckout');
+
+    const checkout = wrapper.get('a[href="/checkout/demo-cart"]');
+    await checkout.trigger('click', { button: 0 });
+
+    expect(beginCheckout).toHaveBeenCalledTimes(1);
+    expect(goToCheckout).toHaveBeenCalledTimes(1);
+    expect(goToCheckout.mock.calls[0]![0]).toBeInstanceOf(MouseEvent);
+    expect(checkout.attributes('href')).toBe('/checkout/demo-cart');
+  });
+
+  it('sends a signed-in shopper on with a handoff code, holding the link’s own navigation', async () => {
+    const demo = createDemoStorefront({ cartLines: DEMO_CART_LINES });
+    const assign = vi.fn();
+    const code = vi.fn(async () => 'h-abc');
+    const storefront: StorefrontSource = {
+      ...demo,
+      cart: {
+        ...demo.cart,
+        goToCheckout: createCheckoutLauncher({
+          url: () => demo.cart.checkoutUrl.value,
+          handoff: { signedIn: () => true, code },
+          assign,
+        }),
+      },
+    };
+    const { wrapper } = await mountSummary({}, storefront);
+
+    const event = new MouseEvent('click', { button: 0, cancelable: true, bubbles: true });
+    wrapper.get('a[href="/checkout/demo-cart"]').element.dispatchEvent(event);
+    await flushPromises();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(code).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith('/checkout/demo-cart#h=h-abc');
   });
 
   describe('discount code', () => {

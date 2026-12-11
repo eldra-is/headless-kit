@@ -3,6 +3,7 @@ import type { EldraClient } from '@eldrajs/sdk';
 // Type-only, so nothing of the Nuxt module (a build-time entry that reaches for `@nuxt/kit` and
 // `node:fs`) can reach an app bundle or a Storybook story through this import.
 import type { StoreCommerce } from '@eldrajs/theme-nuxt/commerce';
+import type { StorefrontAccount } from './account';
 import type { CartStore } from './cart';
 import type { CurrencyStore } from './currency';
 
@@ -937,6 +938,8 @@ export interface StorefrontSource {
   forms: StorefrontForms;
   wishlist: WishlistStore;
   history: HistoryStore;
+  /** My account: the signed-in customer's session, profile, addresses and orders (`./account.ts`). */
+  account: StorefrontAccount;
 }
 
 export const STOREFRONT_KEY: InjectionKey<StorefrontSource> = Symbol.for(

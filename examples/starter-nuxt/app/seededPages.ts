@@ -4,4 +4,14 @@
  * advertises it: the `WebSite` markup names a `SearchAction` only when the `search` page is seeded.
  * `test/seededPages.spec.ts` fails when the two lists drift.
  */
-export const SEEDED_PAGE_SLUGS: readonly string[] = ['cart', 'wishlist', 'search', 'products'];
+export const SEEDED_PAGE_SLUGS: readonly string[] = [
+  'cart',
+  'wishlist',
+  'search',
+  'products',
+  'sign-in',
+  'account',
+  'account-orders',
+  'account-order',
+  'account-addresses',
+];

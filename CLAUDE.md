@@ -206,18 +206,20 @@ which is not shipped in the tarball; the GitHub release carries the same text.
   controls come from `@eldrajs/ui` (a real dependency, restyled through the `--eldra-*` tokens,
   never forked); everything else is copied source the customer owns — `app/components/ui/` is down
   to just `UiImage` now (every other hand-rolled primitive was replaced, block by block, by the
-  matching `@eldrajs/ui` component). **35 blocks** ship under `blocks/`, `block.json`'s `category`
+  matching `@eldrajs/ui` component). **40 blocks** ship under `blocks/`, `block.json`'s `category`
   grouping them `structure`/`marketing`/`content`/`commerce` (see `docs/starter-kit.md` for the
-  full set); nine hand-authored sample pages, `pages/*.page.json`
+  full set); fourteen hand-authored sample pages, `pages/*.page.json`
   (`{template,title,blocks:[{apiId,id,data}]}`, the same shape a real CMS page document has, with
-  `page: {slug}` in place of `template` on the four that seed a static Page — `/cart`,
-  `/wishlist`, `/search` and `/products` (the catalogue; a page, not a template, which is also what
+  `page: {slug}` in place of `template` on the nine that seed a static Page — `/cart`,
+  `/wishlist`, `/search`, the five account pages (`/sign-in`, `/account`,
+  `/account-orders`, `/account-order`, `/account-addresses`; `docs/my-account.md`; no register
+  page: a first sign-in with an emailed code creates a personal account) and `/products` (the catalogue; a page, not a template, which is also what
   lets it sit beside the product template's `/products/:slug` — `resolveRoute` matches an exact page
   before any pattern), which Core creates with the one block each exists for `required`, i.e.
   locked against deletion), render every block in a fixture in one place and back both a Storybook
   page story (`stories/pages/*.stories.ts`) and a page-level test (`test/pages/*.spec.ts` —
-  whole-page axe, one `<h1>`, unique ids across block instances; the four seeded pages share
-  `test/pages/seededPages.spec.ts`). Commerce blocks (`product-detail`,
+  whole-page axe, one `<h1>`, unique ids across block instances; the four shop pages share
+  `test/pages/seededPages.spec.ts`, the account pages `test/pages/accountPages.spec.ts`). Commerce blocks (`product-detail`,
   `collection-grid`, `cart`, `search`, `order-status`, and the rest) read product/cart/search/order
   data through `useStorefront()` (`app/storefront/**`'s own view types, `STOREFRONT_KEY`) — a real
   gateway-backed implementation in the Nuxt app (`app/plugins/eldra-storefront.ts`), a demo Northwind
@@ -297,7 +299,7 @@ manifest in, generated artifact out.
   schema (fields, groups, slots, migrations). A block's CMS entry is what the page builder's
   inspector edits; `Block.vue` is what renders it, in the preview and on the deployed site alike.
 - **`templates` / `pageSeeds` / `templateRoles`** — what a site starts with on its first deploy, at
-  most 8 of each. A `templates` entry seeds a route template (`catalog:product`,
+  most 32 templates and 16 page seeds. A `templates` entry seeds a route template (`catalog:product`,
   `catalog:collection`, `catalog:category` or `home`); a `pageSeeds` entry seeds a static Page at
   `/<slug>` instead, with no node ids — its `blocks[]` **is** the page, in document order
   (`ManifestPageSeed`, `types.ts:89`). Either kind may place the `@header`/`@footer` regions, which

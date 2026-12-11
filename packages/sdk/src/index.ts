@@ -8,6 +8,20 @@ export {
   isEldraError,
 } from './client';
 export type { EldraHttpErrorWith } from './client';
+export {
+  createEldraAccountSession,
+  ELDRA_ACCOUNT_PATH,
+  ELDRA_SAME_ORIGIN_API_PATH,
+  safeReturnTo,
+  withCheckoutHandoff,
+} from './session';
+export type {
+  EldraAccountLoginOptions,
+  EldraAccountSession,
+  EldraAccountSessionClient,
+  EldraAccountSessionCustomer,
+  EldraAccountSessionOptions,
+} from './session';
 export type {
   EldraContract,
   EldraContractBody,
@@ -68,6 +82,21 @@ export type {
   EldraOrderAccessTokens,
 } from './storage';
 export type {
+  EldraAccountAddress,
+  EldraAccountAddressCreateInput,
+  EldraAccountAddressList,
+  EldraAccountAddressUpdateInput,
+  EldraAccountClient,
+  EldraAccountCustomer,
+  EldraAccountErrorId,
+  EldraAccountMe,
+  EldraAccountOrder,
+  EldraAccountOrderLine,
+  EldraAccountOrderList,
+  EldraAccountOrderListOptions,
+  EldraAccountOrderSummary,
+  EldraAccountProfileInput,
+  EldraAccountUser,
   EldraAddCartItemInput,
   EldraBrand,
   EldraCart,

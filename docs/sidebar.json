@@ -101,8 +101,12 @@
     ]
   },
   {
-    "text": "Business customers",
+    "text": "Customer accounts",
     "items": [
+      {
+        "text": "My account",
+        "link": "/my-account"
+      },
       {
         "text": "Business login",
         "link": "/business-login"

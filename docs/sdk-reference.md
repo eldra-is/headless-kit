@@ -174,6 +174,7 @@ the script and the event endpoint are proxied through the storefront's own domai
 | `features`  | the organisation's enabled features                                                                                                                                                                                 |
 | `platform`  | `config()` — the platform's public settings, cached per client; today the checkout URL                                                                                                                              |
 | `forms`     | `get(key)`, `submit(key, { values, locale, pagePath })` (a 422 resolves as field errors), `confirm(token)`, `unsubscribe(token)`                                                                                    |
+| `account`   | the signed-in shopper's details, addresses and orders, through the same-origin `/_eldra/api` ([My account](my-account.md))                                                                                          |
 
 Totals come from the server. The cart's `totals` are the truth; never sum lines in the storefront.
 

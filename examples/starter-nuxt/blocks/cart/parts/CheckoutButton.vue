@@ -20,6 +20,12 @@ const checkoutAs = computed(() =>
 const held = computed(() => cart.notSold.value.length > 0);
 const reason = useNotSoldSentence(cart);
 const reasonId = `cart-checkout-held-${useUiId()}`;
+
+/** The link keeps its `href`; a signed-in shopper's plain click goes on signed in (`goToCheckout`). */
+function checkout(event: MouseEvent): void {
+  cart.beginCheckout();
+  cart.goToCheckout(event);
+}
 </script>
 
 <template>
@@ -32,7 +38,7 @@ const reasonId = `cart-checkout-held-${useUiId()}`;
     :as="held ? undefined : checkoutAs"
     :disabled="held"
     :aria-describedby="held ? reasonId : undefined"
-    @click="cart.beginCheckout()"
+    @click="checkout"
   >
     <template #leadingIcon>
       <EldraIcon name="lock" size="sm" />

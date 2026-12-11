@@ -1,0 +1,41 @@
+{
+  "apiId": "account-sign-in",
+  "name": "Sign in",
+  "description": "The way into a customer's account: a sign-in button that takes the visitor to the shop's sign-in and back, an optional line saying that signing in creates an account, and, once signed in, who they are with a link to their account.",
+  "icon": "lock",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "The page heading. Empty uses \"Sign in\".",
+      "validators": { "maxLength": 80 }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "helpText": "One or two sentences on what an account is for."
+    },
+    {
+      "fieldId": "returnTo",
+      "name": "After signing in",
+      "type": "string",
+      "allowPrices": false,
+      "default": "/account",
+      "helpText": "The page on this site a visitor lands on after signing in, such as /account. A link that brought them here with ?returnTo= wins."
+    },
+    {
+      "fieldId": "showCreateAccountNote",
+      "name": "Say that signing in creates an account",
+      "type": "bool",
+      "default": false,
+      "helpText": "Turn on when anyone may make an account with the shop: a first sign-in with an email address creates one. Leave off when the shop only invites its customers."
+    }
+  ]
+}

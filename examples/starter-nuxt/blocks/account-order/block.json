@@ -1,0 +1,17 @@
+{
+  "apiId": "account-order",
+  "name": "Account order",
+  "description": "One of the signed-in customer's orders, chosen by the link from their list: number, date and status, the items, the totals and where it went. Works for web orders, purchases in the shop and orders on account.",
+  "icon": "package",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "backLabel",
+      "name": "Back link label",
+      "type": "string",
+      "localized": true,
+      "helpText": "The link back to the list of orders. Empty uses \"All orders\"."
+    }
+  ]
+}

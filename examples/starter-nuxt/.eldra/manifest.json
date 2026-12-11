@@ -12,6 +12,176 @@
   },
   "blocks": [
     {
+      "apiId": "account-addresses",
+      "name": "Account addresses",
+      "description": "The signed-in customer's saved delivery addresses: add, edit, remove and choose the default. A company's buyer sees its addresses but only its admins change them.",
+      "icon": "map-pin",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty uses \"Your addresses\".",
+          "validators": {
+            "maxLength": 80
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Your addresses"
+      },
+      "previewImage": ".eldra/previews/account-addresses.png"
+    },
+    {
+      "apiId": "account-order",
+      "name": "Account order",
+      "description": "One of the signed-in customer's orders, chosen by the link from their list: number, date and status, the items, the totals and where it went. Works for web orders, purchases in the shop and orders on account.",
+      "icon": "package",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "backLabel",
+          "name": "Back link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "The link back to the list of orders. Empty uses \"All orders\"."
+        }
+      ],
+      "mock": {
+        "backLabel": "All orders"
+      },
+      "previewImage": ".eldra/previews/account-order.png"
+    },
+    {
+      "apiId": "account-orders",
+      "name": "Account orders",
+      "description": "The signed-in customer's orders, newest first: web orders and purchases in the shop, and a business customer's orders on account in a second tab. Each links to the order's own page.",
+      "icon": "receipt",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty uses \"Your orders\".",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "shopLink",
+          "name": "Start shopping",
+          "type": "link",
+          "helpText": "Where the button goes when there are no orders yet. Empty goes to the home page.",
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "entry",
+              "page",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Your orders"
+      },
+      "previewImage": ".eldra/previews/account-orders.png"
+    },
+    {
+      "apiId": "account-profile",
+      "name": "Account details",
+      "description": "The signed-in customer's own page: their name, email and phone with an edit form, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
+      "icon": "user",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty uses \"Your account\".",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "showDelete",
+          "name": "Show delete account",
+          "type": "bool",
+          "default": true,
+          "helpText": "A consumer may delete their own account. A business login is removed by the shop."
+        }
+      ],
+      "mock": {
+        "heading": "Your account",
+        "showDelete": true
+      },
+      "previewImage": ".eldra/previews/account-profile.png"
+    },
+    {
+      "apiId": "account-sign-in",
+      "name": "Sign in",
+      "description": "The way into a customer's account: a sign-in button that takes the visitor to the shop's sign-in and back, an optional line saying that signing in creates an account, and, once signed in, who they are with a link to their account.",
+      "icon": "lock",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty uses \"Sign in\".",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "One or two sentences on what an account is for."
+        },
+        {
+          "fieldId": "returnTo",
+          "name": "After signing in",
+          "type": "string",
+          "allowPrices": false,
+          "default": "/account",
+          "helpText": "The page on this site a visitor lands on after signing in, such as /account. A link that brought them here with ?returnTo= wins."
+        },
+        {
+          "fieldId": "showCreateAccountNote",
+          "name": "Say that signing in creates an account",
+          "type": "bool",
+          "default": false,
+          "helpText": "Turn on when anyone may make an account with the shop: a first sign-in with an email address creates one. Leave off when the shop only invites its customers."
+        }
+      ],
+      "mock": {
+        "heading": "Sign in",
+        "text": "Sign in to see your orders and keep your addresses.",
+        "returnTo": "/account",
+        "showCreateAccountNote": false
+      },
+      "previewImage": ".eldra/previews/account-sign-in.png"
+    },
+    {
       "apiId": "announcement-bar",
       "name": "Announcement bar",
       "description": "A slim strip above the header for one short store-wide message, with an optional link and an optional dismiss button.",
@@ -4057,7 +4227,7 @@
               "url"
             ]
           },
-          "helpText": "Where the Account button goes. Leave empty to hide the button."
+          "helpText": "Where the Account button goes, usually /account. It shows whether the visitor is signed in. Leave empty to hide the button."
         },
         {
           "fieldId": "showSearch",
@@ -8964,6 +9134,105 @@
           "type": "@footer"
         }
       ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "heading": "Sign in",
+            "text": "Sign in to see your orders and keep your addresses.",
+            "returnTo": "/account",
+            "showCreateAccountNote": false
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "Your account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "heading": "Your account",
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account-orders",
+      "title": "Your orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {
+            "heading": "Your orders"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account-order",
+      "title": "Order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {
+            "backLabel": "All orders"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Your addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {
+            "heading": "Your addresses"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
     }
   ],
   "formSeeds": [
@@ -9334,6 +9603,8 @@
         "header.language": "Language",
         "header.pricesIn": "Prices in",
         "header.close": "Close",
+        "header.signIn": "Sign in",
+        "header.accountSignedIn": "Account, signed in as {name}",
         "editor.addLink": "Add a link",
         "splitContent.label": "Our story",
         "splitContent.imageHintLabel": "Choose an image",
@@ -9801,7 +10072,161 @@
         "ui.filterPanelMax": "Max",
         "ui.filterPanelOrMore": " or more",
         "ui.filterPanelShowProducts": "Show products",
-        "ui.currencyPickerLabel": "Currency"
+        "ui.currencyPickerLabel": "Currency",
+        "account.loading": "Loading your account…",
+        "account.unavailableTitle": "Accounts are not available on this shop",
+        "account.unavailableText": "You can still shop and check out without an account.",
+        "account.signedOutTitle": "Sign in to see your account",
+        "account.signedOutText": "Your orders, addresses and details are kept with your account.",
+        "account.signIn": "Sign in",
+        "account.errorTitle": "We couldn't load your account",
+        "account.retry": "Try again",
+        "account.editorHintLabel": "The signed-in customer's account appears here",
+        "account.editorHintHelp": "Each customer sees their own on the live site. Nobody is signed in in the editor.",
+        "account.nav.label": "Your account",
+        "account.nav.profile": "Details",
+        "account.nav.orders": "Orders",
+        "account.nav.addresses": "Addresses",
+        "account.status.pendingPayment": "Awaiting payment",
+        "account.status.paymentProcessing": "Payment processing",
+        "account.status.paid": "Paid",
+        "account.status.processing": "Processing",
+        "account.status.shipped": "Shipped",
+        "account.status.delivered": "Delivered",
+        "account.status.completed": "Completed",
+        "account.status.cancelled": "Cancelled",
+        "account.status.refunded": "Refunded",
+        "account.status.partiallyRefunded": "Partly refunded",
+        "account.status.open": "Open",
+        "account.status.onHold": "On hold",
+        "account.status.partDelivered": "Partly delivered",
+        "account.signInBlock.title": "Sign in",
+        "account.signInBlock.text": "Sign in to see your orders and keep your addresses.",
+        "account.signInBlock.createAccountNote": "No account yet? Sign in with your email and we'll create one for you.",
+        "account.signInBlock.signedInAs": "Signed in as {name}.",
+        "account.signInBlock.goToAccount": "Go to your account",
+        "account.signInBlock.signOut": "Sign out",
+        "account.signInBlock.signOutFailed": "We couldn't sign you out. Try again.",
+        "account.profile.title": "Your account",
+        "account.profile.details": "Your details",
+        "account.profile.name": "Name",
+        "account.profile.email": "Email",
+        "account.profile.phone": "Phone",
+        "account.profile.noPhone": "Not given",
+        "account.profile.buyingFor": "Buying for {name}",
+        "account.profile.edit": "Edit details",
+        "account.profile.save": "Save",
+        "account.profile.cancel": "Cancel",
+        "account.profile.firstName": "First name",
+        "account.profile.lastName": "Last name",
+        "account.profile.saved": "Your details are saved.",
+        "account.profile.saveFailed": "We couldn't save your details. Try again.",
+        "account.profile.invalid": "Check your details and try again.",
+        "account.profile.phoneNotEditable": "The shop keeps your phone number.",
+        "account.profile.passwordTitle": "Password",
+        "account.profile.passwordText": "We'll email you a link to set a new password.",
+        "account.profile.passwordButton": "Email me a link",
+        "account.profile.passwordSent": "A link is on its way to {email}.",
+        "account.profile.passwordTooSoon": "We sent a link a few minutes ago. Check your inbox.",
+        "account.profile.passwordFailed": "We couldn't send the link. Try again.",
+        "account.profile.sessionsTitle": "Signing out",
+        "account.profile.sessionsText": "Sign out on this device, or on every device where you're signed in.",
+        "account.profile.signOut": "Sign out",
+        "account.profile.signOutEverywhere": "Sign out everywhere",
+        "account.profile.signOutFailed": "We couldn't sign you out. Try again.",
+        "account.profile.deleteTitle": "Delete account",
+        "account.profile.deleteText": "Deletes your login, your saved addresses and cards and your customer details, and signs you out everywhere. Orders and receipts stay with the shop for as long as bookkeeping law requires (seven years). A newsletter subscription and messages you sent through the shop's forms are not removed here: unsubscribe with the link in the shop's mail, or ask the shop to erase everything it holds about you.",
+        "account.profile.deleteButton": "Delete account",
+        "account.profile.deleteConfirmTitle": "Delete your account?",
+        "account.profile.deleteConfirmText": "This can't be undone. You'll be signed out on every device.",
+        "account.profile.deleteConfirm": "Delete my account",
+        "account.profile.deleteBusiness": "This login buys for a company, so the shop removes it. Contact the shop.",
+        "account.profile.deleteShared": "Someone else also signs in for this customer. Contact the shop to remove your login.",
+        "account.profile.deleteBlocked": "The shop still invoices you, so your account can't be deleted yet. Contact the shop.",
+        "account.profile.deleteFailed": "We couldn't delete your account. Try again.",
+        "account.profile.firstNameRequired": "Enter your first name.",
+        "account.profile.lastNameRequired": "Enter your last name.",
+        "account.orders.title": "Your orders",
+        "account.orders.tabsLabel": "Kind of order",
+        "account.orders.ordersTab": "Orders",
+        "account.orders.salesOrdersTab": "Orders on account",
+        "account.orders.emptyTitle": "No orders yet",
+        "account.orders.emptyText": "Orders you place online or in the shop appear here.",
+        "account.orders.emptySalesTitle": "No orders on account yet",
+        "account.orders.emptySalesText": "Orders your company places on account appear here.",
+        "account.orders.shopNow": "Start shopping",
+        "account.orders.number": "Order {number}",
+        "account.orders.placed": "Placed {date}",
+        "account.orders.total": "Total",
+        "account.orders.channel.onlineStore": "Online",
+        "account.orders.channel.pos": "In the shop",
+        "account.orders.channel.onAccount": "On account",
+        "account.orders.pagination": "Order pages",
+        "account.orders.loadFailed": "We couldn't load your orders.",
+        "account.order.back": "All orders",
+        "account.order.title": "Order {number}",
+        "account.order.placed": "Placed {date}",
+        "account.order.items": "Items",
+        "account.order.qty": "Qty {count}",
+        "account.order.summary": "Summary",
+        "account.order.subtotal": "Subtotal",
+        "account.order.discount": "Discount",
+        "account.order.shipping": "Shipping",
+        "account.order.free": "Free",
+        "account.order.tax": "Tax",
+        "account.order.taxIncluded": "Including {amount} tax",
+        "account.order.giftCard": "Gift card",
+        "account.order.total": "Total",
+        "account.order.address": "Delivery address",
+        "account.order.delivery": "Delivery",
+        "account.order.deliveryKind.home": "Home delivery",
+        "account.order.deliveryKind.pickupPoint": "Pickup point",
+        "account.order.deliveryKind.postOffice": "Post office",
+        "account.order.deliveryKind.store": "Collect in the shop",
+        "account.order.reference": "Your reference",
+        "account.order.notFoundTitle": "We couldn't find that order",
+        "account.order.notFoundText": "It may belong to another account.",
+        "account.order.missingTitle": "No order chosen",
+        "account.order.missingText": "Choose an order from your list of orders.",
+        "account.order.loadFailed": "We couldn't load this order.",
+        "account.addresses.title": "Your addresses",
+        "account.addresses.listLabel": "Saved addresses",
+        "account.addresses.add": "Add address",
+        "account.addresses.edit": "Edit {name}",
+        "account.addresses.editShort": "Edit",
+        "account.addresses.remove": "Remove {name}",
+        "account.addresses.makeDefault": "Make default: {name}",
+        "account.addresses.makeDefaultShort": "Make default",
+        "account.addresses.default": "Default",
+        "account.addresses.emptyTitle": "No saved addresses",
+        "account.addresses.emptyText": "Save the addresses you send orders to.",
+        "account.addresses.readOnly": "Your company's addresses are kept by its account admins.",
+        "account.addresses.formAdd": "New address",
+        "account.addresses.formEdit": "Edit address",
+        "account.addresses.name": "Name",
+        "account.addresses.nameHelp": "The recipient, or what you call the address, such as Home.",
+        "account.addresses.addressLine1": "Address",
+        "account.addresses.addressLine2": "Apartment, floor or similar",
+        "account.addresses.postalCode": "Postcode",
+        "account.addresses.city": "Town",
+        "account.addresses.country": "Country",
+        "account.addresses.phone": "Phone",
+        "account.addresses.setDefault": "Use as my default address",
+        "account.addresses.save": "Save address",
+        "account.addresses.cancel": "Cancel",
+        "account.addresses.removeTitle": "Remove {name}?",
+        "account.addresses.removeText": "The address is removed from your account.",
+        "account.addresses.removeConfirm": "Remove",
+        "account.addresses.saved": "Address saved.",
+        "account.addresses.removed": "Removed {name}.",
+        "account.addresses.nameRequired": "Enter a name for the address.",
+        "account.addresses.tooLong": "Use at most {max} characters.",
+        "account.addresses.limit": "You've saved as many addresses as you can. Remove one to add another.",
+        "account.addresses.managed": "The shop keeps this address in its accounting system, so it can't be changed here.",
+        "account.addresses.invalid": "Check the address and try again.",
+        "account.addresses.failed": "We couldn't save the address. Try again.",
+        "account.addresses.removeFailed": "We couldn't remove the address. Try again.",
+        "account.addresses.loadFailed": "We couldn't load your addresses."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -9909,6 +10334,8 @@
         "header.language": "Tungumál",
         "header.pricesIn": "Verð í",
         "header.close": "Loka",
+        "header.signIn": "Skrá inn",
+        "header.accountSignedIn": "Aðgangur, innskráning: {name}",
         "editor.addLink": "Bæta við tengli",
         "splitContent.label": "Sagan okkar",
         "splitContent.imageHintLabel": "Veldu mynd",
@@ -10376,7 +10803,161 @@
         "ui.filterPanelMax": "Hám.",
         "ui.filterPanelOrMore": " eða meira",
         "ui.filterPanelShowProducts": "Sýna vörur",
-        "ui.currencyPickerLabel": "Gjaldmiðill"
+        "ui.currencyPickerLabel": "Gjaldmiðill",
+        "account.loading": "Sæki aðganginn þinn…",
+        "account.unavailableTitle": "Aðgangar eru ekki í boði í þessari verslun",
+        "account.unavailableText": "Þú getur samt verslað og gengið frá pöntun án aðgangs.",
+        "account.signedOutTitle": "Skráðu þig inn til að sjá aðganginn þinn",
+        "account.signedOutText": "Pantanir, heimilisföng og upplýsingar þínar eru geymdar í aðganginum.",
+        "account.signIn": "Skrá inn",
+        "account.errorTitle": "Ekki tókst að sækja aðganginn þinn",
+        "account.retry": "Reyna aftur",
+        "account.editorHintLabel": "Aðgangur innskráðs viðskiptavinar birtist hér",
+        "account.editorHintHelp": "Hver viðskiptavinur sér sinn eigin á vefnum. Enginn er skráður inn í ritlinum.",
+        "account.nav.label": "Aðgangurinn þinn",
+        "account.nav.profile": "Upplýsingar",
+        "account.nav.orders": "Pantanir",
+        "account.nav.addresses": "Heimilisföng",
+        "account.status.pendingPayment": "Bíður greiðslu",
+        "account.status.paymentProcessing": "Greiðsla í vinnslu",
+        "account.status.paid": "Greidd",
+        "account.status.processing": "Í vinnslu",
+        "account.status.shipped": "Send",
+        "account.status.delivered": "Afhent",
+        "account.status.completed": "Lokið",
+        "account.status.cancelled": "Hætt við",
+        "account.status.refunded": "Endurgreidd",
+        "account.status.partiallyRefunded": "Endurgreidd að hluta",
+        "account.status.open": "Opin",
+        "account.status.onHold": "Í bið",
+        "account.status.partDelivered": "Afhent að hluta",
+        "account.signInBlock.title": "Innskráning",
+        "account.signInBlock.text": "Skráðu þig inn til að sjá pantanirnar þínar og geyma heimilisföng.",
+        "account.signInBlock.createAccountNote": "Ertu ekki með aðgang? Skráðu þig inn með netfanginu þínu og við stofnum aðgang fyrir þig.",
+        "account.signInBlock.signedInAs": "Innskráning: {name}.",
+        "account.signInBlock.goToAccount": "Fara á aðganginn",
+        "account.signInBlock.signOut": "Skrá út",
+        "account.signInBlock.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
+        "account.profile.title": "Aðgangurinn þinn",
+        "account.profile.details": "Upplýsingar",
+        "account.profile.name": "Nafn",
+        "account.profile.email": "Netfang",
+        "account.profile.phone": "Sími",
+        "account.profile.noPhone": "Ekki skráður",
+        "account.profile.buyingFor": "Kaupir fyrir {name}",
+        "account.profile.edit": "Breyta upplýsingum",
+        "account.profile.save": "Vista",
+        "account.profile.cancel": "Hætta við",
+        "account.profile.firstName": "Fornafn",
+        "account.profile.lastName": "Eftirnafn",
+        "account.profile.saved": "Upplýsingarnar eru vistaðar.",
+        "account.profile.saveFailed": "Ekki tókst að vista upplýsingarnar. Reyndu aftur.",
+        "account.profile.invalid": "Athugaðu upplýsingarnar og reyndu aftur.",
+        "account.profile.phoneNotEditable": "Verslunin heldur utan um símanúmerið þitt.",
+        "account.profile.passwordTitle": "Lykilorð",
+        "account.profile.passwordText": "Við sendum þér hlekk í tölvupósti til að velja nýtt lykilorð.",
+        "account.profile.passwordButton": "Senda mér hlekk",
+        "account.profile.passwordSent": "Hlekkur er á leiðinni á {email}.",
+        "account.profile.passwordTooSoon": "Við sendum hlekk fyrir nokkrum mínútum. Athugaðu pósthólfið.",
+        "account.profile.passwordFailed": "Ekki tókst að senda hlekkinn. Reyndu aftur.",
+        "account.profile.sessionsTitle": "Útskráning",
+        "account.profile.sessionsText": "Skráðu þig út í þessu tæki, eða í öllum tækjum þar sem þú ert með innskráningu.",
+        "account.profile.signOut": "Skrá út",
+        "account.profile.signOutEverywhere": "Skrá út alls staðar",
+        "account.profile.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
+        "account.profile.deleteTitle": "Eyða aðgangi",
+        "account.profile.deleteText": "Eyðir innskráningunni, vistuðum heimilisföngum og kortum og upplýsingum um þig sem viðskiptavin, og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins lengi og lög um bókhald krefjast (sjö ár). Áskrift að fréttabréfi og skilaboð sem þú sendir í gegnum form verslunarinnar eru ekki fjarlægð hér: afskráðu þig með hlekknum í pósti frá versluninni, eða biddu hana að eyða öllu sem hún geymir um þig.",
+        "account.profile.deleteButton": "Eyða aðgangi",
+        "account.profile.deleteConfirmTitle": "Eyða aðganginum?",
+        "account.profile.deleteConfirmText": "Ekki er hægt að afturkalla þetta. Innskráningum í öllum tækjum verður lokið.",
+        "account.profile.deleteConfirm": "Eyða aðganginum mínum",
+        "account.profile.deleteBusiness": "Þessi innskráning kaupir fyrir fyrirtæki og því fjarlægir verslunin hana. Hafðu samband við verslunina.",
+        "account.profile.deleteShared": "Annar aðili skráir sig líka inn fyrir þennan viðskiptavin. Hafðu samband við verslunina til að fjarlægja innskráninguna þína.",
+        "account.profile.deleteBlocked": "Verslunin er enn með reikninga á þig og því er ekki hægt að eyða aðganginum strax. Hafðu samband við verslunina.",
+        "account.profile.deleteFailed": "Ekki tókst að eyða aðganginum. Reyndu aftur.",
+        "account.profile.firstNameRequired": "Sláðu inn fornafn.",
+        "account.profile.lastNameRequired": "Sláðu inn eftirnafn.",
+        "account.orders.title": "Pantanirnar þínar",
+        "account.orders.tabsLabel": "Tegund pantana",
+        "account.orders.ordersTab": "Pantanir",
+        "account.orders.salesOrdersTab": "Pantanir í reikning",
+        "account.orders.emptyTitle": "Engar pantanir enn",
+        "account.orders.emptyText": "Pantanir sem þú gerir á vefnum eða í versluninni birtast hér.",
+        "account.orders.emptySalesTitle": "Engar pantanir í reikning enn",
+        "account.orders.emptySalesText": "Pantanir sem fyrirtækið þitt gerir í reikning birtast hér.",
+        "account.orders.shopNow": "Byrja að versla",
+        "account.orders.number": "Pöntun {number}",
+        "account.orders.placed": "Gerð {date}",
+        "account.orders.total": "Samtals",
+        "account.orders.channel.onlineStore": "Á vefnum",
+        "account.orders.channel.pos": "Í versluninni",
+        "account.orders.channel.onAccount": "Í reikning",
+        "account.orders.pagination": "Síður pantana",
+        "account.orders.loadFailed": "Ekki tókst að sækja pantanirnar.",
+        "account.order.back": "Allar pantanir",
+        "account.order.title": "Pöntun {number}",
+        "account.order.placed": "Gerð {date}",
+        "account.order.items": "Vörur",
+        "account.order.qty": "Magn {count}",
+        "account.order.summary": "Yfirlit",
+        "account.order.subtotal": "Millisamtala",
+        "account.order.discount": "Afsláttur",
+        "account.order.shipping": "Sending",
+        "account.order.free": "Frítt",
+        "account.order.tax": "VSK",
+        "account.order.taxIncluded": "Þar af VSK {amount}",
+        "account.order.giftCard": "Gjafabréf",
+        "account.order.total": "Samtals",
+        "account.order.address": "Afhendingarstaður",
+        "account.order.delivery": "Afhending",
+        "account.order.deliveryKind.home": "Heimsending",
+        "account.order.deliveryKind.pickupPoint": "Afhendingarstaður",
+        "account.order.deliveryKind.postOffice": "Pósthús",
+        "account.order.deliveryKind.store": "Sótt í verslun",
+        "account.order.reference": "Tilvísun",
+        "account.order.notFoundTitle": "Pöntunin fannst ekki",
+        "account.order.notFoundText": "Hún gæti tilheyrt öðrum aðgangi.",
+        "account.order.missingTitle": "Engin pöntun valin",
+        "account.order.missingText": "Veldu pöntun af listanum yfir pantanir.",
+        "account.order.loadFailed": "Ekki tókst að sækja pöntunina.",
+        "account.addresses.title": "Heimilisföngin þín",
+        "account.addresses.listLabel": "Vistuð heimilisföng",
+        "account.addresses.add": "Bæta við heimilisfangi",
+        "account.addresses.edit": "Breyta {name}",
+        "account.addresses.editShort": "Breyta",
+        "account.addresses.remove": "Fjarlægja {name}",
+        "account.addresses.makeDefault": "Gera að aðal: {name}",
+        "account.addresses.makeDefaultShort": "Gera að aðal",
+        "account.addresses.default": "Aðal",
+        "account.addresses.emptyTitle": "Engin vistuð heimilisföng",
+        "account.addresses.emptyText": "Vistaðu heimilisföngin sem þú sendir pantanir á.",
+        "account.addresses.readOnly": "Stjórnendur aðgangs fyrirtækisins sjá um heimilisföng þess.",
+        "account.addresses.formAdd": "Nýtt heimilisfang",
+        "account.addresses.formEdit": "Breyta heimilisfangi",
+        "account.addresses.name": "Nafn",
+        "account.addresses.nameHelp": "Viðtakandi, eða heiti heimilisfangsins, til dæmis Heima.",
+        "account.addresses.addressLine1": "Heimilisfang",
+        "account.addresses.addressLine2": "Íbúð, hæð eða annað",
+        "account.addresses.postalCode": "Póstnúmer",
+        "account.addresses.city": "Staður",
+        "account.addresses.country": "Land",
+        "account.addresses.phone": "Sími",
+        "account.addresses.setDefault": "Nota sem aðalheimilisfang",
+        "account.addresses.save": "Vista heimilisfang",
+        "account.addresses.cancel": "Hætta við",
+        "account.addresses.removeTitle": "Fjarlægja {name}?",
+        "account.addresses.removeText": "Heimilisfangið er fjarlægt af aðganginum.",
+        "account.addresses.removeConfirm": "Fjarlægja",
+        "account.addresses.saved": "Heimilisfang vistað.",
+        "account.addresses.removed": "{name} fjarlægt.",
+        "account.addresses.nameRequired": "Sláðu inn nafn á heimilisfangið.",
+        "account.addresses.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "account.addresses.limit": "Þú hefur vistað eins mörg heimilisföng og hægt er. Fjarlægðu eitt til að bæta öðru við.",
+        "account.addresses.managed": "Verslunin geymir þetta heimilisfang í bókhaldskerfinu sínu og því er ekki hægt að breyta því hér.",
+        "account.addresses.invalid": "Athugaðu heimilisfangið og reyndu aftur.",
+        "account.addresses.failed": "Ekki tókst að vista heimilisfangið. Reyndu aftur.",
+        "account.addresses.removeFailed": "Ekki tókst að fjarlægja heimilisfangið. Reyndu aftur.",
+        "account.addresses.loadFailed": "Ekki tókst að sækja heimilisföngin."
       }
     }
   },

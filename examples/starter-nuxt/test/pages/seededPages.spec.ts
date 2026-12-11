@@ -148,8 +148,12 @@ describe.each(PAGES)('the seeded $slug page', (page) => {
  * for is the one that cannot be deleted.
  */
 describe('the page seeds built from those fixtures', () => {
+  // The account pages are seeded too; `accountPages.spec.ts` covers them.
+  const shopSeeds = () =>
+    starterPages().filter((seed) => PAGES.some((page) => page.slug === seed.page.slug));
+
   it('seeds one page per fixture, in order, with the regions where the fixture has them', () => {
-    const seeds = starterPages();
+    const seeds = shopSeeds();
 
     expect(seeds.map((seed) => seed.page.slug)).toEqual(['cart', 'wishlist', 'search', 'products']);
     for (const [index, seed] of seeds.entries()) {
@@ -168,7 +172,7 @@ describe('the page seeds built from those fixtures', () => {
   });
 
   it('marks exactly the fixed block required, and nothing else', () => {
-    for (const [index, seed] of starterPages().entries()) {
+    for (const [index, seed] of shopSeeds().entries()) {
       const required = seed.blocks.filter(
         (entry) => 'required' in entry && entry.required === true
       );

@@ -547,8 +547,8 @@ export interface ScanOptions {
   framework?: string;
   routes?: ManifestRoute[];
   customPages?: DeclaredThemeCodePage[];
-  /** The seeds a site is created with: route templates (at most 8) and static
-   * pages (at most 8). */
+  /** The seeds a site is created with: route templates (at most 32) and static
+   * pages (at most 16). */
   templates?: DeclaredSeed[];
   /** The block data behind the `header`/`footer` roles the declared
    * `templates` layouts may reference. Required for a role once any template
@@ -580,8 +580,8 @@ export interface EldraThemeOptions {
   customPages?: DeclaredThemeCodePage[];
   /** The seeds a site is created with on its first deploy: the route templates
    * a merchant gets without building anything (the product and collection
-   * pages, the home page), at most 8, and the static **page** seeds beside them
-   * (`{ page: { slug }, title, blocks }`), also at most 8 — a page at
+   * pages, the home page), at most 32, and the static **page** seeds beside them
+   * (`{ page: { slug }, title, blocks }`), at most 16 — a page at
    * `/<slug>` whose `required` blocks the author cannot delete. A seed is
    * ignored once the site has a template for its pattern, or a page with its
    * slug, so a merchant's edits are never overwritten. */

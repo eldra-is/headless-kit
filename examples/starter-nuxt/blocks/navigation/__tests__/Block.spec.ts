@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { mount, type DOMWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ELDRA_KEY, createEldraPreviewState } from '@eldrajs/theme-vue';
 import { Badge, CurrencyPicker } from '@eldrajs/ui';
@@ -3348,6 +3348,52 @@ describe('the Northwind header details', () => {
     // Help has no icon of its own and is given none.
     const help = foot.findAll('a').find((a) => a.text().trim() === 'Help')!;
     expect(help.find('svg').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});
+
+describe('the account button and who is signed in', () => {
+  async function mountSignedIn(account: 'consumer' | 'signed-out' | 'unavailable') {
+    const data = {
+      ...(seed as Record<string, unknown>),
+      account: { kind: 'url', url: '/account', label: 'Account' },
+    };
+    const base = mountOptions({ entry: { id: 'nav-account', data } });
+    const storefront = createDemoStorefront({ account });
+    const wrapper = mount(Block, {
+      props: { entry: { id: 'nav-account', data } },
+      global: { ...base.global, provide: { ...base.global.provide, [STOREFRONT_KEY]: storefront } },
+      attachTo: document.body,
+    });
+    for (let round = 0; round < 3; round += 1) await flushPromises();
+    return wrapper;
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('names the signed-in person in the button’s accessible name', async () => {
+    const wrapper = await mountSignedIn('consumer');
+    const button = wrapper.get('[data-eldra-header-account]');
+    expect(button.text()).toBe('Account');
+    expect(button.attributes('aria-label')).toBe('Account, signed in as Avery');
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('says Sign in to a visitor who is not signed in', async () => {
+    const wrapper = await mountSignedIn('signed-out');
+    const button = wrapper.get('[data-eldra-header-account]');
+    expect(button.text()).toBe('Sign in');
+    expect(button.attributes('aria-label')).toBeUndefined();
+    expect(button.attributes('href')).toBe('/account');
+    wrapper.unmount();
+  });
+
+  it('stays Account where this host cannot sign anyone in', async () => {
+    const wrapper = await mountSignedIn('unavailable');
+    expect(wrapper.get('[data-eldra-header-account]').text()).toBe('Account');
     wrapper.unmount();
   });
 });

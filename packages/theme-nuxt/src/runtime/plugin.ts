@@ -25,6 +25,7 @@ import blockFields from 'virtual:eldra/block-fields';
 import manifest from 'virtual:eldra/manifest';
 import messages from 'virtual:eldra/messages';
 import 'virtual:eldra/tokens.css';
+import { useEldraApiBase } from './composables/useEldraApiBase';
 import { useEldraBuildToken } from './composables/useEldraBuildToken';
 import { resolveSiteDesignTokens } from './designTokens';
 import { createNuxtEldraLocaleState, localeAlternates, type LocaleRouter } from './localeState';
@@ -80,7 +81,9 @@ export default defineNuxtPlugin({
     const storeLocales = resolveStoreLocales(cfg.locales);
     const routing = resolveLocaleRouting(storeLocales, cfg.locale);
     const client = createEldraClient({
-      gatewayUrl: cfg.gatewayUrl,
+      // The site's own `/_eldra/api` in a browser on a site Eldra's router serves; the gateway
+      // itself everywhere else, the prerender included (`./apiBase.ts`).
+      gatewayUrl: useEldraApiBase().apiBase,
       orgId: cfg.orgId,
       siteId: cfg.siteId || undefined,
       stega: true,

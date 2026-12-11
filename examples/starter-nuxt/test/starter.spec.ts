@@ -28,6 +28,11 @@ const nuxi = join(templateDir, 'node_modules', '.bin', 'nuxi');
 // theme-cli, so the two tests about the template itself run only here.
 const inKit = existsSync(join(templateDir, '..', '..', 'packages', 'theme-cli', 'package.json'));
 const expectedBlocks = [
+  'account-addresses',
+  'account-order',
+  'account-orders',
+  'account-profile',
+  'account-sign-in',
   'announcement-bar',
   'article',
   'article-list',
@@ -108,9 +113,14 @@ describe('starter theme', () => {
       ])
     );
     const expectedFields: Record<string, string[]> = {
-      // Every one of the 35 blocks has its field list here — the map used to cover 31, leaving
+      // Every one of the 40 blocks has its field list here — the map used to cover 31, leaving
       // `announcement-bar` and `newsletter` with only the manifest version rule behind a field
       // rename or reorder, not the explicit list every sibling block has.
+      'account-sign-in': ['heading', 'text', 'returnTo', 'showCreateAccountNote'],
+      'account-profile': ['heading', 'showDelete'],
+      'account-orders': ['heading', 'shopLink'],
+      'account-order': ['backLabel'],
+      'account-addresses': ['heading'],
       'announcement-bar': ['variant', 'message', 'linkLabel', 'linkHref', 'dismissable'],
       newsletter: [
         'variant',
@@ -554,6 +564,11 @@ describe('starter theme', () => {
       'wishlist',
       'search',
       'products',
+      'sign-in',
+      'account',
+      'account-orders',
+      'account-order',
+      'account-addresses',
     ]);
     expect([built.templateRoles?.header?.apiId, built.templateRoles?.footer?.apiId]).toEqual([
       'navigation',
@@ -967,6 +982,11 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       ['wishlist', 'Your wishlist'],
       ['search', 'Search'],
       ['products', 'All products'],
+      ['sign-in', 'Sign in'],
+      ['account', 'Your account'],
+      ['account-orders', 'Your orders'],
+      ['account-order', 'Order'],
+      ['account-addresses', 'Your addresses'],
     ]);
     for (const seed of pageSeeds) {
       expect(Object.keys(seed)).toEqual(['slug', 'title', 'blocks']);
@@ -989,6 +1009,11 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       // `/products`' own fixed block is the grid: a catalogue page without the catalogue is not a
       // page a merchant should be able to empty by accident.
       ['collection-grid'],
+      ['account-sign-in'],
+      ['account-profile'],
+      ['account-orders'],
+      ['account-order'],
+      ['account-addresses'],
     ]);
     // A region placement is the reserved type and nothing else; a block always carries data.
     for (const seed of pageSeeds) {

@@ -1,0 +1,47 @@
+{
+  "page": {
+    "slug": "account-addresses"
+  },
+  "title": "Your addresses",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-addresses-navigation",
+      "data": {
+        "variant": "default",
+        "brandText": "Northwind Goods",
+        "links": [],
+        "drawerLayout": "accordion",
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false
+      }
+    },
+    {
+      "apiId": "account-addresses",
+      "id": "account-addresses-account-addresses",
+      "data": {
+        "heading": "Your addresses"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "account-addresses-footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": "Northwind Goods",
+        "groups": [],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": "Letters from the workshop",
+        "newsletterText": "New pieces, maker stories and the occasional early sale. Once a month.",
+        "social": [],
+        "legalText": "© 2026 Northwind Goods",
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true
+      }
+    }
+  ]
+}

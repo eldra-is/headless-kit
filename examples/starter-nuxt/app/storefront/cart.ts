@@ -1,4 +1,6 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
+import { safeHref } from '../utils/links';
+import { createCheckoutLauncher, type CheckoutHandoff } from './checkout';
 import { toStorefrontFailure, type StorefrontFailure } from './feedback';
 import type { StorefrontAck, StorefrontCartLine, StorefrontCartTotals } from './types';
 
@@ -86,6 +88,13 @@ export interface CartStore {
    * `begin_checkout`, which a source-level wrapper cannot observe from a plain `href`.
    */
   beginCheckout: () => void;
+  /**
+   * Goes to the checkout, signed in when the shopper is (`./checkout.ts`, `createCheckoutLauncher`).
+   * The Check out link calls it with its click and keeps its `href`: only a plain left click by a
+   * signed-in shopper is taken over, so a guest's click is the plain link as before. With no event it
+   * always navigates. Answers whether it took the navigation over.
+   */
+  goToCheckout: (event?: MouseEvent) => boolean;
 }
 
 /**
@@ -134,6 +143,8 @@ export interface CartOps {
   setCurrency?(code: string): Promise<CartSnapshot>;
   /** Reactive so a cart id assigned after the first `add()` updates the link immediately. */
   checkoutUrl: Ref<string | null>;
+  /** A signed-in shopper's handoff for the cart `checkoutUrl` points at. Absent: every shopper is a guest. */
+  checkoutHandoff?: CheckoutHandoff;
 }
 
 /**
@@ -361,6 +372,10 @@ export function createCartStore(ops: CartOps): CartStore {
     lastRemoved,
     checkoutUrl,
     beginCheckout: () => undefined,
+    goToCheckout: createCheckoutLauncher({
+      url: () => safeHref(checkoutUrl.value),
+      ...(ops.checkoutHandoff ? { handoff: ops.checkoutHandoff } : {}),
+    }),
     add: (input) => run(() => ops.add(input)),
     setQuantity: (lineId, quantity) => run(() => ops.setQuantity(lineId, quantity)),
     async remove(lineId) {
