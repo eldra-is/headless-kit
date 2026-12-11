@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.11](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.10...sdk-v0.5.11) (2026-12-11)
+
+
+### Features
+
+* **sdk:** WS-1931 @eldrajs/sdk/server, the account and API proxy for a self-hosted site ([#257](https://github.com/eldra-is/headless-kit/issues/257)) ([5a8d3c7](https://github.com/eldra-is/headless-kit/commit/5a8d3c73e215eed510a67390e1f282a44f8fd5c2))
+
 ## [0.5.10](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.9...sdk-v0.5.10) (2026-12-11)
 
 
