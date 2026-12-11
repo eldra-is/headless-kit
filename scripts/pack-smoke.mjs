@@ -41,6 +41,14 @@ const consumers = {
       const client = createEldraClient({ orgId: 'org', apiBaseUrl: 'https://example.invalid/api' });
       assert(typeof client.catalog.listProducts === 'function', 'client.catalog');
       assert(typeof client.cart.addItem === 'function', 'client.cart');
+      import { createEldraGatewayProxy, routerSigningString } from '@eldrajs/sdk/server';
+      const gatewayProxy = createEldraGatewayProxy({
+        gatewayOrigin: 'https://origin-web.example.invalid',
+        orgId: '123e4567-e89b-42d3-a456-426614174000',
+        key: 'ssk_0123456789abcdef0123456789abcdef:' + Buffer.alloc(32, 1).toString('base64url'),
+      });
+      assert.equal(await gatewayProxy(new Request('https://shop.example.invalid/products')), null);
+      assert(routerSigningString('1', 'h', 'o', '', 'get', '/p').endsWith('GET\\n/p'), 'routerSigningString');
     `,
     types: `
       import { formatPrice, numberFormat } from '@eldrajs/sdk/format';
@@ -68,6 +76,9 @@ const consumers = {
       const products: Promise<Products> = client.catalog.listProducts();
       export const firstTitle = products.then((p) => p.data?.[0]?.title satisfies string | undefined);
       export const plugin = eldra({ orgId: 'org' });
+      import { createEldraGatewayProxy, type EldraGatewayProxy } from '@eldrajs/sdk/server';
+      export const gatewayProxy: EldraGatewayProxy = createEldraGatewayProxy({ gatewayOrigin: 'https://g', orgId: 'o', key: 'k' });
+      export const proxied: Promise<Response | null> = gatewayProxy(new Request('https://shop/_eldra/api/x'));
     `,
   },
   '@eldrajs/rich-text': {

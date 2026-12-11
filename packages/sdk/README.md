@@ -167,6 +167,26 @@ container of other text:
 binds) and `collectLiveIds(html)`, every product and variant id a rendered page marks.
 `@eldrajs/theme-nuxt` writes those per prerendered route into `.eldra/live-ids.json`.
 
+## Customer accounts on your own server
+
+A site Eldra serves signs its customers in through `/_eldra/account` and calls the API through
+`/_eldra/api` on its own host, because Eldra's site router answers both. A site you host yourself
+answers them with `@eldrajs/sdk/server`, signed with the shop's storefront server key from Studio:
+
+```ts
+import { createEldraGatewayProxy } from '@eldrajs/sdk/server';
+
+const proxy = createEldraGatewayProxy({
+  gatewayOrigin: 'https://origin-web.eldra.app',
+  orgId: env.ELDRA_ORG_ID,
+  key: env.ELDRA_STOREFRONT_SERVER_KEY, // a server secret
+});
+const response = (await proxy(request)) ?? renderSite(request); // null for every other path
+```
+
+Server only: the key never goes to a browser. The rules are in
+[docs/business-login.md](../../docs/business-login.md#if-you-host-the-site-yourself).
+
 ## What is in the client
 
 | Group       | Methods                                                                                                                                                                       |

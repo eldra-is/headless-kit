@@ -110,6 +110,14 @@ module.exports = [
     import: '{ collectLiveIds }',
     limit: '1 kB',
   },
+  // The self-hosted site's account and API proxy (WS-1931): server only, no CLDR data, no client.
+  // It measures 1.96 kB.
+  {
+    name: '@eldrajs/sdk/server — createEldraGatewayProxy',
+    path: 'packages/sdk/dist/server.js',
+    import: '{ createEldraGatewayProxy }',
+    limit: '2.05 kB',
+  },
   {
     name: '@eldrajs/sdk/format — compareIcelandic',
     path: 'packages/sdk/dist/format.js',

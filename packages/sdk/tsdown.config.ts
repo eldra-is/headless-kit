@@ -12,6 +12,7 @@ export default defineConfig({
     'format/intl': 'src/format/intl.ts',
     tokens: 'src/tokens.ts',
     live: 'src/live.ts',
+    server: 'src/server.ts',
   },
   format: 'esm',
   platform: 'neutral',
