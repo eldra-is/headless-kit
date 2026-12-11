@@ -80,7 +80,7 @@ export interface EldraLogoutUrlOptions {
 }
 
 // A loop, not /\/+$/: that pattern backtracks quadratically on a long run of slashes.
-function trimTrailingSlashes(url: string): string {
+export function trimTrailingSlashes(url: string): string {
   let end = url.length;
   while (end > 0 && url[end - 1] === '/') end--;
   return url.slice(0, end);

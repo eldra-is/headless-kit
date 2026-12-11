@@ -1,4 +1,5 @@
 import { EldraHttpError } from './client';
+import { trimTrailingSlashes } from './oidc';
 
 /**
  * Where a site served by Eldra's site router signs its customers in: the platform holds the
@@ -85,7 +86,7 @@ export interface EldraAccountSessionClient {
 export function createEldraAccountSession(
   options: EldraAccountSessionOptions = {}
 ): EldraAccountSessionClient {
-  const origin = (options.origin ?? '').replace(/\/+$/, '');
+  const origin = trimTrailingSlashes(options.origin ?? '');
   const url = (path: string): string => `${origin}${ELDRA_ACCOUNT_PATH}${path}`;
 
   async function send(path: string, init: RequestInit): Promise<unknown> {
