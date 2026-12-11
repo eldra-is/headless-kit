@@ -417,6 +417,8 @@ export default defineNuxtPlugin({
       // The default locale included: a submission always says which language it was written in,
       // where `locale` above is `undefined` for it so catalogue reads keep their old keys.
       formLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
+      // The hosted checkout opens in the language of the page the shopper leaves.
+      checkoutLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
       runtime,
     });
 

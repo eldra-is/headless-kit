@@ -1291,30 +1291,37 @@ function cartGone(caught: unknown): boolean {
 
 function createGatewayCartOps(
   client: EldraClient,
-  requestedCurrency: () => string | undefined
+  requestedCurrency: () => string | undefined,
+  checkoutLocale: () => string | undefined = () => undefined
 ): CartOps {
   const session = createCartSession();
   let cartId = session.read();
   const checkoutUrl = ref<string | null>(null);
-  // The cart id this has asked about, resolved or still in flight. Every add calls `remember()`, and
-  // the hand-off does not change while the cart id does not, so one ask per cart is enough — and two
-  // adds landing before the first answer must not fire two. A refusal clears it, so the next add
-  // asks again (the SDK does not cache a failed config read either).
+  // The cart and the language this has asked about, resolved or still in flight. Every add calls
+  // `remember()`, and the hand-off does not change while neither does, so one ask per cart and
+  // language is enough — and two adds landing before the first answer must not fire two. A refusal
+  // clears it, so the next add asks again (the SDK does not cache a failed config read either).
   let askedFor: string | null = null;
 
   function resolveCheckoutUrl(id: string): void {
-    if (id === askedFor) return;
-    askedFor = id;
+    // The checkout opens in the language of the page the shopper leaves: `checkout.url` puts it in
+    // the address as `?lang=`.
+    const locale = checkoutLocale();
+    const asking = `${id} ${locale ?? ''}`;
+    if (asking === askedFor) return;
+    askedFor = asking;
+    // Not the cart or the language we are on any more: leave the address alone.
+    const current = (): boolean => id === cartId && asking === askedFor;
     try {
       void client.checkout
-        .url({ cartId: id })
+        .url({ cartId: id, ...(locale ? { locale } : {}) })
         .then((url) => {
-          // Not the cart we are on any more (a different id, or none): leave it alone.
-          if (id === cartId) checkoutUrl.value = url;
+          if (current()) checkoutUrl.value = url;
         })
         .catch(() => {
-          if (askedFor === id) askedFor = null;
-          if (id === cartId) checkoutUrl.value = null;
+          if (!current()) return;
+          askedFor = null;
+          checkoutUrl.value = null;
         });
     } catch {
       // A `checkout.url` that throws *synchronously* — not the SDK's, which is `async`, but a
@@ -1323,6 +1330,12 @@ function createGatewayCartOps(
       askedFor = null;
     }
   }
+
+  // A visitor who switches language keeps the cart, so its address is asked for again. The SDK
+  // keeps the platform's answers per client, so this is no request.
+  watch(checkoutLocale, () => {
+    if (cartId) resolveCheckoutUrl(cartId);
+  });
 
   if (cartId) resolveCheckoutUrl(cartId);
 
@@ -2191,6 +2204,13 @@ export interface GatewayStorefrontOptions {
    */
   formLocale?: () => string | undefined;
   /**
+   * The language the hosted checkout opens in: the page's active content locale, the default locale
+   * included, so a shop whose only language is not the checkout's default still hands its language
+   * over. It is given to `client.checkout.url` as `locale`, and the address is asked for again
+   * when it changes. Omitted (a story, a spec): no `?lang=`, and the checkout opens in its default.
+   */
+  checkoutLocale?: () => string | undefined;
+  /**
    * The language a search runs in: the page's active content locale, the default locale included.
    * `locale` is `undefined` for the default locale because the catalog answers *that* language when
    * it is given none — but `GET /api/search/v1` without a `locale` searches **every** language, so
@@ -2327,7 +2347,7 @@ export function createGatewayStorefront(
   );
   const following = createCurrencyStore(
     options.commerce ?? null,
-    createCartStore(createGatewayCartOps(client, requestedNow)),
+    createCartStore(createGatewayCartOps(client, requestedNow, options.checkoutLocale)),
     // The cookie too, so a site's router serves the next page in the visitor's currency.
     withCurrencyCookie(createCurrencyPreference()),
     options.currencyPages
