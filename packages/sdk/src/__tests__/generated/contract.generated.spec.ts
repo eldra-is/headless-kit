@@ -2,6 +2,14 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createEldraClient } from '../../index';
 import { stubHttpClient } from '../support';
 import type {
+  EldraAccountAddress,
+  EldraAccountAddressCreateInput,
+  EldraAccountCustomer,
+  EldraAccountMe,
+  EldraAccountOrder,
+  EldraAccountOrderListOptions,
+  EldraAccountOrderSummary,
+  EldraAccountProfileInput,
   EldraAddCartItemInput,
   EldraBrand,
   EldraCart,
@@ -186,6 +194,30 @@ describe('eldra sdk with generated contract types', () => {
     expectTypeOf<EldraSalesOrderList['data'][number]['lineCount']>().toEqualTypeOf<number>();
     expectTypeOf<EldraSalesOrderListOptions['pageSize']>().toEqualTypeOf<number | undefined>();
     expect(locations).toEqual({ data: [] });
+  });
+
+  it('types the account routes from the contract', async () => {
+    const client = createEldraClient({
+      orgId: 'org-123',
+      httpClient: stubHttpClient(() => ({ data: [], meta: { page: 1 } })),
+    });
+
+    const me = await client.account.me();
+    expectTypeOf(me).toEqualTypeOf<EldraAccountMe>();
+    expectTypeOf<EldraAccountMe['user']['phoneEditable']>().toEqualTypeOf<boolean>();
+    expectTypeOf<EldraAccountCustomer['type']>().toEqualTypeOf<'COMPANY' | 'PERSON' | 'FOREIGN'>();
+    expectTypeOf<EldraAccountCustomer['role']>().toEqualTypeOf<'BUYER' | 'ADMIN'>();
+    expectTypeOf<EldraAccountProfileInput['phone']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<EldraAccountAddress['isDefault']>().toEqualTypeOf<boolean>();
+    expectTypeOf<EldraAccountAddressCreateInput['name']>().toEqualTypeOf<string>();
+    expectTypeOf<EldraAccountOrderSummary['kind']>().toEqualTypeOf<'ORDER' | 'SALES_ORDER'>();
+    expectTypeOf<EldraAccountOrderListOptions['kind']>().toEqualTypeOf<
+      'ORDER' | 'SALES_ORDER' | undefined
+    >();
+    expectTypeOf<EldraAccountOrder['lines'][number]['finalPrice']>().toEqualTypeOf<number>();
+    expectTypeOf(client.account.deleteMe()).toEqualTypeOf<Promise<void>>();
+    // @ts-expect-error an address needs a name
+    void client.account.createAddress({ city: 'Reykjavík' });
   });
 
   it('types product extensions through the registry, not the contract', () => {

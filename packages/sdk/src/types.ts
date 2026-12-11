@@ -483,6 +483,7 @@ export interface EldraClient {
   inventory: EldraInventoryClient;
   customer: EldraCustomerClient;
   salesOrders: EldraSalesOrdersClient;
+  account: EldraAccountClient;
 }
 
 export interface EldraLocaleOptions {
@@ -867,12 +868,16 @@ export interface EldraProblemErrors {
   SALES_ORDER_LINE_INVALID: { variantId: string };
   ORDER_PRODUCT_UNAVAILABLE: { variantIds: string[]; itemIds: string[] };
   SHIPPING_CART_NOT_EXPORTABLE: { itemIds: string[] };
+  ACCOUNT_PROFILE_INVALID: { field: string };
+  ACCOUNT_FIELD_NOT_EDITABLE: { fields: string[] };
+  ACCOUNT_ADDRESS_LIMIT: { limit: number };
 }
 
 /** A problem's `errorId`: the ids above, or any other the gateway answers. */
 export type EldraErrorId =
   | EldraShopErrorId
   | EldraSalesOrderErrorId
+  | EldraAccountErrorId
   | keyof EldraProblemErrors
   | (string & {});
 
@@ -914,6 +919,88 @@ export interface EldraSalesOrdersClient {
   ): Promise<EldraSalesOrderList>;
   /** One sales order; another company's is 404 `SALES_ORDER_NOT_FOUND`. `warnings` is `[]`. */
   get(salesOrderId: string, context?: EldraRequestContext): Promise<EldraSalesOrder>;
+}
+
+export type EldraAccountMe = EldraContractResponse<'/account/v1/me', 'get'>;
+export type EldraAccountUser = Prop<EldraAccountMe, 'user'>;
+export type EldraAccountCustomer = Item<Prop<EldraAccountMe, 'customers'>>;
+export type EldraAccountProfileInput = EldraContractBody<'/account/v1/me', 'patch'>;
+export type EldraAccountAddressList = EldraContractResponse<'/account/v1/addresses', 'get'>;
+export type EldraAccountAddress = Item<Prop<EldraAccountAddressList, 'data'>>;
+export type EldraAccountAddressCreateInput = EldraContractBody<'/account/v1/addresses', 'post'>;
+export type EldraAccountAddressUpdateInput = EldraContractBody<
+  '/account/v1/addresses/{addressId}',
+  'patch'
+>;
+export type EldraAccountOrderList = EldraContractResponse<'/account/v1/orders', 'get'>;
+export type EldraAccountOrderSummary = Item<Prop<EldraAccountOrderList, 'data'>>;
+export type EldraAccountOrderListOptions = EldraContractQuery<'/account/v1/orders', 'get'>;
+export type EldraAccountOrder = EldraContractResponse<'/account/v1/orders/{orderId}', 'get'>;
+export type EldraAccountOrderLine = Item<Prop<EldraAccountOrder, 'lines'>>;
+
+/** Error ids of the account routes (contract 6.43.0), beside the sign-in's own `EldraShopErrorId`. */
+export type EldraAccountErrorId =
+  | 'ACCOUNT_PROFILE_INVALID'
+  | 'ACCOUNT_FIELD_NOT_EDITABLE'
+  | 'ACCOUNT_DELETE_BUSINESS_LOGIN'
+  | 'ACCOUNT_DELETE_SHARED_CUSTOMER'
+  | 'ACCOUNT_DELETE_BLOCKED'
+  | 'ACCOUNT_ADMIN_REQUIRED'
+  | 'ACCOUNT_ADDRESS_NOT_FOUND'
+  | 'ACCOUNT_ADDRESS_INVALID'
+  | 'ACCOUNT_ADDRESS_LIMIT'
+  | 'ACCOUNT_ORDER_NOT_FOUND'
+  | 'ACCOUNT_MAIL_TOO_SOON'
+  | 'CUSTOMER_COUNTRY_INVALID'
+  | 'LOCATION_MANAGED_BY_SOURCE';
+
+/**
+ * My account for a signed-in customer (contract 6.43.0): a consumer under `CUSTOMER_ACCOUNTS` or a
+ * business login under `B2B`. On a site served by Eldra's site router the browser's session cookie
+ * signs every call in: give the client the same-origin API base (`/_eldra/api`, see
+ * docs/my-account.md) and nothing else. A server of your own passes the shop token instead, as
+ * `customerHeaders(accessToken, customerId)` in `context.headers`. `X-Customer-Id` picks the
+ * customer a login acts for when it acts for several.
+ *
+ * Every answer is `Cache-Control: private, no-store`: never cache one. Refusals are
+ * `EldraHttpError`s; branch on `errorId`. Only 401 `SHOP_TOKEN_INVALID` means sign in again.
+ */
+export interface EldraAccountClient {
+  /** The person, their active customer (absent when they act for several and none is named) and every customer they act for. */
+  me(context?: EldraRequestContext): Promise<EldraAccountMe>;
+  /** Changes names and, for a consumer (`user.phoneEditable`), the phone; answers as `me()`. 400 `ACCOUNT_PROFILE_INVALID` (`errors.field`), 409 `ACCOUNT_FIELD_NOT_EDITABLE`. */
+  updateMe(input: EldraAccountProfileInput, context?: EldraRequestContext): Promise<EldraAccountMe>;
+  /** Deletes a consumer's account and ends every session. 409 `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED`; nothing changes on a refusal. */
+  deleteMe(context?: EldraRequestContext): Promise<void>;
+  /** The active customer's delivery addresses as `{ data }`, the default first. */
+  addresses(context?: EldraRequestContext): Promise<EldraAccountAddressList>;
+  /** Adds one; the first is the default. 403 `ACCOUNT_ADMIN_REQUIRED`, 400 `ACCOUNT_ADDRESS_INVALID`, 409 `ACCOUNT_ADDRESS_LIMIT` (`errors.limit`). */
+  createAddress(
+    input: EldraAccountAddressCreateInput,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountAddress>;
+  /** Changes one; a field left out is kept. 404 `ACCOUNT_ADDRESS_NOT_FOUND`, 409 `LOCATION_MANAGED_BY_SOURCE`. */
+  updateAddress(
+    addressId: string,
+    input: EldraAccountAddressUpdateInput,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountAddress>;
+  /** Removes one; removing the default makes the oldest remaining one the default. */
+  deleteAddress(addressId: string, context?: EldraRequestContext): Promise<void>;
+  /**
+   * The active customer's orders, newest first: `kind: 'ORDER'` (the default) is web orders and
+   * till sales, `kind: 'SALES_ORDER'` a business customer's orders on account. `pageSize` 1 to 50.
+   */
+  orders(
+    options?: EldraAccountOrderListOptions,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountOrderList>;
+  /** One web order or till sale; 404 `ACCOUNT_ORDER_NOT_FOUND` for one that is not the customer's. A sales order is `salesOrders.get`. */
+  order(orderId: string, context?: EldraRequestContext): Promise<EldraAccountOrder>;
+  /** Mails the person a link to set a new password. 429 `ACCOUNT_MAIL_TOO_SOON`. */
+  requestPasswordMail(context?: EldraRequestContext): Promise<void>;
+  /** Ends every session of the login, this one included. */
+  signOutEverywhere(context?: EldraRequestContext): Promise<void>;
 }
 
 export interface EldraInventoryClient {

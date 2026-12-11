@@ -3,6 +3,15 @@ import { readCampaignAttribution } from './attribution';
 import { fetchWithRetry, resolveRetryPolicy } from './retry';
 import { createCartAccessTokens } from './storage';
 import type {
+  EldraAccountAddress,
+  EldraAccountAddressCreateInput,
+  EldraAccountAddressList,
+  EldraAccountAddressUpdateInput,
+  EldraAccountMe,
+  EldraAccountOrder,
+  EldraAccountOrderList,
+  EldraAccountOrderListOptions,
+  EldraAccountProfileInput,
   EldraCatalogGetProductOptions,
   EldraCatalogListProductsOptions,
   EldraClient,
@@ -258,8 +267,9 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
   const request = <T = unknown>(requestOptions: InternalRequestOptions) => {
     const cartId = cartIdOfRequest(requestOptions);
     const token = cartId ? cartTokens?.read(cartId) : null;
-    return httpClient<T>(
-      createHttpRequest(
+    let httpRequest: EldraHttpRequest;
+    try {
+      httpRequest = createHttpRequest(
         options,
         token
           ? {
@@ -267,8 +277,11 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
               headers: mergeHeaders(requestOptions.headers, { 'X-Cart-Token': token }),
             }
           : requestOptions
-      )
-    );
+      );
+    } catch (error: unknown) {
+      return Promise.reject(error);
+    }
+    return httpClient<T>(httpRequest);
   };
 
   /** Keeps the token a new cart was answered with; the cart is handed on as it came. */
@@ -895,6 +908,68 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: `/sales-order/v1/${encodeURIComponent(salesOrderId)}`,
         }),
     },
+    account: {
+      me: (context?: EldraRequestContext) =>
+        request<EldraAccountMe>({ ...context, path: '/account/v1/me' }),
+      updateMe: (input: EldraAccountProfileInput, context?: EldraRequestContext) =>
+        request<EldraAccountMe>({
+          ...context,
+          method: 'PATCH',
+          path: '/account/v1/me',
+          body: input,
+        }),
+      deleteMe: async (context?: EldraRequestContext) => {
+        await request<unknown>({ ...context, method: 'DELETE', path: '/account/v1/me' });
+      },
+      addresses: (context?: EldraRequestContext) =>
+        request<EldraAccountAddressList>({ ...context, path: '/account/v1/addresses' }),
+      createAddress: (input: EldraAccountAddressCreateInput, context?: EldraRequestContext) =>
+        request<EldraAccountAddress>({
+          ...context,
+          method: 'POST',
+          path: '/account/v1/addresses',
+          body: input,
+        }),
+      updateAddress: (
+        addressId: string,
+        input: EldraAccountAddressUpdateInput,
+        context?: EldraRequestContext
+      ) =>
+        request<EldraAccountAddress>({
+          ...context,
+          method: 'PATCH',
+          path: `/account/v1/addresses/${encodeURIComponent(addressId)}`,
+          body: input,
+        }),
+      deleteAddress: async (addressId: string, context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'DELETE',
+          path: `/account/v1/addresses/${encodeURIComponent(addressId)}`,
+        });
+      },
+      orders: (listOptions?: EldraAccountOrderListOptions, context?: EldraRequestContext) =>
+        request<EldraAccountOrderList>({
+          ...context,
+          path: '/account/v1/orders',
+          query: listOptions,
+        }),
+      order: (orderId: string, context?: EldraRequestContext) =>
+        request<EldraAccountOrder>({
+          ...context,
+          path: `/account/v1/orders/${encodeURIComponent(orderId)}`,
+        }),
+      requestPasswordMail: async (context?: EldraRequestContext) => {
+        await request<unknown>({ ...context, method: 'POST', path: '/account/v1/password' });
+      },
+      signOutEverywhere: async (context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'POST',
+          path: '/account/v1/sign-out-everywhere',
+        });
+      },
+    },
     inventory: {
       availability: (items: EldraStockAvailabilityInput[], context?: EldraRequestContext) =>
         request<EldraStockAvailability>({
@@ -1333,7 +1408,10 @@ function mergeHeaders(...sources: Array<HeadersInit | undefined>): Headers {
 }
 
 function buildUrl(apiBaseUrl: string, path: string, query: object | undefined): string {
-  const url = new URL(`${apiBaseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`);
+  const url = new URL(
+    `${apiBaseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`,
+    pageOrigin(apiBaseUrl)
+  );
   for (const [key, value] of Object.entries(query ?? {})) {
     appendQueryValue(url.searchParams, key, value);
   }
@@ -1380,6 +1458,20 @@ function appendQueryValue(searchParams: URLSearchParams, key: string, value: unk
     return;
   }
   searchParams.set(key, String(value));
+}
+
+/**
+ * The page's own origin, for a base that is a path (`/_eldra/api`, the same-origin API a site served
+ * by Eldra's site router has). An absolute base needs none. A path outside a browser has nothing to
+ * resolve against, and is refused in words a developer can act on rather than as `Invalid URL`.
+ */
+function pageOrigin(apiBaseUrl: string): string | undefined {
+  if (!apiBaseUrl.startsWith('/')) return undefined;
+  const origin = (globalThis as { location?: { origin?: unknown } }).location?.origin;
+  if (typeof origin === 'string' && origin !== 'null' && origin !== '') return origin;
+  throw new Error(
+    `The API base ${JSON.stringify(apiBaseUrl)} is a path, which only a page in a browser can resolve. Give an absolute URL outside a browser.`
+  );
 }
 
 function isRawBody(body: unknown): body is BodyInit {

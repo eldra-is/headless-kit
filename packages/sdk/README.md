@@ -180,6 +180,7 @@ binds) and `collectLiveIds(html)`, every product and variant id a rendered page 
 | `features`  | `getOrganization`, `list`, `isEnabled`, `getCapabilities`, `getCommerce`                                                                                                      |
 | `platform`  | `config`                                                                                                                                                                      |
 | `forms`     | `get`, `submit`, `confirm`, `unsubscribe`                                                                                                                                     |
+| `account`   | `me`, `updateMe`, `deleteMe`, `addresses`, `createAddress`, `updateAddress`, `deleteAddress`, `orders`, `order`, `requestPasswordMail`, `signOutEverywhere`                   |
 
 `forms` is the site-forms API: `get(key)` reads a form's definition (fields with a label per locale,
 the honeypot field's name, the Turnstile site key, the success message), and `submit(key, { values,
@@ -230,6 +231,13 @@ honest answer for a store that has not configured any: a storefront can then ren
 number rather than under a currency symbol nobody chose. It reads the same organisation document the
 rest of the group reads, so a caller already holding an `EldraOrganizationDetails` should take
 `commerce` off it instead of asking again.
+
+`account` is the signed-in shopper's own data (contract 6.43.0). It needs the shopper's session, which
+the platform holds in an HttpOnly cookie on the site's own origin, so a client for it is made with the
+same-origin base, `createEldraClient({ apiBaseUrl: ELDRA_SAME_ORIGIN_API_PATH, orgId })` (`/_eldra/api`,
+which the router proxies to the gateway). `createEldraAccountSession()` is the sign-in side:
+`loginUrl(returnTo)`, `session()`, `logout()`, `register(input)` and `setActiveCustomer(id)`. See
+[My account](../../docs/my-account.md).
 
 ## Campaign attribution
 

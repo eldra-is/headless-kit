@@ -9,6 +9,9 @@ import type {
   EldraCreateSalesOrderInput,
   EldraCustomerLocation,
   EldraCustomerLocationList,
+  EldraAccountMe,
+  EldraAccountOrder,
+  EldraAccountProfileInput,
   EldraCustomerMe,
   EldraCustomerMembership,
   EldraProductDetails,
@@ -42,6 +45,9 @@ describe('eldra sdk without generated contract types', () => {
     expectTypeOf<EldraProductListItem>().toBeUnknown();
     expectTypeOf<EldraContractResponse<'/order/v1/{orderId}', 'get'>>().toBeUnknown();
     expectTypeOf<EldraCustomerMe>().toBeUnknown();
+    expectTypeOf<EldraAccountMe>().toBeUnknown();
+    expectTypeOf<EldraAccountOrder>().toBeUnknown();
+    expectTypeOf<EldraAccountProfileInput>().toEqualTypeOf<Record<string, unknown>>();
     expectTypeOf<EldraShopUser>().toBeUnknown();
     expectTypeOf<EldraCustomerMembership>().toBeUnknown();
     expectTypeOf<EldraAddCartItemInput>().toEqualTypeOf<Record<string, unknown>>();

@@ -24,13 +24,23 @@ module.exports = [
     // access token (kept on create and recover, sent on every cart call, put in the checkout
     // address; WS-996) takes it to 5.54 kB. `checkout.url()` asking the gateway where the shop
     // checks out (its own checkout domain, read once per organisation; WS-1854) takes it to 5.73 kB.
-    limit: '5.8 kB',
+    // `client.account` (eleven calls on the signed-in shopper's own data) and a relative
+    // `apiBaseUrl` resolved against the page's origin (`/_eldra/api`; WS-1903) take it to 6 kB.
+    limit: '6.05 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
     path: 'packages/sdk/dist/index.js',
     import: '{ responsiveImage }',
     limit: '1 kB',
+  },
+  // The platform-held sign-in (`/_eldra/account/*`): login and register URLs, the session read
+  // and its validation, sign-out and the company switch (WS-1903).
+  {
+    name: '@eldrajs/sdk — account session',
+    path: 'packages/sdk/dist/index.js',
+    import: '{ createEldraAccountSession }',
+    limit: '1.5 kB',
   },
   {
     name: '@eldrajs/sdk — business login helpers',
@@ -53,8 +63,10 @@ module.exports = [
     // and `features.getRegion()` (WS-1277) to 6.73 kB. `features.getStoreAmounts()` and
     // `storeAmountsFromDelivery` (price tokens, WS-1473) take it to 7 kB, and `siteId` (WS-1576)
     // to 7.24 kB. The cart's access token and `createCartAccessTokens` (WS-996) take it to 7.48 kB,
-    // and the checkout address read behind `checkout.url()` (WS-1854) to 7.7 kB.
-    limit: '7.75 kB',
+    // and the checkout address read behind `checkout.url()` (WS-1854) to 7.7 kB. `client.account`
+    // and `createEldraAccountSession` (the platform-held sign-in, its `returnTo` check and session
+    // validation; WS-1903) take it to 8.54 kB.
+    limit: '8.6 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
