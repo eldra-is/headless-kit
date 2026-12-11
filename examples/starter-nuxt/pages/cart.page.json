@@ -12,6 +12,11 @@
         "brandText": "Northwind Goods",
         "links": [],
         "drawerLayout": "accordion",
+        "account": {
+          "kind": "url",
+          "url": "/account",
+          "label": "Account"
+        },
         "showSearch": true,
         "sticky": true,
         "transparentOverHero": false

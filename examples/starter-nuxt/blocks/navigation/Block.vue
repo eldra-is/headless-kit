@@ -364,10 +364,13 @@ const hasCta = computed(() => Boolean(ctaLabel.value && ctaHref.value));
 
 // --- account -----------------------------------------------------------------------------------
 
-/** The Account button: only when the merchant links it somewhere, usually the seeded `/account`
- *  page. Off by default: a shop without customer accounts has nothing to sign in to. */
+/** The Account button: when the header links it somewhere (the starter seeds `/account`), and
+ *  until the site's router answers that this shop signs nobody in, so a shop without customer
+ *  accounts shows no dead button. */
 const accountLink = computed(() => resolveLink(data.value.account));
-const accountHref = computed(() => accountLink.value?.href ?? undefined);
+const accountHref = computed(() =>
+  storefront.account.signInUnavailable.value ? undefined : (accountLink.value?.href ?? undefined)
+);
 const accountLinkAs = computed(() => toLinkAs(accountHref.value));
 /**
  * The button says who is signed in once the session has answered: "Account" with the person's name
