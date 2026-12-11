@@ -3353,7 +3353,7 @@ describe('the Northwind header details', () => {
 });
 
 describe('the account button and who is signed in', () => {
-  async function mountSignedIn(account: 'consumer' | 'signed-out' | 'unavailable') {
+  async function mountSignedIn(account: 'consumer' | 'signed-out' | 'unavailable' | 'no-accounts') {
     const data = {
       ...(seed as Record<string, unknown>),
       account: { kind: 'url', url: '/account', label: 'Account' },
@@ -3394,6 +3394,13 @@ describe('the account button and who is signed in', () => {
   it('stays Account where this host cannot sign anyone in', async () => {
     const wrapper = await mountSignedIn('unavailable');
     expect(wrapper.get('[data-eldra-header-account]').text()).toBe('Account');
+    wrapper.unmount();
+  });
+
+  it('hides the button once the router says this shop signs nobody in', async () => {
+    const wrapper = await mountSignedIn('no-accounts');
+    expect(wrapper.find('[data-eldra-header-account]').exists()).toBe(false);
+    expect(wrapper.findAll('a').some((link) => link.attributes('href') === '/account')).toBe(false);
     wrapper.unmount();
   });
 });

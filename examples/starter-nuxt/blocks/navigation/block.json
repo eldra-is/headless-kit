@@ -166,7 +166,7 @@
       "metadata": {
         "kinds": ["page", "entry", "url"]
       },
-      "helpText": "Where the Account button goes, usually /account. It shows whether the visitor is signed in. Leave empty to hide the button."
+      "helpText": "Where the Account button goes, usually /account. It shows whether the visitor is signed in, and hides on a shop where nobody can sign in. Leave empty to hide the button."
     },
     {
       "fieldId": "showSearch",

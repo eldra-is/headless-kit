@@ -208,8 +208,10 @@ deleted) and a footer:
 
 Page slugs are one path segment, which is why the account's pages are `account-…` and an order is
 read from the query: one prerendered file serves every order. The header's Account link (the
-`navigation` block's `account` field, usually `/account`) says "Sign in" to a visitor who is not
-signed in and names the person in its accessible name once they are.
+`navigation` block's `account` field; the starter seeds `/account`) says "Sign in" to a visitor who
+is not signed in and names the person in its accessible name once they are. It hides once the
+site's router answers that the shop signs nobody in (neither customer accounts nor business logins
+are on), so a new site shows it only where it leads somewhere.
 
 The sign-in button is also the way to make an account, so there is no register page. The
 `account-sign-in` block's **Say that signing in creates an account** setting
