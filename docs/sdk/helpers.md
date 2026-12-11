@@ -15,6 +15,7 @@ markers have their own entry points, so a page that does not use them does not l
 | `@eldrajs/sdk/format/intl`          | `installIcelandicIntl`, for code that calls `Intl` itself                          |
 | `@eldrajs/sdk/tokens`               | Price tokens inside CMS text                                                       |
 | `@eldrajs/sdk/live`                 | Live price and stock markers on prerendered pages                                  |
+| `@eldrajs/sdk/server`               | The account and API proxy for a site you host yourself                             |
 | `@eldrajs/sdk/vite`                 | The Vite plugin; see [The client](index.md#typed-responses)                        |
 
 The examples use a shop selling Lopi sweaters. Where a helper takes minor units, it says so. The króna has no minor unit, so 24.900 kr. is `24900`
@@ -431,6 +432,42 @@ onOrderConfirmed(() => clearCampaignAttribution());
 
 The legal background and the details of what is kept are in the package README, under Campaign
 attribution.
+
+## Customer accounts on your own server
+
+### createEldraGatewayProxy
+
+A server handler that answers `/_eldra/account/*` and `/_eldra/api/*` on a site you host yourself,
+the way Eldra's site router does on a site it serves, signed with the shop's storefront server key.
+Import it from `@eldrajs/sdk/server`, on the server only.
+
+```ts
+createEldraGatewayProxy(options: {
+  gatewayOrigin: string; // web-gateway's own origin, https://origin-web.eldra.app
+  orgId: string;
+  key: string; // the storefront server key, ssk_<32 hex>:<secret>; a server secret
+  clientIp?: (request: Request) => string | undefined; // default: CF-Connecting-IP
+  fetch?: typeof fetch;
+}): (request: Request) => Promise<Response | null>
+```
+
+**Returns** a handler that answers `null` for any other path. **Throws** when an option is
+unusable, without naming the key.
+
+```ts
+import { createEldraGatewayProxy } from '@eldrajs/sdk/server';
+
+const proxy = createEldraGatewayProxy({
+  gatewayOrigin,
+  orgId,
+  key: env.ELDRA_STOREFRONT_SERVER_KEY,
+});
+const response = (await proxy(request)) ?? renderSite(request);
+```
+
+What it passes and what it drops, and where the key comes from, are in
+[Business login](../business-login.md#if-you-host-the-site-yourself). `routerSigningString` is the
+string it signs, for a test of your own.
 
 ## Business login
 

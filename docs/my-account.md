@@ -6,8 +6,9 @@ business sales. **The platform holds the session**, so a storefront holds no sec
 no session store, and a static site can sign people in as well as a server-rendered one can.
 
 This page covers sites served by Eldra's site router: anything deployed with `eldra-theme deploy`,
-and every site Eldra builds. A storefront with its own server can keep the session itself; see
-[Business login](business-login.md#if-you-run-your-own-server).
+and every site Eldra builds. A site you host yourself gets the same routes once its server mounts
+the proxy in `@eldrajs/sdk/server` with a storefront server key; see
+[Business login](business-login.md#if-you-host-the-site-yourself).
 
 ## How it works
 
@@ -184,8 +185,11 @@ export default defineNuxtConfig({
 });
 ```
 
-A site you host yourself rather than through `eldra-theme deploy` leaves it off: no router answers
-`/_eldra/api` there.
+A site you host yourself rather than through `eldra-theme deploy` has no router answering
+`/_eldra/api`, so it leaves this off until its own server mounts the proxy
+([Business login](business-login.md#if-you-host-the-site-yourself)), and turns it on then. A site
+prerendered with `nuxi generate` and served as static files needs something in front of them that
+can run it, such as a Worker.
 
 `useEldraApiBase()` (auto-imported) is the one answer for a client of your own:
 `{ apiBase, sameOrigin, accounts }`. `apiBase` is where to send requests in this context, and
