@@ -19,7 +19,7 @@ export interface EldraGatewayProxyOptions {
   gatewayOrigin: string;
   /** The organisation's UUID, lowercase. */
   orgId: string;
-  /** The storefront server key, `ssk_<32 hex>:<base64url>` as Studio shows it. A server secret. */
+  /** The storefront server key, `eldra_ssk_…` as Studio shows it once. A server secret. */
   key: string;
   /**
    * The visitor's address, for web-gateway's per-address limits. Default: `CF-Connecting-IP`,
@@ -41,9 +41,13 @@ const API_PATH = '/_eldra/api';
 const SIGNATURE_CONTEXT = 'eldra-router.v1';
 const GATEWAY_API_BASE = '/api';
 const COOKIES = ['__Host-eldra_session', '__Host-eldra_pc'];
-const KEY = /^(ssk_[0-9a-f]{32}):([A-Za-z0-9_-]+={0,2})$/;
+// Every Eldra token is eldra_<kind>_<43 base62>_<6 base62 CRC32 of the rest> (web-studio-core pkg/eldratoken).
+const KEY = /^eldra_ssk_[0-9A-Za-z]{43}_([0-9A-Za-z]{6})$/;
+const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+// The kid and the HMAC key are derived from the token as identity-service derives them (serverkey.Derive).
+const KID_CONTEXT = 'eldra/storefront-server-key/kid/v1';
+const SECRET_CONTEXT = 'eldra/storefront-server-key/hmac/v1';
 const ORG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const MIN_KEY_BYTES = 32;
 
 // What a browser's request may carry to web-gateway; everything else (Authorization, X-Customer-Id,
 // X-Org-Id, CF-Connecting-IP, any X-Eldra-Router-*) is dropped. The router's list, unchanged.
@@ -115,14 +119,13 @@ export function createEldraGatewayProxy(options: EldraGatewayProxyOptions): Eldr
   ) {
     throw new Error("createEldraGatewayProxy: orgId must be the organisation's UUID, lowercase");
   }
-  const match = typeof options.key === 'string' ? KEY.exec(options.key.trim()) : null;
-  const secret = match ? base64urlDecode(match[2]!) : null;
-  if (!match || !secret || secret.byteLength < MIN_KEY_BYTES) {
+  const token = typeof options.key === 'string' ? options.key.trim() : '';
+  const match = KEY.exec(token);
+  if (!match || checksum(token.slice(0, -match[1]!.length - 1)) !== match[1]) {
     throw new Error(
-      'createEldraGatewayProxy: key must be a storefront server key, ssk_<32 hex>:<base64url secret>, as Studio shows it'
+      'createEldraGatewayProxy: key must be a storefront server key, eldra_ssk_…, as Studio shows it'
     );
   }
-  const kid = match[1]!;
   const orgId = options.orgId;
   const send = options.fetch ?? ((input, init) => fetch(input, init));
   const now = options.now ?? Date.now;
@@ -130,7 +133,7 @@ export function createEldraGatewayProxy(options: EldraGatewayProxyOptions): Eldr
     options.clientIp ??
     ((request: Request) => request.headers.get('cf-connecting-ip') ?? undefined);
   // Only a settled key is kept: a Worker must not await a promise another request started.
-  let signingKey: CryptoKey | undefined;
+  let signer: { kid: string; key: CryptoKey } | undefined;
 
   return async (request) => {
     const visitor = new URL(request.url);
@@ -152,23 +155,17 @@ export function createEldraGatewayProxy(options: EldraGatewayProxyOptions): Eldr
     const ts = String(Math.floor(now() / 1000));
     const host = visitor.hostname.toLowerCase();
     const clientIp = ipAddress(clientIpOf(request));
-    signingKey ??= await crypto.subtle.importKey(
-      'raw',
-      secret,
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign']
-    );
+    signer ??= await deriveSigner(token);
     const mac = await crypto.subtle.sign(
       'HMAC',
-      signingKey,
+      signer.key,
       encoder.encode(routerSigningString(ts, host, orgId, clientIp, method, upstreamPath))
     );
     headers.set('x-eldra-router-org', orgId);
     headers.set('x-eldra-router-host', host);
     headers.set('x-eldra-router-ts', ts);
     headers.set('x-eldra-router-client-ip', clientIp);
-    headers.set('x-eldra-router-sig', `${kid}:${base64url(new Uint8Array(mac))}`);
+    headers.set('x-eldra-router-sig', `${signer.kid}:${base64url(new Uint8Array(mac))}`);
 
     const hasBody = method !== 'GET' && method !== 'HEAD' && request.body !== null;
     let response: Response;
@@ -299,13 +296,47 @@ function base64url(bytes: Uint8Array): string {
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
-function base64urlDecode(value: string): Uint8Array<ArrayBuffer> | null {
-  const normal = value.replaceAll('-', '+').replaceAll('_', '/').replace(/=+$/, '');
-  if (normal.length % 4 === 1) return null;
-  try {
-    const binary = atob(normal + '='.repeat((4 - (normal.length % 4)) % 4));
-    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    return null;
+async function sha256(context: string, token: string): Promise<Uint8Array> {
+  return new Uint8Array(
+    await crypto.subtle.digest('SHA-256', encoder.encode(`${context}\0${token}`))
+  );
+}
+
+async function deriveSigner(token: string): Promise<{ kid: string; key: CryptoKey }> {
+  const kid = Array.from(await sha256(KID_CONTEXT, token), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  )
+    .join('')
+    .slice(0, 32);
+  const key = await crypto.subtle.importKey(
+    'raw',
+    (await sha256(SECRET_CONTEXT, token)) as Uint8Array<ArrayBuffer>,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  return { kid: `ssk_${kid}`, key };
+}
+
+let crcTable: Uint32Array | undefined;
+
+// CRC32 (IEEE) in six base62 digits, as pkg/eldratoken writes a token's checksum.
+function checksum(body: string): string {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
   }
+  let crc = 0xffffffff;
+  for (const byte of encoder.encode(body)) crc = crcTable[(crc ^ byte) & 0xff]! ^ (crc >>> 8);
+  let rest = (crc ^ 0xffffffff) >>> 0;
+  let out = '';
+  for (let i = 0; i < 6; i++) {
+    out = BASE62[rest % 62] + out;
+    rest = Math.floor(rest / 62);
+  }
+  return out;
 }

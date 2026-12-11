@@ -445,7 +445,7 @@ Import it from `@eldrajs/sdk/server`, on the server only.
 createEldraGatewayProxy(options: {
   gatewayOrigin: string; // web-gateway's own origin, https://origin-web.eldra.app
   orgId: string;
-  key: string; // the storefront server key, ssk_<32 hex>:<secret>; a server secret
+  key: string; // the storefront server key, eldra_ssk_…; a server secret
   clientIp?: (request: Request) => string | undefined; // default: CF-Connecting-IP
   fetch?: typeof fetch;
 }): (request: Request) => Promise<Response | null>

@@ -45,7 +45,7 @@ const consumers = {
       const gatewayProxy = createEldraGatewayProxy({
         gatewayOrigin: 'https://origin-web.example.invalid',
         orgId: '123e4567-e89b-42d3-a456-426614174000',
-        key: 'ssk_0123456789abcdef0123456789abcdef:' + Buffer.alloc(32, 1).toString('base64url'),
+        key: 'eldra_ssk_KNXFnb8mVBso2UpLQjYcvNS8690SE50IKZ5dzkuzVK2_1BSF95',
       });
       assert.equal(await gatewayProxy(new Request('https://shop.example.invalid/products')), null);
       assert(routerSigningString('1', 'h', 'o', '', 'get', '/p').endsWith('GET\\n/p'), 'routerSigningString');

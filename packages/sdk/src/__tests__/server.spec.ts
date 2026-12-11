@@ -11,9 +11,11 @@ import {
 
 // The router's test vector (site-deploy-worker test/gateway-proxy.test.ts, customer-accounts CONTRACTS.md "Router to
 // web-gateway"), which web-gateway's verifier is tested against too. The secret is the 32 bytes 0x00..0x1f.
-const SECRET = Buffer.from([...Array(32).keys()]);
-const KID = 'ssk_0123456789abcdef0123456789abcdef';
-const KEY = `${KID}:${SECRET.toString('base64url')}`;
+const ROUTER_SECRET = Buffer.from([...Array(32).keys()]);
+// A storefront server key and what it derives to: web-studio-core serverkey TestDeriveMatchesTheSDKVector.
+const KEY = 'eldra_ssk_KNXFnb8mVBso2UpLQjYcvNS8690SE50IKZ5dzkuzVK2_1BSF95';
+const KID = 'ssk_c83746d2e2f463ce19efb93f427f4b56';
+const SECRET = Buffer.from('Z041XyP7rESNnFcOnUmNFTBm6WoV3t7pmNxl-iJDxvA', 'base64url');
 const VECTOR = {
   ts: '1765400000',
   host: 'shop.example.is',
@@ -21,7 +23,6 @@ const VECTOR = {
   ip: '203.0.113.7',
 };
 const VECTOR_POST_TAG = 'g09wIgQ1CgRuK-D13vufryVtaBPIHyu0ul4pqr464mM';
-const VECTOR_GET_TAG = 'Dg0mmI3ilkbCM35pQjjI09wz-Q--KSrbK_L149ZWmBQ';
 const GATEWAY = 'https://origin-web.test';
 const SESSION = 'S'.repeat(43);
 
@@ -47,8 +48,8 @@ function proxy(fetch: typeof globalThis.fetch, options: Partial<EldraGatewayProx
   });
 }
 
-function nodeSignature(signing: string): string {
-  return createHmac('sha256', SECRET).update(signing).digest('base64url');
+function nodeSignature(signing: string, secret: Buffer = SECRET): string {
+  return createHmac('sha256', secret).update(signing).digest('base64url');
 }
 
 afterEach(() => {
@@ -68,7 +69,7 @@ describe('the signature', () => {
     expect(claim).toBe(
       'eldra-router.v1\n1765400000\nshop.example.is\n123e4567-e89b-42d3-a456-426614174000\n203.0.113.7\nPOST\n/_eldra/account/claim'
     );
-    expect(nodeSignature(claim)).toBe(VECTOR_POST_TAG);
+    expect(nodeSignature(claim, ROUTER_SECRET)).toBe(VECTOR_POST_TAG);
   });
 
   it('sends the vector with the key id, the signed headers and nothing the visitor sent in their place', async () => {
@@ -89,7 +90,9 @@ describe('the signature', () => {
     expect(response?.status).toBe(204);
     const [request] = sent;
     expect(request!.url).toBe(`${GATEWAY}/_eldra/account/claim`);
-    expect(request!.headers.get('x-eldra-router-sig')).toBe(`${KID}:${VECTOR_POST_TAG}`);
+    expect(request!.headers.get('x-eldra-router-sig')).toBe(
+      `${KID}:${nodeSignature(routerSigningString(VECTOR.ts, VECTOR.host, VECTOR.org, VECTOR.ip, 'POST', '/_eldra/account/claim'))}`
+    );
     expect(request!.headers.get('x-eldra-router-ts')).toBe(VECTOR.ts);
     expect(request!.headers.get('x-eldra-router-host')).toBe(VECTOR.host);
     expect(request!.headers.get('x-eldra-router-org')).toBe(VECTOR.org);
@@ -105,7 +108,9 @@ describe('the signature', () => {
       })
     );
     expect(sent[0]!.url).toBe(`${GATEWAY}/api/catalog/v1/products?limit=2&q=oat`);
-    expect(sent[0]!.headers.get('x-eldra-router-sig')).toBe(`${KID}:${VECTOR_GET_TAG}`);
+    expect(sent[0]!.headers.get('x-eldra-router-sig')).toBe(
+      `${KID}:${nodeSignature(routerSigningString(VECTOR.ts, VECTOR.host, VECTOR.org, VECTOR.ip, 'GET', '/api/catalog/v1/products?limit=2&q=oat'))}`
+    );
   });
 
   it('signs the hostname alone, lowercased, without the port', async () => {
@@ -349,15 +354,9 @@ describe('what comes back', () => {
 });
 
 describe('options', () => {
-  const secret = SECRET.toString('base64url');
-
-  it('accepts the key as Studio shows it, padded, standard-alphabet-free, or with a trailing newline', () => {
+  it('accepts the key as Studio shows it, or with a trailing newline', () => {
     const { fetch } = gateway();
-    for (const key of [
-      KEY,
-      `${KEY}\n`,
-      `${KID}:${SECRET.toString('base64')}`.replace(/\+/g, '-').replace(/\//g, '_'),
-    ]) {
+    for (const key of [KEY, `${KEY}\n`, ` ${KEY} `]) {
       expect(() => proxy(fetch, { key })).not.toThrow();
     }
     expect(() => proxy(fetch, { gatewayOrigin: 'http://localhost:8080' })).not.toThrow();
@@ -394,16 +393,16 @@ describe('options', () => {
 
   it('refuses a malformed or short key without naming it', () => {
     const { fetch } = gateway();
+    const flipped = `${KEY.slice(0, 20)}${KEY[20] === 'A' ? 'B' : 'A'}${KEY.slice(21)}`;
     for (const key of [
       '',
-      secret,
-      `:${secret}`,
-      `k1:${secret}`,
-      `ssk_0123:${secret}`,
-      `${KID.toUpperCase().replace('SSK', 'ssk')}:${secret}`,
-      `${KID}:${Buffer.alloc(31, 7).toString('base64url')}`,
-      `${KID}:not base64!`,
-      `${KID}:${secret},${KID}:${secret}`,
+      KEY.slice(10),
+      KEY.replace('eldra_ssk_', 'eldra_bld_'),
+      KEY.replace('eldra_ssk_', 'ELDRA_ssk_'),
+      flipped,
+      `${KEY.slice(0, -1)}0`,
+      `${KID}:${SECRET.toString('base64url')}`,
+      `${KEY},${KEY}`,
     ]) {
       let message = '';
       try {
@@ -412,8 +411,7 @@ describe('options', () => {
         message = (error as Error).message;
       }
       expect(message, key).toMatch(/storefront server key/);
-      expect(message).not.toContain(secret);
-      expect(message).not.toContain(KID);
+      expect(message).not.toContain(KEY.slice(10, 53));
     }
   });
 });
