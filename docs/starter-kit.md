@@ -161,7 +161,7 @@ runtime config.
 
 ### The starter's own blocks
 
-`blocks/` ships 35 blocks, `block.json`'s `category` grouping them the same way Studio's insert
+`blocks/` ships 41 blocks, `block.json`'s `category` grouping them the same way Studio's insert
 palette does:
 
 - **structure** (4) — `navigation` (display name "Header"), `announcement-bar`, `breadcrumbs`,
@@ -170,8 +170,11 @@ palette does:
   `logo-cloud`, `testimonials`, `faq`, `pricing-table`, `newsletter`, `contact` ("Contact and
   map"), `form`, `video-embed`, `team`, `timeline`.
 - **content** (7) — `article`, `article-list`, `rich-text`, `gallery`, `image`, `quote`, `tabs`.
-- **commerce** (9) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
-  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`.
+- **commerce** (15) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
+  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`, and the six account blocks
+  `account-sign-in` ("Sign in"), `account-register` ("Create account"), `account-profile`
+  ("Account details"), `account-orders`, `account-order` and `account-addresses`, each seeded on a
+  page of its own ([My account](my-account.md)).
 
 The ten pre-existing blocks (`navigation`, `footer`, `hero`, `cta`, `feature-grid`, `faq`,
 `testimonials`, `gallery`, `image`, `article`) were rebuilt in place, not renamed; every other
@@ -369,7 +372,7 @@ has to be composed into (`search`'s heading, where `{query}` is replaced with th
 composing from the stripped copy is what stops the overlay offering an edit that would write the
 composed sentence back over the author's template). **Emptiness checks are the same rule and are the
 convention for new blocks** — `stripStega(value).trim() !== ''`, because `trim()` alone leaves the
-payload's bit characters behind and reads a cleared field as filled. The 35 blocks here still write
+payload's bit characters behind and reads a cleared field as filled. The 35 older blocks here still write
 `(value ?? '').trim() !== ''` and are being migrated.
 
 **Field types, and the one `reference` shape that is typed.** `block.json`'s field `type` values are
@@ -577,8 +580,9 @@ the filter panel on live collection pages until somebody rebuilt it. Top-level a
 source) both cost nothing: the scanner compares type, localization and cardinality, not an enum's
 members. `navigation`'s `showAccount` is the fourth
 retirement (3 → 4): the
-platform has no customer login, so the header offers no account control and the field that gated one
-is gone, with whatever an entry held kept as `showAccount__v3`. Nothing in the theme reads a retired
+platform had no customer login then, so the field that gated an account control went, with whatever
+an entry held kept as `showAccount__v3`. The header's account control is the `account` link now: set,
+it reads Sign in or Account by the shopper's session ([My account](my-account.md)). Nothing in the theme reads a retired
 field, which is the point: a stale handle must not stand in for the collection an author picked, and
 a stale setting must not switch a control back on.
 
