@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
@@ -12,10 +12,12 @@ import {
 // The router's test vector (site-deploy-worker test/gateway-proxy.test.ts, customer-accounts CONTRACTS.md "Router to
 // web-gateway"), which web-gateway's verifier is tested against too. The secret is the 32 bytes 0x00..0x1f.
 const ROUTER_SECRET = Buffer.from([...Array(32).keys()]);
-// A storefront server key and what it derives to: web-studio-core serverkey TestDeriveMatchesTheSDKVector.
+// A storefront server key, and its kid and HMAC key by the formula of web-studio-core serverkey.Derive (tested there
+// with TestDeriveIsTheDocumentedFormula).
 const KEY = 'eldra_ssk_KNXFnb8mVBso2UpLQjYcvNS8690SE50IKZ5dzkuzVK2_1BSF95';
-const KID = 'ssk_c83746d2e2f463ce19efb93f427f4b56';
-const SECRET = Buffer.from('Z041XyP7rESNnFcOnUmNFTBm6WoV3t7pmNxl-iJDxvA', 'base64url');
+const derived = (context: string) => createHash('sha256').update(`${context}\0${KEY}`).digest();
+const KID = `ssk_${derived('eldra/storefront-server-key/kid/v1').toString('hex').slice(0, 32)}`;
+const SECRET = derived('eldra/storefront-server-key/hmac/v1');
 const VECTOR = {
   ts: '1765400000',
   host: 'shop.example.is',
