@@ -33,7 +33,10 @@ the authorize and logout endpoints, PKCE, the code exchange and the refresh. It 
 no routes; your server does.
 
 [examples/node-script/business-login.ts](../examples/node-script/business-login.ts) is a
-type-checked sketch of these rules as Web-standard `Request` → `Response` handlers.
+type-checked sketch of these rules as Web-standard `Request` → `Response` handlers. A fuller one, in
+Nuxt with refresh races between servers, Redis sessions and tests, is on the storefront starter's
+[`feat/b2b-customers` branch](https://github.com/eldra-is/storefront-starter/tree/feat/b2b-customers)
+(`server/routes/auth/`, `server/utils/shop-session.ts`); it is not on the starter's `main`.
 
 > **Never call the token endpoint from the browser with a client secret.** `exchangeAuthorizationCode`
 > and `refreshTokens` take the storefront client's `clientSecret`. Anything bundled into client code
