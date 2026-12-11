@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.7](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.6...vite-plugin-theme-v0.4.7) (2026-12-11)
+
+
+### Features
+
+* WS-1903 my account in the SDK, theme-nuxt and the starter ([#253](https://github.com/eldra-is/headless-kit/issues/253)) ([107f676](https://github.com/eldra-is/headless-kit/commit/107f676da31a828d9cba03d2fc6a7d63affb5278))
+
 ## [0.4.6](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.5...vite-plugin-theme-v0.4.6) (2026-12-03)
 
 

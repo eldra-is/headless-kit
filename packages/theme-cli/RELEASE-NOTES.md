@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.24](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.23...theme-cli-v0.2.24) (2026-12-11)
+
+
+### Features
+
+* WS-1903 my account in the SDK, theme-nuxt and the starter ([#253](https://github.com/eldra-is/headless-kit/issues/253)) ([107f676](https://github.com/eldra-is/headless-kit/commit/107f676da31a828d9cba03d2fc6a7d63affb5278))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/vite-plugin-theme bumped to 0.4.7
+
 ## [0.2.23](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.22...theme-cli-v0.2.23) (2026-12-09)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.10](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.9...sdk-v0.5.10) (2026-12-11)
+
+
+### Features
+
+* WS-1903 my account in the SDK, theme-nuxt and the starter ([#253](https://github.com/eldra-is/headless-kit/issues/253)) ([107f676](https://github.com/eldra-is/headless-kit/commit/107f676da31a828d9cba03d2fc6a7d63affb5278))
+
 ## [0.5.9](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.8...sdk-v0.5.9) (2026-12-10)
 
 

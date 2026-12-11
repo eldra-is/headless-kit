@@ -1,12 +1,12 @@
 {
-  "packages/sdk": "0.5.9",
+  "packages/sdk": "0.5.10",
   "packages/rich-text": "0.1.2",
-  "packages/vue": "0.1.21",
+  "packages/vue": "0.1.22",
   "packages/theme-core": "0.4.4",
   "packages/theme-vue": "0.2.12",
-  "packages/vite-plugin-theme": "0.4.6",
-  "packages/theme-cli": "0.2.23",
-  "packages/theme-nuxt": "0.5.13",
-  "packages/ui": "0.3.33",
+  "packages/vite-plugin-theme": "0.4.7",
+  "packages/theme-cli": "0.2.24",
+  "packages/theme-nuxt": "0.5.14",
+  "packages/ui": "0.3.34",
   "packages/nuxt": "0.2.0"
 }
