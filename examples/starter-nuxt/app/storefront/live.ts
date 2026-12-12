@@ -273,17 +273,16 @@ export function applyLiveValues<T>(
       stock: detail ? (variant?.stock ?? item.stock) : record.available ? 'in' : 'out',
     };
   });
-  // A list moved off the store's currency loses its price facet, as a read in that currency does
-  // (`gateway.ts`'s product list: the span is in the store's currency and nothing else). Not while
-  // the app hydrates (`state: false`): the router served the page with its facets, and hydration
-  // renders what it served; the facet goes once the state is applied after it (WS-1943).
-  const moved = withState && live.currency !== base && named;
-  return { data: moved ? withoutPriceFacet(next) : next, covered };
+  // A list moved off the store's currency is not wholly in it while it carries a price facet: the
+  // facet's span is the store currency's, and the platform answers it in the visitor's (WS-1956), so
+  // the switch reads the list in that currency. Not while the app hydrates (`state: false`): the
+  // router served the page with its facets, and hydration renders what it served (WS-1943).
+  const moved = withState && live.currency !== base && named && hasPriceFacet(next);
+  return { data: next, covered: covered && !moved };
 }
 
-function withoutPriceFacet<T>(data: T): T {
-  if (!isRecord(data) || !isRecord(data.facets) || data.facets.price === undefined) return data;
-  return { ...data, facets: { ...data.facets, price: undefined } } as T;
+function hasPriceFacet(data: unknown): boolean {
+  return isRecord(data) && isRecord(data.facets) && data.facets.price !== undefined;
 }
 
 // ---------------------------------------------------------------------------------------------

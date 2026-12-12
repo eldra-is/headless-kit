@@ -147,7 +147,8 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
       total: 1,
       facets: { price: { min: 1800, max: 2200 } },
     };
-    const next = applyLiveValues(grid, live, 'ISK').data;
+    const overlay = applyLiveValues(grid, live, 'ISK');
+    const next = overlay.data;
     expect(next.items[0]!.price).toEqual({
       amount: 12.5,
       compareAt: null,
@@ -156,11 +157,12 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     });
     expect(next.items[0]!.available).toBe(false);
     expect(next.items[0]!.stock).toBe('out');
-    // The price span is the store's currency's, as a read in EUR would leave it out.
-    expect(next.facets.price).toBeUndefined();
+    // The price span is the store's currency's: the list is not wholly in EUR, so the switch reads it
+    // there, where the platform answers the span in EUR (WS-1956).
+    expect(overlay.covered).toBe(false);
   });
 
-  it('keeps the price facet while the app hydrates, and drops it with the state (WS-1943)', () => {
+  it('keeps the price facet while the app hydrates, and reads the list again with the state (WS-1943, WS-1956)', () => {
     const live = liveData('EUR', {
       product: { 'p-1': { minPrice: 1250, maxPrice: 1500, available: true, currency: 'EUR' } },
     });
@@ -169,10 +171,14 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
       total: 1,
       facets: { price: { min: 1800, max: 2200 } },
     };
-    const hydrating = applyLiveValues(grid, live, 'ISK', { state: false }).data;
+    const served = applyLiveValues(grid, live, 'ISK', { state: false });
+    const hydrating = served.data;
     expect(hydrating.items[0]!.price.currency).toBe('EUR');
     expect(hydrating.facets.price).toEqual({ min: 1800, max: 2200 });
-    expect(applyLiveValues(hydrating, live, 'ISK').data.facets.price).toBeUndefined();
+    expect(served.covered).toBe(true);
+    expect(applyLiveValues(hydrating, live, 'ISK').covered).toBe(false);
+    // A list with no price facet is wholly in the answer's currency.
+    expect(applyLiveValues({ ...grid, facets: {} }, live, 'ISK').covered).toBe(true);
   });
 
   it('marks a record in another currency than the answer as not sold in it', () => {

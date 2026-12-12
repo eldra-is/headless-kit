@@ -1673,14 +1673,6 @@ function scopeCategoryIds(
 
 /** `"<min>-<max>"` in whole major units → one bound in minor units, or nothing to send. */
 /** The catalog filters prices in the store's own currency only, so another currency sends no price filter. */
-function withoutPrice(
-  filters: Record<string, string[]> | undefined
-): Record<string, string[]> | undefined {
-  if (filters?.price === undefined) return filters;
-  const { price: _price, ...rest } = filters;
-  return rest;
-}
-
 function priceParam(raw: string | undefined, currency: string | undefined): number | undefined {
   if (raw === undefined || raw === '') return undefined;
   const amount = Number(raw);
@@ -2516,9 +2508,11 @@ export function createGatewayStorefront(
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
         // and — with `facets=true` — the counts the panel draws its groups from, over the whole
         // scope rather than the rows this read could reach.
+        // The price filter and the facets' span are in the currency the read asks in (WS-1956).
+        const shownIn = requested.value ?? currency;
         const filterQuery = await catalogFilterQuery(
-          requested.value === undefined ? filters : withoutPrice(filters),
-          currency,
+          filters,
+          shownIn,
           categoriesOnce,
           scope.collectionIdsFor
         );
@@ -2553,11 +2547,7 @@ export function createGatewayStorefront(
         // filter such a gateway cannot honour, and the panel keeps that family flat instead (see
         // `parts/groups.ts`'s `rawValuesFor`). The only thing the category read is spent on is a
         // `category` *filter*'s slug→id lookup and a product's breadcrumb trail.
-        const mapped = mapFacets(raw.facets, currency);
-        const facets =
-          mapped === undefined || requested.value === undefined
-            ? mapped
-            : { ...mapped, price: undefined };
+        const facets = mapFacets(raw.facets, shownIn);
         return {
           items: (raw.data ?? []).map(mapProductListItem),
           total: raw.meta.total,

@@ -1783,8 +1783,8 @@ a currency a product has no price in; while the store's own currency is on, it i
   (`useEldraPageCurrency()`). **While the app hydrates**, a result whose read names that currency takes
   the build's answer with the router's live money on it, whole or not (`builtInCurrencyAnswer`): what the
   visitor already sees, in the build's order and with its facets, and nothing is read. Once hydrated it is
-  fitted to the currency (a list sorted by price is re-sorted, the price facet is dropped) or, where the
-  values did not cover it, read in it. A choice in the picker moves the page in place, as without copies.
+  fitted to the currency (a list sorted by price is re-sorted) or, where the values did not cover it or
+  it carries a price facet (whose span is the build's currency's), read in it. A choice in the picker moves the page in place, as without copies.
 - **The cookie follows the visitor.** The page settles once per load, when `start` is done and the
   cart has been read (`createCurrencyStore`'s `settleServed`). If the visitor then shows another
   currency than the cookie that served the page for any reason but a choice on this page — mostly a
@@ -1838,10 +1838,11 @@ a currency a product has no price in; while the store's own currency is on, it i
   empty span, and `app/assets/main.css` hides its paragraph or heading, so the router can show the
   sentence in a currency that has one. The cart is client state and is not marked.
 - **Still in the store's currency.** On a page the router wrote in another currency: SEO texts built
-  from page data and the product's JSON-LD (which carries an offer per currency). Price filters and
-  the price facet are hidden, and `?price=` dropped, in any currency but the store's own (catalog
-  filters on ISK prices only, WS-1956), so they are always hidden while the store's own currency is
-  off. The free-shipping threshold is not affected: the cart's bar and a `⟦store
+  from page data, the product's JSON-LD (which carries an offer per currency), and a grid's price
+  slider until the list is read in the visitor's currency after hydration. The price filter and the
+  price facet work in every currency (WS-1956, platform contract 6.48.0): `?price=` and the facet's
+  span are in the shopper's currency, a range is cleared when the shopper changes currency, and an
+  author's `priceStep` applies in the store's own currency only. The free-shipping threshold is not affected: the cart's bar and a `⟦store
 freeShippingThreshold⟧` sentence use the threshold the merchant set for that currency, and show
   nothing in a currency with none. Search results are priced in the chosen currency.
 

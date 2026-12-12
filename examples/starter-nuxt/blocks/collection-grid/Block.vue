@@ -353,8 +353,6 @@ const filterFields = computed(() =>
   ((data.value.filters ?? []) as FilterField[]).filter(
     (row): row is FilterField & { source: FilterFieldSource } => {
       if (!isFilterFieldSource(row.source)) return false;
-      // Price filters work in the store's own currency only; in another one there is no price row.
-      if (row.source === 'price' && storefront.currency.requested.value !== undefined) return false;
       const key = optionKeyOf(row.source);
       return key === null || usableOptionKey(key) !== null;
     }
@@ -1002,7 +1000,9 @@ function facetViewFor(
    */
   const priceStep = computed(() => {
     const own = data.value.priceStep;
-    if (typeof own === 'number' && Number.isFinite(own) && own > 0) return own;
+    // The author's step is in the store's own currency; in another one it falls back (WS-1956).
+    const inOwnCurrency = storefront.currency.requested.value === undefined;
+    if (inOwnCurrency && typeof own === 'number' && Number.isFinite(own) && own > 0) return own;
     return fitPriceStep(defaultPriceStep(money.currency.value), priceSpan.value);
   });
 
@@ -1220,13 +1220,16 @@ onMounted(() => {
   // has a `fabric` option, which is the first read answering.
   watch(() => [route.filters, route.sort, route.columns, facets.value], adoptRouteState, {
     deep: true,
-  }); // Price filters are in the store's own currency; in another one the range would be a wrong number.
+  });
+  // A price range is in the currency it was chosen in (WS-1956): when the shopper's currency
+  // changes, the range would be a wrong number in the new one, so it is cleared.
   watch(
-    () => storefront.currency.requested.value !== undefined && route.filters.price !== undefined,
-    (stale) => {
-      if (stale) route.setQuery({ price: null });
-    },
-    { immediate: true }
+    () => storefront.currency.active.value,
+    (now, before) => {
+      if (before !== undefined && now !== before && route.filters.price !== undefined) {
+        route.setQuery({ price: null });
+      }
+    }
   );
 });
 
