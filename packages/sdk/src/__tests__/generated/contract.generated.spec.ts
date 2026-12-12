@@ -4,6 +4,8 @@ import { stubHttpClient } from '../support';
 import type {
   EldraAccountAddress,
   EldraAccountAddressCreateInput,
+  EldraAccountCard,
+  EldraAccountCardList,
   EldraAccountCustomer,
   EldraAccountMe,
   EldraAccountOrder,
@@ -216,6 +218,13 @@ describe('eldra sdk with generated contract types', () => {
     >();
     expectTypeOf<EldraAccountOrder['lines'][number]['finalPrice']>().toEqualTypeOf<number>();
     expectTypeOf(client.account.deleteMe()).toEqualTypeOf<Promise<void>>();
+    expectTypeOf(await client.account.cards()).toEqualTypeOf<EldraAccountCardList>();
+    expectTypeOf<EldraAccountCardList['data'][number]>().toEqualTypeOf<EldraAccountCard>();
+    expectTypeOf<EldraAccountCard['brand']>().toEqualTypeOf<string>();
+    expectTypeOf<EldraAccountCard['last4']>().toEqualTypeOf<string>();
+    expectTypeOf<EldraAccountCard['expiryMonth']>().toEqualTypeOf<number>();
+    expectTypeOf<EldraAccountCard['expiryYear']>().toEqualTypeOf<number>();
+    expectTypeOf(client.account.deleteCard('c-1')).toEqualTypeOf<Promise<void>>();
     // @ts-expect-error an address needs a name
     void client.account.createAddress({ city: 'Reykjavík' });
   });

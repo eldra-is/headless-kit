@@ -60,6 +60,37 @@ describe('client.account', () => {
     expect(JSON.parse(requests[2]!.body as string)).toEqual({ isDefault: true });
   });
 
+  it('lists saved cards and removes one, escaping the id', async () => {
+    const { client, requests } = recording({ data: [] });
+
+    await expect(client.account.cards()).resolves.toEqual({ data: [] });
+    await expect(client.account.deleteCard('c/1')).resolves.toBeUndefined();
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://api.example.test/api/account/v1/cards',
+      'DELETE https://api.example.test/api/account/v1/cards/c%2F1',
+    ]);
+    expect(requests[1]!.body).toBeUndefined();
+  });
+
+  it('rejects a card the provider kept with its errorId, so a caller can say try again', async () => {
+    const client = createEldraClient({
+      apiBaseUrl: 'https://api.example.test/api',
+      orgId: 'org-123',
+      retry: { attempts: 0 },
+      fetch: (async () =>
+        new Response(
+          JSON.stringify({ status: 503, errorId: 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE' }),
+          { status: 503, headers: { 'Content-Type': 'application/problem+json' } }
+        )) as typeof fetch,
+    });
+
+    const error = await client.account.deleteCard('c-1').catch((caught: unknown) => caught);
+
+    expect(isEldraError(error, 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE')).toBe(true);
+    expect((error as EldraHttpError).status).toBe(503);
+  });
+
   it('lists orders by kind and page, and reads one', async () => {
     const { client, requests } = recording({ data: [], meta: {} });
 

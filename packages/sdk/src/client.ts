@@ -7,6 +7,7 @@ import type {
   EldraAccountAddressCreateInput,
   EldraAccountAddressList,
   EldraAccountAddressUpdateInput,
+  EldraAccountCardList,
   EldraAccountMe,
   EldraAccountOrder,
   EldraAccountOrderList,
@@ -946,6 +947,15 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           ...context,
           method: 'DELETE',
           path: `/account/v1/addresses/${encodeURIComponent(addressId)}`,
+        });
+      },
+      cards: (context?: EldraRequestContext) =>
+        request<EldraAccountCardList>({ ...context, path: '/account/v1/cards' }),
+      deleteCard: async (cardId: string, context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'DELETE',
+          path: `/account/v1/cards/${encodeURIComponent(cardId)}`,
         });
       },
       orders: (listOptions?: EldraAccountOrderListOptions, context?: EldraRequestContext) =>
