@@ -245,12 +245,18 @@ describe('account-profile', () => {
             data: [
               { id: 'c-1', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
               { id: 'c-2', brand: '', last4: '0004', expiryMonth: 0, expiryYear: 2030 },
+              // A provider's own code is not a brand the platform names: never shown raw.
+              { id: 'c-3', brand: 'VI', last4: '1111', expiryMonth: 0, expiryYear: 0 },
             ],
           }),
         },
       });
 
-      expect(cardsOf(wrapper)).toEqual(['CardRemove', 'Card ending in 0004Remove']);
+      expect(cardsOf(wrapper)).toEqual([
+        'CardRemove',
+        'Card ending in 0004Remove',
+        'Card ending in 1111Remove',
+      ]);
     });
 
     it('says how a card gets saved when there are none', async () => {
@@ -313,7 +319,7 @@ describe('account-profile', () => {
     it('keeps a card the provider did not remove and says to try again', async () => {
       const cards = vi.fn<StorefrontAccount['cards']>(async () => ({
         ok: true,
-        data: [{ id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 }],
+        data: [{ id: 'card-visa', brand: 'VISA', last4: '4242', expiryMonth: 3, expiryYear: 2029 }],
       }));
       const { wrapper } = await mountAccountBlock(Block, mock, {
         override: {
@@ -344,7 +350,9 @@ describe('account-profile', () => {
         .fn<StorefrontAccount['cards']>()
         .mockResolvedValueOnce({
           ok: true,
-          data: [{ id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 }],
+          data: [
+            { id: 'card-visa', brand: 'VISA', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
+          ],
         })
         .mockResolvedValue({ ok: true, data: [] });
       const { wrapper } = await mountAccountBlock(Block, mock, {

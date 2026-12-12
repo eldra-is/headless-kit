@@ -7,6 +7,8 @@
 // "storage is absent/throwing" cases stay exactly as honest as they were under node.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHistoryStore, createWishlistStore, hashMessage } from '../../app/storefront/history';
+import type { AccountResult } from '../../app/storefront/account';
+import type { WishlistAccount, WishlistEntry } from '../../app/storefront/types';
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -337,5 +339,245 @@ describe('createWishlistStore', () => {
     expect(() => wishlist.hydrate()).not.toThrow();
     expect(wishlist.items.value).toEqual([]);
     expect(() => wishlist.toggle('a')).not.toThrow();
+  });
+});
+
+describe('createWishlistStore, signed in', () => {
+  beforeEach(() => {
+    setLocalStorage(memoryStorage());
+  });
+
+  const WISHLIST_KEY = 'eldra.storefront.wishlist';
+  const CATALOGUE: WishlistEntry[] = ['a', 'b', 'c', 'd', 'e'].map((handle) => ({
+    handle,
+    productId: `id-${handle}`,
+  }));
+
+  function saved(handles: string[]): void {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(handles));
+  }
+
+  function stored(): string[] {
+    return JSON.parse(localStorage.getItem(WISHLIST_KEY) ?? '[]') as string[];
+  }
+
+  /** The account's favourites over a five-product catalogue; `add` may be scripted per call. */
+  function fakeAccount(
+    onAccount: string[] = [],
+    add?: (productId: string) => AccountResult<unknown>
+  ) {
+    let favourites = onAccount.map((handle) => CATALOGUE.find((entry) => entry.handle === handle)!);
+    const account = {
+      list: vi.fn(async (): Promise<AccountResult<WishlistEntry[]>> => ({
+        ok: true,
+        data: [...favourites],
+      })),
+      resolve: vi.fn(async (handles: string[]) =>
+        CATALOGUE.filter((entry) => handles.includes(entry.handle))
+      ),
+      add: vi.fn(async (productId: string): Promise<AccountResult<unknown>> => {
+        const answer = add?.(productId) ?? { ok: true, data: null };
+        if (answer.ok) {
+          const entry = CATALOGUE.find((candidate) => candidate.productId === productId)!;
+          favourites = [entry, ...favourites.filter((kept) => kept !== entry)];
+        }
+        return answer;
+      }),
+      remove: vi.fn(async (productId: string): Promise<AccountResult<unknown>> => {
+        favourites = favourites.filter((entry) => entry.productId !== productId);
+        return { ok: true, data: null };
+      }),
+    } satisfies WishlistAccount;
+    return { account, favourites: () => favourites.map((entry) => entry.handle) };
+  }
+
+  async function settle(): Promise<void> {
+    for (let index = 0; index < 10; index += 1) await Promise.resolve();
+  }
+
+  it('signed out it stays the browser list and never asks the account', () => {
+    saved(['a']);
+    const { account } = fakeAccount(['c']);
+    const wishlist = createWishlistStore({ account });
+    wishlist.hydrate();
+
+    wishlist.toggle('b', 'id-b');
+
+    expect(wishlist.source.value).toBe('browser');
+    expect(wishlist.items.value).toEqual(['b', 'a']);
+    expect(stored()).toEqual(['b', 'a']);
+    expect(account.list).not.toHaveBeenCalled();
+    expect(account.add).not.toHaveBeenCalled();
+    wishlist.release();
+  });
+
+  it('at sign-in adds what the browser saved to the account, oldest first, and forgets it', async () => {
+    saved(['a', 'b', 'c']);
+    const { account, favourites } = fakeAccount(['c', 'd']);
+    const wishlist = createWishlistStore({ account });
+
+    await wishlist.signIn();
+
+    // `c` was on the account already; `b` went first so `a`, saved last, is newest.
+    expect(account.add.mock.calls).toEqual([['id-b'], ['id-a']]);
+    expect(favourites()).toEqual(['a', 'b', 'c', 'd']);
+    expect(wishlist.source.value).toBe('account');
+    expect(wishlist.items.value).toEqual(['a', 'b', 'c', 'd']);
+    expect(stored()).toEqual([]);
+    expect(wishlist.notice.value).toBeNull();
+  });
+
+  it('drops a saved handle the catalogue no longer sells rather than sending it', async () => {
+    saved(['gone', 'a']);
+    const { account } = fakeAccount();
+    const wishlist = createWishlistStore({ account });
+
+    await wishlist.signIn();
+
+    expect(account.add.mock.calls).toEqual([['id-a']]);
+    expect(wishlist.items.value).toEqual(['a']);
+    expect(stored()).toEqual([]);
+  });
+
+  it('stops at the account limit, says so once, and does not try again on the next page', async () => {
+    saved(['a', 'b', 'c']);
+    const { account } = fakeAccount([], (productId) =>
+      productId === 'id-b'
+        ? { ok: false, reason: 'conflict', errorId: 'ACCOUNT_FAVOURITE_LIMIT', limit: 500 }
+        : { ok: true, data: null }
+    );
+    const wishlist = createWishlistStore({ account });
+
+    await wishlist.signIn();
+
+    // `c` went, `b` was refused, and `a` after it was never sent.
+    expect(account.add.mock.calls).toEqual([['id-c'], ['id-b']]);
+    expect(wishlist.notice.value).toEqual({ kind: 'full', limit: 500, atSignIn: true });
+    expect(wishlist.items.value).toEqual(['c']);
+    expect(stored()).toEqual([]);
+
+    wishlist.notice.value = null;
+    await wishlist.signIn();
+    expect(account.add).toHaveBeenCalledTimes(2);
+    expect(wishlist.notice.value).toBeNull();
+  });
+
+  it('keeps what it could not send for another reason, for the next page to add', async () => {
+    saved(['a', 'b', 'c']);
+    const { account } = fakeAccount([], (productId) =>
+      productId === 'id-b' ? { ok: false, reason: 'unavailable' } : { ok: true, data: null }
+    );
+    const wishlist = createWishlistStore({ account });
+
+    await wishlist.signIn();
+
+    expect(wishlist.notice.value).toBeNull();
+    expect(stored()).toEqual(['a', 'b']);
+    expect(wishlist.items.value).toEqual(['c']);
+  });
+
+  it('stays on the browser list when the account cannot say what it holds', async () => {
+    saved(['a']);
+    const { account } = fakeAccount();
+    account.list.mockResolvedValueOnce({ ok: false, reason: 'unavailable' });
+    const wishlist = createWishlistStore({ account });
+    wishlist.hydrate();
+
+    await wishlist.signIn();
+
+    expect(wishlist.source.value).toBe('browser');
+    expect(wishlist.items.value).toEqual(['a']);
+    expect(stored()).toEqual(['a']);
+    expect(account.add).not.toHaveBeenCalled();
+    wishlist.release();
+  });
+
+  it('signed in, a save and a removal go to the account by product id', async () => {
+    const { account, favourites } = fakeAccount(['d']);
+    const wishlist = createWishlistStore({ account });
+    await wishlist.signIn();
+
+    expect(wishlist.toggle('a', 'id-a')).toBe(true);
+    expect(wishlist.items.value).toEqual(['a', 'd']);
+    wishlist.remove('d');
+    expect(wishlist.items.value).toEqual(['a']);
+    await settle();
+
+    expect(account.add.mock.calls).toEqual([['id-a']]);
+    expect(account.remove.mock.calls).toEqual([['id-d']]);
+    expect(favourites()).toEqual(['a']);
+    expect(stored()).toEqual([]);
+  });
+
+  it('signed in, a save with no product id looks the handle up first', async () => {
+    const { account } = fakeAccount();
+    const wishlist = createWishlistStore({ account });
+    await wishlist.signIn();
+
+    wishlist.toggle('e');
+    await settle();
+
+    expect(account.resolve).toHaveBeenLastCalledWith(['e']);
+    expect(account.add.mock.calls).toEqual([['id-e']]);
+  });
+
+  it('signed in, a save on a full list is undone and says the list is full', async () => {
+    const { account } = fakeAccount(['d'], () => ({
+      ok: false,
+      reason: 'conflict',
+      errorId: 'ACCOUNT_FAVOURITE_LIMIT',
+      limit: 500,
+    }));
+    const wishlist = createWishlistStore({ account });
+    await wishlist.signIn();
+
+    wishlist.toggle('a', 'id-a');
+    await settle();
+
+    expect(wishlist.items.value).toEqual(['d']);
+    expect(wishlist.notice.value).toEqual({ kind: 'full', limit: 500, atSignIn: false });
+  });
+
+  it('signed in, a removal the account refused is put back where it was', async () => {
+    const { account } = fakeAccount(['a', 'b', 'c']);
+    account.remove.mockResolvedValueOnce({ ok: false, reason: 'unavailable' });
+    const wishlist = createWishlistStore({ account });
+    await wishlist.signIn();
+
+    wishlist.remove('b');
+    expect(wishlist.items.value).toEqual(['a', 'c']);
+    await settle();
+
+    expect(wishlist.items.value).toEqual(['a', 'b', 'c']);
+    expect(wishlist.notice.value).toEqual({ kind: 'failed' });
+  });
+
+  it('signed in, another tab writing the browser list changes nothing on screen', async () => {
+    const { account } = fakeAccount(['d']);
+    const wishlist = createWishlistStore({ account });
+    wishlist.hydrate();
+    await wishlist.signIn();
+
+    saved(['x']);
+    window.dispatchEvent(new StorageEvent('storage', { key: WISHLIST_KEY }));
+
+    expect(wishlist.items.value).toEqual(['d']);
+    wishlist.release();
+  });
+
+  it('signed out again, it is the browser list: the account’s favourites are not copied', async () => {
+    saved(['a']);
+    const { account } = fakeAccount(['d']);
+    const wishlist = createWishlistStore({ account });
+    await wishlist.signIn();
+    expect(wishlist.items.value).toEqual(['a', 'd']);
+
+    wishlist.signOut();
+
+    expect(wishlist.source.value).toBe('browser');
+    expect(wishlist.items.value).toEqual([]);
+    wishlist.toggle('b');
+    expect(stored()).toEqual(['b']);
+    expect(account.add).toHaveBeenCalledTimes(1);
   });
 });

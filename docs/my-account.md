@@ -86,24 +86,29 @@ it (`EldraAccountSession`) and checks the answer: anything but a signed-in user 
 A relative `apiBaseUrl` such as `/_eldra/api` is resolved against the page's origin, so it works in
 a browser only. Give an absolute URL anywhere else.
 
-`client.account` (web contract 6.43.0; saved cards 6.45.0) is the signed-in customer's own data.
+`client.account` (web contract 6.43.0; saved cards 6.45.0; favourites and the cart at sign-in
+6.46.0) is the signed-in customer's own data.
 Its types come from the generated contract, like every other response.
 
-| Method                                     | Route                                      |
-| ------------------------------------------ | ------------------------------------------ |
-| `me()`                                     | `GET /account/v1/me`                       |
-| `updateMe({ firstName, lastName, phone })` | `PATCH /account/v1/me`                     |
-| `deleteMe()`                               | `DELETE /account/v1/me`                    |
-| `addresses()`                              | `GET /account/v1/addresses`                |
-| `createAddress(input)`                     | `POST /account/v1/addresses`               |
-| `updateAddress(id, input)`                 | `PATCH /account/v1/addresses/{addressId}`  |
-| `deleteAddress(id)`                        | `DELETE /account/v1/addresses/{addressId}` |
-| `cards()`                                  | `GET /account/v1/cards`                    |
-| `deleteCard(id)`                           | `DELETE /account/v1/cards/{cardId}`        |
-| `orders({ kind, page, pageSize })`         | `GET /account/v1/orders`                   |
-| `order(id)`                                | `GET /account/v1/orders/{orderId}`         |
-| `requestPasswordMail()`                    | `POST /account/v1/password`                |
-| `signOutEverywhere()`                      | `POST /account/v1/sign-out-everywhere`     |
+| Method                                        | Route                                       |
+| --------------------------------------------- | ------------------------------------------- |
+| `me()`                                        | `GET /account/v1/me`                        |
+| `updateMe({ firstName, lastName, phone })`    | `PATCH /account/v1/me`                      |
+| `deleteMe()`                                  | `DELETE /account/v1/me`                     |
+| `addresses()`                                 | `GET /account/v1/addresses`                 |
+| `createAddress(input)`                        | `POST /account/v1/addresses`                |
+| `updateAddress(id, input)`                    | `PATCH /account/v1/addresses/{addressId}`   |
+| `deleteAddress(id)`                           | `DELETE /account/v1/addresses/{addressId}`  |
+| `cards()`                                     | `GET /account/v1/cards`                     |
+| `deleteCard(id)`                              | `DELETE /account/v1/cards/{cardId}`         |
+| `orders({ kind, page, pageSize })`            | `GET /account/v1/orders`                    |
+| `order(id)`                                   | `GET /account/v1/orders/{orderId}`          |
+| `requestPasswordMail()`                       | `POST /account/v1/password`                 |
+| `signOutEverywhere()`                         | `POST /account/v1/sign-out-everywhere`      |
+| `favourites()`                                | `GET /account/v1/favourites`                |
+| `addFavourite(productId, { variantId? })`     | `PUT /account/v1/favourites/{productId}`    |
+| `deleteFavourite(productId)`                  | `DELETE /account/v1/favourites/{productId}` |
+| `mergeCart({ cartId?, cartToken?, locale? })` | `POST /account/v1/cart/merge`               |
 
 `me()` says how the login signs in, `signInMethod: 'CODE' | 'PASSWORD'`, once the platform's
 contract carries it. Only a `PASSWORD` login (a business login) has a password, so only it is
@@ -113,9 +118,11 @@ offered `requestPasswordMail()`; for a `CODE` login the route refuses with
 `cards()` lists the cards the person saved on the payment provider's page when they paid signed in,
 with a provider that keeps saved cards (Straumur), as `{ data }`, newest first, `[]` for none. A
 guest checkout never saves one. Each card is
-`{ id, brand, last4, expiryMonth, expiryYear, createdAt }` and never a card number or a token: `brand` is the provider's code (`VI` for Visa, `MC` for
-Mastercard) and `last4` the last four digits, each empty when unknown, and `expiryMonth` and
-`expiryYear` are 0 when unknown. `deleteCard(id)` tells the provider first, so the card is no longer
+`{ id, brand, last4, expiryMonth, expiryYear, createdAt }` and never a card number or a token.
+`brand` is one set for every payment provider (contract 6.46.0): `VISA`, `MASTERCARD`,
+`AMERICAN_EXPRESS`, `MAESTRO`, `DISCOVER`, `DINERS_CLUB`, `JCB` or `UNIONPAY`, and `''` when
+unknown; show a value you do not know as an unknown brand, as the platform may add one. `last4` is
+the last four digits, empty when unknown, and `expiryMonth` and `expiryYear` are 0 when unknown. `deleteCard(id)` tells the provider first, so the card is no longer
 offered at checkout. Cards are the person's own, not a customer's, so they take no `X-Customer-Id`.
 
 `kind: 'ORDER'` (the default) is web orders and purchases in the shop; `kind: 'SALES_ORDER'` is a
@@ -136,8 +143,11 @@ Refusals are `EldraHttpError`s; branch on `errorId`:
 | 409    | `ACCOUNT_ADDRESS_LIMIT`, `LOCATION_MANAGED_BY_SOURCE`                                       | Too many addresses; an address the shop's books keep.              |
 | 409    | `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED` | The account cannot be deleted here; the shop can. Nothing changed. |
 | 409    | `ACCOUNT_SIGNS_IN_WITH_CODE`                                                                | A password mail for a login that signs in with a code by email.    |
+| 409    | `ACCOUNT_FAVOURITE_LIMIT`                                                                   | A new favourite on a full list; `errors.limit` is the limit (500). |
 | 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                            |
 | 503    | `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`                                                   | The provider did not remove the card, so it stays: try again.      |
+
+The cart step's own refusals are in [Favourites and the cart at sign-in](#favourites-and-the-cart-at-sign-in).
 
 Order, checkout and payment calls are not part of the SDK: they stay in the platform's hosted
 checkout, which gets the session by the handoff below.
@@ -176,7 +186,108 @@ page already knows is signed in is taken over: it asks for a code and goes to th
 the plain link when there is no code, the call fails or it takes more than five seconds. One code is
 asked for at a time, so a double click goes once. Every other click is the link's own. Blocks call
 `useStorefront().cart.goToCheckout(event)` (`app/storefront/checkout.ts`); the storefront reads the
-session once a cart has a checkout link, unless something on the page has read it already.
+session once per page load where the site signs anyone in (below), so it knows by the time of the
+click.
+
+### Favourites and the cart at sign-in
+
+A shopper builds a cart and a list of favourites before signing in, on whatever device is at hand.
+Signing in moves both onto the account, so they follow the person to the next device, and signing
+out leaves them there.
+
+**Favourites** are the person's own, whichever customer they act for (a company's shared login shares
+one list), so they take no `X-Customer-Id`. `favourites()` answers `{ data: [{ productId, variantId?,
+addedAt }] }`, newest first, and leaves out every product the shop no longer sells online; one the
+shop sells again comes back. `addFavourite` is idempotent: a product already on the list keeps its
+place and its `addedAt`, `variantId` replaces the variant kept, and leaving it out keeps it.
+`deleteFavourite` succeeds when the product was not on the list. A list holds at most 500, and a new
+product on a full one is 409 `ACCOUNT_FAVOURITE_LIMIT` with `errors.limit`. The list names product
+ids only: read the products with the product list's `filter=id:in:<ids>`.
+
+A storefront that keeps a favourites list of its own for a signed-out visitor adds it to the account
+at sign-in, then reads and writes the account while the person is signed in:
+
+```ts
+const { data: kept } = await client.account.favourites();
+const onAccount = new Set(kept.map((favourite) => favourite.productId));
+for (const productId of browserList.filter((id) => !onAccount.has(id)).reverse()) {
+  try {
+    await client.account.addFavourite(productId);
+  } catch (error) {
+    if (isEldraError(error, 'ACCOUNT_FAVOURITE_LIMIT')) break; // say once that the list is full
+    throw error;
+  }
+}
+```
+
+Add the oldest first, so the product saved last is the newest on the account as well.
+
+**The cart** step is `mergeCart`: call it once the shopper has signed in, and again after they switch
+the customer they act for. It acts for the active customer, so a login that buys for several sends
+`X-Customer-Id`. The account's cart is that customer's open cart that changed last.
+
+- **With the cart on screen** (`cartId`; its token goes as `X-Cart-Token`, which the client sends
+  from the tokens it kept when `cartToken` is left out), the account's cart is merged into it and
+  closed: a variant on both adds up, and the cart keeps its id, currency and codes and becomes the
+  customer's. Keep using the same id.
+- **With no cart on screen**, as on a new device, `cart` is the account's own cart with a new
+  `accessToken`, which the client keeps as it keeps a new cart's. Keep its id the way you keep a new
+  cart's. Another device's token for that cart stops working; signed in, that device needs none.
+  `cart` is absent when the account has no cart.
+
+```ts
+const merge = await client.account.mergeCart({ cartId: keptCartId ?? undefined, locale: 'is-IS' });
+if (!merge.paymentPending && merge.cart) rememberCartId(merge.cart.id);
+if (merge.leftOut.length > 0) tellTheShopper(merge.leftOut); // once
+```
+
+The answer is `{ cart?, merged, paymentPending, leftOut }`. `leftOut` lists the account's lines that
+could not be added, each `{ productId, variantId, quantity, title, reason }`, the title in `locale`;
+tell the shopper once. `reason` is `NOT_SOLD_IN_CURRENCY` (the cart's currency), `UNAVAILABLE` (the
+shop no longer sells it) or `INSUFFICIENT_STOCK`. While either cart has an order waiting for payment
+nothing is merged: `paymentPending` is true, the cart sent was only made the customer's, and there is
+nothing new to take up or to tell the shopper. Calling it again is harmless.
+
+| Status | `errorId`                                               | What to do                                                                                   |
+| ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 404    | `CART_NOT_FOUND`                                        | The cart on screen is gone (or its token is wrong): drop it and call again without `cartId`. |
+| 403    | `CART_ACCESS_DENIED`                                    | The cart on screen is another customer's: drop it and call again without `cartId`.           |
+| 409    | `CART_CUSTOMER_UNAVAILABLE`, `CART_CUSTOMER_PRICES_OFF` | The cart cannot be this customer's, as a cart write would answer. Keep the cart as it is.    |
+| 503    | `CART_MERGE_UNAVAILABLE`, `CART_PRICES_UNAVAILABLE`     | Nothing changed: keep the cart and try again later.                                          |
+
+**Signing out leaves the cart with the account.** Forget the cart id and its token, and start a new
+guest cart at the next add: the old cart is the customer's now, and a guest write to it is refused.
+
+#### What the starter does
+
+The starter keeps both in step with the session (`app/storefront/accountSync.ts`). Where the site
+signs anyone in, the storefront plugin reads the session once per page load after mount, so a
+shopper who comes back from signing in to any page is caught; nothing is read where nobody can sign
+in.
+
+- **The wishlist.** Signed out, it is the browser's list, as before. At sign-in the browser's list is
+  added to the account, oldest first; a product the shop no longer sells is dropped rather than
+  sent. At the account's limit it stops and says once that the list is full and some products saved
+  on this device were not added. What it added, what was on the account already and what did not fit
+  leaves the browser; a product it could not send for another reason (a failed call) stays and is
+  added on the next page. Signed in, the header's count, the hearts and `/wishlist` show the account's
+  favourites, and a save or removal changes the list on screen at once and the account a moment
+  later; one the account refuses is undone and said (the list is full, or "could not be changed").
+  The account keeps product ids and the wishlist shows handles, so the storefront turns one into the
+  other with one catalogue read (`filter=id:in:` or `filter=slug:in:`, 50 at a time). Signed out
+  again, the wishlist is the browser's list, which the sign-in emptied: the account's favourites are
+  not copied into a browser someone else may use.
+- **The cart.** At sign-in it runs the cart step once for the person and the customer they act for,
+  with the cart the browser keeps or without one, and keeps the cart the answer names, token and
+  all. A cart on screen the platform refuses as gone or as another customer's is let go and the
+  account's own cart asked for instead. Lines left out are named once in a toast, grouped by why,
+  with View cart. On `paymentPending` nothing changes and nothing is said. A refusal that will not
+  change (409) keeps the cart and is not asked again; a 503 or a failed call keeps the cart and is
+  asked again on the next page. The browser notes that the step is done in `localStorage`
+  (`eldra.storefront.accountCart`, a short hash of the email and the customer id, never the address
+  itself). When the session answers signed out while that note is there (the shopper signed out
+  here, everywhere, or their session ended), the browser forgets the cart id and its token at once,
+  and the next add starts a new guest cart.
 
 ## Themes: the same-origin API
 
@@ -243,7 +354,7 @@ links pass the page's language as `locale`.
 password to set. When the platform does not say (`signInMethod` absent), the section stays.
 
 `account-profile` lists the person's saved cards under their details: each by brand ("Visa", or
-"Card" when the provider sent none), "ending in 1234" when the last four are known, and its expiry
+"Card" when the brand is unknown or one the theme does not name), "ending in 1234" when the last four are known, and its expiry
 (MM/YYYY) when known, with Remove behind a confirmation. A removal the provider did not make
 (`PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`) keeps the card and says to try again in a moment; a card
 already gone (`PAYMENT_SAVED_CARD_NOT_FOUND`) is taken off and the list read again. With none it

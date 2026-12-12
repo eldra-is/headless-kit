@@ -6,6 +6,8 @@ import { createCurrencyStore } from './currency';
 import { createDemoAccount, type DemoAccountMode } from './accountDemo';
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import { createHistoryStore, createWishlistStore } from './history';
+import { startAccountSync } from './accountSync';
+import type { StorefrontAccount } from './account';
 import { roundMoney } from './money';
 import { optionDisplayType } from './options';
 import {
@@ -44,6 +46,7 @@ import type {
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
+  WishlistAccount,
 } from './types';
 
 /**
@@ -1163,10 +1166,36 @@ export const DEMO_CART_LINES: StorefrontCartLine[] = [
   },
 ];
 
+/** The demo account's favourites by the fixture's own products, whose ids are their handles. */
+function demoWishlistAccount(account: StorefrontAccount): WishlistAccount {
+  const entry = (product: StorefrontProductListItem) => ({
+    handle: product.handle,
+    productId: product.productId,
+  });
+  return {
+    list: async () => {
+      const favourites = await account.favourites();
+      if (!favourites.ok) return favourites;
+      return {
+        ok: true,
+        data: favourites.data.flatMap((favourite) => {
+          const product = PRODUCTS_BY_ID.get(favourite.productId);
+          return product ? [entry(product)] : [];
+        }),
+      };
+    },
+    resolve: async (handles) =>
+      PRODUCTS.filter((product) => handles.includes(product.handle)).map(entry),
+    add: (productId) => account.addFavourite(productId),
+    remove: (productId) => account.removeFavourite(productId),
+  };
+}
+
 function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
   let lines: StorefrontCartLine[] = seedLines.map((line) => ({ ...line }));
   let discount: { code: string; amount: number } | null = null;
   let nextLineId = lines.length + 1;
+  let cartId: string | null = 'demo-cart';
   const checkoutUrl = ref<string | null>(null);
 
   function computeTotals(): StorefrontCartTotals {
@@ -1241,6 +1270,15 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       return snapshot();
     },
     checkoutUrl,
+    cartId: () => cartId,
+    // Forgetting the cart empties it, the way a new guest cart starts empty.
+    keep(id) {
+      cartId = id;
+      if (id === null) {
+        lines = [];
+        discount = null;
+      }
+    },
   };
 }
 
@@ -1575,6 +1613,12 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     commerce,
     createCartStore(createDemoCartOps(options.cartLines ?? []))
   );
+  const account = createDemoAccount({
+    mode: options.account,
+    lines: ORDER_LINES,
+  });
+  const wishlist = createWishlistStore({ account: demoWishlistAccount(account) });
+  if (typeof window !== 'undefined') startAccountSync({ account, cart, wishlist });
 
   return {
     ready: ref(true),
@@ -1586,13 +1630,10 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     search,
     orders,
     forms,
-    wishlist: createWishlistStore(),
+    wishlist,
     history: createHistoryStore({
       initialRecentlyViewed: options.recentlyViewed ?? DEFAULT_RECENTLY_VIEWED,
     }),
-    account: createDemoAccount({
-      mode: options.account,
-      lines: ORDER_LINES,
-    }),
+    account,
   };
 }

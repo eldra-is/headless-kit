@@ -8,6 +8,11 @@ import type {
   EldraAccountAddressList,
   EldraAccountAddressUpdateInput,
   EldraAccountCardList,
+  EldraAccountCartMerge,
+  EldraAccountCartMergeOptions,
+  EldraAccountFavourite,
+  EldraAccountFavouriteInput,
+  EldraAccountFavouriteList,
   EldraAccountMe,
   EldraAccountOrder,
   EldraAccountOrderList,
@@ -978,6 +983,42 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           method: 'POST',
           path: '/account/v1/sign-out-everywhere',
         });
+      },
+      favourites: (context?: EldraRequestContext) =>
+        request<EldraAccountFavouriteList>({ ...context, path: '/account/v1/favourites' }),
+      addFavourite: (
+        productId: string,
+        input?: EldraAccountFavouriteInput,
+        context?: EldraRequestContext
+      ) =>
+        request<EldraAccountFavourite>({
+          ...context,
+          method: 'PUT',
+          path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
+          body: input,
+        }),
+      deleteFavourite: async (productId: string, context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'DELETE',
+          path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
+        });
+      },
+      // The cart's token goes in the header (the path names no cart), and the account's cart comes
+      // back with a new one, kept like a new cart's.
+      mergeCart: (
+        { cartId, cartToken, locale }: EldraAccountCartMergeOptions = {},
+        context?: EldraRequestContext
+      ) => {
+        const token = cartToken ?? (cartId && cartTokens?.read(cartId));
+        return request<EldraAccountCartMerge>({
+          ...context,
+          method: 'POST',
+          path: '/account/v1/cart/merge',
+          query: { locale },
+          headers: mergeHeaders(context?.headers, token ? { 'X-Cart-Token': token } : undefined),
+          body: { cartId },
+        }).then((merge) => (rememberCartToken((merge as { cart?: unknown } | null)?.cart), merge));
       },
     },
     inventory: {

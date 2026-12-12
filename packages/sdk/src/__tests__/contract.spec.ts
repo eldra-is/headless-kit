@@ -11,6 +11,11 @@ import type {
   EldraCustomerLocationList,
   EldraAccountCard,
   EldraAccountCardList,
+  EldraAccountCartLeftOutLine,
+  EldraAccountCartMerge,
+  EldraAccountFavourite,
+  EldraAccountFavouriteInput,
+  EldraAccountFavouriteList,
   EldraAccountMe,
   EldraAccountOrder,
   EldraAccountProfileInput,
@@ -51,6 +56,11 @@ describe('eldra sdk without generated contract types', () => {
     expectTypeOf<EldraAccountOrder>().toBeUnknown();
     expectTypeOf<EldraAccountCardList>().toBeUnknown();
     expectTypeOf<EldraAccountCard>().toBeUnknown();
+    expectTypeOf<EldraAccountFavouriteList>().toBeUnknown();
+    expectTypeOf<EldraAccountFavourite>().toBeUnknown();
+    expectTypeOf<EldraAccountFavouriteInput>().toEqualTypeOf<Record<string, unknown>>();
+    expectTypeOf<EldraAccountCartMerge>().toBeUnknown();
+    expectTypeOf<EldraAccountCartLeftOutLine>().toBeUnknown();
     expectTypeOf<EldraAccountProfileInput>().toEqualTypeOf<Record<string, unknown>>();
     expectTypeOf<EldraShopUser>().toBeUnknown();
     expectTypeOf<EldraCustomerMembership>().toBeUnknown();
