@@ -42,6 +42,16 @@ export const LIVE_QUANTITY_ATTRIBUTE = 'data-eldra-quantity';
 export const LIVE_SALE_ATTRIBUTE = 'data-eldra-sale';
 /** Whether that record is on sale, `true` or `false`; a router rewrites it, styles key off it. */
 export const LIVE_ON_SALE_ATTRIBUTE = 'data-eldra-on-sale';
+/**
+ * An element whose whole text is a sale's rounded percentage, `−20%` (`livePercentOffAttributes`):
+ * `<kind>:<id>:<price field it compares>`. A router writes it from the live values on a sale.
+ */
+export const LIVE_PERCENT_OFF_ATTRIBUTE = 'data-eldra-percent-off';
+/**
+ * A part shown only when the record is (`true`) or is not (`false`) sold in the page's currency
+ * (`liveSoldAttributes`): `<kind>:<id>:<true|false>`. A router sets or removes `hidden` on it.
+ */
+export const LIVE_SOLD_ATTRIBUTE = 'data-eldra-sold';
 /** An element whose whole text is one text per currency (`currencyTextAttributes`). */
 export const CURRENCY_TEXT_ATTRIBUTE = 'data-eldra-by-currency';
 /** The `<script type="application/json">` holding the page's sentences per currency. */
@@ -242,6 +252,81 @@ export function parseLiveSaleMarker(
   return { kind: kind as LiveKind, id, field };
 }
 
+/**
+ * A sale's rounded percentage off, `Math.round(saving / compareAt * 100)`, or `null` when the values
+ * are not a sale or it rounds to 0 — the rule a router writes a `data-eldra-percent-off` element's
+ * text with, and `@eldrajs/ui`'s `ProductCard` its sale badge's.
+ */
+export function livePercentOff(values: LiveSaleValues, field: LiveSaleField): number | null {
+  const saving = liveSaving(values, field);
+  const compareAt = values.compareAt;
+  if (saving === null || typeof compareAt !== 'number' || compareAt <= 0) return null;
+  const percent = Math.round((saving / compareAt) * 100);
+  return percent > 0 ? percent : null;
+}
+
+/** A percentage off as a badge reads it: `−20%`, with a real minus sign (U+2212). */
+export function percentOffText(percent: number): string {
+  return `\u2212${percent}%`;
+}
+
+/** What a percentage-off element carries: the record and the price it compares. */
+export interface LivePercentOffInput {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+}
+
+/**
+ * The attribute for an element whose whole text is a sale's percentage off (`percentOffText`), a
+ * card's "−20%" badge: a router serving the page in another currency writes the text from the live
+ * values on a sale and keeps the baked text otherwise, so the element also carries the sale marker
+ * (`liveSaleAttributes`) and is hidden off a sale (WS-1943). `{}` when unmarkable.
+ */
+export function livePercentOffAttributes(input: LivePercentOffInput): Record<string, string> {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
+  if (input.field !== 'price' && input.field !== 'minPrice') return {};
+  return { [LIVE_PERCENT_OFF_ATTRIBUTE]: `${input.kind}:${input.id}:${input.field}` };
+}
+
+/** What a part shown by whether the record is sold in the page's currency carries. */
+export interface LiveSoldInput {
+  kind: LiveKind;
+  id: string;
+  /** `true`: shown when the record is sold in the page's currency (its price, Add to cart); `false`: when it is not (a "Not available in EUR" line). */
+  when: boolean;
+}
+
+/**
+ * The attribute for a part shown only when the record is (`when: true`) or is not (`when: false`)
+ * sold in the page's currency. Both parts are always rendered and the one that does not apply
+ * carries `hidden`, bound by the component (`liveSoldHidden`), so the markup is the same in every
+ * currency; a router serving the page in another currency sets or removes `hidden` from what the
+ * live values say (WS-1943). Beside `data-eldra-by-currency` only the text is that attribute's;
+ * `hidden` is this one's. `{}` when unmarkable.
+ */
+export function liveSoldAttributes(input: LiveSoldInput): Record<string, string> {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
+  return { [LIVE_SOLD_ATTRIBUTE]: `${input.kind}:${input.id}:${String(input.when)}` };
+}
+
+/** Whether a part marked `when` is hidden for a record that is (`sold`) or is not sold in the page's currency. */
+export function liveSoldHidden(when: boolean, sold: boolean): boolean {
+  return when !== sold;
+}
+
+/** The inverse of a sold marker: `null` for anything but `<kind>:<id>:<true|false>`. */
+export function parseLiveSoldMarker(
+  value: string
+): { kind: LiveKind; id: string; when: boolean } | null {
+  const parts = value.split(':');
+  if (parts.length !== 3) return null;
+  const [kind, id, when] = parts as [string, string, string];
+  if (!KINDS.has(kind) || !ID_PATTERN.test(id)) return null;
+  if (when !== 'true' && when !== 'false') return null;
+  return { kind: kind as LiveKind, id, when: when === 'true' };
+}
+
 const CURRENCY_CODE = /^[A-Z]{3}$/;
 
 /**
@@ -347,7 +432,8 @@ export interface LiveIds {
   variant: string[];
 }
 
-const MARKER_IN_HTML = /\sdata-eldra-(live|sale)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+const MARKER_IN_HTML =
+  /\sdata-eldra-(live|sale|percent-off|sold)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 
 /** Every product and variant id a rendered HTML document marks, read with no DOM. */
 export function collectLiveIds(html: string): LiveIds {
@@ -355,7 +441,12 @@ export function collectLiveIds(html: string): LiveIds {
   const variant = new Set<string>();
   for (const match of html.matchAll(MARKER_IN_HTML)) {
     const value = match[2] ?? match[3] ?? match[4] ?? '';
-    const parsed = match[1] === 'live' ? parseLiveMarker(value) : parseLiveSaleMarker(value);
+    const parsed =
+      match[1] === 'live'
+        ? parseLiveMarker(value)
+        : match[1] === 'sold'
+          ? parseLiveSoldMarker(value)
+          : parseLiveSaleMarker(value);
     if (parsed === null) continue;
     (parsed.kind === 'product' ? product : variant).add(parsed.id);
   }

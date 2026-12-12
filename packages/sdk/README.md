@@ -173,6 +173,8 @@ too:
 | `data-eldra-sale`                                                | each part shown only on a sale              | `<kind>:<id>:<price\|minPrice>`, the price it is measured by  |
 | `data-eldra-on-sale`                                             | beside `data-eldra-sale`                    | `true` or `false`; the router rewrites it, styles key off it  |
 | `data-eldra-by-currency`                                         | an element whose whole text is per currency | JSON, a text per currency code; a currency with none hides it |
+| `data-eldra-percent-off`                                         | an element whose whole text is `−N%`        | `<kind>:<id>:<price\|minPrice>`, the price it is measured by  |
+| `data-eldra-sold`                                                | a part shown only if sold, or only if not   | `<kind>:<id>:<true\|false>`; the router sets `hidden`         |
 | `<script type="application/json" data-eldra-currency-sentences>` | the page's `<head>`                         | `{"version":1,"sentences":[{"text","by":{"EUR":…}}]}`         |
 
 - A sale part is **always rendered** with a sale marker and hidden by `data-eldra-on-sale="false"`,
@@ -181,9 +183,22 @@ too:
 - `data-eldra-by-currency` holds the text for every currency (`currencyTextAttributes`): the code a
   currency picker shows, its name. The router replaces the element's text with the visitor's
   currency's, or adds `hidden` when it has none.
+- `data-eldra-percent-off` is on the element whose whole text is a sale's rounded percentage, a
+  card's "−20%" badge (`livePercentOffAttributes`). On a sale the router writes `−N%`, N being
+  `Math.round(saving / compareAt * 100)` (`livePercentOff`, `percentOffText`); otherwise it keeps
+  the baked text. The badge also carries the sale marker, so it is hidden off a sale.
+- `data-eldra-sold` is on a part shown only when the record **is** (`true`) or **is not**
+  (`false`) sold in the page's currency: a price and an Add to cart button, a "Not available in
+  EUR" line (`liveSoldAttributes`). Both are rendered, the one that does not apply with `hidden`
+  (`liveSoldHidden`), and the router sets or removes `hidden` from the live values (a record not
+  sold in a currency is answered in the store's own). An element may carry it beside
+  `data-eldra-by-currency`; then the texts set only the text, and the sold marker alone decides
+  `hidden`.
 - A merchant's sentence holding a price token is plain text with no element of its own, so the page
   lists each in its `<head>` as written in the page's currency and in every other
-  (`currencySentencesJson`), and the router replaces one with the other in the page's text.
+  (`currencySentencesJson`), and the router replaces one with the other in the page's text and in
+  its `alt`, `title`, `aria-label` and `placeholder` attributes. A rich-text `price` node has an
+  element, so it is a `data-eldra-by-currency` span instead.
 - The router says which currency it wrote the page in with `window.__ELDRA_CURRENCY__`
   (`SERVED_CURRENCY_GLOBAL`), so the app hydrates in that currency rather than the one it was built in.
 

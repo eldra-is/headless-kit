@@ -8,13 +8,19 @@ import {
   liveMarker,
   liveMoneyAttributes,
   liveOnSale,
+  livePercentOff,
+  livePercentOffAttributes,
   liveSaleAttributes,
   liveSaving,
+  liveSoldAttributes,
+  liveSoldHidden,
   liveStateAttributes,
   parseCurrencySentences,
   parseCurrencyTexts,
   parseLiveMarker,
   parseLiveSaleMarker,
+  parseLiveSoldMarker,
+  percentOffText,
 } from '../live';
 
 describe('formatMinorAmount', () => {
@@ -208,6 +214,53 @@ describe('a page served in another currency (WS-1943)', () => {
     ]);
     expect(currencySentencesJson([])).toBeNull();
     expect(parseCurrencySentences({ version: 2, sentences: [] })).toBeNull();
+  });
+
+  it('rounds a sale to its percentage off, and is null off a sale or at 0', () => {
+    expect(livePercentOff({ price: 4800, compareAt: 6000 }, 'price')).toBe(20);
+    // A product's `price` falls back to its `minPrice`; a card's `minPrice` does not take `price`.
+    expect(livePercentOff({ minPrice: 4800, compareAt: 6000 }, 'price')).toBe(20);
+    expect(livePercentOff({ price: 4800, compareAt: 6000 }, 'minPrice')).toBeNull();
+    expect(livePercentOff({ price: 6667, compareAt: 10000 }, 'price')).toBe(33);
+    expect(livePercentOff({ price: 9999, compareAt: 10000 }, 'price')).toBeNull();
+    expect(livePercentOff({ price: 6000, compareAt: 6000 }, 'price')).toBeNull();
+    expect(livePercentOff({ price: 6000, compareAt: null }, 'price')).toBeNull();
+    expect(percentOffText(20)).toBe('\u221220%');
+  });
+
+  it('marks a percentage off with the price it compares', () => {
+    expect(livePercentOffAttributes({ kind: 'product', id: 'p1', field: 'minPrice' })).toEqual({
+      'data-eldra-percent-off': 'product:p1:minPrice',
+    });
+    expect(livePercentOffAttributes({ kind: 'product', id: 'a b', field: 'price' })).toEqual({});
+  });
+
+  it('marks a part by whether the record is sold in the page’s currency', () => {
+    expect(liveSoldAttributes({ kind: 'product', id: 'p1', when: true })).toEqual({
+      'data-eldra-sold': 'product:p1:true',
+    });
+    expect(liveSoldAttributes({ kind: 'variant', id: 'v1', when: false })).toEqual({
+      'data-eldra-sold': 'variant:v1:false',
+    });
+    expect(liveSoldAttributes({ kind: 'product', id: 'a:b', when: true })).toEqual({});
+    expect(liveSoldHidden(true, true)).toBe(false);
+    expect(liveSoldHidden(true, false)).toBe(true);
+    expect(liveSoldHidden(false, false)).toBe(false);
+    expect(liveSoldHidden(false, true)).toBe(true);
+    expect(parseLiveSoldMarker('product:p1:false')).toEqual({
+      kind: 'product',
+      id: 'p1',
+      when: false,
+    });
+    expect(parseLiveSoldMarker('product:p1:yes')).toBeNull();
+  });
+
+  it('collects the ids a sold or percentage-off part names', () => {
+    expect(
+      collectLiveIds(
+        '<p data-eldra-sold="product:p8:false" hidden></p><span data-eldra-percent-off="product:p9:minPrice">−20%</span>'
+      )
+    ).toEqual({ product: ['p8', 'p9'], variant: [] });
   });
 
   it('collects the ids a sale part names', () => {
