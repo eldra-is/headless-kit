@@ -78,6 +78,33 @@ describe('CurrencyPicker', () => {
     wrapper.unmount();
   });
 
+  it('marks the closed value with its text in every currency, for a router (WS-1943)', () => {
+    const plain = mountWith(CurrencyPicker, {
+      props: { currencies: ['ISK', 'EUR'], modelValue: 'ISK' },
+    });
+    const value = plain.get('[data-eldra-by-currency]');
+    expect(value.text()).toBe('ISK');
+    expect(JSON.parse(value.attributes('data-eldra-by-currency')!)).toEqual({
+      EUR: 'EUR',
+      ISK: 'ISK',
+    });
+    plain.unmount();
+
+    const slotted = mountWith(CurrencyPicker, {
+      props: { currencies: ['ISK', 'EUR'], modelValue: 'ISK' },
+      slots: {
+        value:
+          '<template #value="{ code, label, codeAttrs, labelAttrs }"><b v-bind="codeAttrs">{{ code }}</b><i v-bind="labelAttrs">{{ label }}</i></template>',
+      },
+    });
+    expect(JSON.parse(slotted.get('i').attributes('data-eldra-by-currency')!)).toEqual({
+      EUR: 'Euro (EUR)',
+      ISK: 'Icelandic Króna (ISK)',
+    });
+    expect(slotted.get('b').attributes('data-eldra-by-currency')).toBe('{"EUR":"EUR","ISK":"ISK"}');
+    slotted.unmount();
+  });
+
   it('draws each row through optionContent, the name and the code apart', async () => {
     const wrapper = mountWith(CurrencyPicker, {
       props: { currencies: ['ISK', 'EUR'], modelValue: 'EUR' },

@@ -5,6 +5,11 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+### Added
+
+- **A live price keeps one markup on and off sale (WS-1943).** With a `liveId`, `Price` always renders its sale parts (both hidden labels and the struck-through compare-at), each with `data-eldra-sale` and `data-eldra-on-sale`, and hides them by that attribute (`data-[eldra-on-sale=false]:hidden`); the current amount takes the sale colour from it too. A site router serving the page in another currency, where the record's sale is another, rewrites the attribute. The compare-at is marked even without one (its baked amount the price's). Without a `liveId` nothing changes.
+- `CurrencyPicker` marks its closed value with its text in every currency (`data-eldra-by-currency`), and a `value` slot gets `codeAttrs` and `labelAttrs` to bind on the element holding the code or the label, so a site router can write the picker in the visitor's currency (WS-1943).
+
 ### Fixed
 
 - `CurrencyPicker` names the selling currencies in Icelandic from its own table (the names `@eldrajs/sdk/format` has), so the server and every browser print the same names. The server named them in Icelandic and Chromium, which has no Icelandic data, in English, so every page with a picker logged a hydration mismatch (WS-1720).
