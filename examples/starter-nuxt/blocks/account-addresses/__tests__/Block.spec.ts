@@ -64,6 +64,62 @@ describe('account-addresses', () => {
     expect(wrapper.text()).toContain(enUS.account.addresses.saved);
   });
 
+  it('fills in the address from the register, as the checkout does (WS-1933)', async () => {
+    const saveAddress = vi.fn(async (_id: string | null, input: Record<string, unknown>) => ({
+      ok: true as const,
+      data: { ...input, id: 'new', isDefault: false } as never,
+    }));
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });
+    await wrapper.find('[data-account-address-add]').trigger('click');
+    await settle();
+    const dialog = wrapper.find('dialog');
+    await dialog.find('input[name="name"]').setValue('Office');
+    const street = dialog.find<HTMLInputElement>('input[name="addressLine1"]');
+    expect(street.attributes('role')).toBe('combobox');
+    expect(street.attributes('autocomplete')).toBe('address-line1');
+    street.element.focus();
+    await street.setValue('Bæjarl');
+    // The typing pause, then the answer.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await settle();
+    const panel = document.getElementById(`${street.attributes('id')}-panel`);
+    expect(panel?.textContent).toContain('Bæjarlind 8');
+    expect(panel?.textContent).toContain('201 Kópavogur');
+    street.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await settle();
+    street.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    expect(dialog.find<HTMLInputElement>('input[name="postalCode"]').element.value).toBe('201');
+    expect(dialog.find<HTMLInputElement>('input[name="city"]').element.value).toBe('Kópavogur');
+    expect(await axe(dialog.element)).toHaveNoViolations();
+    await dialog.find('form').trigger('submit');
+    await settle();
+    expect(saveAddress).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({
+        addressLine1: 'Bæjarlind 8',
+        postalCode: '201',
+        city: 'Kópavogur',
+        countryCode: 'IS',
+      })
+    );
+  });
+
+  it('names the town of a typed postcode, and never replaces one typed by hand', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock);
+    await wrapper.find('[data-account-address-add]').trigger('click');
+    await settle();
+    const dialog = wrapper.find('dialog');
+    const city = dialog.find<HTMLInputElement>('input[name="city"]');
+    await dialog.find('input[name="postalCode"]').setValue('600');
+    await settle();
+    expect(city.element.value).toBe('Akureyri');
+    await city.setValue('Oddeyri');
+    await dialog.find('input[name="postalCode"]').setValue('101');
+    await settle();
+    expect(city.element.value).toBe('Oddeyri');
+  });
+
   it('needs a name, and focuses it', async () => {
     const saveAddress = vi.fn();
     const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });

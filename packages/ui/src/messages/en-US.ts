@@ -598,6 +598,16 @@ export const enUS = {
   phoneInvalid: (country: string) => `Enter a valid phone number for ${country}.`,
   /** `phoneRule`: the same, when no country is known for the number. */
   phoneInvalidNumber: 'Enter a valid phone number.',
+  /** `AddressFields`: the country's label. */
+  addressCountry: 'Country',
+  /** `AddressFields`: the street and house's label. */
+  addressStreet: 'Address',
+  /** `AddressFields`: the postcode's label. */
+  addressPostcode: 'Postcode',
+  /** `AddressFields`: the town's label. */
+  addressCity: 'Town',
+  /** `AddressFields`: the credit under the address suggestions, which the register's terms require. */
+  addressSource: 'Based on information from HMS',
   /** `FieldUnitInput` and `FieldCurrencyInput`: the text in the field cannot be read as a number. */
   amountNotANumber: 'Enter a number.',
   /** The same, for a fraction in a field that takes whole numbers (a currency without decimals). */

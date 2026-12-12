@@ -8,6 +8,7 @@
 // own alphabetical position rather than beside the sibling component that shares their file.
 export { default as Accordion } from './components/accordion/Accordion.vue';
 export { default as AccordionItem } from './components/accordion/AccordionItem.vue';
+export { default as AddressFields } from './components/address-fields/AddressFields.vue';
 export { default as Autocomplete } from './components/autocomplete/Autocomplete.vue';
 export { default as Avatar } from './components/avatar/Avatar.vue';
 export { default as AvatarGroup } from './components/avatar/AvatarGroup.vue';
@@ -85,6 +86,11 @@ export type {
   AccordionPart,
   AccordionProps,
 } from './components/accordion/types';
+export type {
+  AddressField,
+  AddressFieldsPart,
+  AddressFieldsProps,
+} from './components/address-fields/types';
 export type {
   AppliedFilter,
   FilterFacet,
@@ -440,6 +446,15 @@ export {
   type UsePopoverOptions,
   type UsePopoverReturn,
 } from './components/select/usePopover';
+// Address autofill on any form (WS-1933): the street's suggestions, the postcode a picked address
+// fills in and the town a postcode names. `AddressFields` is drawn from it; a form with its own
+// fields (a vee-validate form) uses it directly, so the rules are one copy.
+export {
+  suggestionPlace,
+  useAddressAutofill,
+  type UseAddressAutofillOptions,
+  type UseAddressAutofillReturn,
+} from './components/address-fields/useAddressAutofill';
 // An Eldra form's state, checks, honeypot, Turnstile and submission; `SiteForm` is drawn from it.
 export {
   useSiteForm,

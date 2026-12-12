@@ -1,10 +1,13 @@
 import { shallowRef, type Ref } from 'vue';
 import {
+  createAddressLookup,
   createEldraAccountSession,
+  ELDRA_SAME_ORIGIN_LOOKUP_PATH,
   EldraHttpError,
   isReauthRequired,
   type EldraAccountSession,
   type EldraAccountSessionClient,
+  type EldraAddressLookup,
   type EldraClient,
 } from '@eldrajs/sdk';
 import type { StorefrontMedia } from './types';
@@ -257,6 +260,11 @@ export interface StorefrontAccount {
     input: AccountAddressInput
   ): Promise<AccountResult<AccountAddress>>;
   deleteAddress(id: string): Promise<AccountResult<null>>;
+  /**
+   * The register's postcode and address reads on this site's own host (`/_eldra/postcodes`,
+   * `/_eldra/addresses`), for `AddressFields`; `null` where the site is not behind Eldra's router.
+   */
+  addressLookup: EldraAddressLookup | null;
   /** The person's saved cards, newest first; `[]` for none. */
   cards(): Promise<AccountResult<AccountCard[]>>;
   /**
@@ -697,6 +705,10 @@ export function createGatewayAccount(
 
   return {
     available: options.available,
+    // The router serves the reads beside the account routes (site-deploy-worker, "Address lookup").
+    addressLookup: options.available
+      ? createAddressLookup({ baseUrl: ELDRA_SAME_ORIGIN_LOOKUP_PATH })
+      : null,
     signInUnavailable,
     session,
     loadSession,

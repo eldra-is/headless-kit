@@ -384,6 +384,13 @@ The sign-in button is also the way to make an account, so there is no register p
 we'll create one for you."; turn it on for a shop whose registration is open. The starter's sign-in
 links pass the page's language as `locale`.
 
+`account-addresses` draws its address with `@eldrajs/ui`'s `AddressFields`, so typing an address
+in Iceland works as at the hosted checkout: the street offers addresses from the register, a picked
+address fills in its postcode and a postcode its town. The reads are the site router's
+`/_eldra/postcodes` and `/_eldra/addresses` (`addressLookup` on the account, `null` where there is no
+router); a site of your own reads the hosted checkout's host instead (`createAddressLookup` without
+`baseUrl`, [Helpers](sdk/helpers.md#address-lookup)).
+
 `account-profile` shows its password section ("Email me a link") only to a login whose
 `signInMethod` is `PASSWORD`, a business login; a personal login, which signs in with a code, has no
 password to set. When the platform does not say (`signInMethod` absent), the section stays.

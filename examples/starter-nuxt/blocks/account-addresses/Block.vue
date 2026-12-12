@@ -7,6 +7,7 @@
  */
 import { computed, nextTick, reactive, ref, watch, type Component } from 'vue';
 import {
+  AddressFields,
   Badge,
   Button,
   Checkbox,
@@ -19,7 +20,6 @@ import {
   Input,
   Notice,
   Section,
-  Select,
   VisuallyHidden,
   type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
@@ -144,6 +144,27 @@ const AUTOCOMPLETE: Record<TextField, string> = {
   phone: 'tel',
 };
 
+/** `AddressFields` names its four fields its own way; the form posts them under the API's names. */
+const ADDRESS_NAMES = {
+  country: 'countryCode',
+  street: 'addressLine1',
+  postcode: 'postalCode',
+  city: 'city',
+} as const;
+const addressIds = computed(() => ({
+  country: fieldId('country'),
+  street: fieldId('addressLine1'),
+  postcode: fieldId('postalCode'),
+  city: fieldId('city'),
+}));
+// The labels stay the theme's own texts, so Studio's Theme texts can still change them.
+const addressMessages = computed(() => ({
+  addressCountry: t('account.addresses.country'),
+  addressStreet: t('account.addresses.addressLine1'),
+  addressPostcode: t('account.addresses.postalCode'),
+  addressCity: t('account.addresses.city'),
+}));
+
 const dialogOpen = ref(false);
 const editingId = ref<string | null>(null);
 const form = reactive<AccountAddressInput & { isDefault: boolean }>({
@@ -176,6 +197,12 @@ function openForm(address: AccountAddress | null, event?: Event): void {
   formError.value = '';
   dialogOpen.value = true;
 }
+
+const addressErrors = computed(() => ({
+  street: fieldErrors.addressLine1,
+  postcode: fieldErrors.postalCode,
+  city: fieldErrors.city,
+}));
 
 function setField(field: TextField, value: string): void {
   form[field] = value;
@@ -439,29 +466,35 @@ async function remove(): Promise<void> {
               @update:model-value="setField('name', $event)"
             />
           </FieldWrapper>
-          <FieldWrapper
-            v-for="field in ['addressLine1', 'addressLine2', 'postalCode', 'city'] as const"
-            :id="fieldId(field)"
-            :key="field"
-            :label="t(`account.addresses.${field}`)"
-            :full="field === 'addressLine1' || field === 'addressLine2'"
-            :error="fieldErrors[field]"
+          <AddressFields
+            :country="form.countryCode"
+            :street="form.addressLine1"
+            :postcode="form.postalCode"
+            :city="form.city"
+            :countries="countryOptions"
+            :lookup="account.addressLookup"
+            :names="ADDRESS_NAMES"
+            :ids="addressIds"
+            :errors="addressErrors"
+            :messages="addressMessages"
+            @update:country="form.countryCode = $event || 'IS'"
+            @update:street="setField('addressLine1', $event)"
+            @update:postcode="setField('postalCode', $event)"
+            @update:city="setField('city', $event)"
           >
-            <Input
-              :model-value="form[field]"
-              :name="field"
-              :autocomplete="AUTOCOMPLETE[field]"
-              @update:model-value="setField(field, $event)"
-            />
-          </FieldWrapper>
-          <FieldWrapper :id="fieldId('country')" :label="t('account.addresses.country')">
-            <Select
-              :model-value="form.countryCode"
-              name="countryCode"
-              :options="countryOptions"
-              @update:model-value="form.countryCode = $event ?? 'IS'"
-            />
-          </FieldWrapper>
+            <FieldWrapper
+              :id="fieldId('addressLine2')"
+              :label="t('account.addresses.addressLine2')"
+              :error="fieldErrors.addressLine2"
+            >
+              <Input
+                :model-value="form.addressLine2"
+                name="addressLine2"
+                :autocomplete="AUTOCOMPLETE.addressLine2"
+                @update:model-value="setField('addressLine2', $event)"
+              />
+            </FieldWrapper>
+          </AddressFields>
           <FieldWrapper
             :id="fieldId('phone')"
             :label="t('account.addresses.phone')"
