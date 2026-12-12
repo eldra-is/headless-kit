@@ -170,7 +170,7 @@ describe('newsletter block', () => {
     expect(id).toBeTruthy();
     const label = wrapper.find(`label[for="${id}"]`);
     expect(label.exists()).toBe(true);
-    expect(label.text()).toBe(mock.fieldLabel);
+    expect(label.text()).toBe(enUS.newsletter.emailLabel);
     // The placeholder text is a different string from the label — never standing in for it.
     expect(label.text()).not.toBe(input.attributes('placeholder'));
   });
@@ -274,7 +274,7 @@ describe('newsletter block', () => {
       expect(wrapper.find('form').exists()).toBe(false);
 
       const status = wrapper.find('[role="status"]');
-      expect(status.text()).toContain(mock.successTitle);
+      expect(status.text()).toContain(enUS.newsletter.successTitle);
       expect(status.text()).toContain(mock.successText);
       expect(status.attributes('tabindex')).toBe('-1');
       expect(document.activeElement).toBe(status.element);
@@ -332,7 +332,7 @@ describe('newsletter block', () => {
 
       deferred.resolve({ ok: true });
       await flushPromises();
-      expect(wrapper.get('[role="status"]').text()).toContain(mock.successTitle);
+      expect(wrapper.get('[role="status"]').text()).toContain(enUS.newsletter.successTitle);
     });
   });
 
@@ -371,7 +371,7 @@ describe('newsletter block', () => {
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       expect(submit).toHaveBeenCalledTimes(1);
-      expect(wrapper.find('[role="status"]').text()).toContain(mock.successTitle);
+      expect(wrapper.find('[role="status"]').text()).toContain(enUS.newsletter.successTitle);
     });
   });
 

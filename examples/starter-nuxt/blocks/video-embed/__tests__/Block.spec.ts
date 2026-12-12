@@ -7,6 +7,7 @@ import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import Block from '../Block.vue';
 import mock from '../mock.json';
+import enUS from '../../../i18n/en-US.json';
 import preview from '../preview.json';
 
 // `mock.json` is the seed Studio writes on insert (no media — see `docs/starter-kit.md`);
@@ -198,7 +199,7 @@ describe('video-embed block', () => {
     });
     await flushPromises();
     expect(wrapper.text()).not.toContain(mock.caption);
-    expect(wrapper.text()).toContain(mock.privacyNote);
+    expect(wrapper.text()).toContain(enUS.video.privacyNoteDefault);
   });
 
   it('inverts the privacy note to primary-contrast on a primary section (muted would be 2.1:1)', async () => {

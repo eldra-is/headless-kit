@@ -1274,7 +1274,7 @@ describe('collection-grid block', () => {
       expect(chipList.get('[data-part="removeButton"]').attributes('aria-label')).toBe(
         'Remove filter Colour: Oat'
       );
-      expect(wrapper.text()).toContain(mock.emptyTitle);
+      expect(wrapper.text()).toContain(enUS.grid.noResultsTitle);
       expect(wrapper.text()).toContain(mock.emptyText);
       expect(wrapper.text()).toContain('Nothing in Oat is in stock right now.');
 

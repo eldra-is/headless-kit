@@ -4,20 +4,19 @@
   "pageSize": "24",
   "paginationStyle": "load-more",
   "sortOptions": [
-    { "option": "featured", "label": "Recommended" },
-    { "option": "best-selling", "label": "Best selling" },
-    { "option": "price-asc", "label": "Price low to high" },
-    { "option": "price-desc", "label": "Price high to low" },
-    { "option": "newest", "label": "Newest" }
+    { "option": "featured" },
+    { "option": "best-selling" },
+    { "option": "price-asc" },
+    { "option": "price-desc" },
+    { "option": "newest" }
   ],
   "filters": [
-    { "source": "category", "label": "Category" },
+    { "source": "category" },
     { "source": "options" },
-    { "source": "price", "label": "Price" },
-    { "source": "availability", "label": "Availability" }
+    { "source": "price" },
+    { "source": "availability" }
   ],
   "showColumnSelect": true,
   "colourLayout": "list",
-  "emptyTitle": "No products match these filters",
   "emptyText": "Try removing a filter or widening the price range."
 }

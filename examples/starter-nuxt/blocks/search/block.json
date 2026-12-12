@@ -53,7 +53,7 @@
                 "name": "Label",
                 "type": "string",
                 "localized": true,
-                "helpText": "Overrides the group name."
+                "helpText": "Overrides the group name, which is shown in the visitor's language when empty."
               }
             ]
           }

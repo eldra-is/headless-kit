@@ -2,9 +2,7 @@
   "variant": "centered",
   "heading": "Letters from the workshop",
   "text": "New makers, restocks and first pick of our seconds sales, once a month. Take 10% off your first order when you join.",
-  "fieldLabel": "Email address",
   "placeholder": "name@example.com",
-  "buttonLabel": "Subscribe",
   "consent": {
     "type": "doc",
     "content": [
@@ -23,8 +21,6 @@
     ]
   },
   "requireConsentCheckbox": false,
-  "consentCheckboxLabel": "I'd like to receive emails from Northwind Goods",
-  "successTitle": "You're on the list",
   "successText": "Check your inbox to confirm. Your 10% welcome code arrives with the first letter.",
   "formKey": "newsletter",
   "sectionBackground": "surface"

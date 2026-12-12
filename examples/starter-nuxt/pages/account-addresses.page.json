@@ -25,9 +25,7 @@
     {
       "apiId": "account-addresses",
       "id": "account-addresses-account-addresses",
-      "data": {
-        "heading": "Your addresses"
-      }
+      "data": {}
     },
     {
       "apiId": "footer",

@@ -128,7 +128,7 @@
       "name": "Form title",
       "type": "string",
       "localized": true,
-      "helpText": "\"Send us a message\" is the default."
+      "helpText": "Empty shows \"Send us a message\" in the visitor's language."
     },
     {
       "fieldId": "topics",

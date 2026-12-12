@@ -50,7 +50,7 @@
       "name": "Empty title",
       "type": "string",
       "localized": true,
-      "helpText": "Shown with a shopping-bag icon when the cart has no items."
+      "helpText": "Shown with a shopping-bag icon when the cart has no items. Empty shows \"Your cart is empty\" in the visitor's language."
     },
     {
       "fieldId": "emptyText",
@@ -64,14 +64,14 @@
       "name": "Empty link label",
       "type": "string",
       "localized": true,
-      "helpText": "The empty state's primary button, e.g. Continue shopping."
+      "helpText": "The empty state's primary button. Empty shows \"Continue shopping\" in the visitor's language."
     },
     {
       "fieldId": "emptyLinkHref",
       "name": "Empty link",
       "type": "string",
       "allowPrices": false,
-      "helpText": "Where the empty state's button goes, e.g. /collections/all."
+      "helpText": "Where the empty state's button goes, e.g. /collections/all. Leave empty to hide the button."
     }
   ]
 }

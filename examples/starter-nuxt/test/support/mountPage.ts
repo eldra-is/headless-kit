@@ -42,10 +42,12 @@ import type { PageFixture } from '../../stories/support/pageBlocks';
  * seeded through `createDemoStorefront()`'s own options, or a hand-built stub). It only reaches a
  * block through `storefront.route`/`storefront.catalog`, etc.: a shopper-selected filter is the
  * block's own state, so a spec that needs an applied filter drives the real control instead.
+ *
+ * `options.locale` is the content locale the blocks render in, as `mountOptions()` takes it.
  */
 export async function mountPage(
   fixture: PageFixture,
-  options: { attachTo?: Element; storefront?: StorefrontSource } = {}
+  options: { attachTo?: Element; storefront?: StorefrontSource; locale?: string } = {}
 ): Promise<VueWrapper> {
   const Page = defineComponent({
     name: 'MountPageHarness',
@@ -54,7 +56,7 @@ export async function mountPage(
     },
   });
 
-  const { global } = mountOptions({ entry: { id: '', data: {} } });
+  const { global } = mountOptions({ entry: { id: '', data: {} } }, { locale: options.locale });
   if (options.storefront !== undefined) {
     global.provide[STOREFRONT_KEY] = options.storefront;
   }

@@ -38,9 +38,6 @@
       "apiId": "wishlist",
       "id": "wishlist-saved",
       "data": {
-        "heading": "Your wishlist",
-        "emptyTitle": "Your wishlist is empty",
-        "emptyText": "Press the heart on any product to save it here for later.",
         "emptyLink": {
           "kind": "url",
           "url": "/"

@@ -39,8 +39,6 @@
       "id": "cart-items",
       "data": {
         "variant": "page",
-        "emptyTitle": "Your cart is empty",
-        "emptyLinkLabel": "Continue shopping",
         "emptyLinkHref": "/"
       }
     },

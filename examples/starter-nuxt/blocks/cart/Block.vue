@@ -152,9 +152,11 @@ onBeforeUnmount(() => {
 const note = computed(() => (data.value.note ?? '').trim());
 const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim());
 const emptyText = computed(() => (data.value.emptyText ?? '').trim());
-const emptyLinkLabel = computed(() => (data.value.emptyLinkLabel ?? '').trim());
+const emptyLinkLabel = computed(
+  () => (data.value.emptyLinkLabel ?? '').trim() || t('cart.continueShopping')
+);
 const emptyLinkHref = computed(() => safeHref(data.value.emptyLinkHref));
-const hasEmptyLink = computed(() => emptyLinkLabel.value !== '' && emptyLinkHref.value !== null);
+const hasEmptyLink = computed(() => emptyLinkHref.value !== null);
 const emptyLinkAs = computed(() =>
   emptyLinkHref.value !== null && isInternalHref(emptyLinkHref.value) ? EldraRouterLink : undefined
 );

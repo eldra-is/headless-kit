@@ -12,7 +12,7 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "helpText": "The page heading. Empty uses \"Your addresses\".",
+      "helpText": "The page heading. Empty shows \"Your addresses\" in the visitor's language.",
       "validators": { "maxLength": 80 }
     }
   ]
