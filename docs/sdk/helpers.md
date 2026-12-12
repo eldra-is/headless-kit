@@ -4,19 +4,19 @@
 what you use it for. Most come from the package root. Formatting, price tokens and live value
 markers have their own entry points, so a page that does not use them does not load them.
 
-| Import from                         | What it holds                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `@eldrajs/sdk`                      | The client, storage, images, analytics, attribution, business login, store amounts |
-| `@eldrajs/sdk/format`               | Numbers, prices and sorting                                                        |
-| `@eldrajs/sdk/format/date`          | Dates and times                                                                    |
-| `@eldrajs/sdk/format/list`          | Lists ("a, b og c")                                                                |
-| `@eldrajs/sdk/format/relative-time` | Relative times ("fyrir 3 dögum")                                                   |
-| `@eldrajs/sdk/format/display-names` | Country, language and currency names                                               |
-| `@eldrajs/sdk/format/intl`          | `installIcelandicIntl`, for code that calls `Intl` itself                          |
-| `@eldrajs/sdk/tokens`               | Price tokens inside CMS text                                                       |
-| `@eldrajs/sdk/live`                 | Live price and stock markers on prerendered pages                                  |
-| `@eldrajs/sdk/server`               | The account and API proxy for a site you host yourself                             |
-| `@eldrajs/sdk/vite`                 | The Vite plugin; see [The client](index.md#typed-responses)                        |
+| Import from                         | What it holds                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@eldrajs/sdk`                      | The client, storage, images, analytics, attribution, business login, store amounts, address lookup |
+| `@eldrajs/sdk/format`               | Numbers, prices and sorting                                                                        |
+| `@eldrajs/sdk/format/date`          | Dates and times                                                                                    |
+| `@eldrajs/sdk/format/list`          | Lists ("a, b og c")                                                                                |
+| `@eldrajs/sdk/format/relative-time` | Relative times ("fyrir 3 dögum")                                                                   |
+| `@eldrajs/sdk/format/display-names` | Country, language and currency names                                                               |
+| `@eldrajs/sdk/format/intl`          | `installIcelandicIntl`, for code that calls `Intl` itself                                          |
+| `@eldrajs/sdk/tokens`               | Price tokens inside CMS text                                                                       |
+| `@eldrajs/sdk/live`                 | Live price and stock markers on prerendered pages                                                  |
+| `@eldrajs/sdk/server`               | The account and API proxy for a site you host yourself                                             |
+| `@eldrajs/sdk/vite`                 | The Vite plugin; see [The client](index.md#typed-responses)                                        |
 
 The examples use a shop selling Lopi sweaters. Where a helper takes minor units, it says so. The króna has no minor unit, so 24.900 kr. is `24900`
 either way.
@@ -432,6 +432,45 @@ onOrderConfirmed(() => clearCampaignAttribution());
 
 The legal background and the details of what is kept are in the package README, under Campaign
 attribution.
+
+## Address lookup
+
+The town a postcode names and the addresses a typed street could be, from the register Eldra's
+hosted checkout fills addresses from (Iceland's, today). `@eldrajs/ui`'s `AddressFields` is built
+on it.
+
+### createAddressLookup
+
+```ts
+import { createAddressLookup, ELDRA_SAME_ORIGIN_LOOKUP_PATH } from '@eldrajs/sdk';
+
+// On a site Eldra's router serves; leave the option out on any other site.
+const lookup = createAddressLookup({ baseUrl: ELDRA_SAME_ORIGIN_LOOKUP_PATH });
+
+await lookup.lookupPostcode('IS', '600'); // { city: 'Akureyri' }
+await lookup.suggestAddresses('IS', 'Bæjarlind 8');
+// [{ street: 'Bæjarlind 8', postcode: '201', city: 'Kópavogur' }]
+```
+
+- **Where it reads.** `baseUrl` is where `/postcodes/{country}/{code}` and
+  `/addresses/{country}?q=` are served. A site behind Eldra's router has them on its own host under
+  `/_eldra` (`ELDRA_SAME_ORIGIN_LOOKUP_PATH`). Without `baseUrl` the lookup reads the hosted
+  checkout's host (`DEFAULT_ELDRA_LOOKUP_BASE_URL`, `https://checkout.eldra.app`), which answers
+  any origin, so a headless site needs nothing set up. Neither read takes a credential, and both
+  are rate limited per visitor.
+- **Never throws.** `lookupPostcode` answers `null` for a postcode it does not know, one still being
+  typed or a failure; `suggestAddresses` answers `[]` for a short text, a country without a
+  register or a failure.
+- **Asks once.** Each answer is kept for the life of the lookup, so make one per page and share it.
+  A failed read is asked again next time.
+
+### postcodeLookupReady, addressSuggestionsOffered, addressSuggestionsReady
+
+The rules for when each read is worth asking, which `createAddressLookup` applies itself:
+`postcodeLookupReady(country, code)` is true for a whole postcode (three digits in Iceland),
+`addressSuggestionsOffered(country)` for a country with a register, and
+`addressSuggestionsReady(country, text)` from three letters there. Use them to decide whether to
+draw a suggestion list at all.
 
 ## Customer accounts on your own server
 

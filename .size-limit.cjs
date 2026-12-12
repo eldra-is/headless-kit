@@ -46,6 +46,13 @@ module.exports = [
     import: '{ createEldraAccountSession }',
     limit: '1.65 kB',
   },
+  // The postcode and address reads behind address autofill (WS-1933), with their readiness rules.
+  {
+    name: '@eldrajs/sdk — address lookup',
+    path: 'packages/sdk/dist/index.js',
+    import: '{ createAddressLookup }',
+    limit: '1 kB',
+  },
   {
     name: '@eldrajs/sdk — business login helpers',
     path: 'packages/sdk/dist/index.js',

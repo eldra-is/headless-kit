@@ -70,6 +70,20 @@ export {
   createCurrencyPreference,
   createOrderAccessTokens,
 } from './storage';
+export {
+  addressSuggestionsOffered,
+  addressSuggestionsReady,
+  createAddressLookup,
+  DEFAULT_ELDRA_LOOKUP_BASE_URL,
+  ELDRA_SAME_ORIGIN_LOOKUP_PATH,
+  postcodeLookupReady,
+} from './address';
+export type {
+  EldraAddressLookup,
+  EldraAddressLookupOptions,
+  EldraAddressSuggestion,
+  EldraPostcodePlace,
+} from './address';
 export { analyticsTrackerScript } from './tracker';
 export type { EldraTrackerScript, EldraTrackerScriptOptions } from './tracker';
 export type {
