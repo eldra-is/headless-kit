@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.15](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.14...sdk-v0.5.15) (2026-12-12)
+
+
+### Features
+
+* WS-1943 one prerender for every currency ([#266](https://github.com/eldra-is/headless-kit/issues/266)) ([72080f7](https://github.com/eldra-is/headless-kit/commit/72080f7fc0d9f887131932a8455f7559cb13cdfd))
+
 ## [0.5.14](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.13...sdk-v0.5.14) (2026-12-12)
 
 

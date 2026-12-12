@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.27](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.26...vue-v0.1.27) (2026-12-12)
+
+
+### Features
+
+* WS-1943 one prerender for every currency ([#266](https://github.com/eldra-is/headless-kit/issues/266)) ([72080f7](https://github.com/eldra-is/headless-kit/commit/72080f7fc0d9f887131932a8455f7559cb13cdfd))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/rich-text bumped to 0.1.3
+    * @eldrajs/sdk bumped to 0.5.15
+
 ## [0.1.26](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.25...vue-v0.1.26) (2026-12-12)
 
 

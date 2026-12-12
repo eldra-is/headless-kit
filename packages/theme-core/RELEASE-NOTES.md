@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.6](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.5...theme-core-v0.4.6) (2026-12-12)
+
+
+### Features
+
+* WS-1943 one prerender for every currency ([#266](https://github.com/eldra-is/headless-kit/issues/266)) ([72080f7](https://github.com/eldra-is/headless-kit/commit/72080f7fc0d9f887131932a8455f7559cb13cdfd))
+
 ## [0.4.5](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.4...theme-core-v0.4.5) (2026-12-12)
 
 
