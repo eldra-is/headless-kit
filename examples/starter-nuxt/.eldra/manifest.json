@@ -10255,7 +10255,9 @@
         "account.cards.gone": "That card had already been removed.",
         "account.cards.providerUnavailable": "We couldn't remove the card right now, so it's still saved. Try again in a moment.",
         "account.cards.removeFailed": "We couldn't remove the card. Try again.",
-        "account.cards.loadFailed": "We couldn't load your saved cards."
+        "account.cards.loadFailed": "We couldn't load your saved cards.",
+        "account.reauth.note": "To keep your account safe, we asked you to sign in again to confirm it's you.",
+        "account.reauth.failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -11010,7 +11012,9 @@
         "account.cards.gone": "Búið var að fjarlægja kortið.",
         "account.cards.providerUnavailable": "Ekki tókst að fjarlægja kortið núna og það er því enn vistað. Reyndu aftur eftir smástund.",
         "account.cards.removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
-        "account.cards.loadFailed": "Ekki tókst að sækja vistuðu kortin."
+        "account.cards.loadFailed": "Ekki tókst að sækja vistuðu kortin.",
+        "account.reauth.note": "Til öryggis báðum við þig að skrá þig inn aftur og staðfesta að þetta sért þú.",
+        "account.reauth.failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný."
       }
     }
   },

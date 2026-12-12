@@ -862,6 +862,10 @@
       "providerUnavailable": "Ekki tókst að fjarlægja kortið núna og það er því enn vistað. Reyndu aftur eftir smástund.",
       "removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
       "loadFailed": "Ekki tókst að sækja vistuðu kortin."
+    },
+    "reauth": {
+      "note": "Til öryggis báðum við þig að skrá þig inn aftur og staðfesta að þetta sért þú.",
+      "failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný."
     }
   }
 }

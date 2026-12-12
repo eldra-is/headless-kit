@@ -15,6 +15,11 @@
  * make (`PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`) keeps the card and says try again; one already
  * gone (`PAYMENT_SAVED_CARD_NOT_FOUND`) reloads the list. Where the shop has no saved cards to list
  * (the read answers unavailable or the platform has no such route) the section is left out.
+ *
+ * Deleting the account and removing a card need a sign-in from the last 15 minutes. An older one is
+ * refused as `reauth`: the person is sent to sign in again and, back on this page, the same
+ * confirmation opens again with a note saying why they were asked (`./accountReauth.ts` keeps the
+ * action in this tab meanwhile). Refused again right after that, it says so instead of looping.
  */
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import {
@@ -44,6 +49,12 @@ import {
   type AccountCard,
   type AccountProfile,
 } from '../../app/storefront/account';
+import {
+  ACCOUNT_REAUTH_WINDOW_MS,
+  rememberReauth,
+  takeReauth,
+  type AccountReauthAction,
+} from '../../app/storefront/accountReauth';
 import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'account-profile'> }>();
@@ -63,6 +74,56 @@ const profile = ref<AccountProfile | null>(null);
 const loadFailed = ref(false);
 const announcement = ref('');
 
+// --- a fresh sign-in --------------------------------------------------------------------------
+
+/** The action this page was left for a fresh sign-in, still to offer again. */
+const resuming = ref<AccountReauthAction | null>(null);
+/** The confirmation that opened again after a fresh sign-in, for its note. */
+const reoffered = ref<AccountReauthAction['action'] | null>(null);
+let resumeRead = false;
+let reauthedAt: number | null = null;
+
+/**
+ * Sends the person to sign in again for `pending`. False, and nothing sent, when they came back from
+ * one moments ago: a refusal then will not go away by signing in once more.
+ */
+function signInAgain(pending: AccountReauthAction): boolean {
+  if (reauthedAt !== null && Date.now() - reauthedAt < ACCOUNT_REAUTH_WINDOW_MS) return false;
+  rememberReauth(window.location.pathname, pending);
+  window.location.assign(account.reauthHref(returnTo.value, profile.value?.email));
+  return true;
+}
+
+function resume(): void {
+  const pending = resuming.value;
+  if (pending === null || profile.value === null) return;
+  if (pending.action === 'delete-account') {
+    resuming.value = null;
+    if (!showDelete.value) return;
+    reoffered.value = 'delete-account';
+    deleteError.value = '';
+    confirmOpen.value = true;
+    return;
+  }
+  if (cards.value === null) {
+    if (cardsFailed.value || cardsHidden.value) resuming.value = null;
+    return;
+  }
+  resuming.value = null;
+  const card = cards.value.find((entry) => entry.id === pending.cardId);
+  if (card === undefined) return;
+  reoffered.value = 'remove-card';
+  removingCard.value = card;
+  cardError.value = '';
+  cardConfirmOpen.value = true;
+  void nextTick(() => {
+    cardReturnFocus =
+      [
+        ...(cardsList.value?.querySelectorAll<HTMLElement>('[data-account-card-remove]') ?? []),
+      ].find((button) => button.dataset.accountCardRemove === card.id) ?? null;
+  });
+}
+
 async function loadProfile(): Promise<void> {
   loadFailed.value = false;
   const result = await account.profile();
@@ -72,7 +133,13 @@ async function loadProfile(): Promise<void> {
 watch(
   phase,
   (value) => {
-    if (value === 'signed-in' && profile.value === null) void loadProfile();
+    if (value !== 'signed-in') return;
+    if (!resumeRead) {
+      resumeRead = true;
+      resuming.value = takeReauth(window.location.pathname);
+      if (resuming.value !== null) reauthedAt = Date.now();
+    }
+    if (profile.value === null) void loadProfile();
   },
   { immediate: true }
 );
@@ -133,6 +200,7 @@ function askRemoveCard(card: AccountCard, event: Event): void {
 function onCardDialogClose(): void {
   const target = cardReturnFocus;
   cardReturnFocus = null;
+  reoffered.value = null;
   void nextTick(() => target?.focus());
 }
 
@@ -141,6 +209,14 @@ async function removeCard(): Promise<void> {
   if (card === null || cardBusy.value) return;
   cardBusy.value = true;
   const result = await account.deleteCard(card.id);
+  if (!result.ok && result.reason === 'reauth') {
+    // Busy until the page is left, so the confirmation cannot be pressed twice on the way out.
+    if (signInAgain({ action: 'remove-card', cardId: card.id })) return;
+    cardBusy.value = false;
+    cardConfirmOpen.value = false;
+    cardError.value = t('account.reauth.failed');
+    return;
+  }
   cardBusy.value = false;
   const gone = !result.ok && result.errorId === 'PAYMENT_SAVED_CARD_NOT_FOUND';
   if (!result.ok && !gone) {
@@ -264,6 +340,14 @@ async function signOut(where: 'here' | 'everywhere'): Promise<void> {
 const confirmOpen = ref(false);
 const deleting = ref(false);
 const deleteError = ref('');
+const deleteButton = ref<InstanceType<typeof Button> | null>(null);
+
+function onDeleteDialogClose(): void {
+  if (reoffered.value !== 'delete-account') return;
+  reoffered.value = null;
+  // Opened on arrival, by no button: put focus where the person would have opened it from.
+  void nextTick(() => (deleteButton.value?.$el as HTMLElement | undefined)?.focus());
+}
 const DELETE_REFUSALS: Record<string, string> = {
   ACCOUNT_DELETE_BUSINESS_LOGIN: 'account.profile.deleteBusiness',
   ACCOUNT_DELETE_SHARED_CUSTOMER: 'account.profile.deleteShared',
@@ -274,15 +358,22 @@ async function deleteAccount(): Promise<void> {
   deleting.value = true;
   deleteError.value = '';
   const result = await account.deleteAccount();
-  deleting.value = false;
   if (result.ok) {
     window.location.assign('/');
     return;
   }
+  if (result.reason === 'reauth' && signInAgain({ action: 'delete-account' })) return;
+  deleting.value = false;
   confirmOpen.value = false;
+  if (result.reason === 'reauth') {
+    deleteError.value = t('account.reauth.failed');
+    return;
+  }
   const key = result.errorId ? DELETE_REFUSALS[result.errorId] : undefined;
   deleteError.value = t(key ?? 'account.profile.deleteFailed');
 }
+
+watch([profile, cards, cardsFailed, cardsHidden, resuming], resume);
 
 const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
 </script>
@@ -484,6 +575,7 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
                     size="sm"
                     :aria-label="t('account.cards.remove', { card: cardLabel(card) })"
                     :label="t('account.cards.removeShort')"
+                    :data-account-card-remove="card.id"
                     @click="askRemoveCard(card, $event)"
                   />
                 </li>
@@ -551,6 +643,7 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
             <p class="text-muted">{{ t('account.profile.deleteText') }}</p>
             <div>
               <Button
+                ref="deleteButton"
                 type="button"
                 variant="danger"
                 :label="t('account.profile.deleteButton')"
@@ -567,7 +660,11 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
         size="sm"
         :title="t('account.profile.deleteConfirmTitle')"
         :description="t('account.profile.deleteConfirmText')"
+        @close="onDeleteDialogClose"
       >
+        <p v-if="reoffered === 'delete-account'" class="text-muted" data-account-reauth-note>
+          {{ t('account.reauth.note') }}
+        </p>
         <template #footer>
           <Button
             type="button"
@@ -595,6 +692,9 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
         :description="t('account.cards.removeText')"
         @close="onCardDialogClose"
       >
+        <p v-if="reoffered === 'remove-card'" class="text-muted" data-account-reauth-note>
+          {{ t('account.reauth.note') }}
+        </p>
         <template #footer>
           <Button
             type="button"

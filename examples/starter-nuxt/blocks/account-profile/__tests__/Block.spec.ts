@@ -6,11 +6,21 @@ import Block from '../Block.vue';
 import mock from '../mock.json';
 import enUS from '../../../i18n/en-US.json';
 import type { StorefrontAccount } from '../../../app/storefront/account';
+import { rememberReauth } from '../../../app/storefront/accountReauth';
 
 afterEach(() => {
   document.body.innerHTML = '';
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
 });
+
+const REAUTH = { ok: false, reason: 'reauth', errorId: 'SHOP_REAUTH_REQUIRED' } as const;
+
+function onAccountPage(): ReturnType<typeof vi.fn> {
+  const assign = vi.fn();
+  vi.stubGlobal('location', { ...window.location, assign, pathname: '/account', search: '' });
+  return assign;
+}
 
 function button(wrapper: Awaited<ReturnType<typeof mountAccountBlock>>['wrapper'], text: string) {
   const found = wrapper.findAll('button').find((candidate) => candidate.text() === text);
@@ -424,6 +434,163 @@ describe('account-profile', () => {
     await button(editing.wrapper, enUS.account.profile.edit).trigger('click');
     await settle();
     expect(await axe(editing.wrapper.element)).toHaveNoViolations();
+  });
+
+  describe('a fresh sign-in', () => {
+    const deleteDialog = (wrapper: Awaited<ReturnType<typeof mountAccountBlock>>['wrapper']) =>
+      wrapper
+        .findAll('dialog')
+        .find((dialog) => dialog.find('[data-account-delete-confirm]').exists())!;
+    const cardDialog = (wrapper: Awaited<ReturnType<typeof mountAccountBlock>>['wrapper']) =>
+      wrapper
+        .findAll('dialog')
+        .find((dialog) => dialog.find('[data-account-card-remove-confirm]').exists())!;
+
+    it('sends the person to sign in again to delete, still signed in', async () => {
+      const assign = onAccountPage();
+      const deleteAccount = vi.fn(async () => REAUTH);
+      const { wrapper, storefront } = await mountAccountBlock(Block, mock, {
+        override: { deleteAccount },
+      });
+
+      await button(wrapper, enUS.account.profile.deleteButton).trigger('click');
+      await settle();
+      await wrapper.find('[data-account-delete-confirm]').trigger('click');
+      await settle();
+
+      expect(assign).toHaveBeenCalledWith('/_eldra/account/login?returnTo=%2Faccount&reauth=1');
+      expect(storefront.account.session.value?.signedIn).toBe(true);
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+      expect(deleteDialog(wrapper).attributes('open')).toBeDefined();
+      expect(JSON.parse(window.sessionStorage.getItem('eldra-account-reauth')!)).toMatchObject({
+        action: 'delete-account',
+        path: '/account',
+      });
+    });
+
+    it('offers the deletion again on the way back, saying why they signed in', async () => {
+      const assign = onAccountPage();
+      rememberReauth('/account', { action: 'delete-account' });
+      const deleteAccount = vi.fn(async () => ({ ok: true as const, data: null }));
+      const { wrapper } = await mountAccountBlock(Block, mock, { override: { deleteAccount } });
+
+      const dialog = deleteDialog(wrapper);
+      expect(dialog.attributes('open')).toBeDefined();
+      expect(dialog.find('[data-account-reauth-note]').text()).toBe(enUS.account.reauth.note);
+      expect(deleteAccount).not.toHaveBeenCalled();
+      expect(window.sessionStorage.getItem('eldra-account-reauth')).toBeNull();
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+
+      await wrapper.find('[data-account-delete-confirm]').trigger('click');
+      await settle();
+      expect(deleteAccount).toHaveBeenCalledOnce();
+      expect(assign).toHaveBeenCalledWith('/');
+    });
+
+    it('says so, rather than sign in again, when refused right after coming back', async () => {
+      const assign = onAccountPage();
+      rememberReauth('/account', { action: 'delete-account' });
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: { deleteAccount: async () => REAUTH },
+      });
+
+      await wrapper.find('[data-account-delete-confirm]').trigger('click');
+      await settle();
+
+      expect(assign).not.toHaveBeenCalled();
+      expect(deleteDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(wrapper.find('[role="alert"]').text()).toBe(enUS.account.reauth.failed);
+    });
+
+    it('offers nothing for a kept action of another page or older than a fresh sign-in counts', async () => {
+      onAccountPage();
+      rememberReauth('/account-addresses', { action: 'delete-account' });
+      const other = await mountAccountBlock(Block, mock);
+      expect(deleteDialog(other.wrapper).attributes('open')).toBeUndefined();
+      other.wrapper.unmount();
+
+      rememberReauth('/account', { action: 'delete-account' }, Date.now() - 16 * 60 * 1000);
+      const stale = await mountAccountBlock(Block, mock);
+      expect(deleteDialog(stale.wrapper).attributes('open')).toBeUndefined();
+      expect(stale.wrapper.find('[data-account-reauth-note]').exists()).toBe(false);
+    });
+
+    it('sends the person to sign in again to remove a card, keeping the card', async () => {
+      const assign = onAccountPage();
+      const deleteCard = vi.fn(async () => REAUTH);
+      const { wrapper } = await mountAccountBlock(Block, mock, { override: { deleteCard } });
+
+      await button(wrapper, enUS.account.cards.removeShort).trigger('click');
+      await settle();
+      await wrapper.find('[data-account-card-remove-confirm]').trigger('click');
+      await settle();
+
+      expect(deleteCard).toHaveBeenCalledWith('card-visa');
+      expect(assign).toHaveBeenCalledWith('/_eldra/account/login?returnTo=%2Faccount&reauth=1');
+      expect(wrapper.findAll('[data-account-card]')).toHaveLength(2);
+      expect(wrapper.find('[data-account-cards] [role="alert"]').exists()).toBe(false);
+      expect(JSON.parse(window.sessionStorage.getItem('eldra-account-reauth')!)).toMatchObject({
+        action: 'remove-card',
+        cardId: 'card-visa',
+        path: '/account',
+      });
+    });
+
+    it('offers that card’s removal again on the way back, and removes it once confirmed', async () => {
+      onAccountPage();
+      rememberReauth('/account', { action: 'remove-card', cardId: 'card-mc' });
+      const { wrapper, storefront } = await mountAccountBlock(Block, mock);
+      const deleteCard = vi.spyOn(storefront.account, 'deleteCard');
+
+      const dialog = cardDialog(wrapper);
+      expect(dialog.attributes('open')).toBeDefined();
+      expect(dialog.text()).toContain('Remove Mastercard ending in 5100?');
+      expect(dialog.find('[data-account-reauth-note]').text()).toBe(enUS.account.reauth.note);
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+
+      await wrapper.find('[data-account-card-remove-confirm]').trigger('click');
+      await settle();
+      expect(deleteCard).toHaveBeenCalledWith('card-mc');
+      expect(wrapper.text()).toContain('Removed Mastercard ending in 5100.');
+    });
+
+    it('offers nothing for a card that is no longer saved', async () => {
+      onAccountPage();
+      rememberReauth('/account', { action: 'remove-card', cardId: 'card-gone' });
+      const { wrapper } = await mountAccountBlock(Block, mock);
+      expect(cardDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(wrapper.findAll('[data-account-card]')).toHaveLength(2);
+    });
+
+    it('Escape closes an offered removal and puts focus on that card’s Remove', async () => {
+      onAccountPage();
+      rememberReauth('/account', { action: 'remove-card', cardId: 'card-mc' });
+      const { wrapper, storefront } = await mountAccountBlock(Block, mock);
+      const deleteCard = vi.spyOn(storefront.account, 'deleteCard');
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await settle();
+
+      expect(cardDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(deleteCard).not.toHaveBeenCalled();
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'Remove Mastercard ending in 5100'
+      );
+    });
+
+    it('Escape closes an offered deletion and puts focus on Delete account', async () => {
+      onAccountPage();
+      rememberReauth('/account', { action: 'delete-account' });
+      const deleteAccount = vi.fn();
+      const { wrapper } = await mountAccountBlock(Block, mock, { override: { deleteAccount } });
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await settle();
+
+      expect(deleteDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(deleteAccount).not.toHaveBeenCalled();
+      expect(document.activeElement?.textContent?.trim()).toBe(enUS.account.profile.deleteButton);
+    });
   });
 
   describe('keyboard', () => {

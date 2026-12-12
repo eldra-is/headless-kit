@@ -8,6 +8,7 @@ import {
   type EldraHttpRequest,
 } from '@eldrajs/sdk';
 import {
+  accountFailure,
   accountOrderHref,
   cardBrandName,
   cardExpiry,
@@ -184,6 +185,54 @@ describe('createGatewayAccount', () => {
     });
     next = problem(403, 'FEATURE_DISABLED');
     await expect(account.addresses()).resolves.toMatchObject({ reason: 'unavailable' });
+  });
+
+  it('reads a sign-in too old to delete as reauth, never as signed out', async () => {
+    let next: Response = problem(403, 'SHOP_REAUTH_REQUIRED', { maxAgeSeconds: 900 });
+    const client = createEldraClient({
+      apiBaseUrl: 'https://shop.example/_eldra/api',
+      orgId: 'org-1',
+      cartAccessTokens: false,
+      retry: { attempts: 0 },
+      fetch: (async () => next.clone()) as typeof fetch,
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+    await account.loadSession();
+
+    await expect(account.deleteAccount()).resolves.toEqual({
+      ok: false,
+      reason: 'reauth',
+      errorId: 'SHOP_REAUTH_REQUIRED',
+    });
+    await expect(account.deleteCard('card-1')).resolves.toMatchObject({ reason: 'reauth' });
+    expect(account.session.value?.signedIn).toBe(true);
+
+    // A 403 that signing in again does not cure stays forbidden.
+    next = problem(403, 'SHOP_SESSION_CHECKOUT_ONLY');
+    await expect(account.deleteCard('card-1')).resolves.toMatchObject({ reason: 'forbidden' });
+    expect(accountFailure(new Error('SHOP_REAUTH_REQUIRED'))).toEqual({
+      ok: false,
+      reason: 'failed',
+    });
+  });
+
+  it('signs in again in the page’s language, with the person’s email', async () => {
+    const { client } = gateway(() => undefined);
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+    expect(account.reauthHref('/account', 'a@example.is')).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&reauth=1&email=a%40example.is&locale=is-IS'
+    );
+    expect(account.reauthHref('https://evil.example/')).toBe(
+      '/_eldra/account/login?returnTo=%2F&reauth=1&locale=is-IS'
+    );
   });
 
   it('lists and removes saved cards as the person, never for a customer', async () => {

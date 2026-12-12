@@ -253,6 +253,8 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       return session.value;
     },
     signInHref: (returnTo) => `/_eldra/account/login?returnTo=${encodeURIComponent(returnTo)}`,
+    reauthHref: (returnTo) =>
+      `/_eldra/account/login?returnTo=${encodeURIComponent(returnTo)}&reauth=1`,
     // The demo's checkout is a page of this site, which needs no handoff: every demo shopper checks out as a guest.
     checkoutHandoff: async () => null,
     signOut: endSession,

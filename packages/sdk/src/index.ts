@@ -12,6 +12,7 @@ export {
   createEldraAccountSession,
   ELDRA_ACCOUNT_PATH,
   ELDRA_SAME_ORIGIN_API_PATH,
+  isReauthRequired,
   safeReturnTo,
   withCheckoutHandoff,
 } from './session';

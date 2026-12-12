@@ -59,6 +59,11 @@ export interface EldraAccountLoginOptions {
   email?: string;
   /** The page's language (`is-IS`): the sign-in page and its emailed code are written in it. */
   locale?: string;
+  /**
+   * Sign the person in again although they are signed in (`reauth=1`): a fresh code or password,
+   * for an account route that answered `SHOP_REAUTH_REQUIRED` (`isReauthRequired`).
+   */
+  reauth?: boolean;
 }
 
 export interface EldraAccountSessionClient {
@@ -66,7 +71,7 @@ export interface EldraAccountSessionClient {
    * `/_eldra/account/login?returnTo=…`: send the browser there (a link or `location.assign`), and the
    * platform signs the visitor in on the shop's hosted sign-in page and brings them back to
    * `returnTo`. `returnTo` must be a path on this site; anything else is replaced by `/`. `email`
-   * and `locale` are passed on only when given and not blank. A personal login gets a code by
+   * and `locale` are passed on only when given and not blank, `reauth` only when true. A personal login gets a code by
    * email, a business login a password; a first sign-in by code creates the account where the
    * shop's registration is open.
    */
@@ -138,6 +143,7 @@ export function createEldraAccountSession(
   return {
     loginUrl: (returnTo?: string, loginOptions?: EldraAccountLoginOptions) => {
       const query = new URLSearchParams({ returnTo: safeReturnTo(returnTo) });
+      if (loginOptions?.reauth === true) query.set('reauth', '1');
       const email = loginOptions?.email?.trim();
       const locale = loginOptions?.locale?.trim();
       if (email) query.set('email', email);
@@ -183,6 +189,21 @@ export function createEldraAccountSession(
       return typeof code === 'string' && code !== '' ? code : null;
     },
   };
+}
+
+/**
+ * Whether an account call was refused because the sign-in is too old for it (403
+ * `SHOP_REAUTH_REQUIRED`, contract 6.50.0): deleting the account or a saved card needs a sign-in
+ * from the last 15 minutes (`errors.maxAgeSeconds`). The person is still signed in, so never treat
+ * it as signed out: send them to `loginUrl(returnTo, { reauth: true })` and offer the action again
+ * when they come back.
+ */
+export function isReauthRequired(caught: unknown): boolean {
+  return (
+    caught instanceof EldraHttpError &&
+    caught.status === 403 &&
+    caught.errorId === 'SHOP_REAUTH_REQUIRED'
+  );
 }
 
 /**

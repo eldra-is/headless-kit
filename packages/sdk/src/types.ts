@@ -827,6 +827,7 @@ export type EldraShopErrorId =
   | 'SHOP_CUSTOMER_NOT_MEMBER'
   | 'SHOP_CUSTOMER_REQUIRED'
   | 'SHOP_LOGIN_UNAVAILABLE'
+  | 'SHOP_REAUTH_REQUIRED'
   | 'FEATURE_DISABLED';
 
 /**
@@ -1006,7 +1007,11 @@ export interface EldraAccountClient {
   me(context?: EldraRequestContext): Promise<EldraAccountMe>;
   /** Changes names and, for a consumer (`user.phoneEditable`), the phone; answers as `me()`. 400 `ACCOUNT_PROFILE_INVALID` (`errors.field`), 409 `ACCOUNT_FIELD_NOT_EDITABLE`. */
   updateMe(input: EldraAccountProfileInput, context?: EldraRequestContext): Promise<EldraAccountMe>;
-  /** Deletes a consumer's account and ends every session. 409 `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED`; nothing changes on a refusal. */
+  /**
+   * Deletes a consumer's account and ends every session. 409 `ACCOUNT_DELETE_BUSINESS_LOGIN`,
+   * `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED`; 403 `SHOP_REAUTH_REQUIRED` when the
+   * sign-in is older than 15 minutes (contract 6.50.0, `isReauthRequired`). Nothing changes on a refusal.
+   */
   deleteMe(context?: EldraRequestContext): Promise<void>;
   /** The active customer's delivery addresses as `{ data }`, the default first. */
   addresses(context?: EldraRequestContext): Promise<EldraAccountAddressList>;
@@ -1036,7 +1041,8 @@ export interface EldraAccountClient {
    * Removes a saved card; the provider is told first, so it is no longer offered at checkout.
    * 404 `PAYMENT_SAVED_CARD_NOT_FOUND` (not the person's, or removed already); 503
    * `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE` (the provider did not remove it, the card stays: try
-   * again).
+   * again); 403 `SHOP_REAUTH_REQUIRED` when the sign-in is older than 15 minutes (contract 6.50.0,
+   * `isReauthRequired`).
    */
   deleteCard(cardId: string, context?: EldraRequestContext): Promise<void>;
   /**
