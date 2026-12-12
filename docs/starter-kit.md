@@ -36,9 +36,9 @@ So the starter keeps `eldra.tailwind: false` and authors `main.css` as a single 
 Tailwind root:
 
 ```css
-@import "tailwindcss";
-@import "@eldrajs/ui/tailwind.css";
-@import "@eldrajs/ui/components.css";
+@import 'tailwindcss';
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
 @source '../../blocks';
 ```
 
@@ -557,9 +557,7 @@ adds a `migrations` entry pairing the old and new ids, e.g. `faq`'s rename of `s
 ```json
 {
   "version": 2,
-  "migrations": [
-    { "version": 2, "renames": [{ "from": "single", "to": "exclusive" }] }
-  ]
+  "migrations": [{ "version": 2, "renames": [{ "from": "single", "to": "exclusive" }] }]
 }
 ```
 
@@ -1098,7 +1096,7 @@ fork wants to render one named option its own way:
 
 ```css
 /* The merchant's `custom` option named `fabric-chip`, drawn wider than the other pills. */
-[data-option-metadata="fabric-chip"] [data-part="radio"] {
+[data-option-metadata='fabric-chip'] [data-part='radio'] {
   min-width: 6rem;
 }
 ```
