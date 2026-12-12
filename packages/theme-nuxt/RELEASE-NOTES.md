@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.20](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.19...theme-nuxt-v0.5.20) (2026-12-12)
+
+
+### Features
+
+* WS-1943 one prerender for every currency ([#266](https://github.com/eldra-is/headless-kit/issues/266)) ([72080f7](https://github.com/eldra-is/headless-kit/commit/72080f7fc0d9f887131932a8455f7559cb13cdfd))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.15
+    * @eldrajs/theme-core bumped to 0.4.6
+    * @eldrajs/theme-vue bumped to 0.2.14
+    * @eldrajs/vite-plugin-theme bumped to 0.4.9
+
 ## [0.5.19](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.18...theme-nuxt-v0.5.19) (2026-12-12)
 
 

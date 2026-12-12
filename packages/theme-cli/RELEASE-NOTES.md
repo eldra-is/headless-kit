@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.28](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.27...theme-cli-v0.2.28) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.6
+    * @eldrajs/vite-plugin-theme bumped to 0.4.9
+
 ## [0.2.27](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.26...theme-cli-v0.2.27) (2026-12-12)
 
 

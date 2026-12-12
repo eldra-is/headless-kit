@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/eldra-is/headless-kit/compare/rich-text-v0.1.2...rich-text-v0.1.3) (2026-12-12)
+
+
+### Features
+
+* WS-1943 one prerender for every currency ([#266](https://github.com/eldra-is/headless-kit/issues/266)) ([72080f7](https://github.com/eldra-is/headless-kit/commit/72080f7fc0d9f887131932a8455f7559cb13cdfd))
+
 ## [0.1.2](https://github.com/eldra-is/headless-kit/compare/rich-text-v0.1.1...rich-text-v0.1.2) (2026-11-28)
 
 
