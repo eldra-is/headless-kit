@@ -1,12 +1,7 @@
 {
   "variant": "results-page",
-  "heading": "Results for “{query}”",
   "placeholder": "Search knitwear, ceramics, journal…",
-  "types": [
-    { "type": "products", "label": "Products" },
-    { "type": "journal", "label": "Journal" },
-    { "type": "pages", "label": "Pages" }
-  ],
+  "types": [{ "type": "products" }, { "type": "journal" }, { "type": "pages" }],
   "suggestionsPerGroup": "3",
   "popularSearches": [
     { "label": "Merino" },

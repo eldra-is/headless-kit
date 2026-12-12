@@ -175,7 +175,7 @@
     "subscribe": "Skrá mig",
     "subscribing": "Skrái mig…",
     "successTitle": "Skráning tókst",
-    "consentCheckboxLabel": "Ég vil fá tölvupóst frá Northwind Goods",
+    "consentCheckboxLabel": "Já, ég vil fá fréttir og tilboð í tölvupósti",
     "invalidEmail": "Sláðu inn fullt netfang, t.d. nafn{'@'}dæmi.is",
     "failed": "Skráning tókst ekki núna. Reyndu aftur eftir smástund.",
     "consentRequired": "Hakaðu í reitinn til að skrá þig á listann",
@@ -329,7 +329,7 @@
     "richTextTableLabel": "Tafla"
   },
   "trust": {
-    "title": "Af hverju versla hjá Northwind",
+    "title": "Af hverju að versla hjá okkur",
     "scrollRegion": "Af hverju versla hjá okkur, skrunar til hliðar",
     "payments": "Samþykktar greiðsluleiðir",
     "visa": "Visa",
@@ -476,8 +476,6 @@
     "didYouMean": "Áttir þú við {suggestion}?",
     "popularSearches": "Vinsælar leitir",
     "customersLove": "Viðskiptavinir elska þetta",
-    "headingHintLabel": "Bættu við fyrirsögn",
-    "headingHintHelp": "Valfrjálst, t.d. „Leita í versluninni“",
     "popularHintLabel": "Bættu við vinsælum leitum",
     "popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást."
   },

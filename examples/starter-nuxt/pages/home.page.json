@@ -301,9 +301,7 @@
         "variant": "split",
         "heading": "Letters from the workshop",
         "text": "New pieces and small-batch restocks, once a month.",
-        "fieldLabel": "Email address",
         "placeholder": "you@example.com",
-        "buttonLabel": "Subscribe",
         "consent": {
           "type": "doc",
           "content": [
@@ -335,7 +333,6 @@
           ]
         },
         "requireConsentCheckbox": false,
-        "successTitle": "You're on the list",
         "successText": "Check your inbox to confirm your address. The first letter arrives next month.",
         "helpHeading": "Questions before you buy?",
         "helpText": "Sizes, glazes, gift ideas: we know every piece in the shop.",

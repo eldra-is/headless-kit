@@ -225,7 +225,6 @@
             }
           }
         ],
-        "sizeGuideLabel": "Size guide",
         "sizeGuideHref": "/pages/size-guide",
         "stickyBar": true,
         "showCategory": false

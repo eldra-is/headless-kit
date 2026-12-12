@@ -176,8 +176,6 @@ const suggestionsPerGroup = computed(() => {
 // --- heading (results-page only) ------------------------------------------------------------
 
 const heading = computed(() => (data.value.heading ?? '').trim());
-const hasHeading = computed(() => heading.value !== '');
-const showHeadingHint = computed(() => editing.value && isResultsPage.value && !hasHeading.value);
 
 // --- popular searches --------------------------------------------------------------------------
 
@@ -230,7 +228,8 @@ const query = computed(() => searchQuery.value.trim());
 const hasQuery = computed(() => query.value !== '');
 
 /**
- * The heading as it is shown. A heading with no `{query}` placeholder in it is
+ * The heading as it is shown. An empty one is the theme's own, in the shopper's language: their
+ * query's results, or the idle title before they ask. A heading with no `{query}` placeholder in it is
  * rendered exactly as it was authored, invisible editing payload included, so
  * it stays inline-editable in Studio's preview. One that does carry the
  * placeholder is a template, not the sentence on the page: the shopper's query
@@ -239,6 +238,11 @@ const hasQuery = computed(() => query.value !== '');
  * the author put there and lose the placeholder for good.
  */
 const headingText = computed(() => {
+  if (heading.value === '') {
+    return hasQuery.value
+      ? t('search.resultsHeading', { query: query.value })
+      : t('search.idleTitle');
+  }
   if (!heading.value.includes(QUERY_PLACEHOLDER)) return heading.value;
   // No query to drop in: "Results for “”" is what the shopper would read, and — on `/search`, whose
   // shell is prerendered with no query at all — what the HTML a static host serves would *say*. The
@@ -397,9 +401,7 @@ const hasNoResultsProducts = computed(() => noResultsProducts.value.length > 0);
 
 // --- section accessible name (results-page uses the heading; field-only names itself) --------
 
-const sectionLabelledBy = computed(() =>
-  isResultsPage.value && hasHeading.value ? headingId : undefined
-);
+const sectionLabelledBy = computed(() => (isResultsPage.value ? headingId : undefined));
 const sectionAriaLabel = computed(() =>
   sectionLabelledBy.value === undefined ? t('search.searchLabel') : undefined
 );
@@ -425,14 +427,9 @@ const headingClass =
   >
     <Container width="wide">
       <div class="mb-8 flex flex-col gap-5">
-        <h1 v-if="isResultsPage && hasHeading" :id="headingId" :class="headingClass">
+        <h1 v-if="isResultsPage" :id="headingId" :class="headingClass">
           {{ headingText }}
         </h1>
-        <EditorPlaceholder
-          v-else-if="showHeadingHint"
-          :label="t('search.headingHintLabel')"
-          :help="t('search.headingHintHelp')"
-        />
 
         <div class="max-w-[40rem]">
           <SearchBar

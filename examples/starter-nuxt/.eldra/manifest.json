@@ -25,15 +25,13 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "The page heading. Empty uses \"Your addresses\".",
+          "helpText": "The page heading. Empty shows \"Your addresses\" in the visitor's language.",
           "validators": {
             "maxLength": 80
           }
         }
       ],
-      "mock": {
-        "heading": "Your addresses"
-      },
+      "mock": {},
       "previewImage": ".eldra/previews/account-addresses.png"
     },
     {
@@ -49,12 +47,10 @@
           "name": "Back link label",
           "type": "string",
           "localized": true,
-          "helpText": "The link back to the list of orders. Empty uses \"All orders\"."
+          "helpText": "The link back to the list of orders. Empty shows \"All orders\" in the visitor's language."
         }
       ],
-      "mock": {
-        "backLabel": "All orders"
-      },
+      "mock": {},
       "previewImage": ".eldra/previews/account-order.png"
     },
     {
@@ -71,7 +67,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "The page heading. Empty uses \"Your orders\".",
+          "helpText": "The page heading. Empty shows \"Your orders\" in the visitor's language.",
           "validators": {
             "maxLength": 80
           }
@@ -93,9 +89,7 @@
           }
         }
       ],
-      "mock": {
-        "heading": "Your orders"
-      },
+      "mock": {},
       "previewImage": ".eldra/previews/account-orders.png"
     },
     {
@@ -112,7 +106,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "The page heading. Empty uses \"Your account\".",
+          "helpText": "The page heading. Empty shows \"Your account\" in the visitor's language.",
           "validators": {
             "maxLength": 80
           }
@@ -126,7 +120,6 @@
         }
       ],
       "mock": {
-        "heading": "Your account",
         "showDelete": true
       },
       "previewImage": ".eldra/previews/account-profile.png"
@@ -145,7 +138,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "The page heading. Empty uses \"Sign in\".",
+          "helpText": "The page heading. Empty shows \"Sign in\" in the visitor's language.",
           "validators": {
             "maxLength": 80
           }
@@ -155,7 +148,7 @@
           "name": "Text",
           "type": "text",
           "localized": true,
-          "helpText": "One or two sentences on what an account is for."
+          "helpText": "One or two sentences on what an account is for. Empty shows the theme's own sentence in the visitor's language."
         },
         {
           "fieldId": "returnTo",
@@ -174,8 +167,6 @@
         }
       ],
       "mock": {
-        "heading": "Sign in",
-        "text": "Sign in to see your orders and keep your addresses.",
         "returnTo": "/account",
         "showCreateAccountNote": false
       },
@@ -1423,7 +1414,7 @@
           "name": "Empty title",
           "type": "string",
           "localized": true,
-          "helpText": "Shown with a shopping-bag icon when the cart has no items."
+          "helpText": "Shown with a shopping-bag icon when the cart has no items. Empty shows \"Your cart is empty\" in the visitor's language."
         },
         {
           "fieldId": "emptyText",
@@ -1437,14 +1428,14 @@
           "name": "Empty link label",
           "type": "string",
           "localized": true,
-          "helpText": "The empty state's primary button, e.g. Continue shopping."
+          "helpText": "The empty state's primary button. Empty shows \"Continue shopping\" in the visitor's language."
         },
         {
           "fieldId": "emptyLinkHref",
           "name": "Empty link",
           "type": "string",
           "allowPrices": false,
-          "helpText": "Where the empty state's button goes, e.g. /collections/all."
+          "helpText": "Where the empty state's button goes, e.g. /collections/all. Leave empty to hide the button."
         }
       ],
       "mock": {
@@ -1453,9 +1444,7 @@
         "showDiscountField": true,
         "showPaymentIcons": true,
         "note": "Taxes and shipping calculated at checkout.",
-        "emptyTitle": "Your cart is empty",
         "emptyText": "Winter knitwear is back in stock. Orders over ⟦store freeShippingThreshold⟧ ship free.",
-        "emptyLinkLabel": "Continue shopping",
         "emptyLinkHref": "/collections/all"
       },
       "previewImage": ".eldra/previews/cart.png"
@@ -1586,7 +1575,7 @@
                     "name": "Label",
                     "type": "string",
                     "localized": true,
-                    "helpText": "Overrides the option's own name."
+                    "helpText": "Overrides the option's own name, which is shown in the visitor's language when empty."
                   }
                 ]
               }
@@ -1630,7 +1619,7 @@
                     "name": "Label",
                     "type": "string",
                     "localized": true,
-                    "helpText": "Overrides the group title."
+                    "helpText": "Overrides the group title. Empty shows the theme's own title in the visitor's language, or the store's name for an option."
                   },
                   {
                     "fieldId": "collapsed",
@@ -1696,7 +1685,7 @@
           "name": "Empty title",
           "type": "string",
           "localized": true,
-          "helpText": "Shown when no product matches the filters."
+          "helpText": "Shown when no product matches the filters. Empty shows \"No products match these filters\" in the visitor's language."
         },
         {
           "fieldId": "emptyText",
@@ -1713,46 +1702,37 @@
         "paginationStyle": "load-more",
         "sortOptions": [
           {
-            "option": "featured",
-            "label": "Recommended"
+            "option": "featured"
           },
           {
-            "option": "best-selling",
-            "label": "Best selling"
+            "option": "best-selling"
           },
           {
-            "option": "price-asc",
-            "label": "Price low to high"
+            "option": "price-asc"
           },
           {
-            "option": "price-desc",
-            "label": "Price high to low"
+            "option": "price-desc"
           },
           {
-            "option": "newest",
-            "label": "Newest"
+            "option": "newest"
           }
         ],
         "filters": [
           {
-            "source": "category",
-            "label": "Category"
+            "source": "category"
           },
           {
             "source": "options"
           },
           {
-            "source": "price",
-            "label": "Price"
+            "source": "price"
           },
           {
-            "source": "availability",
-            "label": "Availability"
+            "source": "availability"
           }
         ],
         "showColumnSelect": true,
         "colourLayout": "list",
-        "emptyTitle": "No products match these filters",
         "emptyText": "Try removing a filter or widening the price range."
       },
       "previewImage": ".eldra/previews/collection-grid.png"
@@ -2125,7 +2105,7 @@
           "name": "Form title",
           "type": "string",
           "localized": true,
-          "helpText": "\"Send us a message\" is the default."
+          "helpText": "Empty shows \"Send us a message\" in the visitor's language."
         },
         {
           "fieldId": "topics",
@@ -2192,7 +2172,6 @@
         "mapLinkLabel": "Open in maps",
         "mapLinkHref": "",
         "mapNote": "Free parking on Tannery Lane",
-        "formTitle": "Send us a message",
         "topics": [
           {
             "label": "An order I've placed"
@@ -4800,21 +4779,21 @@
           "name": "Field label",
           "type": "string",
           "localized": true,
-          "helpText": "Always visible above the input. Defaults to \"Email address\" when unset."
+          "helpText": "Always visible above the input. Empty shows \"Email address\" in the visitor's language."
         },
         {
           "fieldId": "placeholder",
           "name": "Placeholder",
           "type": "string",
           "localized": true,
-          "helpText": "An example, never an instruction. Defaults to \"name@example.com\" when unset."
+          "helpText": "An example, never an instruction. Empty shows \"name@example.com\" in the visitor's language."
         },
         {
           "fieldId": "buttonLabel",
           "name": "Button label",
           "type": "string",
           "localized": true,
-          "helpText": "Defaults to \"Subscribe\" when unset."
+          "helpText": "Empty shows \"Subscribe\" in the visitor's language."
         },
         {
           "fieldId": "consent",
@@ -4847,14 +4826,14 @@
           "name": "Consent checkbox label",
           "type": "string",
           "localized": true,
-          "helpText": "Shown only when the checkbox above is on."
+          "helpText": "Shown only when the checkbox above is on. Empty shows the theme's own sentence in the visitor's language."
         },
         {
           "fieldId": "successTitle",
           "name": "Success title",
           "type": "string",
           "localized": true,
-          "helpText": "Defaults to \"You're on the list\" when unset."
+          "helpText": "Empty shows \"You're on the list\" in the visitor's language."
         },
         {
           "fieldId": "successText",
@@ -4967,9 +4946,6 @@
         "variant": "centered",
         "heading": "Letters from the workshop",
         "text": "New makers, restocks and first pick of our seconds sales, once a month. Take 10% off your first order when you join.",
-        "fieldLabel": "Email address",
-        "placeholder": "name@example.com",
-        "buttonLabel": "Subscribe",
         "consent": {
           "type": "doc",
           "content": [
@@ -5001,8 +4977,6 @@
           ]
         },
         "requireConsentCheckbox": false,
-        "consentCheckboxLabel": "I'd like to receive emails from Northwind Goods",
-        "successTitle": "You're on the list",
         "successText": "Check your inbox to confirm. Your 10% welcome code arrives with the first letter.",
         "formKey": "newsletter",
         "sectionBackground": "surface"
@@ -5363,7 +5337,7 @@
           "name": "Highlight label",
           "type": "string",
           "localized": true,
-          "helpText": "\"Most popular\" is the default."
+          "helpText": "Empty shows \"Most popular\" in the visitor's language."
         },
         {
           "fieldId": "footnote",
@@ -5457,7 +5431,6 @@
           }
         ],
         "highlightedPlan": "Seasonal",
-        "highlightLabel": "Most popular",
         "footnote": "Prices include tax. Delivery to Canada and the EU is ⟦price#intl EUR=600 ISK=900 USD=600⟧ a box.",
         "sectionBackground": "none"
       },
@@ -5835,7 +5808,7 @@
           "name": "Size guide label",
           "type": "string",
           "localized": true,
-          "helpText": "Shows the link next to the Size legend. Needs a link URL too."
+          "helpText": "The size guide link next to the Size legend, shown when it has a URL. Empty shows \"Size guide\" in the visitor's language."
         },
         {
           "fieldId": "sizeGuideHref",
@@ -6047,7 +6020,6 @@
             }
           }
         ],
-        "sizeGuideLabel": "Size guide",
         "sizeGuideHref": "",
         "stickyBar": true,
         "showCategory": true
@@ -6385,7 +6357,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "Optional, e.g. \"Search the shop\". Use {query} for the shopper's search text. Hidden in field-only."
+          "helpText": "Use {query} for the shopper's search text. Empty shows \"Results for {query}\" in the visitor's language, or \"What are you looking for?\" before they search. Hidden in field-only."
         },
         {
           "fieldId": "placeholder",
@@ -6426,7 +6398,7 @@
                     "name": "Label",
                     "type": "string",
                     "localized": true,
-                    "helpText": "Overrides the group name."
+                    "helpText": "Overrides the group name, which is shown in the visitor's language when empty."
                   }
                 ]
               }
@@ -6483,20 +6455,16 @@
       ],
       "mock": {
         "variant": "results-page",
-        "heading": "Results for “{query}”",
         "placeholder": "Search knitwear, ceramics, journal…",
         "types": [
           {
-            "type": "products",
-            "label": "Products"
+            "type": "products"
           },
           {
-            "type": "journal",
-            "label": "Journal"
+            "type": "journal"
           },
           {
-            "type": "pages",
-            "label": "Pages"
+            "type": "pages"
           }
         ],
         "suggestionsPerGroup": "3",
@@ -7998,7 +7966,7 @@
           "name": "Privacy note",
           "type": "string",
           "localized": true,
-          "helpText": "Name the actual provider. Defaults to \"Loads from YouTube when you press play\" when unset."
+          "helpText": "Name the actual provider. Empty shows \"Loads from YouTube when you press play\" in the visitor's language."
         },
         {
           "fieldId": "sectionBackground",
@@ -8025,7 +7993,6 @@
         "caption": "Tomás throws, trims and glazes a latte mug at our Portland workshop. Filmed in one take.",
         "transcriptLabel": "Read the transcript",
         "transcriptHref": "",
-        "privacyNote": "Loads from YouTube when you press play",
         "sectionBackground": "none"
       },
       "previewImage": ".eldra/previews/video-embed.png"
@@ -8044,7 +8011,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "The page heading, with the saved count beside it. Empty uses \"Your wishlist\".",
+          "helpText": "The page heading, with the saved count beside it. Empty shows \"Your wishlist\" in the visitor's language.",
           "validators": {
             "maxLength": 80
           }
@@ -8054,14 +8021,14 @@
           "name": "Empty title",
           "type": "string",
           "localized": true,
-          "helpText": "Shown with a heart icon when nothing is saved."
+          "helpText": "Shown with a heart icon when nothing is saved. Empty shows \"Your wishlist is empty\" in the visitor's language."
         },
         {
           "fieldId": "emptyText",
           "name": "Empty text",
           "type": "text",
           "localized": true,
-          "helpText": "One or two sentences with the next step."
+          "helpText": "One or two sentences with the next step. Empty shows the theme's own sentence in the visitor's language."
         },
         {
           "fieldId": "emptyLink",
@@ -8081,9 +8048,6 @@
         }
       ],
       "mock": {
-        "heading": "Your wishlist",
-        "emptyTitle": "Your wishlist is empty",
-        "emptyText": "Press the heart on any product to save it here for later.",
         "emptyLink": {
           "kind": "url",
           "url": "/"
@@ -8203,7 +8167,6 @@
                 }
               }
             ],
-            "sizeGuideLabel": "Size guide",
             "sizeGuideHref": "/pages/size-guide",
             "stickyBar": true,
             "showCategory": false
@@ -8304,45 +8267,36 @@
             "paginationStyle": "load-more",
             "sortOptions": [
               {
-                "option": "featured",
-                "label": "Recommended"
+                "option": "featured"
               },
               {
-                "option": "best-selling",
-                "label": "Best selling"
+                "option": "best-selling"
               },
               {
-                "option": "price-asc",
-                "label": "Price low to high"
+                "option": "price-asc"
               },
               {
-                "option": "price-desc",
-                "label": "Price high to low"
+                "option": "price-desc"
               },
               {
-                "option": "newest",
-                "label": "Newest"
+                "option": "newest"
               }
             ],
             "filters": [
               {
-                "source": "category",
-                "label": "Category"
+                "source": "category"
               },
               {
                 "source": "options"
               },
               {
-                "source": "price",
-                "label": "Price"
+                "source": "price"
               },
               {
-                "source": "availability",
-                "label": "Availability"
+                "source": "availability"
               }
             ],
             "showColumnSelect": false,
-            "emptyTitle": "No products match these filters",
             "emptyText": "Try removing a filter or widening the price range."
           }
         },
@@ -8450,45 +8404,36 @@
             "paginationStyle": "load-more",
             "sortOptions": [
               {
-                "option": "featured",
-                "label": "Recommended"
+                "option": "featured"
               },
               {
-                "option": "price-asc",
-                "label": "Price low to high"
+                "option": "price-asc"
               },
               {
-                "option": "price-desc",
-                "label": "Price high to low"
+                "option": "price-desc"
               },
               {
-                "option": "newest",
-                "label": "Newest"
+                "option": "newest"
               }
             ],
             "filters": [
               {
-                "source": "category",
-                "label": "Category"
+                "source": "category"
               },
               {
-                "source": "collection",
-                "label": "Collection"
+                "source": "collection"
               },
               {
                 "source": "options"
               },
               {
-                "source": "price",
-                "label": "Price"
+                "source": "price"
               },
               {
-                "source": "availability",
-                "label": "Availability"
+                "source": "availability"
               }
             ],
             "showColumnSelect": false,
-            "emptyTitle": "No products match these filters",
             "emptyText": "Try removing a filter or widening the price range."
           }
         }
@@ -8755,9 +8700,7 @@
             "variant": "split",
             "heading": "Letters from the workshop",
             "text": "New pieces and small-batch restocks, once a month.",
-            "fieldLabel": "Email address",
             "placeholder": "you@example.com",
-            "buttonLabel": "Subscribe",
             "consent": {
               "type": "doc",
               "content": [
@@ -8789,7 +8732,6 @@
               ]
             },
             "requireConsentCheckbox": false,
-            "successTitle": "You're on the list",
             "successText": "Check your inbox to confirm your address. The first letter arrives next month.",
             "helpHeading": "Questions before you buy?",
             "helpText": "Sizes, glazes, gift ideas: we know every piece in the shop.",
@@ -8935,8 +8877,6 @@
           "type": "cart",
           "data": {
             "variant": "page",
-            "emptyTitle": "Your cart is empty",
-            "emptyLinkLabel": "Continue shopping",
             "emptyLinkHref": "/"
           },
           "required": true
@@ -8977,9 +8917,6 @@
         {
           "type": "wishlist",
           "data": {
-            "heading": "Your wishlist",
-            "emptyTitle": "Your wishlist is empty",
-            "emptyText": "Press the heart on any product to save it here for later.",
             "emptyLink": {
               "kind": "url",
               "url": "/"
@@ -9023,8 +8960,7 @@
         {
           "type": "search",
           "data": {
-            "variant": "results-page",
-            "heading": "Results for “{query}”"
+            "variant": "results-page"
           },
           "required": true
         },
@@ -9082,45 +9018,36 @@
             "paginationStyle": "load-more",
             "sortOptions": [
               {
-                "option": "newest",
-                "label": "Newest"
+                "option": "newest"
               },
               {
-                "option": "best-selling",
-                "label": "Best selling"
+                "option": "best-selling"
               },
               {
-                "option": "price-asc",
-                "label": "Price low to high"
+                "option": "price-asc"
               },
               {
-                "option": "price-desc",
-                "label": "Price high to low"
+                "option": "price-desc"
               }
             ],
             "filters": [
               {
-                "source": "category",
-                "label": "Category"
+                "source": "category"
               },
               {
-                "source": "collection",
-                "label": "Collection"
+                "source": "collection"
               },
               {
                 "source": "options"
               },
               {
-                "source": "price",
-                "label": "Price"
+                "source": "price"
               },
               {
-                "source": "availability",
-                "label": "Availability"
+                "source": "availability"
               }
             ],
             "showColumnSelect": true,
-            "emptyTitle": "No products match these filters",
             "emptyText": "Try removing a filter or widening the price range."
           },
           "required": true
@@ -9150,8 +9077,6 @@
         {
           "type": "account-sign-in",
           "data": {
-            "heading": "Sign in",
-            "text": "Sign in to see your orders and keep your addresses.",
             "returnTo": "/account",
             "showCreateAccountNote": false
           },
@@ -9172,7 +9097,6 @@
         {
           "type": "account-profile",
           "data": {
-            "heading": "Your account",
             "showDelete": true
           },
           "required": true
@@ -9191,9 +9115,7 @@
         },
         {
           "type": "account-orders",
-          "data": {
-            "heading": "Your orders"
-          },
+          "data": {},
           "required": true
         },
         {
@@ -9210,9 +9132,7 @@
         },
         {
           "type": "account-order",
-          "data": {
-            "backLabel": "All orders"
-          },
+          "data": {},
           "required": true
         },
         {
@@ -9229,9 +9149,7 @@
         },
         {
           "type": "account-addresses",
-          "data": {
-            "heading": "Your addresses"
-          },
+          "data": {},
           "required": true
         },
         {
@@ -9638,7 +9556,7 @@
         "newsletter.subscribe": "Subscribe",
         "newsletter.subscribing": "Subscribing…",
         "newsletter.successTitle": "You're on the list",
-        "newsletter.consentCheckboxLabel": "I'd like to receive emails from Northwind Goods",
+        "newsletter.consentCheckboxLabel": "Yes, send me news and offers by email",
         "newsletter.invalidEmail": "Enter a full email address, like name{'@'}example.com",
         "newsletter.failed": "We couldn't sign you up just now. Please try again in a minute.",
         "newsletter.consentRequired": "Tick the box to join the list",
@@ -9768,7 +9686,7 @@
         "richTextBlock.bodyHintLabel": "Start writing",
         "richTextBlock.bodyHintHelp": "Type / for headings, lists, quotes and links.",
         "richTextBlock.richTextTableLabel": "Table",
-        "trust.title": "Why shop with Northwind",
+        "trust.title": "Why shop with us",
         "trust.scrollRegion": "Why shop with us, scrolls sideways",
         "trust.payments": "Accepted payment methods",
         "trust.visa": "Visa",
@@ -9901,8 +9819,6 @@
         "search.didYouMean": "Did you mean {suggestion}?",
         "search.popularSearches": "Popular searches",
         "search.customersLove": "Customers love these",
-        "search.headingHintLabel": "Add a heading",
-        "search.headingHintHelp": "Optional, e.g. \"Search the shop\"",
         "search.popularHintLabel": "Add popular searches",
         "search.popularHintHelp": "Shown under the field and on the no-results page.",
         "cart.title": "Your cart",
@@ -10395,7 +10311,7 @@
         "newsletter.subscribe": "Skrá mig",
         "newsletter.subscribing": "Skrái mig…",
         "newsletter.successTitle": "Skráning tókst",
-        "newsletter.consentCheckboxLabel": "Ég vil fá tölvupóst frá Northwind Goods",
+        "newsletter.consentCheckboxLabel": "Já, ég vil fá fréttir og tilboð í tölvupósti",
         "newsletter.invalidEmail": "Sláðu inn fullt netfang, t.d. nafn{'@'}dæmi.is",
         "newsletter.failed": "Skráning tókst ekki núna. Reyndu aftur eftir smástund.",
         "newsletter.consentRequired": "Hakaðu í reitinn til að skrá þig á listann",
@@ -10525,7 +10441,7 @@
         "richTextBlock.bodyHintLabel": "Byrjaðu að skrifa",
         "richTextBlock.bodyHintHelp": "Sláðu inn skástrik (/) til að fá fyrirsagnir, lista, tilvitnanir og tengla.",
         "richTextBlock.richTextTableLabel": "Tafla",
-        "trust.title": "Af hverju versla hjá Northwind",
+        "trust.title": "Af hverju að versla hjá okkur",
         "trust.scrollRegion": "Af hverju versla hjá okkur, skrunar til hliðar",
         "trust.payments": "Samþykktar greiðsluleiðir",
         "trust.visa": "Visa",
@@ -10658,8 +10574,6 @@
         "search.didYouMean": "Áttir þú við {suggestion}?",
         "search.popularSearches": "Vinsælar leitir",
         "search.customersLove": "Viðskiptavinir elska þetta",
-        "search.headingHintLabel": "Bættu við fyrirsögn",
-        "search.headingHintHelp": "Valfrjálst, t.d. „Leita í versluninni“",
         "search.popularHintLabel": "Bættu við vinsælum leitum",
         "search.popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
         "cart.title": "Karfan þín",

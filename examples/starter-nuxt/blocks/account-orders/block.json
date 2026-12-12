@@ -12,7 +12,7 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "helpText": "The page heading. Empty uses \"Your orders\".",
+      "helpText": "The page heading. Empty shows \"Your orders\" in the visitor's language.",
       "validators": { "maxLength": 80 }
     },
     {

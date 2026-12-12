@@ -78,7 +78,7 @@ describe('home page (pages/home.page.json)', () => {
 
     expect(hero.querySelector('h1')?.textContent).toBe('Made slowly, used daily');
 
-    expect(trustStrip.textContent).toContain('Why shop with Northwind');
+    expect(trustStrip.textContent).toContain('Why shop with us');
 
     expect(categories.querySelector('h2')?.textContent).toBe('Shop by category');
 

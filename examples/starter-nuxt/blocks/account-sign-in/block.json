@@ -12,7 +12,7 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "helpText": "The page heading. Empty uses \"Sign in\".",
+      "helpText": "The page heading. Empty shows \"Sign in\" in the visitor's language.",
       "validators": { "maxLength": 80 }
     },
     {
@@ -20,7 +20,7 @@
       "name": "Text",
       "type": "text",
       "localized": true,
-      "helpText": "One or two sentences on what an account is for."
+      "helpText": "One or two sentences on what an account is for. Empty shows the theme's own sentence in the visitor's language."
     },
     {
       "fieldId": "returnTo",

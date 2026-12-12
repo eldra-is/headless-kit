@@ -161,7 +161,7 @@ describe('trust-strip block', () => {
     const heading = wrapper.get('h2');
     expect(heading.classes()).toContain('eldra:sr-only');
     expect(wrapper.get('section').attributes('aria-labelledby')).toBe(heading.attributes('id'));
-    expect(heading.text()).toBe('Why shop with Northwind');
+    expect(heading.text()).toBe('Why shop with us');
   });
 
   it('keeps every item icon aria-hidden', async () => {
