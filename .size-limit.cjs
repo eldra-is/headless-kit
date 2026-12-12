@@ -111,12 +111,12 @@ module.exports = [
     limit: '1 kB',
   },
   // The self-hosted site's account and API proxy (WS-1931): server only, no CLDR data, no client.
-  // It measures 1.96 kB.
+  // It measures 2.21 kB with the eldra_ token checksum and the key derivation.
   {
     name: '@eldrajs/sdk/server — createEldraGatewayProxy',
     path: 'packages/sdk/dist/server.js',
     import: '{ createEldraGatewayProxy }',
-    limit: '2.05 kB',
+    limit: '2.3 kB',
   },
   {
     name: '@eldrajs/sdk/format — compareIcelandic',

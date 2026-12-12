@@ -33,7 +33,8 @@ holds the session exactly as on a site Eldra serves, and your server holds no to
 store.
 
 1. **Create a storefront server key** in Studio, in the shop's customer accounts settings. It is
-   shown once, as `ssk_<32 hex>:<secret>`; copy it then.
+   shown once, as `eldra_ssk_…` (the shape of every Eldra token, so secret scanners find it); copy it
+   then.
 2. **Store it as a server secret** (`wrangler secret put`, your host's secret store), never in a
    file in the repository, never in public runtime config, never in anything sent to a browser.
    Anyone holding it can act as your site for its organisation. If it leaks, revoke it in Studio
