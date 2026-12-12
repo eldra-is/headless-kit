@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.13](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.12...theme-vue-v0.2.13) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.5
+
 ## [0.2.12](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.11...theme-vue-v0.2.12) (2026-12-03)
 
 

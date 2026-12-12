@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.12](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.11...sdk-v0.5.12) (2026-12-12)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1931 the storefront server key is an eldra_ssk_ token ([#259](https://github.com/eldra-is/headless-kit/issues/259)) ([539165c](https://github.com/eldra-is/headless-kit/commit/539165c37a5bf24c6650fc19836da632e61153df))
+
 ## [0.5.11](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.10...sdk-v0.5.11) (2026-12-11)
 
 
