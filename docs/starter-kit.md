@@ -1837,11 +1837,13 @@ a currency a product has no price in; while the store's own currency is on, it i
   every offered currency (`priceNodeResolver`); one the page's currency has no amount for is a hidden
   empty span, and `app/assets/main.css` hides its paragraph or heading, so the router can show the
   sentence in a currency that has one. The cart is client state and is not marked.
-- **Still in the store's currency.** On a page the router wrote in another currency: price filters and
-  the price facet (hidden, and `?price=` dropped, in another currency, so always hidden while the
-  store's own currency is off), the free-shipping threshold (hidden for a cart in another currency),
-  SEO texts built from page data and the product's JSON-LD (which carries an offer per currency).
-  Search results are priced in the chosen currency.
+- **Still in the store's currency.** On a page the router wrote in another currency: SEO texts built
+  from page data and the product's JSON-LD (which carries an offer per currency). Price filters and
+  the price facet are hidden, and `?price=` dropped, in any currency but the store's own (catalog
+  filters on ISK prices only, WS-1956), so they are always hidden while the store's own currency is
+  off. The free-shipping threshold is not affected: the cart's bar and a `⟦store
+  freeShippingThreshold⟧` sentence use the threshold the merchant set for that currency, and show
+  nothing in a currency with none. Search results are priced in the chosen currency.
 
 ## The `/search` page
 
