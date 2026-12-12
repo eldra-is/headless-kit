@@ -60,7 +60,9 @@ export interface ProductCardProduct {
    * The catalogue product's id, for live value markers (`@eldrajs/sdk/live`). Given, the card's
    * root carries `data-eldra-live="product:<id>:available"` with `data-eldra-state="true|false"`,
    * and its `Price` marks the amount as `price` (`minPrice` with `price.from`) and `compareAt`.
-   * Omitted, nothing is marked.
+   * The sale badge is then always rendered, marked with `data-eldra-sale` and hidden off a sale,
+   * its percentage marked `data-eldra-percent-off`; a `new` badge is hidden on a sale, so a sale
+   * outranks it in every currency (WS-1943). Omitted, nothing is marked.
    */
   liveId?: string | null;
 }
@@ -153,6 +155,20 @@ export interface ProductCardProps {
   currency?: string;
   /** `Price`'s own `locale` prop, passed straight through. Defaults to `useEldraUiLocale()`. */
   locale?: string;
+  /**
+   * Every currency the store sells in. With two or more and a `product.liveId`, the card keeps one
+   * markup whether or not the product is sold in the page's currency (WS-1943): the price and the
+   * "Not available in …" line, quick add and its disabled stand-in, are all rendered, each marked
+   * `data-eldra-sold` and the one that does not apply `hidden`, and the line holds its text in every
+   * one of these currencies (`data-eldra-by-currency`), so a site router writing the page in another
+   * currency only flips `hidden` and the text. Omitted (or one currency), nothing changes.
+   */
+  currencies?: readonly string[];
+  /**
+   * The currency the page shows prices in (the shopper's), for the "Not available in …" line's
+   * text while it is hidden. Defaults to `product.notSoldIn`, then `currency`.
+   */
+  shopperCurrency?: string;
   /**
    * Render the title link as a different component (e.g. a router link), which receives the
    * destination as `to` instead of `href` — the same contract as `Link`/`Rating`'s `as`. Named

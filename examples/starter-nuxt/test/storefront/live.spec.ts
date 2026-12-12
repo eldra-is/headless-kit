@@ -1,8 +1,9 @@
 import { nextTick, ref } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EldraClient } from '@eldrajs/sdk';
 import {
   applyLiveValues,
+  builtInCurrencyAnswer,
   createLiveValues,
   fetchLiveData,
   liveDataUrl,
@@ -146,7 +147,8 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
       total: 1,
       facets: { price: { min: 1800, max: 2200 } },
     };
-    const next = applyLiveValues(grid, live, 'ISK').data;
+    const overlay = applyLiveValues(grid, live, 'ISK');
+    const next = overlay.data;
     expect(next.items[0]!.price).toEqual({
       amount: 12.5,
       compareAt: null,
@@ -155,8 +157,28 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     });
     expect(next.items[0]!.available).toBe(false);
     expect(next.items[0]!.stock).toBe('out');
-    // The price span is the store's currency's, as a read in EUR would leave it out.
-    expect(next.facets.price).toBeUndefined();
+    // The price span is the store's currency's: the list is not wholly in EUR, so the switch reads it
+    // there, where the platform answers the span in EUR (WS-1956).
+    expect(overlay.covered).toBe(false);
+  });
+
+  it('keeps the price facet while the app hydrates, and reads the list again with the state (WS-1943, WS-1956)', () => {
+    const live = liveData('EUR', {
+      product: { 'p-1': { minPrice: 1250, maxPrice: 1500, available: true, currency: 'EUR' } },
+    });
+    const grid = {
+      items: [card('p-1', 1800)],
+      total: 1,
+      facets: { price: { min: 1800, max: 2200 } },
+    };
+    const served = applyLiveValues(grid, live, 'ISK', { state: false });
+    const hydrating = served.data;
+    expect(hydrating.items[0]!.price.currency).toBe('EUR');
+    expect(hydrating.facets.price).toEqual({ min: 1800, max: 2200 });
+    expect(served.covered).toBe(true);
+    expect(applyLiveValues(hydrating, live, 'ISK').covered).toBe(false);
+    // A list with no price facet is wholly in the answer's currency.
+    expect(applyLiveValues({ ...grid, facets: {} }, live, 'ISK').covered).toBe(true);
   });
 
   it('marks a record in another currency than the answer as not sold in it', () => {
@@ -1060,5 +1082,165 @@ describe('gateway storefront — live values over the payload', () => {
     await settle();
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ currency: 'EUR' });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// A page the site's router wrote in the visitor's currency (WS-1943: one prerender per page)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A browser hydrating a default-currency `payload` the router served in `served`: the currency
+ * store starts in it (`useEldraPageCurrency()` from `window.__ELDRA_CURRENCY__`), and the runtime is
+ * the plugin's, hydration included, until `hydrated()` ends it and runs what waited for it.
+ */
+function hydrateServed(
+  payload: Record<string, unknown>,
+  inline: LiveData | null,
+  served: string,
+  rows: Array<Record<string, unknown>> = ONE_ROW,
+  total = rows.length
+) {
+  const { client, reads } = listingClient(rows, total);
+  let hydrating = true;
+  const waiting: Array<() => void> = [];
+  const afterHydration = (run: () => void): void => {
+    if (hydrating) waiting.push(run);
+    else run();
+  };
+  const refresher = createVolatileRefresher(
+    (ids) => source.catalog.volatileByIds(ids),
+    () => {}
+  );
+  const live = createLiveValues({
+    inline,
+    base: 'ISK',
+    fetch: async () => null,
+    currentPath: () => '/',
+    fallback: (entry) => refresher.register(entry),
+    hydrating: () => hydrating,
+    afterHydration,
+  });
+  const prerender = <T>(key: string): StorefrontPrerenderHandle<T> | null => {
+    if (!hydrating && !(key in payload)) return null;
+    const value = (key in payload ? payload[key] : null) as T | null;
+    const handle = {
+      // A key the build did not answer is a read the hydrating client would have to make.
+      answered: key in payload ? { data: value } : null,
+      settled: Promise.resolve({ data: value, error: null }),
+    };
+    return live.enabled ? mapPrerenderHandle(handle, (data) => live.overlay(data)) : handle;
+  };
+  const source = createGatewayStorefront(client, {
+    route: fakeRoute(),
+    commerce: COMMERCE,
+    currencyPages: { pageCurrency: served },
+    runtime: {
+      prerender,
+      builtInLiveCurrency: <T>(baseKey: string, currency: string) =>
+        builtInCurrencyAnswer<T>([payload], baseKey, currency, live, hydrating),
+      afterHydration,
+      currencySwitch: (currency) => (live.enabled ? live.switchTo(currency ?? 'ISK') : null),
+      register: (entry) => live.register(entry),
+    },
+  });
+  const hydrated = (): void => {
+    hydrating = false;
+    for (const run of waiting.splice(0)) run();
+  };
+  return { source, reads, hydrated };
+}
+
+describe('gateway storefront — a page the router wrote in the visitor’s currency (WS-1943)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // The visitor's choice, which the cookie the router read carries too.
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => (key === 'eldra.currency' ? 'EUR' : null),
+      setItem: () => {},
+      removeItem: () => {},
+    });
+  });
+
+  const EUR_ONE = liveData('EUR', {
+    product: { 'p-1': { minPrice: 3000, maxPrice: 3000, available: false, currency: 'EUR' } },
+  });
+
+  it('hydrates in the served currency from the build’s answer and the router’s values, reading nothing', async () => {
+    const { payload } = await buildPayload();
+    const { source, reads, hydrated } = hydrateServed(payload, EUR_ONE, 'EUR');
+    // Before `start`: the store is in the currency the page was served in, not the default.
+    expect(source.currency.active.value).toBe('EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    // The first render, synchronously: the euros the router wrote, the state as built.
+    expect(grid.pending.value).toBe(false);
+    expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+    expect(grid.data.value?.items[0]?.available).toBe(true);
+    hydrated();
+    await settle();
+    expect(grid.data.value?.items[0]?.available).toBe(false);
+    await source.currency.start(async () => null);
+    await settle();
+    expect(reads).toEqual([]);
+    expect(grid.data.value?.items[0]?.price.amount).toBe(30);
+  });
+
+  it('keeps a price-sorted list in the build’s order while hydrating, and orders it by euros after', async () => {
+    const ROWS = [
+      { id: 'p-a', slug: 'p-a', title: 'A', status: 'ACTIVE', minPrice: 3000, maxPrice: 3000 },
+      { id: 'p-b', slug: 'p-b', title: 'B', status: 'ACTIVE', minPrice: 5000, maxPrice: 5000 },
+    ];
+    const EUR = liveData('EUR', {
+      product: {
+        'p-a': { minPrice: 4000, maxPrice: 4000, available: true, currency: 'EUR' },
+        'p-b': { minPrice: 2500, maxPrice: 2500, available: true, currency: 'EUR' },
+      },
+    });
+    const PRICE_ASC = { page: 1, pageSize: 24, sort: 'price-asc' };
+    const { payload } = await buildPayload(ROWS, PRICE_ASC);
+    const { source, reads, hydrated } = hydrateServed(payload, EUR, 'EUR', ROWS);
+    const grid = source.catalog.collectionProducts(ref({ slug: 'knit' }), ref(PRICE_ASC));
+    expect(grid.data.value?.items.map((item) => item.productId)).toEqual(['p-a', 'p-b']);
+    hydrated();
+    await settle();
+    expect(grid.data.value?.items.map((item) => item.productId)).toEqual(['p-b', 'p-a']);
+    expect(reads).toEqual([]);
+  });
+
+  it('hydrates what the router served when its values miss a product, and reads it in euros after', async () => {
+    const { payload } = await buildPayload();
+    const { source, reads, hydrated } = hydrateServed(payload, liveData('EUR'), 'EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    // No skeleton and no read while hydrating: the build's krónur, as the router left them.
+    expect(grid.pending.value).toBe(false);
+    expect(grid.data.value?.items[0]?.price.amount).toBe(4500);
+    expect(reads).toEqual([]);
+    hydrated();
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR' });
+  });
+
+  it('hydrates a page with no live values (nothing on it is priced) from the build, then reads', async () => {
+    const { payload } = await buildPayload();
+    const { source, reads, hydrated } = hydrateServed(payload, null, 'EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    expect(grid.pending.value).toBe(false);
+    expect(reads).toEqual([]);
+    hydrated();
+    await settle();
+    expect(reads).toHaveLength(1);
   });
 });

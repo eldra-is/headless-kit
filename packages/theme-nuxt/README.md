@@ -357,10 +357,39 @@ its price order and its sentences. The address never changes, and the copies are
   ```
 
 - **The budget.** HTML and payload, once per currency, must stay within 18,000 page files (the
-  deploy limit is 20,000). A build that would go over writes no copies, prints one warning, and
-  builds every page in the default only, as before.
+  deploy limit is 20,000). A build that would go over writes no copies, prints one warning, and is
+  served as one prerender for every currency (below).
 - **Live ids** are read from the default pages only: a copy marks the same records.
 - **Off.** `eldra: { currencyPages: false }` builds no copies.
+
+### One prerender for every currency
+
+`eldra: { currencyPages: 'router' }` (or `ELDRA_CURRENCY_PAGES=router`; the option wins, and the
+variable also takes `copies` and `off`) builds every page **once**, in the default currency, and
+leaves it to the site's router to write it in the visitor's (site-deploy-worker, "Currency pages",
+WS-1943). Copies stay the default for now. Use it only on a host whose router knows `"copies": false`
+(site-deploy-worker with WS-1943): an older router treats the manifest as absent and serves every
+visitor the default-currency page, with only the marked prices swapped. The manifest says there are none:
+
+```json
+{ "version": 1, "defaultCurrency": "ISK", "currencies": ["EUR"], "prefix": "/_c/", "copies": false }
+```
+
+- **What the router writes.** Prices from its live values in the visitor's currency, and every other
+  value the page marks as depending on the currency (`@eldrajs/sdk`'s README, "A page served in another
+  currency than it was built in"): sale parts, a saving, a sale's percentage off, parts shown only
+  when a product is (or is not) sold in the currency, per-currency texts (a currency picker's value,
+  a rich-text price), and the page's price sentences, in its text and in `alt`, `title`,
+  `aria-label` and `placeholder` attributes. Theme code that prints anything else in the page's
+  currency should mark it the same way.
+- **In the app.** The router sets `window.__ELDRA_CURRENCY__`, and in the browser
+  `useEldraPageCurrency()` answers it (when the store sells in it) before the app renders, so a
+  storefront that starts its currency there hydrates in the visitor's currency. The runtime config's
+  `currencyPages` is `null`: there are no copies to load.
+- **Over the budget.** A copies build that would write more than 18,000 page files writes this
+  manifest instead, and is served the same way.
+- **Edge cases.** A page the router cannot answer prices for is served as built, in the default
+  currency, and the app moves it after it loads. A `_payload.json` is the same for every visitor.
 
 ## Which locales the site serves
 

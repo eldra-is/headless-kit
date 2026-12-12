@@ -1211,7 +1211,7 @@ describe('collection-grid block', () => {
       expect(thumbs[0]!.attributes('aria-label')).toBe(`Minimum ${PRICE_LEGEND}`);
     });
 
-    it('offers no price filter while the visitor shops in another currency', async () => {
+    it('offers the price filter in another currency too (WS-1956)', async () => {
       const { source } = createStub();
       source.currency.offered.value = ['USD', 'EUR'];
       source.currency.started.value = true;
@@ -1219,7 +1219,7 @@ describe('collection-grid block', () => {
       await vi.waitFor(() => expect(source.currency.active.value).toBe('EUR'));
       const wrapper = mountGrid(mock, { source });
       await flushPromises();
-      expect(wrapper.findAll('[role="slider"]')).toHaveLength(0);
+      expect(wrapper.findAll('[role="slider"]').length).toBeGreaterThan(0);
       source.currency.choose('USD');
       await flushPromises();
       expect(wrapper.findAll('[role="slider"]').length).toBeGreaterThan(0);
@@ -3121,6 +3121,21 @@ describe('collection-grid block', () => {
 
     /** And the bound can still be dropped on purpose: a thumb the shopper takes all the way out is
      *  "no bound", which is the gesture the rule above must not swallow. */
+    /** A range is in the currency it was chosen in, so another currency clears it (WS-1956). */
+    it('clears the price range when the shopper changes currency', async () => {
+      const source = createDemoStorefront({ filters: { price: ['50-150'] } });
+      source.currency.offered.value = ['USD', 'EUR'];
+      source.currency.started.value = true;
+      mountGrid(mock, { source });
+      await flushPromises();
+      expect(source.route.filters.price).toEqual(['50-150']);
+
+      source.currency.choose('EUR');
+      await vi.waitFor(() => expect(source.currency.active.value).toBe('EUR'));
+      await flushPromises();
+      expect(source.route.filters.price).toBeUndefined();
+    });
+
     it('still drops a bound dragged out to the catalogue’s own end', async () => {
       const source = createDemoStorefront({ filters: { price: ['50-150'] } });
       const wrapper = mountGrid(mock, { source });

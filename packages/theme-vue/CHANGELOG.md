@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- An `EldraPriceResolver` may answer `{ text, attrs }` (`RichTextPriceText`, re-exported, WS-1943): `EldraRichText` writes the price on a `<span>` with those attributes (`data-*` and `hidden`), the way a page a site router writes in the visitor's currency marks it with `data-eldra-by-currency`.
 - `provideEldraPrices(resolve)` / `useEldraPrices()` (`ELDRA_PRICE_KEY`): `EldraRichText` writes a rich-text `price` node with the provided resolver and hides the paragraph holding one it cannot write (WS-1474).
 - `useEldraLink()` spells the hrefs of a link's `sections` (heading links, links, see-all links) in the
   active content locale, as it does a link's children. `ResolvedSection` and `LinkSectionValue` are

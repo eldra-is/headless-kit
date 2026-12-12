@@ -1532,6 +1532,16 @@ comparing the package against the spec can tell an addition from a drift.
   `stock`; `ProductCard` marks its root as `available` and hands the id to its price and stock line.
   With no id nothing is marked. `Price` writes its amounts with `@eldrajs/sdk/format`'s
   `formatMinorAmount`, the function the router writes the fresh ones with, so the two read alike.
+  With a `liveId`, `Price` keeps one markup on and off sale (WS-1943): its sale parts are always
+  rendered with `data-eldra-sale`/`data-eldra-on-sale` and hidden by that attribute, so a router
+  writing the page in another currency, where the sale is another, only flips the attribute.
+  `CurrencyPicker` marks its closed value with its text per currency (`data-eldra-by-currency`; a
+  `value` slot binds `codeAttrs` or `labelAttrs`).
+  `ProductCard` does the same for its sale badge (always rendered with a `liveId`, hidden off a
+  sale, the percentage marked `data-eldra-percent-off` on `Badge`'s label through `labelAttrs`; a
+  `new` badge hides on a sale) and, given two or more `currencies`, for whether the product is sold
+  in the page's currency: price and "Not available in …" line, quick add and its stand-in, each
+  marked `data-eldra-sold` and `hidden` when it does not apply.
 - **`Lightbox`'s `zoom`** (default `false`): for clothing and other detail shots. Over the painted
   image itself (not its letterbox, the caption or the empty stage) the cursor is `zoom-in` and a
   zoom button (`zoomButton`, "Zoom in" / "Zoom out", `lightboxZoomIn` / `lightboxZoomOut`) shows in

@@ -17,8 +17,11 @@ import { formatMinorAmount } from './format/number';
 /** Whose value it is: a catalogue product or one of its variants. */
 export type LiveKind = 'product' | 'variant';
 
-/** The money fields, each carrying its baked amount in minor units. */
-export type LiveMoneyField = 'price' | 'compareAt' | 'minPrice' | 'maxPrice';
+/**
+ * The money fields, each carrying its baked amount in minor units. `saving` is derived: the
+ * compare-at less the price (a product's `price`, else its `minPrice`), written only on a sale.
+ */
+export type LiveMoneyField = 'price' | 'compareAt' | 'minPrice' | 'maxPrice' | 'saving';
 /** The state fields, each carrying its baked state in `data-eldra-state`. */
 export type LiveStateField = 'available' | 'stock';
 export type LiveField = LiveMoneyField | LiveStateField;
@@ -35,6 +38,29 @@ export const LIVE_LOCALE_ATTRIBUTE = 'data-eldra-locale';
 export const LIVE_NARROW_ATTRIBUTE = 'data-eldra-narrow';
 export const LIVE_STATE_ATTRIBUTE = 'data-eldra-state';
 export const LIVE_QUANTITY_ATTRIBUTE = 'data-eldra-quantity';
+/** A part shown only on a sale (`liveSaleAttributes`): `<kind>:<id>:<price field it compares>`. */
+export const LIVE_SALE_ATTRIBUTE = 'data-eldra-sale';
+/** Whether that record is on sale, `true` or `false`; a router rewrites it, styles key off it. */
+export const LIVE_ON_SALE_ATTRIBUTE = 'data-eldra-on-sale';
+/**
+ * An element whose whole text is a sale's rounded percentage, `−20%` (`livePercentOffAttributes`):
+ * `<kind>:<id>:<price field it compares>`. A router writes it from the live values on a sale.
+ */
+export const LIVE_PERCENT_OFF_ATTRIBUTE = 'data-eldra-percent-off';
+/**
+ * A part shown only when the record is (`true`) or is not (`false`) sold in the page's currency
+ * (`liveSoldAttributes`): `<kind>:<id>:<true|false>`. A router sets or removes `hidden` on it.
+ */
+export const LIVE_SOLD_ATTRIBUTE = 'data-eldra-sold';
+/** An element whose whole text is one text per currency (`currencyTextAttributes`). */
+export const CURRENCY_TEXT_ATTRIBUTE = 'data-eldra-by-currency';
+/** The `<script type="application/json">` holding the page's sentences per currency. */
+export const CURRENCY_SENTENCES_ATTRIBUTE = 'data-eldra-currency-sentences';
+/**
+ * The global a router sets, in an inline script at the end of `<head>`, to the currency it wrote a
+ * page in when that is not the one the page was built in (WS-1943). The app starts in it.
+ */
+export const SERVED_CURRENCY_GLOBAL = '__ELDRA_CURRENCY__';
 
 const KINDS: ReadonlySet<string> = new Set<LiveKind>(['product', 'variant']);
 const MONEY_FIELDS: ReadonlySet<string> = new Set<LiveMoneyField>([
@@ -42,6 +68,7 @@ const MONEY_FIELDS: ReadonlySet<string> = new Set<LiveMoneyField>([
   'compareAt',
   'minPrice',
   'maxPrice',
+  'saving',
 ]);
 const STATE_FIELDS: ReadonlySet<string> = new Set<LiveStateField>(['available', 'stock']);
 
@@ -147,7 +174,8 @@ export function liveStateAttributes(input: LiveStateInput): Record<string, strin
  */
 export function formatLiveMoney(
   attributes: (name: string) => string | null,
-  minor: number
+  minor: number,
+  currency?: string
 ): string | null {
   const marker = attributes(LIVE_ATTRIBUTE);
   const parsed = marker === null ? null : parseLiveMarker(marker);
@@ -155,9 +183,247 @@ export function formatLiveMoney(
   if (parsed === null || !isLiveMoneyField(parsed.field) || locale === null) return null;
   return formatMinorAmount(minor, {
     locale,
-    currency: attributes(LIVE_CURRENCY_ATTRIBUTE) ?? undefined,
+    // The values' own currency when given (a page written in the visitor's currency), else the baked one.
+    currency: currency ?? attributes(LIVE_CURRENCY_ATTRIBUTE) ?? undefined,
     narrowSymbol: attributes(LIVE_NARROW_ATTRIBUTE) !== null,
   });
+}
+
+/** The price a sale is measured against: a product page's `price`, a card's `minPrice`. */
+export type LiveSaleField = 'price' | 'minPrice';
+
+/** The money a record's live values carry, as far as a sale is concerned. Minor units. */
+export interface LiveSaleValues {
+  price?: number | null;
+  minPrice?: number | null;
+  compareAt?: number | null;
+}
+
+function priceOf(values: LiveSaleValues, field: LiveSaleField): number | null {
+  const own = field === 'price' ? (values.price ?? values.minPrice) : values.minPrice;
+  return typeof own === 'number' && Number.isFinite(own) ? own : null;
+}
+
+/** Whether the values are a sale: a compare-at above the price `field` names (`Price`'s own rule). */
+export function liveOnSale(values: LiveSaleValues, field: LiveSaleField): boolean {
+  return liveSaving(values, field) !== null;
+}
+
+/** The compare-at less the price, in minor units, or `null` when it is not a sale. */
+export function liveSaving(values: LiveSaleValues, field: LiveSaleField): number | null {
+  const price = priceOf(values, field);
+  const compareAt = values.compareAt;
+  if (price === null || typeof compareAt !== 'number' || !Number.isFinite(compareAt)) return null;
+  return compareAt > price ? compareAt - price : null;
+}
+
+/** What a sale part carries: the record, the price it compares, and the baked sale state. */
+export interface LiveSaleInput {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+  onSale: boolean;
+}
+
+/**
+ * The attributes for a part of a price that shows only on a sale — the struck-through compare-at,
+ * its "Regular price" label, the sale colour, a "Save …" badge. The part is always rendered, so the
+ * markup is the same in every currency, and styled off `data-eldra-on-sale`; a router serving the
+ * page in another currency rewrites that from the live values (WS-1943). `{}` when unmarkable.
+ */
+export function liveSaleAttributes(input: LiveSaleInput): Record<string, string> {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
+  if (input.field !== 'price' && input.field !== 'minPrice') return {};
+  return {
+    [LIVE_SALE_ATTRIBUTE]: `${input.kind}:${input.id}:${input.field}`,
+    [LIVE_ON_SALE_ATTRIBUTE]: String(input.onSale),
+  };
+}
+
+/** The inverse of a sale marker: `null` for anything but `<kind>:<id>:<price|minPrice>`. */
+export function parseLiveSaleMarker(
+  value: string
+): { kind: LiveKind; id: string; field: LiveSaleField } | null {
+  const parts = value.split(':');
+  if (parts.length !== 3) return null;
+  const [kind, id, field] = parts as [string, string, string];
+  if (!KINDS.has(kind) || !ID_PATTERN.test(id)) return null;
+  if (field !== 'price' && field !== 'minPrice') return null;
+  return { kind: kind as LiveKind, id, field };
+}
+
+/**
+ * A sale's rounded percentage off, `Math.round(saving / compareAt * 100)`, or `null` when the values
+ * are not a sale or it rounds to 0 — the rule a router writes a `data-eldra-percent-off` element's
+ * text with, and `@eldrajs/ui`'s `ProductCard` its sale badge's.
+ */
+export function livePercentOff(values: LiveSaleValues, field: LiveSaleField): number | null {
+  const saving = liveSaving(values, field);
+  const compareAt = values.compareAt;
+  if (saving === null || typeof compareAt !== 'number' || compareAt <= 0) return null;
+  const percent = Math.round((saving / compareAt) * 100);
+  return percent > 0 ? percent : null;
+}
+
+/** A percentage off as a badge reads it: `−20%`, with a real minus sign (U+2212). */
+export function percentOffText(percent: number): string {
+  return `\u2212${percent}%`;
+}
+
+/** What a percentage-off element carries: the record and the price it compares. */
+export interface LivePercentOffInput {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+}
+
+/**
+ * The attribute for an element whose whole text is a sale's percentage off (`percentOffText`), a
+ * card's "−20%" badge: a router serving the page in another currency writes the text from the live
+ * values on a sale and keeps the baked text otherwise, so the element also carries the sale marker
+ * (`liveSaleAttributes`) and is hidden off a sale (WS-1943). `{}` when unmarkable.
+ */
+export function livePercentOffAttributes(input: LivePercentOffInput): Record<string, string> {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
+  if (input.field !== 'price' && input.field !== 'minPrice') return {};
+  return { [LIVE_PERCENT_OFF_ATTRIBUTE]: `${input.kind}:${input.id}:${input.field}` };
+}
+
+/** What a part shown by whether the record is sold in the page's currency carries. */
+export interface LiveSoldInput {
+  kind: LiveKind;
+  id: string;
+  /** `true`: shown when the record is sold in the page's currency (its price, Add to cart); `false`: when it is not (a "Not available in EUR" line). */
+  when: boolean;
+}
+
+/**
+ * The attribute for a part shown only when the record is (`when: true`) or is not (`when: false`)
+ * sold in the page's currency. Both parts are always rendered and the one that does not apply
+ * carries `hidden`, bound by the component (`liveSoldHidden`), so the markup is the same in every
+ * currency; a router serving the page in another currency sets or removes `hidden` from what the
+ * live values say (WS-1943). Beside `data-eldra-by-currency` only the text is that attribute's;
+ * `hidden` is this one's. `{}` when unmarkable.
+ */
+export function liveSoldAttributes(input: LiveSoldInput): Record<string, string> {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
+  return { [LIVE_SOLD_ATTRIBUTE]: `${input.kind}:${input.id}:${String(input.when)}` };
+}
+
+/** Whether a part marked `when` is hidden for a record that is (`sold`) or is not sold in the page's currency. */
+export function liveSoldHidden(when: boolean, sold: boolean): boolean {
+  return when !== sold;
+}
+
+/** The inverse of a sold marker: `null` for anything but `<kind>:<id>:<true|false>`. */
+export function parseLiveSoldMarker(
+  value: string
+): { kind: LiveKind; id: string; when: boolean } | null {
+  const parts = value.split(':');
+  if (parts.length !== 3) return null;
+  const [kind, id, when] = parts as [string, string, string];
+  if (!KINDS.has(kind) || !ID_PATTERN.test(id)) return null;
+  if (when !== 'true' && when !== 'false') return null;
+  return { kind: kind as LiveKind, id, when: when === 'true' };
+}
+
+const CURRENCY_CODE = /^[A-Z]{3}$/;
+
+/**
+ * The attribute for an element whose whole text depends on the currency — the code a currency
+ * picker shows, its name, a sentence naming a store amount — holding the text for every currency,
+ * written at build: `data-eldra-by-currency='{"EUR":"EUR","ISK":"ISK"}'`. A router serving the page
+ * in another currency replaces the element's text with that currency's, and hides the element
+ * (`hidden`) when the currency has none (WS-1943). A `null` or missing text is "none". `{}` when no
+ * currency has a text.
+ */
+export function currencyTextAttributes(
+  texts: Readonly<Record<string, string | null | undefined>>
+): Record<string, string> {
+  const clean: Record<string, string> = {};
+  for (const code of Object.keys(texts).sort()) {
+    const text = texts[code];
+    if (CURRENCY_CODE.test(code) && typeof text === 'string') clean[code] = text;
+  }
+  return Object.keys(clean).length === 0
+    ? {}
+    : { [CURRENCY_TEXT_ATTRIBUTE]: JSON.stringify(clean) };
+}
+
+/** The texts of a `data-eldra-by-currency` value, or `null` for one that is not a JSON object. */
+export function parseCurrencyTexts(value: string): Record<string, string> | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const out: Record<string, string> = {};
+  for (const [code, text] of Object.entries(parsed as Record<string, unknown>)) {
+    if (CURRENCY_CODE.test(code) && typeof text === 'string') out[code] = text;
+  }
+  return out;
+}
+
+/**
+ * One text of the page that is written differently per currency: a merchant's sentence holding a
+ * price token (`⟦store freeShippingThreshold⟧`, `⟦price …⟧`), as it was written in the page's
+ * currency (`text`) and in each other one (`by`; `''` where the currency leaves every sentence out).
+ */
+export interface CurrencySentence {
+  text: string;
+  by: Record<string, string>;
+}
+
+/**
+ * The page's sentences for the `<script type="application/json" data-eldra-currency-sentences>`
+ * in its `<head>`: a router serving the page in another currency replaces each `text` it finds in
+ * the page's text with that currency's (WS-1943). Only sentences a router can find and that change:
+ * an empty `text` and a currency whose text is the same are left out. `null` when none is left.
+ * Safe inside an inline script: `<`, `>`, `&` and the line separators are escaped.
+ */
+export function currencySentencesJson(sentences: readonly CurrencySentence[]): string | null {
+  const seen = new Set<string>();
+  const kept: CurrencySentence[] = [];
+  for (const sentence of sentences) {
+    if (sentence.text === '' || seen.has(sentence.text)) continue;
+    const by: Record<string, string> = {};
+    for (const code of Object.keys(sentence.by).sort()) {
+      const text = sentence.by[code];
+      if (CURRENCY_CODE.test(code) && typeof text === 'string' && text !== sentence.text)
+        by[code] = text;
+    }
+    if (Object.keys(by).length === 0) continue;
+    seen.add(sentence.text);
+    kept.push({ text: sentence.text, by });
+  }
+  if (kept.length === 0) return null;
+  return JSON.stringify({ version: 1, sentences: kept })
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e')
+    .replaceAll('&', '\\u0026')
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029');
+}
+
+/** The sentences of a parsed `data-eldra-currency-sentences` script, or `null` when not version 1. */
+export function parseCurrencySentences(value: unknown): CurrencySentence[] | null {
+  if (value === null || typeof value !== 'object') return null;
+  const record = value as { version?: unknown; sentences?: unknown };
+  if (record.version !== 1 || !Array.isArray(record.sentences)) return null;
+  const out: CurrencySentence[] = [];
+  for (const entry of record.sentences as unknown[]) {
+    if (entry === null || typeof entry !== 'object') continue;
+    const { text, by } = entry as { text?: unknown; by?: unknown };
+    if (typeof text !== 'string' || text === '' || by === null || typeof by !== 'object') continue;
+    const texts: Record<string, string> = {};
+    for (const [code, written] of Object.entries(by as Record<string, unknown>)) {
+      if (CURRENCY_CODE.test(code) && typeof written === 'string') texts[code] = written;
+    }
+    out.push({ text, by: texts });
+  }
+  return out;
 }
 
 /** The records a page renders live values for, each list sorted and without repeats. */
@@ -166,14 +432,21 @@ export interface LiveIds {
   variant: string[];
 }
 
-const MARKER_IN_HTML = /\sdata-eldra-live=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+const MARKER_IN_HTML =
+  /\sdata-eldra-(live|sale|percent-off|sold)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 
 /** Every product and variant id a rendered HTML document marks, read with no DOM. */
 export function collectLiveIds(html: string): LiveIds {
   const product = new Set<string>();
   const variant = new Set<string>();
   for (const match of html.matchAll(MARKER_IN_HTML)) {
-    const parsed = parseLiveMarker(match[1] ?? match[2] ?? match[3] ?? '');
+    const value = match[2] ?? match[3] ?? match[4] ?? '';
+    const parsed =
+      match[1] === 'live'
+        ? parseLiveMarker(value)
+        : match[1] === 'sold'
+          ? parseLiveSoldMarker(value)
+          : parseLiveSaleMarker(value);
     if (parsed === null) continue;
     (parsed.kind === 'product' ? product : variant).add(parsed.id);
   }

@@ -223,12 +223,14 @@ export function applyLiveValues<T>(
 ): LiveOverlay<T> {
   const withState = options.state ?? true;
   let covered = true;
+  let named = false;
   const next = applyVolatileWith(data, (item): VolatileSnapshot | undefined => {
     const record = live.values.product[item.productId];
     if (record === undefined) {
       covered = false;
       return undefined;
     }
+    named = true;
     const detail = 'variantId' in item && typeof item.variantId === 'string';
     const variant = detail ? live.values.variant[item.variantId as string] : undefined;
     const minor = detail ? (record.price ?? record.minPrice) : record.minPrice;
@@ -271,15 +273,16 @@ export function applyLiveValues<T>(
       stock: detail ? (variant?.stock ?? item.stock) : record.available ? 'in' : 'out',
     };
   });
-  // A list moved off the store's currency loses its price facet, as a read in that currency does
-  // (`gateway.ts`'s product list: the span is in the store's currency and nothing else).
-  const moved = live.currency !== base && next !== data;
-  return { data: moved ? withoutPriceFacet(next) : next, covered };
+  // A list moved off the store's currency is not wholly in it while it carries a price facet: the
+  // facet's span is the store currency's, and the platform answers it in the visitor's (WS-1956), so
+  // the switch reads the list in that currency. Not while the app hydrates (`state: false`): the
+  // router served the page with its facets, and hydration renders what it served (WS-1943).
+  const moved = withState && live.currency !== base && named && hasPriceFacet(next);
+  return { data: next, covered: covered && !moved };
 }
 
-function withoutPriceFacet<T>(data: T): T {
-  if (!isRecord(data) || !isRecord(data.facets) || data.facets.price === undefined) return data;
-  return { ...data, facets: { ...data.facets, price: undefined } } as T;
+function hasPriceFacet(data: unknown): boolean {
+  return isRecord(data) && isRecord(data.facets) && data.facets.price !== undefined;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -531,4 +534,30 @@ export function watchStaleTab(
     target.removeEventListener('pageshow', onPageShow);
     doc.removeEventListener('visibilitychange', onVisibility);
   };
+}
+
+/**
+ * The build's answer under `baseKey` in `currency`, for a result whose read names a currency the
+ * build never read in (`StorefrontRuntime.builtInLiveCurrency`). `stores` are where Nuxt keeps the
+ * build's answers (the page payload, a navigation's `_payload.json`).
+ *
+ * - **Hydrating** a page the site's router wrote in `currency` (WS-1943): the answer with the
+ *   page's live money on it, covered or not, marked `hydrating` — the page as served.
+ * - After hydration: the answer only when the page's live values are in `currency` and cover all
+ *   of it (WS-1588), else `null` and the result reads.
+ */
+export function builtInCurrencyAnswer<T>(
+  stores: ReadonlyArray<Record<string, unknown> | undefined>,
+  baseKey: string,
+  currency: string,
+  live: Pick<LiveValues, 'overlay' | 'overlayWhole'>,
+  hydrating: boolean
+): { data: T | null; hydrating?: boolean } | null {
+  const store = stores.find((candidate) => candidate !== undefined && baseKey in candidate);
+  if (store === undefined) return null;
+  const answer = (store[baseKey] ?? null) as T | null;
+  if (hydrating) return { data: answer === null ? null : live.overlay(answer), hydrating: true };
+  if (answer === null) return null;
+  const whole = live.overlayWhole(answer, currency);
+  return whole === null ? null : { data: whole };
 }

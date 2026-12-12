@@ -2,7 +2,8 @@ import type { StoreCommerce } from './commerce';
 
 /**
  * **Currency pages** (WS-1605): a store selling in more than one currency gets every page
- * prerendered once more per other currency, under a hidden prefix — `/_c/EUR/products/x/` beside
+ * prerendered once more per other currency (mode `copies`; see `CurrencyPagesMode` for `router`,
+ * one prerender the router writes in every currency), under a hidden prefix — `/_c/EUR/products/x/` beside
  * `/products/x/` — HTML and `_payload.json` alike. The site's router serves the copy matching the
  * visitor's `eldra_currency` cookie (site-deploy-worker, "Currency pages"), so a visitor in euros
  * gets a page **built** in euros: its prices, its price order, its `⟦store …⟧` sentences, its
@@ -38,6 +39,49 @@ export interface CurrencyPages {
 export interface CurrencyPagesFile extends CurrencyPages {
   version: 1;
   prefix: string;
+  /**
+   * `false` on a build with **no** copies (WS-1943, mode `router`): the router serves the default
+   * page to every visitor and writes it in their currency (site-deploy-worker, "Currency pages").
+   * Absent on a build with copies, so a router that predates it reads the file as before.
+   */
+  copies?: false;
+}
+
+/**
+ * How a build serves a store that sells in more than one currency:
+ *
+ * - `copies` — every page once more per other currency under `/_c/<CUR>/` (the default, for now);
+ * - `router` — **one prerender** per page, built in the default currency with every value that
+ *   depends on the currency marked (`@eldrajs/sdk/live`), and the site's router writes it in the
+ *   visitor's currency when it serves it (WS-1943). A copies build over the file budget is served
+ *   this way too;
+ * - `off` — the default currency only; the browser moves the page after it loads, as before copies.
+ */
+export type CurrencyPagesMode = 'copies' | 'router' | 'off';
+
+/**
+ * The mode from the module option (`currencyPages`), else `ELDRA_CURRENCY_PAGES` (`copies`,
+ * `router`, `off`), else `copies`. `true` is `copies`, `false` is `off`; an unknown value is the
+ * default.
+ */
+export function resolveCurrencyPagesMode(
+  option: boolean | 'copies' | 'router' | undefined,
+  env: string | undefined
+): CurrencyPagesMode {
+  if (option === true || option === 'copies') return 'copies';
+  if (option === false) return 'off';
+  if (option === 'router') return 'router';
+  const value = env?.trim().toLowerCase();
+  return value === 'router' || value === 'off' ? value : 'copies';
+}
+
+/**
+ * The currency the site's router wrote this page in, from the global it sets
+ * (`@eldrajs/sdk/live`'s `SERVED_CURRENCY_GLOBAL`), when it is one the store sells in; else `null`.
+ * Read in the browser only, before the app renders, so hydration renders that currency.
+ */
+export function servedCurrency(value: unknown, offered: readonly string[]): string | null {
+  return typeof value === 'string' && CODE.test(value) && offered.includes(value) ? value : null;
 }
 
 /**
@@ -122,12 +166,16 @@ export function currencyPagesFit(pageRoutes: number, plan: CurrencyPages): boole
   return pageRoutes * 2 * (1 + plan.currencies.length) <= CURRENCY_PAGES_MAX_PAGE_FILES;
 }
 
-/** The file's content. */
-export function currencyPagesFile(plan: CurrencyPages): CurrencyPagesFile {
+/** The file's content; `{ copies: false }` for a build the router writes every currency of. */
+export function currencyPagesFile(
+  plan: CurrencyPages,
+  options: { copies?: boolean } = {}
+): CurrencyPagesFile {
   return {
     version: 1,
     defaultCurrency: plan.defaultCurrency,
     currencies: [...plan.currencies],
     prefix: CURRENCY_PAGES_PREFIX,
+    ...(options.copies === false ? { copies: false as const } : {}),
   };
 }

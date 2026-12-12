@@ -3,7 +3,14 @@ import { computed, normalizeClass } from 'vue';
 import { useHeadingTag } from '../../composables/useHeadingTag';
 import { useMessages } from '../../composables/useMessages';
 import Image from '../image/Image.vue';
-import { liveStateAttributes } from '@eldrajs/sdk/live';
+import {
+  currencyTextAttributes,
+  liveSaleAttributes,
+  livePercentOffAttributes,
+  liveSoldAttributes,
+  liveStateAttributes,
+  percentOffText,
+} from '@eldrajs/sdk/live';
 import Price from '../price/Price.vue';
 import Rating from '../rating/Rating.vue';
 import Badge from '../badge/Badge.vue';
@@ -35,6 +42,8 @@ const props = withDefaults(defineProps<ProductCardProps>(), {
   announce: true,
   currency: undefined,
   locale: undefined,
+  currencies: undefined,
+  shopperCurrency: undefined,
   linkAs: undefined,
   classes: undefined,
 });
@@ -91,6 +100,104 @@ const discountPercent = computed(() => {
   return Math.round(((compareAt - amount) / compareAt) * 100);
 });
 
+/**
+ * **One markup on and off sale** (WS-1943, `@eldrajs/sdk/live`): a site router may write the page
+ * in another currency than it was built in, where the product's sale is another. So with a
+ * `liveId`, a `sale` (or `new`) decision renders the sale badge whatever the build's prices say,
+ * marked `data-eldra-sale` and hidden by `data-eldra-on-sale="false"`, the router rewriting that
+ * attribute; its percentage sits on the badge's label alone, marked `data-eldra-percent-off`, which
+ * the router writes on a sale. A `new` badge carries the same sale marker and hides on a sale, so a
+ * sale outranks it in every currency, as `toProductCard`-style callers decide it in one. The
+ * field is `Price`'s own, so the badge and the struck-through price never disagree.
+ */
+const saleField = computed(() => (props.product.price.from ? 'minPrice' : 'price'));
+const saleLive = computed(() =>
+  props.product.liveId && (badgeKind.value === 'sale' || badgeKind.value === 'new')
+    ? liveSaleAttributes({
+        kind: 'product',
+        id: props.product.liveId,
+        field: saleField.value,
+        onSale: discountPercent.value > 0,
+      })
+    : {}
+);
+const stableSale = computed(() => Object.keys(saleLive.value).length > 0);
+const percentOffLive = computed(() =>
+  stableSale.value && !props.saleBadgeLabel && props.product.liveId
+    ? livePercentOffAttributes({
+        kind: 'product',
+        id: props.product.liveId,
+        field: saleField.value,
+      })
+    : null
+);
+/** The percentage badge's text: empty off a sale, where it is hidden and a router writes it. */
+const percentText = computed(() =>
+  discountPercent.value > 0 ? percentOffText(discountPercent.value) : ''
+);
+const saleBadgeClass = computed(() => [
+  stableSale.value ? 'eldra:data-[eldra-on-sale=false]:hidden' : '',
+  props.classes?.saleBadge,
+]);
+const newBadgeClass = computed(() => [
+  stableSale.value ? 'eldra:data-[eldra-on-sale=true]:hidden' : '',
+  props.classes?.newBadge,
+]);
+const showSaleBadge = computed(() =>
+  stableSale.value ? true : badgeKind.value === 'sale' && discountPercent.value > 0
+);
+
+/**
+ * **One markup whether or not the product is sold in the page's currency** (WS-1943): with a
+ * `liveId` and more than one selling currency (`currencies`), the price and the "Not available in
+ * …" line, quick add and its disabled stand-in, are all rendered, each marked `data-eldra-sold`
+ * (`true`: shown when sold, `false`: when not) and the one that does not apply `hidden`. The line
+ * holds its text in every currency (`data-eldra-by-currency`). A router writing the page in
+ * another currency flips `hidden` and the text, and the app hydrating in that currency renders the
+ * same. A sold-out product keeps its one "Sold out" button.
+ */
+const soldIn = computed(() => notSoldIn.value === null);
+const stableSold = computed(
+  () =>
+    Boolean(props.product.liveId) &&
+    (props.currencies?.length ?? 0) > 1 &&
+    Object.keys(soldLive(true)).length > 0
+);
+function soldLive(when: boolean): Record<string, string> {
+  return props.product.liveId
+    ? liveSoldAttributes({ kind: 'product', id: props.product.liveId, when })
+    : {};
+}
+const soldTrueLive = computed(() => (stableSold.value ? soldLive(true) : {}));
+const notSoldTexts = computed(() =>
+  stableSold.value
+    ? currencyTextAttributes(
+        Object.fromEntries(
+          (props.currencies ?? []).map((code) => [code, messages.value.notSoldInCurrency(code)])
+        )
+      )
+    : {}
+);
+const notSoldLive = computed(() =>
+  stableSold.value ? { ...soldLive(false), ...notSoldTexts.value } : {}
+);
+/** The currency the line names: the one it is not sold in, else (hidden) the page's. */
+const notSoldText = computed(() =>
+  messages.value.notSoldInCurrency(notSoldIn.value ?? props.shopperCurrency ?? props.currency ?? '')
+);
+const showNotSoldLine = computed(() => stableSold.value || !soldIn.value);
+const showPrice = computed(() => stableSold.value || soldIn.value);
+const showQuickAddButton = computed(
+  () => props.quickAdd && !isSoldOut.value && (stableSold.value || soldIn.value)
+);
+/** The disabled stand-in's sold marker; its text carries the per-currency texts. */
+const notSoldButtonLive = computed(() => (stableSold.value ? soldLive(false) : {}));
+const showUnavailableButton = computed(
+  () => props.quickAdd && (isSoldOut.value || stableSold.value || !soldIn.value)
+);
+/** The stand-in says "Sold out": a sold-out product in one markup for every currency, or one sold here. */
+const unavailableSoldOut = computed(() => isSoldOut.value && (stableSold.value || soldIn.value));
+
 /** `Rating` is hidden whenever the product has none to show, regardless of `showRating` (spec:
  * "Hide when the store has no reviews at all"). */
 const showRatingResolved = computed(() => props.showRating && props.product.rating != null);
@@ -108,7 +215,7 @@ const ratingCount = computed(() => props.product.rating?.count ?? 0);
  * carries the same "unavailable" meaning and a second line would repeat it.
  */
 const showStockLine = computed(
-  () => props.product.stock != null && !isSoldOut.value && notSoldIn.value === null
+  () => props.product.stock != null && !isSoldOut.value && (stableSold.value || soldIn.value)
 );
 const stockLevel = computed(() => props.product.stock ?? 'in');
 
@@ -375,23 +482,27 @@ const skeletonClass = computed(() => [
       />
       <div v-if="badgeKind || isSoldOut" data-part="badges" :class="badgesClass">
         <Badge
-          v-if="badgeKind === 'sale' && discountPercent > 0 && saleBadgeLabel"
+          v-if="showSaleBadge && saleBadgeLabel"
           variant="sale"
-          :class="classes?.saleBadge"
+          :class="saleBadgeClass"
           :label="saleBadgeLabel"
+          v-bind="saleLive"
         />
         <Badge
-          v-else-if="badgeKind === 'sale' && discountPercent > 0"
+          v-else-if="showSaleBadge"
           variant="sale"
-          :class="classes?.saleBadge"
-          :label="`−${discountPercent}%`"
+          :class="saleBadgeClass"
+          :label="percentText"
           hidden-suffix=" off"
+          :label-attrs="percentOffLive"
+          v-bind="saleLive"
         />
         <Badge
-          v-else-if="badgeKind === 'new'"
+          v-if="badgeKind === 'new' && (stableSale || !showSaleBadge)"
           variant="new"
-          :class="classes?.newBadge"
+          :class="newBadgeClass"
           :label="messages.newBadge"
+          v-bind="saleLive"
         />
         <Badge v-if="isSoldOut" outline :class="classes?.soldOutBadge" :label="messages.soldOut" />
       </div>
@@ -407,11 +518,18 @@ const skeletonClass = computed(() => [
         }}</component>
       </component>
       <div data-part="price" :class="priceClass">
-        <span v-if="notSoldIn" data-part="notSold" :class="notSoldClass">{{
-          messages.notSoldInCurrency(notSoldIn)
-        }}</span>
+        <span
+          v-if="showNotSoldLine"
+          data-part="notSold"
+          :class="notSoldClass"
+          v-bind="notSoldLive"
+          :hidden="stableSold && soldIn"
+          >{{ notSoldText }}</span
+        >
         <Price
-          v-else
+          v-if="showPrice"
+          v-bind="soldTrueLive"
+          :hidden="stableSold && !soldIn"
           :amount="product.price.amount"
           :compare-at="product.price.compareAt"
           :from="product.price.from"
@@ -429,7 +547,13 @@ const skeletonClass = computed(() => [
       <div v-if="showRatingResolved" data-part="rating" :class="ratingClass">
         <Rating :value="ratingValue" :count="ratingCount" />
       </div>
-      <div v-if="showStockLine" data-part="stockLine" :class="stockLineClass">
+      <div
+        v-if="showStockLine"
+        data-part="stockLine"
+        :class="stockLineClass"
+        v-bind="soldTrueLive"
+        :hidden="stableSold && !soldIn"
+      >
         <StockBadge
           :level="stockLevel"
           :revalidating="revalidating"
@@ -455,7 +579,7 @@ const skeletonClass = computed(() => [
     </div>
 
     <Button
-      v-if="quickAdd && !isSoldOut && !notSoldIn"
+      v-if="showQuickAddButton"
       data-part="quickAdd"
       variant="outline"
       size="md"
@@ -465,11 +589,13 @@ const skeletonClass = computed(() => [
       :classes="quickAddButtonClasses"
       :icon-left="quickAddIcon"
       :aria-label="quickAddName"
+      v-bind="soldTrueLive"
+      :hidden="stableSold && !soldIn"
       @click="onQuickAdd"
       >{{ quickAddText }}</Button
     >
     <Button
-      v-else-if="quickAdd"
+      v-if="showUnavailableButton"
       data-part="quickAdd"
       variant="outline"
       size="md"
@@ -477,7 +603,13 @@ const skeletonClass = computed(() => [
       disabled
       type="button"
       :class="quickAddClass"
-      >{{ notSoldIn ? messages.notSoldInCurrency(notSoldIn) : messages.soldOut }}</Button
+      v-bind="unavailableSoldOut ? {} : notSoldButtonLive"
+      :hidden="!unavailableSoldOut && stableSold && soldIn"
+      ><template v-if="unavailableSoldOut">{{ messages.soldOut }}</template
+      ><span v-else-if="stableSold" :data-eldra-scope="eldra.scope" v-bind="notSoldTexts">{{
+        notSoldText
+      }}</span
+      ><template v-else>{{ notSoldText }}</template></Button
     >
   </article>
 </template>

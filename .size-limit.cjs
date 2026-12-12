@@ -266,11 +266,14 @@ module.exports = [
   // Raised 179 kB -> 180 kB when the two above met in one tree: measured at 179.71 kB.
   // Raised 180 kB -> 181 kB for a loading `Button` (and a pending `LoadMore`) that ignores presses,
   // and radio cards that carry their own focus ring: main measured at 179.996 kB, this at 180.26 kB.
+  // Raised 181 kB -> 182 kB for `ProductCard`'s one markup in every currency (WS-1943: its sale
+  // badge and sold-in-currency parts, and the sdk's percent-off and sold markers): 180.72 kB before,
+  // 181.44 kB with them.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '181 kB',
+    limit: '182 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still

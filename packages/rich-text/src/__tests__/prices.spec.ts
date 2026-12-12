@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toHtml } from '../html';
-import { resolvePrices } from '../prices';
+import { resolvePrices, type PriceText } from '../prices';
 import type { RichTextDocument } from '../types';
 
 /** WS-1474: a price token in rich text is an inline `price` node the theme writes. */
@@ -56,6 +56,19 @@ describe('resolvePrices', () => {
       },
     ]);
     expect(resolvePrices(doc({ id: 'a3f', amounts: { ISK: 500 } }))?.content).toHaveLength(1);
+  });
+
+  it('keeps the text of a price written with attributes, and leaves out a hidden one (WS-1943)', () => {
+    const marked = (attrs: unknown): PriceText =>
+      (attrs as { amounts: Record<string, number> }).amounts.ISK === undefined
+        ? { text: '', attrs: { hidden: '', 'data-eldra-by-currency': '{"EUR":"€5.00"}' } }
+        : { text: '500 kr.', attrs: { 'data-eldra-by-currency': '{"ISK":"500 kr."}' } };
+    expect(toHtml(doc({ id: 'a3f', amounts: { ISK: 500 } }), { resolvePrice: marked })).toBe(
+      '<p>Over <strong>500 kr.</strong>!</p><p>Returns are free.</p>'
+    );
+    expect(resolvePrices(doc({ id: 'a3f', amounts: { EUR: 500 } }), marked)?.content).toHaveLength(
+      1
+    );
   });
 
   it('returns a document with no price as the same object, and never modifies its input', () => {

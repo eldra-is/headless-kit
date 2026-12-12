@@ -73,6 +73,7 @@ import {
   currencyPagesFile,
   currencyPagesFit,
   planCurrencyPages,
+  resolveCurrencyPagesMode,
   type CurrencyPages,
 } from './runtime/currencyPages';
 import { readStoreRegion, type StoreRegion } from './runtime/region';
@@ -206,12 +207,15 @@ export interface ModuleOptions {
   /** Keeps a landing's campaign `utm_*` tags for cart adds once the visitor agrees (docs/themes.md, Campaign attribution); `false` leaves it out. */
   campaignAttribution?: boolean;
   /**
-   * **Currency pages** (docs/themes.md, "Currency pages"): a store that sells in more than one
-   * currency gets every page prerendered once more per other currency under `/_c/<CUR>/`, which the
-   * site's router serves at the visitor's own path from their `eldra_currency` cookie. On by
-   * default; `false` builds every page in the default currency only, as before.
+   * **Currency pages** (the package README, "Currency pages"): how a store that sells in more than
+   * one currency is built. `true` or `'copies'` (the default for now): every page prerendered once
+   * more per other currency under `/_c/<CUR>/`, which the site's router serves at the visitor's own
+   * path from their `eldra_currency` cookie. `'router'`: **one prerender** per page, in the default
+   * currency, which the site's router writes in the visitor's currency when it serves it (WS-1943).
+   * `false`: the default currency only, as before. Unset, `ELDRA_CURRENCY_PAGES` (`copies`,
+   * `router`, `off`) decides.
    */
-  currencyPages?: boolean;
+  currencyPages?: boolean | 'copies' | 'router';
   /**
    * **The same-origin API** (`./runtime/apiBase.ts`, docs/my-account.md): in a browser, every
    * gateway read and write goes to the site's own `/_eldra/api`, which Eldra's site router passes
@@ -353,8 +357,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // currency), filled in below from the same platform read. See `./runtime/storeAmounts.ts`.
       storeAmounts: null as StoreAmounts | null,
       // The currencies this build writes page copies in (`./runtime/currencyPages.ts`), filled in
-      // below from the commerce read; `null` for a store selling in one currency, or with the
-      // option off.
+      // below from the commerce read; `null` for a store selling in one currency, with the option
+      // off, or in mode `router` (one prerender the router writes in every currency).
       currencyPages: null as CurrencyPages | null,
       // The organisation's resolved design-token catalog (the theme's own tokens with the site's
       // overrides already applied), filled in below from the same platform read settling. Written
@@ -515,6 +519,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     let currencyPlan: CurrencyPages | null = null;
     /** Whether the prerender pass added the copies (`false` when they would not fit the deploy limit). */
     let currencyCopiesAdded = false;
+    /** How this build serves the other currencies (`./runtime/currencyPages.ts`'s `CurrencyPagesMode`). */
+    const currencyMode = resolveCurrencyPagesMode(
+      options.currencyPages,
+      process.env.ELDRA_CURRENCY_PAGES
+    );
     /** The platform's crawl settings (production builds only), filled in at the end of `setup()`. */
     let crawlSetting: CrawlSetting | null = null;
     let crawlSiteUrl = options.siteUrl ?? '';
@@ -661,10 +670,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // Every page once more per other currency (`./runtime/currencyPages.ts`). Only the HTML route
       // is added: Nuxt adds each copy's own `_payload.json` as it renders it.
       currencyCopiesAdded = false;
-      if (currencyPlan !== null) {
+      if (currencyPlan !== null && currencyMode === 'copies') {
         if (!currencyPagesFit(pageRoutes.size, currencyPlan)) {
           console.warn(
-            `[eldra] currency pages skipped: ${pageRoutes.size} pages in ${1 + currencyPlan.currencies.length} currencies would be more than ${CURRENCY_PAGES_MAX_PAGE_FILES} page files; pages are built in ${currencyPlan.defaultCurrency} only`
+            `[eldra] currency pages skipped: ${pageRoutes.size} pages in ${1 + currencyPlan.currencies.length} currencies would be more than ${CURRENCY_PAGES_MAX_PAGE_FILES} page files; pages are built in ${currencyPlan.defaultCurrency} once, and the site's router writes them in the visitor's currency`
           );
         } else {
           for (const route of pageRoutes) {
@@ -787,12 +796,14 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           copyGeneratedManifest(nuxt.options.rootDir, publicDir);
           liveIds.write(publicDir);
           // Re-generation can retain the prior static output: a build without copies removes the file.
+          // One with no copies for the router to write (mode `router`, or copies over the budget)
+          // says so with `copies: false` (WS-1943).
           const currencyPagesPath = join(publicDir, CURRENCY_PAGES_FILE);
-          if (currencyCopiesAdded && currencyPlan !== null) {
+          if (currencyPlan !== null && currencyMode !== 'off') {
             mkdirSync(join(publicDir, '.eldra'), { recursive: true });
             writeFileSync(
               currencyPagesPath,
-              `${JSON.stringify(currencyPagesFile(currencyPlan))}\n`
+              `${JSON.stringify(currencyPagesFile(currencyPlan, { copies: currencyCopiesAdded }))}\n`
             );
           } else {
             rmSync(currencyPagesPath, { force: true });
@@ -932,8 +943,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     runtimeEldra.locales = locales;
     runtimeEldra.region = region;
     runtimeEldra.storeAmounts = storeAmounts;
-    currencyPlan = options.currencyPages === false ? null : planCurrencyPages(commerce);
-    runtimeEldra.currencyPages = currencyPlan;
+    currencyPlan = currencyMode === 'off' ? null : planCurrencyPages(commerce);
+    // The app is told only of copies: a `router` build has none, and its pages start in the
+    // currency the router wrote them in (`./runtime/currencyPagesPlugin.ts`).
+    runtimeEldra.currencyPages = currencyMode === 'copies' ? currencyPlan : null;
     runtimeEldra.designTokens = platformDesignTokens;
     runtimeEldra.forms = platformForms;
     (

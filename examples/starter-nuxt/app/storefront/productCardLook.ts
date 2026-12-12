@@ -1,6 +1,7 @@
-import type { Component } from 'vue';
+import { computed, type Component, type ComputedRef } from 'vue';
 import type { ProductCardPart } from '@eldrajs/ui';
 import { iconComponent } from '../composables/iconComponent';
+import { useStorefront } from '../composables/useStorefront';
 
 /**
  * The theme's product card: how `collection-grid`, `product-carousel` and `search` all draw
@@ -73,4 +74,21 @@ export function productCardLook(t: Translate, title: string) {
     quickAddName: t('productCard.addName', { title }),
     quickAddIcon: PlusIcon,
   };
+}
+
+/**
+ * The currencies a `<ProductCard>` names (`:currencies`, `:shopper-currency`): every one the store offers (`currencies`)
+ * and the shopper's (`shopperCurrency`). With more than one, a card keeps one markup whether or
+ * not its product is sold in the page's currency, so a site router writing a page built once in
+ * the visitor's currency only flips which part shows (WS-1943, `@eldrajs/ui`'s `ProductCard`).
+ */
+export function useProductCardCurrencies(): ComputedRef<{
+  currencies: readonly string[];
+  shopperCurrency: string | undefined;
+}> {
+  const currency = useStorefront().currency;
+  return computed(() => ({
+    currencies: currency.offered.value,
+    shopperCurrency: currency.active.value,
+  }));
 }

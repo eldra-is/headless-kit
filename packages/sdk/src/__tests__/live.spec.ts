@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { formatMinorAmount } from '../format/number';
 import {
   collectLiveIds,
+  currencySentencesJson,
+  currencyTextAttributes,
   formatLiveMoney,
   liveMarker,
   liveMoneyAttributes,
+  liveOnSale,
+  livePercentOff,
+  livePercentOffAttributes,
+  liveSaleAttributes,
+  liveSaving,
+  liveSoldAttributes,
+  liveSoldHidden,
   liveStateAttributes,
+  parseCurrencySentences,
+  parseCurrencyTexts,
   parseLiveMarker,
+  parseLiveSaleMarker,
+  parseLiveSoldMarker,
+  percentOffText,
 } from '../live';
 
 describe('formatMinorAmount', () => {
@@ -117,5 +131,144 @@ describe('live markers', () => {
     </article>`;
     expect(collectLiveIds(html)).toEqual({ product: ['p1', 'p2'], variant: ['v1', 'v9'] });
     expect(collectLiveIds('<p>none</p>')).toEqual({ product: [], variant: [] });
+  });
+});
+
+describe('a page served in another currency (WS-1943)', () => {
+  it('formats a fresh amount in the currency the values are in, not the baked one', () => {
+    const attrs = liveMoneyAttributes({
+      kind: 'product',
+      id: 'p1',
+      field: 'price',
+      minor: 480000,
+      currency: 'ISK',
+      locale: 'en-US',
+    });
+    expect(formatLiveMoney((name) => attrs[name] ?? null, 3250, 'EUR')).toBe('€32.50');
+  });
+
+  it('marks the saving, a money field the router derives from the price and the compare-at', () => {
+    expect(liveMarker('product', 'p1', 'saving')).toBe('product:p1:saving');
+    expect(parseLiveMarker('variant:v1:saving')).toEqual({
+      kind: 'variant',
+      id: 'v1',
+      field: 'saving',
+    });
+    expect(liveSaving({ price: 3000, compareAt: 4000 }, 'price')).toBe(1000);
+    expect(liveSaving({ minPrice: 3000, compareAt: 3000 }, 'minPrice')).toBeNull();
+    expect(liveSaving({ price: 3000 }, 'price')).toBeNull();
+  });
+
+  it('marks a sale part with the price it compares and whether it is on sale', () => {
+    expect(
+      liveSaleAttributes({ kind: 'product', id: 'p1', field: 'minPrice', onSale: true })
+    ).toEqual({
+      'data-eldra-sale': 'product:p1:minPrice',
+      'data-eldra-on-sale': 'true',
+    });
+    expect(
+      liveSaleAttributes({ kind: 'variant', id: 'v1', field: 'price', onSale: false })
+    ).toEqual({
+      'data-eldra-sale': 'variant:v1:price',
+      'data-eldra-on-sale': 'false',
+    });
+    expect(
+      liveSaleAttributes({ kind: 'product', id: 'a:b', field: 'price', onSale: true })
+    ).toEqual({});
+    expect(parseLiveSaleMarker('product:p1:minPrice')).toEqual({
+      kind: 'product',
+      id: 'p1',
+      field: 'minPrice',
+    });
+    expect(parseLiveSaleMarker('product:p1:compareAt')).toBeNull();
+  });
+
+  it('is on sale only with a compare-at above the price', () => {
+    expect(liveOnSale({ price: 3000, compareAt: 4000 }, 'price')).toBe(true);
+    expect(liveOnSale({ price: 3000, compareAt: 3000 }, 'price')).toBe(false);
+    expect(liveOnSale({ price: 3000, compareAt: null }, 'price')).toBe(false);
+    expect(liveOnSale({ minPrice: 100 }, 'minPrice')).toBe(false);
+  });
+
+  it('writes a text per currency, leaving out a currency with none', () => {
+    const attrs = currencyTextAttributes({ ISK: 'ISK', EUR: 'EUR', USD: null, GBP: undefined });
+    expect(attrs).toEqual({ 'data-eldra-by-currency': '{"EUR":"EUR","ISK":"ISK"}' });
+    expect(parseCurrencyTexts(attrs['data-eldra-by-currency']!)).toEqual({
+      EUR: 'EUR',
+      ISK: 'ISK',
+    });
+    expect(currencyTextAttributes({})).toEqual({});
+    expect(parseCurrencyTexts('{"eur":"x","EUR":1,"USD":"$1"}')).toEqual({ USD: '$1' });
+    expect(parseCurrencyTexts('nonsense')).toBeNull();
+  });
+
+  it('writes the page’s sentences per currency as inline JSON a script cannot break out of', () => {
+    const json = currencySentencesJson([
+      { text: 'Free over 15.000 kr.</script>', by: { EUR: 'Free over €100.00', USD: '' } },
+      { text: '', by: { EUR: 'never matched' } },
+      { text: 'Same', by: { EUR: 'Same' } },
+    ]);
+    expect(json).not.toContain('</script>');
+    expect(parseCurrencySentences(JSON.parse(json ?? 'null'))).toEqual([
+      { text: 'Free over 15.000 kr.</script>', by: { EUR: 'Free over €100.00', USD: '' } },
+    ]);
+    expect(currencySentencesJson([])).toBeNull();
+    expect(parseCurrencySentences({ version: 2, sentences: [] })).toBeNull();
+  });
+
+  it('rounds a sale to its percentage off, and is null off a sale or at 0', () => {
+    expect(livePercentOff({ price: 4800, compareAt: 6000 }, 'price')).toBe(20);
+    // A product's `price` falls back to its `minPrice`; a card's `minPrice` does not take `price`.
+    expect(livePercentOff({ minPrice: 4800, compareAt: 6000 }, 'price')).toBe(20);
+    expect(livePercentOff({ price: 4800, compareAt: 6000 }, 'minPrice')).toBeNull();
+    expect(livePercentOff({ price: 6667, compareAt: 10000 }, 'price')).toBe(33);
+    expect(livePercentOff({ price: 9999, compareAt: 10000 }, 'price')).toBeNull();
+    expect(livePercentOff({ price: 6000, compareAt: 6000 }, 'price')).toBeNull();
+    expect(livePercentOff({ price: 6000, compareAt: null }, 'price')).toBeNull();
+    expect(percentOffText(20)).toBe('\u221220%');
+  });
+
+  it('marks a percentage off with the price it compares', () => {
+    expect(livePercentOffAttributes({ kind: 'product', id: 'p1', field: 'minPrice' })).toEqual({
+      'data-eldra-percent-off': 'product:p1:minPrice',
+    });
+    expect(livePercentOffAttributes({ kind: 'product', id: 'a b', field: 'price' })).toEqual({});
+  });
+
+  it('marks a part by whether the record is sold in the page’s currency', () => {
+    expect(liveSoldAttributes({ kind: 'product', id: 'p1', when: true })).toEqual({
+      'data-eldra-sold': 'product:p1:true',
+    });
+    expect(liveSoldAttributes({ kind: 'variant', id: 'v1', when: false })).toEqual({
+      'data-eldra-sold': 'variant:v1:false',
+    });
+    expect(liveSoldAttributes({ kind: 'product', id: 'a:b', when: true })).toEqual({});
+    expect(liveSoldHidden(true, true)).toBe(false);
+    expect(liveSoldHidden(true, false)).toBe(true);
+    expect(liveSoldHidden(false, false)).toBe(false);
+    expect(liveSoldHidden(false, true)).toBe(true);
+    expect(parseLiveSoldMarker('product:p1:false')).toEqual({
+      kind: 'product',
+      id: 'p1',
+      when: false,
+    });
+    expect(parseLiveSoldMarker('product:p1:yes')).toBeNull();
+  });
+
+  it('collects the ids a sold or percentage-off part names', () => {
+    expect(
+      collectLiveIds(
+        '<p data-eldra-sold="product:p8:false" hidden></p><span data-eldra-percent-off="product:p9:minPrice">−20%</span>'
+      )
+    ).toEqual({ product: ['p8', 'p9'], variant: [] });
+  });
+
+  it('collects the ids a sale part names', () => {
+    expect(
+      collectLiveIds('<s data-eldra-sale="product:p7:price" data-eldra-on-sale="false"></s>')
+    ).toEqual({
+      product: ['p7'],
+      variant: [],
+    });
   });
 });

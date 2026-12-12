@@ -30,7 +30,7 @@ import {
   type ProductLdVariant,
   type StructuredDataEntry,
 } from '@eldrajs/theme-core';
-import type { StorefrontProduct } from './types';
+import type { StorefrontCurrencyOffers, StorefrontProduct } from './types';
 
 export type PageLdKind = 'home' | 'product' | 'category' | 'collection' | 'page' | 'notFound';
 
@@ -51,6 +51,13 @@ export interface PageLdParts {
   product: StorefrontProduct | null;
   /** The store currency (`useMoney().currency`), or `undefined` when the platform published none. */
   currency: string | undefined;
+  /**
+   * The product's prices in every currency the store sells in, as the build read them
+   * (`StorefrontCatalog.offers`, WS-1943), or `null`. Given, the product's offers are these, one per
+   * currency, so a page built once carries the price every visitor's currency has; the stock is the
+   * page's own product's.
+   */
+  offers?: readonly StorefrontCurrencyOffers[] | null;
   /** The products a listing page shows, in order. */
   items: ReadonlyArray<{ title: string; url: string }>;
   profile: {
@@ -109,6 +116,33 @@ function variantsOf(
   ];
 }
 
+/** One currency's offers, with the page's own product's identities and stock. */
+function variantsIn(
+  offers: StorefrontCurrencyOffers,
+  product: StorefrontProduct,
+  url: string
+): ProductLdVariant[] {
+  const own = new Map((product.variants ?? []).map((variant) => [variant.sku, variant]));
+  if (offers.variants.length > 0) {
+    return offers.variants.map((variant) => ({
+      sku: variant.sku,
+      gtin: own.get(variant.sku)?.barcode,
+      price: variant.price,
+      compareAt: variant.compareAt,
+      availability: AVAILABILITY[own.get(variant.sku)?.stock ?? product.stock],
+      url,
+    }));
+  }
+  return [
+    {
+      price: offers.price.amount,
+      compareAt: offers.price.compareAt,
+      availability: AVAILABILITY[product.stock],
+      url,
+    },
+  ];
+}
+
 export function pageStructuredData(parts: PageLdParts): StructuredDataEntry[] {
   if (parts.kind === 'notFound') return [];
 
@@ -159,6 +193,7 @@ export function pageStructuredData(parts: PageLdParts): StructuredDataEntry[] {
 
   if (parts.kind === 'product' && parts.product !== null) {
     const product = parts.product;
+    const [first, ...rest] = parts.offers ?? [];
     entries.push({
       type: 'product',
       node: buildProductLd({
@@ -168,12 +203,25 @@ export function pageStructuredData(parts: PageLdParts): StructuredDataEntry[] {
         images: product.images.map((image) => image.src),
         // Products carry no brand of their own: they are sold under the shop's name.
         brand: parts.profile.name,
-        variants: variantsOf(product, parts.currentUrl, parts.currency),
-        // An offer needs a price the page shows; a product not sold in this currency shows none.
-        currency:
-          product.price.soldInCurrency === false
-            ? undefined
-            : (product.price.currency ?? parts.currency),
+        ...(first === undefined
+          ? {
+              variants: variantsOf(product, parts.currentUrl, parts.currency),
+              // An offer needs a price the page shows; a product not sold in this currency shows none.
+              currency:
+                product.price.soldInCurrency === false
+                  ? undefined
+                  : (product.price.currency ?? parts.currency),
+            }
+          : {
+              // Every currency's, as the build read them: the same on the built page and in a browser
+              // the router wrote it for in another currency, so nothing needs rewriting (WS-1943).
+              variants: variantsIn(first, product, parts.currentUrl),
+              currency: first.currency,
+              moreCurrencies: rest.map((offers) => ({
+                currency: offers.currency,
+                variants: variantsIn(offers, product, parts.currentUrl),
+              })),
+            }),
         ratings: product.rating,
       }),
     });

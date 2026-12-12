@@ -854,3 +854,174 @@ describe('ProductCard — theme wording and layout options', () => {
     wrapper.unmount();
   });
 });
+
+/**
+ * A page built once, in one currency, that a site router writes in the visitor's (WS-1943,
+ * `@eldrajs/sdk/live`): the card's markup is the same in every currency, so the router only flips
+ * attributes and texts, and the app hydrating in the router's currency renders what it wrote.
+ */
+describe('ProductCard — a page written in another currency (WS-1943)', () => {
+  const LIVE: ProductCardProduct = { ...PRODUCT, liveId: 'p1' };
+  const CURRENCIES = ['ISK', 'EUR'] as const;
+
+  /** What the router does to a card it writes in `currency` for a product sold there or not. */
+  function routerWrites(element: Element, currency: string, sold: boolean): void {
+    for (const part of element.querySelectorAll('[data-eldra-by-currency]')) {
+      const texts = JSON.parse(part.getAttribute('data-eldra-by-currency')!) as Record<
+        string,
+        string
+      >;
+      if (texts[currency] !== undefined) part.textContent = texts[currency];
+    }
+    for (const part of element.querySelectorAll('[data-eldra-sold]')) {
+      const when = part.getAttribute('data-eldra-sold')!.endsWith(':true');
+      part.toggleAttribute('hidden', when !== sold);
+    }
+  }
+
+  it('always renders the sale badge, marked, with its percentage on the label alone', () => {
+    const wrapper = mountWith(ProductCard, { props: { product: LIVE } });
+    const badge = wrapper.get('[data-part="badges"] [data-part="root"]');
+    expect(badge.attributes()).toMatchObject({
+      'data-eldra-sale': 'product:p1:price',
+      'data-eldra-on-sale': 'true',
+    });
+    expect(badge.classes()).toContain('eldra:data-[eldra-on-sale=false]:hidden');
+    const label = badge.get('[data-part="label"]');
+    expect(label.attributes('data-eldra-percent-off')).toBe('product:p1:price');
+    expect(label.text()).toBe('−20%');
+    expect(badge.get('[data-part="hiddenSuffix"]').text()).toBe('off');
+    wrapper.unmount();
+
+    const off = mountWith(ProductCard, {
+      props: { product: { ...LIVE, price: { amount: 3840, from: true } } },
+    });
+    const hidden = off.get('[data-part="badges"] [data-part="root"]');
+    expect(hidden.attributes()).toMatchObject({
+      'data-eldra-sale': 'product:p1:minPrice',
+      'data-eldra-on-sale': 'false',
+    });
+    expect(hidden.get('[data-part="label"]').text()).toBe('');
+    off.unmount();
+  });
+
+  it('marks a custom sale label as a sale part, with no percentage', () => {
+    const wrapper = mountWith(ProductCard, { props: { product: LIVE, saleBadgeLabel: 'Sale' } });
+    const badge = wrapper.get('[data-part="badges"] [data-part="root"]');
+    expect(badge.attributes('data-eldra-sale')).toBe('product:p1:price');
+    expect(badge.find('[data-eldra-percent-off]').exists()).toBe(false);
+    expect(badge.text()).toBe('Sale');
+    wrapper.unmount();
+  });
+
+  it('lets a sale outrank a new badge in every currency', () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: { ...LIVE, price: { amount: 3840 }, badge: { variant: 'new' } } },
+    });
+    const [sale, fresh] = wrapper.findAll('[data-part="badges"] > [data-part="root"]');
+    expect(sale!.attributes('data-eldra-on-sale')).toBe('false');
+    expect(fresh!.text()).toBe('New');
+    expect(fresh!.attributes('data-eldra-on-sale')).toBe('false');
+    expect(fresh!.classes()).toContain('eldra:data-[eldra-on-sale=true]:hidden');
+    wrapper.unmount();
+  });
+
+  it('renders the price and the not-sold line, quick add and its stand-in, the one that applies shown', () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: LIVE, currencies: CURRENCIES, shopperCurrency: 'ISK' },
+    });
+    const line = wrapper.get('[data-part="notSold"]');
+    expect(line.attributes()).toMatchObject({ 'data-eldra-sold': 'product:p1:false', hidden: '' });
+    expect(JSON.parse(line.attributes('data-eldra-by-currency')!)).toEqual({
+      EUR: 'Not available in EUR',
+      ISK: 'Not available in ISK',
+    });
+    expect(line.text()).toBe('Not available in ISK');
+    const price = wrapper.get('[data-part="price"] > [data-part="root"]');
+    expect(price.attributes('data-eldra-sold')).toBe('product:p1:true');
+    expect(price.attributes('hidden')).toBeUndefined();
+    const [add, standIn] = wrapper.findAll('[data-part="quickAdd"]');
+    expect(add!.attributes('data-eldra-sold')).toBe('product:p1:true');
+    expect(add!.attributes('hidden')).toBeUndefined();
+    expect(standIn!.attributes()).toMatchObject({
+      'data-eldra-sold': 'product:p1:false',
+      hidden: '',
+    });
+    expect(standIn!.get('[data-eldra-by-currency]').text()).toBe('Not available in ISK');
+    wrapper.unmount();
+
+    const notSold = mountWith(ProductCard, {
+      props: { product: { ...LIVE, notSoldIn: 'EUR' }, currencies: CURRENCIES },
+    });
+    expect(notSold.get('[data-part="notSold"]').attributes('hidden')).toBeUndefined();
+    expect(notSold.get('[data-part="notSold"]').text()).toBe('Not available in EUR');
+    expect(
+      notSold.get('[data-part="price"] > [data-part="root"]').attributes('hidden')
+    ).toBeDefined();
+    const buttons = notSold.findAll('[data-part="quickAdd"]');
+    expect(buttons[0]!.attributes('hidden')).toBeDefined();
+    expect(buttons[1]!.attributes('hidden')).toBeUndefined();
+    expect((buttons[1]!.element as HTMLButtonElement).disabled).toBe(true);
+    notSold.unmount();
+  });
+
+  it('is the markup the router writes, in a currency the product is sold in or not', () => {
+    const built = mountWith(ProductCard, {
+      props: { product: LIVE, currencies: CURRENCIES, shopperCurrency: 'ISK', currency: 'ISK' },
+    });
+    const builtHtml = built.html();
+    built.unmount();
+
+    for (const [currency, sold] of [
+      ['EUR', false],
+      ['EUR', true],
+      ['ISK', true],
+    ] as const) {
+      const host = document.createElement('div');
+      host.innerHTML = builtHtml;
+      routerWrites(host, currency, sold);
+      const hydrated = mountWith(ProductCard, {
+        props: {
+          product: sold ? LIVE : { ...LIVE, notSoldIn: currency },
+          currencies: CURRENCIES,
+          shopperCurrency: currency,
+          currency: 'ISK',
+        },
+      });
+      expect(hydrated.html(), `${currency} sold ${sold}`).toBe(host.innerHTML);
+      hydrated.unmount();
+    }
+  });
+
+  it('keeps one Sold out button for a sold-out product', () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: { ...LIVE, available: false }, currencies: CURRENCIES },
+    });
+    const buttons = wrapper.findAll('[data-part="quickAdd"]');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.text()).toBe('Sold out');
+    expect(buttons[0]!.attributes('data-eldra-sold')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('changes nothing with one currency or no live id', () => {
+    for (const props of [
+      { product: { ...PRODUCT, notSoldIn: 'EUR' }, currencies: CURRENCIES },
+      { product: { ...LIVE, notSoldIn: 'EUR' }, currencies: ['ISK'] },
+    ]) {
+      const wrapper = mountWith(ProductCard, { props });
+      expect(wrapper.find('[data-eldra-sold]').exists()).toBe(false);
+      expect(wrapper.find('[data-part="price"] [data-part="current"]').exists()).toBe(false);
+      expect(wrapper.findAll('[data-part="quickAdd"]')).toHaveLength(1);
+      wrapper.unmount();
+    }
+  });
+
+  it('has no axe violations with the hidden parts rendered', async () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: { ...LIVE, notSoldIn: 'EUR' }, currencies: CURRENCIES },
+    });
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+});

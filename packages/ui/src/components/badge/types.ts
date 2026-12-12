@@ -37,6 +37,12 @@ export interface BadgeProps {
    * space the spoken sentence needs; the component renders the value verbatim.
    */
   hiddenSuffix?: string | null;
+  /**
+   * Attributes for the element holding exactly the visible label (`data-part="label"`), apart from
+   * the hidden suffix: a marker a site router rewrites that text by, such as `ProductCard`'s
+   * `data-eldra-percent-off` on its "−20%" (WS-1943).
+   */
+  labelAttrs?: Record<string, string> | null;
   /** Render a different root element than the default `<span>`. */
   as?: string;
   /** Per-part classes, appended to the kit's own (they win by cascade layer). The root is styled

@@ -382,7 +382,7 @@ describe('the checkout opens in the page language', () => {
 });
 
 describe('price filters in the chosen currency', () => {
-  it('sends no price filter and shows no price facet outside the store currency', async () => {
+  it('sends the price filter and reads the price facet in the chosen currency (WS-1956)', async () => {
     installStorage();
     const queries: Array<Record<string, unknown>> = [];
     const client = {
@@ -423,10 +423,11 @@ describe('price filters in the chosen currency', () => {
     await storefront.currency.start(async () => null);
     storefront.currency.choose('EUR');
     await vi.waitFor(() => expect(queries).toHaveLength(2));
-    await vi.waitFor(() => expect(result.data.value?.facets?.price).toBeUndefined());
-    expect(queries[1]).not.toHaveProperty('minPrice');
-    expect(queries[1]).not.toHaveProperty('maxPrice');
-    expect(queries[1]).toMatchObject({ currency: 'EUR' });
+    // EUR has two decimals: the range is sent in cents, and the facet's minor-unit span read back in euros.
+    expect(queries[1]).toMatchObject({ currency: 'EUR', minPrice: 1000, maxPrice: 2000 });
+    await vi.waitFor(() =>
+      expect(result.data.value?.facets?.price).toMatchObject({ min: 10, max: 90 })
+    );
   });
 });
 

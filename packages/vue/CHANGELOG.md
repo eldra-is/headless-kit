@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `RichText`'s `resolvePrice` may answer `{ text, attrs }` (`@eldrajs/rich-text`'s `PriceText`, WS-1943): the text is written, and one marked `hidden` is left out with its paragraph.
 - `RichText` takes `resolvePrice` (WS-1474): a rich-text `price` node is written with it, and a paragraph holding one it cannot write is left out.
 - `EldraImage` uses the `width` and `height` the API gives an image (contract 4.14.0): the `srcset`
   stops at the original's width, or ends with the original itself when it is wider than `full`

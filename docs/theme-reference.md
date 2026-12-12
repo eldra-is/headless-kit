@@ -725,6 +725,23 @@ locale, storeAmounts, format })`, `resolvePriceNode`); `@eldrajs/rich-text`'s `t
 resolvePrice })` and `@eldrajs/vue`'s `<RichText :resolve-price>` write `price` nodes;
 `@eldrajs/theme-vue`'s `EldraRichText` reads a resolver provided with `provideEldraPrices`.
 
+**A page built once for every currency** (WS-1943, `@eldrajs/theme-nuxt`'s `currencyPages: 'router'`):
+the site's router writes the page in the visitor's currency, but a written-out token is plain text in a
+field with no element to mark. So the page lists every sentence holding a token in its `<head>`, as
+written in the page's currency and in every other the store offers (`@eldrajs/sdk/live`'s
+`currencySentencesJson`, a `<script type="application/json" data-eldra-currency-sentences>`), and the
+router replaces one with the other in the page's text. The starter collects them on the server in
+`useBlockData` (`app/plugins/eldra-currency-sentences.server.ts` writes the script). The router
+replaces a listed sentence in the page's text and in its `alt`, `title`, `aria-label` and
+`placeholder` attributes; every string of a block's data is listed, wherever the block puts it. A
+rich-text `price` node is not listed: it has an element, so the resolver answers `{ text, attrs }`
+(`EldraPriceResolver`, `RichTextPriceText`) and the node's `<span>` carries
+`data-eldra-by-currency` with its text in every offered currency, formatted as the page formats it.
+A currency with no amount is left out, and the router hides the span; in the page's own currency the
+span is written `hidden` and empty. On such a page the price, not the paragraph, is what is left out,
+because the router can show the span in a currency that has an amount: a theme hides the sentence
+with CSS, as the starter's `main.css` does (`:has(> [data-eldra-node='price'][hidden])`).
+
 The starter resolves them in one place: `app/composables/useBlockData.ts` hands every block its data
 with every string's tokens written out (`app/composables/usePriceTokens.ts`) and provides the
 rich-text resolver, in the store currency and the regional format through the same `formatMoney` as

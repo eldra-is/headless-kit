@@ -89,7 +89,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
-import { productCardLook } from '../../app/storefront/productCardLook';
+import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
 import {
   collectionSelector,
@@ -353,8 +353,6 @@ const filterFields = computed(() =>
   ((data.value.filters ?? []) as FilterField[]).filter(
     (row): row is FilterField & { source: FilterFieldSource } => {
       if (!isFilterFieldSource(row.source)) return false;
-      // Price filters work in the store's own currency only; in another one there is no price row.
-      if (row.source === 'price' && storefront.currency.requested.value !== undefined) return false;
       const key = optionKeyOf(row.source);
       return key === null || usableOptionKey(key) !== null;
     }
@@ -670,6 +668,8 @@ const products = storeWideScope.value
 const items = computed(() => products.data.value?.items ?? []);
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/** Every offered currency and the shopper's, for the cards (WS-1943). */
+const cardCurrencies = useProductCardCurrencies();
 const total = computed(() => products.data.value?.total ?? 0);
 /** The storefront's own description of the scope it answered from — values, labels, swatches and
  *  counts for every group (`CatalogFacets`). `undefined` from a source that cannot describe it. */
@@ -1000,7 +1000,9 @@ function facetViewFor(
    */
   const priceStep = computed(() => {
     const own = data.value.priceStep;
-    if (typeof own === 'number' && Number.isFinite(own) && own > 0) return own;
+    // The author's step is in the store's own currency; in another one it falls back (WS-1956).
+    const inOwnCurrency = storefront.currency.requested.value === undefined;
+    if (inOwnCurrency && typeof own === 'number' && Number.isFinite(own) && own > 0) return own;
     return fitPriceStep(defaultPriceStep(money.currency.value), priceSpan.value);
   });
 
@@ -1218,13 +1220,16 @@ onMounted(() => {
   // has a `fabric` option, which is the first read answering.
   watch(() => [route.filters, route.sort, route.columns, facets.value], adoptRouteState, {
     deep: true,
-  }); // Price filters are in the store's own currency; in another one the range would be a wrong number.
+  });
+  // A price range is in the currency it was chosen in (WS-1956): when the shopper's currency
+  // changes, the range would be a wrong number in the new one, so it is cleared.
   watch(
-    () => storefront.currency.requested.value !== undefined && route.filters.price !== undefined,
-    (stale) => {
-      if (stale) route.setQuery({ price: null });
-    },
-    { immediate: true }
+    () => storefront.currency.active.value,
+    (now, before) => {
+      if (before !== undefined && now !== before && route.filters.price !== undefined) {
+        route.setQuery({ price: null });
+      }
+    }
   );
 });
 
@@ -2145,6 +2150,8 @@ function hrefForPage(page: number): string {
                 <li v-for="entry in cards" :key="entry.item.handle">
                   <ProductCard
                     v-bind="productCardLook(t, entry.product.title)"
+                    :currencies="cardCurrencies.currencies"
+                    :shopper-currency="cardCurrencies.shopperCurrency"
                     :product="entry.product"
                     :currency="entry.currency"
                     ratio="4x5"

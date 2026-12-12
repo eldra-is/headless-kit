@@ -112,7 +112,43 @@ describe('Price — live value markers', () => {
     const current = wrapper.get('[data-part="currentValue"]');
     expect(current.attributes('data-eldra-live')).toBe('product:p1:minPrice');
     expect(current.attributes('data-eldra-narrow')).toBe('');
-    expect(wrapper.find('[data-part="compareAtValue"]').exists()).toBe(false);
+  });
+
+  it('renders the sale parts in every state, hidden by the sale attribute when not on sale (WS-1943)', () => {
+    const plain = mountWith(Price, {
+      props: { amount: 4800, from: true, currency: 'ISK', locale: 'en-US', liveId: 'p1' },
+    });
+    const compareAt = plain.get('[data-part="compareAt"]');
+    expect(compareAt.attributes()).toMatchObject({
+      'data-eldra-sale': 'product:p1:minPrice',
+      'data-eldra-on-sale': 'false',
+    });
+    expect(compareAt.classes()).toContain('eldra:data-[eldra-on-sale=false]:hidden');
+    expect(plain.get('[data-part="compareAtValue"]').attributes('data-eldra-live')).toBe(
+      'product:p1:compareAt'
+    );
+    expect(plain.findAll('[data-part="srText"]')).toHaveLength(2);
+    for (const label of plain.findAll('[data-part="srText"]')) {
+      expect(label.attributes('data-eldra-on-sale')).toBe('false');
+    }
+    expect(plain.get('[data-part="current"]').attributes('data-eldra-on-sale')).toBe('false');
+
+    const sale = mountWith(Price, {
+      props: { amount: 4800, compareAt: 6000, currency: 'ISK', locale: 'en-US', liveId: 'p1' },
+    });
+    expect(sale.get('[data-part="compareAt"]').attributes()).toMatchObject({
+      'data-eldra-sale': 'product:p1:price',
+      'data-eldra-on-sale': 'true',
+    });
+    expect(sale.get('[data-part="current"]').classes()).toContain(
+      'eldra:data-[eldra-on-sale=true]:text-accent'
+    );
+  });
+
+  it('keeps the sale parts out of a price with no liveId, as before', () => {
+    const wrapper = mountWith(Price, { props: { amount: 4800, currency: 'ISK' } });
+    expect(wrapper.find('[data-part="compareAt"]').exists()).toBe(false);
+    expect(wrapper.html()).not.toContain('data-eldra-sale');
   });
 
   it('marks nothing for an id outside the grammar', () => {

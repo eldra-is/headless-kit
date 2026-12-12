@@ -1,4 +1,4 @@
-import { computed, inject, type ComputedRef, type InjectionKey } from 'vue';
+import { computed, inject, type ComputedRef, type InjectionKey, type Ref } from 'vue';
 import { useEldraUiCurrency, useEldraUiLocale } from '@eldrajs/ui';
 import {
   formatToken,
@@ -11,6 +11,8 @@ import {
   type StoreAmounts,
 } from '@eldrajs/sdk/tokens';
 import { decodeStega, encodeStega, type StegaPricePart } from '@eldrajs/theme-core/stega';
+import { currencyTextAttributes, type CurrencySentence } from '@eldrajs/sdk/live';
+import type { EldraPriceResolver } from '@eldrajs/theme-vue';
 import { formatMoney } from '../storefront/money';
 import { STOREFRONT_KEY } from '../storefront/types';
 
@@ -36,6 +38,42 @@ import { STOREFRONT_KEY } from '../storefront/types';
 export const STORE_AMOUNTS_KEY: InjectionKey<StoreAmounts | null> = Symbol.for(
   'eldra.starter.store-amounts'
 ) as InjectionKey<StoreAmounts | null>;
+
+/**
+ * **A sentence in every currency** (WS-1943). A build may write each page once, in the default
+ * currency, and leave it to the site's router to write it in the visitor's: their prices from the
+ * live values, every other currency-dependent text from what the page says it is in each currency.
+ * A price token's sentence is plain text in some block's field, with no element of its own to
+ * mark, so the page lists its sentences instead: each as written in the page's currency and in
+ * every other one the store offers (`@eldrajs/sdk/live`'s `CurrencySentence`), and the router
+ * replaces the one with the other in the page's text. `app/plugins/eldra-currency-sentences.server.ts`
+ * collects them while a page renders on the server and writes them into its `<head>`.
+ */
+export interface CurrencySentences {
+  /** Every currency the store offers; the page's own is skipped. */
+  currencies: readonly string[];
+  add(sentence: CurrencySentence): void;
+}
+
+/** Where a page's sentences go (`app/plugins/eldra-currency-sentences.server.ts`). */
+export const CURRENCY_SENTENCES_KEY: InjectionKey<Pick<CurrencySentences, 'add'> | null> =
+  Symbol.for('eldra.starter.currency-sentences') as InjectionKey<Pick<
+    CurrencySentences,
+    'add'
+  > | null>;
+
+/** The page's collector on the server with more than one currency offered; `null` otherwise. */
+export function useCurrencySentences(): CurrencySentences | null {
+  const collector = inject(CURRENCY_SENTENCES_KEY, null);
+  const offered = inject(STOREFRONT_KEY, null)?.currency.offered;
+  if (collector === null || offered === undefined) return null;
+  return {
+    get currencies() {
+      return offered.value;
+    },
+    add: (sentence) => collector.add(sentence),
+  };
+}
 
 /** The store's own amounts for its settings, as `app/plugins/eldra-ui-messages.ts` provides them. */
 export function useStoreAmounts(): StoreAmounts | null {
@@ -76,18 +114,66 @@ export function usePriceTokenOptions(): ComputedRef<ResolveTokensOptions> {
   }));
 }
 
-/** A rich-text `price` node's text, for `provideEldraPrices`. */
+/**
+ * A rich-text `price` node's text, for `provideEldraPrices`.
+ *
+ * **In every currency** (WS-1943): with more than one currency `offered`, the price is written on
+ * its `<span>` with `data-eldra-by-currency` holding its text in each, formatted exactly as this
+ * resolver formats it in that currency, so a site router writing the page in the visitor's
+ * currency replaces it, and the app hydrating in that currency writes the same. A currency with no
+ * amount is left out of the texts, and the router hides the span; in the page's own currency the
+ * span is written `hidden` and empty. Either way the paragraph is not hidden by attribute (the
+ * router can only show or hide the span): `app/assets/main.css` hides a paragraph or heading
+ * whose price is hidden, so a sentence never shows with a hole in it. No currency with an amount:
+ * `null`, and the paragraph is hidden as before.
+ */
 export function priceNodeResolver(
-  options: ComputedRef<ResolveTokensOptions>
-): (attrs: unknown) => string | null {
-  return (attrs) => resolvePriceNode(attrs, options.value);
+  options: ComputedRef<ResolveTokensOptions>,
+  offered?: Readonly<Ref<readonly string[]>> | null
+): EldraPriceResolver {
+  return (attrs) => {
+    const written = resolvePriceNode(attrs, options.value);
+    const currencies = offered?.value ?? [];
+    if (currencies.length < 2) return written;
+    const texts = currencyTextAttributes(
+      Object.fromEntries(
+        currencies.map((code) => [
+          code,
+          resolvePriceNode(attrs, { ...options.value, currency: code }),
+        ])
+      )
+    );
+    if (Object.keys(texts).length === 0) return written;
+    return written === null
+      ? { text: '', attrs: { ...texts, hidden: '' } }
+      : { text: written, attrs: texts };
+  };
 }
 
-/** One string with its tokens written out. */
-function resolveString(value: string, options: ResolveTokensOptions): string {
+/** The store's offered currencies, for `priceNodeResolver`; `null` outside a storefront. */
+export function useOfferedCurrencies(): Readonly<Ref<readonly string[]>> | null {
+  return inject(STOREFRONT_KEY, null)?.currency.offered ?? null;
+}
+
+/** One string with its tokens written out; `sentences` collects it in every other currency. */
+function resolveString(
+  value: string,
+  options: ResolveTokensOptions,
+  sentences?: CurrencySentences | null
+): string {
   if (!hasTokens(value)) return value;
   const { cleaned, meta } = decodeStega(value);
   const written = resolveTokens(cleaned, options);
+  // A preview's text carries its stega payload and is never served by the router.
+  if (sentences && meta === null && sentences.currencies.length > 1) {
+    const by: Record<string, string> = {};
+    for (const code of sentences.currencies) {
+      if (code === options.currency) continue;
+      const other = resolveTokens(cleaned, { ...options, currency: code });
+      by[code] = other.trim() === '' ? '' : other;
+    }
+    sentences.add({ text: written.trim() === '' ? '' : written, by });
+  }
   // Every sentence left out (no amount in this currency): the value is empty, and must read as
   // empty to the block — a payload alone is invisible but not blank to `trim()`, so an info item
   // or a heading would still draw its icon or its wrapper around nothing.
@@ -126,13 +212,17 @@ function isRichTextDocument(value: object): boolean {
  * Returns the very same object when nothing held a token, so a block with no prices pays one walk
  * and keeps its identity.
  */
-export function resolveBlockTokens<T>(value: T, options: ResolveTokensOptions): T {
-  if (typeof value === 'string') return resolveString(value, options) as T;
+export function resolveBlockTokens<T>(
+  value: T,
+  options: ResolveTokensOptions,
+  sentences?: CurrencySentences | null
+): T {
+  if (typeof value === 'string') return resolveString(value, options, sentences) as T;
   if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) {
     let changed = false;
     const out = value.map((item: unknown) => {
-      const next = resolveBlockTokens(item, options);
+      const next = resolveBlockTokens(item, options, sentences);
       if (next !== item) changed = true;
       return next;
     });
@@ -141,7 +231,7 @@ export function resolveBlockTokens<T>(value: T, options: ResolveTokensOptions): 
   if (isRichTextDocument(value)) return value;
   let out: Record<string, unknown> | null = null;
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-    const next = resolveBlockTokens(item, options);
+    const next = resolveBlockTokens(item, options, sentences);
     if (next === item) continue;
     out ??= { ...(value as Record<string, unknown>) };
     out[key] = next;

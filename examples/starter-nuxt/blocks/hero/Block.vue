@@ -230,6 +230,18 @@ const captionDetail = computed(() => {
   const price = captionItem.value?.price;
   return price === undefined ? '' : money.format(price.amount, price.currency);
 });
+/** The caption's price marked as a live value, so the site's router writes it in the visitor's
+ *  currency and current amount (`@eldrajs/sdk/live`), like every `<Price>` on the page. */
+const captionLive = computed(() => {
+  const item = captionItem.value;
+  return item === null || item.price === undefined
+    ? {}
+    : money.live(
+        { kind: 'product', id: item.productId, field: 'price' },
+        item.price.amount,
+        item.price.currency
+      );
+});
 const captionHref = computed(() => safeHref(captionItem.value?.url));
 /** The caption is a link to a product someone can buy, or nothing: a sold-out product is not
  *  advertised on the photo, and a label with no destination would be a pill that looks clickable
@@ -437,7 +449,9 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
               class="bg-background/90 text-text hover:bg-background hover:text-text absolute top-5 right-5 inline-flex max-w-[calc(100%-2.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold no-underline hover:no-underline active:no-underline @min-[68.8125rem]:top-auto @min-[68.8125rem]:bottom-5"
             >
               <span class="truncate">{{ captionLabel }}</span>
-              <span v-if="captionDetail" class="text-muted font-normal">{{ captionDetail }}</span>
+              <span v-if="captionDetail" class="text-muted font-normal" v-bind="captionLive">{{
+                captionDetail
+              }}</span>
               <EldraIcon name="arrow-right" size="md" class="shrink-0" />
             </Link>
           </div>

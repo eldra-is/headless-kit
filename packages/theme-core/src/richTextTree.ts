@@ -99,7 +99,41 @@ export interface BuildRichTextTreeOptions {
    * missing amount reads as a shorter text, never as a sentence with a hole in it, and never as
    * another currency's amount.
    */
-  resolvePrice?: (attrs: unknown) => string | null;
+  resolvePrice?: (attrs: unknown) => string | RichTextPriceText | null;
+}
+
+/**
+ * A `price` node written with attributes for its `<span>` (WS-1943): a theme whose pages a site
+ * router writes in the visitor's currency returns the page's currency's text with
+ * `data-eldra-by-currency` holding every currency's (`@eldrajs/sdk/live`'s
+ * `currencyTextAttributes`), so the router replaces the text, and `hidden` (with an empty `text`)
+ * when the page's currency has no amount. Only `data-*` attributes and `hidden` are kept. A hidden
+ * price does not hide its paragraph: the router may show it, so a theme hides the sentence with
+ * CSS (`:has([data-eldra-node='price'][hidden])`).
+ */
+export interface RichTextPriceText {
+  text: string;
+  attrs?: Readonly<Record<string, string>> | null;
+}
+
+/** The attribute names a resolver may put on a price's span. */
+const PRICE_ATTRIBUTE = /^data-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A resolver's answer as text and the span's own attributes, or `null` when it did not write one. */
+function writtenPrice(
+  written: string | RichTextPriceText | null
+): { text: string; attrs: Record<string, string> } | null {
+  if (written === null) return null;
+  if (typeof written === 'string') return { text: written, attrs: {} };
+  if (typeof written !== 'object' || typeof written.text !== 'string') return null;
+  const attrs: Record<string, string> = {};
+  for (const [name, value] of Object.entries(written.attrs ?? {})) {
+    if (typeof value !== 'string') continue;
+    if (name === 'hidden') attrs.hidden = '';
+    else if (PRICE_ATTRIBUTE.test(name) && name !== 'data-eldra-node' && name !== 'data-eldra-pos')
+      attrs[name] = value;
+  }
+  return { text: written.text, attrs };
 }
 
 const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
@@ -299,12 +333,12 @@ function buildNode(
     // A price token (WS-1474): a leaf, like an image, so it occupies one position whatever it
     // renders, and the text inside is never walked as document text (`richTextPositions.ts`).
     case 'price': {
-      const written = options.resolvePrice?.(node.attrs) ?? null;
+      const written = writtenPrice(options.resolvePrice?.(node.attrs) ?? null);
       return [
         {
           tag: 'span',
-          attrs: stamp({}),
-          children: written === null ? [] : [written],
+          attrs: stamp(written?.attrs ?? {}),
+          children: written === null ? [] : [written.text],
         },
       ];
     }
@@ -336,7 +370,7 @@ function holdsUnresolvedPrice(content: unknown, options: BuildRichTextTreeOption
     (child) =>
       isNode(child) &&
       child.type === 'price' &&
-      (options.resolvePrice?.(child.attrs) ?? null) === null
+      writtenPrice(options.resolvePrice?.(child.attrs) ?? null) === null
   );
 }
 

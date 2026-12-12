@@ -5,6 +5,12 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+### Added
+
+- **A live price keeps one markup on and off sale (WS-1943).** With a `liveId`, `Price` always renders its sale parts (both hidden labels and the struck-through compare-at), each with `data-eldra-sale` and `data-eldra-on-sale`, and hides them by that attribute (`data-[eldra-on-sale=false]:hidden`); the current amount takes the sale colour from it too. A site router serving the page in another currency, where the record's sale is another, rewrites the attribute. The compare-at is marked even without one (its baked amount the price's). Without a `liveId` nothing changes.
+- **A live product card keeps one markup in every currency (WS-1943).** With a `liveId`, `ProductCard`'s sale badge is always rendered for a `sale` or `new` decision, marked `data-eldra-sale`/`data-eldra-on-sale` and hidden off a sale, its "−20%" on the badge's label alone with `data-eldra-percent-off` (a custom `saleBadgeLabel` gets the sale marker only); a `new` badge hides on a sale. With a `liveId` and two or more `currencies` (new prop, every currency the store sells in; `shopperCurrency` names the page's), the price and the "Not available in …" line, quick add and its disabled stand-in, are all rendered, marked `data-eldra-sold` and the one that does not apply `hidden`, the line holding its text per currency (`data-eldra-by-currency`). A sold-out product keeps one "Sold out" button. `Badge` gets `labelAttrs`, bound on the element holding exactly its label.
+- `CurrencyPicker` marks its closed value with its text in every currency (`data-eldra-by-currency`), and a `value` slot gets `codeAttrs` and `labelAttrs` to bind on the element holding the code or the label, so a site router can write the picker in the visitor's currency (WS-1943).
+
 ### Fixed
 
 - `CurrencyPicker` names the selling currencies in Icelandic from its own table (the names `@eldrajs/sdk/format` has), so the server and every browser print the same names. The server named them in Icelandic and Chromium, which has no Icelandic data, in English, so every page with a picker logged a hydration mismatch (WS-1720).

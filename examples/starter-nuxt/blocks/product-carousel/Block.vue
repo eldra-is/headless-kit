@@ -88,7 +88,7 @@ import {
   selectorSlug,
 } from '../../app/storefront/collectionSelector';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
-import { productCardLook } from '../../app/storefront/productCardLook';
+import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
 
 const props = defineProps<{ entry: EldraBlockEntry<'product-carousel'> }>();
@@ -270,6 +270,8 @@ const cappedProducts = computed(() => products.value.slice(0, limit.value));
  */
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/** Every offered currency and the shopper's, for the cards (WS-1943). */
+const cardCurrencies = useProductCardCurrencies();
 const cards = computed(() =>
   toProductCardEntries(cappedProducts.value, {
     ratio: cardRatio.value,
@@ -529,6 +531,8 @@ const showBlock = computed(() =>
               :product="entry.product"
               :ratio="cardRatio"
               v-bind="productCardLook(t, entry.product.title)"
+              :currencies="cardCurrencies.currencies"
+              :shopper-currency="cardCurrencies.shopperCurrency"
               :class="CARD_CLASS"
               :show-swatches="showSwatchesField"
               :quick-add="showQuickAdd"
@@ -599,6 +603,8 @@ const showBlock = computed(() =>
               :product="entry.product"
               :ratio="cardRatio"
               v-bind="productCardLook(t, entry.product.title)"
+              :currencies="cardCurrencies.currencies"
+              :shopper-currency="cardCurrencies.shopperCurrency"
               :class="CARD_CLASS"
               :show-swatches="!isRecentlyViewed && showSwatchesField"
               :quick-add="showQuickAdd"

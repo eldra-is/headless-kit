@@ -1775,6 +1775,22 @@ a currency a product has no price in; while the store's own currency is on, it i
   picks is written to the cookie as well (`CurrencyPageOptions.serveIn`, not to `localStorage`,
   since it is not their choice), so only that first page moves in the browser and every later one
   is served as the copy.
+- **One prerender for every currency (WS-1943).** A build with `currencyPages: 'router'` writes no
+  copies: each page is built once, in the default currency, and the site's router writes it in the
+  visitor's (`@eldrajs/theme-nuxt`'s README, "One prerender for every currency"). The starter marks
+  everything on a page that depends on the currency: every `<Price>` and `ProductCard` (with the sale
+  parts always rendered and hidden by their sale marker), the hero caption's price, the product page's
+  "Save …" badge (a `saving` marker), the currency pickers' values in the header and the footer
+  (`codeAttrs`/`labelAttrs`), and every merchant sentence with a price token
+  (`app/composables/usePriceTokens.ts` lists each in every offered currency, and
+  `app/plugins/eldra-currency-sentences.server.ts` writes the list into the page's `<head>`). A product
+  page's structured data carries an offer per currency (`StorefrontCatalog.offers`, read at build). The
+  router says which currency it wrote with `window.__ELDRA_CURRENCY__`, and the page starts in it
+  (`useEldraPageCurrency()`). **While the app hydrates**, a result whose read names that currency takes
+  the build's answer with the router's live money on it, whole or not (`builtInCurrencyAnswer`): what the
+  visitor already sees, in the build's order and with its facets, and nothing is read. Once hydrated it is
+  fitted to the currency (a list sorted by price is re-sorted) or, where the values did not cover it or
+  it carries a price facet (whose span is the build's currency's), read in it. A choice in the picker moves the page in place, as without copies.
 - **The cookie follows the visitor.** The page settles once per load, when `start` is done and the
   cart has been read (`createCurrencyStore`'s `settleServed`). If the visitor then shows another
   currency than the cookie that served the page for any reason but a choice on this page — mostly a
@@ -1814,9 +1830,27 @@ a currency a product has no price in; while the store's own currency is on, it i
   ISK" cannot be followed) and calls `currency.keepOwnCurrency()` on every page load while signed in,
   before `start`, and `keepOwnCurrency(false)` on sign-out. If the store refuses ISK for the cart all
   the same, the visitor is treated as a guest again.
-- **Still in the store's currency.** Price filters and the price facet (hidden, and `?price=` dropped,
-  in another currency, so always hidden while the store's own currency is off), the free-shipping threshold (hidden for a cart in another currency) and SEO
-  texts built from page data. Search results are priced in the chosen currency.
+- **Sale badges, "not sold in" notices and rich-text prices** are written by the router too. A card's
+  sale badge is always rendered for a live card, shown by its sale marker, its "−20%" marked
+  `data-eldra-percent-off` (the starter's "Sale" label has the sale marker only); `toProductCard`
+  decides the badge the same in every currency (`new` for a new product, else `sale`; a sale still
+  hides "New"). The product gallery's sale flag carries the page's sale marker. Whether a product is
+  sold in the page's currency is the router's to show: a card (given `currencies` and
+  `shopperCurrency`, `useProductCardCurrencies()`) and the product page render both the price and the
+  "Not available in …" notice, Add to cart (with its quantity and saving badge) and its stand-in
+  ("Shop in …"), each marked `data-eldra-sold` and the one that does not apply `hidden`; the notice
+  holds its sentence in every offered currency. A rich-text `price` node is a span holding its text in
+  every offered currency (`priceNodeResolver`); one the page's currency has no amount for is a hidden
+  empty span, and `app/assets/main.css` hides its paragraph or heading, so the router can show the
+  sentence in a currency that has one. The cart is client state and is not marked.
+- **Still in the store's currency.** On a page the router wrote in another currency: SEO texts built
+  from page data, the product's JSON-LD (which carries an offer per currency), and a grid's price
+  slider until the list is read in the visitor's currency after hydration. The price filter and the
+  price facet work in every currency (WS-1956, platform contract 6.48.0): `?price=` and the facet's
+  span are in the shopper's currency, a range is cleared when the shopper changes currency, and an
+  author's `priceStep` applies in the store's own currency only. The free-shipping threshold is not affected: the cart's bar and a `⟦store
+freeShippingThreshold⟧` sentence use the threshold the merchant set for that currency, and show
+  nothing in a currency with none. Search results are priced in the chosen currency.
 
 ## The `/search` page
 

@@ -51,6 +51,7 @@ import type {
   StorefrontCollectionProducts,
   StorefrontCollectionSelector,
   StorefrontCommerce,
+  StorefrontCurrencyOffers,
   StorefrontForms,
   StorefrontMedia,
   StorefrontOrder,
@@ -928,8 +929,23 @@ export interface StorefrontRuntime {
    * the router's live values (`live.ts`) are in `currency` and the build answered `baseKey`, this
    * is that answer with the live values on it: what the page already shows, with nothing to read.
    * `null` otherwise, and the result reads as before.
+   *
+   * **While the app hydrates a page the site's router wrote in `currency`** (WS-1943: one prerender
+   * per page, in the default currency), it is the build's answer with whatever live money the router
+   * gave, whole or not, marked `hydrating`: that is exactly the page the visitor sees, so hydration
+   * renders it as is — the build's order, its facets — and reads nothing. Once hydrated the result
+   * fits it to the currency (a list sorted by price) or reads it there, as a currency switch would.
    */
-  builtInLiveCurrency?<T>(baseKey: string, currency: string): { data: T | null } | null;
+  builtInLiveCurrency?<T>(
+    baseKey: string,
+    currency: string
+  ): { data: T | null; hydrating?: boolean } | null;
+  /**
+   * Runs `run` once the app has hydrated (at once when it is not hydrating). A result that took the
+   * build's answer while hydrating a page the router wrote in another currency (`hydrating` above)
+   * fits it to that currency, or reads it, only then (WS-1943).
+   */
+  afterHydration?(run: () => void): void;
   /**
    * The visitor switched to `currency` (`undefined`: the store's own): settles once the router's
    * values in it are on every result they cover, so a result reads the catalogue only for what they
@@ -1090,6 +1106,18 @@ function createGatewayResult<T>(
             inCurrency
           ) ?? null)
         : null;
+    if (built !== null && built.hydrating === true) {
+      // The page the router wrote in this currency, kept exactly as served while the app hydrates;
+      // then fitted to the currency, or read in it, as a switch to it would be (WS-1943).
+      ranUnderPrerender = true;
+      data.value = built.data;
+      pending.value = false;
+      loading.value = false;
+      options.runtime?.afterHydration?.(() => {
+        if (isCurrent(mine)) reloadUnlessShown();
+      });
+      return;
+    }
     const fitted =
       built === null || options.fitToCurrency === undefined
         ? built
@@ -1662,14 +1690,6 @@ function scopeCategoryIds(
 
 /** `"<min>-<max>"` in whole major units → one bound in minor units, or nothing to send. */
 /** The catalog filters prices in the store's own currency only, so another currency sends no price filter. */
-function withoutPrice(
-  filters: Record<string, string[]> | undefined
-): Record<string, string[]> | undefined {
-  if (filters?.price === undefined) return filters;
-  const { price: _price, ...rest } = filters;
-  return rest;
-}
-
 function priceParam(raw: string | undefined, currency: string | undefined): number | undefined {
   if (raw === undefined || raw === '') return undefined;
   const amount = Number(raw);
@@ -2552,9 +2572,11 @@ export function createGatewayStorefront(
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
         // and — with `facets=true` — the counts the panel draws its groups from, over the whole
         // scope rather than the rows this read could reach.
+        // The price filter and the facets' span are in the currency the read asks in (WS-1956).
+        const shownIn = requested.value ?? currency;
         const filterQuery = await catalogFilterQuery(
-          requested.value === undefined ? filters : withoutPrice(filters),
-          currency,
+          filters,
+          shownIn,
           categoriesOnce,
           scope.collectionIdsFor
         );
@@ -2589,11 +2611,7 @@ export function createGatewayStorefront(
         // filter such a gateway cannot honour, and the panel keeps that family flat instead (see
         // `parts/groups.ts`'s `rawValuesFor`). The only thing the category read is spent on is a
         // `category` *filter*'s slug→id lookup and a product's breadcrumb trail.
-        const mapped = mapFacets(raw.facets, currency);
-        const facets =
-          mapped === undefined || requested.value === undefined
-            ? mapped
-            : { ...mapped, price: undefined };
+        const facets = mapFacets(raw.facets, shownIn);
         return {
           items: (raw.data ?? []).map(mapProductListItem),
           total: raw.meta.total,
@@ -2642,6 +2660,39 @@ export function createGatewayStorefront(
           currency: requested,
           volatile: (current) => detailSnapshots(client, handle.value, current),
         }
+      ),
+    offers: (handle, currencies) =>
+      gatewayResult(
+        [handle],
+        async (signal) => {
+          if (!handle.value || currencies.length < 2) return null;
+          const slug = handle.value;
+          // One read per currency, each naming it (a caller's `currency` wins over the visitor's).
+          const answers = await Promise.all(
+            currencies.map(async (code) => {
+              const raw = (await client.catalog.getProduct(
+                slug,
+                { currency: code },
+                { signal }
+              )) as unknown as RawProductDetails;
+              return { code, product: mapProductDetails(raw, null, null) };
+            })
+          );
+          return answers
+            .filter(({ product }) => product.price.soldInCurrency !== false)
+            .map(({ code, product }): StorefrontCurrencyOffers => ({
+              currency: product.price.currency ?? code,
+              price: { amount: product.price.amount, compareAt: product.price.compareAt ?? null },
+              variants: (product.variants ?? [])
+                .filter((variant) => variant.soldInCurrency !== false)
+                .map((variant) => ({
+                  sku: variant.sku,
+                  price: variant.price,
+                  compareAt: variant.compareAt,
+                })),
+            }));
+        },
+        { method: 'catalog.offers', runtime, locale, keyArgs: [currencies] }
       ),
     collection: (handle) =>
       gatewayResult(

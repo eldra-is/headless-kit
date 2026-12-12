@@ -34,6 +34,7 @@ export {
   type BuildRichTextTreeOptions,
   type RichTextMark,
   type RichTextNode,
+  type RichTextPriceText,
   type RichTextRenderChild,
   type RichTextRenderNode,
 } from './richTextTree';

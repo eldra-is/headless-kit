@@ -72,7 +72,12 @@ import { useStorefrontFeedback } from '../../app/composables/useStorefrontFeedba
 import { CART_ADD_TOAST_ID, isOutOfStock, WISHLIST_TOAST_ID } from '../../app/storefront/feedback';
 import { roundMoney, useMoney } from '../../app/storefront/money';
 import { I18nT, useI18n } from 'vue-i18n';
-import { liveStateAttributes } from '@eldrajs/sdk/live';
+import {
+  currencyTextAttributes,
+  liveSaleAttributes,
+  liveSoldAttributes,
+  liveStateAttributes,
+} from '@eldrajs/sdk/live';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
@@ -329,6 +334,47 @@ const cartWillSwitch = computed(
   () => notSold.value && !notSoldAnywhere.value && storefront.cart.lines.value.length > 0
 );
 
+/**
+ * **One markup whether or not the product is sold in the page's currency** (WS-1943): the site's
+ * router may write this page, built in one currency, in another the product is or is not sold in.
+ * So with more than one currency offered, the "Not available in …" notice and the price, the
+ * saving badge and the quantity, Add to cart and "Shop in …", are all rendered, each marked
+ * `data-eldra-sold` (`@eldrajs/sdk/live`) and the ones that do not apply `hidden`; the notice holds
+ * its sentence in every offered currency (`data-eldra-by-currency`). The router flips `hidden` and
+ * the sentence, and the app hydrating in its currency renders the same.
+ */
+const soldMarked = computed(
+  () =>
+    product.value !== null &&
+    storefront.currency.offered.value.length > 1 &&
+    Object.keys(liveSoldAttributes({ kind: 'product', id: product.value.productId, when: true }))
+      .length > 0
+);
+function soldLive(when: boolean): Record<string, string> {
+  return soldMarked.value && product.value !== null
+    ? liveSoldAttributes({ kind: 'product', id: product.value.productId, when })
+    : {};
+}
+const soldTrueLive = computed(() => soldLive(true));
+const notSoldNoticeLive = computed(() =>
+  soldMarked.value
+    ? {
+        ...soldLive(false),
+        ...currencyTextAttributes(
+          Object.fromEntries(
+            storefront.currency.offered.value.map((code) => [
+              code,
+              t('currency.notSoldInLong', { currency: code }),
+            ])
+          )
+        ),
+      }
+    : {}
+);
+/** Whether a part shown only when the product is sold here (or only when not) is rendered. */
+const rendersSold = computed(() => !notSold.value || soldMarked.value);
+const rendersNotSold = computed(() => notSold.value || soldMarked.value);
+
 /** Spec States, Sale row: 'The saving badge ("Save $32") is calculated from the two prices, never
  *  typed in.' Only a real sale counts — a `compareAt` at or below the current price is ignored, the
  *  same rule `Price`'s own sale state applies. */
@@ -340,6 +386,34 @@ const saving = computed<string | null>(() => {
   return money.format(roundMoney(compareAt - price.amount), price.currency);
 });
 const onSale = computed(() => saving.value !== null);
+
+/**
+ * The saving badge in every currency (WS-1943): the site's router may write this page in another
+ * currency than it was built in, where the product's sale is another. So the badge is rendered
+ * whenever the product can be marked, shown by its sale marker (`data-eldra-on-sale`), with the
+ * amount on a span the router writes from the values (`saving`, the compare-at less the price).
+ */
+const savingSale = computed(() =>
+  product.value === null
+    ? {}
+    : liveSaleAttributes({
+        kind: 'product',
+        id: product.value.productId,
+        field: 'price',
+        onSale: onSale.value,
+      })
+);
+const savingMarked = computed(() => Object.keys(savingSale.value).length > 0);
+const savingLive = computed(() => {
+  const price = product.value?.price;
+  if (product.value === null || price === undefined) return {};
+  const compareAt = price.compareAt ?? price.amount;
+  return money.live(
+    { kind: 'product', id: product.value.productId, field: 'saving' },
+    roundMoney(Math.max(compareAt - price.amount, 0)),
+    price.currency
+  );
+});
 
 /* ------------------------------------------------------------------------- */
 /* Options and the selected variant                                          */
@@ -491,17 +565,21 @@ const cartBusy = computed(
   () => mounted.value && (storefront.cart.pending.value || storefront.currency.pending.value)
 );
 
-const addToCartLabel = computed(() => {
-  if (notSoldAnywhere.value) return t('currency.notSoldIn', { currency: defaultCurrency.value });
-  if (notSold.value) return t('currency.shopIn', { currency: defaultCurrency.value });
+/** The button's label when the product is not sold in the shopper's currency. */
+const notSoldLabel = computed(() =>
+  notSoldAnywhere.value
+    ? t('currency.notSoldIn', { currency: defaultCurrency.value })
+    : t('currency.shopIn', { currency: defaultCurrency.value })
+);
+/** The button's label when it is: Add to cart, Notify me, Backorder. */
+const soldLabel = computed(() => {
   if (soldOut.value) return t('product.notifyMe');
   if (isBackorder.value) return t('product.backorder');
   return t('product.addToCart', { price: formattedPrice.value });
 });
+const addToCartLabel = computed(() => (notSold.value ? notSoldLabel.value : soldLabel.value));
 /** The label is the one that carries the price, so the price is drawn as its own marked span. */
-const addToCartShowsPrice = computed(
-  () => !notSoldAnywhere.value && !notSold.value && !soldOut.value && !isBackorder.value
-);
+const addToCartShowsPrice = computed(() => !soldOut.value && !isBackorder.value);
 /**
  * The button's live availability marker: the sold-out state decides what it does (Notify me rather
  * than Add to cart), so a router can tell the baked state from the current one.
@@ -573,7 +651,7 @@ watch(
   [addToCartEl, addToCartLabel],
   async () => {
     await nextTick();
-    addToCartTarget.value = addToCartEl.value?.querySelector('button') ?? null;
+    addToCartTarget.value = addToCartEl.value?.querySelector('button:not([hidden])') ?? null;
   },
   { immediate: true }
 );
@@ -758,6 +836,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
           :images="product.images"
           :title="product.title"
           :on-sale="onSale"
+          :sale-live="savingSale"
         />
 
         <!-- The buy panel stays in view beside a tall mosaic from 60rem. -->
@@ -792,11 +871,19 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
 
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-              <p v-if="notSold" class="text-text" data-eldra-not-sold>
+              <p
+                v-if="rendersNotSold"
+                class="text-text"
+                data-eldra-not-sold
+                v-bind="notSoldNoticeLive"
+                :hidden="soldMarked && !notSold"
+              >
                 {{ t('currency.notSoldInLong', { currency: shopperCurrency }) }}
               </p>
               <Price
-                v-else
+                v-if="rendersSold"
+                v-bind="soldTrueLive"
+                :hidden="soldMarked && notSold"
                 :amount="money.minor(product.price.amount, product.price.currency)"
                 :compare-at="
                   product.price.compareAt == null
@@ -809,10 +896,18 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :live-id="product.productId"
               />
               <Badge
-                v-if="saving && !notSold"
+                v-if="(saving || savingMarked) && rendersSold"
                 variant="sale"
-                :label="t('product.saving', { amount: saving })"
-              />
+                v-bind="{ ...savingSale, ...soldTrueLive }"
+                :hidden="soldMarked && notSold"
+                :class="savingMarked ? 'data-[eldra-on-sale=false]:hidden' : ''"
+              >
+                <I18nT keypath="product.saving" scope="global"
+                  ><template #amount
+                    ><span v-bind="savingLive">{{ saving ?? '' }}</span></template
+                  ></I18nT
+                >
+              </Badge>
               <span class="text-muted text-[0.875rem]">{{ t('product.taxNote') }}</span>
             </div>
             <Rating
@@ -895,7 +990,9 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                  it as it reads. -->
             <div data-eldra-product-actions class="flex flex-wrap items-center gap-3">
               <FieldWrapper
-                v-if="showQuantity && !soldOut && !notSold"
+                v-if="showQuantity && !soldOut && rendersSold"
+                v-bind="soldTrueLive"
+                :hidden="soldMarked && notSold"
                 :label="t('product.quantity')"
                 class="shrink-0"
                 :classes="{ label: 'sr-only' }"
@@ -924,16 +1021,20 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 </template>
               </Button>
               <div ref="addToCartEl" class="min-w-max flex-1">
+                <!-- Add to cart, and "Shop in …" for a product not sold in the shopper's
+                     currency: both rendered when the page is marked for a router (`soldMarked`),
+                     the one that does not apply hidden. -->
                 <Button
+                  v-if="rendersSold"
                   type="submit"
                   variant="primary"
                   size="lg"
                   block
                   class="rounded-full"
                   :loading="cartBusy"
-                  :disabled="notSoldAnywhere"
-                  :label="addToCartLabel"
-                  v-bind="addToCartLive"
+                  :label="soldLabel"
+                  v-bind="{ ...addToCartLive, ...soldTrueLive }"
+                  :hidden="soldMarked && notSold"
                 >
                   <template v-if="soldOut" #leadingIcon>
                     <EldraIcon name="mail" size="md" />
@@ -948,8 +1049,22 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                       ><span v-bind="formattedPriceLive">{{ formattedPrice }}</span></template
                     ></I18nT
                   >
-                  <template v-else>{{ addToCartLabel }}</template>
+                  <template v-else>{{ soldLabel }}</template>
                 </Button>
+                <Button
+                  v-if="rendersNotSold"
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  block
+                  class="rounded-full"
+                  :loading="cartBusy"
+                  :disabled="notSoldAnywhere"
+                  :label="notSoldLabel"
+                  v-bind="soldLive(false)"
+                  :hidden="soldMarked && !notSold"
+                  >{{ notSoldLabel }}</Button
+                >
               </div>
             </div>
             <p v-if="cartWillSwitch" class="text-muted text-body-sm -mt-2">

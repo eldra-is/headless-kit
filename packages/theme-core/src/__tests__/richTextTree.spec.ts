@@ -873,4 +873,39 @@ describe('price nodes', () => {
     const tree = build(content({ id: 'a3f', amounts: { ISK: 500 } }));
     expect(tree[0]?.attrs.hidden).toBe('');
   });
+
+  it('puts the attributes a resolver writes on the price, keeping only data-* and hidden (WS-1943)', () => {
+    const byCurrency = '{"EUR":"€5.00","ISK":"500 kr."}';
+    const tree = buildRichTextTree(doc(content({ id: 'a3f', amounts: { ISK: 500 } })), {
+      ...options,
+      resolvePrice: () => ({
+        text: '500 kr.',
+        attrs: {
+          'data-eldra-by-currency': byCurrency,
+          'data-eldra-pos': '99',
+          onclick: 'alert(1)',
+          'data-Bad': 'x',
+        },
+      }),
+    });
+    expect(tree[0]?.attrs.hidden).toBeUndefined();
+    expect((tree[0]!.children[1] as RichTextRenderNode).attrs).toEqual({
+      'data-eldra-by-currency': byCurrency,
+      ...stamped('price', 6),
+    });
+    expect((tree[0]!.children[1] as RichTextRenderNode).children).toEqual(['500 kr.']);
+  });
+
+  it('hides only the price a resolver writes hidden, never its paragraph', () => {
+    const tree = buildRichTextTree(doc(content({ id: 'a3f', amounts: { EUR: 500 } })), {
+      ...options,
+      resolvePrice: () => ({
+        text: '',
+        attrs: { hidden: '', 'data-eldra-by-currency': '{"EUR":"€5.00"}' },
+      }),
+    });
+    expect(tree[0]?.attrs.hidden).toBeUndefined();
+    expect((tree[0]!.children[1] as RichTextRenderNode).attrs.hidden).toBe('');
+    expect(tree[1]?.attrs['data-eldra-pos']).toBe('9');
+  });
 });

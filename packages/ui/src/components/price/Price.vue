@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useEldraUiCurrency, useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
 import { formatMinorAmount, type MinorAmountFormat } from '@eldrajs/sdk/format';
-import { liveMoneyAttributes } from '@eldrajs/sdk/live';
+import { liveMoneyAttributes, liveSaleAttributes } from '@eldrajs/sdk/live';
 import { createNumberFormat } from '../../utils/number-format';
 import ValueText from '../internal/ValueText.vue';
 import Spinner from '../spinner/Spinner.vue';
@@ -157,13 +157,45 @@ const currentLive = computed(() =>
       })
     : {}
 );
+/** The price field a sale is measured against: a "from" price is the lowest. */
+const saleField = computed(() =>
+  (props.liveField ?? (props.from ? 'minPrice' : 'price')) === 'minPrice' ? 'minPrice' : 'price'
+);
+
+/**
+ * **A live price keeps one markup whether or not it is on sale** (WS-1943). A router may serve the
+ * page in another currency than it was built in, where the record's sale is another (a compare-at
+ * in euros and none in krónur). So with a `liveId` the sale parts — both hidden labels and the
+ * struck-through compare-at — are always rendered, each with `data-eldra-sale` and
+ * `data-eldra-on-sale` (`@eldrajs/sdk/live`'s `liveSaleAttributes`), and are hidden by that
+ * attribute rather than left out; the current amount takes the sale colour from it the same way.
+ * The router rewrites the attribute from the live values, and the hydrating app renders the same.
+ * Without a `liveId` (or with an id outside the grammar) nothing changes: the parts exist only on a sale.
+ */
+const saleLive = computed(() =>
+  props.liveId
+    ? liveSaleAttributes({
+        kind: props.liveKind ?? 'product',
+        id: props.liveId,
+        field: saleField.value,
+        onSale: isSale.value,
+      })
+    : {}
+);
+const stableSale = computed(() => Object.keys(saleLive.value).length > 0);
+const showsSale = computed(() => isSale.value || stableSale.value);
+const saleOnlyClass = computed(() =>
+  stableSale.value ? 'eldra:data-[eldra-on-sale=false]:hidden' : ''
+);
+
 const compareAtLive = computed(() =>
-  props.liveId && props.compareAt != null
+  props.liveId && (props.compareAt != null || stableSale.value)
     ? liveMoneyAttributes({
         kind: props.liveKind ?? 'product',
         id: props.liveId,
         field: 'compareAt',
-        minor: props.compareAt,
+        // With no compare-at the part is hidden, and the baked amount is the price's.
+        minor: props.compareAt ?? props.amount,
         ...amountFormat.value,
       })
     : {}
@@ -231,7 +263,11 @@ const rootClass = computed(() => [
 /** Spec "Price" → States: Regular current is `text`; Sale current is `accent`. */
 const currentClass = computed(() => [
   'eldra:text-price-current',
-  isSale.value ? 'eldra:text-accent' : 'eldra:text-text',
+  stableSale.value
+    ? 'eldra:text-text eldra:data-[eldra-on-sale=true]:text-accent'
+    : isSale.value
+      ? 'eldra:text-accent'
+      : 'eldra:text-text',
   SECTION,
   dim.value,
   props.classes?.current,
@@ -240,6 +276,7 @@ const currentClass = computed(() => [
 /** Spec "Price" → Anatomy, part 3: a real `<s>`, `muted`, struck through at 1px. */
 const compareAtClass = computed(() => [
   'eldra:text-price-secondary eldra:text-muted eldra:line-through eldra:decoration-1',
+  saleOnlyClass.value,
   SECTION,
   dim.value,
   props.classes?.compareAt,
@@ -260,7 +297,7 @@ const unitClass = computed(() => [
   props.classes?.unit,
 ]);
 
-const srTextClass = computed(() => ['eldra:sr-only', props.classes?.srText]);
+const srTextClass = computed(() => ['eldra:sr-only', saleOnlyClass.value, props.classes?.srText]);
 
 /**
  * The two elements the fade plays on: an inner span per money value (`ValueText`), carrying
@@ -357,19 +394,20 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
       <template v-if="from"
         ><span data-part="from" :class="fromClass">{{ fromLabel }}</span
         >{{ ' ' }}</template
-      ><template v-if="isSale"
-        ><span data-part="srText" :class="srTextClass">{{ saleLabel }}</span
+      ><template v-if="showsSale"
+        ><span data-part="srText" :class="srTextClass" v-bind="saleLive">{{ saleLabel }}</span
         >{{ ' ' }}</template
-      ><span data-part="current" :class="currentClass"
+      ><span data-part="current" :class="currentClass" v-bind="saleLive"
         ><ValueText
           data-part="currentValue"
           :class="currentValueClass"
           :text="formattedCurrent"
           v-bind="currentLive" /></span
-      ><template v-if="isSale"
-        >{{ ' ' }}<span data-part="srText" :class="srTextClass">{{ regularLabel }}</span
+      ><template v-if="showsSale"
         >{{ ' '
-        }}<s data-part="compareAt" :class="compareAtClass"
+        }}<span data-part="srText" :class="srTextClass" v-bind="saleLive">{{ regularLabel }}</span
+        >{{ ' '
+        }}<s data-part="compareAt" :class="compareAtClass" v-bind="saleLive"
           ><ValueText
             data-part="compareAtValue"
             :class="compareAtValueClass"

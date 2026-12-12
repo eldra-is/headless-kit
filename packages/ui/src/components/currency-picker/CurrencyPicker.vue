@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
+import { currencyTextAttributes } from '@eldrajs/sdk/live';
 import FieldWrapper from '../field-wrapper/FieldWrapper.vue';
 import Select from '../select/Select.vue';
 import type { SelectOption } from '../select/types';
@@ -87,6 +88,22 @@ const labelClasses = computed(() =>
   props.showLabel ? { label: labelClass } : { label: 'eldra:sr-only' }
 );
 
+/**
+ * **The closed value in every currency** (WS-1943, `@eldrajs/sdk/live`'s `currencyTextAttributes`):
+ * a site's router may serve a page built in one currency in another, and then rewrites the text of
+ * an element carrying `data-eldra-by-currency` to that currency's. The default value is marked
+ * itself; a `value` slot gets `codeAttrs` (the code, every currency's) and `labelAttrs` (the full
+ * label) to bind on the element holding exactly that text.
+ */
+const codeAttrs = computed(() =>
+  currencyTextAttributes(Object.fromEntries(codes.value.map((code) => [code, code])))
+);
+const labelAttrs = computed(() =>
+  currencyTextAttributes(
+    Object.fromEntries(options.value.map((option) => [option.value, option.label]))
+  )
+);
+
 /** A row's currency name alone, for an `optionContent` slot that prints the code apart from it. */
 function nameOf(option: SelectOption): string {
   return currencyName(option.value);
@@ -115,7 +132,9 @@ function nameOf(option: SelectOption): string {
       :classes="selectClasses"
     >
       <!-- `leading` and `value` are `Select`'s own, so a header can draw "Prices in ISK" with an
-           icon; `value` gets the code and the full label, and defaults to the code. -->
+           icon; `value` gets the code and the full label, and defaults to the code. `codeAttrs` and
+           `labelAttrs` go on the element holding that text, so a router can write it in another
+           currency (`codeAttrs`/`labelAttrs` above). -->
       <template v-if="$slots.leading" #leading><slot name="leading" /></template>
       <!-- `optionContent` gets the code, the currency's name alone (`currencyName`; a slot prop
            cannot be called `name`) and the full label, so a row can print the code apart. -->
@@ -129,7 +148,14 @@ function nameOf(option: SelectOption): string {
         />
       </template>
       <template #value="{ option }">
-        <slot name="value" :code="option.value" :label="option.label">{{ option.value }}</slot>
+        <slot
+          name="value"
+          :code="option.value"
+          :label="option.label"
+          :code-attrs="codeAttrs"
+          :label-attrs="labelAttrs"
+          ><span :data-eldra-scope="eldra.scope" v-bind="codeAttrs">{{ option.value }}</span></slot
+        >
       </template>
     </Select>
   </FieldWrapper>
