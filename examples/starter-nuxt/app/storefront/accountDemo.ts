@@ -3,6 +3,7 @@ import {
   ACCOUNT_ORDERS_PAGE_SIZE,
   SIGNED_OUT,
   type AccountAddress,
+  type AccountCard,
   type AccountOrderDetail,
   type AccountOrderSummary,
   type AccountProfile,
@@ -158,6 +159,10 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       isDefault: false,
     },
   ];
+  let cards: AccountCard[] = [
+    { id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
+    { id: 'card-mc', brand: 'MC', last4: '5100', expiryMonth: 11, expiryYear: 2027 },
+  ];
   const orders: AccountOrderSummary[] = [
     {
       id: 'order-10482',
@@ -274,6 +279,11 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       const removed = addresses.find((address) => address.id === id);
       addresses = addresses.filter((address) => address.id !== id);
       if (removed?.isDefault && addresses[0]) addresses[0] = { ...addresses[0], isDefault: true };
+      return after(null);
+    },
+    cards: () => after([...cards]),
+    deleteCard: (id) => {
+      cards = cards.filter((card) => card.id !== id);
       return after(null);
     },
     orders: (kind, page) => {

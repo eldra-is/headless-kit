@@ -5,6 +5,7 @@ import { mountAccountBlock, settle } from '../../../test/support/mountAccountBlo
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import enUS from '../../../i18n/en-US.json';
+import type { StorefrontAccount } from '../../../app/storefront/account';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -213,6 +214,196 @@ describe('account-profile', () => {
     });
     expect(wrapper.text()).toContain(enUS.account.editorHintLabel);
     expect(wrapper.find('[data-account-state="unavailable"]').exists()).toBe(true);
+  });
+
+  describe('saved cards', () => {
+    const cardsOf = (wrapper: Awaited<ReturnType<typeof mountAccountBlock>>['wrapper']) =>
+      wrapper.findAll('[data-account-card]').map((card) => card.text());
+    const cardDialog = (wrapper: Awaited<ReturnType<typeof mountAccountBlock>>['wrapper']) =>
+      wrapper
+        .findAll('dialog')
+        .find((dialog) => dialog.find('[data-account-card-remove-confirm]').exists())!;
+
+    it('lists each card by brand, last four and expiry', async () => {
+      const { wrapper } = await mountAccountBlock(Block, mock);
+
+      expect(wrapper.find('[data-account-cards] h2').text()).toBe(enUS.account.cards.title);
+      expect(cardsOf(wrapper)).toEqual([
+        'Visa ending in 4242Expires 03/2029Remove',
+        'Mastercard ending in 5100Expires 11/2027Remove',
+      ]);
+      expect(button(wrapper, enUS.account.cards.removeShort).attributes('aria-label')).toBe(
+        'Remove Visa ending in 4242'
+      );
+    });
+
+    it('says Card for an unknown brand and leaves out what the provider did not send', async () => {
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: {
+          cards: async () => ({
+            ok: true,
+            data: [
+              { id: 'c-1', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
+              { id: 'c-2', brand: '', last4: '0004', expiryMonth: 0, expiryYear: 2030 },
+            ],
+          }),
+        },
+      });
+
+      expect(cardsOf(wrapper)).toEqual(['CardRemove', 'Card ending in 0004Remove']);
+    });
+
+    it('says how a card gets saved when there are none', async () => {
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: { cards: async () => ({ ok: true, data: [] }) },
+      });
+
+      expect(wrapper.find('[data-account-cards-empty]').text()).toBe(enUS.account.cards.empty);
+      expect(wrapper.find('[data-account-card]').exists()).toBe(false);
+    });
+
+    it('leaves the section out where the shop lists no saved cards', async () => {
+      for (const reason of ['unavailable', 'not-found'] as const) {
+        const { wrapper } = await mountAccountBlock(Block, mock, {
+          override: { cards: async () => ({ ok: false, reason }) },
+        });
+        expect(wrapper.find('[data-account-profile]').exists(), reason).toBe(true);
+        expect(wrapper.find('[data-account-cards]').exists(), reason).toBe(false);
+        wrapper.unmount();
+      }
+    });
+
+    it('offers Try again when the cards could not be read', async () => {
+      const cards = vi
+        .fn<StorefrontAccount['cards']>()
+        .mockResolvedValueOnce({ ok: false, reason: 'failed' })
+        .mockResolvedValue({ ok: true, data: [] });
+      const { wrapper } = await mountAccountBlock(Block, mock, { override: { cards } });
+
+      expect(wrapper.find('[data-account-cards] [role="alert"]').text()).toBe(
+        enUS.account.cards.loadFailed
+      );
+      await button(wrapper, enUS.account.retry).trigger('click');
+      await settle();
+      expect(wrapper.find('[data-account-cards-empty]').exists()).toBe(true);
+    });
+
+    it('removes a card only after the confirmation, then announces it and moves focus on', async () => {
+      const { wrapper, storefront } = await mountAccountBlock(Block, mock);
+      const deleteCard = vi.spyOn(storefront.account, 'deleteCard');
+
+      await button(wrapper, enUS.account.cards.removeShort).trigger('click');
+      await settle();
+      expect(deleteCard).not.toHaveBeenCalled();
+      const dialog = cardDialog(wrapper);
+      expect(dialog.attributes('open')).toBeDefined();
+      expect(dialog.text()).toContain('Remove Visa ending in 4242?');
+
+      await wrapper.find('[data-account-card-remove-confirm]').trigger('click');
+      await settle();
+      expect(deleteCard).toHaveBeenCalledWith('card-visa');
+      expect(cardDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(cardsOf(wrapper)).toEqual(['Mastercard ending in 5100Expires 11/2027Remove']);
+      expect(wrapper.text()).toContain('Removed Visa ending in 4242.');
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'Remove Mastercard ending in 5100'
+      );
+    });
+
+    it('keeps a card the provider did not remove and says to try again', async () => {
+      const cards = vi.fn<StorefrontAccount['cards']>(async () => ({
+        ok: true,
+        data: [{ id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 }],
+      }));
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: {
+          cards,
+          deleteCard: async () => ({
+            ok: false,
+            reason: 'unavailable',
+            errorId: 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE',
+          }),
+        },
+      });
+      const remove = button(wrapper, enUS.account.cards.removeShort);
+      await remove.trigger('click');
+      await settle();
+      await wrapper.find('[data-account-card-remove-confirm]').trigger('click');
+      await settle();
+
+      expect(wrapper.find('[data-account-cards] [role="alert"]').text()).toBe(
+        enUS.account.cards.providerUnavailable
+      );
+      expect(cardsOf(wrapper)).toHaveLength(1);
+      expect(wrapper.find('[data-account-cards]').exists()).toBe(true);
+      expect(cards).toHaveBeenCalledOnce();
+    });
+
+    it('reads the list again when the card was already gone', async () => {
+      const cards = vi
+        .fn<StorefrontAccount['cards']>()
+        .mockResolvedValueOnce({
+          ok: true,
+          data: [{ id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 }],
+        })
+        .mockResolvedValue({ ok: true, data: [] });
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: {
+          cards,
+          deleteCard: async () => ({
+            ok: false,
+            reason: 'not-found',
+            errorId: 'PAYMENT_SAVED_CARD_NOT_FOUND',
+          }),
+        },
+      });
+      await button(wrapper, enUS.account.cards.removeShort).trigger('click');
+      await settle();
+      await wrapper.find('[data-account-card-remove-confirm]').trigger('click');
+      await settle();
+
+      expect(cards).toHaveBeenCalledTimes(2);
+      expect(wrapper.find('[data-account-cards-empty]').exists()).toBe(true);
+      expect(wrapper.text()).toContain(enUS.account.cards.gone);
+      expect(wrapper.find('[data-account-cards] [role="alert"]').exists()).toBe(false);
+    });
+
+    it('has no axe violations with cards, with none, and with the confirmation open', async () => {
+      const listed = await mountAccountBlock(Block, mock);
+      expect(await axe(listed.wrapper.element)).toHaveNoViolations();
+      await button(listed.wrapper, enUS.account.cards.removeShort).trigger('click');
+      await settle();
+      expect(await axe(listed.wrapper.element)).toHaveNoViolations();
+      listed.wrapper.unmount();
+
+      const empty = await mountAccountBlock(Block, mock, {
+        override: { cards: async () => ({ ok: true, data: [] }) },
+      });
+      expect(await axe(empty.wrapper.element)).toHaveNoViolations();
+      empty.wrapper.unmount();
+
+      const failed = await mountAccountBlock(Block, mock, {
+        override: { cards: async () => ({ ok: false, reason: 'failed' }) },
+      });
+      expect(await axe(failed.wrapper.element)).toHaveNoViolations();
+    });
+
+    it('Escape cancels the removal and puts focus back on its Remove button', async () => {
+      const { wrapper, storefront } = await mountAccountBlock(Block, mock);
+      const deleteCard = vi.spyOn(storefront.account, 'deleteCard');
+      const remove = button(wrapper, enUS.account.cards.removeShort);
+      (remove.element as HTMLElement).focus();
+      await remove.trigger('click');
+      await settle();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await settle();
+
+      expect(cardDialog(wrapper).attributes('open')).toBeUndefined();
+      expect(deleteCard).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(remove.element);
+      expect(cardsOf(wrapper)).toHaveLength(2);
+    });
   });
 
   it('has no axe violations in each state', async () => {

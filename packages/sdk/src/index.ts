@@ -86,6 +86,8 @@ export type {
   EldraAccountAddressCreateInput,
   EldraAccountAddressList,
   EldraAccountAddressUpdateInput,
+  EldraAccountCard,
+  EldraAccountCardList,
   EldraAccountClient,
   EldraAccountCustomer,
   EldraAccountErrorId,

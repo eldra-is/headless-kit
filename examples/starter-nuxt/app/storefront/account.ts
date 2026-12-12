@@ -96,6 +96,22 @@ export type AccountAddressInput = Omit<AccountAddress, 'id' | 'isDefault'> & {
   isDefault?: boolean;
 };
 
+/**
+ * A card the person saved on the payment provider's page when paying signed in. Never a number or a
+ * token: the brand code, the last four digits and the expiry, each empty or 0 when unknown.
+ */
+export interface AccountCard {
+  id: string;
+  /** The provider's brand code (`VI`, `MC`); `''` when unknown. `cardBrandName` words it. */
+  brand: string;
+  /** The last four digits; `''` when unknown. */
+  last4: string;
+  /** 1 to 12; 0 when unknown. */
+  expiryMonth: number;
+  /** Four digits; 0 when unknown. */
+  expiryYear: number;
+}
+
 export type AccountOrderKind = 'ORDER' | 'SALES_ORDER';
 
 export interface AccountOrderSummary {
@@ -191,6 +207,13 @@ export interface StorefrontAccount {
     input: AccountAddressInput
   ): Promise<AccountResult<AccountAddress>>;
   deleteAddress(id: string): Promise<AccountResult<null>>;
+  /** The person's saved cards, newest first; `[]` for none. */
+  cards(): Promise<AccountResult<AccountCard[]>>;
+  /**
+   * Removes a saved card. `errorId` `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE` (503): the provider
+   * kept it, try again; `PAYMENT_SAVED_CARD_NOT_FOUND` (404): it is gone already.
+   */
+  deleteCard(id: string): Promise<AccountResult<null>>;
   orders(kind: AccountOrderKind, page: number): Promise<AccountResult<AccountOrderPage>>;
   order(id: string, kind: AccountOrderKind): Promise<AccountResult<AccountOrderDetail>>;
   /**
@@ -328,6 +351,53 @@ export function mapAddress(raw: unknown): AccountAddress {
     phone: text(record.phone),
     isDefault: record.isDefault === true,
   };
+}
+
+export function mapCard(raw: unknown): AccountCard {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  return {
+    id: text(record.id),
+    brand: text(record.brand),
+    last4: text(record.last4),
+    expiryMonth: number(record.expiryMonth),
+    expiryYear: number(record.expiryYear),
+  };
+}
+
+/** Card brands by the codes payment providers send (Straumur's `paymentMethod`, a scheme's name). */
+const CARD_BRANDS: Record<string, string> = {
+  VI: 'Visa',
+  VISA: 'Visa',
+  MC: 'Mastercard',
+  MASTERCARD: 'Mastercard',
+  MAESTRO: 'Maestro',
+  AMEX: 'American Express',
+  AX: 'American Express',
+  DC: 'Diners Club',
+  DINERS: 'Diners Club',
+  DISCOVER: 'Discover',
+  JCB: 'JCB',
+  CUP: 'UnionPay',
+  UNIONPAY: 'UnionPay',
+};
+
+/**
+ * A card brand's name for a provider's code: `Visa` for `VI`. An unknown code is shown as it came,
+ * and `null` (no code) leaves the wording to the caller (the theme's "Card").
+ */
+export function cardBrandName(code: string): string | null {
+  const key = code.trim().toUpperCase();
+  if (key === '') return null;
+  return CARD_BRANDS[key] ?? key;
+}
+
+/** `03/2030`, or `null` when the month or the year is unknown. */
+export function cardExpiry(card: Pick<AccountCard, 'expiryMonth' | 'expiryYear'>): string | null {
+  const { expiryMonth: month, expiryYear: year } = card;
+  if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year) || year < 1) {
+    return null;
+  }
+  return `${String(month).padStart(2, '0')}/${year}`;
 }
 
 export function mapOrderSummary(raw: unknown): AccountOrderSummary {
@@ -561,6 +631,17 @@ export function createGatewayAccount(
     deleteAddress: (id) =>
       call(async () => {
         await client.account.deleteAddress(id, context());
+        return null;
+      }),
+    // A card is the person's own, whichever customer they act for, so no `X-Customer-Id`.
+    cards: () =>
+      call(async () => {
+        const answer = (await client.account.cards()) as { data?: unknown[] };
+        return (answer?.data ?? []).map(mapCard);
+      }),
+    deleteCard: (id) =>
+      call(async () => {
+        await client.account.deleteCard(id);
         return null;
       }),
     orders: (kind, page) =>

@@ -9,6 +9,8 @@ import {
 } from '@eldrajs/sdk';
 import {
   accountOrderHref,
+  cardBrandName,
+  cardExpiry,
   createGatewayAccount,
   mapOrderDetail,
   mapProfile,
@@ -182,6 +184,85 @@ describe('createGatewayAccount', () => {
     });
     next = problem(403, 'FEATURE_DISABLED');
     await expect(account.addresses()).resolves.toMatchObject({ reason: 'unavailable' });
+  });
+
+  it('lists and removes saved cards as the person, never for a customer', async () => {
+    const { client, requests } = gateway((request) =>
+      request.method === 'GET'
+        ? {
+            data: [
+              {
+                id: 'c-1',
+                brand: 'VI',
+                last4: '1111',
+                expiryMonth: 3,
+                expiryYear: 2030,
+                createdAt: '2026-12-11T10:00:00Z',
+              },
+              { id: 'c-2', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
+            ],
+          }
+        : undefined
+    );
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+    await account.loadSession();
+
+    await expect(account.cards()).resolves.toEqual({
+      ok: true,
+      data: [
+        { id: 'c-1', brand: 'VI', last4: '1111', expiryMonth: 3, expiryYear: 2030 },
+        { id: 'c-2', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
+      ],
+    });
+    await expect(account.deleteCard('c-1')).resolves.toEqual({ ok: true, data: null });
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://shop.example/_eldra/api/account/v1/cards',
+      'DELETE https://shop.example/_eldra/api/account/v1/cards/c-1',
+    ]);
+    expect(requests.every((request) => request.headers.get('X-Customer-Id') === null)).toBe(true);
+  });
+
+  it('keeps the errorId of a card removal the provider refused or that found nothing', async () => {
+    let next: Response = problem(503, 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE');
+    const client = createEldraClient({
+      apiBaseUrl: 'https://shop.example/_eldra/api',
+      orgId: 'org-1',
+      cartAccessTokens: false,
+      retry: { attempts: 0 },
+      fetch: (async () => next.clone()) as typeof fetch,
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'en-US',
+      session: sessions(),
+    });
+
+    await expect(account.deleteCard('c-1')).resolves.toMatchObject({
+      ok: false,
+      errorId: 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE',
+    });
+    next = problem(404, 'PAYMENT_SAVED_CARD_NOT_FOUND');
+    await expect(account.deleteCard('c-1')).resolves.toMatchObject({
+      ok: false,
+      reason: 'not-found',
+      errorId: 'PAYMENT_SAVED_CARD_NOT_FOUND',
+    });
+  });
+
+  it('words a card brand and its expiry', () => {
+    expect(cardBrandName('VI')).toBe('Visa');
+    expect(cardBrandName('mc')).toBe('Mastercard');
+    expect(cardBrandName('AMEX')).toBe('American Express');
+    expect(cardBrandName('ZZ')).toBe('ZZ');
+    expect(cardBrandName(' ')).toBeNull();
+    expect(cardExpiry({ expiryMonth: 3, expiryYear: 2030 })).toBe('03/2030');
+    expect(cardExpiry({ expiryMonth: 0, expiryYear: 2030 })).toBeNull();
+    expect(cardExpiry({ expiryMonth: 12, expiryYear: 0 })).toBeNull();
+    expect(cardExpiry({ expiryMonth: 13, expiryYear: 2030 })).toBeNull();
   });
 
   it('signs in in the page’s language and signs out through the session routes', async () => {
