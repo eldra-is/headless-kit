@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.16](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.15...sdk-v0.5.16) (2026-12-12)
+
+
+### Features
+
+* WS-1958 sign in again to delete the account or a saved card ([#270](https://github.com/eldra-is/headless-kit/issues/270)) ([a436711](https://github.com/eldra-is/headless-kit/commit/a4367116fd8aaa6190c381fc2d1eca7df0bf3b8a))
+
 ## [0.5.15](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.14...sdk-v0.5.15) (2026-12-12)
 
 
