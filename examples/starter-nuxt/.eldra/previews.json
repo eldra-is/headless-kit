@@ -28,7 +28,7 @@
     "order-status": "1b3f28b79efc87bed3bcedead19bfa7593814ca45357aecaed27fc441b5f2235",
     "pricing-table": "6e4f166fa109ce552dfb479b8144cdc34f4212a3cc29c4740e1ed8d8eca341f8",
     "product-carousel": "22e28e59d652b66fc5afb1856e67f89ee52d325acf2e7e8f3b027332cc34815a",
-    "product-detail": "e9c845fbc5831a2e88be3e974525ad9f51ab85b1196e2750b8be227272f29fd9",
+    "product-detail": "2aa18da8c407338d1d157a22401bd82ca5354b2eff868aaae118bdf723380be7",
     "quote": "0dbfd5e13a6adf64e815089b87014b02268d5c473559e1f123baefa73a8cc784",
     "rich-text": "8569aa8e450339942c6162e56acdfbd93c918aba602bcd94aca3b4729dab9e6c",
     "search": "7077f97d04e9e9925b166431aa9b72e7eed93f78b873fd8926eb8fc0f8bc1f7c",
@@ -40,6 +40,6 @@
     "timeline": "6b08d81db2e9199cf27c60bf772be49469b695780cdc7772cb89c015c9fc918a",
     "trust-strip": "2a5f5f8ac59630902fe4bd160e55b6940f2d4f02ac184aeb5b47754a870e015a",
     "video-embed": "d92de5d9c73bd284cbd35ff54991522a5c39765373f445613752e86582316987",
-    "wishlist": "830eeeec72a33bed0054c6574ec1faf5f2c3cda0e60ee47c829ff71277dddf17"
+    "wishlist": "d92e74d62150d3fb4ed4a93f29a32ab6e1b1e936e106473941d51395c8993aad"
   }
 }

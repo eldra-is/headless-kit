@@ -633,7 +633,7 @@ const wishlistLabel = computed(() => {
  */
 function toggleWishlist(): void {
   if (handle.value === null) return;
-  const saved = wishlist.toggle(handle.value);
+  const saved = wishlist.toggle(handle.value, product.value?.productId);
   toast.show({
     id: WISHLIST_TOAST_ID,
     title: saved ? t('wishlist.saved') : t('wishlist.removed'),

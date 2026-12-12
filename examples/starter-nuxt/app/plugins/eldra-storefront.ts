@@ -449,6 +449,16 @@ export default defineNuxtPlugin({
       else afterMount.push(start);
     }
 
+    // Who is signed in, once per page load after mount, where this site signs anyone in: the cart
+    // and the wishlist follow the session (`app/storefront/accountSync.ts`), and a shopper who has
+    // just come back from signing in may land on a page with no account block to read it.
+    if (import.meta.client && api.accounts) {
+      const account = source.account;
+      const read = (): void => void account.loadSession();
+      if (mounted) read();
+      else afterMount.push(read);
+    }
+
     // Commerce events (`app/storefront/analytics.ts`) go through the tracker `@eldrajs/theme-nuxt`
     // loads on a deployed site; everywhere else (dev, preview, no organisation, opted out)
     // `enabled` is false and the source is provided untouched. The unwrapped `source` stays the one

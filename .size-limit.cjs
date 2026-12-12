@@ -26,7 +26,9 @@ module.exports = [
     // checks out (its own checkout domain, read once per organisation; WS-1854) takes it to 5.73 kB.
     // `client.account` (eleven calls on the signed-in shopper's own data) and a relative
     // `apiBaseUrl` resolved against the page's origin (`/_eldra/api`; WS-1903) take it to 6 kB.
-    limit: '6.05 kB',
+    // The account's favourites and the cart merged at sign-in (`account.favourites`,
+    // `addFavourite`, `deleteFavourite`, `mergeCart`; WS-1913, WS-1912) take it to 6.12 kB.
+    limit: '6.15 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -68,8 +70,9 @@ module.exports = [
     // and the checkout address read behind `checkout.url()` (WS-1854) to 7.7 kB. `client.account`
     // and `createEldraAccountSession` (the platform-held sign-in, its `returnTo` check and session
     // validation; WS-1903) take it to 8.54 kB, and the checkout handoff (`checkoutHandoff`,
-    // `withCheckoutHandoff`; WS-1903) to 8.76 kB.
-    limit: '8.85 kB',
+    // `withCheckoutHandoff`; WS-1903) to 8.76 kB. The account's favourites and cart merge
+    // (WS-1913, WS-1912) take it to 8.88 kB.
+    limit: '8.95 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',

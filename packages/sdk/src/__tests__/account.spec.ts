@@ -91,6 +91,147 @@ describe('client.account', () => {
     expect((error as EldraHttpError).status).toBe(503);
   });
 
+  it('lists, keeps and removes favourites, escaping the product id', async () => {
+    const { client, requests } = recording({ data: [] });
+
+    await expect(client.account.favourites()).resolves.toEqual({ data: [] });
+    await client.account.addFavourite('p/1', { variantId: 'v-1' });
+    await client.account.addFavourite('p-2');
+    await expect(client.account.deleteFavourite('p/1')).resolves.toBeUndefined();
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://api.example.test/api/account/v1/favourites',
+      'PUT https://api.example.test/api/account/v1/favourites/p%2F1',
+      'PUT https://api.example.test/api/account/v1/favourites/p-2',
+      'DELETE https://api.example.test/api/account/v1/favourites/p%2F1',
+    ]);
+    expect(JSON.parse(requests[1]!.body as string)).toEqual({ variantId: 'v-1' });
+    expect(requests[2]!.body).toBeUndefined();
+    expect(requests[3]!.body).toBeUndefined();
+  });
+
+  it('rejects a new favourite on a full list with its errorId and limit', async () => {
+    const client = createEldraClient({
+      apiBaseUrl: 'https://api.example.test/api',
+      orgId: 'org-123',
+      retry: { attempts: 0 },
+      fetch: (async () =>
+        new Response(
+          JSON.stringify({
+            status: 409,
+            errorId: 'ACCOUNT_FAVOURITE_LIMIT',
+            errors: { limit: 500 },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } }
+        )) as typeof fetch,
+    });
+
+    const error = await client.account.addFavourite('p-1').catch((caught: unknown) => caught);
+
+    expect(isEldraError(error, 'ACCOUNT_FAVOURITE_LIMIT')).toBe(true);
+    if (isEldraError(error, 'ACCOUNT_FAVOURITE_LIMIT')) expect(error.errors?.limit).toBe(500);
+  });
+
+  describe('mergeCart', () => {
+    const cartId = '7b1c4f0e-0000-4000-8000-000000000001';
+
+    function merging(answer: unknown, held: Record<string, string> = {}) {
+      const store = new Map(Object.entries(held));
+      const cartAccessTokens = createCartAccessTokens({
+        storage: {
+          getItem: (key) => store.get(key) ?? null,
+          setItem: (key, value) => void store.set(key, value),
+          removeItem: (key) => void store.delete(key),
+        },
+        keyPrefix: '',
+      });
+      const requests: EldraHttpRequest[] = [];
+      const client = createEldraClient({
+        apiBaseUrl: 'https://api.example.test/api',
+        orgId: 'org-123',
+        cartAccessTokens,
+        httpClient: stubHttpClient((request) => {
+          requests.push(request);
+          return answer;
+        }),
+      });
+      return { client, requests, store };
+    }
+
+    it('merges the cart on screen with the token this client kept for it', async () => {
+      const answer = { cart: { id: cartId }, merged: true, paymentPending: false, leftOut: [] };
+      const { client, requests } = merging(answer, { [cartId]: 'kept-token' });
+
+      await expect(
+        client.account.mergeCart(
+          { cartId, locale: 'is-IS' },
+          { headers: { 'X-Customer-Id': 'cust-1' } }
+        )
+      ).resolves.toEqual(answer);
+
+      expect(requests[0]!.method).toBe('POST');
+      expect(requests[0]!.url).toBe(
+        'https://api.example.test/api/account/v1/cart/merge?locale=is-IS'
+      );
+      expect(JSON.parse(requests[0]!.body as string)).toEqual({ cartId });
+      expect(requests[0]!.headers.get('X-Cart-Token')).toBe('kept-token');
+      expect(requests[0]!.headers.get('X-Customer-Id')).toBe('cust-1');
+    });
+
+    it('sends the token it is given over the one it kept', async () => {
+      const { client, requests } = merging({}, { [cartId]: 'kept-token' });
+
+      await client.account.mergeCart({ cartId, cartToken: 'given-token' });
+
+      expect(requests[0]!.headers.get('X-Cart-Token')).toBe('given-token');
+    });
+
+    it('asks for the account cart with no cart and no token, and keeps the token it answers', async () => {
+      const { client, requests, store } = merging({
+        cart: { id: cartId, accessToken: 'new-token' },
+        merged: false,
+        paymentPending: false,
+        leftOut: [],
+      });
+
+      await client.account.mergeCart();
+
+      expect(requests[0]!.url).toBe('https://api.example.test/api/account/v1/cart/merge');
+      expect(JSON.parse(requests[0]!.body as string)).toEqual({});
+      expect(requests[0]!.headers.has('X-Cart-Token')).toBe(false);
+      expect(store.get(cartId)).toBe('new-token');
+    });
+
+    it('keeps nothing when the account has no cart', async () => {
+      const { client, store } = merging({ merged: false, paymentPending: false, leftOut: [] });
+
+      await expect(client.account.mergeCart()).resolves.toEqual({
+        merged: false,
+        paymentPending: false,
+        leftOut: [],
+      });
+      expect(store.size).toBe(0);
+    });
+
+    it('rejects a cart that is not the customer’s with its errorId', async () => {
+      const client = createEldraClient({
+        apiBaseUrl: 'https://api.example.test/api',
+        orgId: 'org-123',
+        cartAccessTokens: false,
+        retry: { attempts: 0 },
+        fetch: (async () =>
+          new Response(JSON.stringify({ status: 403, errorId: 'CART_ACCESS_DENIED' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/problem+json' },
+          })) as typeof fetch,
+      });
+
+      const error = await client.account.mergeCart({ cartId }).catch((caught: unknown) => caught);
+
+      expect(isEldraError(error, 'CART_ACCESS_DENIED')).toBe(true);
+    });
+  });
+
   it('lists orders by kind and page, and reads one', async () => {
     const { client, requests } = recording({ data: [], meta: {} });
 

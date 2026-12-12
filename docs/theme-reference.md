@@ -1128,8 +1128,9 @@ rotates daily, computed by the platform from the request, never an identifier ke
 browser can opt itself out by setting `localStorage.eldra_ignore = 'true'`, which the script reads and
 never writes. Whether that means no consent banner is a legal judgment for the site owner; this section
 states only the technical facts. (The starter's own wishlist and recently-viewed lists use
-`localStorage` for the shopper's features, not for analytics; campaign attribution, below, keeps one
-key there.)
+`localStorage` for the shopper's features, not for analytics, and so does its note that a signed-in
+shopper's cart was merged with their account's (`eldra.storefront.accountCart`, a short hash, never
+the address); campaign attribution, below, keeps one key there.)
 
 ## Campaign attribution
 

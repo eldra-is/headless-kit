@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.19](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.18...theme-nuxt-v0.5.19) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.14
+
+## [0.5.18](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.17...theme-nuxt-v0.5.18) (2026-12-12)
+
+
+### Performance Improvements
+
+* **theme-nuxt:** WS-1935 a build reads each identical public gateway answer once ([#264](https://github.com/eldra-is/headless-kit/issues/264)) ([6949505](https://github.com/eldra-is/headless-kit/commit/6949505fe7d86fc8ff5791f82516767e391a06cf))
+
 ## [0.5.17](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.16...theme-nuxt-v0.5.17) (2026-12-12)
 
 

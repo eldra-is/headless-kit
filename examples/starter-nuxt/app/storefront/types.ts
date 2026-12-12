@@ -3,7 +3,7 @@ import type { EldraClient } from '@eldrajs/sdk';
 // Type-only, so nothing of the Nuxt module (a build-time entry that reaches for `@nuxt/kit` and
 // `node:fs`) can reach an app bundle or a Storybook story through this import.
 import type { StoreCommerce } from '@eldrajs/theme-nuxt/commerce';
-import type { StorefrontAccount } from './account';
+import type { AccountResult, StorefrontAccount } from './account';
 import type { CartStore } from './cart';
 import type { CurrencyStore } from './currency';
 
@@ -885,11 +885,42 @@ export interface StorefrontOrders {
   current(token: Ref<string | null>): StorefrontResult<StorefrontOrder>;
 }
 
+/** A saved product by both its names: the handle the wishlist shows, the id the account keeps. */
+export interface WishlistEntry {
+  handle: string;
+  productId: string;
+}
+
 /**
- * The products a shopper saved for later, by storefront handle. Local to their browser and nothing
- * more: there is no account behind it (see `docs/starter-kit.md`, "Wishlist"), so the whole store is
- * `localStorage` — `createWishlistStore()` in `app/storefront/history.ts` is the one implementation,
- * shared by the gateway and demo sources alike, because there is no gateway half to differ about.
+ * The account's favourites, as a signed-in wishlist reads and writes them (`docs/my-account.md`,
+ * "Favourites and the cart at sign-in"). The account keeps product ids and the wishlist shows
+ * handles, so this is also where one turns into the other: `gateway.ts` reads the catalogue by id or
+ * by slug, `demo.ts` its fixture.
+ */
+export interface WishlistAccount {
+  /** The favourites, newest first; one the catalogue no longer has is left out. */
+  list(): Promise<AccountResult<WishlistEntry[]>>;
+  /** The entries for these handles; a handle the catalogue does not sell is left out. */
+  resolve(handles: string[]): Promise<WishlistEntry[]>;
+  add(productId: string): Promise<AccountResult<unknown>>;
+  remove(productId: string): Promise<AccountResult<unknown>>;
+}
+
+/**
+ * Something the wishlist has to tell the shopper once: the account's list is full (`atSignIn`: some
+ * products saved in this browser were not added when they signed in), or a save or removal the
+ * account refused, which has been undone on screen.
+ */
+export type WishlistNotice =
+  | { kind: 'full'; limit: number | null; atSignIn: boolean }
+  | { kind: 'failed' };
+
+/**
+ * The products a shopper saved for later, by storefront handle. Signed out it is this browser's own
+ * list, in `localStorage`; signed in it is the account's favourites, and the browser's list is added
+ * to them at sign-in (`signIn()`, called by `./accountSync.ts`). `createWishlistStore()` in
+ * `app/storefront/history.ts` is the one implementation, shared by the gateway and demo sources,
+ * which differ only in the `WishlistAccount` they hand it.
  *
  * **Read it through `useWishlist()`** (`app/composables/useWishlist.ts`), never straight off
  * `useStorefront()`: `items` is empty until `hydrate()` runs in `onMounted`, which is what keeps a
@@ -903,10 +934,12 @@ export interface WishlistStore {
   count: Readonly<Ref<number>>;
   has(handle: string): boolean;
   /** Saves the handle if it is not saved, removes it if it is. Returns the state it is now in:
-   *  `true` saved, `false` removed — which is the sentence a caller's toast picks from. */
-  toggle(handle: string): boolean;
+   *  `true` saved, `false` removed — which is the sentence a caller's toast picks from. Signed in,
+   *  the account is written after the list on screen changes; pass the product's id when it is at
+   *  hand, or it is looked up by handle first. */
+  toggle(handle: string, productId?: string): boolean;
   /** Removes it, or does nothing when it was not saved. */
-  remove(handle: string): void;
+  remove(handle: string, productId?: string): void;
   /**
    * Empties the list. No surface calls it yet — it is here because a wishlist that cannot be
    * emptied in one gesture is a wishlist whose only way out is pressing twenty hearts, and the two
@@ -935,6 +968,19 @@ export interface WishlistStore {
    * listener per store with no way to undo it leaks one for each.
    */
   release(): void;
+  /** `browser`: this browser's own list (signed out). `account`: the account's favourites. */
+  source: Readonly<Ref<'browser' | 'account'>>;
+  /** Said once by the app shell (`app/composables/useAccountNotices.ts`), which sets it back to `null`. */
+  notice: Ref<WishlistNotice | null>;
+  /**
+   * Signed in: adds this browser's list to the account (each product not on it, until the account's
+   * limit, which `notice` then says once), forgets what it added, and from then on shows and writes
+   * the account's favourites. Answers when that is done. A list the account cannot read (an older
+   * platform, a failure) leaves the store on the browser's list. Without a `WishlistAccount`, nothing.
+   */
+  signIn(): Promise<void>;
+  /** Signed out: back to this browser's own list. The account's favourites stay with the account. */
+  signOut(): void;
 }
 
 export interface HistoryStore {

@@ -193,7 +193,7 @@ describe('createGatewayAccount', () => {
             data: [
               {
                 id: 'c-1',
-                brand: 'VI',
+                brand: 'VISA',
                 last4: '1111',
                 expiryMonth: 3,
                 expiryYear: 2030,
@@ -214,7 +214,7 @@ describe('createGatewayAccount', () => {
     await expect(account.cards()).resolves.toEqual({
       ok: true,
       data: [
-        { id: 'c-1', brand: 'VI', last4: '1111', expiryMonth: 3, expiryYear: 2030 },
+        { id: 'c-1', brand: 'VISA', last4: '1111', expiryMonth: 3, expiryYear: 2030 },
         { id: 'c-2', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
       ],
     });
@@ -253,12 +253,172 @@ describe('createGatewayAccount', () => {
     });
   });
 
+  it('lists, keeps and removes favourites as the person, never for a customer', async () => {
+    const { client, requests } = gateway((request) => {
+      if (request.method === 'GET')
+        return {
+          data: [
+            { productId: 'p-1', variantId: 'v-1', addedAt: '2026-12-12T10:00:00Z' },
+            { productId: 'p-2', addedAt: '2026-12-11T10:00:00Z' },
+          ],
+        };
+      if (request.method === 'PUT') return { productId: 'p-3', addedAt: '2026-12-12T11:00:00Z' };
+      return undefined;
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+    await account.loadSession();
+
+    await expect(account.favourites()).resolves.toEqual({
+      ok: true,
+      data: [
+        { productId: 'p-1', variantId: 'v-1', addedAt: '2026-12-12T10:00:00Z' },
+        { productId: 'p-2', variantId: null, addedAt: '2026-12-11T10:00:00Z' },
+      ],
+    });
+    await expect(account.addFavourite('p-3')).resolves.toEqual({
+      ok: true,
+      data: { productId: 'p-3', variantId: null, addedAt: '2026-12-12T11:00:00Z' },
+    });
+    await account.addFavourite('p-4', 'v-4');
+    await expect(account.removeFavourite('p-1')).resolves.toEqual({ ok: true, data: null });
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://shop.example/_eldra/api/account/v1/favourites',
+      'PUT https://shop.example/_eldra/api/account/v1/favourites/p-3',
+      'PUT https://shop.example/_eldra/api/account/v1/favourites/p-4',
+      'DELETE https://shop.example/_eldra/api/account/v1/favourites/p-1',
+    ]);
+    expect(requests[1]!.body).toBeUndefined();
+    expect(JSON.parse(requests[2]!.body as string)).toEqual({ variantId: 'v-4' });
+    expect(requests.every((request) => request.headers.get('X-Customer-Id') === null)).toBe(true);
+  });
+
+  it('keeps the errorId and the limit of a favourite refused on a full list', async () => {
+    const client = createEldraClient({
+      apiBaseUrl: 'https://shop.example/_eldra/api',
+      orgId: 'org-1',
+      cartAccessTokens: false,
+      retry: { attempts: 0 },
+      fetch: (async () => problem(409, 'ACCOUNT_FAVOURITE_LIMIT', { limit: 500 })) as typeof fetch,
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'en-US',
+      session: sessions(),
+    });
+
+    await expect(account.addFavourite('p-1')).resolves.toEqual({
+      ok: false,
+      reason: 'conflict',
+      errorId: 'ACCOUNT_FAVOURITE_LIMIT',
+      limit: 500,
+    });
+  });
+
+  it('merges the cart for the active customer, in the page’s language', async () => {
+    const { client, requests } = gateway(() => ({
+      cart: { id: 'cart-1', items: [] },
+      merged: true,
+      paymentPending: false,
+      leftOut: [
+        {
+          productId: 'p-1',
+          variantId: 'v-1',
+          quantity: 2,
+          title: 'Eikarkollur',
+          reason: 'INSUFFICIENT_STOCK',
+        },
+      ],
+    }));
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+    await account.loadSession();
+
+    await expect(account.mergeCart('cart-1')).resolves.toEqual({
+      ok: true,
+      data: {
+        cartId: 'cart-1',
+        merged: true,
+        paymentPending: false,
+        leftOut: [
+          {
+            productId: 'p-1',
+            variantId: 'v-1',
+            quantity: 2,
+            title: 'Eikarkollur',
+            reason: 'INSUFFICIENT_STOCK',
+          },
+        ],
+      },
+    });
+    await account.mergeCart(null);
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'POST https://shop.example/_eldra/api/account/v1/cart/merge?locale=is-IS',
+      'POST https://shop.example/_eldra/api/account/v1/cart/merge?locale=is-IS',
+    ]);
+    expect(JSON.parse(requests[0]!.body as string)).toEqual({ cartId: 'cart-1' });
+    expect(JSON.parse(requests[1]!.body as string)).toEqual({});
+    expect(requests.every((request) => request.headers.get('X-Customer-Id') === 'cust-2')).toBe(
+      true
+    );
+  });
+
+  it('reads an account with no cart, and keeps the errorId of a merge refused', async () => {
+    let next: Response = new Response(
+      JSON.stringify({ merged: false, paymentPending: false, leftOut: [] }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+    const client = createEldraClient({
+      apiBaseUrl: 'https://shop.example/_eldra/api',
+      orgId: 'org-1',
+      cartAccessTokens: false,
+      retry: { attempts: 0 },
+      fetch: (async () => next.clone()) as typeof fetch,
+    });
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'en-US',
+      session: sessions(),
+    });
+
+    await expect(account.mergeCart(null)).resolves.toEqual({
+      ok: true,
+      data: { cartId: null, merged: false, paymentPending: false, leftOut: [] },
+    });
+    next = problem(403, 'CART_ACCESS_DENIED');
+    await expect(account.mergeCart('cart-1')).resolves.toMatchObject({
+      ok: false,
+      reason: 'forbidden',
+      errorId: 'CART_ACCESS_DENIED',
+    });
+    next = problem(503, 'CART_MERGE_UNAVAILABLE');
+    await expect(account.mergeCart('cart-1')).resolves.toMatchObject({
+      ok: false,
+      reason: 'unavailable',
+      errorId: 'CART_MERGE_UNAVAILABLE',
+    });
+  });
+
   it('words a card brand and its expiry', () => {
-    expect(cardBrandName('VI')).toBe('Visa');
-    expect(cardBrandName('mc')).toBe('Mastercard');
-    expect(cardBrandName('AMEX')).toBe('American Express');
-    expect(cardBrandName('ZZ')).toBe('ZZ');
-    expect(cardBrandName(' ')).toBeNull();
+    expect(cardBrandName('VISA')).toBe('Visa');
+    expect(cardBrandName('MASTERCARD')).toBe('Mastercard');
+    expect(cardBrandName('AMERICAN_EXPRESS')).toBe('American Express');
+    expect(cardBrandName('DINERS_CLUB')).toBe('Diners Club');
+    expect(cardBrandName('UNIONPAY')).toBe('UnionPay');
+    // A provider's own code, a value this theme does not know, or none: the caller's "Card".
+    expect(cardBrandName('VI')).toBeNull();
+    expect(cardBrandName('visa')).toBeNull();
+    expect(cardBrandName('NEW_SCHEME')).toBeNull();
+    expect(cardBrandName('toString')).toBeNull();
+    expect(cardBrandName('')).toBeNull();
     expect(cardExpiry({ expiryMonth: 3, expiryYear: 2030 })).toBe('03/2030');
     expect(cardExpiry({ expiryMonth: 0, expiryYear: 2030 })).toBeNull();
     expect(cardExpiry({ expiryMonth: 12, expiryYear: 0 })).toBeNull();

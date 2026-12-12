@@ -1690,6 +1690,12 @@ takes over only a plain left click by a signed-in shopper, to add a single-use h
 checkout opens signed in ([My account](my-account.md#the-checkout-handoff)); a guest's click, a
 modified click and a visit without JavaScript follow the link as before.
 
+**Signing in and out changes which cart the browser keeps.** At sign-in the account's cart is merged
+into the cart on screen, or taken up when the browser keeps none, and the lines that could not be
+added are named once in a toast; at sign-out the browser forgets the cart, so the next add starts a
+new guest cart (`cart.swapCart` and `cart.dropCart`, driven by `app/storefront/accountSync.ts`;
+[My account](my-account.md#favourites-and-the-cart-at-sign-in)).
+
 `/cart` is a **page the theme seeds**, not a route it owns: `pages/cart.page.json` (above, "Seeded
 templates and pages"). It is the drawer's own "View cart" destination, the deep link somebody can
 bookmark or be sent, and the no-JavaScript fallback above — and now also a document an author can
@@ -1911,16 +1917,19 @@ author can edit, move or add to like any other page's.
 
 ## Wishlist
 
-A shopper can save products for later, and the whole feature is **local to their browser**. There is
-no account behind it and no platform endpoint for one yet: `app/storefront/history.ts`'s
-`createWishlistStore()` keeps a list of storefront handles in `localStorage` under
-`eldra.storefront.wishlist` — the same namespace and the same bare JSON array `recentlyViewed`
+A shopper can save products for later. **Signed out, the list is their browser's**:
+`app/storefront/history.ts`'s `createWishlistStore()` keeps storefront handles in `localStorage`
+under `eldra.storefront.wishlist`, the same namespace and the same bare JSON array `recentlyViewed`
 already uses, and the same unversioned shape `@eldrajs/sdk`'s `createCartSession` keeps the cart id
-in. An account-backed wishlist is a later platform feature; when it lands, the store behind
-`useStorefront().wishlist` changes and nothing that reads it has to.
+in. **Signed in, it is the account's favourites**: at sign-in the browser's list is added to the
+account, and from then on the store reads and writes the account
+([My account](my-account.md#favourites-and-the-cart-at-sign-in)). Handles stay what the store shows
+either way, so nothing that reads it differs.
 
-The interface is `items` (handles, newest first), `count`, `has`, `toggle`, `remove`, `clear` and
-`hydrate` (`WishlistStore` in `app/storefront/types.ts`). Three surfaces read it, and all three go
+The interface is `items` (handles, newest first), `count`, `has`, `toggle`, `remove`, `clear`,
+`hydrate`, and for the account `source` (`browser` or `account`), `notice`, `signIn` and `signOut`
+(`WishlistStore` in `app/storefront/types.ts`). `toggle` and `remove` take the product's id as well
+when the caller has it, which saves the account a lookup by handle. Three surfaces read it, and all three go
 through **`useWishlist()`** (`app/composables/useWishlist.ts`) rather than touching
 `useStorefront().wishlist` directly:
 

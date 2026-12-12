@@ -523,7 +523,12 @@
     "drawerHintHelp": "Shoppers open it with the bag button; nothing shows here until they do.",
     "drawerHintHosted": "The theme already opens one on every page, so this block adds nothing and can be removed.",
     "loadFailed": "We couldn't load your cart.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "leftOutTitle": "Some products from your account were not added to your cart",
+    "leftOutUnavailable": "No longer for sale: {items}.",
+    "leftOutStock": "Not enough in stock: {items}.",
+    "leftOutCurrency": "Not sold in this cart's currency: {items}.",
+    "leftOutOther": "Could not be added: {items}."
   },
   "wishlist": {
     "saved": "Saved to wishlist",
@@ -538,7 +543,10 @@
     "emptyText": "Press the heart on any product to save it here for later.",
     "continueShopping": "Continue shopping",
     "editorHintLabel": "The saved products appear here",
-    "editorHintHelp": "Each visitor sees their own saved list; nothing is saved in the editor."
+    "editorHintHelp": "Each visitor sees their own saved list; nothing is saved in the editor.",
+    "fullAtSignIn": "Your wishlist is full, so some products saved on this device were not added.",
+    "full": "Your wishlist is full. Remove a product to save this one.",
+    "changeFailed": "Your wishlist could not be changed. Try again."
   },
   "order": {
     "number": "Order {number}",

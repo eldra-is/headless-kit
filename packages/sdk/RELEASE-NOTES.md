@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.14](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.13...sdk-v0.5.14) (2026-12-12)
+
+
+### Features
+
+* **sdk,starter:** WS-1912 WS-1913 favourites and the cart follow the account ([#267](https://github.com/eldra-is/headless-kit/issues/267)) ([e412a7e](https://github.com/eldra-is/headless-kit/commit/e412a7e14d48af64e8bb4489886fccfca85c980d))
+
 ## [0.5.13](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.12...sdk-v0.5.13) (2026-12-12)
 
 

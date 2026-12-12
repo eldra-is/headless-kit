@@ -4,6 +4,7 @@ import {
   SIGNED_OUT,
   type AccountAddress,
   type AccountCard,
+  type AccountFavourite,
   type AccountOrderDetail,
   type AccountOrderSummary,
   type AccountProfile,
@@ -27,6 +28,8 @@ export type DemoAccountMode =
 
 export interface DemoAccountOptions {
   mode?: DemoAccountMode;
+  /** The account's favourites, newest first (product ids); none by default. */
+  favourites?: string[];
   /** The demo's own order lines, reused for the past orders. */
   lines: StorefrontCartLine[];
 }
@@ -160,9 +163,14 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     },
   ];
   let cards: AccountCard[] = [
-    { id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
-    { id: 'card-mc', brand: 'MC', last4: '5100', expiryMonth: 11, expiryYear: 2027 },
+    { id: 'card-visa', brand: 'VISA', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
+    { id: 'card-mc', brand: 'MASTERCARD', last4: '5100', expiryMonth: 11, expiryYear: 2027 },
   ];
+  let favourites: AccountFavourite[] = (options.favourites ?? []).map((productId) => ({
+    productId,
+    variantId: null,
+    addedAt: '2026-11-02T09:00:00Z',
+  }));
   const orders: AccountOrderSummary[] = [
     {
       id: 'order-10482',
@@ -281,6 +289,23 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       if (removed?.isDefault && addresses[0]) addresses[0] = { ...addresses[0], isDefault: true };
       return after(null);
     },
+    favourites: () => after([...favourites]),
+    addFavourite: (productId, variantId) => {
+      const kept = favourites.find((favourite) => favourite.productId === productId);
+      const saved: AccountFavourite = kept
+        ? { ...kept, variantId: variantId ?? kept.variantId }
+        : { productId, variantId: variantId ?? null, addedAt: new Date().toISOString() };
+      favourites = kept
+        ? favourites.map((favourite) => (favourite.productId === productId ? saved : favourite))
+        : [saved, ...favourites];
+      return after(saved);
+    },
+    removeFavourite: (productId) => {
+      favourites = favourites.filter((favourite) => favourite.productId !== productId);
+      return after(null);
+    },
+    // The demo account keeps no cart of its own: the cart on screen stays as it is.
+    mergeCart: (cartId) => after({ cartId, merged: false, paymentPending: false, leftOut: [] }),
     cards: () => after([...cards]),
     deleteCard: (id) => {
       cards = cards.filter((card) => card.id !== id);
