@@ -9,6 +9,12 @@
  *
  * Nothing of the person is prerendered: the static file is `AccountGate`'s loading line, and the
  * profile is read after mount.
+ *
+ * Saved cards are the person's own, saved on the payment page when they paid signed in: each with
+ * its brand, last four and expiry, removed behind a confirmation. A removal the provider did not
+ * make (`PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`) keeps the card and says try again; one already
+ * gone (`PAYMENT_SAVED_CARD_NOT_FOUND`) reloads the list. Where the shop has no saved cards to list
+ * (the read answers unavailable or the platform has no such route) the section is left out.
  */
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import {
@@ -31,7 +37,13 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import AccountGate from '../../app/components/AccountGate.vue';
 import AccountNav from '../../app/components/AccountNav.vue';
-import type { AccountProfile } from '../../app/storefront/account';
+import EldraIcon from '../../app/components/EldraIcon.vue';
+import {
+  cardBrandName,
+  cardExpiry,
+  type AccountCard,
+  type AccountProfile,
+} from '../../app/storefront/account';
 import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'account-profile'> }>();
@@ -73,6 +85,84 @@ const company = computed(() => {
   const active = profile.value?.activeCustomer;
   return active && active.type !== 'PERSON' ? active.name : null;
 });
+
+// --- saved cards ------------------------------------------------------------------------------
+
+const cards = ref<AccountCard[] | null>(null);
+const cardsHidden = ref(false);
+const cardsFailed = ref(false);
+const cardError = ref('');
+const cardsHeading = ref<HTMLElement | null>(null);
+const cardsList = ref<HTMLElement | null>(null);
+
+async function loadCards(): Promise<void> {
+  cardsFailed.value = false;
+  const result = await account.cards();
+  if (result.ok) {
+    cards.value = result.data;
+    return;
+  }
+  if (result.reason === 'unavailable' || result.reason === 'not-found') cardsHidden.value = true;
+  else if (result.reason !== 'signed-out') cardsFailed.value = true;
+}
+watch(
+  phase,
+  (value) => {
+    if (value === 'signed-in' && cards.value === null && !cardsHidden.value) void loadCards();
+  },
+  { immediate: true }
+);
+
+function cardLabel(card: AccountCard): string {
+  const brand = cardBrandName(card.brand) ?? t('account.cards.card');
+  return card.last4 ? t('account.cards.ending', { brand, last4: card.last4 }) : brand;
+}
+
+const removingCard = ref<AccountCard | null>(null);
+const cardConfirmOpen = ref(false);
+const cardBusy = ref(false);
+let cardReturnFocus: HTMLElement | null = null;
+
+function askRemoveCard(card: AccountCard, event: Event): void {
+  cardReturnFocus = event.currentTarget as HTMLElement | null;
+  removingCard.value = card;
+  cardError.value = '';
+  cardConfirmOpen.value = true;
+}
+
+function onCardDialogClose(): void {
+  const target = cardReturnFocus;
+  cardReturnFocus = null;
+  void nextTick(() => target?.focus());
+}
+
+async function removeCard(): Promise<void> {
+  const card = removingCard.value;
+  if (card === null || cardBusy.value) return;
+  cardBusy.value = true;
+  const result = await account.deleteCard(card.id);
+  cardBusy.value = false;
+  const gone = !result.ok && result.errorId === 'PAYMENT_SAVED_CARD_NOT_FOUND';
+  if (!result.ok && !gone) {
+    cardConfirmOpen.value = false;
+    cardError.value = t(
+      result.errorId === 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE'
+        ? 'account.cards.providerUnavailable'
+        : 'account.cards.removeFailed'
+    );
+    return;
+  }
+  cardReturnFocus = null;
+  cardConfirmOpen.value = false;
+  announcement.value = gone
+    ? t('account.cards.gone')
+    : t('account.cards.removed', { card: cardLabel(card) });
+  cards.value = cards.value?.filter((entry) => entry.id !== card.id) ?? null;
+  await loadCards();
+  await nextTick();
+  const next = cardsList.value?.querySelector<HTMLElement>('button') ?? cardsHeading.value;
+  next?.focus();
+}
 
 // --- edit details -----------------------------------------------------------------------------
 
@@ -335,6 +425,74 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
           </section>
 
           <section
+            v-if="!cardsHidden"
+            :class="CARD"
+            :aria-labelledby="`${headingId}-cards`"
+            data-account-cards
+          >
+            <h2
+              :id="`${headingId}-cards`"
+              ref="cardsHeading"
+              tabindex="-1"
+              class="text-h4 text-text font-semibold"
+            >
+              {{ t('account.cards.title') }}
+            </h2>
+            <p v-if="cards === null && !cardsFailed" class="text-muted">
+              {{ t('account.loading') }}
+            </p>
+            <template v-else-if="cards === null">
+              <p role="alert" class="text-danger">{{ t('account.cards.loadFailed') }}</p>
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  :label="t('account.retry')"
+                  @click="loadCards"
+                />
+              </div>
+            </template>
+            <p v-else-if="cards.length === 0" class="text-muted" data-account-cards-empty>
+              {{ t('account.cards.empty') }}
+            </p>
+            <template v-else>
+              <p class="text-muted">{{ t('account.cards.text') }}</p>
+              <ul
+                ref="cardsList"
+                role="list"
+                :aria-labelledby="`${headingId}-cards`"
+                class="m-0 grid list-none gap-3 p-0"
+              >
+                <li
+                  v-for="card in cards"
+                  :key="card.id"
+                  class="border-border flex flex-wrap items-center justify-between gap-3 rounded-md border p-4"
+                  data-account-card
+                >
+                  <div class="flex items-center gap-3">
+                    <EldraIcon name="credit-card" size="lg" class="text-muted" />
+                    <div class="grid gap-0.5">
+                      <span class="text-text font-medium">{{ cardLabel(card) }}</span>
+                      <span v-if="cardExpiry(card)" class="text-body-sm text-muted">
+                        {{ t('account.cards.expires', { date: cardExpiry(card) }) }}
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    :aria-label="t('account.cards.remove', { card: cardLabel(card) })"
+                    :label="t('account.cards.removeShort')"
+                    @click="askRemoveCard(card, $event)"
+                  />
+                </li>
+              </ul>
+            </template>
+            <p v-if="cardError" role="alert" class="text-danger">{{ cardError }}</p>
+          </section>
+
+          <section
             v-if="hasPassword"
             :class="CARD"
             :aria-labelledby="`${headingId}-password`"
@@ -424,6 +582,33 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
             :label="t('account.profile.deleteConfirm')"
             data-account-delete-confirm
             @click="deleteAccount"
+          />
+        </template>
+      </Dialog>
+
+      <Dialog
+        v-model="cardConfirmOpen"
+        size="sm"
+        :title="
+          t('account.cards.removeTitle', { card: removingCard ? cardLabel(removingCard) : '' })
+        "
+        :description="t('account.cards.removeText')"
+        @close="onCardDialogClose"
+      >
+        <template #footer>
+          <Button
+            type="button"
+            variant="ghost"
+            :label="t('account.cards.cancel')"
+            @click="cardConfirmOpen = false"
+          />
+          <Button
+            type="button"
+            variant="danger"
+            :loading="cardBusy"
+            :label="t('account.cards.removeShort')"
+            data-account-card-remove-confirm
+            @click="removeCard"
           />
         </template>
       </Dialog>

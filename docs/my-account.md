@@ -1,6 +1,7 @@
 # My account
 
-A shop's customers sign in on the shop's own site and see their orders, addresses and details.
+A shop's customers sign in on the shop's own site and see their orders, addresses, saved cards and
+details.
 Consumers can do this on a shop with customer accounts, and business customers on a shop with
 business sales. **The platform holds the session**, so a storefront holds no secret, no token and
 no session store, and a static site can sign people in as well as a server-rendered one can.
@@ -85,8 +86,8 @@ it (`EldraAccountSession`) and checks the answer: anything but a signed-in user 
 A relative `apiBaseUrl` such as `/_eldra/api` is resolved against the page's origin, so it works in
 a browser only. Give an absolute URL anywhere else.
 
-`client.account` (web contract 6.43.0) is the signed-in customer's own data. Its types come from
-the generated contract, like every other response.
+`client.account` (web contract 6.43.0; saved cards 6.45.0) is the signed-in customer's own data.
+Its types come from the generated contract, like every other response.
 
 | Method                                     | Route                                      |
 | ------------------------------------------ | ------------------------------------------ |
@@ -97,6 +98,8 @@ the generated contract, like every other response.
 | `createAddress(input)`                     | `POST /account/v1/addresses`               |
 | `updateAddress(id, input)`                 | `PATCH /account/v1/addresses/{addressId}`  |
 | `deleteAddress(id)`                        | `DELETE /account/v1/addresses/{addressId}` |
+| `cards()`                                  | `GET /account/v1/cards`                    |
+| `deleteCard(id)`                           | `DELETE /account/v1/cards/{cardId}`        |
 | `orders({ kind, page, pageSize })`         | `GET /account/v1/orders`                   |
 | `order(id)`                                | `GET /account/v1/orders/{orderId}`         |
 | `requestPasswordMail()`                    | `POST /account/v1/password`                |
@@ -106,6 +109,14 @@ the generated contract, like every other response.
 contract carries it. Only a `PASSWORD` login (a business login) has a password, so only it is
 offered `requestPasswordMail()`; for a `CODE` login the route refuses with
 `ACCOUNT_SIGNS_IN_WITH_CODE`. An older platform sends no `signInMethod`: treat that as a password.
+
+`cards()` lists the cards the person saved on the payment provider's page when they paid signed in,
+with a provider that keeps saved cards (Straumur), as `{ data }`, newest first, `[]` for none. A
+guest checkout never saves one. Each card is
+`{ id, brand, last4, expiryMonth, expiryYear, createdAt }` and never a card number or a token: `brand` is the provider's code (`VI` for Visa, `MC` for
+Mastercard) and `last4` the last four digits, each empty when unknown, and `expiryMonth` and
+`expiryYear` are 0 when unknown. `deleteCard(id)` tells the provider first, so the card is no longer
+offered at checkout. Cards are the person's own, not a customer's, so they take no `X-Customer-Id`.
 
 `kind: 'ORDER'` (the default) is web orders and purchases in the shop; `kind: 'SALES_ORDER'` is a
 business customer's orders on account, read one at a time with `salesOrders.get(id)`. A login that
@@ -120,11 +131,13 @@ Refusals are `EldraHttpError`s; branch on `errorId`:
 | 400    | `ACCOUNT_PROFILE_INVALID`, `ACCOUNT_ADDRESS_INVALID`                                        | A field is wrong; `errors.field` names it for a profile.           |
 | 403    | `ACCOUNT_ADMIN_REQUIRED`                                                                    | A company's buyer may read its addresses, not change them.         |
 | 404    | `ACCOUNT_ORDER_NOT_FOUND`, `ACCOUNT_ADDRESS_NOT_FOUND`                                      | Not this customer's, or it does not exist.                         |
+| 404    | `PAYMENT_SAVED_CARD_NOT_FOUND`                                                              | Not the person's card, or removed already: read the list again.    |
 | 409    | `ACCOUNT_FIELD_NOT_EDITABLE`                                                                | A business login's phone, or one the shop's books keep.            |
 | 409    | `ACCOUNT_ADDRESS_LIMIT`, `LOCATION_MANAGED_BY_SOURCE`                                       | Too many addresses; an address the shop's books keep.              |
 | 409    | `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED` | The account cannot be deleted here; the shop can. Nothing changed. |
 | 409    | `ACCOUNT_SIGNS_IN_WITH_CODE`                                                                | A password mail for a login that signs in with a code by email.    |
 | 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                            |
+| 503    | `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`                                                   | The provider did not remove the card, so it stays: try again.      |
 
 Order, checkout and payment calls are not part of the SDK: they stay in the platform's hosted
 checkout, which gets the session by the handoff below.
@@ -204,13 +217,13 @@ module's own content client uses it, and so does the starter's commerce client
 The starter seeds five pages, each a header, one account block (its node locked, so it cannot be
 deleted) and a footer:
 
-| Path                  | Block               | What it is                                                                                       |
-| --------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
-| `/sign-in`            | `account-sign-in`   | A sign-in button to the platform, and who is signed in once they are.                            |
-| `/account`            | `account-profile`   | Details (edit names and a consumer's phone), password mail, sign out here or everywhere, delete. |
-| `/account-orders`     | `account-orders`    | Orders newest first, ten to a page; a business login gets a tab for orders on account.           |
-| `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.           |
-| `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.                     |
+| Path                  | Block               | What it is                                                                                 |
+| --------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| `/sign-in`            | `account-sign-in`   | A sign-in button to the platform, and who is signed in once they are.                      |
+| `/account`            | `account-profile`   | Details (edit names and a consumer's phone), saved cards, password mail, sign out, delete. |
+| `/account-orders`     | `account-orders`    | Orders newest first, ten to a page; a business login gets a tab for orders on account.     |
+| `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.     |
+| `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.               |
 
 Page slugs are one path segment, which is why the account's pages are `account-…` and an order is
 read from the query: one prerendered file serves every order. The header's Account link (the
@@ -228,6 +241,17 @@ links pass the page's language as `locale`.
 `account-profile` shows its password section ("Email me a link") only to a login whose
 `signInMethod` is `PASSWORD`, a business login; a personal login, which signs in with a code, has no
 password to set. When the platform does not say (`signInMethod` absent), the section stays.
+
+`account-profile` lists the person's saved cards under their details: each by brand ("Visa", or
+"Card" when the provider sent none), "ending in 1234" when the last four are known, and its expiry
+(MM/YYYY) when known, with Remove behind a confirmation. A removal the provider did not make
+(`PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`) keeps the card and says to try again in a moment; a card
+already gone (`PAYMENT_SAVED_CARD_NOT_FOUND`) is taken off and the list read again. With none it
+says so, and that the payment page offers to save a card when the person pays signed in. Where the
+read answers that the shop lists none (`FEATURE_DISABLED`, a 503, or a platform before contract
+6.45.0, whose route answers 404) the section is left out; any other failed read offers Try again.
+The storefront's `account.cards()` and `account.deleteCard(id)` carry it, and `cardBrandName` and
+`cardExpiry` in `app/storefront/account.ts` word a card.
 
 Nothing of a person is prerendered. Each block renders a loading line into the static file, reads
 the session after the page opens, and draws the signed-in content or a sign-in prompt.

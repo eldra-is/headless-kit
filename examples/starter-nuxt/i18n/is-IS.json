@@ -836,6 +836,24 @@
       "failed": "Ekki tókst að vista heimilisfangið. Reyndu aftur.",
       "removeFailed": "Ekki tókst að fjarlægja heimilisfangið. Reyndu aftur.",
       "loadFailed": "Ekki tókst að sækja heimilisföngin."
+    },
+    "cards": {
+      "title": "Vistuð kort",
+      "text": "Kort sem þú vistaðir þegar þú greiddir með innskráningu. Greiðslusíðan býður þau aftur næst.",
+      "card": "Kort",
+      "ending": "{brand} sem endar á {last4}",
+      "expires": "Gildir til {date}",
+      "empty": "Engin kort eru vistuð. Þegar þú greiðir með innskráningu býður greiðslusíðan þér að vista kortið fyrir næstu kaup.",
+      "remove": "Fjarlægja {card}",
+      "removeShort": "Fjarlægja",
+      "removeTitle": "Fjarlægja {card}?",
+      "removeText": "Kortið er fjarlægt af aðganginum og verður ekki lengur í boði þegar þú greiðir.",
+      "cancel": "Hætta við",
+      "removed": "Búið er að fjarlægja {card}.",
+      "gone": "Búið var að fjarlægja kortið.",
+      "providerUnavailable": "Ekki tókst að fjarlægja kortið núna og það er því enn vistað. Reyndu aftur eftir smástund.",
+      "removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
+      "loadFailed": "Ekki tókst að sækja vistuðu kortin."
     }
   }
 }
