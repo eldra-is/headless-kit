@@ -836,7 +836,9 @@ async function onNewsletterSubmit(payload: FormLayoutSubmitPayload): Promise<voi
           >
             <!-- The design's "Prices in  Icelandic króna (ISK)": the closed box names the currency in
                  full, as its options do, rather than the bare code the header's compact picker shows. -->
-            <template #value="{ label }">{{ label }}</template>
+            <template #value="{ label, labelAttrs }"
+              ><span v-bind="labelAttrs">{{ label }}</span></template
+            >
           </CurrencyPicker>
         </div>
       </div>

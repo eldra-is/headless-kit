@@ -1380,9 +1380,11 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                   size="sm"
                   :class="['size-4', isTransparent ? '' : 'text-primary']"
               /></template>
-              <template #value="{ code }"
+              <template #value="{ code, codeAttrs }"
                 ><span data-eldra-header-setting-words
-                  >{{ t('header.pricesIn') }}&nbsp;<b class="font-semibold">{{ code }}</b></span
+                  >{{ t('header.pricesIn') }}&nbsp;<b class="font-semibold" v-bind="codeAttrs">{{
+                    code
+                  }}</b></span
                 ></template
               >
               <template #optionContent="{ code, currencyName }">
@@ -1572,7 +1574,9 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                     t('header.pricesIn')
                   }}</template
                 >
-                <template #value="{ label }">{{ label }}</template>
+                <template #value="{ label, labelAttrs }"
+                  ><span v-bind="labelAttrs">{{ label }}</span></template
+                >
               </CurrencyPicker>
             </div>
             <Button

@@ -49,6 +49,7 @@ import type {
   StorefrontCollectionProducts,
   StorefrontCollectionSelector,
   StorefrontCommerce,
+  StorefrontCurrencyOffers,
   StorefrontForms,
   StorefrontMedia,
   StorefrontOrder,
@@ -924,8 +925,23 @@ export interface StorefrontRuntime {
    * the router's live values (`live.ts`) are in `currency` and the build answered `baseKey`, this
    * is that answer with the live values on it: what the page already shows, with nothing to read.
    * `null` otherwise, and the result reads as before.
+   *
+   * **While the app hydrates a page the site's router wrote in `currency`** (WS-1943: one prerender
+   * per page, in the default currency), it is the build's answer with whatever live money the router
+   * gave, whole or not, marked `hydrating`: that is exactly the page the visitor sees, so hydration
+   * renders it as is — the build's order, its facets — and reads nothing. Once hydrated the result
+   * fits it to the currency (a list sorted by price) or reads it there, as a currency switch would.
    */
-  builtInLiveCurrency?<T>(baseKey: string, currency: string): { data: T | null } | null;
+  builtInLiveCurrency?<T>(
+    baseKey: string,
+    currency: string
+  ): { data: T | null; hydrating?: boolean } | null;
+  /**
+   * Runs `run` once the app has hydrated (at once when it is not hydrating). A result that took the
+   * build's answer while hydrating a page the router wrote in another currency (`hydrating` above)
+   * fits it to that currency, or reads it, only then (WS-1943).
+   */
+  afterHydration?(run: () => void): void;
   /**
    * The visitor switched to `currency` (`undefined`: the store's own): settles once the router's
    * values in it are on every result they cover, so a result reads the catalogue only for what they
@@ -1086,6 +1102,18 @@ function createGatewayResult<T>(
             inCurrency
           ) ?? null)
         : null;
+    if (built !== null && built.hydrating === true) {
+      // The page the router wrote in this currency, kept exactly as served while the app hydrates;
+      // then fitted to the currency, or read in it, as a switch to it would be (WS-1943).
+      ranUnderPrerender = true;
+      data.value = built.data;
+      pending.value = false;
+      loading.value = false;
+      options.runtime?.afterHydration?.(() => {
+        if (isCurrent(mine)) reloadUnlessShown();
+      });
+      return;
+    }
     const fitted =
       built === null || options.fitToCurrency === undefined
         ? built
@@ -2578,6 +2606,39 @@ export function createGatewayStorefront(
           currency: requested,
           volatile: (current) => detailSnapshots(client, handle.value, current),
         }
+      ),
+    offers: (handle, currencies) =>
+      gatewayResult(
+        [handle],
+        async (signal) => {
+          if (!handle.value || currencies.length < 2) return null;
+          const slug = handle.value;
+          // One read per currency, each naming it (a caller's `currency` wins over the visitor's).
+          const answers = await Promise.all(
+            currencies.map(async (code) => {
+              const raw = (await client.catalog.getProduct(
+                slug,
+                { currency: code },
+                { signal }
+              )) as unknown as RawProductDetails;
+              return { code, product: mapProductDetails(raw, null, null) };
+            })
+          );
+          return answers
+            .filter(({ product }) => product.price.soldInCurrency !== false)
+            .map(({ code, product }): StorefrontCurrencyOffers => ({
+              currency: product.price.currency ?? code,
+              price: { amount: product.price.amount, compareAt: product.price.compareAt ?? null },
+              variants: (product.variants ?? [])
+                .filter((variant) => variant.soldInCurrency !== false)
+                .map((variant) => ({
+                  sku: variant.sku,
+                  price: variant.price,
+                  compareAt: variant.compareAt,
+                })),
+            }));
+        },
+        { method: 'catalog.offers', runtime, locale, keyArgs: [currencies] }
       ),
     collection: (handle) =>
       gatewayResult(

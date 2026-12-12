@@ -218,6 +218,17 @@ export interface StorefrontProductVariant {
   stock: 'in' | 'low' | 'out' | 'preorder';
 }
 
+/**
+ * A product's prices in one currency the store sells in, for its structured data (WS-1943): a page
+ * built once, in the default currency, still carries an offer per currency. Major units. Stock is
+ * the same in every currency, so the page's own product says it.
+ */
+export interface StorefrontCurrencyOffers {
+  currency: string;
+  price: { amount: number; compareAt: number | null };
+  variants: Array<{ sku: string; price: number; compareAt: number | null }>;
+}
+
 export interface StorefrontCollectionInfo {
   handle: string;
   title: string;
@@ -701,6 +712,16 @@ export type StorefrontCollectionSelector = { slug: string } | { id: string };
 
 export interface StorefrontCatalog {
   product(handle: Ref<string | null>): StorefrontResult<StorefrontProduct>;
+  /**
+   * The product's prices in each of `currencies` (the store's offered ones), for the page's
+   * structured data (WS-1943); a currency it is not sold in is left out. Read at build, so a page
+   * built once carries an offer per currency. Optional: a source without it (the demo) writes the
+   * page's own currency only.
+   */
+  offers?(
+    handle: Ref<string | null>,
+    currencies: readonly string[]
+  ): StorefrontResult<StorefrontCurrencyOffers[]>;
   /**
    * **The whole catalogue**, filtered, sorted, paged and counted the same way one collection's
    * products are — the read behind the `/products` page, where the scope is the store rather than a

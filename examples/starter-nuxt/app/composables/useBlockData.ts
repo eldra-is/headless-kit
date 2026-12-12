@@ -1,6 +1,11 @@
 import { computed, type ComputedRef } from 'vue';
 import { provideEldraPrices, useEldraBlockField } from '@eldrajs/theme-vue';
-import { priceNodeResolver, resolveBlockTokens, usePriceTokenOptions } from './usePriceTokens';
+import {
+  priceNodeResolver,
+  resolveBlockTokens,
+  useCurrencySentences,
+  usePriceTokenOptions,
+} from './usePriceTokens';
 
 /**
  * Typed access to a block's CMS data. `EldraBlockData`/`EldraBlockEntry` are
@@ -18,6 +23,8 @@ import { priceNodeResolver, resolveBlockTokens, usePriceTokenOptions } from './u
  * `data` has every **price token** already written in the shopper's currency, in every string at
  * any depth, and the block's rich text gets the resolver for its `price` nodes
  * (`usePriceTokens.ts`): this is the one place prices resolve, so no block handles them itself.
+ * On the server each such sentence is also listed in every other currency the store offers, for a
+ * site router that writes the page in the visitor's (WS-1943).
  */
 export function useBlockData<K extends keyof EldraBlockData>(
   props: { entry: EldraBlockEntry<K> },
@@ -28,9 +35,12 @@ export function useBlockData<K extends keyof EldraBlockData>(
   field: (fieldId: string) => ReturnType<typeof useEldraBlockField>;
 } {
   const tokens = usePriceTokenOptions();
+  // On the server, every sentence holding a price is listed in every currency for the router
+  // (`usePriceTokens.ts`, "A sentence in every currency").
+  const sentences = useCurrencySentences();
   provideEldraPrices(priceNodeResolver(tokens));
   return {
-    data: computed(() => resolveBlockTokens(props.entry.data, tokens.value)),
+    data: computed(() => resolveBlockTokens(props.entry.data, tokens.value, sentences)),
     entryId: props.entry.id,
     field: (fieldId: string) => useEldraBlockField(apiId, fieldId),
   };

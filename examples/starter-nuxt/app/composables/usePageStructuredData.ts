@@ -51,6 +51,13 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
   const categoryPath = input.catalog.value?.path ?? null;
 
   const product = storefront.catalog.product(ref(kind === 'product' ? catalogSlug : null)).data;
+  // A store selling in more than one currency writes the product's offer in each (WS-1943), read at
+  // build, so one prerendered page has the price every visitor's currency has.
+  const offered = storefront.currency.offered.value;
+  const offers =
+    kind === 'product' && offered.length > 1 && storefront.catalog.offers !== undefined
+      ? storefront.catalog.offers(ref(catalogSlug), offered).data
+      : ref(null);
   const category = storefront.catalog.category(ref(kind === 'category' ? categoryPath : null)).data;
   const items =
     kind === 'collection' && catalogSlug !== null
@@ -99,6 +106,7 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
         trail,
         product: product.value,
         currency: money.currency.value,
+        offers: offers.value,
         items: (items.value?.items ?? []).map((item) => ({
           title: item.title,
           url: url(item.url),

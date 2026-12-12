@@ -124,6 +124,43 @@ describe('pageStructuredData', () => {
     expect(formatMoney(node.offers.price, 'ISK', 'en-US')).toContain('2,800');
   });
 
+  it('writes an offer per selling currency from the build’s reads, with the page’s stock (WS-1943)', () => {
+    const entries = pageStructuredData(
+      parts({
+        kind: 'product',
+        // A browser the router served in euros: the page's own product is in EUR by now.
+        product: product({
+          price: { amount: 20, compareAt: null, currency: 'EUR' },
+          variants: [
+            { sku: 'S', barcode: '4006381333931', price: 20, compareAt: null, stock: 'out' },
+          ],
+        }),
+        offers: [
+          {
+            currency: 'ISK',
+            price: { amount: 2800, compareAt: null },
+            variants: [{ sku: 'S', price: 2800, compareAt: null }],
+          },
+          {
+            currency: 'EUR',
+            price: { amount: 20, compareAt: 25 },
+            variants: [{ sku: 'S', price: 20, compareAt: 25 }],
+          },
+        ],
+      })
+    );
+    const offers = entries[1]!.node.offers as Array<Record<string, any>>;
+    expect(offers.map((offer) => [offer.priceCurrency, offer.price])).toEqual([
+      ['ISK', 2800],
+      ['EUR', 20],
+    ]);
+    expect(offers[0]).toMatchObject({
+      availability: 'https://schema.org/OutOfStock',
+      gtin: '4006381333931',
+    });
+    expect(offers[1]!.priceSpecification).toMatchObject({ price: 25, priceCurrency: 'EUR' });
+  });
+
   it('maps stock states to availability', () => {
     const availability = (stock: StorefrontProduct['stock']) =>
       (

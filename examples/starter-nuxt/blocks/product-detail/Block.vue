@@ -72,7 +72,7 @@ import { useStorefrontFeedback } from '../../app/composables/useStorefrontFeedba
 import { CART_ADD_TOAST_ID, isOutOfStock, WISHLIST_TOAST_ID } from '../../app/storefront/feedback';
 import { roundMoney, useMoney } from '../../app/storefront/money';
 import { I18nT, useI18n } from 'vue-i18n';
-import { liveStateAttributes } from '@eldrajs/sdk/live';
+import { liveSaleAttributes, liveStateAttributes } from '@eldrajs/sdk/live';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
@@ -340,6 +340,34 @@ const saving = computed<string | null>(() => {
   return money.format(roundMoney(compareAt - price.amount), price.currency);
 });
 const onSale = computed(() => saving.value !== null);
+
+/**
+ * The saving badge in every currency (WS-1943): the site's router may write this page in another
+ * currency than it was built in, where the product's sale is another. So the badge is rendered
+ * whenever the product can be marked, shown by its sale marker (`data-eldra-on-sale`), with the
+ * amount on a span the router writes from the values (`saving`, the compare-at less the price).
+ */
+const savingSale = computed(() =>
+  product.value === null
+    ? {}
+    : liveSaleAttributes({
+        kind: 'product',
+        id: product.value.productId,
+        field: 'price',
+        onSale: onSale.value,
+      })
+);
+const savingMarked = computed(() => Object.keys(savingSale.value).length > 0);
+const savingLive = computed(() => {
+  const price = product.value?.price;
+  if (product.value === null || price === undefined) return {};
+  const compareAt = price.compareAt ?? price.amount;
+  return money.live(
+    { kind: 'product', id: product.value.productId, field: 'saving' },
+    roundMoney(Math.max(compareAt - price.amount, 0)),
+    price.currency
+  );
+});
 
 /* ------------------------------------------------------------------------- */
 /* Options and the selected variant                                          */
@@ -809,10 +837,17 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :live-id="product.productId"
               />
               <Badge
-                v-if="saving && !notSold"
+                v-if="(saving || savingMarked) && !notSold"
                 variant="sale"
-                :label="t('product.saving', { amount: saving })"
-              />
+                v-bind="savingSale"
+                :class="savingMarked ? 'data-[eldra-on-sale=false]:hidden' : ''"
+              >
+                <I18nT keypath="product.saving" scope="global"
+                  ><template #amount
+                    ><span v-bind="savingLive">{{ saving ?? '' }}</span></template
+                  ></I18nT
+                >
+              </Badge>
               <span class="text-muted text-[0.875rem]">{{ t('product.taxNote') }}</span>
             </div>
             <Rating

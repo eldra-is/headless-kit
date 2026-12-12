@@ -22,6 +22,7 @@ import { createSharedRead } from '../storefront/sharedRead';
 import { withAnalytics } from '../storefront/analytics';
 import { createVolatileRefresher } from '../storefront/refresh';
 import {
+  builtInCurrencyAnswer,
   createLiveValues,
   fetchLiveData,
   readInlineLiveData,
@@ -347,17 +348,27 @@ export default defineNuxtPlugin({
       // read directly: after hydration `useAsyncData` no longer looks in the page payload. Only
       // when the router answered this page in `currency` and its values cover the whole answer,
       // so the result has nothing to read (WS-1588).
-      builtInLiveCurrency<T>(baseKey: string, currency: string): { data: T | null } | null {
+      // While hydrating a page the site's router wrote in `currency` (WS-1943), the build's answer as
+      // served, whatever the live values cover; the result fits or reads it once hydrated.
+      builtInLiveCurrency<T>(
+        baseKey: string,
+        currency: string
+      ): { data: T | null; hydrating?: boolean } | null {
         if (!import.meta.client) return null;
-        const store = [nuxtApp.payload.data, nuxtApp.static.data].find(
-          (candidate) => candidate !== undefined && baseKey in candidate
+        return builtInCurrencyAnswer<T>(
+          [nuxtApp.payload.data, nuxtApp.static.data],
+          baseKey,
+          currency,
+          live,
+          nuxtApp.isHydrating === true
         );
-        if (store === undefined) return null;
-        const answer = (store[baseKey] ?? null) as T | null;
-        if (answer === null) return null;
-        const whole = live.overlayWhole(answer, currency);
-        return whole === null ? null : { data: whole };
       },
+      afterHydration: import.meta.client
+        ? (run) => {
+            if (nuxtApp.isHydrating) afterHydration.push(run);
+            else void nextTick(run);
+          }
+        : undefined,
       // A currency switch takes the page's values in the new currency from the router, once, before
       // any result reads the catalogue (WS-1588). `undefined` is the store's own currency.
       currencySwitch: (currency: string | undefined): Promise<void> | null => {
@@ -385,7 +396,9 @@ export default defineNuxtPlugin({
       // record on `useStorefront()` for the blocks that need the tax-inclusive flag.
       commerce,
       // Currency pages (`@eldrajs/theme-nuxt`): a page built in a currency starts in it, and a
-      // choice of a currency the site has a copy in loads that copy. No copies: as before.
+      // choice of a currency the site has a copy in loads that copy. A page the site's router wrote
+      // in the visitor's currency (one prerender per page, WS-1943) starts in that one, and a choice
+      // moves it in place. No copies and no router: as before.
       currencyPages: {
         pageCurrency: useEldraPageCurrency(),
         copies: currencyCopies(publicConfig.eldra?.currencyPages),

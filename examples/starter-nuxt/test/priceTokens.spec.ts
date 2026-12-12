@@ -307,3 +307,48 @@ describe('price opt-outs (allowPrices: false)', () => {
     expect(found).toEqual([]);
   });
 });
+
+describe('a sentence in every currency (WS-1943)', () => {
+  it('lists each sentence as the page writes it and as every other offered currency would', () => {
+    const added: Array<{ text: string; by: Record<string, string> }> = [];
+    const options = {
+      currency: 'ISK',
+      locale: 'en-US',
+      storeAmounts: { freeShippingThreshold: { ISK: 15000, EUR: 10000 } },
+      format: formatMoney,
+    };
+    const out = resolveBlockTokens(
+      {
+        title: 'Free shipping over ⟦store freeShippingThreshold⟧. Thanks!',
+        items: [{ text: 'No price here' }],
+      },
+      options,
+      { currencies: ['ISK', 'EUR', 'USD'], add: (sentence) => added.push(sentence) }
+    );
+    expect(out.title).toBe(`Free shipping over ${formatMoney(15000, 'ISK', 'en-US')}. Thanks!`);
+    expect(added).toEqual([
+      {
+        text: out.title,
+        by: {
+          EUR: `Free shipping over ${formatMoney(100, 'EUR', 'en-US')}. Thanks!`,
+          // No threshold in USD: the sentence is left out, as the page would leave it out.
+          USD: 'Thanks!',
+        },
+      },
+    ]);
+  });
+
+  it('lists nothing in a preview, whose text carries its stega payload', () => {
+    const added: unknown[] = [];
+    resolveBlockTokens(
+      encodeStega('Over ⟦store freeShippingThreshold⟧', {
+        entryId: 'n1',
+        fieldPath: 'title',
+        locale: 'en-US',
+      }),
+      { currency: 'ISK', locale: 'en-US', storeAmounts: null, format: formatMoney },
+      { currencies: ['ISK', 'EUR'], add: (sentence) => added.push(sentence) }
+    );
+    expect(added).toEqual([]);
+  });
+});
