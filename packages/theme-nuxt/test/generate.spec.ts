@@ -1390,4 +1390,43 @@ describe('theme-nuxt nuxi generate: currency pages', () => {
       expect(readFileSync(output(path), 'utf8')).not.toContain('/_c/');
     }
   });
+
+  /**
+   * **One prerender for every currency (WS-1943).** `ELDRA_CURRENCY_PAGES=router` builds every page
+   * once, in the default currency: no `/_c/` copy at all, and the manifest tells the router to write
+   * each page in the visitor's currency itself. Runs last: it replaces the output the tests above read.
+   */
+  it('with ELDRA_CURRENCY_PAGES=router builds each page once and says the router writes the rest', async () => {
+    const scenarioGateway = await startMockGateway();
+    try {
+      rmSync(join(fixtureDir, '.nuxt'), { recursive: true, force: true });
+      rmSync(join(fixtureDir, '.output'), { recursive: true, force: true });
+      await execa(nuxi, ['generate'], {
+        cwd: fixtureDir,
+        env: {
+          ELDRA_GATEWAY_URL: scenarioGateway.url,
+          ELDRA_ORG_ID: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          ELDRA_BUILD_TARGET: 'preview',
+          ELDRA_CURRENCY_PAGES: 'router',
+        },
+        timeout: 300_000,
+      });
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        scenarioGateway.server.close((error) => (error ? reject(error) : resolve()))
+      );
+    }
+    expect(existsSync(output('_c'))).toBe(false);
+    expect(existsSync(output('products/merino-crew/index.html'))).toBe(true);
+    expect(JSON.parse(readFileSync(output('.eldra/currency-pages.json'), 'utf8'))).toEqual({
+      version: 1,
+      defaultCurrency: 'ISK',
+      currencies: ['EUR'],
+      prefix: '/_c/',
+      copies: false,
+    });
+    // The app is told of no copies (`null`, serialised empty): its pages start in the currency the
+    // router wrote them in.
+    expect(readFileSync(output('about/index.html'), 'utf8')).toContain('currencyPages:""');
+  }, 360_000);
 });

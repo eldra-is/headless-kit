@@ -7,6 +7,8 @@ import {
   currencySharedCache,
   payloadRoute,
   planCurrencyPages,
+  resolveCurrencyPagesMode,
+  servedCurrency,
   splitCurrencyCopy,
 } from '../src/runtime/currencyPages';
 
@@ -108,5 +110,39 @@ describe('currencySharedCache', () => {
     expect(currencySharedCache(cache, 'EUR').get('storefront:catalog.category:[null]')).toBe(
       'EUR list'
     );
+  });
+});
+
+describe('one prerender for every currency (WS-1943)', () => {
+  it('builds copies by default, and takes the option over ELDRA_CURRENCY_PAGES', () => {
+    expect(resolveCurrencyPagesMode(undefined, undefined)).toBe('copies');
+    expect(resolveCurrencyPagesMode(true, 'router')).toBe('copies');
+    expect(resolveCurrencyPagesMode(false, 'copies')).toBe('off');
+    expect(resolveCurrencyPagesMode('router', 'off')).toBe('router');
+    expect(resolveCurrencyPagesMode(undefined, 'router')).toBe('router');
+    expect(resolveCurrencyPagesMode(undefined, ' Off ')).toBe('off');
+    expect(resolveCurrencyPagesMode(undefined, 'copies')).toBe('copies');
+    expect(resolveCurrencyPagesMode(undefined, 'something')).toBe('copies');
+  });
+
+  it('writes a manifest with no copies for the router to write every currency', () => {
+    expect(
+      currencyPagesFile({ defaultCurrency: 'ISK', currencies: ['EUR', 'USD'] }, { copies: false })
+    ).toEqual({
+      version: 1,
+      defaultCurrency: 'ISK',
+      currencies: ['EUR', 'USD'],
+      prefix: '/_c/',
+      copies: false,
+    });
+  });
+
+  it('starts the app in the currency the router wrote the page in, when the store sells in it', () => {
+    const offered = ['ISK', 'EUR', 'USD'];
+    expect(servedCurrency('EUR', offered)).toBe('EUR');
+    expect(servedCurrency('GBP', offered)).toBeNull();
+    expect(servedCurrency('eur', offered)).toBeNull();
+    expect(servedCurrency(undefined, offered)).toBeNull();
+    expect(servedCurrency({ currency: 'EUR' }, offered)).toBeNull();
   });
 });
