@@ -93,7 +93,8 @@ const suggestionOf = (value: unknown): EldraAddressSuggestion | null => {
  * per app) and share it. A read that failed is asked again next time; an answer is not.
  */
 export function createAddressLookup(options: EldraAddressLookupOptions = {}): EldraAddressLookup {
-  const base = (options.baseUrl ?? DEFAULT_ELDRA_LOOKUP_BASE_URL).replace(/\/+$/, '');
+  let base = options.baseUrl ?? DEFAULT_ELDRA_LOOKUP_BASE_URL;
+  while (base.endsWith('/')) base = base.slice(0, -1);
   const fetchImpl = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const asked = new Map<string, Promise<unknown>>();
 

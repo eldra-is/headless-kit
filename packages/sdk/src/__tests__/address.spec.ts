@@ -99,7 +99,7 @@ describe('createAddressLookup', () => {
         ],
       })
     );
-    const lookup = createAddressLookup({ fetch, baseUrl: '/_eldra/' });
+    const lookup = createAddressLookup({ fetch, baseUrl: '/_eldra//' });
     expect(await lookup.suggestAddresses('is', ' Bæjarlind 8 ')).toEqual([
       { street: 'Bæjarlind 8', postcode: '201', city: 'Kópavogur' },
       { street: 'Bæjarlind' },
