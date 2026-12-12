@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.26](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.25...theme-cli-v0.2.26) (2026-12-12)
+
+
+### Features
+
+* **sdk:** WS-1906 saved cards in My account ([#262](https://github.com/eldra-is/headless-kit/issues/262)) ([79048a1](https://github.com/eldra-is/headless-kit/commit/79048a163be9f9236f29537bd79810996bea119e))
+
 ## [0.2.25](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.24...theme-cli-v0.2.25) (2026-12-12)
 
 
