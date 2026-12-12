@@ -2,6 +2,7 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { safeHref } from '../utils/links';
 import { createCheckoutLauncher, type CheckoutHandoff } from './checkout';
 import { toStorefrontFailure, type StorefrontFailure } from './feedback';
+import type { AccountCartLeftOut } from './account';
 import type { StorefrontAck, StorefrontCartLine, StorefrontCartTotals } from './types';
 
 export interface CartStore {
@@ -95,6 +96,23 @@ export interface CartStore {
    * always navigates. Answers whether it took the navigation over.
    */
   goToCheckout: (event?: MouseEvent) => boolean;
+  /**
+   * Changes which cart this browser keeps, in turn with every write: `swap` is handed the kept cart
+   * id (`null`: none) and answers the one to keep (`null`: none, `undefined`: keep it as it is), and
+   * the cart is read again either way. A `swap` that rejects changes nothing. The sign-in's cart
+   * step (`./accountSync.ts`); a block has no reason to call it.
+   */
+  swapCart(swap: (cartId: string | null) => Promise<string | null | undefined>): Promise<void>;
+  /**
+   * Forgets the kept cart (its id and token) at once, then empties the cart shown. Signing out:
+   * the cart stays with the account, and the next add starts a new guest cart.
+   */
+  dropCart(): Promise<void>;
+  /**
+   * Lines of the account's cart that signing in could not add, for the app shell to say once
+   * (`app/composables/useAccountNotices.ts`), which sets it back to `null`.
+   */
+  leftOut: Ref<AccountCartLeftOut[] | null>;
 }
 
 /**
@@ -145,6 +163,10 @@ export interface CartOps {
   checkoutUrl: Ref<string | null>;
   /** A signed-in shopper's handoff for the cart `checkoutUrl` points at. Absent: every shopper is a guest. */
   checkoutHandoff?: CheckoutHandoff;
+  /** The id of the cart this browser keeps, `null` for none. Absent: the backend has no ids to swap. */
+  cartId?(): string | null;
+  /** Keeps `cartId` as this browser's cart, or forgets the kept one (id and token) for `null`. */
+  keep?(cartId: string | null): void;
 }
 
 /**
@@ -354,6 +376,40 @@ export function createCartStore(ops: CartOps): CartStore {
     return own;
   }
 
+  const leftOut = ref<AccountCartLeftOut[] | null>(null) as Ref<AccountCartLeftOut[] | null>;
+
+  function swapCart(
+    swap: (cartId: string | null) => Promise<string | null | undefined>
+  ): Promise<void> {
+    queuedWrites += 1;
+    pending.value = true;
+    const next = tail.then(async () => {
+      let awaited: Promise<unknown>;
+      do {
+        awaited = reading;
+        await awaited;
+      } while (awaited !== reading);
+      // A read started while the swap runs describes the cart before it: the epoch keeps it out.
+      writeEpoch += 1;
+      try {
+        const kept = await swap(ops.cartId?.() ?? null);
+        if (kept !== undefined && kept !== (ops.cartId?.() ?? null)) {
+          ops.keep?.(kept);
+          lastRemoved.value = null;
+        }
+      } catch {
+        // Nothing was changed; the cart shown is still the one kept.
+      } finally {
+        writeEpoch += 1;
+        queuedWrites -= 1;
+        settleBusy();
+      }
+      await read();
+    });
+    tail = next.catch(() => undefined);
+    return next;
+  }
+
   // Loads whatever cart already exists (a remembered cart id for the gateway, the Northwind
   // fixture for the demo) as soon as the store is created — no separate "refresh" the caller has
   // to remember to call first.
@@ -429,6 +485,13 @@ export function createCartStore(ops: CartOps): CartStore {
     loadFailed,
     loadState,
     reload: read,
+    swapCart,
+    dropCart: () => {
+      ops.keep?.(null);
+      lastRemoved.value = null;
+      return swapCart(async () => null);
+    },
+    leftOut,
     removeNotSold: () =>
       serial(
         async () => {

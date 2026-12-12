@@ -1,5 +1,11 @@
 import { computed, ref, type Ref } from 'vue';
-import type { HistoryStore, WishlistStore } from './types';
+import type {
+  HistoryStore,
+  WishlistAccount,
+  WishlistEntry,
+  WishlistNotice,
+  WishlistStore,
+} from './types';
 
 const RECENTLY_VIEWED_KEY = 'eldra.storefront.recentlyViewed';
 const WISHLIST_KEY = 'eldra.storefront.wishlist';
@@ -123,15 +129,23 @@ function subscribeToWishlistStorage(reread: () => void): () => void {
 }
 
 /**
- * The wishlist: the product handles a shopper saved for later, kept in their own browser.
+ * The wishlist: the product handles a shopper saved for later, kept in their own browser while they
+ * are signed out and on their account's favourites while they are signed in.
  *
- * **Local only, on purpose.** There is no account behind it and no platform endpoint for one yet,
- * so the whole list is `localStorage` under `eldra.storefront.wishlist` — the same namespace and the
- * same bare JSON array `createHistoryStore` above persists `recentlyViewed` with, and the same
- * unversioned shape `@eldrajs/sdk`'s `createCartSession` keeps the cart id in. Nothing here is
- * wrapped in a `{ version, data }` envelope because neither of those is: the value is a list of
- * strings, every element that is not a string is dropped on read (`readStringList`), and a stored
- * value this code cannot make sense of degrades to an empty list rather than to an error. A
+ * **Signed in, the account's.** `signIn()` (called by `./accountSync.ts` once the session says so)
+ * adds the browser's list to the account, oldest first so the newest stays newest, stopping at the
+ * account's limit, then forgets what it handled and shows the account's favourites. Every save and
+ * removal after that goes to the account, the list on screen first and undone when the account
+ * refuses (`notice`). Handles stay what the store shows, so no surface changes: the account keeps
+ * product ids, and `WishlistAccount` turns one into the other. `signOut()` goes back to the
+ * browser's own list; the account's favourites are not copied into a browser someone else may use.
+ *
+ * **Signed out, local.** The list is `localStorage` under `eldra.storefront.wishlist` — the same
+ * namespace and the same bare JSON array `createHistoryStore` above persists `recentlyViewed` with,
+ * and the same unversioned shape `@eldrajs/sdk`'s `createCartSession` keeps the cart id in. Nothing
+ * here is wrapped in a `{ version, data }` envelope because neither of those is: the value is a
+ * list of strings, every element that is not a string is dropped on read (`readStringList`), and a
+ * stored value this code cannot make sense of degrades to an empty list rather than to an error. A
  * migration, if the shape ever grows, is a new key — which is also how `recentlyViewed` would do it.
  *
  * **Handles, not ids.** A saved product is addressed by its storefront handle, which is what the
@@ -160,8 +174,15 @@ function subscribeToWishlistStorage(reread: () => void): () => void {
  * ref alive and re-reading storage on every event. `release()` is the other half: `useWishlist()`
  * calls it from `onUnmounted`, and the last consumer leaving takes the listener with it.
  */
-export function createWishlistStore(): WishlistStore {
+export function createWishlistStore(options: { account?: WishlistAccount } = {}): WishlistStore {
   const items = ref<string[]>([]) as Ref<string[]>;
+  const source = ref<'browser' | 'account'>('browser');
+  const notice = ref<WishlistNotice | null>(null) as Ref<WishlistNotice | null>;
+  /** Product ids by handle, for the products the account answered or a caller named. */
+  const ids = new Map<string, string>();
+  /** The account's writes, one at a time in the shopper's order. */
+  let accountWrites: Promise<void> = Promise.resolve();
+  let signingIn: Promise<void> | null = null;
   /** Has storage been read into `items` yet — separate from whether anyone is listening. */
   let read = false;
   /** Live consumers, so the last one to unmount is the one that drops the listener. */
@@ -169,6 +190,8 @@ export function createWishlistStore(): WishlistStore {
   let unsubscribe: (() => void) | null = null;
 
   function reread(): void {
+    // Signed in, the list is the account's: another tab's browser list says nothing about it.
+    if (source.value === 'account') return;
     items.value = readStringList(WISHLIST_KEY);
   }
 
@@ -201,15 +224,133 @@ export function createWishlistStore(): WishlistStore {
     writeStringList(WISHLIST_KEY, next);
   }
 
+  /**
+   * Signed in: the list on screen changes now, the account a moment later. A refusal puts the
+   * handle back where it was and says so once; a full list says that instead.
+   */
+  function setOnAccount(handle: string, saved: boolean, productId?: string): void {
+    const account = options.account!;
+    const index = items.value.indexOf(handle);
+    items.value = saved ? [handle, ...items.value] : items.value.filter((h) => h !== handle);
+    if (productId) ids.set(handle, productId);
+    const undo = (failure: WishlistNotice): void => {
+      if (source.value !== 'account') return;
+      if (saved) items.value = items.value.filter((h) => h !== handle);
+      else if (!items.value.includes(handle)) {
+        const next = [...items.value];
+        next.splice(Math.min(index, next.length), 0, handle);
+        items.value = next;
+      }
+      notice.value = failure;
+    };
+    accountWrites = accountWrites.then(async () => {
+      try {
+        let id = ids.get(handle);
+        if (id === undefined) {
+          id = (await account.resolve([handle])).find(
+            (entry) => entry.handle === handle
+          )?.productId;
+          if (id === undefined) return undo({ kind: 'failed' });
+          ids.set(handle, id);
+        }
+        const result = saved ? await account.add(id) : await account.remove(id);
+        if (result.ok) return;
+        undo(
+          result.errorId === 'ACCOUNT_FAVOURITE_LIMIT'
+            ? { kind: 'full', limit: result.limit ?? null, atSignIn: false }
+            : { kind: 'failed' }
+        );
+      } catch {
+        undo({ kind: 'failed' });
+      }
+    });
+  }
+
+  async function addBrowserList(account: WishlistAccount): Promise<void> {
+    const listed = await account.list();
+    // An account that cannot say what it holds (an older platform, a failed read) gets nothing
+    // added, and the browser's list stays on screen.
+    if (!listed.ok) return;
+    const local = readStringList(WISHLIST_KEY);
+    const onAccount = new Set(listed.data.map((entry) => entry.handle));
+    const missing = local.filter((handle) => !onAccount.has(handle));
+    const added: WishlistEntry[] = [];
+    /** Handles not sent for a reason the next page may not have: they stay in the browser. */
+    let unsent: string[] = [];
+    if (missing.length > 0) {
+      let found: WishlistEntry[] = [];
+      try {
+        found = await account.resolve(missing);
+      } catch {
+        unsent = missing;
+      }
+      const byHandle = new Map(found.map((entry) => [entry.handle, entry]));
+      // Oldest first, so the product saved last here is the newest on the account too.
+      const queue = missing.flatMap((handle) => byHandle.get(handle) ?? []).reverse();
+      for (const [index, entry] of queue.entries()) {
+        const result = await account.add(entry.productId);
+        if (result.ok) {
+          added.unshift(entry);
+          continue;
+        }
+        if (result.errorId === 'ACCOUNT_FAVOURITE_LIMIT') {
+          notice.value = { kind: 'full', limit: result.limit ?? null, atSignIn: true };
+        } else {
+          unsent = queue.slice(index).map((rest) => rest.handle);
+        }
+        break;
+      }
+    }
+    // What was added, was on the account already, is over the limit or is no longer sold leaves the
+    // browser; anything saved here meanwhile stays, and the next page adds it.
+    const handled = new Set(local.filter((handle) => !unsent.includes(handle)));
+    writeStringList(
+      WISHLIST_KEY,
+      readStringList(WISHLIST_KEY).filter((handle) => !handled.has(handle))
+    );
+    for (const entry of [...added, ...listed.data]) ids.set(entry.handle, entry.productId);
+    source.value = 'account';
+    read = true;
+    items.value = [...new Set([...added, ...listed.data].map((entry) => entry.handle))];
+  }
+
+  function signIn(): Promise<void> {
+    const account = options.account;
+    if (account === undefined) return Promise.resolve();
+    signingIn ??= addBrowserList(account)
+      .catch(() => undefined)
+      .finally(() => {
+        signingIn = null;
+      });
+    return signingIn;
+  }
+
+  function signOut(): void {
+    if (source.value === 'browser') return;
+    source.value = 'browser';
+    ids.clear();
+    read = true;
+    reread();
+  }
+
   return {
     items,
     count: computed(() => items.value.length),
     hydrate,
     release,
+    source,
+    notice,
+    signIn,
+    signOut,
     has(handle) {
       return items.value.includes(handle);
     },
-    toggle(handle) {
+    toggle(handle, productId) {
+      if (source.value === 'account') {
+        const saved = !items.value.includes(handle);
+        setOnAccount(handle, saved, productId);
+        return saved;
+      }
       ensureRead();
       const saved = !items.value.includes(handle);
       // Newest first, like `recentlyViewed`: the wishlist page renders the list in order, and the
@@ -219,12 +360,20 @@ export function createWishlistStore(): WishlistStore {
       );
       return saved;
     },
-    remove(handle) {
+    remove(handle, productId) {
+      if (source.value === 'account') {
+        if (items.value.includes(handle)) setOnAccount(handle, false, productId);
+        return;
+      }
       ensureRead();
       if (!items.value.includes(handle)) return;
       write(items.value.filter((existing) => existing !== handle));
     },
     clear() {
+      if (source.value === 'account') {
+        for (const handle of [...items.value]) setOnAccount(handle, false);
+        return;
+      }
       ensureRead();
       if (items.value.length === 0) return;
       write([]);

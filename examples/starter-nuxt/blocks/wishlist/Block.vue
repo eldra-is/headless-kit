@@ -8,7 +8,9 @@
  * reorder it and edit its copy but cannot delete it: the header's heart and the product page's
  * toast both name `/wishlist`, and a page that could lose its list would break both.
  *
- * **The saved list is the shopper's own browser, not the store's data.** `useWishlist()` keeps
+ * **The saved list is the shopper's, not the store's data**: their browser's while signed out, their
+ * account's favourites while signed in (`createWishlistStore()`, which keeps handles either way, so
+ * nothing here differs; a removal names the product's id for the account). `useWishlist()` keeps
  * `items` empty until `onMounted` (the reasoning is on `createWishlistStore()`), so one prerendered
  * `wishlist/index.html` is served to every visitor, the server renders the empty state, the
  * browser's first render of that file is identical to it, and the saved products arrive a moment
@@ -237,7 +239,7 @@ const announcement = ref('');
 async function removeCard(handle: string): Promise<void> {
   const index = cards.value.findIndex((entry) => entry.item.handle === handle);
   const title = cards.value[index]?.product.title ?? handle;
-  wishlist.remove(handle);
+  wishlist.remove(handle, cards.value[index]?.item.productId);
   announcement.value = t('wishlist.removedNamed', { title, count: countLabel.value });
   await nextTick();
 

@@ -1,6 +1,7 @@
 import { createGatewayAccount, type StorefrontAccount } from './account';
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 import {
+  createCartAccessTokens,
   createCartSession,
   createCurrencyPreference,
   EldraHttpError,
@@ -18,6 +19,7 @@ import {
 } from './currency';
 import { createInFlightReads, type InFlightReads } from './inFlight';
 import { createHistoryStore, createWishlistStore } from './history';
+import { startAccountSync } from './accountSync';
 import {
   localizeFormDefinition,
   postToFormsEndpoint,
@@ -64,6 +66,8 @@ import type {
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
+  WishlistAccount,
+  WishlistEntry,
 } from './types';
 
 /**
@@ -1298,6 +1302,7 @@ function createGatewayCartOps(
   account?: Pick<StorefrontAccount, 'session' | 'checkoutHandoff'>
 ): CartOps {
   const session = createCartSession();
+  const tokens = createCartAccessTokens();
   let cartId = session.read();
   const checkoutUrl = ref<string | null>(null);
   // The cart and the language this has asked about, resolved or still in flight. Every add calls
@@ -1430,6 +1435,18 @@ function createGatewayCartOps(
       return mapCart(raw);
     },
     checkoutUrl,
+    cartId: () => cartId,
+    keep(id) {
+      if (id !== null) {
+        remember(id);
+        return;
+      }
+      if (cartId) tokens.forget(cartId);
+      session.forget();
+      cartId = null;
+      askedFor = null;
+      checkoutUrl.value = null;
+    },
     // A signed-in shopper's code is for the cart the link points at: `remember()` clears the link
     // whenever the cart changes, so a link on screen is always this cart's.
     ...(account
@@ -2339,6 +2356,53 @@ function withContentLocale(
   };
 }
 
+/**
+ * The account's favourites for the wishlist (`WishlistAccount`): the account keeps product ids, the
+ * wishlist shows handles, and the catalogue turns one into the other, 50 at a time like the volatile
+ * refresh. Only products the shop sells are answered, which is also how a handle saved before a
+ * product was taken off the shop is dropped at sign-in rather than sent.
+ */
+function createWishlistAccount(client: EldraClient, account: StorefrontAccount): WishlistAccount {
+  const entries = async (field: 'id' | 'slug', values: string[]): Promise<WishlistEntry[]> => {
+    const found: WishlistEntry[] = [];
+    for (const chunk of chunkIds(values)) {
+      const filter = inFilter(field, chunk);
+      if (filter.length === 0) continue;
+      const raw = (await client.catalog.listProducts({
+        pageSize: chunk.length,
+        filter: [...filter, STATUS_ACTIVE],
+      })) as unknown as RawProductList;
+      for (const row of raw.data ?? []) found.push({ handle: row.slug, productId: row.id });
+    }
+    return found;
+  };
+  return {
+    list: async () => {
+      const favourites = await account.favourites();
+      if (!favourites.ok) return favourites;
+      try {
+        const byId = new Map(
+          (
+            await entries(
+              'id',
+              favourites.data.map((favourite) => favourite.productId)
+            )
+          ).map((entry) => [entry.productId, entry])
+        );
+        return {
+          ok: true,
+          data: favourites.data.flatMap((favourite) => byId.get(favourite.productId) ?? []),
+        };
+      } catch {
+        return { ok: false, reason: 'failed' };
+      }
+    },
+    resolve: (handles) => entries('slug', handles),
+    add: (productId) => account.addFavourite(productId),
+    remove: (productId) => account.removeFavourite(productId),
+  };
+}
+
 export function createGatewayStorefront(
   rawClient: EldraClient,
   options: GatewayStorefrontOptions
@@ -2785,6 +2849,12 @@ export function createGatewayStorefront(
     },
   };
 
+  const wishlist = createWishlistStore({ account: createWishlistAccount(client, account) });
+  // Only a browser has a session, a kept cart and a saved list to keep in step.
+  if (typeof window !== 'undefined') {
+    startAccountSync({ account, cart: following.cart, wishlist });
+  }
+
   return {
     ready: ref(true),
     commerce: options.commerce ?? null,
@@ -2795,7 +2865,7 @@ export function createGatewayStorefront(
     search,
     orders,
     forms,
-    wishlist: createWishlistStore(),
+    wishlist,
     history: createHistoryStore(),
     account,
   };

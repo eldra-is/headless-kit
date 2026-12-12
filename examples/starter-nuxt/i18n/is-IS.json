@@ -523,7 +523,12 @@
     "drawerHintHelp": "Kaupendur opna hana með töskuhnappnum; hér sést ekkert fyrr en þeir gera það.",
     "drawerHintHosted": "Þemað opnar hana þegar á öllum síðum, svo þessi hluti gerir ekkert og má fjarlægja.",
     "loadFailed": "Ekki tókst að sækja körfuna.",
-    "tryAgain": "Reyna aftur"
+    "tryAgain": "Reyna aftur",
+    "leftOutTitle": "Sumum vörum af aðganginum þínum var ekki bætt í körfuna",
+    "leftOutUnavailable": "Ekki lengur til sölu: {items}.",
+    "leftOutStock": "Ekki nóg til á lager: {items}.",
+    "leftOutCurrency": "Ekki til sölu í gjaldmiðli körfunnar: {items}.",
+    "leftOutOther": "Ekki hægt að bæta við: {items}."
   },
   "wishlist": {
     "saved": "Vistað á óskalista",
@@ -538,7 +543,10 @@
     "emptyText": "Ýttu á hjartað á vöru til að vista hana hér til síðari tíma.",
     "continueShopping": "Halda áfram að versla",
     "editorHintLabel": "Vistaðar vörur birtast hér",
-    "editorHintHelp": "Hver gestur sér sinn eigin óskalista; ekkert er vistað í ritlinum."
+    "editorHintHelp": "Hver gestur sér sinn eigin óskalista; ekkert er vistað í ritlinum.",
+    "fullAtSignIn": "Óskalistinn þinn er fullur, svo sumum vörum sem voru vistaðar í þessu tæki var ekki bætt við.",
+    "full": "Óskalistinn þinn er fullur. Fjarlægðu vöru til að vista þessa.",
+    "changeFailed": "Ekki tókst að breyta óskalistanum. Reyndu aftur."
   },
   "order": {
     "number": "Pöntun {number}",

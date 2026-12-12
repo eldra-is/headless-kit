@@ -36,7 +36,7 @@ export type AccountFailure =
 
 export type AccountResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: AccountFailure; errorId?: string; field?: string };
+  | { ok: false; reason: AccountFailure; errorId?: string; field?: string; limit?: number };
 
 export interface AccountCustomer {
   id: string;
@@ -110,6 +110,44 @@ export interface AccountCard {
   expiryMonth: number;
   /** Four digits; 0 when unknown. */
   expiryYear: number;
+}
+
+/** A product the person keeps on their account's favourites (the theme's wishlist, signed in). */
+export interface AccountFavourite {
+  productId: string;
+  /** The variant they chose; `null` when they kept the product alone. */
+  variantId: string | null;
+  addedAt: string;
+}
+
+/** Why a line of the account's cart was not added at sign-in. */
+export type AccountCartLeftOutReason =
+  | 'NOT_SOLD_IN_CURRENCY'
+  | 'UNAVAILABLE'
+  | 'INSUFFICIENT_STOCK';
+
+/** A line of the account's cart that sign-in could not add to the cart on screen. */
+export interface AccountCartLeftOut {
+  productId: string;
+  variantId: string;
+  quantity: number;
+  title: string;
+  /** One of `AccountCartLeftOutReason`, or a reason a newer platform added, as it came. */
+  reason: string;
+}
+
+/**
+ * What the sign-in's cart step answered (`POST /account/v1/cart/merge`, docs/my-account.md,
+ * "Favourites and the cart at sign-in"). `cartId` is the cart to keep using: the one sent, or the
+ * account's own when none was sent; `null` when none was sent and the account has none.
+ */
+export interface AccountCartMerge {
+  cartId: string | null;
+  /** The account's other cart was merged into this one and closed. */
+  merged: boolean;
+  /** An order is waiting for payment on one of the two carts, so nothing was merged. */
+  paymentPending: boolean;
+  leftOut: AccountCartLeftOut[];
 }
 
 export type AccountOrderKind = 'ORDER' | 'SALES_ORDER';
@@ -223,6 +261,23 @@ export interface StorefrontAccount {
    * (`app/storefront/checkout.ts`); a block has no reason to.
    */
   checkoutHandoff(cartId: string, options?: { signal?: AbortSignal }): Promise<string | null>;
+  /** The person's favourites, newest first; a product the shop no longer sells is left out. */
+  favourites(): Promise<AccountResult<AccountFavourite[]>>;
+  /**
+   * Keeps a product (idempotent). A new one on a full list is `conflict` with `errorId`
+   * `ACCOUNT_FAVOURITE_LIMIT` and the list's `limit`.
+   */
+  addFavourite(productId: string, variantId?: string): Promise<AccountResult<AccountFavourite>>;
+  /** Takes a product off; succeeds when it was not on the list. */
+  removeFavourite(productId: string): Promise<AccountResult<null>>;
+  /**
+   * The cart step of a sign-in, for the active customer: `cartId` is the cart on screen (its token
+   * goes with it), `null` when there is none. The sign-in sync (`./accountSync.ts`) calls it; a
+   * block has no reason to. Refusals keep their `errorId`: `CART_NOT_FOUND`, `CART_ACCESS_DENIED`,
+   * `CART_CUSTOMER_UNAVAILABLE`, `CART_CUSTOMER_PRICES_OFF`, `CART_MERGE_UNAVAILABLE`,
+   * `CART_PRICES_UNAVAILABLE`.
+   */
+  mergeCart(cartId: string | null): Promise<AccountResult<AccountCartMerge>>;
 }
 
 /** The orders a page lists at once. */
@@ -262,7 +317,12 @@ export function accountFailure(caught: unknown): Extract<AccountResult<never>, {
   if (!(caught instanceof EldraHttpError)) return { ok: false, reason: 'failed' };
   const errorId = caught.errorId;
   const field = typeof caught.errors?.field === 'string' ? caught.errors.field : undefined;
-  const detail = { ...(errorId ? { errorId } : {}), ...(field ? { field } : {}) };
+  const limit = typeof caught.errors?.limit === 'number' ? caught.errors.limit : undefined;
+  const detail = {
+    ...(errorId ? { errorId } : {}),
+    ...(field ? { field } : {}),
+    ...(limit === undefined ? {} : { limit }),
+  };
   const reason: AccountFailure = (() => {
     if (caught.status === 401) return 'signed-out';
     if (errorId === 'FEATURE_DISABLED') return 'unavailable';
@@ -361,6 +421,36 @@ export function mapCard(raw: unknown): AccountCard {
     last4: text(record.last4),
     expiryMonth: number(record.expiryMonth),
     expiryYear: number(record.expiryYear),
+  };
+}
+
+export function mapFavourite(raw: unknown): AccountFavourite {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  return {
+    productId: text(record.productId),
+    variantId: text(record.variantId) || null,
+    addedAt: text(record.addedAt),
+  };
+}
+
+export function mapCartMerge(raw: unknown): AccountCartMerge {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const cart = record.cart as Record<string, unknown> | undefined;
+  const leftOut = Array.isArray(record.leftOut) ? record.leftOut : [];
+  return {
+    cartId: text(cart?.id) || null,
+    merged: record.merged === true,
+    paymentPending: record.paymentPending === true,
+    leftOut: leftOut.map((entry) => {
+      const line = (entry ?? {}) as Record<string, unknown>;
+      return {
+        productId: text(line.productId),
+        variantId: text(line.variantId),
+        quantity: number(line.quantity),
+        title: text(line.title),
+        reason: text(line.reason),
+      };
+    }),
   };
 }
 
@@ -667,5 +757,32 @@ export function createGatewayAccount(
       if (!options.available || session.value?.signedIn !== true) return null;
       return sessions.checkoutHandoff(cartId, handoffOptions);
     },
+    // Favourites are the person's own, whichever customer they act for, so no `X-Customer-Id`.
+    favourites: () =>
+      call(async () => {
+        const answer = (await client.account.favourites()) as { data?: unknown[] };
+        return (answer?.data ?? []).map(mapFavourite);
+      }),
+    addFavourite: (productId, variantId) =>
+      call(async () =>
+        mapFavourite(
+          await client.account.addFavourite(productId, variantId ? { variantId } : undefined)
+        )
+      ),
+    removeFavourite: (productId) =>
+      call(async () => {
+        await client.account.deleteFavourite(productId);
+        return null;
+      }),
+    // The cart is the active customer's, so this one carries `X-Customer-Id`.
+    mergeCart: (cartId) =>
+      call(async () =>
+        mapCartMerge(
+          await client.account.mergeCart(
+            { ...(cartId ? { cartId } : {}), locale: options.locale() },
+            context()
+          )
+        )
+      ),
   };
 }
