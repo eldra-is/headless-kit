@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.17](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.16...sdk-v0.5.17) (2026-12-12)
+
+
+### Bug Fixes
+
+* **sdk:** WS-1962 send is_IS as is-IS to the sign-in page ([#273](https://github.com/eldra-is/headless-kit/issues/273)) ([eb091f9](https://github.com/eldra-is/headless-kit/commit/eb091f9f4dc1041fc6a906015ce07b4d313af7aa))
+
 ## [0.5.16](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.15...sdk-v0.5.16) (2026-12-12)
 
 
