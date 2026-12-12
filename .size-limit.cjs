@@ -80,7 +80,8 @@ module.exports = [
     // `withCheckoutHandoff`; WS-1903) to 8.76 kB. The account's favourites and cart merge
     // (WS-1913, WS-1912) take it to 8.88 kB, and sending `ui_locales` as a BCP 47 tag
     // (`toLanguageTag`; WS-1962) to 8.97 kB.
-    limit: '9 kB',
+    // `createAddressLookup` and its readiness rules (WS-1933) take it to 9.43 kB.
+    limit: '9.5 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
@@ -276,12 +277,12 @@ module.exports = [
   // and radio cards that carry their own focus ring: main measured at 179.996 kB, this at 180.26 kB.
   // Raised 181 kB -> 182 kB for `ProductCard`'s one markup in every currency (WS-1943: its sale
   // badge and sold-in-currency parts, and the sdk's percent-off and sold markers): 180.72 kB before,
-  // 181.44 kB with them.
+  // 181.44 kB with them. `AddressFields` and `useAddressAutofill` (WS-1933) take it to 182.71 kB.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '182 kB',
+    limit: '183 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still
