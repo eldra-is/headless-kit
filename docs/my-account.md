@@ -127,7 +127,7 @@ Its types come from the generated contract, like every other response.
 | `deleteAddress(id)`                           | `DELETE /account/v1/addresses/{addressId}`  |
 | `cards()`                                     | `GET /account/v1/cards`                     |
 | `deleteCard(id)`                              | `DELETE /account/v1/cards/{cardId}`         |
-| `orders({ kind, page, pageSize })`            | `GET /account/v1/orders`                    |
+| `orders({ kind, page, pageSize, site })`      | `GET /account/v1/orders`                    |
 | `order(id)`                                   | `GET /account/v1/orders/{orderId}`          |
 | `requestPasswordMail()`                       | `POST /account/v1/password`                 |
 | `signOutEverywhere()`                         | `POST /account/v1/sign-out-everywhere`      |
@@ -155,6 +155,14 @@ offered at checkout. Cards are the person's own, not a customer's, so they take 
 business customer's orders on account, read one at a time with `salesOrders.get(id)`. A login that
 buys for several companies names the one it acts for with an `X-Customer-Id` header. Every answer is
 `Cache-Control: private, no-store`.
+
+An organisation with several websites shares one sign-in, so a customer's orders from every website
+are theirs. `site: 'CURRENT'` lists only the orders bought on the website the request is on (the
+platform knows it from the host the site router serves, never from anything the page sends) and the
+orders that record no website: purchases in the shop, orders from before orders recorded their
+website, and orders placed outside a website. `site: 'ALL'` (the default) lists every order. On a
+host that is no website, `CURRENT` lists every order too. The starter's `account-orders` block asks
+for `CURRENT`.
 
 Refusals are `EldraHttpError`s; branch on `errorId`:
 
@@ -355,13 +363,13 @@ module's own content client uses it, and so does the starter's commerce client
 The starter seeds five pages, each a header, one account block (its node locked, so it cannot be
 deleted) and a footer:
 
-| Path                  | Block               | What it is                                                                                 |
-| --------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
-| `/sign-in`            | `account-sign-in`   | A sign-in button to the platform, and who is signed in once they are.                      |
-| `/account`            | `account-profile`   | Details (edit names and a consumer's phone), saved cards, password mail, sign out, delete. |
-| `/account-orders`     | `account-orders`    | Orders newest first, ten to a page; a business login gets a tab for orders on account.     |
-| `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.     |
-| `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.               |
+| Path                  | Block               | What it is                                                                                         |
+| --------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| `/sign-in`            | `account-sign-in`   | A sign-in button to the platform, and who is signed in once they are.                              |
+| `/account`            | `account-profile`   | Details (edit names and a consumer's phone), saved cards, password mail, sign out, delete.         |
+| `/account-orders`     | `account-orders`    | This site's orders newest first, ten to a page; a business login gets a tab for orders on account. |
+| `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.             |
+| `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.                       |
 
 Page slugs are one path segment, which is why the account's pages are `account-…` and an order is
 read from the query: one prerendered file serves every order. The header's Account link (the

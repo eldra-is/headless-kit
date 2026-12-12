@@ -133,6 +133,25 @@ describe('createGatewayAccount', () => {
     expect(requests[0]!.headers.get('X-Customer-Id')).toBe('cust-2');
   });
 
+  it("lists this site's orders, and a business customer's sales orders whole (WS-1919)", async () => {
+    const { client, requests } = gateway(() => ({ data: [], meta: { page: 1, totalPages: 0 } }));
+    const account = createGatewayAccount(client, {
+      available: true,
+      locale: () => 'is-IS',
+      session: sessions(),
+    });
+
+    await account.orders('ORDER', 1);
+    await account.orders('SALES_ORDER', 1);
+
+    expect(requests[0]!.url).toBe(
+      'https://shop.example/_eldra/api/account/v1/orders?kind=ORDER&page=1&pageSize=10&site=CURRENT'
+    );
+    expect(requests[1]!.url).toBe(
+      'https://shop.example/_eldra/api/account/v1/orders?kind=SALES_ORDER&page=1&pageSize=10'
+    );
+  });
+
   it('reads a sales order through the sales order route', async () => {
     const { client, requests } = gateway(() => ({ id: 'so-1', orderNumber: 9, lines: [] }));
     const account = createGatewayAccount(client, {
