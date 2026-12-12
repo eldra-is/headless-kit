@@ -12,6 +12,8 @@ import {
   addImports,
   addPlugin,
   addServerHandler,
+  addServerPlugin,
+  addTemplate,
   addVitePlugin,
   createResolver,
   defineNuxtModule,
@@ -92,6 +94,7 @@ import { listAllEntries } from './runtime/resolveRoute';
 import { prerenderMemoStats } from './runtime/prerenderMemo';
 import { createLiveIdsCollector, type PrerenderedRoute } from './runtime/liveIds';
 import { clearPrerenderMemo } from './runtime/prerenderMemoState';
+import { clearPrerenderReadCache, prerenderReadCacheStats } from './runtime/prerenderReadCache';
 import { readSeo } from './runtime/seo';
 import { readSiteIcons, resolveSiteIcons } from './runtime/siteIcons';
 import {
@@ -410,6 +413,21 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // A currency copy's render: before Nuxt's router, so the app sees the visitor's own path.
     addPlugin(resolver.resolve('./runtime/currencyPagesPlugin'));
     addPlugin(resolver.resolve('./runtime/plugin'));
+    // The build's read cache (`./runtime/prerenderReadCache.ts`): a prerender reads each public
+    // gateway URL once. A plugin written into the build directory, so Nitro bundles it and decides
+    // `import.meta.prerender` itself (a runtime file of this package may be loaded unbundled).
+    const readCachePlugin = addTemplate({
+      filename: 'eldra/prerender-read-cache.mjs',
+      write: true,
+      getContents: () =>
+        [
+          `import { installPrerenderReadCache } from ${JSON.stringify(resolver.resolve('./runtime/prerenderReadCache'))};`,
+          'export default function eldraPrerenderReadCache() {',
+          `  if (import.meta.prerender) installPrerenderReadCache(${JSON.stringify(options.gatewayUrl)});`,
+          '}',
+        ].join('\n'),
+    });
+    addServerPlugin(readCachePlugin.dst);
     addServerHandler({
       route: VISITOR_COUNTRY_PATH,
       method: 'get',
@@ -740,6 +758,13 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
             // oxlint-disable-next-line no-console -- the build's one-line read count, no data
             console.info(`[eldra] prerender shared reads: ${loads} made, ${hits} avoided`);
           }
+          const reads = prerenderReadCacheStats();
+          if (reads.fetched + reads.hits > 0) {
+            // oxlint-disable-next-line no-console -- the build's one-line read count, no data
+            console.info(
+              `[eldra] prerender read cache: ${reads.fetched} gateway reads, ${reads.hits} answered from the build's cache`
+            );
+          }
           writeSiteIconFiles(nitro.options.output.publicDir);
           writeCrawlFiles(nitro.options.output.publicDir);
           writeRedirects(nitro.options.output.publicDir);
@@ -748,6 +773,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         // at its end how many reads it shared (counts only, no URL or content).
         nitro.hooks.hook('prerender:init', () => {
           clearPrerenderMemo();
+          clearPrerenderReadCache();
           liveIds.clear();
         });
         // Every prerendered page's live value markers, for `.eldra/live-ids.json`.

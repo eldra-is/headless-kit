@@ -1437,7 +1437,8 @@ against a mock gateway that fails exactly one read.
 `x-nitro-prerender` header, and rendering that payload resolves the route against the gateway a
 second time — so 84 locale routes are roughly 168 resolutions, and a build fails if any one of them
 cannot be answered. A gateway that is merely under load is handled by the clients' own retry, below;
-`nitro.prerender.concurrency` is **not** the knob for it, because Nitro's default is already 1.
+`nitro.prerender.concurrency` is **not** the knob for it: Nuxt already renders four routes per CPU,
+and the build's read cache keeps the reads from growing with them.
 
 ### When the gateway rate-limits the build
 
@@ -1463,10 +1464,11 @@ genuinely narrower than the build. Then, in order:
    off, which is what you want if a build should fail fast rather than wait. The policy is carried
    in the public runtime config, and the storefront plugin passes it to its own `@eldrajs/sdk`
    client, so one setting covers both halves of the build.
-2. **Leave `nitro.prerender.concurrency` alone unless you have raised it.** Nitro's default is
-   already **1** — one route rendered at a time — so there is nothing to lower here, and this
-   theme's `nuxt.config.ts` deliberately does not set it. Raising it is what makes a rate limit
-   likelier, not a build faster.
+2. **Leave `nitro.prerender.concurrency` alone.** Nuxt sets it to four routes per CPU
+   (`cpus().length * 4`: 16 on Eldra's 4-vCPU build machine), and with the build's read cache
+   (`@eldrajs/theme-nuxt`'s README) a route re-reads nothing another route already read, so the
+   number of reads no longer grows with the routes in flight. Lowering it makes a build slower,
+   not a rate limit less likely.
 3. **Ask for a higher limit for the build's address** rather than reaching for
    `failOnError: false`, which buys a green build by shipping an artifact with pages missing.
 
@@ -1475,9 +1477,9 @@ also the one thing nobody can see from the outside, so it is worth knowing the a
 `Retry-After` is honoured up to a minute — `maxDelayMs` caps the _computed_ backoff and **not** a
 wait the gateway asked for — so four waits on a rate limit that keeps asking for a minute is about
 four minutes on **one** read. Nitro then re-renders a route whose response was not 200 up to
-`prerender.retry` (3) more times, and with `concurrency: 1` nothing else is rendered meanwhile, so a
-sustained rate limit can hold a single route for something like a quarter of an hour with no output
-and no error. If a build has gone quiet and the gateway is the suspect, `{ attempts: 0 }` is the
+`prerender.retry` (3) more times, and every route in flight is waiting on the same limit, so a
+sustained rate limit can hold a whole batch of routes for something like a quarter of an hour with
+no output and no error. If a build has gone quiet and the gateway is the suspect, `{ attempts: 0 }` is the
 fail-fast lever: it restores the old behaviour — one request, and the `429` surfaces — so the build
 fails in seconds and names the route.
 

@@ -86,6 +86,24 @@ describe('theme-nuxt nuxi generate', () => {
   });
 
   /**
+   * **Each public read once per build (WS-1935).** Every route, locale and currency copy reads the
+   * same product, route template and lists; the build's read cache answers the repeats, so the
+   * gateway sees each distinct read once and the log says how many were answered from memory.
+   */
+  it('reads each identical public gateway URL once, and logs the read cache counts', () => {
+    const lines = buildOutput.split('\n').filter((line) => line.includes('prerender read cache'));
+    expect(lines).toHaveLength(1);
+    const counts = /: (\d+) gateway reads, (\d+) answered from the build's cache$/.exec(lines[0]!);
+    expect(counts).not.toBeNull();
+    expect(Number(counts![2])).toBeGreaterThan(0);
+    // The product page is rendered four times (two locales, each with a EUR copy) from one read
+    // per locale: the default page's and the copy's are the same URL.
+    expect(
+      gateway.requests.filter((request) => request === '/catalog/v1/products/merino-crew?locale=is')
+    ).toHaveLength(1);
+  });
+
+  /**
    * **Every content path, once per locale.** The organisation serves `is` at `/` and `en-US` under
    * a prefix (`test/mockGateway.ts`), so each path the discovery pass found has to exist twice —
    * static pages, the dynamic article, and the catalog-backed product alike. If the fan-out ever
@@ -1352,13 +1370,19 @@ describe('theme-nuxt nuxi generate: currency pages', () => {
   /**
    * Nuxt shares a `useAsyncData` key's answer between prerendered pages, and a copy's keys are the
    * default page's: a copy that read nothing of its own would be built from the default currency's
-   * catalog answers.
+   * catalog answers. The copy renders its own data: Nuxt's shared prerender data is scoped to the
+   * copy's currency, and the gateway read below it is answered by the build's read cache (one
+   * network read per URL, test above), so what proves it is the copy's own rendered product.
    */
   it('reads a copy’s content itself, never from a default-currency page', () => {
-    const reads = gateway.requests.filter(
-      (request) => request === '/catalog/v1/products/merino-crew?locale=is'
-    );
-    expect(reads.length).toBeGreaterThanOrEqual(2);
+    const copy = readFileSync(output('_c/EUR/products/merino-crew/index.html'), 'utf8');
+    expect(copy).toContain('Merino crew');
+    const json = /<script[^>]*id="__NUXT_DATA__"[^>]*>([^<]*)<\/script>/.exec(copy)?.[1];
+    const data = JSON.parse(json ?? '[]') as unknown[];
+    const holder = data.find(
+      (value) => typeof value === 'object' && value !== null && '$seldra-page-currency' in value
+    ) as Record<string, number> | undefined;
+    expect(holder === undefined ? undefined : data[holder['$seldra-page-currency']!]).toBe('EUR');
   });
 
   it('keeps copies out of the sitemap', () => {
