@@ -29,6 +29,29 @@ describe('locale key parity', () => {
   });
 });
 
+function flattenEntries(value: Record<string, unknown>, prefix = ''): Array<[string, string]> {
+  return Object.entries(value).flatMap(([key, child]) => {
+    const path = prefix === '' ? key : `${prefix}.${key}`;
+    return typeof child === 'string'
+      ? [[path, child] as [string, string]]
+      : flattenEntries(child as Record<string, unknown>, path);
+  });
+}
+
+// `eldra-theme init` copies these catalogues into every new theme: a message naming the demo store
+// puts Northwind on a real shop's newsletter box.
+describe('the theme messages', () => {
+  it.each([
+    ['en-US', enUS],
+    ['is-IS', isIS],
+  ])('%s never names the demo store', (_locale, messages) => {
+    const named = flattenEntries(messages as Record<string, unknown>).filter(([, text]) =>
+      /northwind/i.test(text)
+    );
+    expect(named).toEqual([]);
+  });
+});
+
 /**
  * Mounts a harness whose `setup()` calls `useI18n()` — the same call every block makes — against
  * an `i18n` instance installed with the starter's own two locale files and `fallbackLocale: 'en-US'`

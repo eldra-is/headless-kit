@@ -164,7 +164,7 @@ describe('newsletter block', () => {
     const input = wrapper.find('input[type="email"]');
     expect(input.exists()).toBe(true);
     expect(input.attributes('autocomplete')).toBe('email');
-    expect(input.attributes('placeholder')).toBe(mock.placeholder);
+    expect(input.attributes('placeholder')).toBe(renderedMessage(enUS.newsletter.emailPlaceholder));
 
     const id = input.attributes('id');
     expect(id).toBeTruthy();

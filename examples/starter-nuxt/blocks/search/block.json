@@ -20,7 +20,7 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "helpText": "Optional, e.g. \"Search the shop\". Use {query} for the shopper's search text. Hidden in field-only."
+      "helpText": "Use {query} for the shopper's search text. Empty shows \"Results for {query}\" in the visitor's language, or \"What are you looking for?\" before they search. Hidden in field-only."
     },
     {
       "fieldId": "placeholder",

@@ -57,7 +57,11 @@ function translatedTexts(apiId: string): Map<string, string> {
   const texts = new Map<string, string>();
   for (const key of keys) {
     const text = english.get(key);
-    if (text !== undefined && text.trim() !== '') texts.set(text.trim(), key);
+    if (text === undefined || text.trim() === '') continue;
+    // As written in the catalogue, `{query}` placeholder and all, and as it reads: vue-i18n's
+    // literal syntax (`name{'@'}example.com`) prints the bare character.
+    texts.set(text.trim(), key);
+    texts.set(text.replace(/\{'([^']*)'\}/g, '$1').trim(), key);
   }
   return texts;
 }

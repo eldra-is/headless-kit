@@ -1,6 +1,5 @@
 {
   "variant": "results-page",
-  "heading": "Results for “{query}”",
   "placeholder": "Search knitwear, ceramics, journal…",
   "types": [{ "type": "products" }, { "type": "journal" }, { "type": "pages" }],
   "suggestionsPerGroup": "3",

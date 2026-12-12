@@ -38,8 +38,7 @@
       "apiId": "search",
       "id": "search-results",
       "data": {
-        "variant": "results-page",
-        "heading": "Results for “{query}”"
+        "variant": "results-page"
       }
     },
     {

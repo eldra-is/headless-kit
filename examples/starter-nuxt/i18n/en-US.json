@@ -175,7 +175,7 @@
     "subscribe": "Subscribe",
     "subscribing": "Subscribing…",
     "successTitle": "You're on the list",
-    "consentCheckboxLabel": "I'd like to receive emails from Northwind Goods",
+    "consentCheckboxLabel": "Yes, send me news and offers by email",
     "invalidEmail": "Enter a full email address, like name{'@'}example.com",
     "failed": "We couldn't sign you up just now. Please try again in a minute.",
     "consentRequired": "Tick the box to join the list",
@@ -329,7 +329,7 @@
     "richTextTableLabel": "Table"
   },
   "trust": {
-    "title": "Why shop with Northwind",
+    "title": "Why shop with us",
     "scrollRegion": "Why shop with us, scrolls sideways",
     "payments": "Accepted payment methods",
     "visa": "Visa",
@@ -476,8 +476,6 @@
     "didYouMean": "Did you mean {suggestion}?",
     "popularSearches": "Popular searches",
     "customersLove": "Customers love these",
-    "headingHintLabel": "Add a heading",
-    "headingHintHelp": "Optional, e.g. \"Search the shop\"",
     "popularHintLabel": "Add popular searches",
     "popularHintHelp": "Shown under the field and on the no-results page."
   },

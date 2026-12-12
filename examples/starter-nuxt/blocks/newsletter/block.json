@@ -41,7 +41,7 @@
       "name": "Placeholder",
       "type": "string",
       "localized": true,
-      "helpText": "An example, never an instruction. Defaults to \"name@example.com\" when unset."
+      "helpText": "An example, never an instruction. Empty shows \"name@example.com\" in the visitor's language."
     },
     {
       "fieldId": "buttonLabel",

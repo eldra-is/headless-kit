@@ -4786,7 +4786,7 @@
           "name": "Placeholder",
           "type": "string",
           "localized": true,
-          "helpText": "An example, never an instruction. Defaults to \"name@example.com\" when unset."
+          "helpText": "An example, never an instruction. Empty shows \"name@example.com\" in the visitor's language."
         },
         {
           "fieldId": "buttonLabel",
@@ -4946,7 +4946,6 @@
         "variant": "centered",
         "heading": "Letters from the workshop",
         "text": "New makers, restocks and first pick of our seconds sales, once a month. Take 10% off your first order when you join.",
-        "placeholder": "name@example.com",
         "consent": {
           "type": "doc",
           "content": [
@@ -6358,7 +6357,7 @@
           "type": "string",
           "isTitle": true,
           "localized": true,
-          "helpText": "Optional, e.g. \"Search the shop\". Use {query} for the shopper's search text. Hidden in field-only."
+          "helpText": "Use {query} for the shopper's search text. Empty shows \"Results for {query}\" in the visitor's language, or \"What are you looking for?\" before they search. Hidden in field-only."
         },
         {
           "fieldId": "placeholder",
@@ -6456,7 +6455,6 @@
       ],
       "mock": {
         "variant": "results-page",
-        "heading": "Results for “{query}”",
         "placeholder": "Search knitwear, ceramics, journal…",
         "types": [
           {
@@ -8962,8 +8960,7 @@
         {
           "type": "search",
           "data": {
-            "variant": "results-page",
-            "heading": "Results for “{query}”"
+            "variant": "results-page"
           },
           "required": true
         },
@@ -9559,7 +9556,7 @@
         "newsletter.subscribe": "Subscribe",
         "newsletter.subscribing": "Subscribing…",
         "newsletter.successTitle": "You're on the list",
-        "newsletter.consentCheckboxLabel": "I'd like to receive emails from Northwind Goods",
+        "newsletter.consentCheckboxLabel": "Yes, send me news and offers by email",
         "newsletter.invalidEmail": "Enter a full email address, like name{'@'}example.com",
         "newsletter.failed": "We couldn't sign you up just now. Please try again in a minute.",
         "newsletter.consentRequired": "Tick the box to join the list",
@@ -9689,7 +9686,7 @@
         "richTextBlock.bodyHintLabel": "Start writing",
         "richTextBlock.bodyHintHelp": "Type / for headings, lists, quotes and links.",
         "richTextBlock.richTextTableLabel": "Table",
-        "trust.title": "Why shop with Northwind",
+        "trust.title": "Why shop with us",
         "trust.scrollRegion": "Why shop with us, scrolls sideways",
         "trust.payments": "Accepted payment methods",
         "trust.visa": "Visa",
@@ -9822,8 +9819,6 @@
         "search.didYouMean": "Did you mean {suggestion}?",
         "search.popularSearches": "Popular searches",
         "search.customersLove": "Customers love these",
-        "search.headingHintLabel": "Add a heading",
-        "search.headingHintHelp": "Optional, e.g. \"Search the shop\"",
         "search.popularHintLabel": "Add popular searches",
         "search.popularHintHelp": "Shown under the field and on the no-results page.",
         "cart.title": "Your cart",
@@ -10316,7 +10311,7 @@
         "newsletter.subscribe": "Skrá mig",
         "newsletter.subscribing": "Skrái mig…",
         "newsletter.successTitle": "Skráning tókst",
-        "newsletter.consentCheckboxLabel": "Ég vil fá tölvupóst frá Northwind Goods",
+        "newsletter.consentCheckboxLabel": "Já, ég vil fá fréttir og tilboð í tölvupósti",
         "newsletter.invalidEmail": "Sláðu inn fullt netfang, t.d. nafn{'@'}dæmi.is",
         "newsletter.failed": "Skráning tókst ekki núna. Reyndu aftur eftir smástund.",
         "newsletter.consentRequired": "Hakaðu í reitinn til að skrá þig á listann",
@@ -10446,7 +10441,7 @@
         "richTextBlock.bodyHintLabel": "Byrjaðu að skrifa",
         "richTextBlock.bodyHintHelp": "Sláðu inn skástrik (/) til að fá fyrirsagnir, lista, tilvitnanir og tengla.",
         "richTextBlock.richTextTableLabel": "Tafla",
-        "trust.title": "Af hverju versla hjá Northwind",
+        "trust.title": "Af hverju að versla hjá okkur",
         "trust.scrollRegion": "Af hverju versla hjá okkur, skrunar til hliðar",
         "trust.payments": "Samþykktar greiðsluleiðir",
         "trust.visa": "Visa",
@@ -10579,8 +10574,6 @@
         "search.didYouMean": "Áttir þú við {suggestion}?",
         "search.popularSearches": "Vinsælar leitir",
         "search.customersLove": "Viðskiptavinir elska þetta",
-        "search.headingHintLabel": "Bættu við fyrirsögn",
-        "search.headingHintHelp": "Valfrjálst, t.d. „Leita í versluninni“",
         "search.popularHintLabel": "Bættu við vinsælum leitum",
         "search.popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
         "cart.title": "Karfan þín",
