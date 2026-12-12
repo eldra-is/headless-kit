@@ -668,6 +668,11 @@ const products = storeWideScope.value
 const items = computed(() => products.data.value?.items ?? []);
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/**
+ * The currency the price filter is in: the shopper's, which the list is read in and its price facet
+ * answered in (WS-1956), else the store's. Its fields, chips and default step follow it.
+ */
+const filterCurrency = computed(() => shopperCurrency.value ?? money.currency.value);
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
 const cardCurrencies = useProductCardCurrencies();
 const total = computed(() => products.data.value?.total ?? 0);
@@ -1003,7 +1008,7 @@ function facetViewFor(
     // The author's step is in the store's own currency; in another one it falls back (WS-1956).
     const inOwnCurrency = storefront.currency.requested.value === undefined;
     if (inOwnCurrency && typeof own === 'number' && Number.isFinite(own) && own > 0) return own;
-    return fitPriceStep(defaultPriceStep(money.currency.value), priceSpan.value);
+    return fitPriceStep(defaultPriceStep(filterCurrency.value), priceSpan.value);
   });
 
   const expandedFilterRows = computed<Array<FilterField & { source: FilterSource }>>(() => {
@@ -1854,7 +1859,7 @@ function hrefForPage(page: number): string {
               show-applied
               :facets="filterFacets"
               :model-value="panelSelection"
-              :currency="money.currency.value"
+              :currency="filterCurrency"
               :id-prefix="`collection-grid-sidebar-${uid}`"
               @change="onPanelChange"
               @clear="onPanelClear"
@@ -1921,7 +1926,7 @@ function hrefForPage(page: number): string {
                       :label="facet.label"
                       :facets="popoverFacets(facet)"
                       :model-value="panelSelection"
-                      :currency="money.currency.value"
+                      :currency="filterCurrency"
                       :id-prefix="`collection-grid-bar-${uid}-${facet.id}`"
                       :classes="BAR_PANEL_CLASSES"
                       @change="onPanelChange"
@@ -2236,7 +2241,7 @@ function hrefForPage(page: number): string {
             show-applied
             :facets="drawerView.filterFacets.value"
             :model-value="pendingPanelSelection"
-            :currency="money.currency.value"
+            :currency="filterCurrency"
             :result-count="pendingTotal"
             :id-prefix="`collection-grid-drawer-${uid}`"
             :classes="{ foot: 'hidden' }"

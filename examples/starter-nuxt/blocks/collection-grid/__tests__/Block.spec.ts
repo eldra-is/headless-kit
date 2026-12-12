@@ -1219,10 +1219,15 @@ describe('collection-grid block', () => {
       await vi.waitFor(() => expect(source.currency.active.value).toBe('EUR'));
       const wrapper = mountGrid(mock, { source });
       await flushPromises();
-      expect(wrapper.findAll('[role="slider"]').length).toBeGreaterThan(0);
+      const sliders = (): string[] =>
+        wrapper.findAll('[role="slider"]').map((thumb) => thumb.attributes('aria-valuetext') ?? '');
+      expect(sliders().length).toBeGreaterThan(0);
+      // Labelled in the shopper's currency, as the facet it spans is (not the store's).
+      for (const text of sliders()) expect(text).toMatch(/€|EUR/);
       source.currency.choose('USD');
       await flushPromises();
-      expect(wrapper.findAll('[role="slider"]').length).toBeGreaterThan(0);
+      expect(sliders().length).toBeGreaterThan(0);
+      for (const text of sliders()) expect(text).toMatch(/\$|USD/);
     });
 
     /** `priceSlider` off: the two typed fields alone, which is what a store whose prices sit in a
