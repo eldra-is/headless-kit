@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.26](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.25...vue-v0.1.26) (2026-12-12)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.14
+
 ## [0.1.25](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.24...vue-v0.1.25) (2026-12-12)
 
 

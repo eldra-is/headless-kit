@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.27](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.26...theme-cli-v0.2.27) (2026-12-12)
+
+
+### Features
+
+* **sdk,starter:** WS-1912 WS-1913 favourites and the cart follow the account ([#267](https://github.com/eldra-is/headless-kit/issues/267)) ([e412a7e](https://github.com/eldra-is/headless-kit/commit/e412a7e14d48af64e8bb4489886fccfca85c980d))
+
 ## [0.2.26](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.25...theme-cli-v0.2.26) (2026-12-12)
 
 
