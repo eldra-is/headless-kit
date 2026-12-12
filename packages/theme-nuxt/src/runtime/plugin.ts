@@ -84,6 +84,8 @@ export default defineNuxtPlugin({
       // The site's own `/_eldra/api` in a browser on a site Eldra's router serves; the gateway
       // itself everywhere else, the prerender included (`./apiBase.ts`).
       gatewayUrl: useEldraApiBase().apiBase,
+      // The builder's draft reads carry `X-Preview-Token`, which that router never forwards.
+      previewGatewayUrl: cfg.gatewayUrl || undefined,
       orgId: cfg.orgId,
       siteId: cfg.siteId || undefined,
       stega: true,

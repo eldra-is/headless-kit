@@ -248,6 +248,30 @@ describe('createEldraClient', () => {
     expect(String(fetchMock.mock.calls[0]![0])).not.toContain('tok-abc');
   });
 
+  it('sends reads to previewGatewayUrl only while a preview token is enabled', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ id: 'e1', data: {} }));
+    const c = createEldraClient({
+      gatewayUrl: 'https://shop.example.test/_eldra/api',
+      previewGatewayUrl: `${GATEWAY}/`,
+      orgId: ORG,
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    await c.getEntry('page', 'e1');
+    c.enablePreview('tok-abc');
+    await c.getEntry('page', 'e1');
+    await c.getSiteSetting!('/site/v1/design-tokens');
+    c.disablePreview();
+    await c.getEntry('page', 'e1');
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).origin)).toEqual([
+      'https://shop.example.test',
+      GATEWAY,
+      GATEWAY,
+      'https://shop.example.test',
+    ]);
+    const draft = fetchMock.mock.calls[1]![1] as RequestInit;
+    expect(new Headers(draft.headers).get('X-Preview-Token')).toBe('tok-abc');
+  });
+
   it('stega-encodes string leaves (incl. nested/arrays) only when stega && preview', async () => {
     const doc = {
       id: 'e1',

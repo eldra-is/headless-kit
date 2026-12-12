@@ -34,6 +34,9 @@ function stripTrailingSlashes(value: string): string {
 
 export function createEldraClient(opts: EldraClientOptions): EldraClient {
   const gatewayUrl = stripTrailingSlashes(opts.gatewayUrl);
+  const previewGatewayUrl = opts.previewGatewayUrl
+    ? stripTrailingSlashes(opts.previewGatewayUrl)
+    : gatewayUrl;
   const doFetch = opts.fetch ?? globalThis.fetch.bind(globalThis);
   const retryPolicy = resolveRetryPolicy(opts.retry);
   const stegaEnabled = opts.stega === true;
@@ -50,7 +53,7 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     path: string,
     query?: EntryQuery,
     extra?: Record<string, string>,
-    base: string = gatewayUrl
+    base: string = previewToken === null ? gatewayUrl : previewGatewayUrl
   ): URL {
     const url = new URL(base + path);
     if (query?.locale !== undefined) url.searchParams.set('locale', query.locale);

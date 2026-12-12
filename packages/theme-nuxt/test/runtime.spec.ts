@@ -72,6 +72,20 @@ describe('the client the runtime plugin builds carries the resolved default loca
   });
 });
 
+/**
+ * On a site whose browser reads go through its own `/_eldra/api`, the builder's draft reads must
+ * still reach the gateway itself: the router there never forwards `X-Preview-Token`, and without
+ * it the canvas stays blank.
+ */
+describe('the client the runtime plugin builds sends preview reads to the gateway', () => {
+  it('passes the configured gateway URL as previewGatewayUrl', () => {
+    const plugin = source('../src/runtime/plugin.ts');
+    const call = block(plugin, 'const client = createEldraClient({', '\n    });');
+    expect(call).toContain('gatewayUrl: useEldraApiBase().apiBase');
+    expect(call).toContain('previewGatewayUrl: cfg.gatewayUrl || undefined');
+  });
+});
+
 describe('theme-nuxt runtime', () => {
   it('keeps the preview empty while Nuxt async page data is unresolved', () => {
     expect(overlayPreviewDrafts(undefined, { 'block-1': { heading: 'Draft' } })).toBeNull();
