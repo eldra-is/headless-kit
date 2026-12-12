@@ -8,6 +8,9 @@ import type {
   EldraAccountAddressList,
   EldraAccountAddressUpdateInput,
   EldraAccountCardList,
+  EldraAccountFavourite,
+  EldraAccountFavouriteInput,
+  EldraAccountFavouriteList,
   EldraAccountMe,
   EldraAccountOrder,
   EldraAccountOrderList,
@@ -977,6 +980,26 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           ...context,
           method: 'POST',
           path: '/account/v1/sign-out-everywhere',
+        });
+      },
+      favourites: (context?: EldraRequestContext) =>
+        request<EldraAccountFavouriteList>({ ...context, path: '/account/v1/favourites' }),
+      addFavourite: (
+        productId: string,
+        input?: EldraAccountFavouriteInput,
+        context?: EldraRequestContext
+      ) =>
+        request<EldraAccountFavourite>({
+          ...context,
+          method: 'PUT',
+          path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
+          body: input,
+        }),
+      deleteFavourite: async (productId: string, context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'DELETE',
+          path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
         });
       },
     },

@@ -91,6 +91,47 @@ describe('client.account', () => {
     expect((error as EldraHttpError).status).toBe(503);
   });
 
+  it('lists, keeps and removes favourites, escaping the product id', async () => {
+    const { client, requests } = recording({ data: [] });
+
+    await expect(client.account.favourites()).resolves.toEqual({ data: [] });
+    await client.account.addFavourite('p/1', { variantId: 'v-1' });
+    await client.account.addFavourite('p-2');
+    await expect(client.account.deleteFavourite('p/1')).resolves.toBeUndefined();
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://api.example.test/api/account/v1/favourites',
+      'PUT https://api.example.test/api/account/v1/favourites/p%2F1',
+      'PUT https://api.example.test/api/account/v1/favourites/p-2',
+      'DELETE https://api.example.test/api/account/v1/favourites/p%2F1',
+    ]);
+    expect(JSON.parse(requests[1]!.body as string)).toEqual({ variantId: 'v-1' });
+    expect(requests[2]!.body).toBeUndefined();
+    expect(requests[3]!.body).toBeUndefined();
+  });
+
+  it('rejects a new favourite on a full list with its errorId and limit', async () => {
+    const client = createEldraClient({
+      apiBaseUrl: 'https://api.example.test/api',
+      orgId: 'org-123',
+      retry: { attempts: 0 },
+      fetch: (async () =>
+        new Response(
+          JSON.stringify({
+            status: 409,
+            errorId: 'ACCOUNT_FAVOURITE_LIMIT',
+            errors: { limit: 500 },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } }
+        )) as typeof fetch,
+    });
+
+    const error = await client.account.addFavourite('p-1').catch((caught: unknown) => caught);
+
+    expect(isEldraError(error, 'ACCOUNT_FAVOURITE_LIMIT')).toBe(true);
+    if (isEldraError(error, 'ACCOUNT_FAVOURITE_LIMIT')) expect(error.errors?.limit).toBe(500);
+  });
+
   it('lists orders by kind and page, and reads one', async () => {
     const { client, requests } = recording({ data: [], meta: {} });
 

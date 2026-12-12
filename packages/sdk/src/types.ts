@@ -871,6 +871,7 @@ export interface EldraProblemErrors {
   ACCOUNT_PROFILE_INVALID: { field: string };
   ACCOUNT_FIELD_NOT_EDITABLE: { fields: string[] };
   ACCOUNT_ADDRESS_LIMIT: { limit: number };
+  ACCOUNT_FAVOURITE_LIMIT: { limit: number };
 }
 
 /** A problem's `errorId`: the ids above, or any other the gateway answers. */
@@ -939,8 +940,14 @@ export type EldraAccountOrderSummary = Item<Prop<EldraAccountOrderList, 'data'>>
 export type EldraAccountOrderListOptions = EldraContractQuery<'/account/v1/orders', 'get'>;
 export type EldraAccountOrder = EldraContractResponse<'/account/v1/orders/{orderId}', 'get'>;
 export type EldraAccountOrderLine = Item<Prop<EldraAccountOrder, 'lines'>>;
+export type EldraAccountFavouriteList = EldraContractResponse<'/account/v1/favourites', 'get'>;
+export type EldraAccountFavourite = Item<Prop<EldraAccountFavouriteList, 'data'>>;
+export type EldraAccountFavouriteInput = EldraContractBody<
+  '/account/v1/favourites/{productId}',
+  'put'
+>;
 
-/** Error ids of the account routes (contracts 6.43.0 to 6.45.0), beside the sign-in's own `EldraShopErrorId`. */
+/** Error ids of the account routes (contracts 6.43.0 to 6.46.0), beside the sign-in's own `EldraShopErrorId`. */
 export type EldraAccountErrorId =
   | 'ACCOUNT_PROFILE_INVALID'
   | 'ACCOUNT_FIELD_NOT_EDITABLE'
@@ -958,7 +965,8 @@ export type EldraAccountErrorId =
   | 'CUSTOMER_COUNTRY_INVALID'
   | 'LOCATION_MANAGED_BY_SOURCE'
   | 'PAYMENT_SAVED_CARD_NOT_FOUND'
-  | 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE';
+  | 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE'
+  | 'ACCOUNT_FAVOURITE_LIMIT';
 
 /**
  * My account for a signed-in customer (contract 6.43.0): a consumer under `CUSTOMER_ACCOUNTS` or a
@@ -1026,6 +1034,24 @@ export interface EldraAccountClient {
   requestPasswordMail(context?: EldraRequestContext): Promise<void>;
   /** Ends every session of the login, this one included. */
   signOutEverywhere(context?: EldraRequestContext): Promise<void>;
+  /**
+   * The person's favourites (contract 6.46.0) as `{ data }`, newest first; `[]` for none. The
+   * person's own, whichever customer they act for. A product the shop no longer sells online is
+   * left out. Read the products with the product list's `filter=id:in:<ids>`.
+   */
+  favourites(context?: EldraRequestContext): Promise<EldraAccountFavouriteList>;
+  /**
+   * Keeps a product (`PUT`, idempotent: one already kept keeps its `addedAt`; `variantId` replaces
+   * the variant kept, leaving it out keeps it). 409 `ACCOUNT_FAVOURITE_LIMIT` (`errors.limit`) for a
+   * new product on a full list.
+   */
+  addFavourite(
+    productId: string,
+    input?: EldraAccountFavouriteInput,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountFavourite>;
+  /** Takes a product off the list; succeeds when it was not on it. */
+  deleteFavourite(productId: string, context?: EldraRequestContext): Promise<void>;
 }
 
 export interface EldraInventoryClient {

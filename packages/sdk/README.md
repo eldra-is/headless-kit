@@ -189,18 +189,18 @@ Server only: the key never goes to a browser. The rules are in
 
 ## What is in the client
 
-| Group       | Methods                                                                                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                                   |
-| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList`                                                                                                                         |
-| `cart`      | `addItem`, `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry`      |
-| `checkout`  | `url`                                                                                                                                                                              |
-| `orders`    | `get`, `recover`                                                                                                                                                                   |
-| `inventory` | `availability`                                                                                                                                                                     |
-| `features`  | `getOrganization`, `list`, `isEnabled`, `getCapabilities`, `getCommerce`                                                                                                           |
-| `platform`  | `config`                                                                                                                                                                           |
-| `forms`     | `get`, `submit`, `confirm`, `unsubscribe`                                                                                                                                          |
-| `account`   | `me`, `updateMe`, `deleteMe`, `addresses`, `createAddress`, `updateAddress`, `deleteAddress`, `cards`, `deleteCard`, `orders`, `order`, `requestPasswordMail`, `signOutEverywhere` |
+| Group       | Methods                                                                                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                                                                                    |
+| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList`                                                                                                                                                                          |
+| `cart`      | `addItem`, `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry`                                                       |
+| `checkout`  | `url`                                                                                                                                                                                                                               |
+| `orders`    | `get`, `recover`                                                                                                                                                                                                                    |
+| `inventory` | `availability`                                                                                                                                                                                                                      |
+| `features`  | `getOrganization`, `list`, `isEnabled`, `getCapabilities`, `getCommerce`                                                                                                                                                            |
+| `platform`  | `config`                                                                                                                                                                                                                            |
+| `forms`     | `get`, `submit`, `confirm`, `unsubscribe`                                                                                                                                                                                           |
+| `account`   | `me`, `updateMe`, `deleteMe`, `addresses`, `createAddress`, `updateAddress`, `deleteAddress`, `cards`, `deleteCard`, `orders`, `order`, `requestPasswordMail`, `signOutEverywhere`, `favourites`, `addFavourite`, `deleteFavourite` |
 
 `forms` is the site-forms API: `get(key)` reads a form's definition (fields with a label per locale,
 the honeypot field's name, the Turnstile site key, the success message), and `submit(key, { values,
@@ -260,7 +260,11 @@ which the router proxies to the gateway). `createEldraAccountSession()` is the s
 `checkoutHandoff(cartId)`, a single-use code that `withCheckoutHandoff(checkoutUrl, code)` puts in the
 checkout link's fragment so the hosted checkout opens signed in. There is
 no registration call: a personal login signs in with a code sent to its email on the shop's hosted
-sign-in page, and where the shop's registration is open the first sign-in creates the account. See
+sign-in page, and where the shop's registration is open the first sign-in creates the account.
+
+`favourites()`, `addFavourite(productId, { variantId? })` and `deleteFavourite(productId)` keep the
+person's favourites on the account (contract 6.46.0): at most 500, a new one on a full list is 409
+`ACCOUNT_FAVOURITE_LIMIT` with `errors.limit`. See
 [My account](../../docs/my-account.md).
 
 ## Campaign attribution
