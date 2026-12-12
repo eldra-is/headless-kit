@@ -836,6 +836,24 @@
       "failed": "We couldn't save the address. Try again.",
       "removeFailed": "We couldn't remove the address. Try again.",
       "loadFailed": "We couldn't load your addresses."
+    },
+    "cards": {
+      "title": "Saved cards",
+      "text": "Cards you saved when paying while signed in. The payment page offers them next time.",
+      "card": "Card",
+      "ending": "{brand} ending in {last4}",
+      "expires": "Expires {date}",
+      "empty": "You have no saved cards. When you pay while signed in, the payment page offers to save your card for next time.",
+      "remove": "Remove {card}",
+      "removeShort": "Remove",
+      "removeTitle": "Remove {card}?",
+      "removeText": "The card is removed from your account and is no longer offered when you pay.",
+      "cancel": "Cancel",
+      "removed": "Removed {card}.",
+      "gone": "That card had already been removed.",
+      "providerUnavailable": "We couldn't remove the card right now, so it's still saved. Try again in a moment.",
+      "removeFailed": "We couldn't remove the card. Try again.",
+      "loadFailed": "We couldn't load your saved cards."
     }
   }
 }

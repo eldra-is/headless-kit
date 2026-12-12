@@ -101,7 +101,7 @@
     {
       "apiId": "account-profile",
       "name": "Account details",
-      "description": "The signed-in customer's own page: their name, email and phone with an edit form, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
+      "description": "The signed-in customer's own page: their name, email and phone with an edit form, their saved cards to remove, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
       "icon": "user",
       "category": "commerce",
       "version": 1,
@@ -10231,7 +10231,23 @@
         "account.addresses.invalid": "Check the address and try again.",
         "account.addresses.failed": "We couldn't save the address. Try again.",
         "account.addresses.removeFailed": "We couldn't remove the address. Try again.",
-        "account.addresses.loadFailed": "We couldn't load your addresses."
+        "account.addresses.loadFailed": "We couldn't load your addresses.",
+        "account.cards.title": "Saved cards",
+        "account.cards.text": "Cards you saved when paying while signed in. The payment page offers them next time.",
+        "account.cards.card": "Card",
+        "account.cards.ending": "{brand} ending in {last4}",
+        "account.cards.expires": "Expires {date}",
+        "account.cards.empty": "You have no saved cards. When you pay while signed in, the payment page offers to save your card for next time.",
+        "account.cards.remove": "Remove {card}",
+        "account.cards.removeShort": "Remove",
+        "account.cards.removeTitle": "Remove {card}?",
+        "account.cards.removeText": "The card is removed from your account and is no longer offered when you pay.",
+        "account.cards.cancel": "Cancel",
+        "account.cards.removed": "Removed {card}.",
+        "account.cards.gone": "That card had already been removed.",
+        "account.cards.providerUnavailable": "We couldn't remove the card right now, so it's still saved. Try again in a moment.",
+        "account.cards.removeFailed": "We couldn't remove the card. Try again.",
+        "account.cards.loadFailed": "We couldn't load your saved cards."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -10962,7 +10978,23 @@
         "account.addresses.invalid": "Athugaðu heimilisfangið og reyndu aftur.",
         "account.addresses.failed": "Ekki tókst að vista heimilisfangið. Reyndu aftur.",
         "account.addresses.removeFailed": "Ekki tókst að fjarlægja heimilisfangið. Reyndu aftur.",
-        "account.addresses.loadFailed": "Ekki tókst að sækja heimilisföngin."
+        "account.addresses.loadFailed": "Ekki tókst að sækja heimilisföngin.",
+        "account.cards.title": "Vistuð kort",
+        "account.cards.text": "Kort sem þú vistaðir þegar þú greiddir með innskráningu. Greiðslusíðan býður þau aftur næst.",
+        "account.cards.card": "Kort",
+        "account.cards.ending": "{brand} sem endar á {last4}",
+        "account.cards.expires": "Gildir til {date}",
+        "account.cards.empty": "Engin kort eru vistuð. Þegar þú greiðir með innskráningu býður greiðslusíðan þér að vista kortið fyrir næstu kaup.",
+        "account.cards.remove": "Fjarlægja {card}",
+        "account.cards.removeShort": "Fjarlægja",
+        "account.cards.removeTitle": "Fjarlægja {card}?",
+        "account.cards.removeText": "Kortið er fjarlægt af aðganginum og verður ekki lengur í boði þegar þú greiðir.",
+        "account.cards.cancel": "Hætta við",
+        "account.cards.removed": "Búið er að fjarlægja {card}.",
+        "account.cards.gone": "Búið var að fjarlægja kortið.",
+        "account.cards.providerUnavailable": "Ekki tókst að fjarlægja kortið núna og það er því enn vistað. Reyndu aftur eftir smástund.",
+        "account.cards.removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
+        "account.cards.loadFailed": "Ekki tókst að sækja vistuðu kortin."
       }
     }
   },

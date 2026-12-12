@@ -1,7 +1,7 @@
 {
   "apiId": "account-profile",
   "name": "Account details",
-  "description": "The signed-in customer's own page: their name, email and phone with an edit form, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
+  "description": "The signed-in customer's own page: their name, email and phone with an edit form, their saved cards to remove, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
   "icon": "user",
   "category": "commerce",
   "version": 1,

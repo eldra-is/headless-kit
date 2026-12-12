@@ -189,18 +189,18 @@ Server only: the key never goes to a browser. The rules are in
 
 ## What is in the client
 
-| Group       | Methods                                                                                                                                                                       |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                              |
-| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList`                                                                                                                    |
-| `cart`      | `addItem`, `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry` |
-| `checkout`  | `url`                                                                                                                                                                         |
-| `orders`    | `get`, `recover`                                                                                                                                                              |
-| `inventory` | `availability`                                                                                                                                                                |
-| `features`  | `getOrganization`, `list`, `isEnabled`, `getCapabilities`, `getCommerce`                                                                                                      |
-| `platform`  | `config`                                                                                                                                                                      |
-| `forms`     | `get`, `submit`, `confirm`, `unsubscribe`                                                                                                                                     |
-| `account`   | `me`, `updateMe`, `deleteMe`, `addresses`, `createAddress`, `updateAddress`, `deleteAddress`, `orders`, `order`, `requestPasswordMail`, `signOutEverywhere`                   |
+| Group       | Methods                                                                                                                                                                            |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                                   |
+| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList`                                                                                                                         |
+| `cart`      | `addItem`, `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry`      |
+| `checkout`  | `url`                                                                                                                                                                              |
+| `orders`    | `get`, `recover`                                                                                                                                                                   |
+| `inventory` | `availability`                                                                                                                                                                     |
+| `features`  | `getOrganization`, `list`, `isEnabled`, `getCapabilities`, `getCommerce`                                                                                                           |
+| `platform`  | `config`                                                                                                                                                                           |
+| `forms`     | `get`, `submit`, `confirm`, `unsubscribe`                                                                                                                                          |
+| `account`   | `me`, `updateMe`, `deleteMe`, `addresses`, `createAddress`, `updateAddress`, `deleteAddress`, `cards`, `deleteCard`, `orders`, `order`, `requestPasswordMail`, `signOutEverywhere` |
 
 `forms` is the site-forms API: `get(key)` reads a form's definition (fields with a label per locale,
 the honeypot field's name, the Turnstile site key, the success message), and `submit(key, { values,

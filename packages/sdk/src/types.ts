@@ -932,13 +932,15 @@ export type EldraAccountAddressUpdateInput = EldraContractBody<
   '/account/v1/addresses/{addressId}',
   'patch'
 >;
+export type EldraAccountCardList = EldraContractResponse<'/account/v1/cards', 'get'>;
+export type EldraAccountCard = Item<Prop<EldraAccountCardList, 'data'>>;
 export type EldraAccountOrderList = EldraContractResponse<'/account/v1/orders', 'get'>;
 export type EldraAccountOrderSummary = Item<Prop<EldraAccountOrderList, 'data'>>;
 export type EldraAccountOrderListOptions = EldraContractQuery<'/account/v1/orders', 'get'>;
 export type EldraAccountOrder = EldraContractResponse<'/account/v1/orders/{orderId}', 'get'>;
 export type EldraAccountOrderLine = Item<Prop<EldraAccountOrder, 'lines'>>;
 
-/** Error ids of the account routes (contract 6.43.0), beside the sign-in's own `EldraShopErrorId`. */
+/** Error ids of the account routes (contracts 6.43.0 to 6.45.0), beside the sign-in's own `EldraShopErrorId`. */
 export type EldraAccountErrorId =
   | 'ACCOUNT_PROFILE_INVALID'
   | 'ACCOUNT_FIELD_NOT_EDITABLE'
@@ -954,7 +956,9 @@ export type EldraAccountErrorId =
   | 'ACCOUNT_SIGNS_IN_WITH_CODE'
   | 'ACCOUNT_HANDOFF_CART_NOT_YOURS'
   | 'CUSTOMER_COUNTRY_INVALID'
-  | 'LOCATION_MANAGED_BY_SOURCE';
+  | 'LOCATION_MANAGED_BY_SOURCE'
+  | 'PAYMENT_SAVED_CARD_NOT_FOUND'
+  | 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE';
 
 /**
  * My account for a signed-in customer (contract 6.43.0): a consumer under `CUSTOMER_ACCOUNTS` or a
@@ -993,6 +997,21 @@ export interface EldraAccountClient {
   ): Promise<EldraAccountAddress>;
   /** Removes one; removing the default makes the oldest remaining one the default. */
   deleteAddress(addressId: string, context?: EldraRequestContext): Promise<void>;
+  /**
+   * The cards the person saved on the payment provider's page when paying signed in (contract
+   * 6.45.0), as `{ data }`, newest first; `[]` for none. Never a card number or a token: `brand` is
+   * the provider's code (`VI`, `MC`) and `last4` the last four digits, each empty when unknown;
+   * `expiryMonth` and `expiryYear` are 0 when unknown. The person's own, whichever customer they
+   * act for.
+   */
+  cards(context?: EldraRequestContext): Promise<EldraAccountCardList>;
+  /**
+   * Removes a saved card; the provider is told first, so it is no longer offered at checkout.
+   * 404 `PAYMENT_SAVED_CARD_NOT_FOUND` (not the person's, or removed already); 503
+   * `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE` (the provider did not remove it, the card stays: try
+   * again).
+   */
+  deleteCard(cardId: string, context?: EldraRequestContext): Promise<void>;
   /**
    * The active customer's orders, newest first: `kind: 'ORDER'` (the default) is web orders and
    * till sales, `kind: 'SALES_ORDER'` a business customer's orders on account. `pageSize` 1 to 50.
