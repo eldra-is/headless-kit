@@ -6,6 +6,8 @@ import type {
   EldraAccountAddressCreateInput,
   EldraAccountCard,
   EldraAccountCardList,
+  EldraAccountCartLeftOutLine,
+  EldraAccountCartMerge,
   EldraAccountFavourite,
   EldraAccountFavouriteList,
   EldraAccountCustomer,
@@ -235,6 +237,15 @@ describe('eldra sdk with generated contract types', () => {
     expectTypeOf<EldraAccountFavourite['variantId']>().toEqualTypeOf<string | undefined>();
     expectTypeOf(await client.account.addFavourite('p-1')).toEqualTypeOf<EldraAccountFavourite>();
     expectTypeOf(client.account.deleteFavourite('p-1')).toEqualTypeOf<Promise<void>>();
+    const merge = await client.account.mergeCart({ cartId: 'c-1' });
+    expectTypeOf(merge).toEqualTypeOf<EldraAccountCartMerge>();
+    expectTypeOf(merge.merged).toEqualTypeOf<boolean>();
+    expectTypeOf(merge.paymentPending).toEqualTypeOf<boolean>();
+    expectTypeOf(merge.cart?.id).toEqualTypeOf<string | undefined>();
+    expectTypeOf<
+      EldraAccountCartMerge['leftOut'][number]
+    >().toEqualTypeOf<EldraAccountCartLeftOutLine>();
+    expectTypeOf<EldraAccountCartLeftOutLine['title']>().toEqualTypeOf<string>();
     // @ts-expect-error a favourite keeps a variant id, nothing else
     void client.account.addFavourite('p-1', { quantity: 1 });
     // @ts-expect-error an address needs a name

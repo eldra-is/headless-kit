@@ -946,6 +946,18 @@ export type EldraAccountFavouriteInput = EldraContractBody<
   '/account/v1/favourites/{productId}',
   'put'
 >;
+export type EldraAccountCartMerge = EldraContractResponse<'/account/v1/cart/merge', 'post'>;
+export type EldraAccountCartLeftOutLine = Item<Prop<EldraAccountCartMerge, 'leftOut'>>;
+
+/** What `account.mergeCart` is told about the cart on screen. Leave it all out when there is none. */
+export interface EldraAccountCartMergeOptions {
+  /** The cart on screen. Without it the account's own cart is answered, with a new access token. */
+  cartId?: string;
+  /** That cart's access token; the one this client kept for `cartId` when left out. */
+  cartToken?: string;
+  /** The language of the line titles in `leftOut` and in the cart. */
+  locale?: string;
+}
 
 /** Error ids of the account routes (contracts 6.43.0 to 6.46.0), beside the sign-in's own `EldraShopErrorId`. */
 export type EldraAccountErrorId =
@@ -966,7 +978,13 @@ export type EldraAccountErrorId =
   | 'LOCATION_MANAGED_BY_SOURCE'
   | 'PAYMENT_SAVED_CARD_NOT_FOUND'
   | 'PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE'
-  | 'ACCOUNT_FAVOURITE_LIMIT';
+  | 'ACCOUNT_FAVOURITE_LIMIT'
+  | 'CART_NOT_FOUND'
+  | 'CART_ACCESS_DENIED'
+  | 'CART_CUSTOMER_UNAVAILABLE'
+  | 'CART_CUSTOMER_PRICES_OFF'
+  | 'CART_MERGE_UNAVAILABLE'
+  | 'CART_PRICES_UNAVAILABLE';
 
 /**
  * My account for a signed-in customer (contract 6.43.0): a consumer under `CUSTOMER_ACCOUNTS` or a
@@ -1052,6 +1070,23 @@ export interface EldraAccountClient {
   ): Promise<EldraAccountFavourite>;
   /** Takes a product off the list; succeeds when it was not on it. */
   deleteFavourite(productId: string, context?: EldraRequestContext): Promise<void>;
+  /**
+   * A sign-in's cart step (contract 6.46.0): call it once a shopper has signed in, and again after
+   * switching the active customer. Acts for the active customer (`X-Customer-Id`).
+   *
+   * With `cartId` (and its token, which this client sends when it kept one) the account's other
+   * cart is merged into that cart and closed; `leftOut` names the lines that could not be added.
+   * Without it, `cart` is the account's own cart with a new `accessToken`, which this client keeps
+   * as it keeps a new cart's, or absent when the account has none. `paymentPending: true`: nothing
+   * was merged. Refusals: 404 `CART_NOT_FOUND`, 403 `CART_ACCESS_DENIED` (another customer's cart:
+   * drop it and call again without `cartId`), 409 `CART_CUSTOMER_UNAVAILABLE`,
+   * `CART_CUSTOMER_PRICES_OFF`, 503 `CART_MERGE_UNAVAILABLE` (nothing changed, try again),
+   * `CART_PRICES_UNAVAILABLE`. Signing out leaves the cart with the account: start a new guest cart.
+   */
+  mergeCart(
+    options?: EldraAccountCartMergeOptions,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountCartMerge>;
 }
 
 export interface EldraInventoryClient {

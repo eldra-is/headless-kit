@@ -8,6 +8,8 @@ import type {
   EldraAccountAddressList,
   EldraAccountAddressUpdateInput,
   EldraAccountCardList,
+  EldraAccountCartMerge,
+  EldraAccountCartMergeOptions,
   EldraAccountFavourite,
   EldraAccountFavouriteInput,
   EldraAccountFavouriteList,
@@ -1001,6 +1003,22 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           method: 'DELETE',
           path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
         });
+      },
+      // The cart's token goes in the header (the path names no cart), and the account's cart comes
+      // back with a new one, kept like a new cart's.
+      mergeCart: (
+        { cartId, cartToken, locale }: EldraAccountCartMergeOptions = {},
+        context?: EldraRequestContext
+      ) => {
+        const token = cartToken ?? (cartId && cartTokens?.read(cartId));
+        return request<EldraAccountCartMerge>({
+          ...context,
+          method: 'POST',
+          path: '/account/v1/cart/merge',
+          query: { locale },
+          headers: mergeHeaders(context?.headers, token ? { 'X-Cart-Token': token } : undefined),
+          body: { cartId },
+        }).then((merge) => (rememberCartToken((merge as { cart?: unknown } | null)?.cart), merge));
       },
     },
     inventory: {
