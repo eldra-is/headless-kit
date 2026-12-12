@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.18](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.17...sdk-v0.5.18) (2026-12-12)
+
+
+### Features
+
+* **starter:** WS-1919 My account lists this site's orders ([#280](https://github.com/eldra-is/headless-kit/issues/280)) ([e5a40d8](https://github.com/eldra-is/headless-kit/commit/e5a40d8288d5cbdbb1202016b4b5d91053954511))
+* WS-1933 address autofill for storefronts: createAddressLookup, AddressFields and the starter's addresses ([#279](https://github.com/eldra-is/headless-kit/issues/279)) ([2e9ec69](https://github.com/eldra-is/headless-kit/commit/2e9ec69c168b93886ed2b4d9ead8cdedbdcdb3a8))
+
 ## [0.5.17](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.16...sdk-v0.5.17) (2026-12-12)
 
 

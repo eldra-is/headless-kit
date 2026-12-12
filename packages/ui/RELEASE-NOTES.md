@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.43](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.42...ui-v0.3.43) (2026-12-12)
+
+
+### Features
+
+* WS-1933 address autofill for storefronts: createAddressLookup, AddressFields and the starter's addresses ([#279](https://github.com/eldra-is/headless-kit/issues/279)) ([2e9ec69](https://github.com/eldra-is/headless-kit/commit/2e9ec69c168b93886ed2b4d9ead8cdedbdcdb3a8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.18
+
 ## [0.3.42](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.41...ui-v0.3.42) (2026-12-12)
 
 

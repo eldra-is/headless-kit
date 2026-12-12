@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.29](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.28...theme-cli-v0.2.29) (2026-12-12)
+
+
+### Bug Fixes
+
+* **starter:** WS-1964 translated headings on the account pages ([#278](https://github.com/eldra-is/headless-kit/issues/278)) ([123f2df](https://github.com/eldra-is/headless-kit/commit/123f2dface87c72880351818b65b58ce03bd7b65))
+
 ## [0.2.28](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.27...theme-cli-v0.2.28) (2026-12-12)
 
 
