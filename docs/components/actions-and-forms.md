@@ -658,6 +658,52 @@ function onContactSubmit({ event }: { event: SubmitEvent }) {
 `@submit` hands you `{ event, data }` and leaves the native post alone. Call `event.preventDefault()` when you send the form with script.
 :::
 
+## AddressFields
+
+`AddressFields` is a delivery address in four fields: country, street, postcode and town. Give it the
+address reads from `@eldrajs/sdk` and it fills in what Iceland's address register knows, as Eldra's
+hosted checkout does: the street offers addresses from three letters, a picked address fills in its
+postcode, and a whole postcode fills in its town. Nothing typed by hand is ever replaced, nothing has
+to be picked, and the browser's own address autofill still works.
+
+```vue
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { createAddressLookup, ELDRA_SAME_ORIGIN_LOOKUP_PATH } from '@eldrajs/sdk';
+import { AddressFields, FormLayout } from '@eldrajs/ui';
+
+// A site Eldra's router serves reads its own host; leave `baseUrl` out on any other site.
+const lookup = createAddressLookup({ baseUrl: ELDRA_SAME_ORIGIN_LOOKUP_PATH });
+const address = reactive({ country: 'IS', street: '', postcode: '', city: '' });
+</script>
+
+<template>
+  <FormLayout layout="two">
+    <AddressFields
+      v-model:country="address.country"
+      v-model:street="address.street"
+      v-model:postcode="address.postcode"
+      v-model:city="address.city"
+      :countries="[
+        { value: 'IS', label: 'Iceland' },
+        { value: 'NO', label: 'Norway' },
+      ]"
+      :lookup="lookup"
+    />
+  </FormLayout>
+</template>
+```
+
+- **Countries.** `countries` names the choices in the page's language. With fewer than two there is
+  no country field.
+- **Fields.** `names`, `ids` and `errors` are per field (`country`, `street`, `postcode`, `city`);
+  `required` marks them all. The default slot goes after the street, for a second address line.
+- **Labels.** The `addressCountry`, `addressStreet`, `addressPostcode` and `addressCity` messages,
+  in English and Icelandic; `addressSource` is the register's credit under the suggestions, which
+  its terms require.
+- **Your own fields.** A form whose fields are its own (a vee-validate form, say) uses
+  `useAddressAutofill`, the composable `AddressFields` is drawn from.
+
 ## SiteForm
 
 `SiteForm` draws a form the merchant built in Studio, such as a contact or newsletter form, and sends the answers to Eldra. There is no live example here, because it needs the Eldra SDK and a real shop to read the form from.

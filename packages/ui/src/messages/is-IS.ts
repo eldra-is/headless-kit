@@ -243,6 +243,11 @@ export const isIS: UiMessages = {
   // The name follows a colon so it stays in the nominative, the only case `Intl` gives.
   phoneInvalid: (country: string) => `Símanúmerið er ekki gilt í landinu sem er valið: ${country}.`,
   phoneInvalidNumber: 'Sláðu inn gilt símanúmer.',
+  addressCountry: 'Land',
+  addressStreet: 'Heimilisfang',
+  addressPostcode: 'Póstnúmer',
+  addressCity: 'Staður',
+  addressSource: 'Byggir á upplýsingum frá HMS',
   amountNotANumber: 'Sláðu inn tölu.',
   amountNoDecimals: 'Sláðu inn heila tölu.',
 };
