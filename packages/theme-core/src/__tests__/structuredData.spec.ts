@@ -23,6 +23,33 @@ const variant = (over: Partial<ProductLdVariant> = {}): ProductLdVariant => ({
 const base = { url: 'https://shop.test/products/mug', name: 'Mug', currency: 'USD' };
 
 describe('buildProductLd', () => {
+  it('writes the offers of every selling currency, the page’s own first (WS-1943)', () => {
+    const ld = buildProductLd({
+      ...base,
+      currency: 'ISK',
+      variants: [variant({ price: 4800 })],
+      moreCurrencies: [
+        { currency: 'EUR', variants: [variant({ price: 32.5 })] },
+        {
+          currency: 'USD',
+          variants: [variant({ sku: 'S', price: 30 }), variant({ sku: 'M', price: 35 })],
+        },
+        { currency: '', variants: [variant()] },
+      ],
+    });
+    const offers = ld.offers as Array<Record<string, unknown>>;
+    expect(Array.isArray(offers)).toBe(true);
+    expect(offers.map((offer) => [offer['@type'], offer.priceCurrency])).toEqual([
+      ['Offer', 'ISK'],
+      ['Offer', 'EUR'],
+      ['AggregateOffer', 'USD'],
+    ]);
+    expect(offers[1]!.price).toBe(32.5);
+    // One currency is the single node it always was.
+    const one = buildProductLd({ ...base, variants: [variant()], moreCurrencies: [] });
+    expect((one.offers as Record<string, unknown>)['@type']).toBe('Offer');
+  });
+
   it('writes one variant as a single Offer with sku, gtin and availability URL', () => {
     const ld = buildProductLd({
       ...base,

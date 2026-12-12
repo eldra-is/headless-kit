@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `buildProductLd` takes `moreCurrencies`, the product's offers in every other currency it sells in: `offers` is then a list, one node per currency, the page's own first, so a page built once carries a price for every visitor's currency (WS-1943).
 - New client option `previewGatewayUrl`: where reads go while a preview token is enabled, when that is not `gatewayUrl`. Omitted, nothing changes (WS-1931).
 - A product card (`ResolvedCard`) carries its product's `slug` when the target has one, so a theme can read the product and price the card in the page's currency: `price` is always the store's own (WS-1719).
 - A locale map nested below an entry's top-level fields (a list row's text, a `link` field's labels) resolves to `defaultLocale` when the read names no locale, as the gateway resolves the top-level fields. It took the first locale stored, so a site whose default is not that one (an Icelandic store with English beside it) showed English menus, list rows and link labels at its unprefixed paths (WS-1277).

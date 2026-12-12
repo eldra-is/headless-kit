@@ -55,6 +55,12 @@ export interface ProductLdInput {
   variants: readonly ProductLdVariant[];
   /** ISO 4217. Without one no offer is written: a price with no currency is not a price. */
   currency?: string | null;
+  /**
+   * The product's offers in every other currency it sells in (WS-1943): `offers` is then a list,
+   * this currency's first, so one prerendered page carries a price for every visitor's currency.
+   * A currency with no code or no variant is left out.
+   */
+  moreCurrencies?: ReadonlyArray<{ currency: string; variants: readonly ProductLdVariant[] }>;
   /** Only real review data; `undefined` writes nothing. */
   ratings?: { value: number; count: number } | null;
 }
@@ -162,36 +168,46 @@ function offerOf(variant: ProductLdVariant, currency: string, extra: JsonLd = {}
  * are an `AggregateOffer` (`lowPrice`, `highPrice`, `offerCount`, one `Offer` each). With no
  * currency or no variants the node carries no offers at all.
  */
+function identity(variant: ProductLdVariant): JsonLd {
+  return { sku: variant.sku, gtin: validGtin(variant.gtin) };
+}
+
+/** One currency's offer node: an `Offer` at one price, an `AggregateOffer` across several. */
+function offersIn(currency: string, all: readonly ProductLdVariant[]): JsonLd | undefined {
+  const variants = all.filter((variant) => Number.isFinite(variant.price));
+  if (currency === '' || variants.length === 0) return undefined;
+  const single = variants.length === 1 ? variants[0] : undefined;
+  const prices = variants.map((variant) => ldPrice(variant.price, currency));
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  if (low === high) {
+    const best = variants.reduce((a, b) =>
+      AVAILABILITY_RANK[b.availability] > AVAILABILITY_RANK[a.availability] ? b : a
+    );
+    return offerOf(best, currency, single === undefined ? {} : identity(single));
+  }
+  return {
+    '@type': 'AggregateOffer',
+    lowPrice: low,
+    highPrice: high,
+    priceCurrency: currency,
+    offerCount: variants.length,
+    offers: variants.map((variant) => offerOf(variant, currency, identity(variant))),
+  };
+}
+
 export function buildProductLd(input: ProductLdInput): JsonLd {
   const currency = (input.currency ?? '').trim();
   const variants = input.variants.filter((variant) => Number.isFinite(variant.price));
   const single = variants.length === 1 ? variants[0] : undefined;
-  const identity = (variant: ProductLdVariant): JsonLd => ({
-    sku: variant.sku,
-    gtin: validGtin(variant.gtin),
-  });
 
-  let offers: JsonLd | undefined;
-  if (currency !== '' && variants.length > 0) {
-    const prices = variants.map((variant) => ldPrice(variant.price, currency));
-    const low = Math.min(...prices);
-    const high = Math.max(...prices);
-    if (low === high) {
-      const best = variants.reduce((a, b) =>
-        AVAILABILITY_RANK[b.availability] > AVAILABILITY_RANK[a.availability] ? b : a
-      );
-      offers = offerOf(best, currency, single === undefined ? {} : identity(single));
-    } else {
-      offers = {
-        '@type': 'AggregateOffer',
-        lowPrice: low,
-        highPrice: high,
-        priceCurrency: currency,
-        offerCount: variants.length,
-        offers: variants.map((variant) => offerOf(variant, currency, identity(variant))),
-      };
-    }
-  }
+  const own = offersIn(currency, variants);
+  const more = (input.moreCurrencies ?? [])
+    .map((entry) => offersIn(entry.currency.trim(), entry.variants))
+    .filter((offer): offer is JsonLd => offer !== undefined);
+  const all = own === undefined ? more : [own, ...more];
+  const offers: JsonLd | JsonLd[] | undefined =
+    all.length === 0 ? undefined : all.length === 1 ? all[0] : all;
 
   const ratings =
     input.ratings !== null &&
