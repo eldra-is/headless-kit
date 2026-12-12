@@ -725,6 +725,15 @@ locale, storeAmounts, format })`, `resolvePriceNode`); `@eldrajs/rich-text`'s `t
 resolvePrice })` and `@eldrajs/vue`'s `<RichText :resolve-price>` write `price` nodes;
 `@eldrajs/theme-vue`'s `EldraRichText` reads a resolver provided with `provideEldraPrices`.
 
+**A page built once for every currency** (WS-1943, `@eldrajs/theme-nuxt`'s `currencyPages: 'router'`):
+the site's router writes the page in the visitor's currency, but a written-out token is plain text in a
+field with no element to mark. So the page lists every sentence holding a token in its `<head>`, as
+written in the page's currency and in every other the store offers (`@eldrajs/sdk/live`'s
+`currencySentencesJson`, a `<script type="application/json" data-eldra-currency-sentences>`), and the
+router replaces one with the other in the page's text. The starter collects them on the server in
+`useBlockData` (`app/plugins/eldra-currency-sentences.server.ts` writes the script). A rich-text
+`price` node is not listed: it shows the page's currency until the app hydrates.
+
 The starter resolves them in one place: `app/composables/useBlockData.ts` hands every block its data
 with every string's tokens written out (`app/composables/usePriceTokens.ts`) and provides the
 rich-text resolver, in the store currency and the regional format through the same `formatMoney` as
