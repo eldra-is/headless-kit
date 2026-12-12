@@ -367,7 +367,9 @@ its price order and its sentences. The address never changes, and the copies are
 `eldra: { currencyPages: 'router' }` (or `ELDRA_CURRENCY_PAGES=router`; the option wins, and the
 variable also takes `copies` and `off`) builds every page **once**, in the default currency, and
 leaves it to the site's router to write it in the visitor's (site-deploy-worker, "Currency pages",
-WS-1943). Copies stay the default for now. The manifest says there are none:
+WS-1943). Copies stay the default for now. Use it only on a host whose router knows `"copies": false`
+(site-deploy-worker with WS-1943): an older router treats the manifest as absent and serves every
+visitor the default-currency page, with only the marked prices swapped. The manifest says there are none:
 
 ```json
 { "version": 1, "defaultCurrency": "ISK", "currencies": ["EUR"], "prefix": "/_c/", "copies": false }
