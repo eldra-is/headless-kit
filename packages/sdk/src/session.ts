@@ -1,5 +1,5 @@
 import { EldraHttpError } from './client';
-import { trimTrailingSlashes } from './oidc';
+import { toLanguageTag, trimTrailingSlashes } from './oidc';
 import { createCartAccessTokens, type EldraCartAccessTokens } from './storage';
 
 /**
@@ -57,7 +57,10 @@ export interface EldraAccountSession {
 export interface EldraAccountLoginOptions {
   /** Fills in the sign-in page's email field. */
   email?: string;
-  /** The page's language (`is-IS`): the sign-in page and its emailed code are written in it. */
+  /**
+   * The page's language (`is-IS`): the sign-in page and its emailed code are written in it. An
+   * underscore form (`is_IS`) is sent as the tag (`is-IS`).
+   */
   locale?: string;
   /**
    * Sign the person in again although they are signed in (`reauth=1`): a fresh code or password,
@@ -145,7 +148,7 @@ export function createEldraAccountSession(
       const query = new URLSearchParams({ returnTo: safeReturnTo(returnTo) });
       if (loginOptions?.reauth === true) query.set('reauth', '1');
       const email = loginOptions?.email?.trim();
-      const locale = loginOptions?.locale?.trim();
+      const locale = loginOptions?.locale ? toLanguageTag(loginOptions.locale) : undefined;
       if (email) query.set('email', email);
       if (locale) query.set('locale', locale);
       return `${url('/login')}?${query.toString()}`;

@@ -71,8 +71,9 @@ module.exports = [
     // and `createEldraAccountSession` (the platform-held sign-in, its `returnTo` check and session
     // validation; WS-1903) take it to 8.54 kB, and the checkout handoff (`checkoutHandoff`,
     // `withCheckoutHandoff`; WS-1903) to 8.76 kB. The account's favourites and cart merge
-    // (WS-1913, WS-1912) take it to 8.88 kB.
-    limit: '8.95 kB',
+    // (WS-1913, WS-1912) take it to 8.88 kB, and sending `ui_locales` as a BCP 47 tag
+    // (`toLanguageTag`; WS-1962) to 8.97 kB.
+    limit: '9 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',

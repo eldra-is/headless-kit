@@ -132,7 +132,9 @@ challenge on its own, if you make verifiers yourself.
 2. Redirect to `buildAuthorizeUrl({ issuer, clientId, redirectUri, state, codeChallenge, uiLocales })`.
    `uiLocales` (optional, a tag or a list, most preferred first, such as `'is'`) is sent as the
    OIDC `ui_locales` parameter so the login, password and error pages speak the storefront's
-   language rather than the browser's.
+   language rather than the browser's. A tag written with an underscore (`is_IS`) is sent as the
+   BCP 47 tag `ui_locales` takes (`is-IS`); a language the shop does not offer falls back to its
+   default.
 3. On the callback, take and delete the pending login, check `state`, then
    `exchangeAuthorizationCode(...)` with the `code`, the stored `codeVerifier` and the same
    `redirectUri`. Store the tokens under a **new** session id.

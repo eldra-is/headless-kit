@@ -361,7 +361,13 @@ describe('createEldraAccountSession', () => {
     expect(session.loginUrl('/account', { locale: 'en-US' })).toBe(
       '/_eldra/account/login?returnTo=%2Faccount&locale=en-US'
     );
+    expect(session.loginUrl('/account', { locale: ' is_IS ' })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&locale=is-IS'
+    );
     expect(session.loginUrl('/account', { email: '  ', locale: '' })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount'
+    );
+    expect(session.loginUrl('/account', { locale: '  ' })).toBe(
       '/_eldra/account/login?returnTo=%2Faccount'
     );
     expect(session.loginUrl('https://evil.example/', { email: 'a@example.test' })).toBe(

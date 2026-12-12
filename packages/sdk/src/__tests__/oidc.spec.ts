@@ -119,6 +119,15 @@ describe('buildAuthorizeUrl', () => {
     expect(
       new URL(buildAuthorizeUrl({ ...base, uiLocales: 'is  en' })).searchParams.get('ui_locales')
     ).toBe('is en');
+    // Keycloak skips `is_IS` (not a BCP 47 tag) and shows English; `is-IS` reaches Icelandic.
+    expect(
+      new URL(buildAuthorizeUrl({ ...base, uiLocales: ['is_IS', 'en_US'] })).searchParams.get(
+        'ui_locales'
+      )
+    ).toBe('is-IS en-US');
+    expect(
+      new URL(buildAuthorizeUrl({ ...base, uiLocales: ' is_IS ' })).searchParams.get('ui_locales')
+    ).toBe('is-IS');
     for (const uiLocales of ['', ' ', []]) {
       expect(
         new URL(buildAuthorizeUrl({ ...base, uiLocales })).searchParams.has('ui_locales')
