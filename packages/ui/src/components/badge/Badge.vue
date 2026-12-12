@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<BadgeProps>(), {
   pill: false,
   icon: undefined,
   hiddenSuffix: undefined,
+  labelAttrs: undefined,
   as: undefined,
   classes: undefined,
 });
@@ -124,7 +125,12 @@ if (import.meta.env?.DEV) {
       aria-hidden="true"
       focusable="false"
     />
-    <span :data-eldra-slot="eldra.slotHost('default')" data-part="label" :class="labelClass">
+    <span
+      :data-eldra-slot="eldra.slotHost('default')"
+      data-part="label"
+      :class="labelClass"
+      v-bind="labelAttrs ?? {}"
+    >
       <slot>{{ label }}</slot>
     </span>
     <span v-if="hiddenSuffix" data-part="hiddenSuffix" :class="hiddenSuffixClass">{{
