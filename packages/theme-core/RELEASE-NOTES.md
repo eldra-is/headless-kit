@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.5](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.4...theme-core-v0.4.5) (2026-12-12)
+
+
+### Bug Fixes
+
+* **theme-nuxt:** WS-1931 the page builder's draft reads go to the gateway on a same-origin site ([#261](https://github.com/eldra-is/headless-kit/issues/261)) ([843913a](https://github.com/eldra-is/headless-kit/commit/843913a080c27bc332f31013b945a6029531a681))
+
 ## [0.4.4](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.3...theme-core-v0.4.4) (2026-12-03)
 
 
