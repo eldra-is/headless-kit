@@ -126,18 +126,32 @@ describe('account-profile', () => {
     expect(document.activeElement).toBe(wrapper.find('input[name="firstName"]').element);
 
     await wrapper.find('input[name="firstName"]').setValue('Ari');
-    await wrapper.find('input[name="phone"]').setValue(' 555 0100 ');
+    await wrapper.find('input[type="tel"]').setValue('503 555 0100');
     await wrapper.find('form').trigger('submit');
     await settle();
 
     expect(updateProfile).toHaveBeenCalledWith({
       firstName: 'Ari',
       lastName: 'Lindqvist',
-      phone: '555 0100',
+      phone: '+15035550100',
     });
+    expect(wrapper.text()).toContain('+1 503 555 0100');
     expect(wrapper.text()).toContain('Ari Lindqvist');
     expect(wrapper.text()).toContain(enUS.account.profile.saved);
     expect(document.activeElement?.textContent?.trim()).toBe(enUS.account.profile.edit);
+  });
+
+  it('refuses a phone number that is not whole, and focuses it', async () => {
+    const updateProfile = vi.fn();
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { updateProfile } });
+    await button(wrapper, enUS.account.profile.edit).trigger('click');
+    await settle();
+    await wrapper.find('input[type="tel"]').setValue('555');
+    await wrapper.find('form').trigger('submit');
+    await settle();
+    expect(wrapper.text()).toContain(enUS.account.profile.phoneInvalid);
+    expect(document.activeElement).toBe(wrapper.find('input[type="tel"]').element);
+    expect(updateProfile).not.toHaveBeenCalled();
   });
 
   it('keeps a business login’s phone read-only and says why', async () => {
@@ -149,7 +163,7 @@ describe('account-profile', () => {
     expect(wrapper.text()).toContain('Buying for Harbor & Pine Interiors');
     await button(wrapper, enUS.account.profile.edit).trigger('click');
     await settle();
-    expect(wrapper.find('input[name="phone"]').attributes('readonly')).toBeDefined();
+    expect(wrapper.find('input[type="tel"]').attributes('readonly')).toBeDefined();
     expect(wrapper.text()).toContain(enUS.account.profile.phoneNotEditable);
 
     await wrapper.find('form').trigger('submit');

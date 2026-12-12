@@ -120,6 +120,60 @@ describe('account-addresses', () => {
     expect(city.element.value).toBe('Oddeyri');
   });
 
+  it('takes the phone in the kit’s phone field and saves it whole, with its dialling code', async () => {
+    const saveAddress = vi.fn(async (_id: string | null, input: Record<string, unknown>) => ({
+      ok: true as const,
+      data: { ...input, id: 'new', isDefault: false } as never,
+    }));
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });
+    await wrapper.find('[data-account-address-add]').trigger('click');
+    await settle();
+    const dialog = wrapper.find('dialog');
+    expect(dialog.find('[data-part="countryButton"]').exists()).toBe(true);
+    await dialog.find('input[name="name"]').setValue('Cabin');
+    await dialog.find('input[type="tel"]').setValue('581 2345');
+    await dialog.find('form').trigger('submit');
+    await settle();
+    expect(saveAddress).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ phone: '+3545812345' })
+    );
+  });
+
+  it('refuses a phone number that is not whole, and focuses it', async () => {
+    const saveAddress = vi.fn();
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });
+    await wrapper.find('[data-account-address-add]').trigger('click');
+    await settle();
+    const dialog = wrapper.find('dialog');
+    await dialog.find('input[name="name"]').setValue('Cabin');
+    await dialog.find('input[type="tel"]').setValue('581');
+    await dialog.find('form').trigger('submit');
+    await settle();
+    expect(dialog.text()).toContain(enUS.account.addresses.phoneInvalid);
+    expect(document.activeElement).toBe(dialog.find('input[type="tel"]').element);
+    expect(saveAddress).not.toHaveBeenCalled();
+  });
+
+  it('names the countries in Icelandic on an Icelandic page, whatever the browser knows', async () => {
+    // Chrome has no Icelandic region names: its Intl.DisplayNames answers in English.
+    const Real = Intl.DisplayNames;
+    Intl.DisplayNames = class extends Real {
+      constructor(_locales: unknown, options: Intl.DisplayNamesOptions) {
+        super('en', options);
+      }
+    } as typeof Intl.DisplayNames;
+    try {
+      const { wrapper } = await mountAccountBlock(Block, mock, { locale: 'is-IS' });
+      await wrapper.find('[data-account-address-add]').trigger('click');
+      await settle();
+      expect(wrapper.find('dialog').text()).toContain('Ísland');
+      expect(wrapper.find('dialog').text()).not.toContain('Iceland');
+    } finally {
+      Intl.DisplayNames = Real;
+    }
+  });
+
   it('needs a name, and focuses it', async () => {
     const saveAddress = vi.fn();
     const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });

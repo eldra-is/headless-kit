@@ -391,6 +391,13 @@ address fills in its postcode and a postcode its town. The reads are the site ro
 router); a site of your own reads the hosted checkout's host instead (`createAddressLookup` without
 `baseUrl`, [Helpers](sdk/helpers.md#address-lookup)).
 
+The phone on an address and on `account-profile` is `@eldrajs/ui/phone`'s `PhoneInput`, the field
+the hosted checkout uses, starting at the shop's country (`useRegion()`, Iceland without one). It
+saves the number in E.164 (`+3545812345`) and refuses one that is not whole; a saved number reads
+spaced in the shop's country (`581 2345`) and with its dialling code otherwise (`+1 503 555 0142`).
+The country names are `@eldrajs/sdk/format/display-names`', because Chrome has no Icelandic ones.
+The starter depends on `libphonenumber-js`, the field's optional peer.
+
 `account-profile` shows its password section ("Email me a link") only to a login whose
 `signInMethod` is `PASSWORD`, a business login; a personal login, which signs in with a code, has no
 password to set. When the platform does not say (`signInMethod` absent), the section stays.

@@ -35,9 +35,11 @@ import {
   VisuallyHidden,
   type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
+import { isValidPhone, PhoneInput } from '@eldrajs/ui/phone';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from '../../app/composables/useAccount';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useRegion } from '../../app/composables/useRegionalFormat';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import AccountGate from '../../app/components/AccountGate.vue';
@@ -56,10 +58,12 @@ import {
   type AccountReauthAction,
 } from '../../app/storefront/accountReauth';
 import { authorText } from '../../app/utils/authorText';
+import { phoneText } from '../../app/utils/phoneText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'account-profile'> }>();
 const { data } = useBlockData(props, 'account-profile');
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const shopCountry = useRegion()?.countryCode || 'IS';
 const editing = useEditing();
 const { account, phase, returnTo, retry } = useAccount();
 const uid = useUiId();
@@ -276,9 +280,16 @@ async function saveDetails(payload: FormLayoutSubmitPayload): Promise<void> {
     form.firstName.trim() === '' ? t('account.profile.firstNameRequired') : undefined;
   formErrors.lastName =
     form.lastName.trim() === '' ? t('account.profile.lastNameRequired') : undefined;
-  if (formErrors.firstName || formErrors.lastName) {
+  formErrors.phone =
+    profile.value.phoneEditable && form.phone !== '' && !isValidPhone(form.phone)
+      ? t('account.profile.phoneInvalid')
+      : undefined;
+  const firstInvalid = (['firstName', 'lastName', 'phone'] as const).find(
+    (field) => formErrors[field] !== undefined
+  );
+  if (firstInvalid !== undefined) {
     await nextTick();
-    document.getElementById(fieldId(formErrors.firstName ? 'firstName' : 'lastName'))?.focus();
+    document.getElementById(fieldId(firstInvalid))?.focus();
     return;
   }
   saving.value = true;
@@ -463,11 +474,12 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
                 :help="profile.phoneEditable ? undefined : t('account.profile.phoneNotEditable')"
                 :error="formErrors.phone"
               >
-                <Input
+                <PhoneInput
                   v-model="form.phone"
-                  type="tel"
                   name="phone"
-                  autocomplete="tel"
+                  :default-country="shopCountry"
+                  :preferred-countries="[shopCountry]"
+                  :locale="locale"
                   :readonly="!profile.phoneEditable"
                   @update:model-value="formErrors.phone = undefined"
                 />
@@ -500,7 +512,13 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
                 </div>
                 <div>
                   <dt class="text-body-sm text-muted">{{ t('account.profile.phone') }}</dt>
-                  <dd class="text-text m-0">{{ profile.phone || t('account.profile.noPhone') }}</dd>
+                  <dd class="text-text m-0">
+                    {{
+                      profile.phone
+                        ? phoneText(profile.phone, shopCountry)
+                        : t('account.profile.noPhone')
+                    }}
+                  </dd>
                 </div>
               </dl>
               <div>

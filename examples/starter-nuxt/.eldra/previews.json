@@ -1,10 +1,10 @@
 {
   "ui": "@eldrajs/ui#src:a9a3e7f43e47954afdb2f50947e24d70b76e3711a4f59de7ec492c47a96b74b2",
   "blocks": {
-    "account-addresses": "ac96fb27d48e597afb657f873f14885a2026cc0975de30899c36a4c03ac068f7",
+    "account-addresses": "f5001c8f411d68f967c830cbbe02cfa21894eac07925a80faed8b239b43ee8ee",
     "account-order": "04ff042f4ddeda7207d599bc739525d8526b57048f46837e7e88f92c5b0dcf8b",
     "account-orders": "5567ba83d85fcb70faa85f7f46a06d153758d32ffc22a272e8131c5b5bcc37f1",
-    "account-profile": "1a4b1acea8260e602453116b4fb3896428f43fb51f4d1f0c8de6f90d40d1f22c",
+    "account-profile": "536d85a99a91601e58e4aa5e5ff35dcecd937ff979ef62532e300aa50476c772",
     "account-sign-in": "bdad6f1ed6381c0c2e72f258b7794a335829d28be19dac39af365eb5cecd2c17",
     "announcement-bar": "149579648b2df459152dfe70e7eb308126f0569673492b069eccca03f701ef92",
     "article": "1975876b1fffe16283ac8ef81377c8ba1fdc7a47e5bd9c01b1673fbd7357fefc",
