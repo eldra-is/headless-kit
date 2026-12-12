@@ -20,6 +20,13 @@ export interface EldraRetryOptions {
 
 export interface EldraClientOptions {
   gatewayUrl: string; // web-gateway origin, no path suffix
+  /**
+   * Where reads go while a preview token is enabled (`enablePreview`), when that differs from
+   * `gatewayUrl`. A site whose browser reads go through its own `/_eldra/api` sets it to the
+   * gateway itself: the router there never forwards `X-Preview-Token`, so a draft read through it
+   * would come back published or refused. Omitted, every read uses `gatewayUrl`.
+   */
+  previewGatewayUrl?: string;
   orgId: string; // sent as X-Org-Id on every request
   /**
    * The website the reads are for (a UUID; a theme build gets it as `ELDRA_SITE_ID`). Sent as the

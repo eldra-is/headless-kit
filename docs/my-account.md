@@ -171,6 +171,8 @@ With `sameOriginApi` on, `@eldrajs/theme-nuxt` sends a browser's gateway request
 `/_eldra/api`, so the session cookie goes with them and a signed-in customer's calls are signed in.
 The build still reads the gateway directly (`ELDRA_GATEWAY_URL`), and so does a page on a loopback
 host (`localhost`, `127.0.0.1`), so a local `nuxi generate` you serve yourself keeps working.
+Reads made in Studio's page builder carry a preview token, and the router never forwards it, so
+those go to the gateway directly as well (`previewGatewayUrl` on `@eldrajs/theme-core`'s client).
 
 **It is off by default.** Turn it on once your platform serves `/_eldra/api`, that is once the site
 router and Core sessions are live; a later release of the kit flips the default. Until then a site
