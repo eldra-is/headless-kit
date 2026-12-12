@@ -2626,8 +2626,15 @@ export function createGatewayStorefront(
         locale,
         currency: requested,
         volatile: 'batch',
-        fitToCurrency: (current) =>
-          priceOrderInCurrency(current as StorefrontCollectionProducts | null, opts.value?.sort),
+        // A list held in another currency than the store's keeps its items' prices, not its price
+        // facet: the build's span is the store currency's, and the platform answers the facet in
+        // the asked one (WS-1956). So such a list reads; on a page the router wrote in the
+        // visitor's currency, once the app has hydrated (WS-1943).
+        fitToCurrency: (current) => {
+          const list = current as StorefrontCollectionProducts | null;
+          if (requested.value !== undefined && list?.facets?.price !== undefined) return null;
+          return priceOrderInCurrency(list, opts.value?.sort);
+        },
       }
     );
 

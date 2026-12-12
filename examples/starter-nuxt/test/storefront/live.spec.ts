@@ -1213,6 +1213,28 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     expect(reads).toEqual([]);
   });
 
+  it('keeps the build’s price facet while hydrating, and reads the list in euros after (WS-1956)', async () => {
+    const { payload, key } = await buildPayload();
+    // The build's answer carries the store currency's span; the platform answers euros on a read.
+    payload[key] = {
+      ...(payload[key] as Record<string, unknown>),
+      facets: { price: { min: 2490, max: 22900 }, categories: [] },
+    };
+    const { source, reads, hydrated } = hydrateServed(payload, EUR_ONE, 'EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    // As served: the router's euros on the items, the build's span on the facet, nothing read.
+    expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+    expect(grid.data.value?.facets?.price).toMatchObject({ min: 2490, max: 22900 });
+    expect(reads).toEqual([]);
+    hydrated();
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
+  });
+
   it('hydrates what the router served when its values miss a product, and reads it in euros after', async () => {
     const { payload } = await buildPayload();
     const { source, reads, hydrated } = hydrateServed(payload, liveData('EUR'), 'EUR');
