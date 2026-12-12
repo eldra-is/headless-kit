@@ -23,9 +23,12 @@ import {
   VisuallyHidden,
   type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
+import { isValidPhone, PhoneInput } from '@eldrajs/ui/phone';
+import { displayNames } from '@eldrajs/sdk/format/display-names';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from '../../app/composables/useAccount';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useRegion } from '../../app/composables/useRegionalFormat';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useUiId } from '../../app/composables/useUiId';
@@ -34,10 +37,12 @@ import AccountNav from '../../app/components/AccountNav.vue';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import type { AccountAddress, AccountAddressInput } from '../../app/storefront/account';
 import { authorText } from '../../app/utils/authorText';
+import { phoneText } from '../../app/utils/phoneText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'account-addresses'> }>();
 const { data } = useBlockData(props, 'account-addresses');
 const { t, locale } = useI18n();
+const shopCountry = useRegion()?.countryCode || 'IS';
 const editing = useEditing();
 const { account, phase, session, returnTo, retry } = useAccount();
 const uid = useUiId();
@@ -97,7 +102,8 @@ const COUNTRIES = [
 const countryOptions = computed(() => {
   let names: Intl.DisplayNames | null = null;
   try {
-    names = new Intl.DisplayNames([locale.value], { type: 'region' });
+    // The SDK's names, because Chrome has no Icelandic ones and would answer "Iceland".
+    names = displayNames(locale.value, { type: 'region' });
   } catch {
     names = null;
   }
@@ -112,7 +118,7 @@ function linesOf(address: AccountAddress): string[] {
     address.addressLine2,
     [address.postalCode, address.city].filter(Boolean).join(' '),
     countryName(address.countryCode),
-    address.phone,
+    phoneText(address.phone, shopCountry),
   ].filter((line) => line !== '');
 }
 
@@ -141,7 +147,7 @@ const AUTOCOMPLETE: Record<TextField, string> = {
   addressLine2: 'address-line2',
   postalCode: 'postal-code',
   city: 'address-level2',
-  phone: 'tel',
+  phone: 'tel-national',
 };
 
 /** `AddressFields` names its four fields its own way; the form posts them under the API's names. */
@@ -224,6 +230,9 @@ async function save(payload: FormLayoutSubmitPayload): Promise<void> {
     if (form[field].trim().length > LIMITS[field]) {
       fieldErrors[field] = t('account.addresses.tooLong', { max: LIMITS[field] });
     }
+  }
+  if (form.phone !== '' && !isValidPhone(form.phone)) {
+    fieldErrors.phone = t('account.addresses.phoneInvalid');
   }
   const firstInvalid = TEXT_FIELDS.find((field) => fieldErrors[field] !== undefined);
   if (firstInvalid !== undefined) {
@@ -500,10 +509,12 @@ async function remove(): Promise<void> {
             :label="t('account.addresses.phone')"
             :error="fieldErrors.phone"
           >
-            <Input
+            <PhoneInput
               :model-value="form.phone"
-              type="tel"
               name="phone"
+              :default-country="form.countryCode"
+              :preferred-countries="[shopCountry]"
+              :locale="locale"
               :autocomplete="AUTOCOMPLETE.phone"
               @update:model-value="setField('phone', $event)"
             />
