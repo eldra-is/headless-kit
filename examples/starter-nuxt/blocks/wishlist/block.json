@@ -12,7 +12,7 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "helpText": "The page heading, with the saved count beside it. Empty uses \"Your wishlist\".",
+      "helpText": "The page heading, with the saved count beside it. Empty shows \"Your wishlist\" in the visitor's language.",
       "validators": { "maxLength": 80 }
     },
     {
@@ -20,14 +20,14 @@
       "name": "Empty title",
       "type": "string",
       "localized": true,
-      "helpText": "Shown with a heart icon when nothing is saved."
+      "helpText": "Shown with a heart icon when nothing is saved. Empty shows \"Your wishlist is empty\" in the visitor's language."
     },
     {
       "fieldId": "emptyText",
       "name": "Empty text",
       "type": "text",
       "localized": true,
-      "helpText": "One or two sentences with the next step."
+      "helpText": "One or two sentences with the next step. Empty shows the theme's own sentence in the visitor's language."
     },
     {
       "fieldId": "emptyLink",

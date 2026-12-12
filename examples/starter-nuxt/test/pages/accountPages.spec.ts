@@ -30,6 +30,8 @@ interface AccountPage {
   block: string;
   /** The `h1` once the demo customer is signed in and the page has read their data. */
   heading: string;
+  /** The same `h1` on an Icelandic site, which the seed leaves to the theme's own translation. */
+  icelandicHeading: string;
   filters?: Record<string, string[]>;
 }
 
@@ -40,6 +42,7 @@ const PAGES: AccountPage[] = [
     title: 'Sign in',
     block: 'account-sign-in',
     heading: 'Sign in',
+    icelandicHeading: 'Innskráning',
   },
   {
     fixture: accountPage as unknown as PageFixture,
@@ -47,6 +50,7 @@ const PAGES: AccountPage[] = [
     title: 'Your account',
     block: 'account-profile',
     heading: 'Your account',
+    icelandicHeading: 'Aðgangurinn þinn',
   },
   {
     fixture: ordersPage as unknown as PageFixture,
@@ -54,6 +58,7 @@ const PAGES: AccountPage[] = [
     title: 'Your orders',
     block: 'account-orders',
     heading: 'Your orders',
+    icelandicHeading: 'Pantanirnar þínar',
   },
   {
     fixture: orderPage as unknown as PageFixture,
@@ -61,6 +66,7 @@ const PAGES: AccountPage[] = [
     title: 'Order',
     block: 'account-order',
     heading: 'Order 10482',
+    icelandicHeading: 'Pöntun 10482',
     filters: { id: ['order-10482'] },
   },
   {
@@ -69,6 +75,7 @@ const PAGES: AccountPage[] = [
     title: 'Your addresses',
     block: 'account-addresses',
     heading: 'Your addresses',
+    icelandicHeading: 'Heimilisföngin þín',
   },
 ];
 
@@ -76,10 +83,11 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function mountSignedIn(page: AccountPage) {
+async function mountSignedIn(page: AccountPage, locale?: string) {
   const wrapper = await mountPage(page.fixture, {
     storefront: createDemoStorefront({ filters: page.filters }),
     attachTo: document.body,
+    locale,
   });
   await settle();
   return wrapper;
@@ -103,6 +111,16 @@ describe.each(PAGES)('the seeded $slug page', (page) => {
     expect(headings).toHaveLength(1);
     expect(headings[0]!.text()).toContain(page.heading);
     expect(pageBlockRoots(wrapper)[1]!.contains(headings[0]!.element)).toBe(true);
+  });
+
+  // A seed that writes the English heading into the localized field shows it in every language,
+  // and Core keeps the seed: My account read "Your account" on an Icelandic storefront.
+  it('writes its heading in the visitor’s language', async () => {
+    const wrapper = await mountSignedIn(page, 'is-IS');
+    const headings = wrapper.findAll('h1');
+    expect(headings).toHaveLength(1);
+    expect(headings[0]!.text()).toContain(page.icelandicHeading);
+    expect(headings[0]!.text()).not.toContain(page.heading);
   });
 
   it('puts the skip link first, landing the visitor after the header', async () => {

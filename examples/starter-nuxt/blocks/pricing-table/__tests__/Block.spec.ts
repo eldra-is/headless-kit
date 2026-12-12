@@ -6,6 +6,7 @@ import { Button } from '@eldrajs/ui';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
 import mock from '../mock.json';
+import enUS from '../../../i18n/en-US.json';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { shown } from '../../../test/support/priceTokens';
 
@@ -199,7 +200,7 @@ describe('pricing-table block', () => {
       if (index === highlightedIndex) {
         expect(item.className).toContain('border-2');
         expect(buttons[0]!.props('variant')).toBe('primary');
-        expect(item.textContent).toContain(mock.highlightLabel);
+        expect(item.textContent).toContain(enUS.pricing.mostPopular);
       } else {
         expect(item.className).not.toContain('border-2');
         expect(item.className).toContain('border');

@@ -79,45 +79,36 @@
         "paginationStyle": "load-more",
         "sortOptions": [
           {
-            "option": "featured",
-            "label": "Recommended"
+            "option": "featured"
           },
           {
-            "option": "price-asc",
-            "label": "Price low to high"
+            "option": "price-asc"
           },
           {
-            "option": "price-desc",
-            "label": "Price high to low"
+            "option": "price-desc"
           },
           {
-            "option": "newest",
-            "label": "Newest"
+            "option": "newest"
           }
         ],
         "filters": [
           {
-            "source": "category",
-            "label": "Category"
+            "source": "category"
           },
           {
-            "source": "collection",
-            "label": "Collection"
+            "source": "collection"
           },
           {
             "source": "options"
           },
           {
-            "source": "price",
-            "label": "Price"
+            "source": "price"
           },
           {
-            "source": "availability",
-            "label": "Availability"
+            "source": "availability"
           }
         ],
         "showColumnSelect": false,
-        "emptyTitle": "No products match these filters",
         "emptyText": "Try removing a filter or widening the price range."
       }
     },

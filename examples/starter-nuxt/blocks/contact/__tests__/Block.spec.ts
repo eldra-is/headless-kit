@@ -83,7 +83,7 @@ describe('contact block', () => {
   it('renders the merged (mock + preview) split default with no axe violations', async () => {
     const wrapper = mountContact(merged);
     expect(wrapper.text()).toContain(mock.heading);
-    expect(wrapper.text()).toContain(mock.formTitle);
+    expect(wrapper.text()).toContain(enUS.contact.formTitleDefault);
     expect(wrapper.find('img').exists()).toBe(true);
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });

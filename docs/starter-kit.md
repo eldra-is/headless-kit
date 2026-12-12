@@ -1571,6 +1571,12 @@ Seven rules the file exists to keep:
   `links[].features[].image` and `hero`'s `slides[].image` — and drops every value the CMS would
   refuse, keeping any real asset id. `test/starter.spec.ts` proves it: the seeds go through the
   same scanner the build runs, and no `url` survives into one.
+- **A seed leaves a translated default empty.** Where a block shows its own text for an empty
+  localized field (`heading || t('account.profile.title')`, a sort option's name, the cart's empty
+  state), neither `mock.json` nor a page seed writes that text: a value in the field wins in every
+  language, and Core keeps the seed, so the English words would stand on an Icelandic site.
+  `test/seedTranslations.spec.ts` fails any seeded localized `string` or `text` value that is the
+  English of a message its block translates.
 - **And publishable, because Core creates a seed's entries published.** A published entry cannot
   omit a value for a `required` field, and there is nothing to invent for media, so
   `stripSeedMedia` resolves the two cases differently. A required media field inside a **list

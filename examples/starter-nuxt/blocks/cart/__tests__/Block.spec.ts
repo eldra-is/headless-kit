@@ -6,6 +6,7 @@ import { Toaster, useToast } from '@eldrajs/ui';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
 import mock from '../mock.json';
+import enUS from '../../../i18n/en-US.json';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { shown } from '../../../test/support/priceTokens';
 import { EldraHttpError } from '@eldrajs/sdk';
@@ -217,7 +218,7 @@ describe('cart block', () => {
       for (const variant of ['drawer', 'page'] as const) {
         const { wrapper } = await mountCart({ ...mock, variant }, { cartLines: [] });
         if (variant === 'drawer') await openDrawer(wrapper);
-        expect(wrapper.text()).toContain(mock.emptyTitle);
+        expect(wrapper.text()).toContain(enUS.cart.emptyFallbackTitle);
         expect(await axe(wrapper.element)).toHaveNoViolations();
       }
     });
@@ -488,7 +489,7 @@ describe('cart block', () => {
 
       // The drawer's own `h2` carries `data-part="title"` too; the empty state's is the `h3`.
       const heading = wrapper.get('dialog h3[data-part="title"]');
-      expect(heading.text()).toBe(mock.emptyTitle);
+      expect(heading.text()).toBe(enUS.cart.emptyFallbackTitle);
       expect(document.activeElement).toBe(heading.element);
     });
   });

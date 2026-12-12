@@ -34,21 +34,21 @@
       "name": "Field label",
       "type": "string",
       "localized": true,
-      "helpText": "Always visible above the input. Defaults to \"Email address\" when unset."
+      "helpText": "Always visible above the input. Empty shows \"Email address\" in the visitor's language."
     },
     {
       "fieldId": "placeholder",
       "name": "Placeholder",
       "type": "string",
       "localized": true,
-      "helpText": "An example, never an instruction. Defaults to \"name@example.com\" when unset."
+      "helpText": "An example, never an instruction. Empty shows \"name@example.com\" in the visitor's language."
     },
     {
       "fieldId": "buttonLabel",
       "name": "Button label",
       "type": "string",
       "localized": true,
-      "helpText": "Defaults to \"Subscribe\" when unset."
+      "helpText": "Empty shows \"Subscribe\" in the visitor's language."
     },
     {
       "fieldId": "consent",
@@ -71,14 +71,14 @@
       "name": "Consent checkbox label",
       "type": "string",
       "localized": true,
-      "helpText": "Shown only when the checkbox above is on."
+      "helpText": "Shown only when the checkbox above is on. Empty shows the theme's own sentence in the visitor's language."
     },
     {
       "fieldId": "successTitle",
       "name": "Success title",
       "type": "string",
       "localized": true,
-      "helpText": "Defaults to \"You're on the list\" when unset."
+      "helpText": "Empty shows \"You're on the list\" in the visitor's language."
     },
     {
       "fieldId": "successText",

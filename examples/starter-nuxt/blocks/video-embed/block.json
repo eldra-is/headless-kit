@@ -83,7 +83,7 @@
       "name": "Privacy note",
       "type": "string",
       "localized": true,
-      "helpText": "Name the actual provider. Defaults to \"Loads from YouTube when you press play\" when unset."
+      "helpText": "Name the actual provider. Empty shows \"Loads from YouTube when you press play\" in the visitor's language."
     },
     {
       "fieldId": "sectionBackground",

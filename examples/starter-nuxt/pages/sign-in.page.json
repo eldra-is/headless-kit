@@ -26,8 +26,6 @@
       "apiId": "account-sign-in",
       "id": "sign-in-account-sign-in",
       "data": {
-        "heading": "Sign in",
-        "text": "Sign in to see your orders and keep your addresses.",
         "returnTo": "/account",
         "showCreateAccountNote": false
       }

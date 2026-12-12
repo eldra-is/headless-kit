@@ -29,6 +29,7 @@ import wishlistPage from '../../pages/wishlist.page.json';
 import searchPage from '../../pages/search.page.json';
 import productsPage from '../../pages/products.page.json';
 import { starterPages } from '../../app/templates';
+import { createDemoStorefront } from '../../app/storefront/demo';
 
 interface SeededPage {
   /** The fixture, the slug it seeds, and the block the page exists for. */
@@ -138,6 +139,20 @@ describe.each(PAGES)('the seeded $slug page', (page) => {
   it('has no axe violations over the whole rendered page', async () => {
     const wrapper = await mountPage(page.fixture);
     expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+});
+
+// A seeded English heading stands in every language, and Core keeps the seed: an Icelandic
+// shopper's results read "Results for “linen”". Empty, the block says it in their language.
+describe('the seeded search page in Icelandic', () => {
+  it('heads a query’s results in the visitor’s language', async () => {
+    const wrapper = await mountPage(searchPage as unknown as PageFixture, {
+      storefront: createDemoStorefront({ query: 'linen' }),
+      locale: 'is-IS',
+    });
+    const headings = wrapper.findAll('h1');
+    expect(headings).toHaveLength(1);
+    expect(headings[0]!.text()).toBe('Niðurstöður fyrir „linen“');
   });
 });
 

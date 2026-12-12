@@ -137,7 +137,7 @@
       "name": "Highlight label",
       "type": "string",
       "localized": true,
-      "helpText": "\"Most popular\" is the default."
+      "helpText": "Empty shows \"Most popular\" in the visitor's language."
     },
     {
       "fieldId": "footnote",

@@ -25,9 +25,7 @@
     {
       "apiId": "account-order",
       "id": "account-order-account-order",
-      "data": {
-        "backLabel": "All orders"
-      }
+      "data": {}
     },
     {
       "apiId": "footer",

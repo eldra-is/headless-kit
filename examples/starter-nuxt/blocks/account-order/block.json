@@ -11,7 +11,7 @@
       "name": "Back link label",
       "type": "string",
       "localized": true,
-      "helpText": "The link back to the list of orders. Empty uses \"All orders\"."
+      "helpText": "The link back to the list of orders. Empty shows \"All orders\" in the visitor's language."
     }
   ]
 }

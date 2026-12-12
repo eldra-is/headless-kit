@@ -138,7 +138,7 @@
       "name": "Size guide label",
       "type": "string",
       "localized": true,
-      "helpText": "Shows the link next to the Size legend. Needs a link URL too."
+      "helpText": "The size guide link next to the Size legend, shown when it has a URL. Empty shows \"Size guide\" in the visitor's language."
     },
     {
       "fieldId": "sizeGuideHref",
