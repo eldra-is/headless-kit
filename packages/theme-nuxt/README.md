@@ -40,6 +40,19 @@ shares reads. One process is one build: the shared reads live for the length of 
 and are cleared when a prerender starts. The build logs one line with the counts
 (`[eldra] prerender shared reads: N made, M avoided`).
 
+Below that, every identical public gateway read is made once per build (`./runtime/prerenderReadCache.ts`,
+a Nitro plugin that puts a cache in front of `fetch` under `import.meta.prerender` only): the route
+template, the navigation's lists, a product read by its page in every locale and currency copy. A
+read is kept only when it is a `GET` (or the stock read, a `POST` keyed by its body) under
+`gatewayUrl` whose headers are all public (`X-Org-Id`, `Accept`, `Accept-Language`, the build
+token, which is never part of the key); a preview, cart or order token, a cookie or
+`Authorization` sends it to the network as before. Only answers are kept (a `2xx` or a `404`); a
+`429`, a `5xx` or a failed connection is asked again. Request-time rendering, `nuxi dev` and the
+browser never see it. The build logs `[eldra] prerender read cache: N gateway reads, M answered
+from the build's cache`. On the Northwind demo (928 routes) it takes a build from about 4,800 reads
+to about 500, below the edge's per-client limit, whose `429`s (with a `Retry-After` of up to a
+minute) were what stalled whole batches of routes for 45 s and more.
+
 ```vue
 <script setup lang="ts">
 import { EldraLayout } from '@eldrajs/theme-vue';

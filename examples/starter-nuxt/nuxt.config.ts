@@ -69,9 +69,10 @@ export default defineNuxtConfig({
     // A gateway that is under load rather than broken — its per-minute rate limit, a restart —
     // needs no knob here: both clients a build reads through retry a `429`/`503` on an idempotent
     // read, honouring `Retry-After` (`@eldrajs/theme-nuxt`'s `eldra.retry` configures all of them,
-    // and `{ attempts: 0 }` turns it off so a build fails fast instead of waiting). Do **not**
-    // reach for `prerender.concurrency`: Nitro's default is already 1, so there is nothing to
-    // lower. See `docs/starter-kit.md`, "When the gateway rate-limits the build".
+    // and `{ attempts: 0 }` turns it off so a build fails fast instead of waiting), and the build
+    // reads each public gateway URL once (`@eldrajs/theme-nuxt`'s read cache), so the reads do not
+    // grow with the routes in flight. Leave `prerender.concurrency` at Nuxt's four routes per CPU.
+    // See `docs/starter-kit.md`, "When the gateway rate-limits the build".
     prerender: {
       crawlLinks: false,
       failOnError: true,
