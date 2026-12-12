@@ -458,10 +458,13 @@ describe('header block (navigation apiId)', () => {
             const currency = requested.value;
             data.value = handles.value.map((handle) => ({
               handle,
+              productId: 'p-1',
               price:
                 currency === 'EUR'
                   ? { amount: 19.9, compareAt: null, currency: 'EUR' }
-                  : { amount: 21.5, compareAt: null, currency: 'GBP' },
+                  : currency === 'GBP'
+                    ? { amount: 21.5, compareAt: null, currency: 'GBP' }
+                    : { amount: 28, compareAt: null },
             }));
           };
           load();
@@ -493,12 +496,18 @@ describe('header block (navigation apiId)', () => {
     await nextTick();
     expect(price()).toBe(formatPrice(21.5, 'GBP', 'en-US'));
 
-    // Back in the store's own currency, the build's price is the answer and nothing is read.
+    // Back in the store's own currency the card is read there too (WS-1961): the read names the
+    // product, whose id marks the price for a site router.
     requested.value = undefined;
     await nextTick();
     await nextTick();
-    expect(asked.at(-1)).toEqual([]);
+    expect(asked.at(-1)).toEqual(['ash-mug']);
     expect(price()).toBe(formatPrice(28, 'USD', 'en-US'));
+    const marked = wrapper
+      .get(`#${trigger.attributes('aria-controls')}`)
+      .get('[data-part="cardPrice"]');
+    expect(marked.attributes('data-eldra-live')).toBe('product:p-1:minPrice');
+    expect(marked.attributes('data-eldra-sold')).toBe('product:p-1:true');
     wrapper.unmount();
   });
 

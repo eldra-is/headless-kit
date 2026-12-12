@@ -1,5 +1,5 @@
 {
-  "ui": "@eldrajs/ui#src:e90e32ec3a8800e8b315f85cf21109f423f71cd02e7ee827deb7a4929745f105",
+  "ui": "@eldrajs/ui#src:8d370f811e14c4ec3f31c9356228edeef0dd785543eda2081f9bb5b7d484b307",
   "blocks": {
     "account-addresses": "4228b2d618fd982dc7ba9b0e1200bdf85b08e9c43ad7467ce4973501e8c9deb8",
     "account-order": "5d9f86c60dcd980b3d834219f5ee1bf0b2ffe63be7eaa16f2114ec358d0289c3",
@@ -23,7 +23,7 @@
     "hero": "6903895ffb266c045d2909bf80a29b97b1bd28965837849edc25cd89d2a6ed66",
     "image": "eb25f46f3d5cb2894ba8541d70f16d3e2064f45d8d3a20a272e62c22e1cc117a",
     "logo-cloud": "6d16a0faee650640eba0627b946e67e2e0deae1f6a44840af02d9f34044dd4fe",
-    "navigation": "78b1592d9f6204314eb188183390843df142d22e4d1a8208c8d8b802b675a9a9",
+    "navigation": "3402bbaf6ec65e9b67bf9f4914dc73965b503a56a415e5dc4ab803bf109f7d49",
     "newsletter": "9f4e937cf8479687cad5c6157d969503b0225d17866f251215ac5df8ba233c74",
     "order-status": "1b3f28b79efc87bed3bcedead19bfa7593814ca45357aecaed27fc441b5f2235",
     "pricing-table": "6e4f166fa109ce552dfb479b8144cdc34f4212a3cc29c4740e1ed8d8eca341f8",

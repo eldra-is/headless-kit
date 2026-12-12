@@ -11,6 +11,17 @@ export interface NavMenuCard {
   price?: number;
   /** The ISO 4217 code `price` is in, when it is not the store's (a page shown in another currency). */
   currency?: string;
+  /**
+   * The product's id, for live values (`@eldrajs/sdk/live`): the price is marked as the product's
+   * `minPrice`, so a site router writes it in the visitor's currency, and as sold in that currency,
+   * so the router hides it where the product is not (WS-1961). Unmarked without it.
+   */
+  liveId?: string;
+  /**
+   * The product is not sold in the currency the page is shown in: the price stays in the markup,
+   * `hidden`, as a router leaves it on a page it wrote in that currency.
+   */
+  notSold?: boolean;
 }
 
 /** One entry; `@eldrajs/theme-core`'s `ResolvedLink` (a resolved Studio link tree) fits it as is. */

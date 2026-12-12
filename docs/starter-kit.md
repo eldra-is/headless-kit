@@ -1780,7 +1780,8 @@ a currency a product has no price in; while the store's own currency is on, it i
   visitor's (`@eldrajs/theme-nuxt`'s README, "One prerender for every currency"). The starter marks
   everything on a page that depends on the currency: every `<Price>` and `ProductCard` (with the sale
   parts always rendered and hidden by their sale marker), the hero caption's price, the product page's
-  "Save …" badge (a `saving` marker), the currency pickers' values in the header and the footer
+  "Save …" badge (a `saving` marker), the header menu's product cards (read by slug in every currency, so each carries its product's
+  id), the currency pickers' values in the header and the footer
   (`codeAttrs`/`labelAttrs`), and every merchant sentence with a price token
   (`app/composables/usePriceTokens.ts` lists each in every offered currency, and
   `app/plugins/eldra-currency-sentences.server.ts` writes the list into the page's `<head>`). A product

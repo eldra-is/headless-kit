@@ -4,7 +4,7 @@ import { defineComponent, h, nextTick } from 'vue';
 import { isIS } from '../../../messages/is-IS';
 import { axe } from '../../../test/axe';
 import { mountWith } from '../../../test/mount';
-import { formatPrice } from '@eldrajs/sdk/format';
+import { formatMinorAmount, formatPrice } from '@eldrajs/sdk/format';
 import { CURRENCY_KEY, LOCALE_KEY } from '../../../composables/useLocale';
 import NavMenu from '../NavMenu.vue';
 import type { NavMenuItem } from '../types';
@@ -1401,6 +1401,65 @@ describe('NavMenu — sections', () => {
     expect(panel(wrapper, 0).querySelector('[data-part="cardPrice"]')!.textContent).toBe(
       formatPrice(19.9, 'EUR', 'is-IS')
     );
+    wrapper.unmount();
+  });
+
+  it("marks a product card's price for a site router: the amount and whether it is sold (WS-1961)", async () => {
+    const id = '31ac6c7f-b217-4dfb-80af-588a6ef3ae3a';
+    const items = [
+      {
+        label: 'Shop',
+        children: [
+          {
+            label: 'Sweater',
+            href: '/sweater',
+            display: 'card' as const,
+            card: { image: '/s.jpg', title: 'Sweater', price: 100.99, currency: 'EUR', liveId: id },
+          },
+          {
+            label: 'Mug',
+            href: '/mug',
+            display: 'card' as const,
+            card: {
+              image: '/m.jpg',
+              title: 'Mug',
+              price: 3990,
+              liveId: id.replace('3', '4'),
+              notSold: true,
+            },
+          },
+          {
+            label: 'Plain',
+            href: '/plain',
+            display: 'card' as const,
+            card: { image: '/p.jpg', title: 'Plain', price: 28 },
+          },
+        ],
+      },
+    ];
+    const wrapper = mount(
+      { items, modelValue: 0 },
+      {},
+      { [CURRENCY_KEY as symbol]: 'ISK', [LOCALE_KEY as symbol]: 'is-IS' }
+    );
+    await nextTick();
+    const [sold, notSold, plain] = [
+      ...panel(wrapper, 0).querySelectorAll('[data-part="cardPrice"]'),
+    ];
+    expect(sold!.getAttribute('data-eldra-live')).toBe(`product:${id}:minPrice`);
+    expect(sold!.getAttribute('data-eldra-minor')).toBe('10099');
+    expect(sold!.getAttribute('data-eldra-currency')).toBe('EUR');
+    expect(sold!.getAttribute('data-eldra-sold')).toBe(`product:${id}:true`);
+    expect(sold!.hasAttribute('hidden')).toBe(false);
+    // The text a router writes for the same values is the text the card renders.
+    expect(sold!.textContent).toBe(formatMinorAmount(10099, { currency: 'EUR', locale: 'is-IS' }));
+    expect(notSold!.getAttribute('data-eldra-currency')).toBe('ISK');
+    expect(notSold!.hasAttribute('hidden')).toBe(true);
+    expect(notSold!.textContent).toBe(
+      formatMinorAmount(3990, { currency: 'ISK', locale: 'is-IS' })
+    );
+    expect(plain!.hasAttribute('data-eldra-live')).toBe(false);
+    expect(plain!.hasAttribute('data-eldra-sold')).toBe(false);
     wrapper.unmount();
   });
 
