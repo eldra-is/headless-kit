@@ -1824,12 +1824,24 @@ a currency a product has no price in; while the store's own currency is on, it i
   ISK" cannot be followed) and calls `currency.keepOwnCurrency()` on every page load while signed in,
   before `start`, and `keepOwnCurrency(false)` on sign-out. If the store refuses ISK for the cart all
   the same, the visitor is treated as a guest again.
-- **Still in the store's currency.** On a page the router wrote in another currency: the product card's
-  sale badge ("−20%", shown or not as the build's currency had it until the app hydrates), the product
-  gallery's sale flag, a "not sold in" notice, and a rich-text `price` node, until hydration repaints
-  them. Price filters and the price facet (hidden, and `?price=` dropped,
-  in another currency, so always hidden while the store's own currency is off), the free-shipping threshold (hidden for a cart in another currency) and SEO
-  texts built from page data. Search results are priced in the chosen currency.
+- **Sale badges, "not sold in" notices and rich-text prices** are written by the router too. A card's
+  sale badge is always rendered for a live card, shown by its sale marker, its "−20%" marked
+  `data-eldra-percent-off` (the starter's "Sale" label has the sale marker only); `toProductCard`
+  decides the badge the same in every currency (`new` for a new product, else `sale`; a sale still
+  hides "New"). The product gallery's sale flag carries the page's sale marker. Whether a product is
+  sold in the page's currency is the router's to show: a card (given `currencies` and
+  `shopperCurrency`, `useProductCardCurrencies()`) and the product page render both the price and the
+  "Not available in …" notice, Add to cart (with its quantity and saving badge) and its stand-in
+  ("Shop in …"), each marked `data-eldra-sold` and the one that does not apply `hidden`; the notice
+  holds its sentence in every offered currency. A rich-text `price` node is a span holding its text in
+  every offered currency (`priceNodeResolver`); one the page's currency has no amount for is a hidden
+  empty span, and `app/assets/main.css` hides its paragraph or heading, so the router can show the
+  sentence in a currency that has one. The cart is client state and is not marked.
+- **Still in the store's currency.** On a page the router wrote in another currency: price filters and
+  the price facet (hidden, and `?price=` dropped, in another currency, so always hidden while the
+  store's own currency is off), the free-shipping threshold (hidden for a cart in another currency),
+  SEO texts built from page data and the product's JSON-LD (which carries an offer per currency).
+  Search results are priced in the chosen currency.
 
 ## The `/search` page
 

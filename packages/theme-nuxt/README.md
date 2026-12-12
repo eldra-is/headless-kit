@@ -377,9 +377,11 @@ visitor the default-currency page, with only the marked prices swapped. The mani
 
 - **What the router writes.** Prices from its live values in the visitor's currency, and every other
   value the page marks as depending on the currency (`@eldrajs/sdk`'s README, "A page served in another
-  currency than it was built in"): sale parts, a saving, per-currency texts (a currency picker's
-  value), and the page's price sentences. Theme code that prints anything else in the page's currency
-  should mark it the same way.
+  currency than it was built in"): sale parts, a saving, a sale's percentage off, parts shown only
+  when a product is (or is not) sold in the currency, per-currency texts (a currency picker's value,
+  a rich-text price), and the page's price sentences, in its text and in `alt`, `title`,
+  `aria-label` and `placeholder` attributes. Theme code that prints anything else in the page's
+  currency should mark it the same way.
 - **In the app.** The router sets `window.__ELDRA_CURRENCY__`, and in the browser
   `useEldraPageCurrency()` answers it (when the store sells in it) before the app renders, so a
   storefront that starts its currency there hydrates in the visitor's currency. The runtime config's
