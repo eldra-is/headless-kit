@@ -2,6 +2,8 @@
 import { computed, type Component } from 'vue';
 import type { UiMessages } from '../../composables/useMessages';
 import { formatPrice, numberFormat } from '@eldrajs/sdk/format';
+import { liveMoneyAttributes, liveSoldAttributes } from '@eldrajs/sdk/live';
+import { toMinorUnits } from '../../utils/number-format';
 import { useEldraUiCurrency, useEldraUiLocale } from '../../composables/useLocale';
 import Badge from '../badge/Badge.vue';
 import VisuallyHidden from '../visually-hidden/VisuallyHidden.vue';
@@ -17,6 +19,7 @@ import {
   type NavMenuLinkRun,
 } from './navLinks';
 import type {
+  NavMenuCard,
   NavMenuGroup,
   NavMenuGroupHeadingSlotProps,
   NavMenuItem,
@@ -70,6 +73,29 @@ function priceText(amount: number, own?: string): string {
     }
   }
   return numberFormat(locale.value, { style: 'decimal' }).format(amount);
+}
+
+/**
+ * A card price's live markers (`NavMenuCard.liveId`, WS-1961): the money marker on the element
+ * whose text is the amount, written as `formatMinorAmount` would write it, and the sold marker; a
+ * card not sold in the page's currency keeps its price `hidden`. `{}` without a `liveId`.
+ */
+function cardPriceAttrs(card: NavMenuCard): Record<string, string> {
+  if (card.liveId === undefined || card.liveId === '' || card.price === undefined) return {};
+  const code = card.currency !== undefined && card.currency !== '' ? card.currency : currency.value;
+  const attrs: Record<string, string> = {
+    ...liveMoneyAttributes({
+      kind: 'product',
+      id: card.liveId,
+      field: 'minPrice',
+      minor: toMinorUnits(card.price, code, locale.value),
+      ...(code !== undefined && code !== '' ? { currency: code } : {}),
+      locale: locale.value,
+    }),
+    ...liveSoldAttributes({ kind: 'product', id: card.liveId, when: true }),
+  };
+  if (card.notSold === true) attrs.hidden = '';
+  return attrs;
 }
 
 const groups = computed(() => panelRuns(props.item));
@@ -362,6 +388,7 @@ function listLabel(group: string | null, index: number): string | undefined {
                     v-if="link.card!.price !== undefined"
                     :data-part="part('cardPrice')"
                     :class="cardPriceClass"
+                    v-bind="cardPriceAttrs(link.card!)"
                     >{{ priceText(link.card!.price, link.card!.currency) }}</span
                   >
                 </span>

@@ -1213,6 +1213,38 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     expect(reads).toEqual([]);
   });
 
+  it('hydrates the menu’s cards read by slug from the build, with the router’s euros (WS-1961)', async () => {
+    // The build reads the cards in the store's currency, as the navigation block now always does.
+    const { client } = listingClient();
+    const payload: Record<string, unknown> = {};
+    const loads: Array<Promise<unknown>> = [];
+    createGatewayStorefront(client, {
+      route: fakeRoute(),
+      commerce: COMMERCE,
+      runtime: {
+        prerender<T>(key: string, load: () => Promise<T | null>) {
+          const settled = load().then((data) => {
+            payload[key] = data;
+            return { data, error: null };
+          });
+          loads.push(settled);
+          return { answered: null, settled };
+        },
+      },
+    }).catalog.byHandles(ref(['p-1']));
+    await Promise.all(loads);
+    const { source, reads, hydrated } = hydrateServed(payload, EUR_ONE, 'EUR');
+    const cards = source.catalog.byHandles(ref(['p-1']));
+    // The first render is what the router served: its euros, no read, no skeleton.
+    expect(cards.pending.value).toBe(false);
+    expect(cards.data.value?.[0]?.productId).toBe('p-1');
+    expect(cards.data.value?.[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+    expect(reads).toEqual([]);
+    hydrated();
+    await settle();
+    expect(reads).toEqual([]);
+  });
+
   it('keeps the build’s price facet while hydrating, and reads the list in euros after (WS-1956)', async () => {
     const { payload, key } = await buildPayload();
     // The build's answer carries the store currency's span; the platform answers euros on a read.

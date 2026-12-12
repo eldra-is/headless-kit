@@ -147,10 +147,14 @@ const links = computed(() => linkEntries.value.map((entry) => entry.resolved));
 /**
  * A product card's price in the page's currency (WS-1719). The resolved card's `price` is the
  * store's own (the build reads link targets in it, once, for every page and every currency copy),
- * so on a page shown in another currency — a currency copy, or a visitor's currency applied in the
- * browser — the product cards are read again by slug through the storefront, in that currency,
- * as every other price on the page is: prerendered under a key naming it, and read again when it
- * moves. In the store's own currency nothing is read.
+ * so the product cards are read by slug through the storefront, in the page's currency, as every
+ * other price on the page is: prerendered under a key naming it, and read again when it moves.
+ *
+ * Read in the store's own currency too (WS-1961): the read gives each card its product's id, which
+ * marks the price for live values, so a site router writes it in the visitor's currency and hides
+ * it where the product is not sold in it; and the build's answer is what a page the router wrote in
+ * another currency hydrates from, with the router's money on it, so the menu renders what was
+ * served.
  */
 const cardSlugs = computed(() => {
   const slugs = new Set<string>();
@@ -163,28 +167,32 @@ const cardSlugs = computed(() => {
   }
   return [...slugs].sort();
 });
-const cardsInCurrency = computed(() =>
-  storefront.currency.requested.value === undefined ? [] : cardSlugs.value
-);
-const cardProducts = storefront.catalog.byHandles(cardsInCurrency);
+const cardProducts = storefront.catalog.byHandles(cardSlugs);
 const cardProductBySlug = computed(
   () => new Map((cardProducts.data.value ?? []).map((product) => [product.handle, product]))
 );
 
-/** The card as the menu draws it: priced in the page's currency, or with no price until it is known. */
+/**
+ * The card as the menu draws it: priced in the page's currency and marked with its product
+ * (`liveId`), or, before its product is known, with the store's own price in the store's currency
+ * and no price in another. A product not sold in the page's currency keeps its price `hidden`
+ * (`notSold`), as the router leaves it on a page it wrote in that currency.
+ */
 function cardInCurrency(card: ResolvedLink['card']): NavMenuLink['card'] {
   if (card === undefined) return undefined;
   const { slug, price, ...drawn } = card;
   if (price === undefined) return drawn;
-  if (storefront.currency.requested.value === undefined) return { ...drawn, price };
+  const requested = storefront.currency.requested.value;
   const product = slug === undefined ? undefined : cardProductBySlug.value.get(slug);
-  // Not read yet, gone, or with no price in this currency: no price rather than the store's.
-  if (product === undefined || product.price.soldInCurrency === false) return drawn;
+  if (product === undefined) return requested === undefined ? { ...drawn, price } : drawn;
   // The read asked for `requested`; an answer that does not name its currency is in it.
+  const currency = product.price.currency ?? requested;
   return {
     ...drawn,
     price: product.price.amount,
-    currency: product.price.currency ?? storefront.currency.requested.value,
+    ...(currency === undefined ? {} : { currency }),
+    liveId: product.productId,
+    ...(product.price.soldInCurrency === false ? { notSold: true } : {}),
   };
 }
 
