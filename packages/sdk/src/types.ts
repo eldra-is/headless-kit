@@ -1026,9 +1026,10 @@ export interface EldraAccountClient {
   /**
    * The cards the person saved on the payment provider's page when paying signed in (contract
    * 6.45.0), as `{ data }`, newest first; `[]` for none. Never a card number or a token: `brand` is
-   * the provider's code (`VI`, `MC`) and `last4` the last four digits, each empty when unknown;
-   * `expiryMonth` and `expiryYear` are 0 when unknown. The person's own, whichever customer they
-   * act for.
+   * one set for every provider (6.46.0: `VISA`, `MASTERCARD`, `AMERICAN_EXPRESS`, `MAESTRO`,
+   * `DISCOVER`, `DINERS_CLUB`, `JCB`, `UNIONPAY`; treat any other value as unknown) and `last4` the
+   * last four digits, each empty when unknown; `expiryMonth` and `expiryYear` are 0 when unknown.
+   * The person's own, whichever customer they act for.
    */
   cards(context?: EldraRequestContext): Promise<EldraAccountCardList>;
   /**

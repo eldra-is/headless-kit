@@ -102,7 +102,7 @@ export type AccountAddressInput = Omit<AccountAddress, 'id' | 'isDefault'> & {
  */
 export interface AccountCard {
   id: string;
-  /** The provider's brand code (`VI`, `MC`); `''` when unknown. `cardBrandName` words it. */
+  /** The platform's brand (`VISA`, `MASTERCARD`); `''` when unknown. `cardBrandName` words it. */
   brand: string;
   /** The last four digits; `''` when unknown. */
   last4: string;
@@ -454,31 +454,24 @@ export function mapCartMerge(raw: unknown): AccountCartMerge {
   };
 }
 
-/** Card brands by the codes payment providers send (Straumur's `paymentMethod`, a scheme's name). */
+/** The platform's card brands (contract 6.46.0), the same set for every payment provider. */
 const CARD_BRANDS: Record<string, string> = {
-  VI: 'Visa',
   VISA: 'Visa',
-  MC: 'Mastercard',
   MASTERCARD: 'Mastercard',
+  AMERICAN_EXPRESS: 'American Express',
   MAESTRO: 'Maestro',
-  AMEX: 'American Express',
-  AX: 'American Express',
-  DC: 'Diners Club',
-  DINERS: 'Diners Club',
   DISCOVER: 'Discover',
+  DINERS_CLUB: 'Diners Club',
   JCB: 'JCB',
-  CUP: 'UnionPay',
   UNIONPAY: 'UnionPay',
 };
 
 /**
- * A card brand's name for a provider's code: `Visa` for `VI`. An unknown code is shown as it came,
- * and `null` (no code) leaves the wording to the caller (the theme's "Card").
+ * A card brand's name: `Visa` for `VISA`. Anything else, empty or a value this theme does not know,
+ * is `null`, which leaves the wording to the caller (the theme's "Card"); a raw value is never shown.
  */
-export function cardBrandName(code: string): string | null {
-  const key = code.trim().toUpperCase();
-  if (key === '') return null;
-  return CARD_BRANDS[key] ?? key;
+export function cardBrandName(brand: string): string | null {
+  return Object.hasOwn(CARD_BRANDS, brand) ? CARD_BRANDS[brand]! : null;
 }
 
 /** `03/2030`, or `null` when the month or the year is unknown. */

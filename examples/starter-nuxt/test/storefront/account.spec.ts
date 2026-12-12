@@ -193,7 +193,7 @@ describe('createGatewayAccount', () => {
             data: [
               {
                 id: 'c-1',
-                brand: 'VI',
+                brand: 'VISA',
                 last4: '1111',
                 expiryMonth: 3,
                 expiryYear: 2030,
@@ -214,7 +214,7 @@ describe('createGatewayAccount', () => {
     await expect(account.cards()).resolves.toEqual({
       ok: true,
       data: [
-        { id: 'c-1', brand: 'VI', last4: '1111', expiryMonth: 3, expiryYear: 2030 },
+        { id: 'c-1', brand: 'VISA', last4: '1111', expiryMonth: 3, expiryYear: 2030 },
         { id: 'c-2', brand: '', last4: '', expiryMonth: 0, expiryYear: 0 },
       ],
     });
@@ -408,11 +408,17 @@ describe('createGatewayAccount', () => {
   });
 
   it('words a card brand and its expiry', () => {
-    expect(cardBrandName('VI')).toBe('Visa');
-    expect(cardBrandName('mc')).toBe('Mastercard');
-    expect(cardBrandName('AMEX')).toBe('American Express');
-    expect(cardBrandName('ZZ')).toBe('ZZ');
-    expect(cardBrandName(' ')).toBeNull();
+    expect(cardBrandName('VISA')).toBe('Visa');
+    expect(cardBrandName('MASTERCARD')).toBe('Mastercard');
+    expect(cardBrandName('AMERICAN_EXPRESS')).toBe('American Express');
+    expect(cardBrandName('DINERS_CLUB')).toBe('Diners Club');
+    expect(cardBrandName('UNIONPAY')).toBe('UnionPay');
+    // A provider's own code, a value this theme does not know, or none: the caller's "Card".
+    expect(cardBrandName('VI')).toBeNull();
+    expect(cardBrandName('visa')).toBeNull();
+    expect(cardBrandName('NEW_SCHEME')).toBeNull();
+    expect(cardBrandName('toString')).toBeNull();
+    expect(cardBrandName('')).toBeNull();
     expect(cardExpiry({ expiryMonth: 3, expiryYear: 2030 })).toBe('03/2030');
     expect(cardExpiry({ expiryMonth: 0, expiryYear: 2030 })).toBeNull();
     expect(cardExpiry({ expiryMonth: 12, expiryYear: 0 })).toBeNull();

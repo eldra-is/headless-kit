@@ -118,9 +118,11 @@ offered `requestPasswordMail()`; for a `CODE` login the route refuses with
 `cards()` lists the cards the person saved on the payment provider's page when they paid signed in,
 with a provider that keeps saved cards (Straumur), as `{ data }`, newest first, `[]` for none. A
 guest checkout never saves one. Each card is
-`{ id, brand, last4, expiryMonth, expiryYear, createdAt }` and never a card number or a token: `brand` is the provider's code (`VI` for Visa, `MC` for
-Mastercard) and `last4` the last four digits, each empty when unknown, and `expiryMonth` and
-`expiryYear` are 0 when unknown. `deleteCard(id)` tells the provider first, so the card is no longer
+`{ id, brand, last4, expiryMonth, expiryYear, createdAt }` and never a card number or a token.
+`brand` is one set for every payment provider (contract 6.46.0): `VISA`, `MASTERCARD`,
+`AMERICAN_EXPRESS`, `MAESTRO`, `DISCOVER`, `DINERS_CLUB`, `JCB` or `UNIONPAY`, and `''` when
+unknown; show a value you do not know as an unknown brand, as the platform may add one. `last4` is
+the last four digits, empty when unknown, and `expiryMonth` and `expiryYear` are 0 when unknown. `deleteCard(id)` tells the provider first, so the card is no longer
 offered at checkout. Cards are the person's own, not a customer's, so they take no `X-Customer-Id`.
 
 `kind: 'ORDER'` (the default) is web orders and purchases in the shop; `kind: 'SALES_ORDER'` is a
@@ -352,7 +354,7 @@ links pass the page's language as `locale`.
 password to set. When the platform does not say (`signInMethod` absent), the section stays.
 
 `account-profile` lists the person's saved cards under their details: each by brand ("Visa", or
-"Card" when the provider sent none), "ending in 1234" when the last four are known, and its expiry
+"Card" when the brand is unknown or one the theme does not name), "ending in 1234" when the last four are known, and its expiry
 (MM/YYYY) when known, with Remove behind a confirmation. A removal the provider did not make
 (`PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`) keeps the card and says to try again in a moment; a card
 already gone (`PAYMENT_SAVED_CARD_NOT_FOUND`) is taken off and the list read again. With none it

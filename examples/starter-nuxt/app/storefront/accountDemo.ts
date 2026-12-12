@@ -163,8 +163,8 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     },
   ];
   let cards: AccountCard[] = [
-    { id: 'card-visa', brand: 'VI', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
-    { id: 'card-mc', brand: 'MC', last4: '5100', expiryMonth: 11, expiryYear: 2027 },
+    { id: 'card-visa', brand: 'VISA', last4: '4242', expiryMonth: 3, expiryYear: 2029 },
+    { id: 'card-mc', brand: 'MASTERCARD', last4: '5100', expiryMonth: 11, expiryYear: 2027 },
   ];
   let favourites: AccountFavourite[] = (options.favourites ?? []).map((productId) => ({
     productId,
