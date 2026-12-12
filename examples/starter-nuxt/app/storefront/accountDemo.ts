@@ -12,6 +12,7 @@ import {
   type AccountSession,
   type StorefrontAccount,
 } from './account';
+import type { EldraAddressLookup, EldraAddressSuggestion } from '@eldrajs/sdk';
 import type { StorefrontCartLine } from './types';
 
 /**
@@ -120,6 +121,33 @@ function linesOf(lines: StorefrontCartLine[], orderId: string): StorefrontCartLi
       return lines;
   }
 }
+
+const DEMO_TOWNS: Record<string, string> = {
+  '101': 'Reykjavík',
+  '105': 'Reykjavík',
+  '201': 'Kópavogur',
+  '600': 'Akureyri',
+};
+const DEMO_REGISTER: EldraAddressSuggestion[] = [
+  { street: 'Laugavegur 1', postcode: '101', city: 'Reykjavík' },
+  { street: 'Laugavegur 12', postcode: '101', city: 'Reykjavík' },
+  { street: 'Laugarnesvegur 3', postcode: '105', city: 'Reykjavík' },
+  { street: 'Bæjarlind 8', postcode: '201', city: 'Kópavogur' },
+  { street: 'Hafnarstræti 5', postcode: '600', city: 'Akureyri' },
+];
+
+/** The register's two reads over a few Icelandic addresses: "lau" and "600" fill something in. */
+export const demoAddressLookup: EldraAddressLookup = {
+  lookupPostcode: async (country, code) => {
+    const city = country.toUpperCase() === 'IS' ? DEMO_TOWNS[code.trim()] : undefined;
+    return city ? { city } : null;
+  },
+  suggestAddresses: async (country, text) => {
+    const typed = text.trim().toLowerCase();
+    if (country.toUpperCase() !== 'IS' || typed.length < 3) return [];
+    return DEMO_REGISTER.filter(({ street }) => street.toLowerCase().startsWith(typed));
+  },
+};
 
 /** An in-memory account, for Storybook and block specs. Every write succeeds a tick later. */
 export function createDemoAccount(options: DemoAccountOptions): StorefrontAccount {
@@ -244,6 +272,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
 
   return {
     available,
+    addressLookup: available ? demoAddressLookup : null,
     signInUnavailable,
     session,
     loadSession: async () => {
