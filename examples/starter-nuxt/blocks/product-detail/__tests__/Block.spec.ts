@@ -118,7 +118,7 @@ function statusLine(wrapper: Wrapper) {
   return wrapper.get('[role="status"][aria-live="polite"]');
 }
 function addToCart(wrapper: Wrapper) {
-  return wrapper.get('button[type="submit"]');
+  return wrapper.get('button[type="submit"]:not([hidden])');
 }
 /**
  * One option as a storefront would hand it over: the merchant's facts, with `type` **derived** by the
@@ -1821,5 +1821,84 @@ describe('Product detail — live value markers', () => {
     const wrapper = await mountReady(mock);
     expect(wrapper.find('[data-eldra-live$=":stock"]').exists()).toBe(false);
     expect(statusLine(wrapper).text()).toContain('In stock, ready to ship');
+  });
+});
+
+/**
+ * A page built once, in one currency, that the site's router writes in the visitor's (WS-1943,
+ * `@eldrajs/sdk/live`): whether the product is sold in that currency is the router's to show, so
+ * both states are in the markup and the one that does not apply is `hidden`.
+ */
+describe('Product detail — a page written in another currency (WS-1943)', () => {
+  async function mountIn(sold: boolean) {
+    const storefront = storefrontWith(
+      sold ? {} : { price: { amount: 96, compareAt: null, currency: 'USD', soldInCurrency: false } }
+    );
+    storefront.currency.offered.value = ['USD', 'EUR'];
+    storefront.currency.started.value = true;
+    if (!sold) {
+      storefront.currency.choose('EUR');
+      await vi.waitFor(() => expect(storefront.currency.active.value).toBe('EUR'));
+    }
+    return mountReady(mock, { storefront });
+  }
+  /** Each part marked by whether the product is sold here: its tag, marker and visibility. */
+  function soldParts(wrapper: Wrapper) {
+    return wrapper.findAll('[data-eldra-sold]').map((part) => ({
+      tag: part.element.tagName,
+      marker: part.attributes('data-eldra-sold')!.replace(/^product:[^:]+:/, ''),
+      hidden: part.attributes('hidden') !== undefined,
+    }));
+  }
+
+  it('renders both states, the one that does not apply hidden', async () => {
+    const sold = await mountIn(true);
+    const notice = sold.get('[data-eldra-not-sold]');
+    expect(notice.attributes('hidden')).toBeDefined();
+    expect(notice.attributes('data-eldra-sold')).toMatch(/^product:.+:false$/);
+    expect(JSON.parse(notice.attributes('data-eldra-by-currency')!)).toEqual({
+      EUR: 'Not available in EUR.',
+      USD: 'Not available in USD.',
+    });
+    expect(notice.text()).toBe('Not available in USD.');
+    expect(addToCart(sold).text()).toContain('Add to cart · $96.00');
+    expect(sold.findAll('[data-eldra-product-actions] button[type="submit"]')).toHaveLength(2);
+    expect(sold.get('button[type="submit"][hidden]').text()).toBe('Shop in USD');
+
+    const notSold = await mountIn(false);
+    expect(notSold.get('[data-eldra-not-sold]').attributes('hidden')).toBeUndefined();
+    expect(notSold.get('[data-eldra-not-sold]').text()).toBe('Not available in EUR.');
+    expect(addToCart(notSold).text()).toBe('Shop in USD');
+    expect(await axe(notSold.element)).toHaveNoViolations();
+
+    // The same parts in the same order, only their visibility flipped: what the router flips.
+    const flipped = soldParts(sold).map((part) => ({ ...part, hidden: !part.hidden }));
+    expect(soldParts(notSold)).toEqual(flipped);
+    expect(soldParts(sold).map((part) => part.tag)).toEqual(
+      expect.arrayContaining(['P', 'BUTTON'])
+    );
+  });
+
+  it('always renders the gallery sale flag, shown by the sale marker', async () => {
+    const plain = await mountReady(mock, {
+      storefront: storefrontWith({ price: { amount: 96, compareAt: null, currency: 'USD' } }),
+    });
+    const flag = plain.get('[data-eldra-gallery-sale]');
+    expect(flag.attributes('data-eldra-sale')).toMatch(/^product:.+:price$/);
+    expect(flag.attributes('data-eldra-on-sale')).toBe('false');
+    expect(flag.classes()).toContain('data-[eldra-on-sale=false]:hidden');
+
+    const sale = await mountReady(mock, {
+      storefront: storefrontWith({ price: { amount: 96, compareAt: 128, currency: 'USD' } }),
+    });
+    expect(sale.get('[data-eldra-gallery-sale]').attributes('data-eldra-on-sale')).toBe('true');
+    expect(sale.get('[data-eldra-gallery-sale]').text()).toBe(enUS.product.saleBadge);
+  });
+
+  it('changes nothing with one currency', async () => {
+    const wrapper = await mountReady(mock);
+    expect(wrapper.find('[data-eldra-sold]').exists()).toBe(false);
+    expect(wrapper.find('[data-eldra-not-sold]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-eldra-product-actions] button[type="submit"]')).toHaveLength(1);
   });
 });

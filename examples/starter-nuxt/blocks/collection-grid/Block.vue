@@ -89,7 +89,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
-import { productCardLook } from '../../app/storefront/productCardLook';
+import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
 import {
   collectionSelector,
@@ -670,6 +670,8 @@ const products = storeWideScope.value
 const items = computed(() => products.data.value?.items ?? []);
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/** Every offered currency and the shopper's, for the cards (WS-1943). */
+const cardCurrencies = useProductCardCurrencies();
 const total = computed(() => products.data.value?.total ?? 0);
 /** The storefront's own description of the scope it answered from — values, labels, swatches and
  *  counts for every group (`CatalogFacets`). `undefined` from a source that cannot describe it. */
@@ -2145,6 +2147,8 @@ function hrefForPage(page: number): string {
                 <li v-for="entry in cards" :key="entry.item.handle">
                   <ProductCard
                     v-bind="productCardLook(t, entry.product.title)"
+                    :currencies="cardCurrencies.currencies"
+                    :shopper-currency="cardCurrencies.shopperCurrency"
                     :product="entry.product"
                     :currency="entry.currency"
                     ratio="4x5"

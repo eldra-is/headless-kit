@@ -113,6 +113,22 @@
   }
 }
 
+/* A sentence whose price is hidden is hidden whole (WS-1943). A rich-text
+   `price` node with no amount in the page's currency is a hidden span
+   (`app/composables/usePriceTokens.ts`, `priceNodeResolver`), not a hidden
+   paragraph: the site's router may write the page in a currency that has an
+   amount and show the span, which it can do but cannot show a paragraph. So
+   the paragraph or heading follows its price here, and a sentence never shows
+   with a hole in it. */
+@layer base {
+  [data-eldra-rich-text]
+    :is([data-eldra-node='paragraph'], [data-eldra-node='heading']):has(
+      > [data-eldra-node='price'][hidden]
+    ) {
+    display: none;
+  }
+}
+
 /* Rich-text typography for a block's `EldraRichText` output (the `article`
    block passes `class="prose-eldra"`; `faq` uses it read-only for each
    item's answer — see blocks/faq/Block.vue; `.prose-eldra-center` is the

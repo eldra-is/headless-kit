@@ -19,6 +19,11 @@ function baseItem(overrides: Partial<StorefrontProductListItem> = {}): Storefron
   };
 }
 
+/** An item with no live id: its badge follows this currency's prices. */
+function plainItem(overrides: Partial<StorefrontProductListItem> = {}): StorefrontProductListItem {
+  return baseItem({ productId: '', ...overrides });
+}
+
 /** `toProductCard` returns `null` for an item whose `url` is not a safe href — see the
  *  "rejects" cases below. Every other case in this file expects a card, so this narrows once. */
 function expectCard(...args: Parameters<typeof toProductCard>) {
@@ -48,10 +53,21 @@ describe('toProductCard', () => {
   });
 
   it('derives badge: { variant: "new" } for an isNew item, and the sale badge wins over it', () => {
-    expect(expectCard(baseItem({ isNew: true })).badge).toEqual({ variant: 'new' });
+    expect(expectCard(plainItem({ isNew: true })).badge).toEqual({ variant: 'new' });
     expect(
-      expectCard(baseItem({ isNew: true, price: { amount: 96, compareAt: 128 } })).badge
+      expectCard(plainItem({ isNew: true, price: { amount: 96, compareAt: 128 } })).badge
     ).toEqual({ variant: 'sale' });
+  });
+
+  it('decides the badge the same in every currency for a card with a live id (WS-1943)', () => {
+    // The card renders its sale badge for either, hidden off a sale, and hides `new` on one.
+    for (const price of [
+      { amount: 96, compareAt: null },
+      { amount: 96, compareAt: 128 },
+    ]) {
+      expect(expectCard(baseItem({ price })).badge).toEqual({ variant: 'sale' });
+      expect(expectCard(baseItem({ price, isNew: true })).badge).toEqual({ variant: 'new' });
+    }
   });
 
   it('converts price.amount and compareAt into the minor units the card reads', () => {
@@ -81,22 +97,22 @@ describe('toProductCard', () => {
   });
 
   it('derives badge: { variant: "sale" } when compareAt is greater than amount', () => {
-    const card = expectCard(baseItem({ price: { amount: 9600, compareAt: 12800 } }));
+    const card = expectCard(plainItem({ price: { amount: 9600, compareAt: 12800 } }));
     expect(card.badge).toEqual({ variant: 'sale' });
   });
 
   it('derives no badge when compareAt equals amount', () => {
-    const card = expectCard(baseItem({ price: { amount: 9600, compareAt: 9600 } }));
+    const card = expectCard(plainItem({ price: { amount: 9600, compareAt: 9600 } }));
     expect(card.badge).toBeNull();
   });
 
   it('derives no badge when compareAt is less than amount', () => {
-    const card = expectCard(baseItem({ price: { amount: 9600, compareAt: 4800 } }));
+    const card = expectCard(plainItem({ price: { amount: 9600, compareAt: 4800 } }));
     expect(card.badge).toBeNull();
   });
 
   it('derives no badge when there is no compareAt at all', () => {
-    const card = expectCard(baseItem({ price: { amount: 9600, compareAt: null } }));
+    const card = expectCard(plainItem({ price: { amount: 9600, compareAt: null } }));
     expect(card.badge).toBeNull();
   });
 

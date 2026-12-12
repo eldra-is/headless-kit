@@ -665,9 +665,11 @@ describe('product-carousel block', () => {
       const sale = await cardFor('merino-crew-sweater');
       expect(sale.card.get('[data-part="badges"]').text()).toBe(enUS.productCard.sale);
       const fresh = await cardFor('fisherman-rib-cardigan');
-      const badge = fresh.card.get('[data-part="badges"] [data-part="root"]');
-      expect(badge.text()).toBe('New');
-      expect(badge.classes()).toContain('bg-background');
+      // A live card renders its sale badge in every currency, hidden off a sale (WS-1943).
+      const [hiddenSale, badge] = fresh.card.findAll('[data-part="badges"] > [data-part="root"]');
+      expect(hiddenSale!.attributes('data-eldra-on-sale')).toBe('false');
+      expect(badge!.text()).toBe('New');
+      expect(badge!.classes()).toContain('bg-background');
     });
 
     it('words quick add "Add" with a plus, named "Add <title> to cart", the word hidden on phones', async () => {

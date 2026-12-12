@@ -42,7 +42,15 @@ const props = defineProps<{
   title: string;
   /** Shows the sale flag over the first image. */
   onSale: boolean;
+  /**
+   * The product's sale marker (`@eldrajs/sdk/live`'s `liveSaleAttributes`), when it has one: the
+   * flag is then always rendered and shown by `data-eldra-on-sale`, so a site router writing the
+   * page in another currency, where the sale is another, only flips that attribute (WS-1943).
+   */
+  saleLive?: Record<string, string>;
 }>();
+
+const saleMarked = computed(() => Object.keys(props.saleLive ?? {}).length > 0);
 
 const { t } = useI18n();
 
@@ -117,7 +125,13 @@ const TILE = 'group relative block w-full cursor-zoom-in overflow-hidden rounded
         </button>
         <!-- After the button, so it paints over the photo; it is text, not a control, so the
              pointer passes through it to the tile. -->
-        <div v-if="index === 0 && onSale" class="pointer-events-none absolute top-3 left-3">
+        <div
+          v-if="index === 0 && (onSale || saleMarked)"
+          class="pointer-events-none absolute top-3 left-3"
+          :class="saleMarked ? 'data-[eldra-on-sale=false]:hidden' : ''"
+          v-bind="saleLive"
+          data-eldra-gallery-sale
+        >
           <Badge variant="sale" :label="t('product.saleBadge')" />
         </div>
       </li>

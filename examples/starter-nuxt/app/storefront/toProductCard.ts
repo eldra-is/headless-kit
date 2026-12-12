@@ -1,6 +1,7 @@
 import type { ProductCardProduct } from '@eldrajs/ui';
 import { isInternalHref, safeHref } from '../utils/links';
 import { toMinorUnits } from '@eldrajs/ui';
+import { liveMarker } from '@eldrajs/sdk/live';
 import type { StorefrontProductListItem, StorefrontSearchProduct } from './types';
 
 /**
@@ -19,7 +20,8 @@ export type ProductCardSource = StorefrontProductListItem | StorefrontSearchProd
  * card re-derives, so this is the one place that decision gets made for every commerce block:
  * `{ variant: 'sale' }` exactly when `compareAt > amount`, matching `Price`'s own sale rule
  * verbatim, else `{ variant: 'new' }` when the source marks the item `isNew` (the demo does; the
- * platform's list read carries no such flag today).
+ * platform's list read carries no such flag today). A card with a live id decides it the same in
+ * every currency instead (`cardBadge`, WS-1943).
  *
  * `vendor` (the brand) rides along for the maker line under the title. `stock` does not: the
  * theme's card draws no stock line (the design shows none, and a list row's stock is only the
@@ -88,12 +90,32 @@ export function toProductCard(
     ...(item.vendor ? { vendor: item.vendor } : {}),
     rating: item.rating,
     colours: item.colours,
-    badge: isSale ? { variant: 'sale' } : item.isNew === true ? { variant: 'new' } : null,
+    badge: cardBadge(
+      isSale,
+      item.isNew === true,
+      Boolean(item.productId) && liveMarker('product', item.productId, 'price') !== null
+    ),
     available: item.available,
     // The live value markers' record (`@eldrajs/sdk/live`): the card's price and sold-out state are
     // the catalogue product's, so a router can swap in current ones at serve time.
     ...(item.productId ? { liveId: item.productId } : {}),
   };
+}
+
+/**
+ * The card's sale/new decision. A card with a live id decides it the same in every currency
+ * (WS-1943): a site router may write a page built once in the visitor's currency, where the sale
+ * is another, so the decision cannot rest on this currency's prices. `new` when the item is new,
+ * else `sale`; the card renders its sale badge for either, hidden off a sale, and hides `new` on
+ * one, so a sale still outranks new. Without a live id, as before: `sale` on a sale, else `new`.
+ */
+function cardBadge(
+  isSale: boolean,
+  isNew: boolean,
+  live: boolean
+): { variant: 'sale' | 'new' } | null {
+  if (live) return { variant: isNew ? 'new' : 'sale' };
+  return isSale ? { variant: 'sale' } : isNew ? { variant: 'new' } : null;
 }
 
 /** What a block can tell the card builder beyond the item itself. */

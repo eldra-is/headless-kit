@@ -2,7 +2,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { decodeStega, encodeStega } from '@eldrajs/theme-core/stega';
-import { resolveBlockTokens } from '../app/composables/usePriceTokens';
+import { computed, ref } from 'vue';
+import { priceNodeResolver, resolveBlockTokens } from '../app/composables/usePriceTokens';
 import { formatMoney } from '../app/storefront/money';
 import AnnouncementBar from '../blocks/announcement-bar/Block.vue';
 import Faq from '../blocks/faq/Block.vue';
@@ -350,5 +351,80 @@ describe('a sentence in every currency (WS-1943)', () => {
       { currencies: ['ISK', 'EUR'], add: (sentence) => added.push(sentence) }
     );
     expect(added).toEqual([]);
+  });
+});
+
+describe('a rich-text price in every currency (WS-1943)', () => {
+  const options = computed(() => ({
+    currency: 'ISK',
+    locale: 'en-US',
+    storeAmounts: { freeShippingThreshold: { ISK: 15000, EUR: 10000 } },
+    format: formatMoney,
+  }));
+
+  it('writes the price on a span holding its text in every offered currency, formatted alike', () => {
+    const resolve = priceNodeResolver(options, ref(['ISK', 'EUR', 'USD']));
+    const written = resolve({ id: 'card', amounts: { ISK: 600, EUR: 400 } });
+    expect(written).toEqual({
+      text: formatMoney(600, 'ISK', 'en-US'),
+      attrs: {
+        // No amount in USD: left out, and the router hides the span.
+        'data-eldra-by-currency': JSON.stringify({
+          EUR: formatMoney(4, 'EUR', 'en-US'),
+          ISK: formatMoney(600, 'ISK', 'en-US'),
+        }),
+      },
+    });
+    // A store setting reads its amounts per currency the same way.
+    expect(resolve({ setting: 'freeShippingThreshold' })).toMatchObject({
+      text: formatMoney(15000, 'ISK', 'en-US'),
+    });
+  });
+
+  it("writes a price the page's currency has none of hidden and empty, and none at all as before", () => {
+    const resolve = priceNodeResolver(options, ref(['ISK', 'EUR']));
+    expect(resolve({ id: 'card', amounts: { EUR: 400 } })).toEqual({
+      text: '',
+      attrs: {
+        'data-eldra-by-currency': JSON.stringify({ EUR: formatMoney(4, 'EUR', 'en-US') }),
+        hidden: '',
+      },
+    });
+    expect(resolve({ id: 'card', amounts: { USD: 400 } })).toBeNull();
+    // One currency offered: the text alone, as before.
+    expect(priceNodeResolver(options, ref(['ISK']))({ id: 'card', amounts: { ISK: 600 } })).toBe(
+      formatMoney(600, 'ISK', 'en-US')
+    );
+  });
+
+  it('marks the price in a block, and leaves its paragraph to the stylesheet', async () => {
+    const answer = (faqMock.items as { answer?: unknown }[]).find((item) =>
+      JSON.stringify(item.answer).includes('"price"')
+    );
+    const data = { ...faqMock, items: [answer] };
+    const wrapper = mount(
+      Faq,
+      mountOptions(
+        { entry: { id: 'f1', data } },
+        {
+          commerce: {
+            currency: 'USD',
+            taxInclusivePricing: true,
+            defaultTaxRate: 0,
+            currencies: ['USD', 'EUR', 'SEK'],
+            defaultCurrency: 'USD',
+          },
+        }
+      )
+    );
+    await flushPromises();
+    const price = wrapper.get('[data-eldra-node="price"]');
+    expect(price.text()).toBe(formatMoney(4, 'USD', 'en-US'));
+    expect(JSON.parse(price.attributes('data-eldra-by-currency')!)).toEqual({
+      EUR: formatMoney(4, 'EUR', 'en-US'),
+      USD: formatMoney(4, 'USD', 'en-US'),
+    });
+    const paragraph = wrapper.findAll('p').find((p) => p.text().includes('handwritten card'));
+    expect(paragraph?.attributes('hidden')).toBeUndefined();
   });
 });

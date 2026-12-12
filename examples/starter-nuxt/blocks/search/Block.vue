@@ -81,7 +81,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { stripStega } from '@eldrajs/theme-core/stega';
 import { isInternalHref, searchQueryHref, SEARCH_PATH } from '../../app/utils/links';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
-import { productCardLook } from '../../app/storefront/productCardLook';
+import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
 import type { StorefrontCollectionSelector } from '../../app/storefront/types';
 import { toSearchBarResults } from './results';
@@ -279,6 +279,8 @@ const isLoading = computed(() => response.value === null && searchResult.loading
  *  `<ProductCard>`s the no-results state renders (`money.minor`). */
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/** Every offered currency and the shopper's, for the cards (WS-1943). */
+const cardCurrencies = useProductCardCurrencies();
 
 const barResults = computed(() =>
   toSearchBarResults(response.value, suggestionsPerGroup.value, money.format)
@@ -506,6 +508,8 @@ const headingClass =
               v-for="entry in noResultsProducts"
               :key="entry.item.handle"
               v-bind="productCardLook(t, entry.product.title)"
+              :currencies="cardCurrencies.currencies"
+              :shopper-currency="cardCurrencies.shopperCurrency"
               :product="entry.product"
               ratio="4x5"
               class="min-w-0"

@@ -4,6 +4,7 @@ import {
   priceNodeResolver,
   resolveBlockTokens,
   useCurrencySentences,
+  useOfferedCurrencies,
   usePriceTokenOptions,
 } from './usePriceTokens';
 
@@ -38,7 +39,8 @@ export function useBlockData<K extends keyof EldraBlockData>(
   // On the server, every sentence holding a price is listed in every currency for the router
   // (`usePriceTokens.ts`, "A sentence in every currency").
   const sentences = useCurrencySentences();
-  provideEldraPrices(priceNodeResolver(tokens));
+  // A rich-text price carries its text in every offered currency for the router (WS-1943).
+  provideEldraPrices(priceNodeResolver(tokens, useOfferedCurrencies()));
   return {
     data: computed(() => resolveBlockTokens(props.entry.data, tokens.value, sentences)),
     entryId: props.entry.id,

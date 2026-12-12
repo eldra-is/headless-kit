@@ -14,7 +14,7 @@ import { useQuickAdd } from '../../app/composables/useQuickAdd';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { isInternalHref, safeHref } from '../../app/utils/links';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
-import { productCardLook } from '../../app/storefront/productCardLook';
+import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
 import { useStorefront } from '../../app/composables/useStorefront';
 import type { StorefrontSearchProduct, StorefrontSearchResponse } from '../../app/storefront/types';
@@ -59,6 +59,8 @@ const { t } = useI18n();
 const quickAdd = useQuickAdd();
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
+/** Every offered currency and the shopper's, for the cards (WS-1943). */
+const cardCurrencies = useProductCardCurrencies();
 const productCards = computed(() =>
   toProductCardEntries(props.products, {
     ratio: '4x5',
@@ -105,6 +107,8 @@ const JOURNAL_GRID_CLASS = 'grid grid-cols-1 gap-6 @tablet:grid-cols-3 @tablet:g
         v-for="entry in productCards"
         :key="entry.item.handle"
         v-bind="productCardLook(t, entry.product.title)"
+        :currencies="cardCurrencies.currencies"
+        :shopper-currency="cardCurrencies.shopperCurrency"
         :product="entry.product"
         ratio="4x5"
         class="min-w-0"

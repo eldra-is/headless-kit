@@ -48,6 +48,13 @@ describe('main.css', () => {
     expect(css).toMatch(/^@layer theme, base, components, utilities;$/m);
   });
 
+  it('hides a rich-text sentence whose price is hidden (WS-1943)', async () => {
+    const css = await build([]);
+    expect(css).toMatch(
+      /\[data-eldra-node='paragraph'\], \[data-eldra-node='heading'\]\):has\(\s*> \[data-eldra-node='price'\]\[hidden\]\s*\)\s*\{\s*display: none;/
+    );
+  });
+
   it('emits the dialog backdrop from the overlay token', async () => {
     const css = await build(['backdrop:bg-overlay']);
     expect(css).toContain('::backdrop');

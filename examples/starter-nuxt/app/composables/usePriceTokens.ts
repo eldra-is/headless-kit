@@ -1,4 +1,4 @@
-import { computed, inject, type ComputedRef, type InjectionKey } from 'vue';
+import { computed, inject, type ComputedRef, type InjectionKey, type Ref } from 'vue';
 import { useEldraUiCurrency, useEldraUiLocale } from '@eldrajs/ui';
 import {
   formatToken,
@@ -11,7 +11,8 @@ import {
   type StoreAmounts,
 } from '@eldrajs/sdk/tokens';
 import { decodeStega, encodeStega, type StegaPricePart } from '@eldrajs/theme-core/stega';
-import type { CurrencySentence } from '@eldrajs/sdk/live';
+import { currencyTextAttributes, type CurrencySentence } from '@eldrajs/sdk/live';
+import type { EldraPriceResolver } from '@eldrajs/theme-vue';
 import { formatMoney } from '../storefront/money';
 import { STOREFRONT_KEY } from '../storefront/types';
 
@@ -113,11 +114,45 @@ export function usePriceTokenOptions(): ComputedRef<ResolveTokensOptions> {
   }));
 }
 
-/** A rich-text `price` node's text, for `provideEldraPrices`. */
+/**
+ * A rich-text `price` node's text, for `provideEldraPrices`.
+ *
+ * **In every currency** (WS-1943): with more than one currency `offered`, the price is written on
+ * its `<span>` with `data-eldra-by-currency` holding its text in each, formatted exactly as this
+ * resolver formats it in that currency, so a site router writing the page in the visitor's
+ * currency replaces it, and the app hydrating in that currency writes the same. A currency with no
+ * amount is left out of the texts, and the router hides the span; in the page's own currency the
+ * span is written `hidden` and empty. Either way the paragraph is not hidden by attribute (the
+ * router can only show or hide the span): `app/assets/main.css` hides a paragraph or heading
+ * whose price is hidden, so a sentence never shows with a hole in it. No currency with an amount:
+ * `null`, and the paragraph is hidden as before.
+ */
 export function priceNodeResolver(
-  options: ComputedRef<ResolveTokensOptions>
-): (attrs: unknown) => string | null {
-  return (attrs) => resolvePriceNode(attrs, options.value);
+  options: ComputedRef<ResolveTokensOptions>,
+  offered?: Readonly<Ref<readonly string[]>> | null
+): EldraPriceResolver {
+  return (attrs) => {
+    const written = resolvePriceNode(attrs, options.value);
+    const currencies = offered?.value ?? [];
+    if (currencies.length < 2) return written;
+    const texts = currencyTextAttributes(
+      Object.fromEntries(
+        currencies.map((code) => [
+          code,
+          resolvePriceNode(attrs, { ...options.value, currency: code }),
+        ])
+      )
+    );
+    if (Object.keys(texts).length === 0) return written;
+    return written === null
+      ? { text: '', attrs: { ...texts, hidden: '' } }
+      : { text: written, attrs: texts };
+  };
+}
+
+/** The store's offered currencies, for `priceNodeResolver`; `null` outside a storefront. */
+export function useOfferedCurrencies(): Readonly<Ref<readonly string[]>> | null {
+  return inject(STOREFRONT_KEY, null)?.currency.offered ?? null;
 }
 
 /** One string with its tokens written out; `sentences` collects it in every other currency. */
