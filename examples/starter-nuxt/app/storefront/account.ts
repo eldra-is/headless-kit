@@ -761,8 +761,14 @@ export function createGatewayAccount(
       }),
     orders: (kind, page) =>
       call(async () => {
+        // This site's orders and those that record none (WS-1919); a sales order records no site.
         const answer = (await client.account.orders(
-          { kind, page, pageSize: ACCOUNT_ORDERS_PAGE_SIZE },
+          {
+            kind,
+            page,
+            pageSize: ACCOUNT_ORDERS_PAGE_SIZE,
+            ...(kind === 'ORDER' ? { site: 'CURRENT' as const } : {}),
+          },
           context()
         )) as { data?: unknown[]; meta?: Record<string, unknown> };
         return {
