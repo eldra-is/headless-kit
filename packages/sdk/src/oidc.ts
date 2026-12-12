@@ -49,7 +49,8 @@ export interface EldraAuthorizeUrlOptions {
   prompt?: string;
   /**
    * The language(s) the login pages should use, most preferred first, as BCP 47 tags (`is`,
-   * `en`). Sent as the OIDC `ui_locales` parameter (space-separated); omitted when empty.
+   * `en`, `is-IS`). Sent as the OIDC `ui_locales` parameter (space-separated); omitted when
+   * empty. An underscore form (`is_IS`) is sent as the tag (`is-IS`).
    */
   uiLocales?: string | readonly string[];
 }
@@ -139,6 +140,12 @@ export async function createPkcePair(): Promise<EldraPkcePair> {
   };
 }
 
+/**
+ * A locale as the BCP 47 tag OIDC's `ui_locales` takes: trimmed, with `_` written as `-`
+ * (`is_IS` → `is-IS`). Keycloak skips a tag it cannot parse, so `is_IS` would show English.
+ */
+export const toLanguageTag = (locale: string): string => locale.trim().replaceAll('_', '-');
+
 export function buildAuthorizeUrl(options: EldraAuthorizeUrlOptions): string {
   const url = oidcUrl(options.issuer, 'auth');
   url.searchParams.set('client_id', options.clientId);
@@ -152,7 +159,7 @@ export function buildAuthorizeUrl(options: EldraAuthorizeUrlOptions): string {
   const uiLocales = (
     typeof options.uiLocales === 'string' ? options.uiLocales.split(' ') : (options.uiLocales ?? [])
   )
-    .map((tag) => tag.trim())
+    .map(toLanguageTag)
     .filter(Boolean)
     .join(' ');
   if (uiLocales) url.searchParams.set('ui_locales', uiLocales);

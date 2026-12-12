@@ -544,16 +544,16 @@ buildAuthorizeUrl(options: {
 }): string
 ```
 
-| Option          | Type                 | Default  | What it does                                                |
-| --------------- | -------------------- | -------- | ----------------------------------------------------------- |
-| `issuer`        | `string`             | —        | From `shopIssuer`.                                          |
-| `clientId`      | `string`             | —        | Usually `ELDRA_SHOP_CLIENT_ID`.                             |
-| `redirectUri`   | `string`             | —        | Your callback URL.                                          |
-| `state`         | `string`             | —        | An unguessable, single-use value you check on the callback. |
-| `codeChallenge` | `string`             | —        | From `createPkcePair`.                                      |
-| `scope`         | `string`             | `openid` | The OAuth scope.                                            |
-| `prompt`        | `string`             | —        | The OIDC `prompt`, such as `login`.                         |
-| `uiLocales`     | `string \| string[]` | —        | Languages for the login pages, most preferred first.        |
+| Option          | Type                 | Default  | What it does                                                                     |
+| --------------- | -------------------- | -------- | -------------------------------------------------------------------------------- |
+| `issuer`        | `string`             | —        | From `shopIssuer`.                                                               |
+| `clientId`      | `string`             | —        | Usually `ELDRA_SHOP_CLIENT_ID`.                                                  |
+| `redirectUri`   | `string`             | —        | Your callback URL.                                                               |
+| `state`         | `string`             | —        | An unguessable, single-use value you check on the callback.                      |
+| `codeChallenge` | `string`             | —        | From `createPkcePair`.                                                           |
+| `scope`         | `string`             | `openid` | The OAuth scope.                                                                 |
+| `prompt`        | `string`             | —        | The OIDC `prompt`, such as `login`.                                              |
+| `uiLocales`     | `string \| string[]` | —        | Languages for the login pages, most preferred first; `is_IS` is sent as `is-IS`. |
 
 **Returns** the URL.
 
