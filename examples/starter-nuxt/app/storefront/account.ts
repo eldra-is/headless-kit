@@ -2,6 +2,7 @@ import { shallowRef, type Ref } from 'vue';
 import {
   createEldraAccountSession,
   EldraHttpError,
+  isReauthRequired,
   type EldraAccountSession,
   type EldraAccountSessionClient,
   type EldraClient,
@@ -23,9 +24,14 @@ export { safeReturnTo } from '@eldrajs/sdk';
  * something about. Money is in major units, as everywhere in this theme.
  */
 
-/** Why an account call did not answer. `signed-out` also marks the session as signed out. */
+/**
+ * Why an account call did not answer. `signed-out` also marks the session as signed out. `reauth`
+ * does not: the person is signed in, but deleting the account or a saved card needs a sign-in from
+ * the last 15 minutes, so send them to `reauthHref` and offer the action again when they are back.
+ */
 export type AccountFailure =
   | 'signed-out'
+  | 'reauth'
   | 'not-found'
   | 'invalid'
   | 'forbidden'
@@ -232,11 +238,17 @@ export interface StorefrontAccount {
    * first sign-in with an emailed code makes one.
    */
   signInHref(returnTo: string): string;
+  /**
+   * Where a `reauth` refusal sends the person: the same sign-in, asked to sign in again although
+   * they are signed in (`reauth=1`), with their email filled in when given.
+   */
+  reauthHref(returnTo: string, email?: string): string;
   signOut(): Promise<AccountResult<null>>;
   profile(): Promise<AccountResult<AccountProfile>>;
   updateProfile(patch: AccountProfilePatch): Promise<AccountResult<AccountProfile>>;
   requestPasswordMail(): Promise<AccountResult<null>>;
   signOutEverywhere(): Promise<AccountResult<null>>;
+  /** Deletes a consumer's account; `reauth` when the sign-in is too old for it. */
   deleteAccount(): Promise<AccountResult<null>>;
   addresses(): Promise<AccountResult<AccountAddress[]>>;
   /** Creates an address (`id` null) or changes one. */
@@ -249,7 +261,8 @@ export interface StorefrontAccount {
   cards(): Promise<AccountResult<AccountCard[]>>;
   /**
    * Removes a saved card. `errorId` `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE` (503): the provider
-   * kept it, try again; `PAYMENT_SAVED_CARD_NOT_FOUND` (404): it is gone already.
+   * kept it, try again; `PAYMENT_SAVED_CARD_NOT_FOUND` (404): it is gone already. `reauth` when the
+   * sign-in is too old for it.
    */
   deleteCard(id: string): Promise<AccountResult<null>>;
   orders(kind: AccountOrderKind, page: number): Promise<AccountResult<AccountOrderPage>>;
@@ -325,6 +338,7 @@ export function accountFailure(caught: unknown): Extract<AccountResult<never>, {
   };
   const reason: AccountFailure = (() => {
     if (caught.status === 401) return 'signed-out';
+    if (isReauthRequired(caught)) return 'reauth';
     if (errorId === 'FEATURE_DISABLED') return 'unavailable';
     switch (caught.status) {
       case 400:
@@ -687,6 +701,12 @@ export function createGatewayAccount(
     session,
     loadSession,
     signInHref: (returnTo) => sessions.loginUrl(returnTo, { locale: options.locale() }),
+    reauthHref: (returnTo, email) =>
+      sessions.loginUrl(returnTo, {
+        locale: options.locale(),
+        reauth: true,
+        ...(email ? { email } : {}),
+      }),
     signOut: () => signedOutAfter(() => sessions.logout()),
     profile: () => call(async () => mapProfile(await client.account.me(context()))),
     updateProfile: (patch) =>

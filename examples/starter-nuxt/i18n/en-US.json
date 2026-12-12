@@ -862,6 +862,10 @@
       "providerUnavailable": "We couldn't remove the card right now, so it's still saved. Try again in a moment.",
       "removeFailed": "We couldn't remove the card. Try again.",
       "loadFailed": "We couldn't load your saved cards."
+    },
+    "reauth": {
+      "note": "To keep your account safe, we asked you to sign in again to confirm it's you.",
+      "failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again."
     }
   }
 }

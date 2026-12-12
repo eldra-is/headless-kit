@@ -29,13 +29,13 @@ in on a preview, and the starter's account pages say so there.
 
 ### The sign-in routes
 
-| Route                                                        | Does                                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `GET /_eldra/account/login?returnTo=/x&email=…&locale=is-IS` | Sends the browser to the shop's sign-in, then back to `/x` (a path on this site).        |
-| `GET /_eldra/account/session`                                | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached. |
-| `POST /_eldra/account/logout`                                | Ends the session and clears both cookies.                                                |
-| `POST /_eldra/account/active-customer`                       | `{ customerId }`: switches which company a login that buys for several acts for.         |
-| `POST /_eldra/account/handoff`                               | `{ cartId }`: a single-use code for the checkout link (below).                           |
+| Route                                                        | Does                                                                                                                                      |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /_eldra/account/login?returnTo=/x&email=…&locale=is-IS` | Sends the browser to the shop's sign-in, then back to `/x` (a path on this site). `reauth=1` asks for a fresh sign-in although signed in. |
+| `GET /_eldra/account/session`                                | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached.                                                  |
+| `POST /_eldra/account/logout`                                | Ends the session and clears both cookies.                                                                                                 |
+| `POST /_eldra/account/active-customer`                       | `{ customerId }`: switches which company a login that buys for several acts for.                                                          |
+| `POST /_eldra/account/handoff`                               | `{ cartId }`: a single-use code for the checkout link (below).                                                                            |
 
 Every write must come from the site's own page (the platform checks `Sec-Fetch-Site`, else
 `Origin`).
@@ -56,6 +56,32 @@ invites its customers sends no code to an address it does not know, and the page
 either way, so it never says whether an address has an account. A storefront cannot tell which of
 the two a shop does, which is why the starter's note about it is off by default (below).
 
+### A fresh sign-in for deleting
+
+A personal login stays signed in for 30 days unused and 90 days at most; a business login's
+password sign-in for 30 minutes unused and 10 hours at most (web contract 6.50.0). So deleting the
+account (`deleteMe()`) and removing a saved card (`deleteCard(id)`) need a sign-in from the last 15
+minutes. An older one is refused with 403 `SHOP_REAUTH_REQUIRED` and `errors.maxAgeSeconds` (900),
+and nothing changes.
+
+The person is still signed in: never treat it as signed out, which would forget their cart and
+favourites. `isReauthRequired(error)` tells it apart from the 403s that signing in again does not
+cure (`SHOP_SESSION_CHECKOUT_ONLY`, a customer the login does not buy for). Send them to
+`loginUrl(returnTo, { reauth: true, email, locale })`, which is
+`/_eldra/account/login?returnTo=…&reauth=1`: the sign-in page asks for a fresh code or password
+although the person is signed in, then brings them back to `returnTo`. Offer the action again
+there; do not repeat it unasked.
+
+```ts
+try {
+  await client.account.deleteMe();
+} catch (error) {
+  if (isReauthRequired(error)) {
+    location.assign(session.loginUrl('/account', { reauth: true, locale: 'is-IS' }));
+  }
+}
+```
+
 ## The SDK
 
 `@eldrajs/sdk` has the session helpers and the account API. Both are framework-free.
@@ -74,9 +100,9 @@ const { data: orders } = await client.account.orders({ kind: 'ORDER', page: 1, p
 ```
 
 `createEldraAccountSession({ origin?, fetch?, cartAccessTokens? })` answers
-`loginUrl(returnTo, { email?, locale? })`, `session()`, `logout()`, `setActiveCustomer(customerId)`
+`loginUrl(returnTo, { email?, locale?, reauth? })`, `session()`, `logout()`, `setActiveCustomer(customerId)`
 and `checkoutHandoff(cartId)` (below). `loginUrl` adds `email` and `locale`
-only when given and not blank. Every request is same-origin with
+only when given and not blank, and `reauth=1` only for `reauth: true`. Every request is same-origin with
 `credentials: 'include'` and `cache: 'no-store'`, and a refusal is an `EldraHttpError`. `session()`
 answers `null` where the host signs nobody in: the route answers 404 (no router in front of the site,
 or a shop without customer accounts) or answers something that is not the router's JSON. `loginUrl` replaces a `returnTo` that is not a path on this site with `/`
@@ -132,20 +158,21 @@ buys for several companies names the one it acts for with an `X-Customer-Id` hea
 
 Refusals are `EldraHttpError`s; branch on `errorId`:
 
-| Status | `errorId`                                                                                   | Meaning                                                            |
-| ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 401    | `SHOP_TOKEN_INVALID`                                                                        | Not signed in (any more): send them to sign in.                    |
-| 400    | `ACCOUNT_PROFILE_INVALID`, `ACCOUNT_ADDRESS_INVALID`                                        | A field is wrong; `errors.field` names it for a profile.           |
-| 403    | `ACCOUNT_ADMIN_REQUIRED`                                                                    | A company's buyer may read its addresses, not change them.         |
-| 404    | `ACCOUNT_ORDER_NOT_FOUND`, `ACCOUNT_ADDRESS_NOT_FOUND`                                      | Not this customer's, or it does not exist.                         |
-| 404    | `PAYMENT_SAVED_CARD_NOT_FOUND`                                                              | Not the person's card, or removed already: read the list again.    |
-| 409    | `ACCOUNT_FIELD_NOT_EDITABLE`                                                                | A business login's phone, or one the shop's books keep.            |
-| 409    | `ACCOUNT_ADDRESS_LIMIT`, `LOCATION_MANAGED_BY_SOURCE`                                       | Too many addresses; an address the shop's books keep.              |
-| 409    | `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED` | The account cannot be deleted here; the shop can. Nothing changed. |
-| 409    | `ACCOUNT_SIGNS_IN_WITH_CODE`                                                                | A password mail for a login that signs in with a code by email.    |
-| 409    | `ACCOUNT_FAVOURITE_LIMIT`                                                                   | A new favourite on a full list; `errors.limit` is the limit (500). |
-| 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                            |
-| 503    | `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`                                                   | The provider did not remove the card, so it stays: try again.      |
+| Status | `errorId`                                                                                   | Meaning                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 401    | `SHOP_TOKEN_INVALID`                                                                        | Not signed in (any more): send them to sign in.                                                                  |
+| 400    | `ACCOUNT_PROFILE_INVALID`, `ACCOUNT_ADDRESS_INVALID`                                        | A field is wrong; `errors.field` names it for a profile.                                                         |
+| 403    | `ACCOUNT_ADMIN_REQUIRED`                                                                    | A company's buyer may read its addresses, not change them.                                                       |
+| 403    | `SHOP_REAUTH_REQUIRED`                                                                      | Deleting the account or a card needs a sign-in from the last 15 minutes: sign in again (above). Still signed in. |
+| 404    | `ACCOUNT_ORDER_NOT_FOUND`, `ACCOUNT_ADDRESS_NOT_FOUND`                                      | Not this customer's, or it does not exist.                                                                       |
+| 404    | `PAYMENT_SAVED_CARD_NOT_FOUND`                                                              | Not the person's card, or removed already: read the list again.                                                  |
+| 409    | `ACCOUNT_FIELD_NOT_EDITABLE`                                                                | A business login's phone, or one the shop's books keep.                                                          |
+| 409    | `ACCOUNT_ADDRESS_LIMIT`, `LOCATION_MANAGED_BY_SOURCE`                                       | Too many addresses; an address the shop's books keep.                                                            |
+| 409    | `ACCOUNT_DELETE_BUSINESS_LOGIN`, `ACCOUNT_DELETE_SHARED_CUSTOMER`, `ACCOUNT_DELETE_BLOCKED` | The account cannot be deleted here; the shop can. Nothing changed.                                               |
+| 409    | `ACCOUNT_SIGNS_IN_WITH_CODE`                                                                | A password mail for a login that signs in with a code by email.                                                  |
+| 409    | `ACCOUNT_FAVOURITE_LIMIT`                                                                   | A new favourite on a full list; `errors.limit` is the limit (500).                                               |
+| 429    | `ACCOUNT_MAIL_TOO_SOON`                                                                     | A password mail went a few minutes ago.                                                                          |
+| 503    | `PAYMENT_SAVED_CARD_PROVIDER_UNAVAILABLE`                                                   | The provider did not remove the card, so it stays: try again.                                                    |
 
 The cart step's own refusals are in [Favourites and the cart at sign-in](#favourites-and-the-cart-at-sign-in).
 
@@ -363,6 +390,18 @@ read answers that the shop lists none (`FEATURE_DISABLED`, a 503, or a platform 
 6.45.0, whose route answers 404) the section is left out; any other failed read offers Try again.
 The storefront's `account.cards()` and `account.deleteCard(id)` carry it, and `cardBrandName` and
 `cardExpiry` in `app/storefront/account.ts` word a card.
+
+When deleting the account or removing a card is refused for an old sign-in
+([A fresh sign-in for deleting](#a-fresh-sign-in-for-deleting)), the storefront's account answers
+`reason: 'reauth'` (never `signed-out`, so the session, the cart and the favourites stay) and
+`account-profile` sends the person to `account.reauthHref(returnTo, email)`: the sign-in again, in
+the page's language, with their email filled in. The action waits in the tab's `sessionStorage`
+(`app/storefront/accountReauth.ts`; a card's id never goes into a URL) for 15 minutes, on that page
+only. Back on `/account` the same confirmation opens again, for the same card, with the note "To keep
+your account safe, we asked you to sign in again to confirm it's you."; the person still presses
+the button, and Escape puts focus on the Remove or Delete account button it belongs to. A second
+refusal right after coming back says it could not confirm it is them, and sends them nowhere, so a
+sign-in that does not count cannot loop.
 
 Nothing of a person is prerendered. Each block renders a loading line into the static file, reads
 the session after the page opens, and draws the signed-in content or a sign-in prompt.

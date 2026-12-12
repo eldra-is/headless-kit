@@ -4,6 +4,7 @@ import {
   createEldraClient,
   EldraHttpError,
   isEldraError,
+  isReauthRequired,
   safeReturnTo,
   withCheckoutHandoff,
 } from '../index';
@@ -366,6 +367,33 @@ describe('createEldraAccountSession', () => {
     expect(session.loginUrl('https://evil.example/', { email: 'a@example.test' })).toBe(
       '/_eldra/account/login?returnTo=%2F&email=a%40example.test'
     );
+  });
+
+  it('asks for a fresh sign-in only when told to', () => {
+    const session = createEldraAccountSession();
+    expect(
+      session.loginUrl('/account', { reauth: true, email: 'a@example.test', locale: 'is-IS' })
+    ).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount&reauth=1&email=a%40example.test&locale=is-IS'
+    );
+    expect(session.loginUrl('/account', { reauth: false })).toBe(
+      '/_eldra/account/login?returnTo=%2Faccount'
+    );
+  });
+
+  it('tells a sign-in too old for the action from the refusals signing in again does not cure', () => {
+    const refusal = (status: number, errorId: string) =>
+      new EldraHttpError(new Response(null, { status }), {
+        status,
+        errorId,
+        errors: { maxAgeSeconds: 900 },
+      });
+    expect(isReauthRequired(refusal(403, 'SHOP_REAUTH_REQUIRED'))).toBe(true);
+    expect(isReauthRequired(refusal(403, 'SHOP_SESSION_CHECKOUT_ONLY'))).toBe(false);
+    expect(isReauthRequired(refusal(403, 'SHOP_CUSTOMER_NOT_MEMBER'))).toBe(false);
+    expect(isReauthRequired(refusal(401, 'SHOP_REAUTH_REQUIRED'))).toBe(false);
+    expect(isReauthRequired(new Error('SHOP_REAUTH_REQUIRED'))).toBe(false);
+    expect(isReauthRequired(undefined)).toBe(false);
   });
 
   it('never returns a visitor anywhere but this site', () => {
