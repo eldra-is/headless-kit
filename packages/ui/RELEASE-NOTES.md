@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.42](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.41...ui-v0.3.42) (2026-12-12)
+
+
+### Features
+
+* **ui,starter:** WS-1961 mark the header menu's product cards for a site router ([#276](https://github.com/eldra-is/headless-kit/issues/276)) ([12dc35a](https://github.com/eldra-is/headless-kit/commit/12dc35a870219d561f320eec8bcd756e60e3853e))
+
 ## [0.3.41](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.40...ui-v0.3.41) (2026-12-12)
 
 
