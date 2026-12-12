@@ -5,7 +5,27 @@ import type { RichTextDocument, RichTextNode } from './types';
  * A theme binds `@eldrajs/sdk/tokens`' `resolvePriceNode` to its currency, regional locale and
  * money formatter; this package imports nothing, so the resolver is always the caller's.
  */
-export type PriceResolver = (attrs: unknown) => string | null;
+export type PriceResolver = (attrs: unknown) => string | PriceText | null;
+
+/**
+ * A price written with attributes for an element of its own (WS-1943): what a theme whose pages a
+ * site router writes in the visitor's currency answers, the text with `data-eldra-by-currency`
+ * holding every currency's. This renderer writes a price as text, with no element, so it keeps the
+ * text alone, and leaves out a price marked `hidden` (no amount in the page's currency) like one
+ * it cannot write. `@eldrajs/theme-vue`'s `EldraRichText` renders the attributes.
+ */
+export interface PriceText {
+  text: string;
+  attrs?: Readonly<Record<string, string>> | null;
+}
+
+/** A resolver's answer as text, or `null` for one to leave out. */
+function priceTextOf(written: string | PriceText | null | undefined): string | null {
+  if (written === null || written === undefined) return null;
+  if (typeof written === 'string') return written;
+  if (typeof written.text !== 'string') return null;
+  return written.attrs && 'hidden' in written.attrs ? null : written.text;
+}
 
 /** The nodes a price can sit in directly: dropping one drops the sentence-sized unit. */
 const TEXTBLOCKS = new Set(['paragraph', 'heading']);
@@ -34,7 +54,7 @@ function holdsPrice(node: RichTextNode): boolean {
 /** The node with its prices written, or `null` when it is a price or a block to leave out. */
 function transform(node: RichTextNode, resolve: PriceResolver | null): RichTextNode | null {
   if (node.type === 'price') {
-    const text = resolve?.(node.attrs) ?? null;
+    const text = priceTextOf(resolve?.(node.attrs));
     if (text === null) return null;
     return node.marks ? { type: 'text', text, marks: node.marks } : { type: 'text', text };
   }

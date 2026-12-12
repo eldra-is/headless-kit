@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `buildRichTextTree`'s `resolvePrice` may answer `{ text, attrs }` (`RichTextPriceText`, WS-1943): the price's `<span>` gets the `data-*` attributes and `hidden` (others are dropped), so a theme marks it with its text in every currency (`data-eldra-by-currency`) for a site router writing the page in the visitor's. A price answered this way never hides its paragraph, even `hidden`: the router may show it, so the theme hides the sentence with CSS.
 - `buildProductLd` takes `moreCurrencies`, the product's offers in every other currency it sells in: `offers` is then a list, one node per currency, the page's own first, so a page built once carries a price for every visitor's currency (WS-1943).
 - New client option `previewGatewayUrl`: where reads go while a preview token is enabled, when that is not `gatewayUrl`. Omitted, nothing changes (WS-1931).
 - A product card (`ResolvedCard`) carries its product's `slug` when the target has one, so a theme can read the product and price the card in the page's currency: `price` is always the store's own (WS-1719).

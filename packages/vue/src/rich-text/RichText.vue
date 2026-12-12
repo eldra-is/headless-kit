@@ -25,7 +25,8 @@ const props = withDefaults(
     /**
      * Writes a `price` node (a price token, WS-1474) in the shopper's currency: bind
      * `@eldrajs/sdk/tokens`' `resolvePriceNode` to it. Without one no price resolves, and the
-     * paragraph or heading holding it is left out (`resolvePrices`).
+     * paragraph or heading holding it is left out (`resolvePrices`). A `{ text, attrs }` answer
+     * (`PriceText`, WS-1943) is written as its text; one marked `hidden` is left out the same way.
      */
     resolvePrice?: PriceResolver | null;
   }>(),

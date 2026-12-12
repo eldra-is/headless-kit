@@ -464,4 +464,24 @@ describe('EldraRichText — price nodes', () => {
   it('hides the paragraph when no theme provides a resolver', () => {
     expect(mountDoc(body).get('p').attributes('hidden')).toBe('');
   });
+
+  it('writes a price on a span carrying its text in every currency (WS-1943)', () => {
+    const wrapper = mount(EldraRichText, {
+      props: { entryId: 'entry-1', field: 'body', doc: body },
+      global: {
+        provide: {
+          [ELDRA_PRICE_KEY as symbol]: () => ({
+            text: '500 kr.',
+            attrs: { 'data-eldra-by-currency': '{"EUR":"€3.50","ISK":"500 kr."}' },
+          }),
+        },
+      },
+    });
+    const price = wrapper.get('[data-eldra-node="price"]');
+    expect(price.element.tagName).toBe('SPAN');
+    expect(price.text()).toBe('500 kr.');
+    expect(price.attributes('data-eldra-by-currency')).toBe('{"EUR":"€3.50","ISK":"500 kr."}');
+    expect(wrapper.get('p').text()).toBe('Over 500 kr.!');
+    expect(wrapper.get('p').attributes('hidden')).toBeUndefined();
+  });
 });

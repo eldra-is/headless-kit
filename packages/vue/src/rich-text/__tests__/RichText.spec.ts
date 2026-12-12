@@ -595,4 +595,20 @@ describe('RichText price nodes', () => {
     const wrapper = mount(RichText, { props: { content } });
     expect(wrapper.findAll('p').map((p) => p.text())).toEqual(['Returns are free.']);
   });
+
+  it('takes the text of a price a resolver writes with attributes (WS-1943)', () => {
+    const wrapper = mount(RichText, {
+      props: {
+        content,
+        resolvePrice: () => ({
+          text: '500 kr.',
+          attrs: { 'data-eldra-by-currency': '{"ISK":"500 kr."}' },
+        }),
+      },
+    });
+    expect(wrapper.findAll('p').map((p) => p.text())).toEqual([
+      'Over 500 kr.!',
+      'Returns are free.',
+    ]);
+  });
 });

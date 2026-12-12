@@ -35,6 +35,7 @@ export {
   useEldraPrices,
   type EldraPriceResolver,
 } from './prices';
+export type { RichTextPriceText } from '@eldrajs/theme-core';
 export {
   renderRichTextDoc,
   type RenderRichTextOptions,
