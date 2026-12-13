@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.32](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.31...theme-cli-v0.2.32) (2026-12-13)
+
+
+### Features
+
+* **theme-cli:** WS-1992 the starter's account pages are for signed-in visitors ([#289](https://github.com/eldra-is/headless-kit/issues/289)) ([338a8fc](https://github.com/eldra-is/headless-kit/commit/338a8fc25075a8c51a26ed3d4f011df7e079e935))
+
 ## [0.2.31](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.30...theme-cli-v0.2.31) (2026-12-13)
 
 
