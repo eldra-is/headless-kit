@@ -848,6 +848,11 @@ eldra: {
   a page seed's only, never a route template's. Page seeds are emitted as
   `pageSeeds[] { slug, title, blocks: [{ type, data, required? } | { type: "@header" | "@footer" }] }`,
   where a block's `type` is its apiId and the two `@` types are reserved.
+- A page seed may say who sees the page with `audience`: `{ audience: 'SIGNED_IN' }`, or
+  `'SIGNED_OUT'`, and a signed-in page may be narrowed to business customers with
+  `customerType: 'COMPANY'`. `'EVERYONE'`, the default, emits nothing. A theme cannot name an
+  organisation's price lists; the merchant narrows a page to them in Studio. See
+  [Pages only some visitors may see](#pages-only-some-visitors-may-see).
 - The **home** seed is unchanged and is **not** a page seed: it stays the `templates` entry it has
   always been, which Core maps to the site's root Page itself, so the home seed on the wire is
   byte-identical to the one every theme has emitted. A page seed may not claim the slug `home`
@@ -864,6 +869,36 @@ the site's own tests) after changing a seed. The starter does all of this in
 `examples/starter-nuxt/app/templates.ts`; see
 [Seeded templates and pages](starter-kit.md#seeded-templates-and-pages) for how it builds its
 three template seeds and its three page seeds out of the sample page fixtures.
+
+## Pages only some visitors may see
+
+A page has an **audience**: everyone (the default), signed-out visitors, or signed-in ones. A
+signed-in page can be narrowed to business customers and to customers on chosen price lists. The
+merchant sets it in the builder's page settings, and a theme can set it on a page seed (above). The
+value is the platform's, `{ audience, customerType?, priceListIds? }` with `audience` one of
+`EVERYONE`, `SIGNED_OUT`, `SIGNED_IN`, on the page's own `audience` field; a route template's
+target record carries it the same way once its kind has one.
+
+The page is still prerendered like any other. What protects it is the **site's router**, before it
+serves the page or its `_payload.json`:
+
+- `@eldrajs/theme-nuxt` writes `.eldra/audiences.json` into the static output:
+  `{ "version": 1, "routes": { "/members": { "audience": "SIGNED_IN", "customerType": "COMPANY" } } }`,
+  one key per prerendered address (every locale prefix included), pages for everyone left out. A
+  build with no protected page writes the file with no routes. A record whose audience the build
+  cannot read is not built at all, with a warning naming the path, so it is a 404 rather than a
+  page served to the wrong visitor.
+- The router reads the shopper's audience cookie (`__Host-eldra_aud`, set by Core at sign-in) and
+  checks it locally. A signed-out visitor is sent to `/_eldra/account/login?returnTo=<the path>`;
+  a signed-in one outside the audience gets the site's own 404, so the page's existence is not
+  revealed. Each such answer, and the protected page itself, is `Cache-Control: no-store`.
+- A protected address is left out of `sitemap.xml`, and Core keeps the page out of the shop's
+  search.
+
+What this does not cover yet: a page's content is still readable through the public content API
+until audiences reach content reads (a later part of the same work), and blocks and links have no
+audience of their own. Do not put anything on a page that must stay private from people who know
+how to call the API.
 
 ## Forms
 

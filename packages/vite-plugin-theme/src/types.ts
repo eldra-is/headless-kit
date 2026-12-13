@@ -90,6 +90,18 @@ export interface ManifestPageSeed {
   slug: string;
   title: string;
   blocks: ManifestPageSeedEntry[];
+  /** Who may see the page; emitted only when it is not everyone, so a seed for
+   * everyone keeps the shape it had before audiences existed. */
+  audience?: PageSeedAudience;
+}
+
+/** Who may see a page: everyone (the default), signed-out visitors or signed-in
+ * ones, a signed-in page optionally narrowed to business customers. A theme
+ * cannot name an organisation's price lists, so a seed never narrows by them;
+ * the merchant does that in Studio. */
+export interface PageSeedAudience {
+  audience: 'EVERYONE' | 'SIGNED_OUT' | 'SIGNED_IN';
+  customerType?: 'COMPANY';
 }
 
 export interface ManifestTemplateSeedBlock {
@@ -172,6 +184,8 @@ export interface DeclaredPageSeed {
   page: PageSeedTarget;
   title: string;
   blocks: DeclaredPageSeedEntry[];
+  /** Who may see the page; absent is everyone. */
+  audience?: PageSeedAudience;
 }
 
 /** One entry of a theme's `templates` option: a route-template (or home) seed,

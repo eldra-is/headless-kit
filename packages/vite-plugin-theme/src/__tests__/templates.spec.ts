@@ -834,6 +834,40 @@ describe('validatePageSeeds', () => {
     expect(JSON.stringify(pageSeeds)).not.toContain('apiId');
   });
 
+  it('carries a page audience, and nothing for everyone', () => {
+    const members = {
+      ...cartSeed(),
+      page: { slug: 'members' },
+      audience: { audience: 'SIGNED_IN' as const, customerType: 'COMPANY' as const },
+    };
+    const everyone = { ...cartSeed(), audience: { audience: 'EVERYONE' as const } };
+    const { pageSeeds, errors } = validateSeeds([members, everyone]);
+
+    expect(errors).toEqual([]);
+    expect(pageSeeds[0]!.audience).toEqual({ audience: 'SIGNED_IN', customerType: 'COMPANY' });
+    expect(Object.keys(pageSeeds[1]!)).toEqual(['slug', 'title', 'blocks']);
+  });
+
+  it('refuses an audience Core would refuse', () => {
+    const at = (audience: unknown) =>
+      validateSeeds([{ ...cartSeed(), audience } as unknown as DeclaredSeed]).errors;
+
+    expect(at('SIGNED_IN')).toEqual([
+      'templates[0].audience — must be an object such as { "audience": "SIGNED_IN" }',
+    ]);
+    expect(at({ audience: 'MEMBERS' })).toEqual([
+      'templates[0].audience.audience — must be "EVERYONE", "SIGNED_OUT" or "SIGNED_IN"',
+    ]);
+    expect(at({ audience: 'SIGNED_OUT', customerType: 'COMPANY' })).toEqual([
+      'templates[0].audience.customerType — only "COMPANY", and only on a "SIGNED_IN" page',
+    ]);
+    expect(
+      at({ audience: 'SIGNED_IN', priceListIds: ['9f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f'] })
+    ).toEqual([
+      'templates[0].audience.priceListIds — a theme cannot name price lists; the merchant chooses them in Studio',
+    ]);
+  });
+
   it('leaves the home seed alone — it is a template entry, never a page seed', () => {
     const home: DeclaredTemplateSeed = {
       routePattern: '/',

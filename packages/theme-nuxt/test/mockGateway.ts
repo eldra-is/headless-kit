@@ -141,11 +141,13 @@ const SLOTTED_CTA = {
   schemaApiId: 'cta',
   data: { label: 'Shop now' },
 };
+// Also the fixture's protected page (WS-1946): only signed-in business customers may see it.
 const SLOTTED = {
   id: 'p-slotted',
   data: {
     slug: 'slotted',
     title: 'Slotted',
+    audience: { audience: 'SIGNED_IN', customerType: 'COMPANY' },
     layout: {
       version: 3,
       root: {
