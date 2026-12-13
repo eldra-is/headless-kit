@@ -1,6 +1,7 @@
 import {
   autoUpdate,
   flip,
+  limitShift,
   offset,
   shift,
   size,
@@ -70,7 +71,8 @@ export interface UseFloatingOptions {
   flip?: boolean;
   /**
    * Keep a panel taller (or wider) than the room on either side of the reference inside the
-   * viewport, by sliding it along the other axis too, over the reference if it has to. Default
+   * viewport, by sliding it along the other axis too, over the reference if it has to, but never
+   * off it: once the reference scrolls away the panel goes with it. Default
    * `false`: only the main axis is kept in view, so such a panel runs off the edge. A calendar in a
    * centred dialog on a short screen is what this is for. Followed when a ref or getter.
    */
@@ -186,7 +188,10 @@ export function useFloating(
     if (options.flip ?? resolved.value.flip) list.push(flip(boundary));
     const padding = toValue(options.padding) ?? 8;
     const crossAxis = toValue(options.keepInView) === true;
-    list.push(shift((state) => ({ ...boundary(state), padding, crossAxis })));
+    // `limitShift`: slid over its reference when there is no room, never detached from it, so a
+    // panel whose control scrolls away goes with it rather than staying pinned to the edge.
+    const limiter = crossAxis ? limitShift({ crossAxis: true }) : undefined;
+    list.push(shift((state) => ({ ...boundary(state), padding, crossAxis, limiter })));
     if (matchWidth) {
       list.push(
         size({

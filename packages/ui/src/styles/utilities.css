@@ -1290,6 +1290,8 @@
 @utility animate-eldra-popover-in {
   animation: eldra-popover-in var(--eldra-duration-base) var(--eldra-ease-out);
   transform-origin: var(--eldra-popover-origin, top left);
+  /* Only the entrance moves: a position written while the page scrolls must land at once. */
+  transition-property: none;
 }
 
 /* A `NavMenu` panel's entrance, a full-width mega sheet and a dropdown alike: its top third shows

@@ -132,6 +132,17 @@ describe('useFloating', () => {
       expect(top).toBeGreaterThanOrEqual(8);
       expect(top + 500).toBeLessThanOrEqual(768 - 8);
     });
+
+    it('never holds the panel in view once its trigger has scrolled away: it goes with it', async () => {
+      await setup(
+        { placement: 'bottom-start', keepInView: true },
+        {
+          reference: { x: 100, y: -100, width: 240, height: 40 },
+          floating: { x: 0, y: 0, width: 300, height: 300 },
+        }
+      );
+      expect(parseFloat(api.styles.value.top!)).toBe(-56);
+    });
   });
 
   describe('placement', () => {
