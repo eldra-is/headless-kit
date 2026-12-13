@@ -1665,4 +1665,69 @@ describe('prerendered commerce data on the generated static site', () => {
       }
     );
   });
+  /**
+   * **A click onto a page the router refuses is loaded in full** (WS-1994, `@eldrajs/theme-nuxt`'s
+   * `audienceGuard.ts`). A click is Nuxt's own navigation: it asks only for the page's
+   * `_payload.json`, which the site's router refuses a signed-out visitor with a 401, and Nuxt then
+   * rendered the page anyway. Only a generated site has Nuxt's own payload guard, its prefetches and
+   * the module's guard registered in their real order, which is what the guard depends on: it reads
+   * the answer to Nuxt's own fetch and sends nothing of its own. `page.route` plays the router.
+   */
+  it('loads a page whose payload the router refused in full, and lets a served one through', async () => {
+    const page = await browser.newPage();
+    const payloads: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('_payload.json')) payloads.push(new URL(request.url()).pathname);
+    });
+    await page.route(
+      (url) => url.pathname === '/account/_payload.json',
+      (route) => route.fulfill({ status: 401, headers: { 'cache-control': 'no-store' } })
+    );
+    const navigate = (path: string) =>
+      page.evaluate((to) => {
+        const host = document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: {
+            config: { globalProperties: { $router: { push(to: string): Promise<unknown> } } };
+          };
+        };
+        void host.__vue_app__.config.globalProperties.$router.push(to);
+      }, path);
+    const hydrated = () =>
+      page.waitForFunction(() => {
+        const host = document.querySelector('#__nuxt') as unknown as {
+          __vue_app__?: { $nuxt?: { isHydrating?: boolean } };
+        } | null;
+        return host?.__vue_app__?.$nuxt?.isHydrating === false;
+      });
+    try {
+      await page.goto(`${statics.origin}/`, { waitUntil: 'load' });
+      await hydrated();
+      await page.evaluate(() => {
+        (window as unknown as Record<string, unknown>).__sameDocument = true;
+      });
+
+      // A served page stays a client navigation: the same document, one payload fetched.
+      await navigate('/products');
+      await page.waitForURL(/\/products\/?$/);
+      await page.waitForFunction(() => document.querySelector('h1') !== null);
+      expect(
+        await page.evaluate(() => (window as unknown as Record<string, unknown>).__sameDocument)
+      ).toBe(true);
+      expect(payloads).toContain('/products/_payload.json');
+
+      // A refused one is a new document, at the page's own address, as a reload would be.
+      const reload = page.waitForEvent('load');
+      await navigate('/account');
+      await reload;
+      await page.waitForURL(/\/account\/?$/);
+      expect(
+        await page.evaluate(() => (window as unknown as Record<string, unknown>).__sameDocument)
+      ).toBeUndefined();
+      expect(payloads.filter((path) => path === '/account/_payload.json').length).toBeGreaterThan(
+        0
+      );
+    } finally {
+      await page.close();
+    }
+  });
 });

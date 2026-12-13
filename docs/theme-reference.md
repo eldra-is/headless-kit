@@ -891,7 +891,15 @@ serves the page or its `_payload.json`:
 - The router reads the shopper's audience cookie (`__Host-eldra_aud`, set by Core at sign-in) and
   checks it locally. A signed-out visitor is sent to `/_eldra/account/login?returnTo=<the path>`;
   a signed-in one outside the audience gets the site's own 404, so the page's existence is not
-  revealed. Each such answer, and the protected page itself, is `Cache-Control: no-store`.
+  revealed. Each such answer, and the protected page itself, is `Cache-Control: no-store`. A
+  signed-out request for the page's `_payload.json` is a plain `401`: the page's script fetches
+  that file, on a click or a prefetch, and cannot follow a sign-in.
+- A click never asks the router for the page, only for its data: Nuxt fetches the page's
+  `_payload.json` on every click to a prerendered page (or joins the fetch it started for a link
+  in view). `@eldrajs/theme-nuxt` reads what the router answered that fetch, and when it was a
+  refusal it loads the page in full, so the router answers it as it would a reload: the sign-in,
+  or the 404. It sends no request of its own, so a click costs what it always did. A fetch that
+  fails (offline) lets the click through.
 - A protected address is left out of `sitemap.xml`, and Core keeps the page out of the shop's
   search.
 
