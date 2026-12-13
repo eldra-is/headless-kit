@@ -17,13 +17,13 @@ import {
   today,
   type CalendarDate,
 } from './dateMath';
-import type { DateCalendarProps, DateRange } from './types';
+import type { DateCalendarProps, CalendarDateRange } from './types';
 
 /**
  * A month grid to pick a date or a range from: the WAI-ARIA date picker grid. One day holds the
  * tab stop; the arrows move it a day or a week, Page Up and Page Down a month (with Shift a year),
  * Home and End to the week's ends, and Enter or Space picks it. It reports picks and never holds
- * the value: `DatePicker` does.
+ * the value: `v-model` (single) or `v-model:range` (range) binds it, as `DatePicker` does.
  */
 
 const eldra = useEldraScope();
@@ -43,6 +43,10 @@ const props = withDefaults(defineProps<DateCalendarProps>(), {
 });
 
 const emit = defineEmits<{
+  /** A day was picked, in `single` mode: `v-model`. */
+  'update:modelValue': [date: CalendarDate];
+  /** A range's start (the end `null`) or its end was picked, in `range` mode: `v-model:range`. */
+  'update:range': [range: CalendarDateRange];
   /** A day was picked, in `single` mode. */
   select: [date: CalendarDate];
   /** A range's start (the end `null`) or its end was picked, in `range` mode. */
@@ -119,7 +123,7 @@ const nextDisabled = computed(
 
 // --- the range being picked ----------------------------------------------------------------------
 
-const picked = ref<DateRange>(props.range ?? [null, null]);
+const picked = ref<CalendarDateRange>(props.range ?? [null, null]);
 watch(
   () => props.range,
   (range) => {
@@ -131,7 +135,7 @@ const anchor = computed(() => (picked.value[0] && !picked.value[1] ? picked.valu
 const hovered = ref<CalendarDate | null>(null);
 const keyboardInGrid = ref(false);
 
-const shownRange = computed<DateRange>(() => {
+const shownRange = computed<CalendarDateRange>(() => {
   if (!anchor.value) return picked.value;
   const end = hovered.value ?? (keyboardInGrid.value ? active.value : null);
   return [anchor.value, end && compare(end, anchor.value) >= 0 ? end : null];
@@ -140,17 +144,20 @@ const shownRange = computed<DateRange>(() => {
 function pick(d: CalendarDate): void {
   if (!isWithin(d, props.min, props.max)) return;
   if (props.mode === 'single') {
+    emit('update:modelValue', d);
     emit('select', d);
     return;
   }
   const start = anchor.value;
   if (!start || compare(d, start) < 0) {
     picked.value = [d, null];
+    emit('update:range', [d, null]);
     emit('rangeSelect', [d, null]);
     return;
   }
   picked.value = [start, d];
   hovered.value = null;
+  emit('update:range', [start, d]);
   emit('rangeSelect', [start, d]);
 }
 
@@ -285,7 +292,7 @@ const grids = computed(() =>
   })
 );
 
-const inRange = (d: CalendarDate, [start, end]: DateRange): boolean =>
+const inRange = (d: CalendarDate, [start, end]: CalendarDateRange): boolean =>
   !!start && !!end && compare(d, start) > 0 && compare(d, end) < 0;
 
 function isSelected(d: CalendarDate): boolean {

@@ -19,13 +19,19 @@ export type DateCalendarPart =
   | 'footer';
 
 /** A range's two ends. An end is `null` while the range is being picked. */
-export type DateRange = [CalendarDate | null, CalendarDate | null];
+export type CalendarDateRange = [CalendarDate | null, CalendarDate | null];
 
+/**
+ * `DateCalendar` takes and gives `CalendarDate`s, never a `Date` or an ISO string: a plain
+ * `{ year, month, day }` with `month` 1 to 12, so a day never moves with the time zone. Build one
+ * by hand, from a `Date`'s `getFullYear()`, `getMonth() + 1` and `getDate()`, or read one from text
+ * with `parseDateText(text, locale)?.date`.
+ */
 export interface DateCalendarProps {
-  /** The chosen date, in `single` mode. */
+  /** The chosen date, in `single` mode (`v-model`). */
   modelValue?: CalendarDate | null;
-  /** The chosen range, in `range` mode. */
-  range?: DateRange | null;
+  /** The chosen range, in `range` mode (`v-model:range`). */
+  range?: CalendarDateRange | null;
   /** `single` (the default) picks one date; `range` picks a start and then an end. */
   mode?: 'single' | 'range';
   /** How many months show side by side. Defaults to `1`. */

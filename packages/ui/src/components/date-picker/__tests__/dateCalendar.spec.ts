@@ -1,10 +1,11 @@
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { axe } from '../../../test/axe';
 import { mountWith } from '../../../test/mount';
 import DateCalendar from '../DateCalendar.vue';
 import type { CalendarDate } from '../dateMath';
+import type { CalendarDateRange } from '../types';
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 const DEC_13 = d(2026, 12, 13);
@@ -312,6 +313,60 @@ describe('DateCalendar: a range', () => {
     const wrapper = mountCalendar({ mode: 'range', range: [d(2026, 12, 10), null] });
     await day('2026-12-12').click();
     expect(wrapper.emitted('rangeSelect')).toEqual([[[d(2026, 12, 10), d(2026, 12, 12)]]]);
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: v-model', () => {
+  const selected = () =>
+    [...document.querySelectorAll('[role="gridcell"][aria-selected="true"]')].map(
+      (cell) => (cell.querySelector('button') as HTMLElement).dataset.date
+    );
+
+  it('binds the date with v-model in single mode', async () => {
+    const value = ref<CalendarDate | null>(d(2026, 12, 10));
+    const wrapper = mountWith(
+      defineComponent({
+        setup: () => () =>
+          h(DateCalendar, {
+            locale: 'en-US',
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: CalendarDate) => (value.value = next),
+          }),
+      })
+    );
+    await day('2026-12-14').click();
+    await nextTick();
+    expect(value.value).toEqual(d(2026, 12, 14));
+    expect(selected()).toEqual(['2026-12-14']);
+    expect(wrapper.findComponent(DateCalendar).emitted('select')).toEqual([[d(2026, 12, 14)]]);
+    wrapper.unmount();
+  });
+
+  it('binds the range with v-model:range in range mode', async () => {
+    const range = ref<CalendarDateRange | null>(null);
+    const wrapper = mountWith(
+      defineComponent({
+        setup: () => () =>
+          h(DateCalendar, {
+            locale: 'en-US',
+            mode: 'range',
+            focusDate: DEC_13,
+            range: range.value,
+            'onUpdate:range': (next: CalendarDateRange) => (range.value = next),
+          }),
+      })
+    );
+    await day('2026-12-10').click();
+    await nextTick();
+    expect(range.value).toEqual([d(2026, 12, 10), null]);
+    await day('2026-12-12').click();
+    await nextTick();
+    expect(range.value).toEqual([d(2026, 12, 10), d(2026, 12, 12)]);
+    expect(selected()).toEqual(['2026-12-10', '2026-12-11', '2026-12-12']);
+    const calendar = wrapper.findComponent(DateCalendar);
+    expect(calendar.emitted('update:modelValue')).toBeUndefined();
+    expect(calendar.emitted('rangeSelect')).toHaveLength(2);
     wrapper.unmount();
   });
 });

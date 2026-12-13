@@ -3,23 +3,23 @@ import { h, ref } from 'vue';
 import { isIS } from '../../messages/is-IS';
 import DateCalendar from './DateCalendar.vue';
 import type { CalendarDate } from './dateMath';
-import type { DateCalendarProps, DateRange } from './types';
+import type { DateCalendarProps, CalendarDateRange } from './types';
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 
-/** Holds what the calendar picks, as `DatePicker` will. */
+/** `v-model` and `v-model:range`, the way a consumer binds it. */
 function render(args: DateCalendarProps) {
   return {
     setup() {
       const value = ref<CalendarDate | null>(args.modelValue ?? null);
-      const range = ref<DateRange | null>(args.range ?? null);
+      const range = ref<CalendarDateRange | null>(args.range ?? null);
       return () =>
         h(DateCalendar, {
           ...args,
           modelValue: value.value,
           range: range.value,
-          onSelect: (date: CalendarDate) => (value.value = date),
-          onRangeSelect: (next: DateRange) => (range.value = next),
+          'onUpdate:modelValue': (date: CalendarDate) => (value.value = date),
+          'onUpdate:range': (next: CalendarDateRange) => (range.value = next),
         });
     },
   };
@@ -43,6 +43,9 @@ const meta = {
           'move a day or a week, Page Up and Page Down a month (Shift: a year), Home and End to the',
           "week's ends, Enter or Space picks, Escape emits `escape`. Month and day names come from",
           '`@eldrajs/sdk/format/date`, so Icelandic reads the same in every browser.',
+          '',
+          'Bind `v-model` (single) or `v-model:range` (range). Dates are `CalendarDate`s,',
+          '`{ year, month, day }` with `month` 1 to 12, never a `Date` or an ISO string.',
           '',
           '**Parts** (`data-part`): `root`, `header`, `title`, `nav`, `grid`, `weekday`, `day`,',
           '`footer`.',

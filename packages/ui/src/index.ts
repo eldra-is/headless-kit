@@ -178,14 +178,15 @@ export type {
 export type { CurrencyInputPart, CurrencyInputProps } from './components/currency-input/types';
 export type { CurrencyPickerPart, CurrencyPickerProps } from './components/currency-picker/types';
 export type {
+  CalendarDateRange,
   DateCalendarPart,
   DateCalendarProps,
   DatePickerInvalidReason,
   DatePickerPart,
   DatePickerProps,
-  DateRange,
   DateRangeValue,
   DateValue,
+  TimeOfDay,
 } from './components/date-picker/types';
 export type { DialogPart, DialogProps, DialogSize } from './components/dialog/types';
 export type { DrawerPart, DrawerProps, DrawerSide } from './components/drawer/types';
