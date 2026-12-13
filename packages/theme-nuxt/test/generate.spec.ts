@@ -451,6 +451,20 @@ describe('theme-nuxt nuxi generate', () => {
     }
   });
 
+  it('writes the audience of every protected address, in every locale (WS-1946)', () => {
+    const file = JSON.parse(readFileSync(output('.eldra/audiences.json'), 'utf8')) as {
+      version: number;
+      routes: Record<string, unknown>;
+    };
+    const audience = { audience: 'SIGNED_IN', customerType: 'COMPANY' };
+    expect(file).toEqual({
+      version: 1,
+      routes: { '/en-US/slotted': audience, '/slotted': audience },
+    });
+    // The page is still built: the router, not the build, decides who is shown it.
+    expect(existsSync(output('slotted/index.html'))).toBe(true);
+  });
+
   it('writes CSP headers, version metadata, manifest, and SPA fallback', () => {
     const headers = readFileSync(output('_headers'), 'utf8');
     expect(headers).toContain("frame-ancestors 'self' https://acme.eldracms.com");
@@ -968,6 +982,7 @@ describe('theme-nuxt nuxi generate', () => {
       expect(xml.split(`<loc>${loc}</loc>`).length - 1, loc).toBe(1);
     }
     expect(xml).not.toContain('/control');
+    expect(xml).not.toContain('/slotted');
     expect(xml).not.toContain('retired-tee');
     expect(xml).not.toContain('/en-US/articles/code-owned');
 

@@ -95,6 +95,7 @@ import { readThemeMessages, resolveSiteMessages } from './runtime/messages';
 import { listAllEntries } from './runtime/resolveRoute';
 import { prerenderMemoStats } from './runtime/prerenderMemo';
 import { createLiveIdsCollector, type PrerenderedRoute } from './runtime/liveIds';
+import { createAudiencesCollector, parsePageAudience } from './runtime/audiences';
 import { clearPrerenderMemo } from './runtime/prerenderMemoState';
 import { clearPrerenderReadCache, prerenderReadCacheStats } from './runtime/prerenderReadCache';
 import { readSeo } from './runtime/seo';
@@ -521,6 +522,8 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     /** Every content path the prerender pass discovered, for `sitemap.xml` (`./runtime/crawlOutput.ts`). */
     const crawlRoutes: CrawlRoute[] = [];
+    /** Every prerendered address only some visitors may see, for the router (`./runtime/audiences.ts`). */
+    const audiences = createAudiencesCollector();
     /** The currencies this build writes page copies in; set from the commerce read at the end of `setup()`. */
     let currencyPlan: CurrencyPages | null = null;
     /** Whether the prerender pass added the copies (`false` when they would not fit the deploy limit). */
@@ -568,25 +571,43 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         pageRoutes.add('/');
       }
       const generated = new Set<string>();
+      audiences.clear();
       /**
        * One content path, prerendered once per locale: unprefixed for the locale served at `/`,
        * and once more under every other supported locale's prefix. In the **same** pass that
        * discovered the path, so a locale can never be a build behind the pages it serves.
+       *
+       * `audience` is the record's own (a page's, or a route template target's when it carries
+       * one): an address only some visitors may see is written to `.eldra/audiences.json` in
+       * every locale, for the router to check, and left out of `sitemap.xml`. One whose audience
+       * cannot be read is not built at all, so it can never be served to the wrong visitor.
        */
-      const addRoute = (path: string, meta: Omit<CrawlRoute, 'path'> = {}): void => {
-        crawlRoutes.push({ path, ...meta });
+      const addRoute = (
+        path: string,
+        meta: Omit<CrawlRoute, 'path' | 'restricted'> = {},
+        audience?: unknown
+      ): void => {
+        const reading = parsePageAudience(audience);
+        if (reading.kind === 'invalid') {
+          console.warn(`[eldra] skipped ${path}: its audience is not one the platform writes`);
+          return;
+        }
+        const restricted = reading.kind === 'restricted';
+        crawlRoutes.push({ path, ...meta, ...(restricted ? { restricted: true } : {}) });
         ctx.routes.add(path);
         pageRoutes.add(path);
+        if (restricted) audiences.add(path, reading.audience);
         for (const prefixed of localeRouting.prefixed) {
           const localized = localePathFor(path, prefixed, localeRouting);
           ctx.routes.add(localized);
           pageRoutes.add(localized);
+          if (restricted) audiences.add(localized, reading.audience);
         }
       };
       for (const page of pages) {
         const path = resolvePagePath(page, pages);
         generated.add(path);
-        addRoute(path, { lastmod: page.updatedAt, seo: page.data.seo });
+        addRoute(path, { lastmod: page.updatedAt, seo: page.data.seo }, page.data.audience);
       }
       const codeOwned = new Set((options.customPages ?? []).map((page) => page.path));
       const entriesBySchema = new Map<string, Promise<EntryDoc[]>>();
@@ -634,11 +655,15 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
             // What `useEldraSeo` reads for a catalog route: the record's own `seo` from the list
             // read (a category's and a collection's whole value, a product card's `noindex` and
             // `canonicalUrl`), then the route template's.
-            addRoute(path, {
-              lastmod: doc.updatedAt,
-              seo: (doc as { seo?: unknown }).seo,
-              templateSeo: template.data.seo,
-            });
+            addRoute(
+              path,
+              {
+                lastmod: doc.updatedAt,
+                seo: (doc as { seo?: unknown }).seo,
+                templateSeo: template.data.seo,
+              },
+              (doc as { audience?: unknown }).audience
+            );
           }
           continue;
         }
@@ -659,11 +684,15 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
             );
           }
           generated.add(path);
-          addRoute(path, {
-            lastmod: entry.updatedAt,
-            seo: entry.data.seo,
-            templateSeo: template.data.seo,
-          });
+          addRoute(
+            path,
+            {
+              lastmod: entry.updatedAt,
+              seo: entry.data.seo,
+              templateSeo: template.data.seo,
+            },
+            entry.data.audience
+          );
         }
       }
       // Code-owned pages are Nuxt's own routes: served at their exact path, in no other locale.
@@ -783,6 +812,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           writeSiteIconFiles(nitro.options.output.publicDir);
           writeCrawlFiles(nitro.options.output.publicDir);
           writeRedirects(nitro.options.output.publicDir);
+          audiences.write(nitro.options.output.publicDir);
         });
         // One process is one build: start every prerender with an empty shared-read memo, and report
         // at its end how many reads it shared (counts only, no URL or content).
@@ -801,6 +831,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           mkdirSync(publicDir, { recursive: true });
           copyGeneratedManifest(nuxt.options.rootDir, publicDir);
           liveIds.write(publicDir);
+          audiences.write(publicDir);
           // Re-generation can retain the prior static output: a build without copies removes the file.
           // One with no copies for the router to write (mode `router`, or copies over the budget)
           // says so with `copies: false` (WS-1943).

@@ -23,6 +23,8 @@ export interface CrawlRoute {
   templateSeo?: unknown;
   /** A native code route: served at this exact path only, never under a locale prefix. */
   codeOwned?: boolean;
+  /** Only some visitors may see it (`./audiences.ts`): never in `sitemap.xml`. */
+  restricted?: boolean;
 }
 
 export interface CrawlFile {
@@ -44,34 +46,36 @@ export function toSitemapPages(
   routes: readonly CrawlRoute[],
   routing: EldraLocaleRouting
 ): SitemapPage[] {
-  return routes.map((route) => {
-    const seo = asSeo(route.seo);
-    const templateSeo = asSeo(route.templateSeo);
-    const locales = route.codeOwned === true ? [] : routing.supported;
-    const variants =
-      locales.length === 0
-        ? [
-            {
-              locale: routing.default ?? null,
-              path: route.path,
-              isDefault: true,
-            },
-          ]
-        : locales.map((locale) => ({
-            locale,
-            path: localePathFor(route.path, locale, routing),
-            isDefault: locale === routing.default,
-            canonical:
-              canonicalFor(seo, locale, locales.length) ??
-              canonicalFor(templateSeo, locale, locales.length),
-          }));
-    const lastmod = route.lastmod;
-    return {
-      variants,
-      lastmod: typeof lastmod === 'string' || lastmod instanceof Date ? lastmod : null,
-      noindex: seo?.noindex === true || templateSeo?.noindex === true,
-    };
-  });
+  return routes
+    .filter((route) => route.restricted !== true)
+    .map((route) => {
+      const seo = asSeo(route.seo);
+      const templateSeo = asSeo(route.templateSeo);
+      const locales = route.codeOwned === true ? [] : routing.supported;
+      const variants =
+        locales.length === 0
+          ? [
+              {
+                locale: routing.default ?? null,
+                path: route.path,
+                isDefault: true,
+              },
+            ]
+          : locales.map((locale) => ({
+              locale,
+              path: localePathFor(route.path, locale, routing),
+              isDefault: locale === routing.default,
+              canonical:
+                canonicalFor(seo, locale, locales.length) ??
+                canonicalFor(templateSeo, locale, locales.length),
+            }));
+      const lastmod = route.lastmod;
+      return {
+        variants,
+        lastmod: typeof lastmod === 'string' || lastmod instanceof Date ? lastmod : null,
+        noindex: seo?.noindex === true || templateSeo?.noindex === true,
+      };
+    });
 }
 
 function asSeo(value: unknown): SeoEntryValue | null {

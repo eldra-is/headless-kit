@@ -45,6 +45,7 @@ export type {
   ManifestTemplateSeed,
   ManifestTemplateSeedBlock,
   LegacyThemeTokens,
+  PageSeedAudience,
   PageSeedTarget,
   ScanOptions,
   ScanResult,

@@ -68,7 +68,7 @@ const REGION_TYPES = { header: '@header', footer: '@footer' } as const;
  * `bindings` belong to a template seed's block node, which resolves them
  * against the object its route matched; a page matches no object.
  */
-const PAGE_SEED_KEYS = new Set(['page', 'title', 'blocks']);
+const PAGE_SEED_KEYS = new Set(['page', 'title', 'blocks', 'audience']);
 const PAGE_SEED_BLOCK_KEYS = new Set(['apiId', 'data', 'required']);
 const PAGE_SEED_REGION_KEYS = new Set(['role']);
 /** Why a key a page seed cannot take exists at all, where there is an answer —
@@ -471,9 +471,60 @@ export function validatePageSeeds(
         ...(required === true ? { required: true } : {}),
       });
     }
-    normalized.push({ slug, title, blocks: normalizedBlocks });
+    const audience = checkedPageAudience(`${at}.audience`, entry.audience, errors);
+    normalized.push({
+      slug,
+      title,
+      blocks: normalizedBlocks,
+      ...(audience !== null ? { audience } : {}),
+    });
   }
   return normalized;
+}
+
+const PAGE_AUDIENCES = new Set(['EVERYONE', 'SIGNED_OUT', 'SIGNED_IN']);
+
+/**
+ * A page seed's audience, or null for everyone (absent, or `EVERYONE` alone,
+ * which is the default and so emits nothing). Core's ingest refuses anything
+ * else, so this does too: an object with a known `audience`, and a
+ * `customerType` of `COMPANY` only on a signed-in page. Price lists are the
+ * merchant's to choose in Studio; no seed names one.
+ */
+function checkedPageAudience(
+  at: string,
+  value: unknown,
+  errors: string[]
+): ManifestPageSeed['audience'] | null {
+  if (value === undefined) return null;
+  if (!isRecord(value)) {
+    errors.push(`${at} — must be an object such as { "audience": "SIGNED_IN" }`);
+    return null;
+  }
+  for (const key of Object.keys(value)) {
+    if (key === 'priceListIds') {
+      errors.push(
+        `${at}.priceListIds — a theme cannot name price lists; the merchant chooses them in Studio`
+      );
+    } else if (key !== 'audience' && key !== 'customerType') {
+      errors.push(`${at}.${key} — unknown key`);
+    }
+  }
+  const audience = value.audience;
+  if (typeof audience !== 'string' || !PAGE_AUDIENCES.has(audience)) {
+    errors.push(`${at}.audience — must be "EVERYONE", "SIGNED_OUT" or "SIGNED_IN"`);
+    return null;
+  }
+  const customerType = value.customerType;
+  if (customerType !== undefined && (customerType !== 'COMPANY' || audience !== 'SIGNED_IN')) {
+    errors.push(`${at}.customerType — only "COMPANY", and only on a "SIGNED_IN" page`);
+    return null;
+  }
+  if (audience === 'EVERYONE') return null;
+  return {
+    audience: audience as 'SIGNED_OUT' | 'SIGNED_IN',
+    ...(customerType === 'COMPANY' ? { customerType: 'COMPANY' as const } : {}),
+  };
 }
 
 /**

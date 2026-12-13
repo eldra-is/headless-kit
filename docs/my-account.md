@@ -23,6 +23,13 @@ Everything runs through the site's own host, so the browser treats it as the sit
 Signing in sets one cookie on the site's host, `__Host-eldra_session`. It is `HttpOnly`, so page
 scripts cannot read it, and the router passes it on only on the two paths above. A second cookie,
 `__Host-eldra_pc`, lets the router show a signed-in customer their own prices in the pages it serves.
+A third, `__Host-eldra_aud`, is the **audience cookie**. It says that the visitor is signed in, whether they buy as a person or a business, and on which
+price lists, and nothing about who they are. It lasts five minutes and the router renews it, so a
+page only signed-in visitors may see is checked at the edge with no platform call
+([Pages only some visitors may see](theme-reference.md#pages-only-some-visitors-may-see)). A
+signed-out visitor who opens such a page is sent to `/_eldra/account/login?returnTo=<the page>`
+and comes back to it after signing in. Scripts may read it, but its contents are only signed for
+the router: never decide what to show from it alone.
 
 A preview build (Studio's preview host) passes `/_eldra/api` but not `/_eldra/account`: nobody signs
 in on a preview, and the starter's account pages say so there.
@@ -33,7 +40,7 @@ in on a preview, and the starter's account pages say so there.
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /_eldra/account/login?returnTo=/x&email=…&locale=is-IS` | Sends the browser to the shop's sign-in, then back to `/x` (a path on this site). `reauth=1` asks for a fresh sign-in although signed in. |
 | `GET /_eldra/account/session`                                | `{ signedIn, user, activeCustomer, customers }`, or `{ signedIn: false }`. Never cached.                                                  |
-| `POST /_eldra/account/logout`                                | Ends the session and clears both cookies.                                                                                                 |
+| `POST /_eldra/account/logout`                                | Ends the session and clears the cookies.                                                                                                  |
 | `POST /_eldra/account/active-customer`                       | `{ customerId }`: switches which company a login that buys for several acts for.                                                          |
 | `POST /_eldra/account/handoff`                               | `{ cartId }`: a single-use code for the checkout link (below).                                                                            |
 
@@ -370,6 +377,12 @@ deleted) and a footer:
 | `/account-orders`     | `account-orders`    | This site's orders newest first, ten to a page; a business login gets a tab for orders on account. |
 | `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.             |
 | `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.                       |
+
+The five pages are for everyone. Each renders nothing private when it is built: the account is read
+after the page loads, and a visitor who is not signed in sees the sign-in button instead. A page of
+the merchant's own that must only reach signed-in shoppers (a members' price list, a trade
+catalogue) is marked so in the builder's page settings instead; see
+[Pages only some visitors may see](theme-reference.md#pages-only-some-visitors-may-see).
 
 Page slugs are one path segment, which is why the account's pages are `account-…` and an order is
 read from the query: one prerendered file serves every order. The header's Account link (the
