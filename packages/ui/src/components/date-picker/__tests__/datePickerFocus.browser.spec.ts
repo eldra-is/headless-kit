@@ -22,6 +22,7 @@ const values = {
   closed: ref('2026-12-18'),
   range: ref(['2026-12-18', '2026-12-22']),
   timed: ref('2026-12-18T09:45'),
+  clear: ref('2026-12-18'),
 };
 window.values = values;
 const picker = (id, props) =>
@@ -44,6 +45,7 @@ createApp({
       picker('closed', { openOnFocus: false }),
       picker('range', { mode: 'range' }),
       picker('timed', { time: true }),
+      picker('clear', { clearable: true }),
     ]),
 }).mount('#app');
 `;
@@ -71,7 +73,7 @@ const where = (p: Page) =>
       tag: el.tagName,
       part: el.dataset.part ?? null,
       picker:
-        ['plain', 'closed', 'range', 'timed'].find((id) =>
+        ['plain', 'closed', 'range', 'timed', 'clear'].find((id) =>
           document.getElementById(id)!.contains(el)
         ) ?? null,
       after: el.hasAttribute('data-after'),
@@ -103,6 +105,16 @@ describe('Opening on focus', { timeout: 30_000 }, () => {
       await settle(p);
       expect(await panelOpen(p)).toBe(true);
       expect(await where(p)).toMatchObject({ part: 'control', picker: 'plain' });
+      await p.keyboard.press('Tab');
+      expect(await where(p)).toMatchObject({ inPanel: true });
+    }));
+
+  it('walks field, Clear, then the panel when there is a Clear button', () =>
+    withPage(async (p) => {
+      await p.click('#clear input');
+      await settle(p);
+      await p.keyboard.press('Tab');
+      expect(await where(p)).toMatchObject({ part: 'clearButton', picker: 'clear' });
       await p.keyboard.press('Tab');
       expect(await where(p)).toMatchObject({ inPanel: true });
     }));

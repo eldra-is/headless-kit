@@ -2225,7 +2225,11 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
   sits in, and placed against the top layer rather than the page behind it), under the field it was
   opened from. The field belongs to the popup: `Tab` walks the field, then the panel, then out past
   the picker, closing the panel; `Shift+Tab` from the panel's first stop returns to the field;
-  Escape closes it, returns focus to the field and is consumed so the `<dialog>` stays open; a press
+  Alt+Arrow Down in a field moves focus into the panel (the chosen day, else today, else the
+  nearest day allowed; the hour in `time` mode), and Alt+Arrow Up in the panel closes it like
+  Escape; a screen-reader-only description on each field (`datePickerKeyboardHint`,
+  `datePickerTimeKeyboardHint`) says so. Escape closes it, returns focus to the field and is
+  consumed so the `<dialog>` stays open; a press
   outside leaves focus where it was pressed. A click selects the segment under the pointer, a
   keyboard focus the first segment still to fill. The panel is `DateCalendar`, then with `time` a
   clock button that lays the time view over it (hours and minutes, each with a step up and down and

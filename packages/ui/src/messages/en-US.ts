@@ -624,6 +624,8 @@ export const enUS = {
   datePickerBackToCalendar: 'Back to calendar',
   /** `DatePicker` with `time`: the button under the calendar that shows the time. */
   datePickerOpenTime: 'Choose a time',
+  datePickerKeyboardHint: 'Alt+Down arrow to choose from the calendar.',
+  datePickerTimeKeyboardHint: 'Alt+Down arrow to choose a time.',
   /** `DatePicker`: the time view's accessible name, and the popup's in `time` mode. */
   datePickerTime: 'Time',
   /** `DatePicker`'s time view: the hour button and the hour grid's accessible name. */

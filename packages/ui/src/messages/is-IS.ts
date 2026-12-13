@@ -256,6 +256,8 @@ export const isIS: UiMessages = {
   datePickerChooseYear: 'Ár',
   datePickerBackToCalendar: 'Aftur í dagatal',
   datePickerOpenTime: 'Veldu tíma',
+  datePickerKeyboardHint: 'Alt+ör niður til að velja úr dagatalinu.',
+  datePickerTimeKeyboardHint: 'Alt+ör niður til að velja tíma.',
   datePickerTime: 'Tími',
   datePickerHour: 'Klukkustund',
   datePickerMinute: 'Mínúta',

@@ -753,3 +753,90 @@ describe('DatePicker: accessibility', () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });
+
+describe('DatePicker: the keyboard way into the panel', () => {
+  const activeDay = () => (document.activeElement as HTMLElement | null)?.dataset.date;
+
+  it('Alt+Arrow Down opens a closed panel and moves focus onto the chosen day', async () => {
+    mountPicker({ modelValue: '2026-12-18', openOnFocus: false });
+    startInput().focus();
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    expect(panel()).not.toBeNull();
+    expect(activeDay()).toBe('2026-12-18');
+  });
+
+  it('Alt+Arrow Down moves focus in when focusing the field already opened the panel', async () => {
+    mountPicker({ modelValue: '2026-12-18' });
+    tick();
+    startInput().focus();
+    await flushPromises();
+    expect(panel()).not.toBeNull();
+    expect(document.activeElement).toBe(startInput());
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    expect(activeDay()).toBe('2026-12-18');
+  });
+
+  it('lands on today with no date, and on the first day allowed when today is not', async () => {
+    mountPicker({ openOnFocus: false });
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    expect(activeDay()).toBe('2026-12-13');
+    mounted.splice(0).forEach((w) => w.unmount());
+    mountPicker({ openOnFocus: false, min: '2027-01-05' });
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    expect(activeDay()).toBe('2027-01-05');
+  });
+
+  it('lands on the hour in time mode', async () => {
+    mountPicker({ mode: 'time', modelValue: '09:30', openOnFocus: false });
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    expect(document.activeElement?.getAttribute('data-time-number')).toBe('hour');
+  });
+
+  it('Arrow Down without Alt steps the segment and opens nothing', async () => {
+    const wrapper = mountPicker({
+      modelValue: '2026-12-18',
+      valueFormat: 'iso',
+      openOnFocus: false,
+    });
+    startInput().focus();
+    await flushPromises();
+    await key(startInput(), 'ArrowDown');
+    expect(panel()).toBeNull();
+    expect(emitted(wrapper)).toEqual(['2026-12-17']);
+  });
+
+  it('Alt+Arrow Up in the panel closes it with focus on the field, dropping a held pick', async () => {
+    const wrapper = mountPicker({ modelValue: '2026-12-13T09:05', time: true, openOnFocus: false });
+    await key(startInput(), 'ArrowDown', { altKey: true });
+    day('2026-12-24').click();
+    await flushPromises();
+    const event = await key(day('2026-12-24'), 'ArrowUp', { altKey: true });
+    expect(event.defaultPrevented).toBe(true);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(startInput());
+    expect(emitted(wrapper)).toBeUndefined();
+  });
+
+  it('describes the way in on every field, in the locale, without showing it', () => {
+    mountPicker({ mode: 'range' });
+    for (const field of inputs()) {
+      const ids = (field.getAttribute('aria-describedby') ?? '').split(/\s+/);
+      const hint = ids
+        .map((id) => document.getElementById(id))
+        .find((el) => el?.dataset.part === 'keyboardHint');
+      expect(hint?.textContent?.trim()).toBe('Alt+ör niður til að velja úr dagatalinu.');
+      expect(hint!.className).toContain('eldra:sr-only');
+    }
+  });
+
+  it('says a time is chosen in time mode, in English too', () => {
+    const wrapper = mountWith(DatePicker, {
+      props: { mode: 'time', locale: 'en-US' },
+      attrs: { 'aria-label': 'Time' },
+    });
+    mounted.push(wrapper as unknown as VueWrapper);
+    const ids = (startInput().getAttribute('aria-describedby') ?? '').split(/\s+/);
+    const texts = ids.map((id) => document.getElementById(id)?.textContent?.trim());
+    expect(texts).toContain('Alt+Down arrow to choose a time.');
+  });
+});

@@ -141,6 +141,14 @@ const describedBy = computed(() => joinIds(props.describedBy, field?.value.descr
 const isInvalid = computed(() => props.invalid ?? field?.value.invalid ?? false);
 const isRequired = computed(() => props.required ?? field?.value.required ?? false);
 const panelId = computed(() => `${controlId.value}-panel`);
+const hintId = computed(() => `${controlId.value}-keys`);
+/** Says how to reach the panel from the keyboard, to a screen reader only. */
+const hint = computed(() =>
+  timeOnly.value ? m.value.datePickerTimeKeyboardHint : m.value.datePickerKeyboardHint
+);
+const fieldDescribedBy = computed(() =>
+  joinIds(describedBy.value, showCalendarButton.value ? hintId.value : undefined)
+);
 const endId = computed(() => `${controlId.value}-end`);
 
 /** A range is a group of two labelled fields; a single field takes the consumer's attributes itself. */
@@ -511,6 +519,13 @@ function stopAfterPicker(): HTMLElement | null {
 }
 
 function onPanelKeydown(event: KeyboardEvent): void {
+  // Alt+Arrow Up, as Escape: back to the field, the panel closed and any held pick dropped.
+  if (event.key === 'ArrowUp' && event.altKey && !props.inline) {
+    event.preventDefault();
+    event.stopPropagation();
+    closePopover();
+    return;
+  }
   if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)
     return;
   if (props.inline || !panelRef.value) return;
@@ -629,6 +644,13 @@ defineExpose({
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
+    <span
+      v-if="!inline && showCalendarButton"
+      :id="hintId"
+      data-part="keyboardHint"
+      class="eldra:sr-only"
+      >{{ hint }}</span
+    >
     <div
       v-if="!inline"
       ref="fieldRef"
@@ -663,7 +685,7 @@ defineExpose({
           :required="isRequired"
           :disabled="index === 0 ? disabled : endDisabled"
           :readonly="readonly"
-          :described-by="describedBy"
+          :described-by="fieldDescribedBy"
           :control-class="classes?.control"
           @commit="commitEnd(index, $event)"
           @draft="index === 0 && (startParses = $event)"
