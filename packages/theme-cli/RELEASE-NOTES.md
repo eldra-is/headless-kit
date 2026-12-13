@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.34](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.33...theme-cli-v0.2.34) (2026-12-13)
+
+
+### Bug Fixes
+
+* **starter:** WS-2045 the header's info strip stays on one line, so the page no longer drops after load ([#295](https://github.com/eldra-is/headless-kit/issues/295)) ([780af4f](https://github.com/eldra-is/headless-kit/commit/780af4faf9f09e5038ae0cf53c2fa212e20239a7))
+
 ## [0.2.33](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.32...theme-cli-v0.2.33) (2026-12-13)
 
 
