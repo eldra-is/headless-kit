@@ -278,11 +278,15 @@ module.exports = [
   // Raised 181 kB -> 182 kB for `ProductCard`'s one markup in every currency (WS-1943: its sale
   // badge and sold-in-currency parts, and the sdk's percent-off and sold markers): 180.72 kB before,
   // 181.44 kB with them. `AddressFields` and `useAddressAutofill` (WS-1933) take it to 182.71 kB.
+  // Raised 183 kB -> 198 kB for the `DatePicker` family (WS-1995: `DatePicker`, `DateCalendar`, the
+  // segmented field, the month, year and time grids, `parseDateText`/`formatDateText` and their
+  // messages), with no date library: 182.96 kB before, 195.08 kB with it. Button alone moved
+  // 4.59 kB -> 4.71 kB, the English messages it carries; Badge alone stayed at 2.84 kB.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '183 kB',
+    limit: '198 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still
