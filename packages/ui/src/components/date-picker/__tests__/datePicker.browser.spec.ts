@@ -201,10 +201,9 @@ describe('DatePicker inside an open modal <dialog>', { timeout: 30_000 }, () => 
       // Every stop is inside the dialog; the page behind it is never reached. `BODY` is Chromium's
       // own wrap point at the end of a modal dialog's walk (the browser's UI), not the page.
       expect(walk.filter((stop) => !stop.inDialog && stop.part !== 'BODY')).toEqual([]);
-      // Today, the panel's last stop; then out of the panel, which closes it and puts focus back
-      // on the calendar button rather than letting it fall out of the dialog.
-      expect(walk[0]).toMatchObject({ inPanel: true });
-      expect(walk[1]).toMatchObject({ part: 'calendarButton' });
+      // The day is the panel's last stop: Tab out of it closes the panel and puts focus back on
+      // the calendar button rather than letting it fall out of the dialog.
+      expect(walk[0]).toMatchObject({ part: 'calendarButton', inPanel: false });
       expect(await page.$(PANEL)).toBeNull();
 
       // Backwards from the day: next month, the year, the month, previous month, then out of the

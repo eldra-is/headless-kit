@@ -1,18 +1,33 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, ref, toRaw, useAttrs, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, provide, ref, toRaw, useAttrs, watch } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
+import { CALENDAR_UP_PATHS, CLOCK_PATHS } from '../../icons/paths';
 import { joinIds, useUiId } from '../../utils/id';
 import Button from '../button/Button.vue';
 import { FIELD_KEY } from '../field-wrapper/context';
 import { usePopover } from '../select/usePopover';
 import Spinner from '../spinner/Spinner.vue';
-import { ACTIONS, FIELD, INLINE_PANEL, PANEL, ROOT, SEPARATOR } from './classes';
+import {
+  ACTIONS,
+  FIELD,
+  INLINE_PANEL,
+  LABEL,
+  PANEL,
+  RANGE_FIELDS,
+  ROOT,
+  STAGE_OVERLAY,
+  TIME_TOGGLE,
+} from './classes';
 import DatePickerButton from './DatePickerButton.vue';
 import DateCalendar from './DateCalendar.vue';
 import DateTextField from './DateTextField.vue';
-import { compare, fromValue, type CalendarDate } from './dateMath';
+import { CALENDAR_HOST } from './host';
+import { compare, fromValue, today, type CalendarDate, type TimeOfDay } from './dateMath';
+import type { FieldKind } from './dateText';
+import PickerIcon from './PickerIcon.vue';
+import TimePanel from './TimePanel.vue';
 import type {
   DatePickerInvalidReason,
   DatePickerProps,
@@ -20,16 +35,24 @@ import type {
   DateRangeValue,
   DateValue,
 } from './types';
-import { isoOf, useDatePickerValue, type PickedDate } from './useDatePickerValue';
+import {
+  isoOf,
+  TIME_ONLY_DAY,
+  timeText,
+  useDatePickerValue,
+  type PickedDate,
+} from './useDatePickerValue';
 
 /**
- * A date (or a range, or a date and time) typed in the locale's order or picked from a calendar.
- * Each date is a typed `Input`; the calendar button opens `DateCalendar` in a non-modal popup
- * through `usePopover`, which teleports it into a modal `<dialog>` the field sits in.
+ * A date, a range, a date and time, or a time, typed in segments or picked from a panel. Each
+ * date is a segmented `Input`; the calendar button at its start opens the panel in a non-modal
+ * popup through `usePopover`, which teleports it into a modal `<dialog>` the field sits in. The
+ * panel is `DateCalendar`, a button to the time view when `time` is on, and Cancel and Apply when
+ * `autoApply` is off. `inline` renders the panel alone.
  *
- * Escape belongs to `usePopover` alone: its document listener closes the panel, returns focus to
- * the calendar button and consumes the key (so a `<dialog>` around the field stays open).
- * `DateCalendar`'s own `escape` event is for a host with no popup and is not listened to here.
+ * Escape belongs to `usePopover` alone, once the month, year, hour and minute grids (which consume
+ * it to close themselves) are shut: its document listener closes the panel, returns focus to the
+ * calendar button and consumes the key (so a `<dialog>` around the field stays open).
  */
 
 defineOptions({ inheritAttrs: false });
@@ -40,6 +63,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   modelValue: undefined,
   mode: 'single',
   time: false,
+  minuteStep: 1,
   valueFormat: 'date',
   months: 1,
   inline: false,
@@ -69,9 +93,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: DateValue | DateRangeValue | null];
   open: [];
   close: [];
-  /** Focus came into the picker (its fields, buttons or calendar) from outside it. */
+  /** Focus came into the picker (its fields, buttons or panel) from outside it. */
   focus: [event: FocusEvent];
-  /** Focus left the picker and its calendar. */
+  /** Focus left the picker and its panel. */
   blur: [event: FocusEvent];
   /** Whether the typed text can be read and is in bounds, in every field: on each change and once on mount. */
   'update:valid': [valid: boolean];
@@ -82,6 +106,16 @@ const attrs = useAttrs();
 const ambientLocale = useEldraUiLocale();
 const locale = computed(() => props.locale ?? ambientLocale.value);
 const isRange = computed(() => props.mode === 'range');
+const timeOnly = computed(() => props.mode === 'time');
+const withTime = computed(() => props.time && !timeOnly.value);
+const kind = computed<FieldKind>(() =>
+  timeOnly.value ? 'time' : withTime.value ? 'datetime' : 'date'
+);
+const letters = computed(() => {
+  const [day = 'dd', month = 'mm', year = 'yyyy'] = m.value.datePickerDateLetters.split(/\s+/);
+  const [hour = 'hh', minute = 'mm'] = m.value.datePickerTimeLetters.split(/\s+/);
+  return { day, month, year, hour, minute };
+});
 
 // --- the field wrapper ---------------------------------------------------------------------------
 
@@ -99,12 +133,14 @@ const describedBy = computed(() => joinIds(props.describedBy, field?.value.descr
 const isInvalid = computed(() => props.invalid ?? field?.value.invalid ?? false);
 const isRequired = computed(() => props.required ?? field?.value.required ?? false);
 const panelId = computed(() => `${controlId.value}-panel`);
+const endId = computed(() => `${controlId.value}-end`);
 
-/** A range is a group of two named fields; a single date takes the consumer's attributes itself. */
+/** A range is a group of two labelled fields; a single field takes the consumer's attributes itself. */
 const ownAttrs = computed(() => {
   const { class: _class, ...rest } = attrs;
   return rest;
 });
+const groupAttrs = computed(() => (isRange.value || props.inline ? ownAttrs.value : {}));
 
 // --- the value -----------------------------------------------------------------------------------
 
@@ -140,14 +176,17 @@ const endDisabled = computed(
   () => props.disabled || (!ends.value[0] && !ends.value[1] && !startParses.value)
 );
 
-const hasValue = computed(() => ends.value.some((end) => end !== null));
-const showClear = computed(
-  () => props.clearable && !props.disabled && !props.readonly && hasValue.value
-);
-const showCalendarButton = computed(() => !props.inline && !props.readonly);
+const canClear = computed(() => props.clearable && !props.disabled && !props.readonly);
+const showCalendarButton = computed(() => !props.readonly);
 
 const startField = ref<InstanceType<typeof DateTextField> | null>(null);
 const endField = ref<InstanceType<typeof DateTextField> | null>(null);
+const fieldOf = (index: number) => (index === 0 ? startField.value : endField.value);
+const setField = (index: number) => (el: unknown) => {
+  const field = el as InstanceType<typeof DateTextField> | null;
+  if (index === 0) startField.value = field;
+  else endField.value = field;
+};
 
 function commitEnd(index: number, value: PickedDate | null): void {
   const next = [...ends.value];
@@ -155,11 +194,19 @@ function commitEnd(index: number, value: PickedDate | null): void {
   commit(next);
 }
 
+async function focusEnd(): Promise<void> {
+  await nextTick();
+  endField.value?.focus();
+}
+
 async function onStartEnter(event: KeyboardEvent): Promise<void> {
   if (!isRange.value) return;
   event.preventDefault();
-  await nextTick();
-  endField.value?.focus();
+  await focusEnd();
+}
+
+function onStartFilled(): void {
+  if (isRange.value && !ends.value[1]) void focusEnd();
 }
 
 /** Puts every field's text back to the value's, dropping unreadable text. */
@@ -183,29 +230,54 @@ watch(
   }
 );
 
-function clear(): void {
-  commit(ends.value.map(() => null));
+/** The start's clear button empties the whole value; the end's, the end alone. */
+function clear(index: number): void {
+  commit(index === 0 ? ends.value.map(() => null) : [ends.value[0] ?? null, null]);
   syncAfterWrite();
-  startField.value?.focus();
+  fieldOf(index)?.focus();
 }
 
-// --- the calendar --------------------------------------------------------------------------------
+// --- the panel -----------------------------------------------------------------------------------
 
+const MIDNIGHT: TimeOfDay = { hour: 0, minute: 0 };
 const rootRef = ref<HTMLElement | null>(null);
 const fieldRef = ref<HTMLElement | null>(null);
+const buttons: (HTMLElement | null)[] = [null, null];
 const buttonRef = ref<HTMLElement | null>(null);
-const setButton = (button: unknown) => {
-  buttonRef.value = (button as { $el?: HTMLElement } | null)?.$el ?? null;
+const setButton = (index: number) => (button: unknown) => {
+  buttons[index] = (button as { $el?: HTMLElement } | null)?.$el ?? null;
+  if (index === 0 || !buttonRef.value) buttonRef.value = buttons[0] ?? buttons[1] ?? null;
 };
 const panelRef = ref<HTMLElement | null>(null);
 const calendarRef = ref<InstanceType<typeof DateCalendar> | null>(null);
 
-/** What the open calendar shows as picked; applied at once unless `autoApply` is off. */
+/** What the open panel shows as picked; applied at once unless `autoApply` is off. */
 const draft = ref<CalendarDateRange>([null, null]);
+const draftTimes = ref<[TimeOfDay, TimeOfDay]>([MIDNIGHT, MIDNIGHT]);
 const draftFromValue = (): CalendarDateRange => [
   ends.value[0]?.date ?? null,
   ends.value[1]?.date ?? null,
 ];
+const timesFromValue = (fallback = MIDNIGHT): [TimeOfDay, TimeOfDay] => [
+  ends.value[0]?.time ?? fallback,
+  ends.value[1]?.time ?? fallback,
+];
+/** The time a popup opens on with no value: now, to the minute, as the browser's clock has it. */
+function now(): TimeOfDay {
+  const date = new Date();
+  return { hour: date.getHours(), minute: date.getMinutes() };
+}
+/** Whether the time view is laid over the calendar. */
+const timeView = ref(false);
+/** Whether the calendar's month or year grid is open: the button under it closes that too. */
+const gridOpen = ref(false);
+provide(CALENDAR_HOST, { gridOpen, ownsBack: withTime });
+/** Whether an hour or minute grid is open over the time view, and the time views to close it in. */
+const timeGridOpen = ref(false);
+const timePanels: (InstanceType<typeof TimePanel> | null)[] = [];
+const setTimePanel = (index: number) => (el: unknown) => {
+  timePanels[index] = el as InstanceType<typeof TimePanel> | null;
+};
 
 /** The day the calendar opens on. Moved only when the start itself changes, never by an end pick. */
 const focusDate = ref<CalendarDate | undefined>(ends.value[0]?.date ?? ends.value[1]?.date);
@@ -213,9 +285,17 @@ watch(
   () => isoOf(ends.value[0] ?? ends.value[1] ?? null),
   () => {
     const date = ends.value[0]?.date ?? ends.value[1]?.date;
-    if (date) focusDate.value = date;
+    if (date && !timeOnly.value) focusDate.value = date;
   }
 );
+
+function focusIntoPanel(): void {
+  if (timeOnly.value || timeView.value) {
+    panelRef.value?.querySelector<HTMLElement>('[data-time-number="hour"]')?.focus();
+    return;
+  }
+  calendarRef.value?.focusActive();
+}
 
 const {
   isOpen,
@@ -236,12 +316,15 @@ const {
   tabRedirect: true,
   onOpen: () => {
     draft.value = draftFromValue();
+    draftTimes.value = timesFromValue(now());
+    timeView.value = false;
+    timeGridOpen.value = false;
     emit('open');
   },
   onClose: () => emit('close'),
   afterOpen: async () => {
     await nextTick();
-    calendarRef.value?.focusActive();
+    focusIntoPanel();
   },
 });
 
@@ -251,49 +334,106 @@ async function open(): Promise<void> {
   await nextTick();
 }
 
-function toggle(): void {
-  if (isOpen.value) closePopover();
-  else void open();
+function toggle(index: number): void {
+  if (isOpen.value) {
+    closePopover();
+    return;
+  }
+  buttonRef.value = buttons[index] ?? buttonRef.value;
+  void open();
 }
 
 const applies = computed(() => props.inline || props.autoApply);
 const canPick = () => !props.disabled && !props.readonly;
-const withTime = (date: CalendarDate, index: number): PickedDate => ({
-  date,
-  time: ends.value[index]?.time,
-});
+const pickedAt = (date: CalendarDate, index: number): PickedDate =>
+  withTime.value ? { date, time: draftTimes.value[index] } : { date };
+
+/** A pick closes the popup unless there is a time still to set, or nothing applies yet. */
+const closesOnPick = computed(() => !props.inline && !withTime.value);
 
 function onSelect(date: CalendarDate): void {
   if (!canPick()) return;
-  if (!applies.value) {
-    draft.value = [date, null];
-    return;
-  }
-  commit([withTime(date, 0)]);
+  draft.value = [date, null];
+  if (!applies.value) return;
+  commit([pickedAt(date, 0)]);
   syncAfterWrite();
-  if (!props.inline) closePopover();
+  if (closesOnPick.value) closePopover();
 }
 
 function onRangeSelect([start, end]: [CalendarDate, CalendarDate | null]): void {
   if (!canPick()) return;
-  if (!applies.value) {
-    draft.value = [start, end];
-    return;
-  }
-  commit([withTime(start, 0), end ? withTime(end, 1) : null]);
+  draft.value = [start, end];
+  if (!applies.value) return;
+  commit([pickedAt(start, 0), end ? pickedAt(end, 1) : null]);
   syncAfterWrite();
-  if (end && !props.inline) closePopover();
+  if (end && closesOnPick.value) closePopover();
+}
+
+function withinBounds(d: CalendarDate): CalendarDate {
+  if (minDate.value && compare(d, minDate.value) < 0) return minDate.value;
+  if (maxDate.value && compare(d, maxDate.value) > 0) return maxDate.value;
+  return d;
+}
+
+function onTime(index: number, time: TimeOfDay): void {
+  if (!canPick()) return;
+  const times: [TimeOfDay, TimeOfDay] = [...draftTimes.value];
+  times[index] = time;
+  draftTimes.value = times;
+  if (!applies.value) return;
+  if (timeOnly.value) {
+    commit([{ date: TIME_ONLY_DAY, time }]);
+  } else {
+    const dates = [...draftFromValue()];
+    // A time set before any date is on today's, as a typed time with no date would be.
+    if (!isRange.value && !dates[0]) dates[0] = withinBounds(today());
+    if (!dates[index]) return;
+    commit(
+      isRange.value
+        ? dates.map((date, i) => (date ? { date, time: times[i] } : null))
+        : [{ date: dates[0]!, time: times[0] }]
+    );
+  }
+  syncAfterWrite();
 }
 
 function apply(): void {
   const [start, end] = draft.value;
-  if (isRange.value) commit([start ? withTime(start, 0) : null, end ? withTime(end, 1) : null]);
-  else if (start) commit([withTime(start, 0)]);
+  if (timeOnly.value) commit([{ date: TIME_ONLY_DAY, time: draftTimes.value[0] }]);
+  else if (isRange.value)
+    commit([start ? pickedAt(start, 0) : null, end ? pickedAt(end, 1) : null]);
+  else if (start) commit([pickedAt(start, 0)]);
   syncAfterWrite();
   closePopover();
 }
 
 const calendarValue = computed(() => (applies.value ? draftFromValue() : draft.value));
+watch(
+  () => (applies.value ? `${isoOf(ends.value[0] ?? null)}|${isoOf(ends.value[1] ?? null)}` : ''),
+  () => {
+    if (applies.value) draftTimes.value = timesFromValue();
+  },
+  { immediate: true }
+);
+const gridStep = computed(() => (props.minuteStep > 1 ? props.minuteStep : 5));
+const timeLabels = computed(() =>
+  isRange.value ? [m.value.datePickerStart, m.value.datePickerEnd] : [m.value.datePickerTime]
+);
+
+async function toggleTimeView(): Promise<void> {
+  if (timeGridOpen.value) {
+    timePanels.forEach((panel) => panel?.closeGrid());
+    return;
+  }
+  if (gridOpen.value) {
+    calendarRef.value?.closeGrid();
+    return;
+  }
+  timeView.value = !timeView.value;
+  await nextTick();
+  if (timeView.value) focusIntoPanel();
+  else calendarRef.value?.focusActive();
+}
 
 // --- focus in and out ----------------------------------------------------------------------------
 
@@ -319,15 +459,19 @@ function onFocusOut(event: FocusEvent): void {
 
 // --- classes -------------------------------------------------------------------------------------
 
-const fieldClass = computed(() => [FIELD, props.classes?.field]);
-const panelClass = computed(() => [...PANEL, props.classes?.panel]);
-const inlinePanelClass = computed(() => [INLINE_PANEL, props.classes?.panel]);
+const fieldClass = computed(() => [isRange.value ? RANGE_FIELDS : FIELD, props.classes?.field]);
+const labelClass = computed(() => [LABEL, props.classes?.label]);
+const panelClass = computed(() => [...(props.inline ? INLINE_PANEL : PANEL), props.classes?.panel]);
 const actionsClass = computed(() => [ACTIONS, props.classes?.actions]);
+const ends2 = computed(() => (isRange.value ? [0, 1] : [0]));
+const panelLabel = computed(() =>
+  timeOnly.value ? m.value.datePickerTime : m.value.datePickerDialog
+);
 
 defineExpose({
-  /** Open the calendar; resolves once focus is on its active day. */
+  /** Open the panel; resolves once focus is in it. */
   open,
-  /** Close the calendar, returning focus to its button. */
+  /** Close the panel, returning focus to its button. */
   close: () => closePopover(),
   isOpen,
   /** Put every field's text back to the value's, dropping unreadable text (a form reset). */
@@ -348,134 +492,81 @@ defineExpose({
     :data-eldra-scope="eldra.scope"
     data-part="root"
     :class="[ROOT, $attrs.class]"
-    v-bind="isRange ? ownAttrs : {}"
-    :role="isRange ? 'group' : undefined"
+    v-bind="groupAttrs"
+    :role="isRange && !inline ? 'group' : undefined"
     :aria-labelledby="
-      isRange ? (labelledBy ?? (ownAttrs['aria-labelledby'] as string | undefined)) : undefined
+      isRange && !inline
+        ? (labelledBy ?? (ownAttrs['aria-labelledby'] as string | undefined))
+        : undefined
     "
     :aria-busy="loading ? 'true' : undefined"
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
-    <div ref="fieldRef" data-part="field" :class="fieldClass">
-      <DateTextField
-        ref="startField"
-        v-bind="isRange ? { 'aria-label': m.datePickerStart } : ownAttrs"
-        class="eldra:min-w-0 eldra:flex-1"
-        :value="ends[0] ?? null"
-        :locale="locale"
-        :time="time"
-        :min="minDate"
-        :max="startMax"
-        :id="controlId"
-        :size="size"
-        :invalid="isInvalid"
-        :required="isRequired"
-        :disabled="disabled"
-        :readonly="readonly"
-        :described-by="describedBy"
-        :control-class="classes?.control"
-        @commit="commitEnd(0, $event)"
-        @draft="startParses = $event"
-        @unreadable="onUnreadable(0, $event)"
-        @enter="onStartEnter"
-        @open-calendar="open"
+    <div v-if="!inline" ref="fieldRef" data-part="field" :class="fieldClass">
+      <div
+        v-for="index in ends2"
+        :key="index"
+        class="eldra:flex eldra:min-w-0 eldra:flex-1 eldra:flex-col eldra:gap-1.5"
       >
-        <template v-if="!isRange && (showClear || showCalendarButton || loading)" #suffix>
-          <DatePickerButton
-            v-if="showClear"
-            icon="clear"
-            :label="m.clear"
-            data-part="clearButton"
-            :size="size"
-            :class="classes?.clearButton"
-            @click="clear"
-          />
-          <DatePickerButton
-            v-if="showCalendarButton"
-            :ref="setButton"
-            :id="`${controlId}-calendar`"
-            icon="calendar"
-            :label="m.datePickerOpenCalendar"
-            :loading="loading"
-            data-part="calendarButton"
-            :size="size"
-            :standalone="isRange"
-            :class="classes?.calendarButton"
-            aria-haspopup="dialog"
-            :aria-expanded="isOpen ? 'true' : 'false'"
-            :aria-controls="panelId"
-            :disabled="disabled"
-            @click="toggle"
-          />
-          <Spinner v-else-if="loading" class="eldra:me-2 eldra:text-muted" />
-        </template>
-      </DateTextField>
-
-      <template v-if="isRange">
-        <!-- Tabler's `minus`, between the two ends. -->
-        <svg
-          :class="SEPARATOR"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M5 12l14 0" />
-        </svg>
+        <label v-if="isRange" :for="index === 0 ? controlId : endId" :class="labelClass">
+          {{ index === 0 ? m.datePickerStart : m.datePickerEnd }}
+        </label>
         <DateTextField
-          ref="endField"
-          :aria-label="m.datePickerEnd"
-          class="eldra:min-w-0 eldra:flex-1"
-          :value="ends[1] ?? null"
+          :ref="setField(index)"
+          v-bind="isRange ? {} : ownAttrs"
+          class="eldra:w-full"
+          :value="ends[index] ?? null"
           :locale="locale"
-          :time="time"
-          :min="endMin"
-          :max="maxDate"
-          :id="`${controlId}-end`"
+          :kind="kind"
+          :letters="letters"
+          :min="index === 0 ? minDate : endMin"
+          :max="index === 0 ? startMax : maxDate"
+          :id="index === 0 ? controlId : endId"
           :size="size"
           :invalid="isInvalid"
           :required="isRequired"
-          :disabled="endDisabled"
+          :disabled="index === 0 ? disabled : endDisabled"
           :readonly="readonly"
           :described-by="describedBy"
           :control-class="classes?.control"
-          @commit="commitEnd(1, $event)"
-          @unreadable="onUnreadable(1, $event)"
+          @commit="commitEnd(index, $event)"
+          @draft="index === 0 && (startParses = $event)"
+          @unreadable="onUnreadable(index, $event)"
+          @enter="index === 0 && onStartEnter($event)"
+          @filled="index === 0 && onStartFilled()"
           @open-calendar="open"
         >
-          <template v-if="showClear" #suffix>
+          <template v-if="showCalendarButton" #prefix>
             <DatePickerButton
+              :ref="setButton(index)"
+              :id="index === 0 ? `${controlId}-calendar` : `${controlId}-end-calendar`"
+              :icon="timeOnly ? 'clock' : 'calendar'"
+              :label="timeOnly ? m.datePickerOpenTime : m.datePickerOpenCalendar"
+              data-part="calendarButton"
+              :size="size"
+              :class="classes?.calendarButton"
+              aria-haspopup="dialog"
+              :aria-expanded="isOpen ? 'true' : 'false'"
+              :aria-controls="panelId"
+              :disabled="index === 0 ? disabled : endDisabled"
+              @click="toggle(index)"
+            />
+          </template>
+          <template v-if="(canClear && ends[index]) || loading" #suffix>
+            <Spinner v-if="loading" class="eldra:me-2 eldra:text-muted" />
+            <DatePickerButton
+              v-else
               icon="clear"
               :label="m.clear"
               data-part="clearButton"
               :size="size"
               :class="classes?.clearButton"
-              @click="clear"
+              @click="clear(index)"
             />
           </template>
         </DateTextField>
-        <DatePickerButton
-          v-if="showCalendarButton"
-          :ref="setButton"
-          :id="`${controlId}-calendar`"
-          icon="calendar"
-          :label="m.datePickerOpenCalendar"
-          :loading="loading"
-          data-part="calendarButton"
-          :size="size"
-          :standalone="isRange"
-          :class="classes?.calendarButton"
-          aria-haspopup="dialog"
-          :aria-expanded="isOpen ? 'true' : 'false'"
-          :aria-controls="panelId"
-          :disabled="disabled"
-          @click="toggle"
-        />
-      </template>
+      </div>
     </div>
 
     <template v-if="name">
@@ -484,64 +575,100 @@ defineExpose({
         :key="index"
         type="hidden"
         :name="name"
-        :value="isoOf(end)"
+        :value="timeOnly ? (end ? timeText(end.time ?? MIDNIGHT) : '') : isoOf(end)"
         :disabled="disabled || undefined"
       />
     </template>
 
-    <div v-if="inline" data-part="panel" :class="inlinePanelClass" :inert="disabled || undefined">
-      <DateCalendar
-        :mode="mode"
-        :model-value="ends[0]?.date ?? null"
-        :range="calendarValue"
-        :months="months"
-        :min="minDate"
-        :max="maxDate"
-        :week-start="weekStart"
-        :locale="locale"
-        :focus-date="focusDate"
-        :messages="messages"
-        @select="onSelect"
-        @range-select="onRangeSelect"
-      />
-    </div>
-
-    <Teleport v-if="isOpen" :to="teleportTo" :disabled="teleportDisabled">
+    <Teleport v-if="inline || isOpen" :to="teleportTo" :disabled="inline || teleportDisabled">
       <div
         :id="panelId"
         ref="panelRef"
         data-eldra-ui
         :data-eldra-scope="eldra.scope"
         data-part="panel"
-        role="dialog"
-        :aria-label="m.datePickerDialog"
+        :role="inline ? 'group' : 'dialog'"
+        :aria-label="inline && labelledBy ? undefined : panelLabel"
+        :aria-labelledby="inline ? labelledBy : undefined"
+        :aria-busy="inline && loading ? 'true' : undefined"
+        :inert="(inline && disabled) || undefined"
         :class="panelClass"
-        :style="panelStyle"
+        :style="inline ? undefined : panelStyle"
         @focusin="onFocusIn"
         @focusout="onFocusOut"
       >
-        <DateCalendar
-          ref="calendarRef"
-          :mode="mode"
-          :model-value="calendarValue[0]"
-          :range="calendarValue"
-          :months="months"
-          :min="minDate"
-          :max="maxDate"
-          :week-start="weekStart"
-          :locale="locale"
-          :focus-date="focusDate"
-          :messages="messages"
-          @select="onSelect"
-          @range-select="onRangeSelect"
-        />
-        <div v-if="!autoApply" data-part="actions" :class="actionsClass">
-          <Button variant="ghost" size="sm" type="button" @click="closePopover()">
+        <div class="eldra:relative">
+          <DateCalendar
+            v-if="!timeOnly"
+            ref="calendarRef"
+            class="eldra:w-full"
+            :inert="timeView || undefined"
+            :mode="isRange ? 'range' : 'single'"
+            :model-value="calendarValue[0]"
+            :range="calendarValue"
+            :months="months"
+            :min="minDate"
+            :max="maxDate"
+            :week-start="weekStart"
+            :locale="locale"
+            :focus-date="focusDate"
+            :messages="messages"
+            @select="onSelect"
+            @range-select="onRangeSelect"
+          />
+          <div v-if="timeOnly || timeView" :class="timeOnly ? 'eldra:relative' : STAGE_OVERLAY">
+            <div
+              class="eldra:flex eldra:h-full eldra:items-center eldra:justify-center eldra:gap-6"
+            >
+              <div
+                v-for="(label, index) in timeLabels"
+                :key="index"
+                class="eldra:flex eldra:flex-col eldra:items-center"
+              >
+                <span v-if="isRange" class="eldra:pt-4 eldra:text-label eldra:text-muted">{{
+                  label
+                }}</span>
+                <TimePanel
+                  :ref="setTimePanel(index)"
+                  :value="draftTimes[index]!"
+                  :host-back="withTime"
+                  @grid="timeGridOpen = $event"
+                  :minute-step="minuteStep"
+                  :grid-step="gridStep"
+                  :messages="m"
+                  @change="onTime(index, $event)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="withTime" class="eldra:flex eldra:justify-center eldra:pt-1.5">
+          <button
+            type="button"
+            data-part="timeToggle"
+            :class="TIME_TOGGLE"
+            :aria-label="
+              timeGridOpen
+                ? m.datePickerBackToTime
+                : timeView || gridOpen
+                  ? m.datePickerBackToCalendar
+                  : m.datePickerOpenTime
+            "
+            :data-active="timeView && !timeGridOpen ? '' : undefined"
+            @click="toggleTimeView"
+          >
+            <PickerIcon
+              :paths="timeGridOpen || !(timeView || gridOpen) ? CLOCK_PATHS : CALENDAR_UP_PATHS"
+            />
+          </button>
+        </div>
+        <div v-if="!applies" data-part="actions" :class="actionsClass">
+          <Button variant="outline" type="button" class="eldra:flex-1" @click="closePopover()">
             {{ m.datePickerCancel }}
           </Button>
-          <Button variant="primary" size="sm" type="button" @click="apply">{{
-            m.datePickerApply
-          }}</Button>
+          <Button variant="primary" type="button" class="eldra:flex-1" @click="apply">
+            {{ m.datePickerApply }}
+          </Button>
         </div>
       </div>
     </Teleport>

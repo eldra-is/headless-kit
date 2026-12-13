@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { dateTimeFormat } from '@eldrajs/sdk/format/date';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
-import { CHEVRON_LEFT_PATHS, CHEVRON_RIGHT_PATHS } from '../../icons/paths';
+import { CALENDAR_UP_PATHS, CHEVRON_LEFT_PATHS, CHEVRON_RIGHT_PATHS } from '../../icons/paths';
 import { useUiId } from '../../utils/id';
-import Button from '../button/Button.vue';
 import {
   addDays,
   addMonths,
@@ -17,12 +16,16 @@ import {
   today,
   type CalendarDate,
 } from './dateMath';
+import { CALENDAR_HOST } from './host';
+import PickerGrid, { type PickerGridItem } from './PickerGrid.vue';
+import PickerIcon from './PickerIcon.vue';
 import type { DateCalendarProps, CalendarDateRange } from './types';
 
 /**
  * A month grid to pick a date or a range from: the WAI-ARIA date picker grid. One day holds the
  * tab stop; the arrows move it a day or a week, Page Up and Page Down a month (with Shift a year),
- * Home and End to the week's ends, and Enter or Space picks it. It reports picks and never holds
+ * Home and End to the week's ends, and Enter or Space picks it. The month and the year over the
+ * grid are buttons that lay a month grid or a year grid over it. It reports picks and never holds
  * the value: `v-model` (single) or `v-model:range` (range) binds it, as `DatePicker` does.
  */
 
@@ -51,7 +54,7 @@ const emit = defineEmits<{
   select: [date: CalendarDate];
   /** A range's start (the end `null`) or its end was picked, in `range` mode. */
   rangeSelect: [range: [CalendarDate, CalendarDate | null]];
-  /** Escape was pressed inside the calendar. */
+  /** Escape was pressed inside the calendar, with no month or year grid open. */
   escape: [];
 }>();
 
@@ -176,16 +179,6 @@ function onDayClick(d: CalendarDate): void {
   pick(d);
 }
 
-const todayDisabled = computed(
-  () => !todayDate.value || !isWithin(todayDate.value, props.min, props.max)
-);
-
-function onToday(): void {
-  if (!todayDate.value) return;
-  setActive(todayDate.value, true);
-  pick(todayDate.value);
-}
-
 // --- the keyboard --------------------------------------------------------------------------------
 
 function onGridKeydown(event: KeyboardEvent): void {
@@ -215,34 +208,33 @@ function onGridKeydown(event: KeyboardEvent): void {
 
 function onRootKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return;
-  // Escape on a month or year select dismisses its own list, not the calendar.
-  if ((event.target as Element | null)?.tagName === 'SELECT') return;
   emit('escape');
 }
 
 // --- names ---------------------------------------------------------------------------------------
 
 const SUNDAY = { year: 2026, month: 12, day: 13 };
+const capitalise = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase(locale.value) + text.slice(1);
 
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) => {
     const date = utc(addDays(SUNDAY, (props.weekStart + i) % 7));
-    const short = dateTimeFormat(locale.value, { weekday: 'short' })
-      .formatToParts(date)
-      .find((p) => p.type === 'weekday')?.value;
+    const short =
+      dateTimeFormat(locale.value, { weekday: 'short' })
+        .formatToParts(date)
+        .find((p) => p.type === 'weekday')?.value ?? '';
     const long = dateTimeFormat(locale.value, { weekday: 'long' }).format(date);
-    return { short: short ?? long, long };
+    return { short: capitalise(short.replace(/\.$/, '').slice(0, 2)), long };
   })
 );
 
-const monthNames = computed(() =>
-  Array.from({ length: 12 }, (_, i) => {
-    const parts = dateTimeFormat(locale.value, { month: 'long' }).formatToParts(
-      utc({ year: 2026, month: i + 1, day: 1 })
-    );
-    return parts.find((p) => p.type === 'month')?.value ?? String(i + 1);
-  })
-);
+const monthName = (month: number, style: 'short' | 'long'): string => {
+  const parts = dateTimeFormat(locale.value, { month: style }).formatToParts(
+    utc({ year: 2026, month, day: 1 })
+  );
+  return (parts.find((p) => p.type === 'month')?.value ?? String(month)).replace(/\.$/, '');
+};
 
 const dayLabel = (d: CalendarDate): string =>
   dateTimeFormat(locale.value, {
@@ -252,54 +244,100 @@ const dayLabel = (d: CalendarDate): string =>
     year: 'numeric',
   }).format(utc(d));
 
-const monthOptions = computed(() =>
-  monthNames.value.map((name, i) => {
-    const at = monthIndex({ year: view.value.year, month: i + 1 });
-    const disabled =
-      (!!props.min && at < monthIndex(props.min)) || (!!props.max && at > monthIndex(props.max));
-    return { value: i + 1, name, disabled };
-  })
-);
+// --- the month and year grids --------------------------------------------------------------------
 
-const yearOptions = computed(() => {
-  const anchorYear = todayDate.value?.year ?? view.value.year;
-  const from = props.min?.year ?? Math.min(anchorYear, view.value.year) - 100;
-  const to = props.max?.year ?? Math.max(anchorYear, view.value.year) + 20;
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+type Overlay = { kind: 'month' | 'year'; grid: number };
+const overlay = ref<Overlay | null>(null);
+const host = inject(CALENDAR_HOST, null);
+watch(overlay, (open) => {
+  if (host) host.gridOpen.value = open !== null;
 });
 
-function onMonthChange(event: Event): void {
-  const month = Number((event.target as HTMLSelectElement).value);
-  shiftView(month - view.value.month);
+const gridMonth = (i: number) => addMonths({ ...view.value, day: 1 }, i);
+
+const overlayItems = computed<PickerGridItem[]>(() => {
+  const open = overlay.value;
+  if (!open) return [];
+  const { year } = gridMonth(open.grid);
+  if (open.kind === 'month') {
+    return Array.from({ length: 12 }, (_, i) => {
+      const at = monthIndex({ year, month: i + 1 });
+      return {
+        value: i + 1,
+        label: monthName(i + 1, 'short'),
+        name: `${monthName(i + 1, 'long')} ${year}`,
+        disabled:
+          (!!props.min && at < monthIndex(props.min)) ||
+          (!!props.max && at > monthIndex(props.max)),
+      };
+    });
+  }
+  const anchorYear = todayDate.value?.year ?? year;
+  const from = props.min?.year ?? Math.min(anchorYear, year) - 100;
+  const to = props.max?.year ?? Math.max(anchorYear, year) + 50;
+  return Array.from({ length: to - from + 1 }, (_, i) => ({
+    value: from + i,
+    label: String(from + i),
+  }));
+});
+
+const overlaySelected = computed(() => {
+  const open = overlay.value;
+  if (!open) return null;
+  const shown = gridMonth(open.grid);
+  return open.kind === 'month' ? shown.month : shown.year;
+});
+
+function openOverlay(kind: Overlay['kind'], grid: number): void {
+  overlay.value = { kind, grid };
 }
 
-function onYearChange(event: Event): void {
-  const year = Number((event.target as HTMLSelectElement).value);
-  shiftView((year - view.value.year) * 12);
+function closeOverlay(): void {
+  const open = overlay.value;
+  overlay.value = null;
+  if (!open) return;
+  void nextTick(() =>
+    root.value?.querySelector<HTMLElement>(`[data-title="${open.kind}-${open.grid}"]`)?.focus()
+  );
+}
+
+function onOverlayPick(value: number): void {
+  const open = overlay.value;
+  if (!open) return;
+  const shown = gridMonth(open.grid);
+  const target =
+    open.kind === 'month'
+      ? { year: shown.year, month: value }
+      : { year: value, month: shown.month };
+  shiftView(monthIndex(target) - monthIndex(shown));
+  closeOverlay();
 }
 
 // --- the grids -----------------------------------------------------------------------------------
 
 interface Cell {
   key: string;
-  date: CalendarDate | null;
+  date: CalendarDate;
+  inMonth: boolean;
 }
 
 const grids = computed(() =>
   Array.from({ length: props.months }, (_, i) => {
-    const { year, month } = addMonths({ ...view.value, day: 1 }, i);
-    const weeks = monthGrid(year, month, props.weekStart).map((week) =>
-      week.map<Cell>((date) => ({
-        key: toIso(date),
-        date: date.month === month ? date : null,
-      }))
-    );
+    const { year, month } = gridMonth(i);
+    const weeks = monthGrid(year, month, props.weekStart)
+      .filter((week) => week.some((date) => date.month === month))
+      .map((week) =>
+        week.map<Cell>((date) => ({ key: toIso(date), date, inMonth: date.month === month }))
+      );
     return {
       key: `${year}-${month}`,
+      index: i,
       titleId: `${baseId.value}-title-${i}`,
       title: dateTimeFormat(locale.value, { month: 'long', year: 'numeric' }).format(
         utc({ year, month, day: 1 })
       ),
+      monthShort: monthName(month, 'short'),
+      year,
       weeks,
     };
   })
@@ -318,12 +356,16 @@ function isSelected(d: CalendarDate): boolean {
 function dayState(d: CalendarDate) {
   const disabled = !isWithin(d, props.min, props.max);
   const range = shownRange.value;
-  const endpoint =
-    props.mode === 'range' ? same(range[0], d) || same(range[1], d) : same(props.modelValue, d);
+  const isRange = props.mode === 'range';
+  const start = isRange && same(range[0], d);
+  const end = isRange && same(range[1], d);
+  const span = isRange && !!range[0] && !!range[1] && compare(range[0], range[1]) !== 0;
   return {
     disabled,
-    endpoint,
-    between: props.mode === 'range' && inRange(d, range),
+    endpoint: isRange ? start || end : same(props.modelValue, d),
+    start: start && span,
+    end: end && span,
+    between: isRange && inRange(d, range),
     today: same(todayDate.value, d),
   };
 }
@@ -335,49 +377,41 @@ function onDayEnter(d: CalendarDate): void {
 // --- classes -------------------------------------------------------------------------------------
 
 const rootClass = computed(() => [
-  'eldra:inline-flex eldra:flex-col eldra:gap-3 eldra:text-text',
+  'eldra:relative eldra:inline-flex eldra:flex-col eldra:text-text',
   props.classes?.root,
 ]);
 const headerClass = computed(() => [
-  'eldra:flex eldra:items-center eldra:justify-between eldra:gap-2',
+  'eldra:flex eldra:items-center eldra:gap-2 eldra:pb-4',
   props.classes?.header,
 ]);
 const navClass = computed(() => [
-  'eldra:inline-flex eldra:size-10 eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md',
-  'eldra:text-text eldra:eldra-focus eldra:cursor-pointer',
-  'eldra:hover:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_94%)]',
-  'eldra:disabled:cursor-not-allowed eldra:disabled:text-muted/60 eldra:disabled:hover:bg-transparent',
+  'eldra:inline-flex eldra:size-9 eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-md',
+  'eldra:border eldra:border-border-strong eldra:text-muted eldra:eldra-focus',
+  'eldra:enabled:cursor-pointer eldra:enabled:hover:bg-surface eldra:enabled:hover:text-text',
+  'eldra:disabled:cursor-not-allowed eldra:disabled:opacity-50',
   props.classes?.nav,
 ]);
-const selectClass = [
-  'eldra:control-h-sm eldra:min-w-0 eldra:cursor-pointer eldra:rounded-md eldra:border eldra:border-border',
-  'eldra:bg-background eldra:px-2 eldra:text-control-sm eldra:text-text eldra:eldra-focus',
-];
 const titleClass = computed(() => [
-  props.months === 1
-    ? 'eldra:sr-only'
-    : 'eldra:text-label eldra:text-center eldra:text-text eldra:pb-1',
+  'eldra:flex eldra:min-w-0 eldra:flex-1 eldra:items-center eldra:justify-evenly eldra:gap-4',
   props.classes?.title,
 ]);
-const gridClass = computed(() => ['eldra:border-collapse', props.classes?.grid]);
-const weekdayClass = computed(() => [
-  'eldra:size-10 eldra:text-caption eldra:text-muted eldra:text-center',
-  props.classes?.weekday,
+const TITLE_BUTTON =
+  'eldra:inline-flex eldra:h-9 eldra:min-w-0 eldra:items-center eldra:justify-center eldra:rounded-md eldra:px-3 eldra:text-body eldra:text-text eldra:eldra-focus eldra:enabled:cursor-pointer eldra:enabled:hover:bg-surface';
+const gridClass = computed(() => [
+  'eldra:w-full eldra:border-separate eldra:border-spacing-x-0 eldra:border-spacing-y-1.25',
+  props.classes?.grid,
 ]);
-const footerClass = computed(() => [
-  'eldra:flex eldra:justify-end eldra:border-t eldra:border-border eldra:pt-2',
-  props.classes?.footer,
+const weekdayClass = computed(() => [
+  'eldra:h-10 eldra:p-0 eldra:text-body eldra:font-bold eldra:text-muted eldra:text-center',
+  props.classes?.weekday,
 ]);
 
 const DAY_BASE =
-  'eldra:inline-flex eldra:size-10 eldra:items-center eldra:justify-center eldra:rounded-md eldra:text-body-sm eldra:tabular-nums eldra:eldra-focus';
+  'eldra:inline-flex eldra:size-10 eldra:items-center eldra:justify-center eldra:border eldra:text-body eldra:tabular-nums eldra:eldra-focus';
 const DAY_DISABLED = 'eldra:text-muted/60 eldra:cursor-not-allowed';
-const DAY_ENDPOINT =
-  'eldra:bg-primary eldra:text-primary-contrast eldra:font-semibold eldra:cursor-pointer';
-const DAY_BETWEEN =
-  'eldra:bg-[color-mix(in_oklab,var(--eldra-color-primary),transparent_88%)] eldra:text-text eldra:cursor-pointer';
-const DAY_PLAIN =
-  'eldra:text-text eldra:cursor-pointer eldra:hover:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_94%)]';
+const DAY_ENDPOINT = 'eldra:bg-primary eldra:text-primary-contrast eldra:cursor-pointer';
+const DAY_BETWEEN = 'eldra:bg-surface eldra:text-text eldra:cursor-pointer';
+const DAY_PLAIN = 'eldra:text-text eldra:cursor-pointer eldra:hover:bg-surface';
 
 function dayClass(d: CalendarDate) {
   const state = dayState(d);
@@ -388,10 +422,22 @@ function dayClass(d: CalendarDate) {
       : state.between
         ? DAY_BETWEEN
         : DAY_PLAIN;
-  return [DAY_BASE, fill, state.today && 'eldra:border eldra:border-current', props.classes?.day];
+  const radius = state.start
+    ? 'eldra:rounded-s-md'
+    : state.end
+      ? 'eldra:rounded-e-md'
+      : state.between
+        ? undefined
+        : 'eldra:rounded-md';
+  const border = state.today ? 'eldra:border-primary' : 'eldra:border-transparent';
+  return [DAY_BASE, fill, radius, border, props.classes?.day];
 }
 
-defineExpose({ focusActive });
+defineExpose({
+  focusActive,
+  /** Close the month or year grid, returning focus to its button. */
+  closeGrid: closeOverlay,
+});
 </script>
 
 <template>
@@ -403,100 +449,18 @@ defineExpose({ focusActive });
     :class="rootClass"
     @keydown="onRootKeydown"
   >
-    <div data-part="header" :class="headerClass">
-      <button
-        type="button"
-        data-part="nav"
-        :class="navClass"
-        :aria-label="m.datePickerPreviousMonth"
-        :disabled="!ready || prevDisabled"
-        @click="shiftView(-1)"
-      >
-        <svg
-          class="eldra:size-4 eldra:shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path v-for="d in CHEVRON_LEFT_PATHS" :key="d" :d="d" />
-        </svg>
-      </button>
-      <div class="eldra:flex eldra:min-w-0 eldra:items-center eldra:gap-2">
-        <template v-if="ready">
-          <select
-            data-part="month"
-            :class="selectClass"
-            :aria-label="m.datePickerChooseMonth"
-            :value="String(view.month)"
-            @change="onMonthChange"
-          >
-            <option
-              v-for="option in monthOptions"
-              :key="option.value"
-              :value="String(option.value)"
-              :disabled="option.disabled"
-            >
-              {{ option.name }}
-            </option>
-          </select>
-          <select
-            data-part="year"
-            :class="selectClass"
-            :aria-label="m.datePickerChooseYear"
-            :value="String(view.year)"
-            @change="onYearChange"
-          >
-            <option v-for="year in yearOptions" :key="year" :value="String(year)">
-              {{ year }}
-            </option>
-          </select>
-        </template>
-      </div>
-      <button
-        type="button"
-        data-part="nav"
-        :class="navClass"
-        :aria-label="m.datePickerNextMonth"
-        :disabled="!ready || nextDisabled"
-        @click="shiftView(1)"
-      >
-        <svg
-          class="eldra:size-4 eldra:shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path v-for="d in CHEVRON_RIGHT_PATHS" :key="d" :d="d" />
-        </svg>
-      </button>
-    </div>
-
-    <div
-      class="eldra:flex eldra:flex-wrap eldra:gap-6"
-      @keydown="onGridKeydown"
-      @focusin="keyboardInGrid = true"
-      @focusout="keyboardInGrid = false"
-      @mouseleave="hovered = null"
-    >
+    <div class="eldra:flex eldra:flex-wrap eldra:gap-2.5" :inert="overlay !== null || undefined">
       <template v-if="!ready">
         <div
           v-for="i in months"
           :key="i"
           data-part="placeholder"
-          class="eldra:flex eldra:flex-col"
+          class="eldra:flex eldra:min-w-70 eldra:flex-1 eldra:flex-col"
           aria-hidden="true"
         >
-          <div :class="titleClass">&nbsp;</div>
+          <div :class="headerClass">
+            <span :class="[navClass, 'eldra:invisible']" />
+          </div>
           <table :class="gridClass">
             <thead>
               <tr>
@@ -515,9 +479,77 @@ defineExpose({ focusActive });
           </table>
         </div>
       </template>
-      <div v-for="grid in grids" v-else :key="grid.key" class="eldra:flex eldra:flex-col">
-        <div :id="grid.titleId" data-part="title" :class="titleClass">{{ grid.title }}</div>
-        <table role="grid" :aria-labelledby="grid.titleId" data-part="grid" :class="gridClass">
+      <div
+        v-for="grid in grids"
+        v-else
+        :key="grid.key"
+        class="eldra:flex eldra:min-w-70 eldra:flex-1 eldra:flex-col"
+      >
+        <div data-part="header" :class="headerClass">
+          <button
+            v-if="grid.index === 0"
+            type="button"
+            data-part="nav"
+            :class="navClass"
+            :aria-label="m.datePickerPreviousMonth"
+            :disabled="prevDisabled"
+            @click="shiftView(-1)"
+          >
+            <PickerIcon :paths="CHEVRON_LEFT_PATHS" />
+          </button>
+          <div data-part="title" :class="titleClass">
+            <span :id="grid.titleId" class="eldra:sr-only">{{ grid.title }}</span>
+            <button
+              type="button"
+              data-part="month"
+              :data-title="`month-${grid.index}`"
+              :class="TITLE_BUTTON"
+              :aria-label="`${m.datePickerChooseMonth}: ${grid.monthShort}`"
+              aria-haspopup="listbox"
+              :aria-expanded="
+                overlay?.kind === 'month' && overlay.grid === grid.index ? 'true' : 'false'
+              "
+              @click="openOverlay('month', grid.index)"
+            >
+              {{ grid.monthShort }}
+            </button>
+            <button
+              type="button"
+              data-part="year"
+              :data-title="`year-${grid.index}`"
+              :class="TITLE_BUTTON"
+              :aria-label="`${m.datePickerChooseYear}: ${grid.year}`"
+              aria-haspopup="listbox"
+              :aria-expanded="
+                overlay?.kind === 'year' && overlay.grid === grid.index ? 'true' : 'false'
+              "
+              @click="openOverlay('year', grid.index)"
+            >
+              {{ grid.year }}
+            </button>
+          </div>
+          <button
+            v-if="grid.index === months - 1"
+            type="button"
+            data-part="nav"
+            :class="navClass"
+            :aria-label="m.datePickerNextMonth"
+            :disabled="nextDisabled"
+            @click="shiftView(1)"
+          >
+            <PickerIcon :paths="CHEVRON_RIGHT_PATHS" />
+          </button>
+        </div>
+        <table
+          role="grid"
+          :aria-labelledby="grid.titleId"
+          data-part="grid"
+          :class="gridClass"
+          @keydown="onGridKeydown"
+          @focusin="keyboardInGrid = true"
+          @focusout="keyboardInGrid = false"
+          @mouseleave="hovered = null"
+        >
           <thead>
             <tr>
               <th
@@ -539,10 +571,12 @@ defineExpose({ focusActive });
                 :key="cell.key"
                 role="gridcell"
                 class="eldra:p-0 eldra:text-center"
-                :aria-selected="cell.date ? (isSelected(cell.date) ? 'true' : 'false') : undefined"
+                :aria-selected="
+                  cell.inMonth ? (isSelected(cell.date) ? 'true' : 'false') : undefined
+                "
               >
                 <button
-                  v-if="cell.date"
+                  v-if="cell.inMonth"
                   type="button"
                   data-part="day"
                   :data-date="cell.key"
@@ -557,17 +591,31 @@ defineExpose({ focusActive });
                 >
                   {{ cell.date.day }}
                 </button>
+                <span
+                  v-else
+                  data-part="outsideDay"
+                  class="eldra:inline-flex eldra:size-10 eldra:items-center eldra:justify-center eldra:text-body eldra:tabular-nums eldra:text-muted/60"
+                  aria-hidden="true"
+                >
+                  {{ cell.date.day }}
+                </span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-
-    <div data-part="footer" :class="footerClass">
-      <Button variant="ghost" size="sm" type="button" :disabled="todayDisabled" @click="onToday">
-        {{ m.datePickerToday }}
-      </Button>
-    </div>
+    <PickerGrid
+      v-if="overlay"
+      :key="`${overlay.kind}-${overlay.grid}`"
+      :items="overlayItems"
+      :selected="overlaySelected"
+      :label="overlay.kind === 'month' ? m.datePickerChooseMonth : m.datePickerChooseYear"
+      :back-label="host?.ownsBack.value ? undefined : m.datePickerBackToCalendar"
+      :back-icon="CALENDAR_UP_PATHS"
+      :fill="overlay.kind === 'month'"
+      @pick="onOverlayPick"
+      @close="closeOverlay"
+    />
   </div>
 </template>

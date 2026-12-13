@@ -297,8 +297,11 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     await blur(startInput());
     clearButton()!.click();
     await flushPromises();
-    expect(startInput().value).toBe('');
+    // Focus is back in the field, which shows its empty segments until it is left.
+    expect(startInput().value).toBe('dd.mm.áááá');
     expect(startInput().hasAttribute('aria-invalid')).toBe(false);
+    await blur(startInput());
+    expect(startInput().value).toBe('');
   });
 
   it('does not step an arrow past min or max', async () => {
@@ -504,11 +507,13 @@ describe('DatePicker: clearable', () => {
 });
 
 describe('DatePicker: a range', () => {
-  it('names the two fields and disables the end until there is a start', async () => {
+  it('labels the two fields and disables the end until there is a start', async () => {
     mountPicker({ mode: 'range' });
     expect(inputs()).toHaveLength(2);
-    expect(startInput().getAttribute('aria-label')).toBe('Frá');
-    expect(endInput().getAttribute('aria-label')).toBe('Til');
+    const label = (input: HTMLInputElement) =>
+      document.querySelector(`label[for="${input.id}"]`)?.textContent?.trim();
+    expect(label(startInput())).toBe('Upphafsdagur');
+    expect(label(endInput())).toBe('Lokadagur');
     expect(endInput().disabled).toBe(true);
     // The end opens as soon as the start reads as a date, so Tab reaches it.
     await type(startInput(), '10.12.2026');

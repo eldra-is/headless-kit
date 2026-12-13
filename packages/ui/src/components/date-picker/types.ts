@@ -8,15 +8,7 @@ export type { CalendarDate, TimeOfDay };
 export type DatePickerInvalidReason = 'notADate' | 'outOfRange';
 
 /** The parts a consumer can restyle through `DateCalendar`'s `classes`. */
-export type DateCalendarPart =
-  | 'root'
-  | 'header'
-  | 'title'
-  | 'nav'
-  | 'grid'
-  | 'weekday'
-  | 'day'
-  | 'footer';
+export type DateCalendarPart = 'root' | 'header' | 'title' | 'nav' | 'grid' | 'weekday' | 'day';
 
 /** A range's two ends. An end is `null` while the range is being picked. */
 export type CalendarDateRange = [CalendarDate | null, CalendarDate | null];
@@ -50,13 +42,16 @@ export interface DateCalendarProps {
    * `min`/`max`.
    */
   focusDate?: CalendarDate;
-  /** Overrides for the component's own text: the navigation buttons, the selects, Today. */
+  /** Overrides for the component's own text: the navigation buttons, the month and year grids. */
   messages?: Partial<UiMessages>;
   /** Per-part classes, appended to the part's own. Style the root with `class` or `classes.root`. */
   classes?: Partial<Record<DateCalendarPart, string>>;
 }
 
-/** A date as `DatePicker` takes and gives it: a `Date`, or an ISO string (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`). */
+/**
+ * A date as `DatePicker` takes and gives it: a `Date`, or an ISO string (`YYYY-MM-DD`,
+ * `YYYY-MM-DDTHH:mm`); in `time` mode an `HH:mm` string.
+ */
 export type DateValue = Date | string;
 
 /**
@@ -68,6 +63,7 @@ export type DateRangeValue = [DateValue | null, DateValue | null];
 /** The parts a consumer can restyle through `DatePicker`'s `classes`. */
 export type DatePickerPart =
   | 'field'
+  | 'label'
   | 'control'
   | 'calendarButton'
   | 'clearButton'
@@ -80,15 +76,23 @@ export interface DatePickerProps {
    * (a `Date` in, a `Date` out; a string in, a string out); with no value yet, `valueFormat` decides.
    */
   modelValue?: DateValue | DateRangeValue | null;
-  /** `single` (the default) is one date; `range` is a start and an end. */
-  mode?: 'single' | 'range';
-  /** Adds a time of day (`HH:mm`), typed after the date. */
+  /**
+   * `single` (the default) is one date; `range` is a start and an end; `time` is a time of day
+   * alone, an `HH:mm` string.
+   */
+  mode?: 'single' | 'range' | 'time';
+  /** Adds a time of day (`HH:mm`), typed after the date and set in the calendar's time view. */
   time?: boolean;
+  /**
+   * Minutes the time view's steps add or take off. Defaults to `1`. The minute grid offers every
+   * `minuteStep` minutes when that is more than one, else every five.
+   */
+  minuteStep?: number;
   /** What a new value is when none was given: `'date'` (the default) a `Date`, `'iso'` a string. */
   valueFormat?: 'date' | 'iso';
   /** How many months the calendar shows side by side. Defaults to `1`. */
   months?: 1 | 2;
-  /** Shows the calendar under the field, with no popup and no calendar button. */
+  /** Shows the calendar (or the time view) on its own, with no field and no popup. */
   inline?: boolean;
   /** The earliest date that can be typed or picked. */
   min?: DateValue | null;
@@ -98,7 +102,7 @@ export interface DatePickerProps {
   weekStart?: number;
   /** The locale dates are written and read in. Defaults to `useEldraUiLocale()`. */
   locale?: string;
-  /** Picking in the calendar applies at once (the default). `false` adds Apply and Cancel. */
+  /** Picking in the calendar applies at once (the default). `false` adds Cancel and Apply. */
   autoApply?: boolean;
   /** Shows a clear button while there is a value. */
   clearable?: boolean;
@@ -106,7 +110,7 @@ export interface DatePickerProps {
   disabled?: boolean;
   /** The value shows and can be selected but not changed; the calendar does not open. */
   readonly?: boolean;
-  /** The value is loading: `aria-busy` on the field and a spinner in the calendar button. */
+  /** The value is loading: `aria-busy` on the field and a spinner at its end. */
   loading?: boolean;
   /** Marks the field in error. Comes from the `FieldWrapper` otherwise. */
   invalid?: boolean;

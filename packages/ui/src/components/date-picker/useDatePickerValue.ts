@@ -20,6 +20,24 @@ export interface PickedDate {
 type ModelValue = DateValue | DateRangeValue | null | undefined;
 
 const MIDNIGHT: TimeOfDay = { hour: 0, minute: 0 };
+/** The day a time-only value is held on; never shown or written. */
+export const TIME_ONLY_DAY: CalendarDate = { year: 2000, month: 1, day: 1 };
+const pad = (n: number): string => String(n).padStart(2, '0');
+
+/** A time of day, `HH:mm` (seconds ignored) or a `Date`'s own, as `time` mode reads it. */
+export function readTime(v: DateValue | null | undefined): PickedDate | null {
+  if (v instanceof Date) {
+    return Number.isNaN(v.getTime())
+      ? null
+      : { date: TIME_ONLY_DAY, time: { hour: v.getHours(), minute: v.getMinutes() } };
+  }
+  const t = typeof v === 'string' ? /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(v.trim()) : null;
+  if (!t) return null;
+  const time = { hour: Number(t[1]), minute: Number(t[2]) };
+  return time.hour > 23 || time.minute > 59 ? null : { date: TIME_ONLY_DAY, time };
+}
+
+export const timeText = (time: TimeOfDay): string => `${pad(time.hour)}:${pad(time.minute)}`;
 
 export function readValue(v: DateValue | null | undefined, withTime: boolean): PickedDate | null {
   const date = fromValue(v);
@@ -55,7 +73,7 @@ export const isoOf = (picked: PickedDate | null): string =>
 
 export interface DatePickerValueProps {
   modelValue?: ModelValue;
-  mode: 'single' | 'range';
+  mode: 'single' | 'range' | 'time';
   time: boolean;
   valueFormat: 'date' | 'iso';
 }
@@ -81,14 +99,20 @@ export function useDatePickerValue(
 
   const raw = computed<(DateValue | null)[]>(() => {
     const value = model.value;
-    if (props.mode === 'single') return [Array.isArray(value) ? null : (value ?? null)];
+    if (props.mode !== 'range') return [Array.isArray(value) ? null : (value ?? null)];
     return Array.isArray(value) ? [value[0] ?? null, value[1] ?? null] : [null, null];
   });
 
-  const ends = computed(() => raw.value.map((v) => readValue(v, props.time)));
+  const ends = computed(() =>
+    raw.value.map((v) => (props.mode === 'time' ? readTime(v) : readValue(v, props.time)))
+  );
 
   function commit(next: (PickedDate | null)[]): void {
     if (next.every((end, i) => samePicked(end, ends.value[i] ?? null))) return;
+    if (props.mode === 'time') {
+      model.value = next[0] ? timeText(next[0].time ?? MIDNIGHT) : null;
+      return;
+    }
     const values = raw.value;
     const written = next.map((end, i) =>
       writeValue(end, values[i] ?? values.find((v) => v != null), props.valueFormat, props.time)

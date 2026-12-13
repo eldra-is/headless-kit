@@ -105,3 +105,92 @@ export function stepSegment(d: CalendarDate, segment: TextSegment, delta: number
   if (segment === 'year') return addMonths(d, delta * 12);
   return d;
 }
+
+// --- the segmented field ---------------------------------------------------------------------------
+
+export type FieldKind = 'date' | 'datetime' | 'time';
+
+export interface FieldSegment {
+  key: TextSegment;
+  start: number;
+  end: number;
+}
+
+export interface FieldLayout {
+  segments: FieldSegment[];
+  /** The empty field: each segment's placeholder letters between the separators (`dd.mm.yyyy`). */
+  template: string;
+}
+
+/** The letters an empty segment shows, one per digit (`dd`, `mm`, `yyyy`, `hh`, `mm`). */
+export type SegmentLetters = Record<TextSegment, string>;
+
+const WIDTH: Record<TextSegment, number> = { day: 2, month: 2, year: 4, hour: 2, minute: 2 };
+
+const fit = (letters: string, width: number): string =>
+  (letters + letters.slice(-1).repeat(width)).slice(0, width);
+
+/** Where each segment sits in the field's text, in the locale's order. */
+export function fieldLayout(locale: string, kind: FieldKind, letters: SegmentLetters): FieldLayout {
+  const parts: (TextSegment | string)[] = [];
+  if (kind !== 'time') {
+    const sep = separator(locale);
+    dateOrder(locale).forEach((segment, i) => {
+      if (i > 0) parts.push(sep);
+      parts.push(segment);
+    });
+    if (kind === 'datetime') parts.push(' ');
+  }
+  if (kind !== 'date') parts.push('hour', ':', 'minute');
+  const segments: FieldSegment[] = [];
+  let template = '';
+  for (const part of parts) {
+    if (part in WIDTH) {
+      const key = part as TextSegment;
+      segments.push({ key, start: template.length, end: template.length + WIDTH[key] });
+      template += fit(letters[key], WIDTH[key]);
+    } else {
+      template += part;
+    }
+  }
+  return { segments, template };
+}
+
+/** The digits typed in each segment, or `null` when the text is not the layout's shape. */
+export function readSegments(text: string, layout: FieldLayout): string[] | null {
+  if (text.length !== layout.template.length) return null;
+  const digits: string[] = [];
+  let at = 0;
+  for (const { start, end } of layout.segments) {
+    if (text.slice(at, start) !== layout.template.slice(at, start)) return null;
+    const piece = text.slice(start, end);
+    const typed = /^\d*/.exec(piece)![0];
+    if (piece.slice(typed.length) !== layout.template.slice(start + typed.length, end)) return null;
+    digits.push(typed);
+    at = end;
+  }
+  return text.slice(at) === layout.template.slice(at) ? digits : null;
+}
+
+/** The field's text for the digits typed in each segment, the rest its placeholder letters. */
+export function writeSegments(digits: string[], layout: FieldLayout): string {
+  let text = layout.template;
+  layout.segments.forEach(({ start, end }, i) => {
+    const typed = (digits[i] ?? '').slice(0, end - start);
+    text = text.slice(0, start) + typed + text.slice(start + typed.length);
+  });
+  return text;
+}
+
+/** The segment a caret position falls in: the first that ends at or after it. */
+export function segmentIndexAt(layout: FieldLayout, caret: number): number {
+  const index = layout.segments.findIndex((segment) => caret <= segment.end);
+  return index === -1 ? layout.segments.length - 1 : index;
+}
+
+/** Whether a first digit can only start a two-digit value with a leading zero (`4` in a day). */
+export function needsNoSecondDigit(key: TextSegment, digit: number): boolean {
+  const most: Partial<Record<TextSegment, number>> = { day: 3, month: 1, hour: 2, minute: 5 };
+  const first = most[key];
+  return first !== undefined && digit > first;
+}

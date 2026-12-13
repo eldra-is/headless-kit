@@ -27,4 +27,15 @@ describe('DatePicker on the server', () => {
     const html = await render({ inline: true, modelValue: '2026-12-13', locale: 'is-IS' });
     expect(html).toContain('data-date="2026-12-13"');
   });
+
+  it('renders the time view alone inline', async () => {
+    const html = await render({ mode: 'time', inline: true, modelValue: '09:30' });
+    expect(html).toContain('data-part="time"');
+    expect(html).not.toContain('data-part="control"');
+  });
+
+  it('renders a closed time field', async () => {
+    const html = await render({ mode: 'time', modelValue: '09:30' });
+    expect(html).toContain('value="09:30"');
+  });
 });

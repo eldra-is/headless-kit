@@ -4,42 +4,44 @@ type Size = 'sm' | 'md' | 'lg';
 
 /** `DatePicker`'s class recipes. Not exported from the package: restyle through `classes`. */
 
-export const ROOT = 'eldra:relative eldra:flex eldra:w-full eldra:flex-col eldra:gap-3';
-export const FIELD = 'eldra:flex eldra:w-full eldra:min-w-0 eldra:items-center eldra:gap-2';
-export const SEPARATOR = 'eldra:size-4 eldra:shrink-0 eldra:text-muted';
+export const ROOT = 'eldra:@container eldra:relative eldra:flex eldra:w-full eldra:flex-col';
+export const FIELD = 'eldra:flex eldra:w-full eldra:min-w-0';
+/** Two labelled fields side by side, stacked when the container is narrow. */
+export const RANGE_FIELDS =
+  'eldra:flex eldra:w-full eldra:min-w-0 eldra:flex-col eldra:gap-2 eldra:@sm:flex-row';
+export const LABEL = 'eldra:text-label eldra:text-text';
 
-/** A button at the end of a field: `Input`'s own clear button. */
-export const fieldButton = (size: Size): string[] => [FIELD_CLEAR_BUTTON, FIELD_CLEAR_SIZE[size]];
+/** The clear button: `Input`'s own. */
+export const clearButton = (size: Size): string[] => [FIELD_CLEAR_BUTTON, FIELD_CLEAR_SIZE[size]];
 
-const BOX_HEIGHT: Record<Size, string> = {
-  sm: 'eldra:control-h-sm',
-  md: 'eldra:control-h',
-  lg: 'eldra:control-h-lg',
-};
+/** The calendar (or clock) button at the field's start: the clear button's box, in the text colour. */
+export const calendarButton = (size: Size): string[] => [
+  'eldra:inline-flex eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-[var(--eldra-radius-sm)]',
+  'eldra:text-text eldra:enabled:cursor-pointer eldra:eldra-focus eldra:disabled:text-muted',
+  'eldra:enabled:hover:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_94%)]',
+  FIELD_CLEAR_SIZE[size],
+];
 
-/** In a range the calendar button stands beside the two fields, in a box of their height and boundary. */
-export function standaloneButton(size: Size, disabled: boolean): string[] {
-  return [
-    'eldra:inline-flex eldra:aspect-square eldra:shrink-0 eldra:items-center eldra:justify-center',
-    'eldra:eldra-field-border eldra:rounded-[var(--eldra-input-radius,var(--eldra-radius-md))] eldra:eldra-focus',
-    BOX_HEIGHT[size],
-    disabled
-      ? 'eldra:bg-surface-strong eldra:border-border eldra:border-dashed eldra:text-muted eldra:cursor-not-allowed'
-      : 'eldra:bg-background eldra:border-border-strong eldra:text-muted eldra:cursor-pointer eldra:hover:border-text eldra:hover:text-text',
-  ];
-}
+const PANEL_SURFACE = [
+  'eldra:flex eldra:min-w-88 eldra:flex-col eldra:p-4 eldra:rounded-md eldra:border',
+  'eldra:border-[color:var(--eldra-date-picker-panel-border,var(--eldra-color-border))]',
+  'eldra:bg-[color:var(--eldra-date-picker-panel-background,var(--eldra-color-background))]',
+  'eldra:text-[color:var(--eldra-date-picker-panel-text)]',
+];
 
 /**
  * The popup, as `Popover`'s panel: `absolute` for a `teleport: false` panel (the inline `fixed`
  * `useFloating` writes wins once teleported), over the page at `z-popover`, its colours its own.
  */
 export const PANEL = [
-  'eldra:absolute eldra:z-popover eldra:flex eldra:flex-col eldra:gap-3 eldra:p-3',
-  'eldra:rounded-md eldra:border eldra:shadow-md',
-  'eldra:border-[color:var(--eldra-date-picker-panel-border,var(--eldra-color-border))]',
-  'eldra:bg-[color:var(--eldra-date-picker-panel-background,var(--eldra-color-background))]',
-  'eldra:text-[color:var(--eldra-date-picker-panel-text)]',
-  'eldra:animate-eldra-popover-in',
+  'eldra:absolute eldra:z-popover eldra:shadow-md eldra:animate-eldra-popover-in',
+  ...PANEL_SURFACE,
 ];
-export const INLINE_PANEL = 'eldra:flex';
-export const ACTIONS = 'eldra:flex eldra:justify-end eldra:gap-2';
+/** `inline`: the same panel in the page, with no shadow. */
+export const INLINE_PANEL = ['eldra:relative eldra:w-fit', ...PANEL_SURFACE];
+/** The time view laid over the calendar. */
+export const STAGE_OVERLAY =
+  'eldra:absolute eldra:inset-0 eldra:z-1 eldra:bg-[color:var(--eldra-date-picker-panel-background,var(--eldra-color-background))]';
+export const TIME_TOGGLE =
+  'eldra:inline-flex eldra:h-9 eldra:items-center eldra:justify-center eldra:rounded-md eldra:px-9 eldra:text-muted eldra:eldra-focus eldra:cursor-pointer eldra:hover:bg-surface eldra:hover:text-text eldra:data-active:bg-surface';
+export const ACTIONS = 'eldra:flex eldra:gap-2 eldra:pt-2';

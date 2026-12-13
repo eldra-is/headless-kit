@@ -26,6 +26,22 @@ const gridLabel = (grid: Element) =>
 const day = (iso: string) => document.querySelector<HTMLButtonElement>(`[data-date="${iso}"]`)!;
 const activeDate = () => (document.activeElement as HTMLElement | null)?.dataset.date;
 
+const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+const option = (text: string) => options().find((o) => o.textContent?.trim() === text)!;
+
+async function openOverlay(kind: 'month' | 'year'): Promise<void> {
+  document.querySelector<HTMLButtonElement>(`[data-title="${kind}-0"]`)!.click();
+  await flushPromises();
+  await nextTick();
+}
+
+async function pressEvent(key: string): Promise<KeyboardEvent> {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  document.activeElement!.dispatchEvent(event);
+  await flushPromises();
+  return event;
+}
+
 async function press(key: string, init: KeyboardEventInit = {}): Promise<void> {
   const target = document.activeElement!;
   target.dispatchEvent(
@@ -45,22 +61,33 @@ describe('DateCalendar: the grid', () => {
     wrapper.unmount();
   });
 
-  it('names the weekdays from the locale, starting on weekStart', () => {
+  it('names the weekdays in two letters from the locale, starting on weekStart', () => {
     const wrapper = mountCalendar();
     const names = () =>
       [...document.querySelectorAll('[data-part="weekday"]')].map((th) => th.textContent?.trim());
-    expect(names()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(names()).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']);
     wrapper.unmount();
 
     const icelandic = mountCalendar({ locale: 'is-IS' });
-    expect(names()).toEqual(['mán.', 'þri.', 'mið.', 'fim.', 'fös.', 'lau.', 'sun.']);
+    expect(names()).toEqual(['Má', 'Þr', 'Mi', 'Fi', 'Fö', 'La', 'Su']);
     expect(document.querySelector('[data-part="weekday"]')!.getAttribute('abbr')).toBe('mánudagur');
     expect(gridLabel(grids()[0]!)).toBe('desember 2026');
     icelandic.unmount();
 
     const sunday = mountCalendar({ weekStart: 0 });
-    expect(names()[0]).toBe('Sun');
+    expect(names()[0]).toBe('Su');
     sunday.unmount();
+  });
+
+  it("shows the neighbouring months' days muted, out of the grid and the tab order", () => {
+    const wrapper = mountCalendar();
+    const outside = [...document.querySelectorAll<HTMLElement>('[data-part="outsideDay"]')];
+    expect(outside.map((el) => el.textContent?.trim())).toEqual(['30', '1', '2', '3']);
+    expect(outside.every((el) => el.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(outside.every((el) => el.closest('td')!.hasAttribute('aria-selected'))).toBe(false);
+    // Only the weeks the month reaches: five for December 2026.
+    expect(grids()[0]!.querySelectorAll('tbody tr')).toHaveLength(5);
+    wrapper.unmount();
   });
 
   it('keeps one tab stop, on the focus date', () => {
@@ -94,13 +121,95 @@ describe('DateCalendar: the grid', () => {
     wrapper.unmount();
   });
 
-  it('moves to the month and year picked in the header', async () => {
+  it('shows the short month and the year as buttons, with no native select', () => {
     const wrapper = mountCalendar();
-    await wrapper.get('select[data-part="month"]').setValue('3');
+    expect(document.querySelector('select')).toBeNull();
+    const month = document.querySelector<HTMLButtonElement>('[data-title="month-0"]')!;
+    const year = document.querySelector<HTMLButtonElement>('[data-title="year-0"]')!;
+    expect(month.textContent?.trim()).toBe('Dec');
+    expect(month.getAttribute('aria-label')).toBe('Month: Dec');
+    expect(year.textContent?.trim()).toBe('2026');
+    expect(month.getAttribute('aria-expanded')).toBe('false');
+    wrapper.unmount();
+  });
+
+  it('moves to the month and year picked in their grids', async () => {
+    const wrapper = mountCalendar();
+    await openOverlay('month');
+    const months = options();
+    expect(months.map((o) => o.textContent?.trim())).toEqual([
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]);
+    expect(months[11]!.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(months[11]);
+    months[2]!.click();
+    await flushPromises();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(gridLabel(grids()[0]!)).toBe('March 2026');
-    await wrapper.get('select[data-part="year"]').setValue('2030');
+    expect(document.activeElement).toBe(document.querySelector('[data-title="month-0"]'));
+
+    await openOverlay('year');
+    option('2030').click();
+    await flushPromises();
     expect(gridLabel(grids()[0]!)).toBe('March 2030');
     expect(day('2030-03-13').getAttribute('tabindex')).toBe('0');
+    wrapper.unmount();
+  });
+
+  it('works the month grid from the keyboard, and Escape closes only the grid', async () => {
+    const wrapper = mountCalendar();
+    await openOverlay('month');
+    await press('ArrowLeft');
+    await press('ArrowUp');
+    expect(document.activeElement?.textContent?.trim()).toBe('Aug');
+    await press('Home');
+    expect(document.activeElement?.textContent?.trim()).toBe('Jan');
+    await press('End');
+    await press('ArrowLeft');
+    await press('Enter');
+    expect(gridLabel(grids()[0]!)).toBe('November 2026');
+
+    await openOverlay('year');
+    const event = await pressEvent('Escape');
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('[data-title="year-0"]'));
+    expect(gridLabel(grids()[0]!)).toBe('November 2026');
+    expect(wrapper.emitted('escape')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('turns off the months outside min and max in the month grid', async () => {
+    const wrapper = mountCalendar({ min: d(2026, 10, 1), max: d(2027, 2, 1) });
+    await openOverlay('month');
+    const disabled = options()
+      .filter((o) => o.getAttribute('aria-disabled') === 'true')
+      .map((o) => o.textContent?.trim());
+    expect(disabled).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']);
+    option('Sep').click();
+    await flushPromises();
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it('closes a grid with the button under it', async () => {
+    const wrapper = mountCalendar();
+    await openOverlay('month');
+    document.querySelector<HTMLButtonElement>('[data-part="back"]')!.click();
+    await flushPromises();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
+    expect(gridLabel(grids()[0]!)).toBe('December 2026');
     wrapper.unmount();
   });
 
@@ -169,17 +278,6 @@ describe('DateCalendar: the keyboard', () => {
     await press('Escape');
     expect(wrapper.emitted('select')).toEqual([[DEC_13], [d(2026, 12, 14)]]);
     expect(wrapper.emitted('escape')).toHaveLength(1);
-    wrapper.unmount();
-  });
-
-  it('does not say Escape when it dismisses a month or year select', async () => {
-    const wrapper = mountCalendar();
-    for (const part of ['month', 'year']) {
-      const select = document.querySelector<HTMLSelectElement>(`[data-part="${part}"]`)!;
-      select.focus();
-      await press('Escape');
-    }
-    expect(wrapper.emitted('escape')).toBeUndefined();
     wrapper.unmount();
   });
 
@@ -368,31 +466,6 @@ describe('DateCalendar: v-model', () => {
     const calendar = wrapper.findComponent(DateCalendar);
     expect(calendar.emitted('update:modelValue')).toBeUndefined();
     expect(calendar.emitted('rangeSelect')).toHaveLength(2);
-    wrapper.unmount();
-  });
-});
-
-describe('DateCalendar: Today', () => {
-  it('Today focuses and selects today', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 13, 12));
-    const wrapper = mountCalendar({ focusDate: d(2027, 3, 1) });
-    await nextTick();
-    await wrapper.get('[data-part="footer"] button').trigger('click');
-    await flushPromises();
-    expect(wrapper.emitted('select')).toEqual([[DEC_13]]);
-    expect(gridLabel(grids()[0]!)).toBe('December 2026');
-    expect(activeDate()).toBe('2026-12-13');
-    expect(wrapper.get('[data-part="footer"] button').text()).toBe('Today');
-    wrapper.unmount();
-  });
-
-  it('turns off Today when today is outside min and max', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 13, 12));
-    const wrapper = mountCalendar({ min: d(2027, 1, 1) });
-    await nextTick();
-    expect(wrapper.get('[data-part="footer"] button').attributes('disabled')).toBeDefined();
     wrapper.unmount();
   });
 });

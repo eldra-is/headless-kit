@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { isIS } from '../../messages/is-IS';
 import Button from '../button/Button.vue';
 import Dialog from '../dialog/Dialog.vue';
@@ -13,7 +13,7 @@ function render(args: DatePickerProps & { label?: string }) {
     components: { DatePicker, FieldWrapper },
     setup: () => ({ args, value: ref(args.modelValue ?? null) }),
     template: `
-      <div style="max-width: 24rem">
+      <div>
         <FieldWrapper :label="args.label ?? 'Delivery date'">
           <DatePicker v-bind="args" v-model="value" />
         </FieldWrapper>
@@ -21,6 +21,32 @@ function render(args: DatePickerProps & { label?: string }) {
       </div>
     `,
   };
+}
+
+/**
+ * The same, opened on mount, then the controls `clicks` names clicked in turn: a state to look at
+ * that a click would otherwise reach. Kept out of the docs page, where each would take the focus.
+ */
+function renderOpen(clicks: string[]) {
+  return (args: DatePickerProps & { label?: string }) => ({
+    components: { DatePicker, FieldWrapper },
+    setup() {
+      const picker = ref<InstanceType<typeof DatePicker> | null>(null);
+      onMounted(async () => {
+        await picker.value?.open();
+        for (const selector of clicks) {
+          document.querySelector<HTMLElement>(selector)?.click();
+          await nextTick();
+        }
+      });
+      return { args, picker, value: ref(args.modelValue ?? null) };
+    },
+    template: `
+      <FieldWrapper :label="args.label ?? 'Delivery date'">
+        <DatePicker ref="picker" v-bind="args" v-model="value" />
+      </FieldWrapper>
+    `,
+  });
 }
 
 const meta = {
@@ -37,14 +63,17 @@ const meta = {
     docs: {
       description: {
         component: [
-          'A date, a date and time, or a range, typed in the locale order or picked from a',
-          'calendar. The text is read when the field is left or Enter is pressed; Arrow Up and Down',
-          'step the part under the caret; Alt+Arrow Down opens the calendar. Text that is not a',
-          'date, or is outside `min`/`max`, marks the field invalid and changes nothing. The value',
-          'keeps the type it was given (a `Date` or an ISO string), else follows `valueFormat`.',
+          'A date, a date and time, a range or a time, typed in segments or picked from a panel.',
+          'Focus selects a segment; Left and Right move between them, Up and Down step the one',
+          'selected, digits fill it and move on, Backspace empties it; a pasted date is read whole.',
+          'Alt+Arrow Down opens the panel: the calendar, whose month and year open a month or year',
+          'grid, a clock button to the time view when `time` is on, and Cancel and Apply when',
+          '`autoApply` is off. Text that is not a date, or is outside `min`/`max`, marks the field',
+          'invalid and changes nothing. The value keeps the type it was given (a `Date` or an ISO',
+          'string), else follows `valueFormat`; `mode: "time"` is an `HH:mm` string.',
           '',
-          '**Parts** (`data-part`): `field`, `control`, `calendarButton`, `clearButton`, `panel`,',
-          '`actions`. **CSS variables**: `--eldra-date-picker-panel-background`,',
+          '**Parts** (`data-part`): `field`, `label`, `control`, `calendarButton`, `clearButton`,',
+          '`panel`, `actions`. **CSS variables**: `--eldra-date-picker-panel-background`,',
           '`--eldra-date-picker-panel-border`, `--eldra-date-picker-panel-text`.',
         ].join('\n'),
       },
@@ -60,9 +89,45 @@ export const Single: Story = {
   args: { modelValue: '2026-12-18', clearable: true },
 };
 
-/** A date and a time of day, typed after it. */
+/** A date and a time of day: typed after the date, or set in the time view the clock opens. */
 export const DateTime: Story = {
   args: { modelValue: '2026-12-18T09:30', time: true, label: 'Pick-up time' },
+};
+
+/** Nothing applies until Apply: the calendar, the clock to the time view, Cancel and Apply. */
+export const ActionRow: Story = {
+  args: { time: true, autoApply: false, label: 'Date input' },
+};
+
+/** A date and time with the panel open on its time view. */
+export const DateTimeOpen: Story = {
+  tags: ['!autodocs'],
+  args: { modelValue: '2026-12-18T09:30', time: true, label: 'Pick-up time' },
+  render: renderOpen(['[data-part="timeToggle"]']),
+};
+
+/** The panel open on its month grid, from the month over the calendar. */
+export const MonthGrid: Story = {
+  tags: ['!autodocs'],
+  args: { modelValue: '2026-12-18' },
+  render: renderOpen(['[data-title="month-0"]']),
+};
+
+/** The panel open on its year grid, from the year over the calendar. */
+export const YearGrid: Story = {
+  tags: ['!autodocs'],
+  args: { modelValue: '2026-12-18' },
+  render: renderOpen(['[data-title="year-0"]']),
+};
+
+/** A time of day alone, `HH:mm`, from the clock button's time view or typed. */
+export const TimeOnly: Story = {
+  args: { mode: 'time', modelValue: '09:30', clearable: true, label: 'Opening time' },
+};
+
+/** The time view on its own, with no field. */
+export const InlineTime: Story = {
+  args: { mode: 'time', inline: true, modelValue: '22:34', label: 'Opening time' },
 };
 
 /** A start and an end; the end waits for a start. */
@@ -81,9 +146,14 @@ export const TwoMonths: Story = {
   },
 };
 
-/** The calendar under the field, with no popup; only the days from the 14th can be picked. */
+/** The calendar on its own, with no field and no popup; only the days from the 14th can be picked. */
 export const Inline: Story = {
   args: { inline: true, modelValue: '2026-12-18', min: '2026-12-14' },
+};
+
+/** The calendar on its own with a time: the clock under it opens the time view. */
+export const InlineDateTime: Story = {
+  args: { inline: true, time: true, modelValue: '2026-12-18T14:30' },
 };
 
 export const Disabled: Story = {
