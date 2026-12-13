@@ -11,6 +11,15 @@ import {
   type EldraClient,
 } from '@eldrajs/sdk';
 import type { StorefrontMedia } from './types';
+import {
+  mapConsentNotice,
+  mapDataEntry,
+  mapDataType,
+  type ConsentNotice,
+  type DataEntry,
+  type DataEntryInput,
+  type DataType,
+} from './dataTypes';
 
 // Blocks may not import `@eldrajs/sdk` themselves (test/starter.spec.ts), so the one helper they need
 // comes from here.
@@ -45,7 +54,19 @@ export type AccountFailure =
 
 export type AccountResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: AccountFailure; errorId?: string; field?: string; limit?: number };
+  | {
+      ok: false;
+      reason: AccountFailure;
+      errorId?: string;
+      field?: string;
+      limit?: number;
+      /**
+       * Why each refused field was refused (`DATA_TYPE_VALUES_INVALID`): field key to the platform's
+       * reason, `REQUIRED`, `TOO_LONG`, `PATTERN_MISMATCH` and the rest. A refused label
+       * (`DATA_ENTRY_LABEL_INVALID`) is here as `label`, with `REQUIRED` or `LENGTH`.
+       */
+      fields?: Record<string, string>;
+    };
 
 export interface AccountCustomer {
   id: string;
@@ -299,6 +320,39 @@ export interface StorefrontAccount {
    * `CART_PRICES_UNAVAILABLE`.
    */
   mergeCart(cartId: string | null): Promise<AccountResult<AccountCartMerge>>;
+  /**
+   * The shop's data types kept on accounts, in the page's language (a public read: the same for
+   * everyone). `unavailable` with `FEATURE_DISABLED` when the shop keeps no saved data.
+   */
+  dataTypes(): Promise<AccountResult<DataType[]>>;
+  /**
+   * The active customer's saved entries, oldest first. `revealed` false: every private value is
+   * `{ hidden: true }`, and a sign-in from the last 15 minutes (`reauthHref`) shows them.
+   */
+  dataEntries(): Promise<AccountResult<{ items: DataEntry[]; revealed: boolean }>>;
+  /**
+   * Creates an entry of `typeKey` (`id` null) or changes one. A change sends `input.values` as they
+   * are: only the fields the shopper changed, a null to clear one, never a hidden value. Refusals keep
+   * their `errorId`: `invalid` with `fields` (`DATA_TYPE_VALUES_INVALID`, `DATA_ENTRY_LABEL_INVALID`)
+   * or `DATA_ENTRY_CONSENT_REQUIRED`; `conflict` with `limit` (`DATA_ENTRY_LIMIT_REACHED`),
+   * `DATA_ENTRY_CONSENT_CHANGED` (show the current notice), `DATA_ENTRY_CHANGED`, `DATA_TYPE_CHANGED`
+   * (read again and resend); `reauth` to set a private value on an old sign-in; `forbidden`
+   * (`ACCOUNT_ADMIN_REQUIRED`) for a company's buyer; `unavailable` with
+   * `DATA_ENTRY_VAULT_UNAVAILABLE` (try again).
+   */
+  saveDataEntry(
+    id: string | null,
+    typeKey: string,
+    input: DataEntryInput
+  ): Promise<AccountResult<DataEntry>>;
+  /** Removes an entry and its private values. */
+  removeDataEntry(id: string): Promise<AccountResult<null>>;
+  /**
+   * The sentence to show beside an unticked box before a private value is saved, in the page's
+   * language; never a theme text. `unavailable` (`DATA_ENTRY_CONSENT_NOTICE_UNAVAILABLE`) when it
+   * cannot be had: no private value can be saved until it can.
+   */
+  dataConsentNotice(): Promise<AccountResult<ConsentNotice>>;
 }
 
 /** The orders a page lists at once. */
@@ -311,6 +365,7 @@ export const ACCOUNT_PATHS = {
   orders: '/account-orders',
   order: '/account-order',
   addresses: '/account-addresses',
+  data: '/account-data',
 } as const;
 
 /** `/account-order?id=…`, with the kind for a sales order. */
@@ -339,10 +394,12 @@ export function accountFailure(caught: unknown): Extract<AccountResult<never>, {
   const errorId = caught.errorId;
   const field = typeof caught.errors?.field === 'string' ? caught.errors.field : undefined;
   const limit = typeof caught.errors?.limit === 'number' ? caught.errors.limit : undefined;
+  const fields = refusedFields(errorId, caught.errors);
   const detail = {
     ...(errorId ? { errorId } : {}),
     ...(field ? { field } : {}),
     ...(limit === undefined ? {} : { limit }),
+    ...(fields ? { fields } : {}),
   };
   const reason: AccountFailure = (() => {
     if (caught.status === 401) return 'signed-out';
@@ -367,6 +424,23 @@ export function accountFailure(caught: unknown): Extract<AccountResult<never>, {
     }
   })();
   return { ok: false, reason, ...detail };
+}
+
+/** A data entry refusal's reasons by field; other refusals' `errors.fields` is a list of names. */
+function refusedFields(
+  errorId: string | undefined,
+  errors: Readonly<Record<string, unknown>> | undefined
+): Record<string, string> | undefined {
+  if (errorId === 'DATA_ENTRY_LABEL_INVALID') {
+    return typeof errors?.reason === 'string' ? { label: errors.reason } : undefined;
+  }
+  if (errorId !== 'DATA_TYPE_VALUES_INVALID') return undefined;
+  const raw = errors?.fields;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const fields = Object.fromEntries(
+    Object.entries(raw).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+  );
+  return Object.keys(fields).length > 0 ? fields : undefined;
 }
 
 function text(value: unknown): string {
@@ -815,5 +889,54 @@ export function createGatewayAccount(
           )
         )
       ),
+    // The definitions are the shop's, the same for everyone, so no `X-Customer-Id`.
+    dataTypes: () =>
+      call(async () => {
+        const answer = (await client.dataTypes('ACCOUNTS', options.locale())) as {
+          data?: unknown[] | null;
+        };
+        return (answer?.data ?? []).flatMap((raw) => mapDataType(raw) ?? []);
+      }),
+    // Entries are the active customer's, so these carry `X-Customer-Id`.
+    dataEntries: () =>
+      call(async () => {
+        const answer = (await client.account.dataEntries(context())) as {
+          items?: unknown[];
+          revealed?: unknown;
+        };
+        return {
+          items: (answer?.items ?? []).flatMap((raw) => mapDataEntry(raw) ?? []),
+          revealed: answer?.revealed === true,
+        };
+      }),
+    saveDataEntry: (id, typeKey, input) =>
+      call(async () => {
+        const body = {
+          ...(input.label === undefined ? {} : { label: input.label }),
+          values: input.values,
+          ...(input.consent ? { consent: { noticeVersion: input.consent.noticeVersion } } : {}),
+        };
+        const saved = mapDataEntry(
+          id === null
+            ? await client.account.createDataEntry({ typeKey, ...body }, context())
+            : await client.account.updateDataEntry(id, body, context())
+        );
+        if (saved === null) throw new Error('The saved entry came back unreadable');
+        return saved;
+      }),
+    removeDataEntry: (id) =>
+      call(async () => {
+        await client.account.removeDataEntry(id, context());
+        return null;
+      }),
+    dataConsentNotice: async () => {
+      const result = await call(async () =>
+        mapConsentNotice(await client.account.dataConsentNotice(options.locale(), context()))
+      );
+      if (!result.ok) return result;
+      return result.data === null
+        ? { ok: false, reason: 'unavailable', errorId: 'DATA_ENTRY_CONSENT_NOTICE_UNAVAILABLE' }
+        : { ok: true, data: result.data };
+    },
   };
 }
