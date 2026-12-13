@@ -407,7 +407,7 @@ const weekdayClass = computed(() => [
 ]);
 
 const DAY_BASE =
-  'eldra:inline-flex eldra:size-10 eldra:items-center eldra:justify-center eldra:border eldra:text-body eldra:tabular-nums eldra:eldra-focus';
+  'eldra:inline-flex eldra:h-10 eldra:w-full eldra:min-w-10 eldra:items-center eldra:justify-center eldra:border eldra:text-body eldra:tabular-nums eldra:eldra-focus eldra:focus-visible:relative eldra:focus-visible:z-1';
 const DAY_DISABLED = 'eldra:text-muted/60 eldra:cursor-not-allowed';
 const DAY_ENDPOINT = 'eldra:bg-primary eldra:text-primary-contrast eldra:cursor-pointer';
 const DAY_BETWEEN = 'eldra:bg-surface eldra:text-text eldra:cursor-pointer';
@@ -472,7 +472,7 @@ defineExpose({
             <tbody>
               <tr v-for="w in 5" :key="w">
                 <td v-for="c in 7" :key="c" class="eldra:p-0">
-                  <span class="eldra:inline-flex eldra:size-10" />
+                  <span class="eldra:inline-flex eldra:h-10 eldra:w-full eldra:min-w-10" />
                 </td>
               </tr>
             </tbody>
@@ -594,7 +594,7 @@ defineExpose({
                 <span
                   v-else
                   data-part="outsideDay"
-                  class="eldra:inline-flex eldra:size-10 eldra:items-center eldra:justify-center eldra:text-body eldra:tabular-nums eldra:text-muted/60"
+                  class="eldra:inline-flex eldra:h-10 eldra:w-full eldra:min-w-10 eldra:items-center eldra:justify-center eldra:text-body eldra:tabular-nums eldra:text-muted/60"
                   aria-hidden="true"
                 >
                   {{ cell.date.day }}

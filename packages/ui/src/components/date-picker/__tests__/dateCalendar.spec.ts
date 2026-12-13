@@ -408,6 +408,28 @@ describe('DateCalendar: a range', () => {
     wrapper.unmount();
   });
 
+  it('draws the same band in one month as in two, across a week and a month', () => {
+    const range: CalendarDateRange = [d(2026, 12, 19), d(2027, 1, 2)];
+    const decemberClasses = () =>
+      Object.fromEntries(
+        [...document.querySelectorAll<HTMLElement>('[data-date^="2026-12-"]')].map((b) => [
+          b.dataset.date,
+          b.getAttribute('class'),
+        ])
+      );
+    const one = mountCalendar({ mode: 'range', range });
+    const inOne = decemberClasses();
+    one.unmount();
+    const two = mountCalendar({ mode: 'range', range, months: 2 });
+    const inTwo = decemberClasses();
+    expect(Object.keys(inTwo)).toHaveLength(31);
+    expect(inTwo).toEqual(inOne);
+    expect(day('2026-12-19').className).toContain('eldra:rounded-s-md');
+    expect(day('2026-12-20').className).not.toMatch(/rounded/);
+    expect(day('2026-12-20').className).toContain('eldra:w-full');
+    two.unmount();
+  });
+
   it('continues a range whose start the parent already holds', async () => {
     const wrapper = mountCalendar({ mode: 'range', range: [d(2026, 12, 10), null] });
     await day('2026-12-12').click();
