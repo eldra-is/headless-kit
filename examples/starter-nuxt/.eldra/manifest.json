@@ -9104,7 +9104,10 @@
         {
           "type": "@footer"
         }
-      ]
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
     },
     {
       "slug": "account-orders",
@@ -9121,7 +9124,10 @@
         {
           "type": "@footer"
         }
-      ]
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
     },
     {
       "slug": "account-order",
@@ -9138,7 +9144,10 @@
         {
           "type": "@footer"
         }
-      ]
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
     },
     {
       "slug": "account-addresses",
@@ -9155,7 +9164,10 @@
         {
           "type": "@footer"
         }
-      ]
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
     }
   ],
   "formSeeds": [

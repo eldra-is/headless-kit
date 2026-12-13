@@ -988,8 +988,12 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       ['account-order', 'Order'],
       ['account-addresses', 'Your addresses'],
     ]);
+    // The four account pages carry their audience after the blocks (WS-1992); the rest carry none.
+    const signedIn = new Set(['account', 'account-orders', 'account-order', 'account-addresses']);
     for (const seed of pageSeeds) {
-      expect(Object.keys(seed)).toEqual(['slug', 'title', 'blocks']);
+      expect(Object.keys(seed)).toEqual(
+        signedIn.has(seed.slug) ? ['slug', 'title', 'blocks', 'audience'] : ['slug', 'title', 'blocks']
+      );
     }
     // The header region is a placement in the page's own order, not a frame around the blocks.
     expect(pageSeeds[0]!.blocks.map((entry) => entry.type)).toEqual([
