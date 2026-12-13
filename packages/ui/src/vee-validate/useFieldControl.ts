@@ -43,9 +43,10 @@ export const FIELD_VALIDATION_DEFAULTS = {
 /**
  * Their defaults for a **choice** control — `FieldCheckbox`, `FieldCheckboxGroup`,
  * `FieldRadioGroup`, `FieldSwitch`, `FieldSelect`, `FieldMultiSelect`, `FieldVariantPicker`,
- * `FieldQuantityStepper`, `FieldDatePicker`. One click or selection is the whole value there — there is no typing in
- * between, and often no blur afterwards — so a box that only validated on blur would go on saying
- * "required" after it had been ticked. These validate on each change as well as on blur.
+ * `FieldQuantityStepper`, `FieldDatePicker`. One click or selection is the whole value there —
+ * there is no typing in between, and often no blur afterwards — so a box that only validated on
+ * blur would go on saying "required" after it had been ticked. These validate on each change as
+ * well as on blur.
  *
  * `FieldQuantityStepper` belongs here although it has a text field: a `QuantityStepper` writes its
  * value only when a typed number is committed (on blur or `Enter`) or a button is pressed, never
@@ -84,8 +85,8 @@ export interface UseFieldControlOptions<TValue> {
   unreadable?: () => string | undefined;
   /**
    * Called when the field goes from touched or submitted back to neither, which is what
-   * `resetForm` and `resetField` do. For a control holding text the value does not show (a reset to
-   * an unchanged primitive writes nothing, so the control never hears of it).
+   * `resetForm` and `resetField` do. A control holding text its value does not show clears it here:
+   * a reset to an unchanged primitive writes nothing, so the control would never hear of it.
    */
   onReset?: () => void;
 }
