@@ -2795,15 +2795,37 @@ describe('the Northwind menu (the seed’s own)', () => {
       const wrapper = mountSeed();
       const [start, end] = wrapper.get('[data-eldra-header-info]').findAll('ul');
       const items = start!.findAll('li');
-      expect(items[0]!.classes()).not.toContain('@max-[47.5625rem]:hidden');
-      for (const item of items.slice(1))
-        expect(item.classes()).toContain('@max-[47.5625rem]:hidden');
+      expect(items[0]!.classes().join(' ')).not.toContain(':hidden');
+      // The second item from the tablet stage, the third with the end of the strip (WS-2045).
+      expect(items[1]!.classes()).toContain('@max-[47.5625rem]:hidden');
+      expect(items[2]!.classes()).toContain('@max-[68.8125rem]:hidden');
       expect(end!.classes()).toContain('@max-[68.8125rem]:hidden');
       // The drawer's footer repeats the end links the strip hides there.
       const drawerLinks = wrapper.get('[data-eldra-header-drawer-links]');
       expect(drawerLinks.text()).toContain('Order status');
       expect(drawerLinks.text()).toContain('(555) 014-2290');
       expect(drawerLinks.text()).toContain('Saved items');
+    });
+
+    /**
+     * The fixed bar's spacer prerenders the strip's `min-h-9` before anything is measured, so a
+     * strip that wraps drops the whole page after load by however much taller it got (WS-2045:
+     * 5.6px at 768px). jsdom lays nothing out, so what is pinned is the one-line contract itself.
+     */
+    it('stays on one line: items never wrap, and an item too long is cut short', () => {
+      const wrapper = mountSeed({
+        infoItems: [
+          { text: 'A very long line of store information that cannot fit', placement: 'start' },
+          { text: 'Help', href: '/pages/help', placement: 'end' },
+        ],
+      });
+      const strip = wrapper.get('[data-eldra-header-info]');
+      for (const list of strip.findAll('ul')) expect(list.classes()).toContain('min-w-0');
+      for (const item of strip.findAll('li')) {
+        expect(item.classes()).toEqual(expect.arrayContaining(['min-w-0', 'whitespace-nowrap']));
+        const text = item.get('span.truncate, a.truncate');
+        expect(text.classes()).toContain('min-w-0');
+      }
     });
 
     it('is not drawn with no items, and drops a javascript: link to plain text', () => {
