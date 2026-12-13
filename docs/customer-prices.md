@@ -56,7 +56,7 @@ reference implementation.
 - Guest write to a bound cart: 409 `CART_SIGN_IN_REQUIRED`, except `removeItem`, which a guest may
   do. Adding, changing a quantity and the discount routes need the signed-in buyer. A guest read by
   cart id stays open.
-- Discount codes do not combine with customer prices: 409 `CART_DISCOUNT_NOT_FOR_CUSTOMER_PRICES`.
+- Discount codes do not combine with customer prices: 409 `CART_DISCOUNT_NOT_FOR_CUSTOMER_PRICES`. That covers a business customer and a person with a price list or an extra discount; a person with neither keeps an unbound cart, where codes apply. The starter's cart says "Discount codes can't be used with your prices." (`discountApplyFailure` in `app/storefront/gateway.ts`), rather than the misspelt-code or failed-request words.
 - Price service down: 503 `CART_PRICES_UNAVAILABLE` (nothing was saved; retry).
 - B2B switched off: cart writes on a bound cart are 409 `CART_CUSTOMER_PRICES_OFF`, and order
   create and preview are 409 `ORDER_CUSTOMER_PRICES_OFF`. Move the basket to a guest cart.

@@ -233,6 +233,17 @@ describe('cart summary', () => {
       expect(await axe(wrapper.element)).toHaveNoViolations();
     });
 
+    it('says a code cannot be used with the shopper\u2019s own prices, not that it is misspelt', async () => {
+      const { wrapper, storefront } = await mountSummary();
+      storefront.cart.applyDiscount = async () => ({ ok: false, reason: 'customerPrices' });
+      await applyCode(wrapper, 'WINTER15');
+
+      const alert = wrapper.get('[role="alert"]');
+      expect(alert.text()).toBe("Discount codes can't be used with your prices.");
+      expect(wrapper.get('input[name="discountCode"]').attributes('aria-invalid')).toBeUndefined();
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
     it('says so plainly when the store takes no discount codes at all', async () => {
       const { wrapper, storefront } = await mountSummary();
       storefront.cart.applyDiscount = async () => ({ ok: false, reason: 'unsupported' });

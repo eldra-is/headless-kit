@@ -1449,8 +1449,8 @@ function createGatewayCartOps(
         const raw = (result as unknown as { cart: RawCart }).cart;
         if (!applied) return { ack: { ok: false, reason: 'invalid' } };
         return { ack: { ok: true }, snapshot: mapCart(raw) };
-      } catch {
-        return { ack: { ok: false, reason: 'failed' } };
+      } catch (caught) {
+        return { ack: discountApplyFailure(caught) };
       }
     },
     async removeDiscount() {
@@ -2421,6 +2421,21 @@ function createWishlistAccount(client: EldraClient, account: StorefrontAccount):
     add: (productId) => account.addFavourite(productId),
     remove: (productId) => account.removeFavourite(productId),
   };
+}
+
+/**
+ * What a discount code that threw on apply tells the shopper: the cart refusing it because the
+ * cart is priced at the signed-in customer's own prices has words of its own, since the code is
+ * fine and trying again will not help; anything else is a request that failed.
+ */
+export function discountApplyFailure(caught: unknown): StorefrontAck {
+  if (
+    caught instanceof EldraHttpError &&
+    caught.errorId === 'CART_DISCOUNT_NOT_FOR_CUSTOMER_PRICES'
+  ) {
+    return { ok: false, reason: 'customerPrices' };
+  }
+  return { ok: false, reason: 'failed' };
 }
 
 export function createGatewayStorefront(
