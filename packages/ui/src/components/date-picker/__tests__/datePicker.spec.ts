@@ -560,6 +560,7 @@ describe('DatePicker: a range', () => {
 describe('DatePicker: inline', () => {
   it('shows the calendar with no popup and no button, and applies a pick', async () => {
     const wrapper = mountPicker({ inline: true, valueFormat: 'iso' });
+    await nextTick();
     expect(calendarButton()).toBeNull();
     expect(document.querySelector('[role="grid"]')).not.toBeNull();
     day('2026-12-24').click();
@@ -570,6 +571,7 @@ describe('DatePicker: inline', () => {
 
   it('ignores picks when read-only', async () => {
     const wrapper = mountPicker({ inline: true, readonly: true });
+    await nextTick();
     day('2026-12-24').click();
     await flushPromises();
     expect(emitted(wrapper)).toBeUndefined();

@@ -72,10 +72,11 @@ describe('DateCalendar: the grid', () => {
     wrapper.unmount();
   });
 
-  it('marks today with aria-current and the chosen day as selected', () => {
+  it('marks today with aria-current, once mounted, and the chosen day as selected', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 13, 12));
     const wrapper = mountCalendar({ modelValue: d(2026, 12, 20) });
+    await nextTick();
     expect(day('2026-12-13').getAttribute('aria-current')).toBe('date');
     expect(day('2026-12-14').hasAttribute('aria-current')).toBe(false);
     expect(day('2026-12-20').closest('[role="gridcell"]')!.getAttribute('aria-selected')).toBe(
@@ -376,6 +377,7 @@ describe('DateCalendar: Today', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 13, 12));
     const wrapper = mountCalendar({ focusDate: d(2027, 3, 1) });
+    await nextTick();
     await wrapper.get('[data-part="footer"] button').trigger('click');
     await flushPromises();
     expect(wrapper.emitted('select')).toEqual([[DEC_13]]);
@@ -385,10 +387,11 @@ describe('DateCalendar: Today', () => {
     wrapper.unmount();
   });
 
-  it('turns off Today when today is outside min and max', () => {
+  it('turns off Today when today is outside min and max', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 13, 12));
     const wrapper = mountCalendar({ min: d(2027, 1, 1) });
+    await nextTick();
     expect(wrapper.get('[data-part="footer"] button').attributes('disabled')).toBeDefined();
     wrapper.unmount();
   });

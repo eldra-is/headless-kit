@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dateTimeFormat } from '@eldrajs/sdk/format/date';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
@@ -77,12 +77,22 @@ function clamp(d: CalendarDate): CalendarDate {
   return d;
 }
 
-const todayDate = computed(() => today());
-const active = ref<CalendarDate>(
-  clamp(props.focusDate ?? props.modelValue ?? props.range?.[0] ?? todayDate.value)
-);
+// Today is the browser's, never the server's: a page rendered on one day is hydrated on another.
+const todayDate = ref<CalendarDate | null>(null);
+const startDate = props.focusDate ?? props.modelValue ?? props.range?.[0] ?? null;
+/** Whether the month to show is known. With no date given it is today's, so not before mount. */
+const ready = ref(startDate !== null);
+const active = ref<CalendarDate>(clamp(startDate ?? { year: 1970, month: 1, day: 1 }));
 /** The first month shown. */
 const view = ref({ year: active.value.year, month: active.value.month });
+
+onMounted(() => {
+  todayDate.value = today();
+  if (ready.value) return;
+  active.value = clamp(todayDate.value);
+  view.value = { year: active.value.year, month: active.value.month };
+  ready.value = true;
+});
 
 function ensureVisible(d: CalendarDate): void {
   const first = monthIndex(view.value);
@@ -166,9 +176,12 @@ function onDayClick(d: CalendarDate): void {
   pick(d);
 }
 
-const todayDisabled = computed(() => !isWithin(todayDate.value, props.min, props.max));
+const todayDisabled = computed(
+  () => !todayDate.value || !isWithin(todayDate.value, props.min, props.max)
+);
 
 function onToday(): void {
+  if (!todayDate.value) return;
   setActive(todayDate.value, true);
   pick(todayDate.value);
 }
@@ -249,7 +262,7 @@ const monthOptions = computed(() =>
 );
 
 const yearOptions = computed(() => {
-  const anchorYear = todayDate.value.year;
+  const anchorYear = todayDate.value?.year ?? view.value.year;
   const from = props.min?.year ?? Math.min(anchorYear, view.value.year) - 100;
   const to = props.max?.year ?? Math.max(anchorYear, view.value.year) + 20;
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -396,7 +409,7 @@ defineExpose({ focusActive });
         data-part="nav"
         :class="navClass"
         :aria-label="m.datePickerPreviousMonth"
-        :disabled="prevDisabled"
+        :disabled="!ready || prevDisabled"
         @click="shiftView(-1)"
       >
         <svg
@@ -414,40 +427,42 @@ defineExpose({ focusActive });
         </svg>
       </button>
       <div class="eldra:flex eldra:min-w-0 eldra:items-center eldra:gap-2">
-        <select
-          data-part="month"
-          :class="selectClass"
-          :aria-label="m.datePickerChooseMonth"
-          :value="String(view.month)"
-          @change="onMonthChange"
-        >
-          <option
-            v-for="option in monthOptions"
-            :key="option.value"
-            :value="String(option.value)"
-            :disabled="option.disabled"
+        <template v-if="ready">
+          <select
+            data-part="month"
+            :class="selectClass"
+            :aria-label="m.datePickerChooseMonth"
+            :value="String(view.month)"
+            @change="onMonthChange"
           >
-            {{ option.name }}
-          </option>
-        </select>
-        <select
-          data-part="year"
-          :class="selectClass"
-          :aria-label="m.datePickerChooseYear"
-          :value="String(view.year)"
-          @change="onYearChange"
-        >
-          <option v-for="year in yearOptions" :key="year" :value="String(year)">
-            {{ year }}
-          </option>
-        </select>
+            <option
+              v-for="option in monthOptions"
+              :key="option.value"
+              :value="String(option.value)"
+              :disabled="option.disabled"
+            >
+              {{ option.name }}
+            </option>
+          </select>
+          <select
+            data-part="year"
+            :class="selectClass"
+            :aria-label="m.datePickerChooseYear"
+            :value="String(view.year)"
+            @change="onYearChange"
+          >
+            <option v-for="year in yearOptions" :key="year" :value="String(year)">
+              {{ year }}
+            </option>
+          </select>
+        </template>
       </div>
       <button
         type="button"
         data-part="nav"
         :class="navClass"
         :aria-label="m.datePickerNextMonth"
-        :disabled="nextDisabled"
+        :disabled="!ready || nextDisabled"
         @click="shiftView(1)"
       >
         <svg
@@ -473,7 +488,34 @@ defineExpose({ focusActive });
       @focusout="keyboardInGrid = false"
       @mouseleave="hovered = null"
     >
-      <div v-for="grid in grids" :key="grid.key" class="eldra:flex eldra:flex-col">
+      <template v-if="!ready">
+        <div
+          v-for="i in months"
+          :key="i"
+          data-part="placeholder"
+          class="eldra:flex eldra:flex-col"
+          aria-hidden="true"
+        >
+          <div :class="titleClass">&nbsp;</div>
+          <table :class="gridClass">
+            <thead>
+              <tr>
+                <th v-for="weekday in weekdays" :key="weekday.long" :class="weekdayClass">
+                  {{ weekday.short }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="w in 5" :key="w">
+                <td v-for="c in 7" :key="c" class="eldra:p-0">
+                  <span class="eldra:inline-flex eldra:size-10" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <div v-for="grid in grids" v-else :key="grid.key" class="eldra:flex eldra:flex-col">
         <div :id="grid.titleId" data-part="title" :class="titleClass">{{ grid.title }}</div>
         <table role="grid" :aria-labelledby="grid.titleId" data-part="grid" :class="gridClass">
           <thead>

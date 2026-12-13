@@ -193,7 +193,10 @@ const calendarRef = ref<InstanceType<typeof DateCalendar> | null>(null);
 
 /** What the open calendar shows as picked; applied at once unless `autoApply` is off. */
 const draft = ref<CalendarDateRange>([null, null]);
-const draftFromValue = (): CalendarDateRange => [ends.value[0]?.date ?? null, ends.value[1]?.date ?? null];
+const draftFromValue = (): CalendarDateRange => [
+  ends.value[0]?.date ?? null,
+  ends.value[1]?.date ?? null,
+];
 
 /** The day the calendar opens on. Moved only when the start itself changes, never by an end pick. */
 const focusDate = ref<CalendarDate | undefined>(ends.value[0]?.date ?? ends.value[1]?.date);
