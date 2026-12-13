@@ -262,6 +262,7 @@ export const isIS: UiMessages = {
   datePickerStart: 'Frá',
   datePickerEnd: 'Til',
   datePickerInvalid: 'Sláðu inn gilda dagsetningu',
+  datePickerOutOfRange: 'Þessi dagsetning er ekki leyfð',
 };
 
 export default isIS;

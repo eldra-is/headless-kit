@@ -160,7 +160,13 @@ function syncAfterWrite(): void {
   void nextTick(syncFields);
 }
 // A write from the parent, even of the same date again (a form reset), drops unreadable text.
-watch(() => props.modelValue, syncFields);
+watch(
+  () => props.modelValue,
+  () => {
+    startField.value?.syncUnreadable();
+    endField.value?.syncUnreadable();
+  }
+);
 
 function clear(): void {
   commit(ends.value.map(() => null));
@@ -308,6 +314,8 @@ defineExpose({
   isOpen,
   /** Put every field's text back to the value's, dropping unreadable text (a form reset). */
   reset: syncFields,
+  /** Why typed text is refused: `'format'` (not a date) or `'range'` (outside `min`/`max`), else `null`. */
+  invalidReason: computed(() => startField.value?.reason ?? endField.value?.reason ?? null),
 });
 </script>
 

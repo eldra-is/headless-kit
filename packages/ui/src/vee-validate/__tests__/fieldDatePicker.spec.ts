@@ -44,7 +44,11 @@ function mountForm(props: Record<string, unknown> = {}, formProps: Record<string
     },
     attachTo: document.body,
   });
-  return { wrapper, submitted };
+  return {
+    wrapper,
+    submitted,
+    form: () => (wrapper.vm as unknown as { form: { resetForm(): void } }).form,
+  };
 }
 
 const input = () => document.querySelector<HTMLInputElement>('input[data-part="control"]')!;
@@ -102,5 +106,52 @@ describe('FieldDatePicker', () => {
     await type('31.02.2026');
     expect(error()).toBe(isIS.datePickerInvalid);
     expect(isIS.datePickerInvalid).not.toBe('Enter a valid date');
+  });
+
+  it('resetForm puts a single ISO date back over unreadable text', async () => {
+    const { wrapper, submitted, form } = mountForm(
+      { rules: undefined },
+      { initialValues: { date: '2026-12-18' } }
+    );
+    await type('abc');
+    expect(error()).toBe('Enter a valid date');
+    form().resetForm();
+    await settle();
+    expect(input().value).toBe('18.12.2026');
+    expect(error()).toBeUndefined();
+    await wrapper.find('form').trigger('submit');
+    await settle();
+    expect(submitted).toEqual([{ date: '2026-12-18' }]);
+  });
+
+  it('treats a cleared range as empty for required', async () => {
+    const { wrapper, submitted } = mountForm(
+      { mode: 'range', clearable: true },
+      { initialValues: { date: ['2026-12-10', '2026-12-12'] } }
+    );
+    document.querySelector<HTMLButtonElement>('[data-part="clearButton"]')!.click();
+    await settle();
+    await wrapper.find('form').trigger('submit');
+    await settle();
+    expect(submitted).toEqual([]);
+    expect(error()).toBe('Pick a date.');
+  });
+
+  it('clears the shown error when a calendar pick keeps the same date, with no blur', async () => {
+    mountForm({ rules: undefined }, { initialValues: { date: '2026-12-18' } });
+    await type('abc');
+    expect(error()).toBe('Enter a valid date');
+    document.querySelector<HTMLButtonElement>('[data-part="calendarButton"]')!.click();
+    await settle();
+    document.querySelector<HTMLButtonElement>('[data-date="2026-12-18"]')!.click();
+    await settle();
+    expect(error()).toBeUndefined();
+  });
+
+  it('says a readable date outside min and max is not allowed, not that it is invalid', async () => {
+    mountForm({ rules: undefined, min: '2026-12-14', messages: isIS });
+    await type('10.12.2026');
+    expect(error()).toBe(isIS.datePickerOutOfRange);
+    expect(error()).not.toBe(isIS.datePickerInvalid);
   });
 });

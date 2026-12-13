@@ -65,11 +65,14 @@ const format = (picked: PickedDate | null): string =>
 
 const text = ref(format(props.value));
 const typedInvalid = ref(false);
-function setTypedInvalid(next: boolean): void {
-  if (typedInvalid.value === next) return;
-  typedInvalid.value = next;
-  emit('unreadable', next);
+const reason = ref<'format' | 'range' | null>(null);
+function setTypedInvalid(next: false | 'format' | 'range'): void {
+  reason.value = next || null;
+  if (typedInvalid.value === (next !== false)) return;
+  typedInvalid.value = next !== false;
+  emit('unreadable', next !== false);
 }
+const focused = ref(false);
 
 watch(
   () => `${isoOf(props.value)}|${props.locale}|${props.time}`,
@@ -82,6 +85,10 @@ watch(
 function sync(): void {
   text.value = format(props.value);
   setTypedInvalid(false);
+}
+/** A parent write: drops unreadable text, but never from the field being typed in. */
+function syncUnreadable(): void {
+  if (typedInvalid.value && !focused.value) sync();
 }
 watch(text, (next) => emit('draft', parseText(next, props.locale) !== null), { immediate: true });
 
@@ -103,7 +110,7 @@ function commit(): boolean {
   }
   const next = read(current);
   if (!next || !isWithin(next.date, props.min, props.max)) {
-    setTypedInvalid(true);
+    setTypedInvalid(next ? 'range' : 'format');
     return false;
   }
   setTypedInvalid(false);
@@ -172,7 +179,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 const classes = computed(() => ({ control: props.controlClass }));
 
-defineExpose({ focus: () => input.value?.focus(), commit, sync });
+defineExpose({ focus: () => input.value?.focus(), commit, sync, syncUnreadable, reason });
 </script>
 
 <template>
@@ -192,7 +199,11 @@ defineExpose({ focus: () => input.value?.focus(), commit, sync });
     :clearable="false"
     :classes="classes"
     @keydown="onKeydown"
-    @blur="commit"
+    @focus="focused = true"
+    @blur="
+      focused = false;
+      commit();
+    "
   >
     <template v-if="$slots.suffix" #suffix><slot name="suffix" /></template>
   </Input>

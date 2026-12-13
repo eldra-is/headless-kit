@@ -235,6 +235,13 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
   });
 
+  it('keeps text being typed when the parent re-renders with an equal new array', async () => {
+    const wrapper = mountPicker({ mode: 'range', modelValue: ['2026-12-10', '2026-12-15'] });
+    await type(startInput(), '13.1');
+    await wrapper.setProps({ modelValue: ['2026-12-10', '2026-12-15'] });
+    expect(startInput().value).toBe('13.1');
+  });
+
   it('drops the typed text on reset()', async () => {
     const wrapper = mountPicker({ modelValue: '2026-12-18' });
     await type(startInput(), 'abc');

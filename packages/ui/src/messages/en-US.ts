@@ -636,6 +636,8 @@ export const enUS = {
   datePickerEnd: 'To',
   /** `FieldDatePicker`: the error while typed text is not a date. */
   datePickerInvalid: 'Enter a valid date',
+  /** `FieldDatePicker`: the error for a readable date outside `min`/`max`. */
+  datePickerOutOfRange: 'This date is not allowed',
 };
 
 /**
