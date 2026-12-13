@@ -378,11 +378,17 @@ deleted) and a footer:
 | `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.             |
 | `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.                       |
 
-The five pages are for everyone. Each renders nothing private when it is built: the account is read
-after the page loads, and a visitor who is not signed in sees the sign-in button instead. A page of
-the merchant's own that must only reach signed-in shoppers (a members' price list, a trade
-catalogue) is marked so in the builder's page settings instead; see
-[Pages only some visitors may see](theme-reference.md#pages-only-some-visitors-may-see).
+`/sign-in` is for everyone. The four account pages are seeded for signed-in visitors
+(`audience: { audience: 'SIGNED_IN' }` on their page seeds; see
+[Pages only some visitors may see](theme-reference.md#pages-only-some-visitors-may-see)), so the
+site's router sends a signed-out visitor straight to the platform's sign-in and back: the header's
+Account button leads to `/account` and needs no sign-in page in between. Each page still renders
+nothing private when it is built, because the account is read after the page loads, and where the
+router does not check audiences (a preview, a site hosted elsewhere) a visitor who is not signed in
+sees the sign-in button instead. A seed only creates a page the site does not have yet, so a site
+seeded before keeps its account pages for everyone until the merchant sets their audience in the
+builder's page settings. A page of the merchant's own that must only reach signed-in shoppers (a
+members' price list, a trade catalogue) is marked the same way there.
 
 Page slugs are one path segment, which is why the account's pages are `account-…` and an order is
 read from the query: one prerendered file serves every order. The header's Account link (the

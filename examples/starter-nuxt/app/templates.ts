@@ -195,7 +195,13 @@ const SEEDS: ReadonlyArray<{
  * page has, and "this one cannot be deleted" is a fact about the seed, not
  * about the page a merchant ends up editing.
  */
-const PAGE_SEEDS: ReadonlyArray<{ fixture: string; required: string }> = [
+const SIGNED_IN = { audience: 'SIGNED_IN' } as const;
+
+const PAGE_SEEDS: ReadonlyArray<{
+  fixture: string;
+  required: string;
+  audience?: DeclaredPageSeed['audience'];
+}> = [
   { fixture: 'cart', required: 'cart' },
   { fixture: 'wishlist', required: 'wishlist' },
   { fixture: 'search', required: 'search' },
@@ -209,11 +215,15 @@ const PAGE_SEEDS: ReadonlyArray<{ fixture: string; required: string }> = [
   // no register page: a first sign-in with an emailed code creates a personal account.
   // Core page slugs are one path segment, so the account's own pages are `account-…` rather than
   // `/account/orders`, and an order is `/account-order?id=…` (one prerendered file for every order).
+  // The account pages are for signed-in visitors (docs/theme-reference.md, "Pages only some
+  // visitors may see"): the site router sends a signed-out visitor straight to the shop's sign-in
+  // and back, so the header's Account button needs no sign-in page in between. `/sign-in` stays
+  // for everyone.
   { fixture: 'sign-in', required: 'account-sign-in' },
-  { fixture: 'account', required: 'account-profile' },
-  { fixture: 'account-orders', required: 'account-orders' },
-  { fixture: 'account-order', required: 'account-order' },
-  { fixture: 'account-addresses', required: 'account-addresses' },
+  { fixture: 'account', required: 'account-profile', audience: SIGNED_IN },
+  { fixture: 'account-orders', required: 'account-orders', audience: SIGNED_IN },
+  { fixture: 'account-order', required: 'account-order', audience: SIGNED_IN },
+  { fixture: 'account-addresses', required: 'account-addresses', audience: SIGNED_IN },
 ];
 
 /** Every seed `eldra.templates` carries: the route templates, then the pages. */
@@ -256,6 +266,7 @@ export function starterPages(): DeclaredPageSeed[] {
     return {
       page: { slug: fixture.page.slug },
       title: fixture.title,
+      ...(seed.audience ? { audience: seed.audience } : {}),
       blocks: fixture.blocks.map((block) => {
         const role = roleOf(block.apiId);
         if (role !== null) return { role };
