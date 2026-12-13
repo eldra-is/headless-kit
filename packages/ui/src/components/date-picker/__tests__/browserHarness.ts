@@ -6,8 +6,8 @@ import { compileKitCss } from '../../../test/kitCss';
 
 /**
  * A page for a real-browser spec: `entry` (a module that mounts an app on `#app`) bundled by Vite
- * with the package's own SFCs, and styled by the package's own Tailwind build over the classes the
- * page renders once `prepare` has put it in the states the spec looks at.
+ * with the package's own SFCs, and styled by the package's own Tailwind build over every class the
+ * page rendered while `prepare` walked it through the states the spec looks at.
  */
 
 const packageRoot = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -39,14 +39,34 @@ export async function bundle(entry: string): Promise<string> {
   return (chunk as Rollup.OutputChunk).code;
 }
 
-const classesOnPage = (page: Page): Promise<string[]> =>
+/** Records every class the page renders from now on, including on elements later removed. */
+const watchClasses = (page: Page): Promise<void> =>
   page.evaluate(() => {
-    const names = new Set<string>();
-    for (const el of document.querySelectorAll('[class]')) {
-      for (const name of (el.getAttribute('class') ?? '').split(/\s+/)) if (name) names.add(name);
-    }
-    return [...names];
+    const seen = new Set<string>();
+    const take = (el: Element) => {
+      for (const name of (el.getAttribute('class') ?? '').split(/\s+/)) if (name) seen.add(name);
+    };
+    const scan = (root: Element) => {
+      take(root);
+      root.querySelectorAll('[class]').forEach(take);
+    };
+    scan(document.documentElement);
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === 'attributes') take(record.target as Element);
+        record.addedNodes.forEach((node) => node instanceof Element && scan(node));
+      }
+    }).observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    (window as never as { classesSeen: Set<string> }).classesSeen = seen;
   });
+
+const classesSeen = (page: Page): Promise<string[]> =>
+  page.evaluate(() => [...(window as never as { classesSeen: Set<string> }).classesSeen]);
 
 export interface Harness {
   open(): Promise<Page>;
@@ -70,9 +90,9 @@ export async function harness(
     return page;
   };
   const first = await load('');
-  const seen = new Set(await classesOnPage(first));
+  await watchClasses(first);
   await prepare(first);
-  for (const name of await classesOnPage(first)) seen.add(name);
+  const seen = new Set(await classesSeen(first));
   await first.close();
   const css = await compileKitCss(seen);
   return { open: () => load(css) };

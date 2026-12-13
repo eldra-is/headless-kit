@@ -604,7 +604,7 @@ defineExpose({
                 <span
                   v-else
                   data-part="outsideDay"
-                  class="eldra:inline-flex eldra:h-10 eldra:w-full eldra:min-w-10 eldra:items-center eldra:justify-center eldra:text-body eldra:tabular-nums eldra:text-muted/60"
+                  class="eldra:inline-flex eldra:h-10 eldra:w-full eldra:min-w-10 eldra:items-center eldra:justify-center eldra:text-body eldra:tabular-nums eldra:text-muted"
                   aria-hidden="true"
                 >
                   {{ cell.date.day }}
