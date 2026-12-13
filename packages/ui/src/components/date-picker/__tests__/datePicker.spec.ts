@@ -258,6 +258,24 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     expect(startInput().value).toBe('13.1');
   });
 
+  it("keeps the other end's unreadable text when its own commit comes back from the parent", async () => {
+    const wrapper = mountPicker({
+      mode: 'range',
+      modelValue: ['2026-12-10', '2026-12-15'],
+      'onUpdate:modelValue': (value: DateValue | DateRangeValue | null) =>
+        void wrapper.setProps({ modelValue: value }),
+    });
+    await type(endInput(), 'abc');
+    await blur(endInput());
+    await type(startInput(), '11.12.2026');
+    await blur(startInput());
+    await flushPromises();
+    expect(emitted(wrapper)).toEqual([['2026-12-11', '2026-12-15']]);
+    expect(endInput().value).toBe('abc');
+    expect(endInput().getAttribute('aria-invalid')).toBe('true');
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false]]);
+  });
+
   it('drops the typed text on reset()', async () => {
     const wrapper = mountPicker({ modelValue: '2026-12-18' });
     await type(startInput(), 'abc');

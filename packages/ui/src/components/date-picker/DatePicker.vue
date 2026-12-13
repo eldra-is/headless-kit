@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, ref, useAttrs, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, ref, toRaw, useAttrs, watch } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
@@ -108,7 +108,13 @@ const ownAttrs = computed(() => {
 
 // --- the value -----------------------------------------------------------------------------------
 
-const { ends, commit } = useDatePickerValue(props, emit);
+/** The value this picker last emitted, so its own write coming back is not taken for a parent's. */
+const NONE = Symbol('none');
+let emittedValue: unknown = NONE;
+const { ends, commit } = useDatePickerValue(props, (event, value) => {
+  emittedValue = value;
+  emit(event, value);
+});
 const minDate = computed(() => fromValue(props.min));
 const maxDate = computed(() => fromValue(props.max));
 
@@ -168,7 +174,10 @@ function syncAfterWrite(): void {
 // A write from the parent, even of the same date again (a form reset), drops unreadable text.
 watch(
   () => props.modelValue,
-  () => {
+  (value) => {
+    const own = toRaw(value) === toRaw(emittedValue);
+    emittedValue = NONE;
+    if (own) return;
     startField.value?.syncUnreadable();
     endField.value?.syncUnreadable();
   }
