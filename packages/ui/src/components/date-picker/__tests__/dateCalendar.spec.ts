@@ -493,6 +493,20 @@ describe('DateCalendar: v-model', () => {
 });
 
 describe('DateCalendar: accessibility', () => {
+  it('says the months in view politely when they change, and nothing on first render', async () => {
+    const wrapper = mountCalendar({ months: 2 });
+    const live = wrapper.get('[data-part="live"]');
+    expect(live.attributes('aria-live')).toBe('polite');
+    expect(live.text()).toBe('');
+    await wrapper.get('button[aria-label="Next month"]').trigger('click');
+    expect(live.text()).toBe('January 2027, February 2027');
+    await openOverlay('month');
+    option('Jun').click();
+    await flushPromises();
+    expect(live.text()).toBe('June 2027, July 2027');
+    wrapper.unmount();
+  });
+
   it('is axe clean in a single month', async () => {
     const wrapper = mountCalendar({ modelValue: DEC_13 });
     expect(await axe(wrapper.element)).toHaveNoViolations();

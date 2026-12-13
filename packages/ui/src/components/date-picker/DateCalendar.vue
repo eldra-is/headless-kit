@@ -353,6 +353,15 @@ function isSelected(d: CalendarDate): boolean {
   return same(start, d);
 }
 
+/** The months in view, said politely when they change (4.1.3); empty until then, and on the server. */
+const announcement = ref('');
+watch(
+  () => grids.value.map((grid) => grid.title).join(', '),
+  (titles, before) => {
+    if (before) announcement.value = titles;
+  }
+);
+
 function dayState(d: CalendarDate) {
   const disabled = !isWithin(d, props.min, props.max);
   const range = shownRange.value;
@@ -449,6 +458,7 @@ defineExpose({
     :class="rootClass"
     @keydown="onRootKeydown"
   >
+    <div data-part="live" aria-live="polite" class="eldra:sr-only">{{ announcement }}</div>
     <div class="eldra:flex eldra:flex-wrap eldra:gap-2.5" :inert="overlay !== null || undefined">
       <template v-if="!ready">
         <div
