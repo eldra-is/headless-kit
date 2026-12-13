@@ -949,6 +949,40 @@ rich-text consent line are block copy and are not recorded.
 The platform's marketing service owns subscribers and this record (the form only submits; the
 SDK and the emailed confirm/unsubscribe links are unchanged).
 
+## Data types
+
+A data type is something the shop asks its buyers for beside an order or keeps on their account: an
+optician's prescription, a pet, the car a parts shop fits. The shop owns them in Studio (Settings,
+Data types); a theme may seed the ones its design is built around with `dataTypeSeeds` (an
+`eldra.dataTypeSeeds` option, validated by `@eldrajs/vite-plugin-theme`'s `validateDataTypeSeeds`
+and written to the manifest), at most sixteen:
+
+```ts
+dataTypeSeeds: [
+  {
+    key: 'prescription', // ^[a-z][a-z0-9_-]{0,39}$, fixed once the type exists
+    name: { 'en-US': 'Prescription', 'is-IS': 'Gleraugnaforskrift' },
+    usedOn: ['PRODUCTS', 'ACCOUNTS'], // on an order line, saved on the account, or REGISTRATION
+    entries: 'MANY', // how many an account may hold; ONE when left out
+    fields: [
+      {
+        key: 'sphere', // ^[a-z][a-z0-9_]{0,39}$
+        type: 'DECIMAL', // TEXT, LONG_TEXT, NUMBER, DECIMAL, SINGLE_CHOICE, MULTIPLE_CHOICE, DATE, YES_NO
+        required: true,
+        sensitive: true, // health data: stored encrypted, never logged, hidden in Studio behind Show
+        label: { 'en-US': 'Sphere', 'is-IS': 'Kúla' },
+        validation: { min: -20, max: 20 }, // a text's length and RE2 pattern, a number's value, a count of choices
+      },
+    ],
+  },
+],
+```
+
+The platform creates a type when the shop has none with its key and refreshes it on a later deploy
+only while the merchant has not edited it, as with forms. A seed the platform refuses is reported as
+a deploy warning and the others apply. The storefront reads the shop's types with their words in one
+locale from `GET /customer/v1/data-types`.
+
 ## Layout sizing and container queries
 
 Blocks adapt to the width they are given with container queries: every block root is a

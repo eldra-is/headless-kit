@@ -1,6 +1,7 @@
 export { default } from './plugin';
 export { resolveDeclared } from './util';
 export { generateBlockTypes } from './blockTypes';
+export { validateDataTypeSeeds } from './dataTypeSeeds';
 export { validateFormSeeds } from './formSeeds';
 export {
   seedLayout,
@@ -13,6 +14,7 @@ export type {
   BlockField,
   BlockMigration,
   BlockMigrationGroupsToSections,
+  DeclaredDataTypeSeed,
   DeclaredFormSeed,
   DeclaredPageSeed,
   DeclaredPageSeedBlock,
@@ -27,6 +29,10 @@ export type {
   EldraLinkTreeCards,
   EldraLinkTreeSections,
   EldraThemeOptions,
+  ManifestDataTypeField,
+  ManifestDataTypeFieldType,
+  ManifestDataTypeSeed,
+  ManifestDataTypeUse,
   ManifestFormSeed,
   ManifestFormSeedField,
   ManifestFormSeedFieldType,
