@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.31](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.30...theme-cli-v0.2.31) (2026-12-13)
+
+
+### Features
+
+* **starter:** WS-1987 the filter bar is the filter drawer on a phone ([#287](https://github.com/eldra-is/headless-kit/issues/287)) ([ac11ccb](https://github.com/eldra-is/headless-kit/commit/ac11ccbb2da42dc54c3545387ffa557c85de474b))
+
 ## [0.2.30](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.29...theme-cli-v0.2.30) (2026-12-13)
 
 
