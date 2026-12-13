@@ -13,6 +13,7 @@ export {
 } from './context';
 export { useEldraLink } from './useEldraLink';
 export { useEldraLocale } from './useEldraLocale';
+export { useEldraListingArrival, type EldraListingArrival } from './useEldraListingArrival';
 export {
   linkTargetKeys,
   resolveLink,

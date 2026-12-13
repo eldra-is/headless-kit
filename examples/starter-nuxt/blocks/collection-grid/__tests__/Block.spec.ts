@@ -3509,3 +3509,103 @@ describe('collection-grid — the filter-bar variant', () => {
     expect(countLine(wrapper).text()).toBe('4 products');
   });
 });
+
+/**
+ * Arriving at a prerendered page with a query (WS-2020). The page is marked on `<html>` before it
+ * paints (`@eldrajs/theme-core/listing-query`); the server render carries an arrival skeleton the
+ * theme's CSS shows only on a marked page, and from mount the block keeps its own skeleton up until
+ * the read the query asked for has answered. jsdom parses no stylesheet, so what is asserted is the
+ * markup the CSS keys on, and the block's own states.
+ */
+describe('arriving with a listing query (WS-2020)', () => {
+  const MARK = 'data-eldra-listing-query';
+  const skeletonList = (root: { find: VueWrapper['find'] }) => root.find('ul[aria-hidden="true"]');
+
+  afterEach(() => {
+    document.documentElement.removeAttribute(MARK);
+  });
+
+  it('server-renders an arrival skeleton beside the results it would cover, and hydrates cleanly', async () => {
+    const entry = { id: 'arrival-grid', data: mock as unknown as Record<string, unknown> };
+    const html = await renderBlockHtml(Block, entry, { [STOREFRONT_KEY]: createStub().source });
+    expect(html).toContain('data-eldra-listing-arrival');
+    expect(html.match(/data-eldra-listing-results/g)?.length).toBeGreaterThanOrEqual(2);
+
+    document.documentElement.setAttribute(MARK, 'category');
+    const client = createStub();
+    const run = hydrateBlock(Block, entry, html, { [STOREFRONT_KEY]: client.source });
+    try {
+      expect(hydrationWarnings(run)).toEqual([]);
+      expect(run.firstPaint).toContain('data-eldra-listing-arrival');
+
+      await nextTick();
+      // Mounted: the block's own skeleton, no pulse over the unfiltered cards, the mark gone.
+      expect(run.container.innerHTML).not.toContain('data-eldra-listing-arrival');
+      expect(run.container.innerHTML).not.toContain('animate-eldra-pulse-soft');
+      expect(run.container.querySelector('ul[aria-hidden="true"] > li')).not.toBeNull();
+      expect(document.documentElement.hasAttribute(MARK)).toBe(false);
+    } finally {
+      run.unmount();
+    }
+  });
+
+  it('keeps the skeleton until the read the query asked for answers, then shows its result', async () => {
+    document.documentElement.setAttribute(MARK, 'category');
+    const stub = createStub(PRODUCTS, { filteredCount: 2 });
+    const wrapper = mountGrid(mock, { source: stub.source });
+    await wrapper.vm.$nextTick();
+    expect(skeletonList(wrapper).exists()).toBe(true);
+    expect(cards(wrapper)).toHaveLength(0);
+    expect(countLine(wrapper).text()).toBe(enUS.grid.updating);
+
+    // Nuxt restores the query only after hydration: the route catches up now.
+    stub.source.route.filters = { category: ['knitwear'] };
+    await flushPromises();
+
+    expect(stub.requests.at(-1)?.filters).toBeDefined();
+    expect(skeletonList(wrapper).exists()).toBe(false);
+    expect(cards(wrapper)).toHaveLength(2);
+    expect(gridList(wrapper).classes()).not.toContain('animate-eldra-pulse-soft');
+  });
+
+  it('drops the skeleton at once when the query turns out to need no read', async () => {
+    useFilterTimers();
+    document.documentElement.setAttribute(MARK, 'fabric');
+    const stub = createStub();
+    const wrapper = mountGrid(mock, { source: stub.source });
+    await wrapper.vm.$nextTick();
+    expect(skeletonList(wrapper).exists()).toBe(true);
+    const before = stub.requests.length;
+
+    // `?fabric=linen` on a store with no `fabric` option: nothing to adopt, nothing to read.
+    stub.source.route.filters = { fabric: ['linen'] };
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(0);
+    await wrapper.vm.$nextTick();
+
+    expect(stub.requests.length).toBe(before);
+    expect(skeletonList(wrapper).exists()).toBe(false);
+    expect(cards(wrapper).length).toBeGreaterThan(0);
+    vi.useRealTimers();
+  });
+
+  it('gives up waiting after the backstop, so a read that never answers cannot hold the skeleton', async () => {
+    useFilterTimers();
+    document.documentElement.setAttribute(MARK, 'category');
+    const wrapper = mountGrid(mock, { source: createStub().source });
+    await wrapper.vm.$nextTick();
+    expect(skeletonList(wrapper).exists()).toBe(true);
+
+    vi.advanceTimersByTime(10_000);
+    await wrapper.vm.$nextTick();
+    expect(skeletonList(wrapper).exists()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('never shows the arrival state on a page that was not marked', async () => {
+    const wrapper = mountGrid(mock);
+    await wrapper.vm.$nextTick();
+    expect(skeletonList(wrapper).exists()).toBe(false);
+    expect(cards(wrapper).length).toBeGreaterThan(0);
+  });
+});

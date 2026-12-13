@@ -52,6 +52,7 @@ import eldraTheme, {
   type ThemeManifestCapabilities,
 } from '@eldrajs/vite-plugin-theme';
 import type { LayoutBreakpoints } from '@eldrajs/theme-core/layout';
+import { listingQueryHeadScript } from '@eldrajs/theme-core/listing-query';
 import { catalogDocRouteRefs, listCatalogDocs, type CatalogRouteKind } from './runtime/catalog';
 import { resolveBuildTarget } from './buildTarget';
 import { addKitTranspile } from './kitTranspile';
@@ -880,6 +881,20 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         name: 'eldra-sdk-version',
         content: packageVersion(resolver.resolve('../package.json')),
       },
+    ];
+
+    // WS-2020: a prerendered page opened with a listing query (`?sort=…&price=…`) is marked before
+    // it paints, so a listing draws skeletons rather than the unfiltered list it is about to replace
+    // (`@eldrajs/theme-core/listing-query` holds the rule and the contract). First in the head and
+    // inline: it has to run before the body paints, and it does nothing on a page without one.
+    nuxt.options.app.head.script = [
+      {
+        key: 'eldra-listing-query',
+        innerHTML: listingQueryHeadScript(),
+        tagPosition: 'head',
+        tagPriority: 'critical',
+      },
+      ...(nuxt.options.app.head.script ?? []),
     ];
 
     // `eldra-theme manifest` (`manifestOnly`) stops here: none of the platform reads below shapes

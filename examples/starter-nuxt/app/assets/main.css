@@ -96,6 +96,42 @@
   animation: eldra-pulse-soft 1.4s ease-in-out infinite alternate;
 }
 
+/* Arriving at a prerendered listing with a query (WS-2020; the contract is
+   `@eldrajs/theme-core/listing-query`). The page is marked before it paints; while it is, a
+   listing's prerendered results (the unfiltered list, its count, its paging) are hidden and the
+   skeleton prerendered beside them is drawn over the same space, so the list about to be replaced
+   is never seen. The listing removes the mark once its app has mounted and shows its own loading
+   state from there.
+
+   Outside any layer on purpose: the arrival skeleton also carries the grid's own `grid` utility,
+   and an unlayered rule wins over a layered one, so it stays hidden on every unmarked page.
+
+   The 8s backstop is for a page whose app never loads: the results come back and the skeleton
+   goes, with no script involved. `visibility` animates discretely, so the change is a step at 8s. */
+[data-eldra-listing-arrival] {
+  display: none;
+}
+html[data-eldra-listing-query] [data-eldra-listing-arrival] {
+  display: grid;
+  position: absolute;
+  inset-inline: 0;
+  animation: eldra-listing-arrival-end 0s 8s forwards;
+}
+html[data-eldra-listing-query] [data-eldra-listing-results] {
+  visibility: hidden;
+  animation: eldra-listing-arrival-reveal 0s 8s forwards;
+}
+@keyframes eldra-listing-arrival-end {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes eldra-listing-arrival-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
 @layer base {
   body {
     @apply bg-background text-text text-body;
