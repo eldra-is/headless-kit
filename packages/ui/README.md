@@ -581,6 +581,7 @@ const { styles, placement, update } = useFloating(trigger, panel, {
   placement: 'auto', // 'auto' = below, flipping above when it does not fit; 'above' never flips
   offset: 4, // the gap in pixels
   matchWidth: true, // adds `minWidth` equal to the trigger's
+  // keepInView: true, // a panel too tall for either side slides back into the viewport, over the trigger if it must
 });
 ```
 
@@ -2212,7 +2213,9 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
   `12/13/2026` in English, any of `.`, `/`, `-` or a space between, a two-digit year as 20xx, a
   pasted ISO date in any locale), and Arrow Up and Down step the day, month, year, hour or minute
   under the caret. Text that is not a date, or is outside `min`/`max` (or a range end before its
-  start), marks the field invalid and emits nothing. The calendar button opens `DateCalendar` in a
+  start), marks the field invalid and emits nothing; `update:valid` (on every change and once on
+  mount, as `UnitInput`'s) says whether the text reads, and the exposed `isValid` and
+  `invalidReason` (`'notADate'` or `'outOfRange'`) say why. The calendar button opens `DateCalendar` in a
   non-modal `role="dialog"` popup through `usePopover` (so it is teleported into a modal `<dialog>`
   the field sits in), Alt+Arrow Down opens it from the field, and Escape closes it, returns focus to
   the button and is consumed so the `<dialog>` stays open. `inline` shows the calendar under the
@@ -2220,9 +2223,14 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
   `Date` or an ISO string), else follows `valueFormat`; a partial range is `[start, null]`. In a
   range the end field is disabled until the start reads as a date, and the two fields are a
   `role="group"` named by the field's label. `name` posts the ISO value through hidden inputs.
-  `DateCalendar` is exported on its own too, a month grid that reports picks and holds no value,
-  and `parseDateText`/`formatDateText` are the field's own reading and writing, for a validation
-  rule that has to agree with it.
+  `DateCalendar` is exported on its own too, a month grid bound with `v-model` (single) or
+  `v-model:range` (range), beside its `select` and `rangeSelect` events. It takes `CalendarDate`s,
+  a plain `{ year, month, day }` with `month` 1 to 12, never a `Date` or a string: build one from a
+  `Date`'s `getFullYear()`, `getMonth() + 1` and `getDate()`, or read one from text with
+  `parseDateText(text, locale)?.date`. Today is the browser's, never the server's: the server marks
+  no day as today, and a calendar with no date to show (no value, no `focusDate`) renders its days
+  once mounted, behind a placeholder of the grid's size. `parseDateText`/`formatDateText` are the
+  field's own reading and writing, for a validation rule that has to agree with it.
 
 ## Deviations
 

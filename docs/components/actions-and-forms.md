@@ -358,7 +358,7 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 
 | Prop            | Default          | What it does                                                                                                                                             |
 | --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`       | `null`           | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. Emptying a range's start gives `[null, end]`, so handle a null start. |
+| `v-model`       | `undefined`      | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. Emptying a range's start gives `[null, end]`, so handle a null start. |
 | `mode`          | `'single'`       | `single` for one date, `range` for a start and an end.                                                                                                   |
 | `time`          | `false`          | Adds a time of day, typed after the date (`13.12.2026 09:30`).                                                                                           |
 | `valueFormat`   | `'date'`         | What a new value is when none was given: a `Date`, or an ISO string with `'iso'`.                                                                        |
@@ -367,15 +367,36 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 | `inline`        | `false`          | Shows the calendar under the field instead of in a popup.                                                                                                |
 | `autoApply`     | `true`           | A pick applies at once. With `false` the calendar has Apply and Cancel.                                                                                  |
 | `clearable`     | `false`          | Shows a button that empties the field.                                                                                                                   |
+| `disabled`      | `false`          | Turns off the fields, the buttons and the calendar.                                                                                                      |
+| `readonly`      | `false`          | The date shows and can be selected but not changed, and the calendar does not open.                                                                      |
+| `loading`       | `false`          | Marks the field busy and shows a spinner in the calendar button.                                                                                         |
 | `weekStart`     | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                                                                                           |
 | `locale`        | the app's locale | The order dates are typed in, and the language of the month and day names.                                                                               |
 | `name`          | none             | Posts the date with a form, as an ISO string.                                                                                                            |
 | `size`          | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                                                                                                  |
-| `@text-invalid` | none             | Emitted with `true` when typed text cannot be read (or is outside `min`/`max`), and `false` when it can again.                                           |
+| `placement`     | `'bottom-start'` | Where the calendar opens, next to the field. Read once.                                                                                                  |
+| `teleport`      | `true`           | Where the calendar popup is rendered: `true` for the page (or the dialog the field is in), a selector, or `false` to keep it in place. Read once.        |
+| `classes`       | none             | Classes for the parts: `field`, `control`, `calendarButton`, `clearButton`, `panel` and `actions`.                                                       |
+| `@update:valid` | none             | Emitted once on mount and whenever it changes: `false` while typed text cannot be read or is outside `min`/`max`, `true` when it can.                    |
 
 ::: tip
 The value keeps the type you give it: a `Date` comes back as a `Date`, a string as a string. Arrow Up and Down change the day, month or year under the cursor.
 :::
+
+An `inline` calendar always applies a pick at once: it has no Apply or Cancel, whatever `autoApply` says. An `inline` range has no calendar button, so `loading` marks it busy but shows no spinner.
+
+`DateCalendar` is the calendar on its own, for a picker of your own (inside a `Popover`, say). Bind `v-model` for one date or `v-model:range` with `mode="range"`. It takes and gives a `CalendarDate`, `{ year, month, day }` with the month from 1 to 12, never a `Date` or a string, so a day never moves with the time zone. Build one from a `Date` or read one from text with `parseDateText`:
+
+```ts
+import { parseDateText, type CalendarDate } from '@eldrajs/ui';
+
+const fromDate = (d: Date): CalendarDate => ({
+  year: d.getFullYear(),
+  month: d.getMonth() + 1,
+  day: d.getDate(),
+});
+const typed = parseDateText('13.12.2026', 'is-IS')?.date;
+```
 
 ## QuantityStepper
 
