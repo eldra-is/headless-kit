@@ -10,6 +10,7 @@ import {
   Checkbox,
   CheckboxGroup,
   CurrencyInput,
+  DatePicker,
   FieldWrapper,
   FormLayout,
   Input,
@@ -38,6 +39,10 @@ const giftNote = ref('');
 // UnitInput and CurrencyInput
 const weight = ref<number | null>(0.45);
 const giftCard = ref<number | null>(5000);
+
+// DatePicker
+const delivery = ref<string | null>('2026-12-18');
+const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 
 // QuantityStepper
 const quantity = ref(1);
@@ -313,6 +318,62 @@ const giftCard = ref<number | null>(5000);
 
 ::: tip
 The value is the amount people read: `5000` is 5.000 kr. It is not in minor units like `Price` takes.
+:::
+
+## DatePicker
+
+A date field. People type the date in their own order (`13.12.2026` in Icelandic, `12/13/2026` in English) or pick it from the calendar button. It can also take a time of day, or a range with a start and an end.
+
+<div class="eldra-demo">
+  <div style="width: 16rem">
+    <FieldWrapper label="Delivery date">
+      <DatePicker v-model="delivery" locale="is-IS" min="2026-12-14" clearable />
+    </FieldWrapper>
+  </div>
+  <div style="width: 24rem">
+    <FieldWrapper label="Stay">
+      <DatePicker v-model="stay" mode="range" :months="2" locale="is-IS" />
+    </FieldWrapper>
+  </div>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { DatePicker, FieldWrapper } from '@eldrajs/ui';
+
+const delivery = ref<string | null>('2026-12-18');
+const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
+</script>
+
+<template>
+  <FieldWrapper label="Delivery date">
+    <DatePicker v-model="delivery" locale="is-IS" min="2026-12-14" clearable />
+  </FieldWrapper>
+  <FieldWrapper label="Stay">
+    <DatePicker v-model="stay" mode="range" :months="2" locale="is-IS" />
+  </FieldWrapper>
+</template>
+```
+
+| Prop          | Default          | What it does                                                                       |
+| ------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| `v-model`     | `null`           | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. |
+| `mode`        | `'single'`       | `single` for one date, `range` for a start and an end.                             |
+| `time`        | `false`          | Adds a time of day, typed after the date (`13.12.2026 09:30`).                     |
+| `valueFormat` | `'date'`         | What a new value is when none was given: a `Date`, or an ISO string with `'iso'`.  |
+| `min` / `max` | none             | The earliest and latest date. A date outside them cannot be typed or picked.       |
+| `months`      | `1`              | How many months the calendar shows side by side.                                   |
+| `inline`      | `false`          | Shows the calendar under the field instead of in a popup.                          |
+| `autoApply`   | `true`           | A pick applies at once. With `false` the calendar has Apply and Cancel.            |
+| `clearable`   | `false`          | Shows a button that empties the field.                                             |
+| `weekStart`   | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                     |
+| `locale`      | the app's locale | The order dates are typed in, and the language of the month and day names.         |
+| `name`        | none             | Posts the date with a form, as an ISO string.                                      |
+| `size`        | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                            |
+
+::: tip
+The value keeps the type you give it: a `Date` comes back as a `Date`, a string as a string. Arrow Up and Down change the day, month or year under the cursor.
 :::
 
 ## QuantityStepper

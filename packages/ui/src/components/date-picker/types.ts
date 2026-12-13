@@ -1,3 +1,4 @@
+import type { FloatingPlacement } from '../../composables/useFloating';
 import type { UiMessages } from '../../messages/en-US';
 import type { CalendarDate } from './dateMath';
 
@@ -44,4 +45,75 @@ export interface DateCalendarProps {
   messages?: Partial<UiMessages>;
   /** Per-part classes, appended to the part's own. Style the root with `class` or `classes.root`. */
   classes?: Partial<Record<DateCalendarPart, string>>;
+}
+
+/** A date as `DatePicker` takes and gives it: a `Date`, or an ISO string (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`). */
+export type DateValue = Date | string;
+
+/** A range's two ends, as `DatePicker` takes and gives it. A partial range is `[start, null]`. */
+export type DateRangeValue = [DateValue | null, DateValue | null];
+
+/** The parts a consumer can restyle through `DatePicker`'s `classes`. */
+export type DatePickerPart =
+  | 'field'
+  | 'control'
+  | 'calendarButton'
+  | 'clearButton'
+  | 'panel'
+  | 'actions';
+
+export interface DatePickerProps {
+  /**
+   * The value (two-way): a date, or in `range` mode `[start, end]`. The value given keeps its type
+   * (a `Date` in, a `Date` out; a string in, a string out); with no value yet, `valueFormat` decides.
+   */
+  modelValue?: DateValue | DateRangeValue | null;
+  /** `single` (the default) is one date; `range` is a start and an end. */
+  mode?: 'single' | 'range';
+  /** Adds a time of day (`HH:mm`), typed after the date. */
+  time?: boolean;
+  /** What a new value is when none was given: `'date'` (the default) a `Date`, `'iso'` a string. */
+  valueFormat?: 'date' | 'iso';
+  /** How many months the calendar shows side by side. Defaults to `1`. */
+  months?: 1 | 2;
+  /** Shows the calendar under the field, with no popup and no calendar button. */
+  inline?: boolean;
+  /** The earliest date that can be typed or picked. */
+  min?: DateValue | null;
+  /** The latest date that can be typed or picked. */
+  max?: DateValue | null;
+  /** The first day of the week: `0` Sunday to `6` Saturday. Defaults to `1`, Monday. */
+  weekStart?: number;
+  /** The locale dates are written and read in. Defaults to `useEldraUiLocale()`. */
+  locale?: string;
+  /** Picking in the calendar applies at once (the default). `false` adds Apply and Cancel. */
+  autoApply?: boolean;
+  /** Shows a clear button while there is a value. */
+  clearable?: boolean;
+  /** Native `disabled` on every part. */
+  disabled?: boolean;
+  /** The value shows and can be selected but not changed; the calendar does not open. */
+  readonly?: boolean;
+  /** The value is loading: `aria-busy` on the field and a spinner in the calendar button. */
+  loading?: boolean;
+  /** Marks the field in error. Comes from the `FieldWrapper` otherwise. */
+  invalid?: boolean;
+  /** Native `required`. Comes from the `FieldWrapper` otherwise. */
+  required?: boolean;
+  /** The (start) input's id. Comes from the `FieldWrapper` otherwise. */
+  id?: string;
+  /** A form field name: a hidden input posts the ISO value (two, both with this name, for a range). */
+  name?: string;
+  /** `aria-describedby` ids, added to the `FieldWrapper`'s. */
+  describedBy?: string;
+  /** Where the calendar opens. Defaults to `'bottom-start'`. Read once. */
+  placement?: FloatingPlacement;
+  /** Where the calendar panel is rendered (`usePopover`'s `teleport`). Defaults to `true`. Read once. */
+  teleport?: boolean | string;
+  /** `Input`'s heights. Defaults to `'md'`. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Overrides for the component's own text. */
+  messages?: Partial<UiMessages>;
+  /** Per-part classes, appended to the part's own. Style the root with `class`. */
+  classes?: Partial<Record<DatePickerPart, string>>;
 }

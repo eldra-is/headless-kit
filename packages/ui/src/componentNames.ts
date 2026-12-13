@@ -35,6 +35,8 @@ export const componentNames = [
   'ContentCard',
   'CurrencyInput',
   'CurrencyPicker',
+  'DateCalendar',
+  'DatePicker',
   'Dialog',
   'Drawer',
   'EditorPlaceholder',

@@ -1,6 +1,8 @@
 import { dateTimeFormat } from '@eldrajs/sdk/format/date';
 import { addMonths, daysInMonth, isValidDate, type CalendarDate, type TimeOfDay } from './dateMath';
 
+export type { CalendarDate };
+
 export type DateSegment = 'day' | 'month' | 'year';
 export type DateOrder = DateSegment[];
 export type TextSegment = DateSegment | 'hour' | 'minute';

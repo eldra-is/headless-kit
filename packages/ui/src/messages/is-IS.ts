@@ -255,6 +255,12 @@ export const isIS: UiMessages = {
   datePickerToday: 'Í dag',
   datePickerChooseMonth: 'Mánuður',
   datePickerChooseYear: 'Ár',
+  datePickerOpenCalendar: 'Opna dagatal',
+  datePickerDialog: 'Veldu dagsetningu',
+  datePickerApply: 'Nota',
+  datePickerCancel: 'Hætta við',
+  datePickerStart: 'Frá',
+  datePickerEnd: 'Til',
 };
 
 export default isIS;

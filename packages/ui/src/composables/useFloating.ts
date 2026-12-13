@@ -67,6 +67,13 @@ export interface UseFloatingOptions {
   /** Override the flipping that the placement implies: on for `auto`, off for `above`. */
   flip?: boolean;
   /**
+   * Keep a panel taller (or wider) than the room on either side of the reference inside the
+   * viewport, by sliding it along the other axis too, over the reference if it has to. Default
+   * `false`: only the main axis is kept in view, so such a panel runs off the edge. A calendar in a
+   * centred dialog on a short screen is what this is for.
+   */
+  keepInView?: boolean;
+  /**
    * Which coordinate space the returned `top`/`left` are in, and the `position` they come with.
    * Default `'absolute'` — the panel is positioned against its nearest positioned ancestor, which
    * is what a panel rendered inside its own control needs.
@@ -154,7 +161,9 @@ export function useFloating(
   const middleware = computed<Middleware[]>(() => {
     const list: Middleware[] = [offset(toValue(options.offset) ?? 4)];
     if (options.flip ?? resolved.value.flip) list.push(flip());
-    list.push(shift({ padding: toValue(options.padding) ?? 8 }));
+    list.push(
+      shift({ padding: toValue(options.padding) ?? 8, crossAxis: options.keepInView === true })
+    );
     if (matchWidth) {
       list.push(
         size({

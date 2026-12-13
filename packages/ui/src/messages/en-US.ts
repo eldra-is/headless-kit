@@ -622,6 +622,18 @@ export const enUS = {
   datePickerChooseMonth: 'Month',
   /** `DateCalendar`: the year select's accessible name. */
   datePickerChooseYear: 'Year',
+  /** `DatePicker`: the button that opens the calendar. */
+  datePickerOpenCalendar: 'Open calendar',
+  /** `DatePicker`: the calendar popup's accessible name. */
+  datePickerDialog: 'Choose a date',
+  /** `DatePicker` with `autoApply: false`: the button that applies the dates picked. */
+  datePickerApply: 'Apply',
+  /** `DatePicker` with `autoApply: false`: the button that closes without applying them. */
+  datePickerCancel: 'Cancel',
+  /** `DatePicker` in `range` mode: the start field's name. */
+  datePickerStart: 'From',
+  /** `DatePicker` in `range` mode: the end field's name. */
+  datePickerEnd: 'To',
 };
 
 /**

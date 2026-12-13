@@ -49,6 +49,8 @@ export interface UsePopoverOptions {
   returnFocus?: boolean | (() => boolean);
   /** Give the panel a `minWidth` equal to the control's — and, under `'exact'`, a `maxWidth` too. */
   matchWidth?: boolean | 'exact';
+  /** Passed to `useFloating`: keep a panel too tall for either side in the viewport. Default `false`. */
+  keepInView?: boolean;
   /**
    * Where the panel is rendered. Read once.
    *
@@ -311,6 +313,7 @@ export function usePopover(options: UsePopoverOptions): UsePopoverReturn {
     offset: options.offset,
     padding: options.padding,
     matchWidth: options.matchWidth,
+    keepInView: options.keepInView,
     // A teleported panel has left its control's positioning context behind, so the viewport is the
     // only frame both elements still share. `autoUpdate` observes the reference's scroll ancestors
     // either way, so the panel follows a trigger that scrolls under it.

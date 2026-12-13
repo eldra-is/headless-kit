@@ -34,3 +34,16 @@ export const CHEVRON_LEFT_PATHS = ['M15 6l-6 6l6 6'];
 
 /** `chevron-right`: `DateCalendar`'s next month. */
 export const CHEVRON_RIGHT_PATHS = ['M9 6l6 6l-6 6'];
+
+/** `calendar`: `DatePicker`'s calendar button. */
+export const CALENDAR_PATHS = [
+  'M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12',
+  'M16 3v4',
+  'M8 3v4',
+  'M4 11h16',
+  'M11 15h1',
+  'M12 15v3',
+];
+
+/** `x`: `DatePicker`'s clear button (the glyph `Input`'s clear button draws). */
+export const X_PATHS = ['M18 6l-12 12', 'M6 6l12 12'];
