@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.10](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.9...vite-plugin-theme-v0.4.10) (2026-12-13)
+
+
+### Features
+
+* **theme-nuxt,vite-plugin-theme:** WS-1946 pages only some visitors may see ([#286](https://github.com/eldra-is/headless-kit/issues/286)) ([9b81f7f](https://github.com/eldra-is/headless-kit/commit/9b81f7fa288e77911df3ac50761af669cd906caa))
+* **vite-plugin-theme,theme-nuxt:** WS-1950 dataTypeSeeds, the data types a theme gives its shop ([#284](https://github.com/eldra-is/headless-kit/issues/284)) ([60d268d](https://github.com/eldra-is/headless-kit/commit/60d268d50fabd1ec009ee0eae093e3a207fde0be))
+
 ## [0.4.9](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.8...vite-plugin-theme-v0.4.9) (2026-12-12)
 
 
