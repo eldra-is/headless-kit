@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.25](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.24...theme-nuxt-v0.5.25) (2026-12-13)
+
+
+### Bug Fixes
+
+* **theme-nuxt:** WS-1994 a click onto a protected page goes through the site's router ([#291](https://github.com/eldra-is/headless-kit/issues/291)) ([9c1e2ff](https://github.com/eldra-is/headless-kit/commit/9c1e2ff3c772a048f1d4f73511d23a9539fbaf50))
+
 ## [0.5.24](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.23...theme-nuxt-v0.5.24) (2026-12-13)
 
 
