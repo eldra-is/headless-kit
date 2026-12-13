@@ -50,7 +50,7 @@ export interface UsePopoverOptions {
   /** Give the panel a `minWidth` equal to the control's — and, under `'exact'`, a `maxWidth` too. */
   matchWidth?: boolean | 'exact';
   /** Passed to `useFloating`: keep a panel too tall for either side in the viewport. Default `false`. */
-  keepInView?: boolean;
+  keepInView?: MaybeRefOrGetter<boolean | undefined>;
   /**
    * Where the panel is rendered. Read once.
    *

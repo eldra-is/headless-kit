@@ -75,6 +75,11 @@ async function blur(input: HTMLInputElement): Promise<void> {
   await nextTick();
 }
 
+async function clickAction(label: string): Promise<void> {
+  [...panel()!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!.click();
+  await flushPromises();
+}
+
 async function openCalendar(): Promise<void> {
   calendarButton()!.click();
   await flushPromises();
@@ -386,25 +391,25 @@ describe('DatePicker: the calendar popup', () => {
     expect(wrapper.emitted('open')).toHaveLength(1);
   });
 
-  it('applies a picked day at once, closes, and returns focus to the button', async () => {
+  it('applies a picked day at once, closes, and returns focus to the field', async () => {
     const wrapper = mountPicker({ valueFormat: 'iso' });
     await openCalendar();
     day('2026-12-24').click();
     await flushPromises();
     expect(emitted(wrapper)).toEqual(['2026-12-24']);
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(calendarButton());
+    expect(document.activeElement).toBe(startInput());
     expect(startInput().value).toBe('24.12.2026');
     expect(wrapper.emitted('close')).toHaveLength(1);
   });
 
-  it('closes once on Escape, consumes the key, and returns focus to the button', async () => {
+  it('closes once on Escape, consumes the key, and returns focus to the field', async () => {
     const wrapper = mountPicker();
     await openCalendar();
     const event = await key(document.activeElement!, 'Escape');
     expect(event.defaultPrevented).toBe(true);
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(calendarButton());
+    expect(document.activeElement).toBe(startInput());
     expect(wrapper.emitted('close')).toHaveLength(1);
     expect(emitted(wrapper)).toBeUndefined();
   });
@@ -420,6 +425,9 @@ describe('DatePicker: the calendar popup', () => {
     const wrapper = mountPicker({ modelValue: '2026-12-13T09:05', time: true });
     await openCalendar();
     day('2026-12-14').click();
+    await flushPromises();
+    expect(emitted(wrapper)).toBeUndefined();
+    panel()!.querySelector<HTMLButtonElement>('[data-part="actions"] button:last-child')!.click();
     await flushPromises();
     expect(emitted(wrapper)).toEqual(['2026-12-14T09:05']);
   });
@@ -444,6 +452,50 @@ describe('DatePicker: the calendar popup', () => {
 });
 
 describe('DatePicker: Apply and Cancel', () => {
+  const MODES = {
+    single: {},
+    range: { mode: 'range' },
+    dateTime: { time: true },
+    time: { mode: 'time' },
+  } as const;
+  const cases = (Object.keys(MODES) as (keyof typeof MODES)[]).flatMap((mode) =>
+    [true, false].flatMap((autoApply) =>
+      [false, true].map((inline) => ({
+        mode,
+        autoApply,
+        inline,
+        shows: inline ? !autoApply : !autoApply || mode === 'dateTime' || mode === 'time',
+      }))
+    )
+  );
+
+  it.each(cases)(
+    '$mode, autoApply $autoApply, inline $inline: the row shows $shows',
+    async ({ mode, autoApply, inline, shows }) => {
+      mountPicker({ ...MODES[mode], autoApply, inline });
+      if (!inline) await openCalendar();
+      expect(panel()).not.toBeNull();
+      expect(document.querySelector('[data-part="actions"]') !== null).toBe(shows);
+    }
+  );
+
+  it.each([
+    ['Cancel', async () => clickAction('Hætta við')],
+    ['Escape', async () => void (await key(document.activeElement!, 'Escape'))],
+  ])('%s drops the pick and leaves the value as the panel found it', async (_, leave) => {
+    const wrapper = mountPicker({ valueFormat: 'iso', modelValue: '2026-12-13T09:05', time: true });
+    await openCalendar();
+    day('2026-12-24').click();
+    await flushPromises();
+    await leave();
+    expect(panel()).toBeNull();
+    expect(emitted(wrapper)).toBeUndefined();
+    expect(startInput().value).toBe('13.12.2026 09:05');
+    expect(document.activeElement).toBe(startInput());
+    await openCalendar();
+    expect(day('2026-12-13').parentElement!.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('holds a pick until Apply', async () => {
     const wrapper = mountPicker({ valueFormat: 'iso', autoApply: false });
     await openCalendar();
@@ -458,7 +510,7 @@ describe('DatePicker: Apply and Cancel', () => {
     await flushPromises();
     expect(emitted(wrapper)).toEqual(['2026-12-24']);
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(calendarButton());
+    expect(document.activeElement).toBe(startInput());
   });
 
   it('drops a pick on Cancel', async () => {
@@ -473,7 +525,7 @@ describe('DatePicker: Apply and Cancel', () => {
     await flushPromises();
     expect(emitted(wrapper)).toBeUndefined();
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(calendarButton());
+    expect(document.activeElement).toBe(startInput());
   });
 
   it('puts the buttons in the actions part', async () => {
@@ -628,6 +680,7 @@ describe('DatePicker: states', () => {
 
   it('emits focus once on the way in and blur once on the way out', async () => {
     const wrapper = mountPicker();
+    tick();
     startInput().focus();
     await flushPromises();
     calendarButton()!.focus();

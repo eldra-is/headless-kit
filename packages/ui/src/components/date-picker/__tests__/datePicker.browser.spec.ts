@@ -116,7 +116,7 @@ const activeDescription = (page: Page) =>
     const dialog = document.querySelector('dialog[open]')!;
     const panel = document.querySelector('[role="dialog"][aria-label="Choose a date"]');
     return {
-      part: el.dataset.part ?? el.tagName,
+      part: el.dataset.part || el.id || el.tagName,
       inDialog: dialog.contains(el),
       inPanel: panel?.contains(el) ?? false,
     };
@@ -162,14 +162,14 @@ describe('DatePicker inside an open modal <dialog>', { timeout: 30_000 }, () => 
         )
       ).toBe('2026-12-24');
       expect(await page.inputValue('input[data-part="control"]')).toBe('12/24/2026');
-      expect((await activeDescription(page)).part).toBe('calendarButton');
+      expect((await activeDescription(page)).part).toBe('control');
       expect(await page.evaluate(() => document.querySelector('dialog')!.open)).toBe(true);
     } finally {
       await page.close();
     }
   });
 
-  it('closes the panel and not the dialog on Escape, with focus back on the button', async () => {
+  it('closes the panel and not the dialog on Escape, with focus back on the field', async () => {
     const page = await openPage();
     try {
       await page.click('[data-part="calendarButton"]');
@@ -178,7 +178,8 @@ describe('DatePicker inside an open modal <dialog>', { timeout: 30_000 }, () => 
       await page.keyboard.press('Escape');
       await page.waitForSelector(PANEL, { state: 'detached' });
       expect(await page.evaluate(() => document.querySelector('dialog')!.open)).toBe(true);
-      expect((await activeDescription(page)).part).toBe('calendarButton');
+      expect((await activeDescription(page)).part).toBe('control');
+      expect(await page.$(PANEL)).toBeNull();
 
       // A second Escape is the dialog's.
       await page.keyboard.press('Escape');
@@ -194,20 +195,24 @@ describe('DatePicker inside an open modal <dialog>', { timeout: 30_000 }, () => 
       await page.click('[data-part="calendarButton"]');
       await page.waitForSelector(PANEL);
       const walk = [];
+      let closedAfterFirst = false;
       for (let i = 0; i < 8; i++) {
         await page.keyboard.press('Tab');
         walk.push(await activeDescription(page));
+        if (i === 0) closedAfterFirst = (await page.$(PANEL)) === null;
       }
       // Every stop is inside the dialog; the page behind it is never reached. `BODY` is Chromium's
       // own wrap point at the end of a modal dialog's walk (the browser's UI), not the page.
       expect(walk.filter((stop) => !stop.inDialog && stop.part !== 'BODY')).toEqual([]);
-      // The day is the panel's last stop: Tab out of it closes the panel and puts focus back on
-      // the calendar button rather than letting it fall out of the dialog.
-      expect(walk[0]).toMatchObject({ part: 'calendarButton', inPanel: false });
-      expect(await page.$(PANEL)).toBeNull();
+      // The day is the panel's last stop: Tab out of it closes the panel and moves on to the
+      // dialog's next stop after the picker, never out of the dialog or onto <body>.
+      expect(walk[0]).toMatchObject({ part: 'save', inDialog: true, inPanel: false });
+      expect(closedAfterFirst).toBe(true);
+      // Round to the field again, whose focus opens the panel once more (`openOnFocus`).
+      await page.keyboard.press('Escape');
 
       // Backwards from the day: next month, the year, the month, previous month, then out of the
-      // panel's first stop onto the calendar button, its trigger (`usePopover`'s `tabRedirect`).
+      // panel's first stop onto the field's last, its clear button (`usePopover`'s `tabRedirect`).
       await page.click('[data-part="calendarButton"]');
       await page.waitForSelector(PANEL);
       const back = [];
@@ -215,13 +220,7 @@ describe('DatePicker inside an open modal <dialog>', { timeout: 30_000 }, () => 
         await page.keyboard.press('Shift+Tab');
         back.push(await activeDescription(page));
       }
-      expect(back.map((stop) => stop.part)).toEqual([
-        'nav',
-        'year',
-        'month',
-        'nav',
-        'calendarButton',
-      ]);
+      expect(back.map((stop) => stop.part)).toEqual(['nav', 'year', 'month', 'nav', 'clearButton']);
       expect(back.slice(0, 4).every((stop) => stop.inPanel)).toBe(true);
     } finally {
       await page.close();

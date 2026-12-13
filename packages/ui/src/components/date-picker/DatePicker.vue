@@ -7,6 +7,7 @@ import { CALENDAR_UP_PATHS, CLOCK_PATHS } from '../../icons/paths';
 import { joinIds, useUiId } from '../../utils/id';
 import Button from '../button/Button.vue';
 import { FIELD_KEY } from '../field-wrapper/context';
+import { FOCUSABLE as TAB_STOP, OVERLAY_OWNER_ATTRIBUTE } from '../../composables/useOverlay';
 import { usePopover } from '../select/usePopover';
 import Spinner from '../spinner/Spinner.vue';
 import {
@@ -45,14 +46,20 @@ import {
 
 /**
  * A date, a range, a date and time, or a time, typed in segments or picked from a panel. Each
- * date is a segmented `Input`; the calendar button at its start opens the panel in a non-modal
- * popup through `usePopover`, which teleports it into a modal `<dialog>` the field sits in. The
- * panel is `DateCalendar`, a button to the time view when `time` is on, and Cancel and Apply when
- * `autoApply` is off. `inline` renders the panel alone.
+ * date is a segmented `Input`; focusing it (unless `openOnFocus` is off), its calendar button or
+ * `Alt+ArrowDown` opens the panel in a non-modal popup through `usePopover`, which teleports it
+ * into a modal `<dialog>` the field sits in. The panel is `DateCalendar`, a button to the time view
+ * when `time` is on, and Cancel and Apply wherever a pick does not finish (`showsActions`).
+ * `inline` renders the panel alone.
  *
- * Escape belongs to `usePopover` alone, once the month, year, hour and minute grids (which consume
- * it to close themselves) are shut: its document listener closes the panel, returns focus to the
- * calendar button and consumes the key (so a `<dialog>` around the field stays open).
+ * The whole field belongs to the popup (`data-eldra-overlay-owner`): a press in it does not close
+ * the panel, and `Tab` walks the field's stops, then the panel's, then out to whatever follows the
+ * picker, closing the panel. Escape belongs to `usePopover` alone, once the month, year, hour and
+ * minute grids (which consume it to close themselves) are shut: it closes the panel, returns focus
+ * to the field and consumes the key (so a `<dialog>` around the field stays open). While Cancel and
+ * Apply show, the panel holds its picks until Apply, so every other way out (Cancel, Escape, `Tab`
+ * out, a press outside) leaves the value as the panel found it. Text typed into the field is the
+ * field's own edit, committed as it always is, and the panel follows it.
  */
 
 defineOptions({ inheritAttrs: false });
@@ -72,6 +79,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   weekStart: 1,
   locale: undefined,
   autoApply: true,
+  openOnFocus: true,
   clearable: false,
   disabled: false,
   readonly: false,
@@ -242,13 +250,20 @@ function clear(index: number): void {
 const MIDNIGHT: TimeOfDay = { hour: 0, minute: 0 };
 const rootRef = ref<HTMLElement | null>(null);
 const fieldRef = ref<HTMLElement | null>(null);
-const buttons: (HTMLElement | null)[] = [null, null];
-const buttonRef = ref<HTMLElement | null>(null);
-const setButton = (index: number) => (button: unknown) => {
-  buttons[index] = (button as { $el?: HTMLElement } | null)?.$el ?? null;
-  if (index === 0 || !buttonRef.value) buttonRef.value = buttons[0] ?? buttons[1] ?? null;
-};
+/** The input focus goes back to when the panel closes: the field it was opened from. */
+const triggerRef = ref<HTMLElement | null>(null);
+const inputOf = (index: number): HTMLElement | null =>
+  fieldRef.value?.querySelectorAll<HTMLElement>('input')[index] ?? null;
+/** What the panel opens under: the field it was opened from, so a range's end opens under the end. */
+const anchorRef = computed<HTMLElement | null>(
+  () => triggerRef.value?.closest<HTMLElement>('[data-date-field]') ?? fieldRef.value
+);
+onMounted(() => {
+  triggerRef.value = inputOf(0);
+});
 const panelRef = ref<HTMLElement | null>(null);
+/** Whether focus is in the panel: only then may it slide over the field to stay in view (2.4.11). */
+const focusInPanel = ref(false);
 const calendarRef = ref<InstanceType<typeof DateCalendar> | null>(null);
 
 /** What the open panel shows as picked; applied at once unless `autoApply` is off. */
@@ -305,14 +320,15 @@ const {
   open: openPopover,
   close: closePopover,
 } = usePopover({
-  trigger: buttonRef,
+  trigger: triggerRef,
   content: panelRef,
-  anchor: fieldRef,
+  anchor: anchorRef,
   canOpen: () => !props.disabled && !props.readonly && !props.inline,
   placement: props.placement,
   teleport: props.teleport,
-  // The calendar is tall: on a short screen it covers the field rather than run off the edge.
-  keepInView: true,
+  // The calendar is tall: on a short screen it covers the field rather than run off the edge, but
+  // only once focus has left the field for the panel, so the field in focus is never covered.
+  keepInView: () => focusInPanel.value,
   tabRedirect: true,
   onOpen: () => {
     draft.value = draftFromValue();
@@ -321,15 +337,27 @@ const {
     timeGridOpen.value = false;
     emit('open');
   },
-  onClose: () => emit('close'),
+  onClose: () => {
+    focusInPanel.value = false;
+    // Focus coming back to the field as the panel closes must not open it again.
+    holdFocusOpen = true;
+    void nextTick(() => (holdFocusOpen = false));
+    emit('close');
+  },
   afterOpen: async () => {
+    if (openedFromField) {
+      openedFromField = false;
+      return;
+    }
     await nextTick();
     focusIntoPanel();
   },
 });
 
+/** Open the panel and move focus into it; already open (from the field), just move focus in. */
 async function open(): Promise<void> {
-  openPopover();
+  if (isOpen.value) focusIntoPanel();
+  else openPopover();
   await nextTick();
   await nextTick();
 }
@@ -339,17 +367,40 @@ function toggle(index: number): void {
     closePopover();
     return;
   }
-  buttonRef.value = buttons[index] ?? buttonRef.value;
+  triggerRef.value = inputOf(index) ?? triggerRef.value;
   void open();
 }
 
-const applies = computed(() => props.inline || props.autoApply);
+let openedFromField = false;
+let holdFocusOpen = false;
+/** Focus or a press in an input opens the panel on it, leaving focus where it is. */
+function openFromField(event: Event): void {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  triggerRef.value = input;
+  if (!props.openOnFocus || holdFocusOpen || isOpen.value) return;
+  openedFromField = true;
+  openPopover();
+  if (!isOpen.value) openedFromField = false;
+}
+
+/**
+ * Cancel and Apply show wherever a pick does not finish the value: with `autoApply` off, and in a
+ * popup for a date and time or a time alone, where picking a day leaves the time to set. A single
+ * date or a range with `autoApply` closes on the pick that completes it. Inline, nothing closes,
+ * so the row shows only when `autoApply` is off.
+ */
+const showsActions = computed(() =>
+  props.inline ? !props.autoApply : !props.autoApply || withTime.value || timeOnly.value
+);
+/** Whether a pick is written at once rather than held in the panel until Apply. */
+const applies = computed(() => !showsActions.value);
 const canPick = () => !props.disabled && !props.readonly;
 const pickedAt = (date: CalendarDate, index: number): PickedDate =>
   withTime.value ? { date, time: draftTimes.value[index] } : { date };
 
-/** A pick closes the popup unless there is a time still to set, or nothing applies yet. */
-const closesOnPick = computed(() => !props.inline && !withTime.value);
+/** A pick that is written at once closes the popup it was made in. */
+const closesOnPick = computed(() => !props.inline && applies.value);
 
 function onSelect(date: CalendarDate): void {
   if (!canPick()) return;
@@ -404,7 +455,70 @@ function apply(): void {
     commit([start ? pickedAt(start, 0) : null, end ? pickedAt(end, 1) : null]);
   else if (start) commit([pickedAt(start, 0)]);
   syncAfterWrite();
-  closePopover();
+  if (!props.inline) closePopover();
+}
+
+function cancel(): void {
+  if (!props.inline) {
+    closePopover();
+    return;
+  }
+  draft.value = draftFromValue();
+  draftTimes.value = timesFromValue(draftTimes.value[0]);
+}
+
+// A date typed into the field while the panel holds a pick: the panel follows the field.
+watch(
+  () => `${isoOf(ends.value[0] ?? null)}|${isoOf(ends.value[1] ?? null)}`,
+  () => {
+    if (!isOpen.value || applies.value) return;
+    draft.value = draftFromValue();
+    draftTimes.value = timesFromValue(draftTimes.value[0]);
+  }
+);
+
+/** The tab stops in `root`, in document order. */
+function tabStops(root: ParentNode): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(TAB_STOP)].filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.hasAttribute('disabled') &&
+      el.closest('[inert], [hidden], [aria-hidden="true"]') === null &&
+      el.getClientRects().length > 0
+  );
+}
+
+/**
+ * Where `Tab` goes from the panel's last stop: the first stop after the picker in the page (or in
+ * the modal `<dialog>` it sits in), wrapping to the first there is, never `<body>`.
+ */
+function stopAfterPicker(): HTMLElement | null {
+  const root = rootRef.value;
+  if (!root) return null;
+  let scope: ParentNode = document.body;
+  try {
+    scope = root.closest<HTMLElement>(':modal') ?? document.body;
+  } catch {
+    // No `:modal` support: no top layer to stay in.
+  }
+  const outside = tabStops(scope).filter(
+    (el) => !root.contains(el) && panelRef.value?.contains(el) !== true
+  );
+  const after = outside.find(
+    (el) => (root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  );
+  return after ?? outside[0] ?? null;
+}
+
+function onPanelKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)
+    return;
+  if (props.inline || !panelRef.value) return;
+  if (document.activeElement !== tabStops(panelRef.value).at(-1)) return;
+  event.preventDefault();
+  const next = stopAfterPicker();
+  closePopover(false);
+  (next ?? triggerRef.value)?.focus();
 }
 
 const calendarValue = computed(() => (applies.value ? draftFromValue() : draft.value));
@@ -457,6 +571,18 @@ function onFocusOut(event: FocusEvent): void {
   });
 }
 
+function onPanelFocusIn(event: FocusEvent): void {
+  focusInPanel.value = true;
+  onFocusIn(event);
+}
+
+function onPanelFocusOut(event: FocusEvent): void {
+  const next = event.relatedTarget;
+  if (!(next instanceof Node) || panelRef.value?.contains(next) !== true)
+    focusInPanel.value = false;
+  onFocusOut(event);
+}
+
 // --- classes -------------------------------------------------------------------------------------
 
 const fieldClass = computed(() => [isRange.value ? RANGE_FIELDS : FIELD, props.classes?.field]);
@@ -471,7 +597,7 @@ const panelLabel = computed(() =>
 defineExpose({
   /** Open the panel; resolves once focus is in it. */
   open,
-  /** Close the panel, returning focus to its button. */
+  /** Close the panel, returning focus to the field. While Cancel and Apply show, it cancels. */
   close: () => closePopover(),
   isOpen,
   /** Put every field's text back to the value's, dropping unreadable text (a form reset). */
@@ -503,10 +629,19 @@ defineExpose({
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
-    <div v-if="!inline" ref="fieldRef" data-part="field" :class="fieldClass">
+    <div
+      v-if="!inline"
+      ref="fieldRef"
+      data-part="field"
+      :class="fieldClass"
+      v-bind="{ [OVERLAY_OWNER_ATTRIBUTE]: panelId }"
+      @focusin="openFromField"
+      @click="openFromField"
+    >
       <div
         v-for="index in ends2"
         :key="index"
+        data-date-field
         class="eldra:flex eldra:min-w-0 eldra:flex-1 eldra:flex-col eldra:gap-1.5"
       >
         <label v-if="isRange" :for="index === 0 ? controlId : endId" :class="labelClass">
@@ -539,7 +674,6 @@ defineExpose({
         >
           <template v-if="showCalendarButton" #prefix>
             <DatePickerButton
-              :ref="setButton(index)"
               :id="index === 0 ? `${controlId}-calendar` : `${controlId}-end-calendar`"
               :icon="timeOnly ? 'clock' : 'calendar'"
               :label="timeOnly ? m.datePickerOpenTime : m.datePickerOpenCalendar"
@@ -594,8 +728,9 @@ defineExpose({
         :inert="(inline && disabled) || undefined"
         :class="panelClass"
         :style="inline ? undefined : panelStyle"
-        @focusin="onFocusIn"
-        @focusout="onFocusOut"
+        @focusin="onPanelFocusIn"
+        @focusout="onPanelFocusOut"
+        @keydown.capture="onPanelKeydown"
       >
         <div class="eldra:relative">
           <DateCalendar
@@ -662,8 +797,8 @@ defineExpose({
             />
           </button>
         </div>
-        <div v-if="!applies" data-part="actions" :class="actionsClass">
-          <Button variant="outline" type="button" class="eldra:flex-1" @click="closePopover()">
+        <div v-if="showsActions" data-part="actions" :class="actionsClass">
+          <Button variant="outline" type="button" class="eldra:flex-1" @click="cancel">
             {{ m.datePickerCancel }}
           </Button>
           <Button variant="primary" type="button" class="eldra:flex-1" @click="apply">

@@ -102,8 +102,18 @@ export interface DatePickerProps {
   weekStart?: number;
   /** The locale dates are written and read in. Defaults to `useEldraUiLocale()`. */
   locale?: string;
-  /** Picking in the calendar applies at once (the default). `false` adds Cancel and Apply. */
+  /**
+   * A pick that completes the value applies it and closes the popup (the default). `false` adds
+   * Cancel and Apply. Date and time, and a time alone, show Cancel and Apply in a popup whatever this
+   * says, because picking a day leaves the time to set; inline, they show only when this is `false`.
+   */
   autoApply?: boolean;
+  /**
+   * Focusing a field (a click or `Tab`) opens the popup, with focus left in the field; `Tab` then
+   * walks into the panel. Default `true`. `false` leaves opening to the calendar button and
+   * `Alt+ArrowDown`.
+   */
+  openOnFocus?: boolean;
   /** Shows a clear button while there is a value. */
   clearable?: boolean;
   /** Native `disabled` on every part. */
@@ -122,7 +132,10 @@ export interface DatePickerProps {
   name?: string;
   /** `aria-describedby` ids, added to the `FieldWrapper`'s. */
   describedBy?: string;
-  /** Where the calendar opens. Defaults to `'bottom-start'`. Read once. */
+  /**
+   * Where the calendar opens. Defaults to `'bottom-start'`: under the field it was opened from, from
+   * its start. Read once.
+   */
   placement?: FloatingPlacement;
   /** Where the calendar panel is rendered (`usePopover`'s `teleport`). Defaults to `true`. Read once. */
   teleport?: boolean | string;

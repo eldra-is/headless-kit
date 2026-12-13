@@ -84,6 +84,9 @@ async function key(name: string, target: Element = document.activeElement!, init
   return event;
 }
 
+const applyButton = () =>
+  document.querySelector<HTMLButtonElement>('[data-part="actions"] button:last-child')!;
+
 async function click(el: Element): Promise<void> {
   tick();
   (el as HTMLElement).click();
@@ -257,13 +260,17 @@ describe('DatePicker: the time view', () => {
     expect(byLabel('Mínúta, 05')).not.toBeNull();
   });
 
-  it('steps the hour and the minute with its buttons and the arrows, applying at once', async () => {
+  it('steps the hour and the minute with its buttons and the arrows, held until Apply', async () => {
     const wrapper = await openTime();
     await click(byLabel('Næsta klukkustund'));
     await click(byLabel('Fyrri mínúta'));
     await key('ArrowUp', byLabel('Mínúta, 04'));
-    expect(emitted(wrapper)).toEqual(['2026-12-13T10:05', '2026-12-13T10:04', '2026-12-13T10:05']);
+    await key('ArrowUp', byLabel('Mínúta, 05'));
+    expect(emitted(wrapper)).toBeUndefined();
     expect(panel()).not.toBeNull();
+    await click(applyButton());
+    expect(emitted(wrapper)).toEqual(['2026-12-13T10:06']);
+    expect(panel()).toBeNull();
   });
 
   it('picks an hour from its grid with the keyboard; Escape closes only the grid', async () => {
@@ -276,7 +283,7 @@ describe('DatePicker: the time view', () => {
     await key('ArrowDown');
     await key('ArrowRight');
     await key('Enter');
-    expect(emitted(wrapper)).toEqual(['2026-12-13T13:05']);
+    expect(emitted(wrapper)).toBeUndefined();
     expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(document.activeElement).toBe(byLabel('Klukkustund, 13'));
 
@@ -285,6 +292,8 @@ describe('DatePicker: the time view', () => {
     expect(event.defaultPrevented).toBe(true);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(panel()).not.toBeNull();
+    await click(applyButton());
+    expect(emitted(wrapper)).toEqual(['2026-12-13T13:05']);
   });
 
   it('closes an hour or minute grid from the button under the panel, which draws the only one', async () => {
@@ -310,9 +319,10 @@ describe('DatePicker: the time view', () => {
     mounted.splice(0).forEach((w) => w.unmount());
     const wrapper = await openTime({ minuteStep: 15, modelValue: '2026-12-13T09:00' });
     await click(byLabel('Næsta mínúta'));
-    expect(emitted(wrapper)).toEqual(['2026-12-13T09:15']);
+    expect(byLabel('Mínúta, 15')).not.toBeNull();
     await click(byLabel('Mínúta, 15'));
     expect(minutes()).toEqual(['00', '15', '30', '45']);
+    expect(emitted(wrapper)).toBeUndefined();
   });
 
   it('goes back to the calendar from the button under it', async () => {
@@ -348,8 +358,11 @@ describe('DatePicker: time mode', () => {
     expect(document.querySelector('[role="grid"]')).toBeNull();
     expect(document.activeElement).toBe(byLabel('Klukkustund, 22'));
     await click(byLabel('Næsta mínúta'));
+    expect(emitted(wrapper)).toBeUndefined();
+    await click(applyButton());
     expect(emitted(wrapper)).toEqual(['22:35']);
     expect(input().value).toBe('22:35');
+    expect(document.activeElement).toBe(input());
   });
 
   it('shows the time view alone inline', () => {

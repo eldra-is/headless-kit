@@ -24,10 +24,11 @@ import {
 } from './useFieldControl';
 
 // Vue casts an absent boolean prop to `false`, which would override `DatePicker`'s own `true`
-// defaults (`autoApply`, `teleport`) and the wrapper's `required`, so each is restated.
+// defaults (`autoApply`, `openOnFocus`, `teleport`) and the wrapper's `required`, so each is restated.
 const props = withDefaults(defineProps<FieldDatePickerProps>(), {
   ...FIELD_CHOICE_VALIDATION_DEFAULTS,
   autoApply: true,
+  openOnFocus: true,
   teleport: true,
   required: undefined,
 });
