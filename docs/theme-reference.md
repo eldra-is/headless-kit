@@ -894,11 +894,12 @@ serves the page or its `_payload.json`:
   revealed. Each such answer, and the protected page itself, is `Cache-Control: no-store`. A
   signed-out request for the page's `_payload.json` is a plain `401`: the page's script fetches
   that file, on a click or a prefetch, and cannot follow a sign-in.
-- A click never asks the router for the page, only for its data, so before a click lands on a
-  prerendered page `@eldrajs/theme-nuxt` asks the router for that page's `_payload.json` with a
-  `HEAD`. If the router will not serve it to this visitor, the page is loaded in full and the
-  router answers it as it would a reload: the sign-in, or the 404. A check that fails (offline)
-  lets the click through. Development and preview builds make no check.
+- A click never asks the router for the page, only for its data: Nuxt fetches the page's
+  `_payload.json` on every click to a prerendered page (or joins the fetch it started for a link
+  in view). `@eldrajs/theme-nuxt` reads what the router answered that fetch, and when it was a
+  refusal it loads the page in full, so the router answers it as it would a reload: the sign-in,
+  or the 404. It sends no request of its own, so a click costs what it always did. A fetch that
+  fails (offline) lets the click through.
 - A protected address is left out of `sitemap.xml`, and Core keeps the page out of the shop's
   search.
 

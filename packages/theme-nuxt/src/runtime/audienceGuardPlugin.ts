@@ -1,31 +1,21 @@
-import { defineNuxtPlugin, isPrerendered, useRouter, useRuntimeConfig } from 'nuxt/app';
-import { installAudienceGuard } from './audienceGuard';
+import { defineNuxtPlugin, useRouter, useRuntimeConfig } from 'nuxt/app';
+import { installAudienceGuard, watchPayloadFetches } from './audienceGuard';
 
-/** A click onto a page the router guards is checked first (`./audienceGuard.ts`). */
+/**
+ * A click onto a page the router guards loads in full when the router refused its payload
+ * (`./audienceGuard.ts`). `post`, so its guard runs after Nuxt's own payload guard has fetched.
+ * Nothing to skip in development or on a preview: there every payload is served, or none is
+ * fetched, and the guard sends no request of its own.
+ */
 export default defineNuxtPlugin({
   name: 'eldra:audience-guard',
+  enforce: 'post',
   setup(nuxtApp) {
-    if (import.meta.dev) return;
-    const seo = useRuntimeConfig().public.eldraSeo as { isPreview?: boolean } | undefined;
-    // A preview host checks no audience: the builder shows every page.
-    if (seo?.isPreview === true) return;
+    const baseURL = useRuntimeConfig().app.baseURL;
     installAudienceGuard(useRouter(), {
-      isPrerendered,
+      watch: watchPayloadFetches(globalThis, window.location.origin, baseURL),
       isHydrating: () => nuxtApp.isHydrating === true,
-      baseURL: useRuntimeConfig().app.baseURL,
-      probe: async (address) => {
-        try {
-          const response = await fetch(address, {
-            method: 'HEAD',
-            redirect: 'manual',
-            cache: 'no-store',
-            credentials: 'same-origin',
-          });
-          return { type: response.type, status: response.status };
-        } catch {
-          return null;
-        }
-      },
+      baseURL,
       fullLoad: (href) => window.location.assign(href),
     });
   },
