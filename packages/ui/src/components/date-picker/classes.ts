@@ -14,11 +14,13 @@ export const LABEL = 'eldra:text-label eldra:text-text';
 /** The clear button: `Input`'s own. */
 export const clearButton = (size: Size): string[] => [FIELD_CLEAR_BUTTON, FIELD_CLEAR_SIZE[size]];
 
-/** The calendar (or clock) button at the field's start: the clear button's box, in the text colour. */
+/**
+ * The calendar (or clock) button at the field's start: a plain icon in the text colour, with no
+ * tile behind it on hover, in the clear button's box (24px at the least) and with its focus ring.
+ */
 export const calendarButton = (size: Size): string[] => [
   'eldra:inline-flex eldra:shrink-0 eldra:items-center eldra:justify-center eldra:rounded-[var(--eldra-radius-sm)]',
   'eldra:text-text eldra:enabled:cursor-pointer eldra:eldra-focus eldra:disabled:text-muted',
-  'eldra:enabled:hover:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_94%)]',
   FIELD_CLEAR_SIZE[size],
 ];
 

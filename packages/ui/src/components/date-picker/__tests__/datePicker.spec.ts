@@ -414,6 +414,13 @@ describe('DatePicker: the calendar popup', () => {
     expect(emitted(wrapper)).toBeUndefined();
   });
 
+  it('draws its calendar button as a plain icon: no tile on hover, a focus ring', () => {
+    mountPicker();
+    const classes = calendarButton()!.className.split(/\s+/);
+    expect(classes.filter((c) => c.includes('bg-'))).toEqual([]);
+    expect(classes).toContain('eldra:eldra-focus');
+  });
+
   it('opens on Alt+Arrow Down in the field', async () => {
     mountPicker();
     await key(startInput(), 'ArrowDown', { altKey: true });
