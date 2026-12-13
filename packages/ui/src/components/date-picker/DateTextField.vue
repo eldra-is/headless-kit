@@ -209,15 +209,27 @@ function firstIncomplete(digits: string[]): number {
 
 /** An empty field just filled with its letters on focus: the click that focused it lands nowhere. */
 let filledOnFocus = false;
+/**
+ * Focus is arriving from a press on the field. The browser places the caret after the `focus`
+ * event, so a segment chosen there was chosen against the old caret and won over the click: the
+ * segment under the pointer is the mouseup's to select.
+ */
+let pressing = false;
+
+function onPointerDown(): void {
+  pressing = document.activeElement !== element();
+}
 
 function onFocus(): void {
   focused.value = true;
+  const byPointer = pressing;
+  pressing = false;
   if (!editable()) return;
   filledOnFocus = text.value === '';
   if (filledOnFocus) text.value = layout.value.template;
   if (!readSegments(text.value, layout.value)) return;
   fresh = true;
-  select(firstIncomplete(digitsNow()), !filledOnFocus);
+  if (!byPointer) select(firstIncomplete(digitsNow()), !filledOnFocus);
 }
 
 function onBlur(): void {
@@ -228,11 +240,13 @@ function onBlur(): void {
 }
 
 function onPointerUp(event: MouseEvent): void {
-  const skip = filledOnFocus;
+  const filled = filledOnFocus;
   filledOnFocus = false;
-  if (skip || !editable() || !readSegments(text.value, layout.value)) return;
+  if (!editable() || !readSegments(text.value, layout.value)) return;
   fresh = true;
-  select(segmentIndexAt(layout.value, (event.target as HTMLInputElement).selectionStart ?? 0));
+  // The letters just written moved the caret to their end; every segment is empty, so the first.
+  if (filled) select(firstIncomplete(digitsNow()));
+  else select(segmentIndexAt(layout.value, (event.target as HTMLInputElement).selectionStart ?? 0));
 }
 
 /** The segment being edited: the one just selected, else the one the caret was moved into. */
@@ -423,6 +437,7 @@ defineExpose({ focus: () => input.value?.focus(), commit, sync, syncUnreadable, 
     @beforeinput="onBeforeInput"
     @paste="onPaste"
     @input="active = -1"
+    @mousedown="onPointerDown"
     @mouseup="onPointerUp"
     @focus="onFocus"
     @blur="onBlur"
