@@ -41,6 +41,7 @@ import {
 import { createEldraClient as createEldraCommerceClient } from '@eldrajs/sdk';
 import eldraTheme, {
   resolveDeclared,
+  type DeclaredDataTypeSeed,
   type DeclaredFormSeed,
   type DeclaredSeed,
   type DeclaredThemeCodePage,
@@ -141,6 +142,10 @@ export interface ModuleOptions {
   /** Further form keys to bake at build time, for forms a theme references that it does not seed
    * (a merchant-made form a block names by default). Each read is independently fail-soft. */
   forms?: string[];
+  /** The data types (at most 16) the organisation is given on deploy: something the shop asks its buyers for, such
+   * as a prescription. Created when the key is absent; never overwrites a type the merchant has edited. A value or a
+   * function, as `templates`. */
+  dataTypeSeeds?: DeclaredValue<DeclaredDataTypeSeed[]>;
   tailwind?: boolean;
   /** The theme's own tablet/normal layout breakpoints (min-width px), so
    * Studio's UI can react to the theme's actual ranges (its side panels
@@ -311,6 +316,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       templates: options.templates,
       templateRoles: options.templateRoles,
       formSeeds: options.formSeeds,
+      dataTypeSeeds: options.dataTypeSeeds,
       themeDir: nuxt.options.rootDir,
       tailwind: options.tailwind,
       breakpoints: options.breakpoints,

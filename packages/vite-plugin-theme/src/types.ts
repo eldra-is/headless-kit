@@ -415,6 +415,10 @@ export interface ThemeManifest {
   /** The forms the site is created with (`/site/v1/forms/{key}` serves them). Absent rather than
    * empty when the theme seeds none, for the same reason `templates` is. */
   formSeeds?: ManifestFormSeed[];
+  /** The data types (a prescription, a pet) the shop asks its buyers for, created by Core when the key is absent
+   * and refreshed while the merchant has not edited them. Absent rather than empty when the theme seeds none, so
+   * the manifest stays the shape an older Core accepts. */
+  dataTypeSeeds?: ManifestDataTypeSeed[];
   tokens: ThemeDesignTokens | LegacyThemeTokens;
   /** The theme's own message catalogue, read from `i18n/<tag>.json` and
    *  flattened to dotted keys. Absent rather than empty when the theme ships
@@ -540,6 +544,55 @@ export interface ManifestFormSeed {
 /** What a theme declares; the same shape, validated by `validateFormSeeds` into `ManifestFormSeed`. */
 export type DeclaredFormSeed = ManifestFormSeed;
 
+/** A data type field's type, exactly what Core accepts. */
+export type ManifestDataTypeFieldType =
+  | 'TEXT'
+  | 'LONG_TEXT'
+  | 'NUMBER'
+  | 'DECIMAL'
+  | 'SINGLE_CHOICE'
+  | 'MULTIPLE_CHOICE'
+  | 'DATE'
+  | 'YES_NO';
+
+/** Where a data type may be asked for: on an order line, as an account's saved entries, at sign-up. */
+export type ManifestDataTypeUse = 'PRODUCTS' | 'ACCOUNTS' | 'REGISTRATION';
+
+export interface ManifestDataTypeField {
+  /** `^[a-z][a-z0-9_]{0,39}$`, the value's key. */
+  key: string;
+  type: ManifestDataTypeFieldType;
+  required: boolean;
+  /** Health or other private data: Core stores it encrypted, never logs it and hides it in Studio behind Show. */
+  sensitive: boolean;
+  retired?: boolean;
+  /** One entry per locale tag, e.g. `{ 'is-IS': 'Kúla', 'en-US': 'Sphere' }`. */
+  label: Record<string, string>;
+  help?: Record<string, string>;
+  /** A choice field's answers; absent on every other type. */
+  options?: Array<{ key: string; label: Record<string, string> }>;
+  /** A text's length and pattern (RE2, matched whole), a number's value, how many choices a multiple choice takes. */
+  validation?: { min?: number; max?: number; pattern?: string };
+}
+
+/**
+ * A data type the site's organisation is given (`dataTypeSeeds` in the manifest): something the shop asks its buyers
+ * for, such as an optician's prescription. Core's customer-service creates it only when the key is absent and refreshes
+ * it while the merchant has not edited it.
+ */
+export interface ManifestDataTypeSeed {
+  /** `^[a-z][a-z0-9_-]{0,39}$`, fixed once the type exists. */
+  key: string;
+  name: Record<string, string>;
+  usedOn: ManifestDataTypeUse[];
+  /** How many entries an account may hold; one when absent. */
+  entries?: 'ONE' | 'MANY';
+  fields: ManifestDataTypeField[];
+}
+
+/** What a theme declares; the same shape, validated by `validateDataTypeSeeds` into `ManifestDataTypeSeed`. */
+export type DeclaredDataTypeSeed = ManifestDataTypeSeed;
+
 export interface ScanOptions {
   /** Last validated local manifest, advisory only; Core owns installed history. */
   previousManifest?: ThemeManifest;
@@ -556,6 +609,8 @@ export interface ScanOptions {
   templateRoles?: ManifestTemplateRoles;
   /** The forms a site is created with; see `ManifestFormSeed`. */
   formSeeds?: DeclaredFormSeed[];
+  /** The data types the organisation is given; see `ManifestDataTypeSeed`. */
+  dataTypeSeeds?: DeclaredDataTypeSeed[];
   /** The runtime's capabilities; see `ThemeManifestCapabilities`. */
   capabilities?: ThemeManifestCapabilities;
   /** The theme's raw, as-configured breakpoints — validated and defaulted
@@ -594,6 +649,9 @@ export interface EldraThemeOptions {
    * locale, and which of notify/confirm/subscribe a submission triggers. Never overwrites a
    * form the merchant has edited. */
   formSeeds?: DeclaredValue<DeclaredFormSeed[]>;
+  /** The data types (at most 16) the organisation is given on deploy: a prescription, a pet, a car. Core creates a
+   * type when its key is absent and never overwrites one the merchant has edited. */
+  dataTypeSeeds?: DeclaredValue<DeclaredDataTypeSeed[]>;
   /** Theme source root. Nuxt 4 sets Vite's root to app/, so adapters pass rootDir explicitly. */
   themeDir?: string;
   /** Opt in to the Tailwind v4 virtual theme module; false keeps Tailwind entirely optional. */

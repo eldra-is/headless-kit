@@ -15,6 +15,7 @@ import { dirname, join, relative } from 'node:path';
 import { blockJsonSchema } from './blockSchema';
 import { migrationChecks, validMigrationFieldShape } from './migrations';
 import { checkSeedData } from './seedData';
+import { validateDataTypeSeeds } from './dataTypeSeeds';
 import { validateFormSeeds } from './formSeeds';
 import { validatePageSeeds, validateTemplateRoles, validateTemplateSeeds } from './templates';
 import { codePointLength, isRecord, resolveDeclared, stripPlainTextControls } from './util';
@@ -233,6 +234,7 @@ export function scanTheme(opts: ScanOptions): ScanResult {
     errors
   );
   const formSeeds = validateFormSeeds(opts.formSeeds, errors);
+  const dataTypeSeeds = validateDataTypeSeeds(opts.dataTypeSeeds, errors);
   // The theme's own i18n message catalogue, read beside tokens.json/blocks —
   // see readMessages. Absent (not computed to {}) when the theme ships no
   // i18n/ directory.
@@ -273,6 +275,8 @@ export function scanTheme(opts: ScanOptions): ScanResult {
     ...(pageSeeds.length === 0 ? {} : { pageSeeds }),
     // Absent rather than empty for the same reason.
     ...(formSeeds.length === 0 ? {} : { formSeeds }),
+    // Absent rather than empty for the same reason.
+    ...(dataTypeSeeds.length === 0 ? {} : { dataTypeSeeds }),
     tokens: readTokens(themeDir, errors),
     // Absent rather than empty when the theme ships no i18n/ directory, so a
     // theme that declares no texts keeps emitting the manifest shape an
@@ -1458,6 +1462,7 @@ export function scanThemeOptions(options: EldraThemeOptions, themeDir: string): 
     templates: resolveDeclared(options.templates),
     templateRoles: resolveDeclared(options.templateRoles),
     formSeeds: resolveDeclared(options.formSeeds),
+    dataTypeSeeds: resolveDeclared(options.dataTypeSeeds),
     breakpoints: options.breakpoints,
     capabilities: options.capabilities,
   });
