@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, ref, useAttrs, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, ref, useAttrs, watch } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
@@ -13,7 +13,13 @@ import DatePickerButton from './DatePickerButton.vue';
 import DateCalendar from './DateCalendar.vue';
 import DateTextField from './DateTextField.vue';
 import { compare, fromValue, type CalendarDate } from './dateMath';
-import type { DatePickerProps, DateRange, DateRangeValue, DateValue } from './types';
+import type {
+  DatePickerInvalidReason,
+  DatePickerProps,
+  DateRange,
+  DateRangeValue,
+  DateValue,
+} from './types';
 import { isoOf, useDatePickerValue, type PickedDate } from './useDatePickerValue';
 
 /**
@@ -67,8 +73,8 @@ const emit = defineEmits<{
   focus: [event: FocusEvent];
   /** Focus left the picker and its calendar. */
   blur: [event: FocusEvent];
-  /** Typed text cannot be read (or is out of bounds) in either field, or can be again. */
-  textInvalid: [value: boolean];
+  /** Whether the typed text can be read and is in bounds, in every field: on each change and once on mount. */
+  'update:valid': [valid: boolean];
 }>();
 
 const m = useMessages(() => props.messages);
@@ -117,13 +123,13 @@ const startMax = computed(() =>
 const endMin = computed(() => later(minDate.value, ends.value[0]?.date ?? null));
 
 const startParses = ref(false);
-const unreadable = [false, false];
+const unreadable = ref([false, false]);
 function onUnreadable(index: number, value: boolean): void {
-  const before = unreadable.some(Boolean);
-  unreadable[index] = value;
-  const after = unreadable.some(Boolean);
-  if (after !== before) emit('textInvalid', after);
+  unreadable.value = unreadable.value.map((was, i) => (i === index ? value : was));
 }
+const isValid = computed(() => !unreadable.value.some(Boolean));
+watch(isValid, (value) => emit('update:valid', value));
+onMounted(() => emit('update:valid', isValid.value));
 const endDisabled = computed(
   () => props.disabled || (!ends.value[0] && !ends.value[1] && !startParses.value)
 );
@@ -314,8 +320,12 @@ defineExpose({
   isOpen,
   /** Put every field's text back to the value's, dropping unreadable text (a form reset). */
   reset: syncFields,
-  /** Why typed text is refused: `'format'` (not a date) or `'range'` (outside `min`/`max`), else `null`. */
-  invalidReason: computed(() => startField.value?.reason ?? endField.value?.reason ?? null),
+  /** Whether the typed text can be read and is in bounds, in every field. */
+  isValid,
+  /** Why typed text is refused: `'notADate'` or `'outOfRange'` (outside `min`/`max`), else `null`. */
+  invalidReason: computed<DatePickerInvalidReason | null>(
+    () => startField.value?.reason ?? endField.value?.reason ?? null
+  ),
 });
 </script>
 

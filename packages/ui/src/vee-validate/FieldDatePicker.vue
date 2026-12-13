@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<FieldDatePickerProps>(), {
 
 const m = useMessages(() => props.messages);
 const picker = ref<InstanceType<typeof DatePicker> | null>(null);
-const textInvalid = ref(false);
+const readable = ref(true);
 
 const {
   model: fieldModel,
@@ -45,8 +45,8 @@ const {
 } = useFieldControl<DateValue | DateRangeValue | null>(props, {
   empty: null,
   unreadable: () => {
-    if (!textInvalid.value) return undefined;
-    return picker.value?.invalidReason === 'range'
+    if (readable.value) return undefined;
+    return picker.value?.invalidReason === 'outOfRange'
       ? m.value.datePickerOutOfRange
       : m.value.datePickerInvalid;
   },
@@ -61,9 +61,9 @@ const model = computed<DateValue | DateRangeValue | null>({
   },
 });
 
-function onTextInvalid(value: boolean): void {
-  textInvalid.value = value;
-  if (!value && invalid.value) revalidate();
+function onValid(value: boolean): void {
+  readable.value = value;
+  if (value && invalid.value) revalidate();
 }
 
 const control = useControlProps(props, FIELD_ONLY);
@@ -76,11 +76,7 @@ const control = useControlProps(props, FIELD_ONLY);
     ref="picker"
     v-model="model"
     :invalid="invalid"
-    @text-invalid="onTextInvalid"
+    @update:valid="onValid"
     @blur="onBlur"
-  >
-    <template v-for="(_, slotName) in $slots" #[slotName]="scope">
-      <slot :name="slotName" v-bind="scope ?? {}" />
-    </template>
-  </DatePicker>
+  />
 </template>

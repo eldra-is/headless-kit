@@ -151,20 +151,36 @@ describe('DatePicker: typing a date', () => {
     const wrapper = mountPicker({ valueFormat: 'iso' });
     await type(startInput(), '31.02.2026');
     await blur(startInput());
-    expect(wrapper.emitted('textInvalid')).toEqual([[true]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false]]);
     await type(startInput(), '28.02.2026');
     await blur(startInput());
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
+  });
+
+  it('says whether its text is valid once on mount, and exposes why it is not', async () => {
+    const wrapper = mountPicker({ valueFormat: 'iso', min: '2026-12-05' });
+    expect(wrapper.emitted('update:valid')).toEqual([[true]]);
+    const vm = wrapper.vm as unknown as { isValid: boolean; invalidReason: string | null };
+    expect(vm.isValid).toBe(true);
+    expect(vm.invalidReason).toBeNull();
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    expect(vm.isValid).toBe(false);
+    expect(vm.invalidReason).toBe('notADate');
+    await type(startInput(), '01.12.2026');
+    await blur(startInput());
+    expect(vm.invalidReason).toBe('outOfRange');
+    expect(wrapper.emitted('textInvalid')).toBeUndefined();
   });
 
   it('reports a range as unreadable while either end is', async () => {
     const wrapper = mountPicker({ mode: 'range', modelValue: ['2026-12-10', null] });
     await type(endInput(), '09.12.2026');
     await blur(endInput());
-    expect(wrapper.emitted('textInvalid')).toEqual([[true]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false]]);
     await type(endInput(), '15.12.2026');
     await blur(endInput());
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
   });
 
   it('emits null when the text is emptied', async () => {
@@ -209,7 +225,7 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     await flushPromises();
     expect(startInput().value).toBe('18.12.2026');
     expect(startInput().hasAttribute('aria-invalid')).toBe(false);
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
   });
 
   it('drops the typed text when Apply keeps the same date', async () => {
@@ -222,7 +238,7 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     document.querySelector<HTMLButtonElement>('[data-part="actions"] button:last-child')!.click();
     await flushPromises();
     expect(startInput().value).toBe('18.12.2026');
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
   });
 
   it('drops the typed text when the parent writes the same date again', async () => {
@@ -232,7 +248,7 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     await wrapper.setProps({ modelValue: new Date(2026, 11, 18) });
     expect(startInput().value).toBe('18.12.2026');
     expect(startInput().hasAttribute('aria-invalid')).toBe(false);
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
   });
 
   it('keeps text being typed when the parent re-renders with an equal new array', async () => {
@@ -249,7 +265,7 @@ describe('DatePicker: unreadable text and a value that does not change', () => {
     (wrapper.vm as unknown as { reset(): void }).reset();
     await nextTick();
     expect(startInput().value).toBe('18.12.2026');
-    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+    expect(wrapper.emitted('update:valid')).toEqual([[true], [false], [true]]);
   });
 
   it('clearing empties unreadable text too', async () => {

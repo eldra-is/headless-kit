@@ -1,8 +1,11 @@
 import type { FloatingPlacement } from '../../composables/useFloating';
 import type { UiMessages } from '../../messages/en-US';
-import type { CalendarDate } from './dateMath';
+import type { CalendarDate, TimeOfDay } from './dateMath';
 
-export type { CalendarDate };
+export type { CalendarDate, TimeOfDay };
+
+/** Why `DatePicker` refuses its typed text: not a date, or outside `min`/`max` (or the other end). */
+export type DatePickerInvalidReason = 'notADate' | 'outOfRange';
 
 /** The parts a consumer can restyle through `DateCalendar`'s `classes`. */
 export type DateCalendarPart =

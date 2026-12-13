@@ -10,6 +10,7 @@ import {
   stepSegment,
   type TextSegment,
 } from './dateText';
+import type { DatePickerInvalidReason } from './types';
 import { isoOf, type PickedDate } from './useDatePickerValue';
 
 /**
@@ -65,8 +66,8 @@ const format = (picked: PickedDate | null): string =>
 
 const text = ref(format(props.value));
 const typedInvalid = ref(false);
-const reason = ref<'format' | 'range' | null>(null);
-function setTypedInvalid(next: false | 'format' | 'range'): void {
+const reason = ref<DatePickerInvalidReason | null>(null);
+function setTypedInvalid(next: false | DatePickerInvalidReason): void {
   reason.value = next || null;
   if (typedInvalid.value === (next !== false)) return;
   typedInvalid.value = next !== false;
@@ -110,7 +111,7 @@ function commit(): boolean {
   }
   const next = read(current);
   if (!next || !isWithin(next.date, props.min, props.max)) {
-    setTypedInvalid(next ? 'range' : 'format');
+    setTypedInvalid(next ? 'outOfRange' : 'notADate');
     return false;
   }
   setTypedInvalid(false);

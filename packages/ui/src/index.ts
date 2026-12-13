@@ -180,6 +180,7 @@ export type { CurrencyPickerPart, CurrencyPickerProps } from './components/curre
 export type {
   DateCalendarPart,
   DateCalendarProps,
+  DatePickerInvalidReason,
   DatePickerPart,
   DatePickerProps,
   DateRange,
