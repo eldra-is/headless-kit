@@ -421,6 +421,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       src: resolver.resolve('./runtime/renderedPathPlugin'),
       mode: 'client',
     });
+    // A click onto a page only some visitors may see is checked with the site's router first.
+    addPlugin({
+      src: resolver.resolve('./runtime/audienceGuardPlugin'),
+      mode: 'client',
+    });
     // A currency copy's render: before Nuxt's router, so the app sees the visitor's own path.
     addPlugin(resolver.resolve('./runtime/currencyPagesPlugin'));
     addPlugin(resolver.resolve('./runtime/plugin'));
