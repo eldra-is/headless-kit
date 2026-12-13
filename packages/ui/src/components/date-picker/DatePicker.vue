@@ -150,8 +150,21 @@ async function onStartEnter(event: KeyboardEvent): Promise<void> {
   endField.value?.focus();
 }
 
+/** Puts every field's text back to the value's, dropping unreadable text. */
+function syncFields(): void {
+  startField.value?.sync();
+  endField.value?.sync();
+}
+/** After a write the fields cannot see: the value may be unchanged, or not yet back from the parent. */
+function syncAfterWrite(): void {
+  void nextTick(syncFields);
+}
+// A write from the parent, even of the same date again (a form reset), drops unreadable text.
+watch(() => props.modelValue, syncFields);
+
 function clear(): void {
   commit(ends.value.map(() => null));
+  syncAfterWrite();
   startField.value?.focus();
 }
 
@@ -233,6 +246,7 @@ function onSelect(date: CalendarDate): void {
     return;
   }
   commit([withTime(date, 0)]);
+  syncAfterWrite();
   if (!props.inline) closePopover();
 }
 
@@ -243,6 +257,7 @@ function onRangeSelect([start, end]: [CalendarDate, CalendarDate | null]): void 
     return;
   }
   commit([withTime(start, 0), end ? withTime(end, 1) : null]);
+  syncAfterWrite();
   if (end && !props.inline) closePopover();
 }
 
@@ -250,6 +265,7 @@ function apply(): void {
   const [start, end] = draft.value;
   if (isRange.value) commit([start ? withTime(start, 0) : null, end ? withTime(end, 1) : null]);
   else if (start) commit([withTime(start, 0)]);
+  syncAfterWrite();
   closePopover();
 }
 
@@ -290,6 +306,8 @@ defineExpose({
   /** Close the calendar, returning focus to its button. */
   close: () => closePopover(),
   isOpen,
+  /** Put every field's text back to the value's, dropping unreadable text (a form reset). */
+  reset: syncFields,
 });
 </script>
 

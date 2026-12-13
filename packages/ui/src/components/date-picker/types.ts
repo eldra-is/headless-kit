@@ -50,7 +50,10 @@ export interface DateCalendarProps {
 /** A date as `DatePicker` takes and gives it: a `Date`, or an ISO string (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`). */
 export type DateValue = Date | string;
 
-/** A range's two ends, as `DatePicker` takes and gives it. A partial range is `[start, null]`. */
+/**
+ * A range's two ends, as `DatePicker` takes and gives it. A partial range is `[start, null]`;
+ * emptying the start of a full range gives `[null, end]`, so a consumer must handle a null start.
+ */
 export type DateRangeValue = [DateValue | null, DateValue | null];
 
 /** The parts a consumer can restyle through `DatePicker`'s `classes`. */

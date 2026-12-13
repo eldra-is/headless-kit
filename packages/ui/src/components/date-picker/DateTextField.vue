@@ -78,6 +78,11 @@ watch(
     setTypedInvalid(false);
   }
 );
+/** Puts the value's own text back, dropping whatever was typed and the invalid mark with it. */
+function sync(): void {
+  text.value = format(props.value);
+  setTypedInvalid(false);
+}
 watch(text, (next) => emit('draft', parseText(next, props.locale) !== null), { immediate: true });
 
 function read(current: string): PickedDate | null | undefined {
@@ -147,7 +152,7 @@ function onArrow(event: KeyboardEvent, delta: number): void {
     if (!props.time && (segment === 'hour' || segment === 'minute')) return;
     next = step(picked, segment, delta);
   }
-  text.value = format(next);
+  text.value = format({ ...next, date: withinBounds(next.date) });
   commit();
   void nextTick(() => selectSegment(element, segment));
 }
@@ -167,7 +172,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 const classes = computed(() => ({ control: props.controlClass }));
 
-defineExpose({ focus: () => input.value?.focus(), commit });
+defineExpose({ focus: () => input.value?.focus(), commit, sync });
 </script>
 
 <template>

@@ -6,6 +6,7 @@ import { mountWith } from '../../../test/mount';
 import { isIS } from '../../../messages/is-IS';
 import FieldWrapper from '../../field-wrapper/FieldWrapper.vue';
 import DatePicker from '../DatePicker.vue';
+import type { DateRangeValue, DateValue } from '../types';
 
 type Wrapper = VueWrapper<InstanceType<typeof DatePicker>>;
 const mounted: VueWrapper[] = [];
@@ -194,6 +195,92 @@ describe('DatePicker: min and max', () => {
     await type(startInput(), '20.12.2026');
     await blur(startInput());
     expect(emitted(wrapper)).toEqual(['2026-12-20']);
+  });
+});
+
+describe('DatePicker: unreadable text and a value that does not change', () => {
+  it('drops the typed text when the same date is picked in the calendar', async () => {
+    const wrapper = mountPicker({ modelValue: '2026-12-18' });
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    expect(startInput().getAttribute('aria-invalid')).toBe('true');
+    await openCalendar();
+    day('2026-12-18').click();
+    await flushPromises();
+    expect(startInput().value).toBe('18.12.2026');
+    expect(startInput().hasAttribute('aria-invalid')).toBe(false);
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
+  it('drops the typed text when Apply keeps the same date', async () => {
+    const wrapper = mountPicker({ modelValue: '2026-12-18', autoApply: false });
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    await openCalendar();
+    day('2026-12-18').click();
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('[data-part="actions"] button:last-child')!.click();
+    await flushPromises();
+    expect(startInput().value).toBe('18.12.2026');
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
+  it('drops the typed text when the parent writes the same date again', async () => {
+    const wrapper = mountPicker({ modelValue: new Date(2026, 11, 18) });
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    await wrapper.setProps({ modelValue: new Date(2026, 11, 18) });
+    expect(startInput().value).toBe('18.12.2026');
+    expect(startInput().hasAttribute('aria-invalid')).toBe(false);
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
+  it('drops the typed text on reset()', async () => {
+    const wrapper = mountPicker({ modelValue: '2026-12-18' });
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    (wrapper.vm as unknown as { reset(): void }).reset();
+    await nextTick();
+    expect(startInput().value).toBe('18.12.2026');
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
+  it('clearing empties unreadable text too', async () => {
+    const wrapper = mountPicker({
+      clearable: true,
+      modelValue: '2026-12-18',
+      'onUpdate:modelValue': (value: DateValue | DateRangeValue | null) =>
+        void wrapper.setProps({ modelValue: value }),
+    });
+    await type(startInput(), 'abc');
+    await blur(startInput());
+    clearButton()!.click();
+    await flushPromises();
+    expect(startInput().value).toBe('');
+    expect(startInput().hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('does not step an arrow past min or max', async () => {
+    const wrapper = mountPicker({
+      modelValue: '2026-12-10',
+      min: '2026-12-10',
+      max: '2026-12-12',
+      valueFormat: 'iso',
+    });
+    const input = startInput();
+    input.focus();
+    input.setSelectionRange(0, 0);
+    await key(input, 'ArrowDown');
+    expect(input.value).toBe('10.12.2026');
+    input.value = '12.12.2026';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await blur(input);
+    input.focus();
+    input.setSelectionRange(0, 0);
+    await key(input, 'ArrowUp');
+    expect(input.value).toBe('12.12.2026');
+    const values = emitted(wrapper) as string[];
+    expect(values.every((v) => v >= '2026-12-10' && v <= '2026-12-12')).toBe(true);
   });
 });
 

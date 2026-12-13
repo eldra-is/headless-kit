@@ -327,7 +327,7 @@ A date field. People type the date in their own order (`13.12.2026` in Icelandic
 <div class="eldra-demo">
   <div style="width: 16rem">
     <FieldWrapper label="Delivery date">
-      <DatePicker v-model="delivery" locale="is-IS" min="2026-12-14" clearable />
+      <DatePicker v-model="delivery" locale="is-IS" clearable />
     </FieldWrapper>
   </div>
   <div style="width: 24rem">
@@ -348,7 +348,7 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 
 <template>
   <FieldWrapper label="Delivery date">
-    <DatePicker v-model="delivery" locale="is-IS" min="2026-12-14" clearable />
+    <DatePicker v-model="delivery" locale="is-IS" clearable />
   </FieldWrapper>
   <FieldWrapper label="Stay">
     <DatePicker v-model="stay" mode="range" :months="2" locale="is-IS" />
@@ -356,21 +356,22 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 </template>
 ```
 
-| Prop          | Default          | What it does                                                                       |
-| ------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| `v-model`     | `null`           | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. |
-| `mode`        | `'single'`       | `single` for one date, `range` for a start and an end.                             |
-| `time`        | `false`          | Adds a time of day, typed after the date (`13.12.2026 09:30`).                     |
-| `valueFormat` | `'date'`         | What a new value is when none was given: a `Date`, or an ISO string with `'iso'`.  |
-| `min` / `max` | none             | The earliest and latest date. A date outside them cannot be typed or picked.       |
-| `months`      | `1`              | How many months the calendar shows side by side.                                   |
-| `inline`      | `false`          | Shows the calendar under the field instead of in a popup.                          |
-| `autoApply`   | `true`           | A pick applies at once. With `false` the calendar has Apply and Cancel.            |
-| `clearable`   | `false`          | Shows a button that empties the field.                                             |
-| `weekStart`   | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                     |
-| `locale`      | the app's locale | The order dates are typed in, and the language of the month and day names.         |
-| `name`        | none             | Posts the date with a form, as an ISO string.                                      |
-| `size`        | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                            |
+| Prop            | Default          | What it does                                                                                                                                             |
+| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`       | `null`           | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. Emptying a range's start gives `[null, end]`, so handle a null start. |
+| `mode`          | `'single'`       | `single` for one date, `range` for a start and an end.                                                                                                   |
+| `time`          | `false`          | Adds a time of day, typed after the date (`13.12.2026 09:30`).                                                                                           |
+| `valueFormat`   | `'date'`         | What a new value is when none was given: a `Date`, or an ISO string with `'iso'`.                                                                        |
+| `min` / `max`   | none             | The earliest and latest date. A date outside them cannot be typed or picked.                                                                             |
+| `months`        | `1`              | How many months the calendar shows side by side.                                                                                                         |
+| `inline`        | `false`          | Shows the calendar under the field instead of in a popup.                                                                                                |
+| `autoApply`     | `true`           | A pick applies at once. With `false` the calendar has Apply and Cancel.                                                                                  |
+| `clearable`     | `false`          | Shows a button that empties the field.                                                                                                                   |
+| `weekStart`     | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                                                                                           |
+| `locale`        | the app's locale | The order dates are typed in, and the language of the month and day names.                                                                               |
+| `name`          | none             | Posts the date with a form, as an ISO string.                                                                                                            |
+| `size`          | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                                                                                                  |
+| `@text-invalid` | none             | Emitted with `true` when typed text cannot be read (or is outside `min`/`max`), and `false` when it can again.                                           |
 
 ::: tip
 The value keeps the type you give it: a `Date` comes back as a `Date`, a string as a string. Arrow Up and Down change the day, month or year under the cursor.
