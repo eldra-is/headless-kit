@@ -194,7 +194,10 @@ function onGridKeydown(event: KeyboardEvent): void {
 }
 
 function onRootKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') emit('escape');
+  if (event.key !== 'Escape') return;
+  // Escape on a month or year select dismisses its own list, not the calendar.
+  if ((event.target as Element | null)?.tagName === 'SELECT') return;
+  emit('escape');
 }
 
 // --- names ---------------------------------------------------------------------------------------

@@ -43,6 +43,16 @@ export function parseText(
   locale: string
 ): { date: CalendarDate; time?: TimeOfDay } | null {
   let rest = text.trim();
+  // A pasted ISO date (YYYY-MM-DD) reads the same whatever the locale order.
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{2}))?$/.exec(rest);
+  if (iso) {
+    const date = { year: Number(iso[1]), month: Number(iso[2]), day: Number(iso[3]) };
+    if (!isValidDate(date)) return null;
+    if (iso[4] === undefined) return { date };
+    const isoTime = { hour: Number(iso[4]), minute: Number(iso[5]) };
+    if (isoTime.hour > 23 || isoTime.minute > 59) return null;
+    return { date, time: isoTime };
+  }
   let time: TimeOfDay | undefined;
   const t = /\s+(\d{1,2}):(\d{2})$/.exec(rest);
   if (t) {

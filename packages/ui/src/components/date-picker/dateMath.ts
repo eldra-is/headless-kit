@@ -47,10 +47,29 @@ export function fromValue(v: Date | string | null | undefined): CalendarDate | n
     if (Number.isNaN(v.getTime())) return null;
     return { year: v.getFullYear(), month: v.getMonth() + 1, day: v.getDate() };
   }
-  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2})?$/.exec(v.trim());
+  const m = ISO.exec(v.trim());
   if (!m) return null;
+  if (m[4] !== undefined && !isTime(m[4], m[5]!, m[6])) return null;
   const d = { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
   return isReal(d) ? d : null;
+}
+
+/** `YYYY-MM-DD`, optionally `THH:mm` or `THH:mm:ss`. */
+const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+
+const isTime = (hour: string, minute: string, second?: string): boolean =>
+  Number(hour) <= 23 && Number(minute) <= 59 && (second === undefined || Number(second) <= 59);
+
+/** The time of day a value carries: a `Date`'s local hours and minutes, or an ISO string's `THH:mm`. */
+export function timeFromValue(v: Date | string | null | undefined): TimeOfDay | undefined {
+  if (v == null) return undefined;
+  if (v instanceof Date) {
+    if (Number.isNaN(v.getTime())) return undefined;
+    return { hour: v.getHours(), minute: v.getMinutes() };
+  }
+  if (!fromValue(v)) return undefined;
+  const m = ISO.exec(v.trim())!;
+  return m[4] === undefined ? undefined : { hour: Number(m[4]), minute: Number(m[5]) };
 }
 
 export function toDate(d: CalendarDate, time?: TimeOfDay): Date {

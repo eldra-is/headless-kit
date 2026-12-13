@@ -71,6 +71,27 @@ describe('parseText', () => {
   });
 });
 
+describe('parseText: a pasted ISO date', () => {
+  it('reads YYYY-MM-DD in any locale', () => {
+    for (const locale of ['is-IS', 'en-US', 'en-GB', 'de-DE']) {
+      expect(parseText('2026-12-13', locale)).toEqual({ date: d(2026, 12, 13) });
+    }
+  });
+
+  it('reads a time after T', () => {
+    expect(parseText('2026-12-13T09:05', 'en-US')).toEqual({
+      date: d(2026, 12, 13),
+      time: { hour: 9, minute: 5 },
+    });
+    expect(parseText(' 2026-12-13T09:05 ', 'is-IS')?.time).toEqual({ hour: 9, minute: 5 });
+  });
+
+  it('refuses an impossible ISO date or time', () => {
+    expect(parseText('2026-02-30', 'is-IS')).toBeNull();
+    expect(parseText('2026-12-13T25:00', 'is-IS')).toBeNull();
+  });
+});
+
 describe('segmentAt', () => {
   it('finds the segment under the caret', () => {
     expect(segmentAt('13.12.2026', 0, 'is-IS')).toBe('day');

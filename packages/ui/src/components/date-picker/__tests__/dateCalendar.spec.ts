@@ -170,6 +170,26 @@ describe('DateCalendar: the keyboard', () => {
     wrapper.unmount();
   });
 
+  it('does not say Escape when it dismisses a month or year select', async () => {
+    const wrapper = mountCalendar();
+    for (const part of ['month', 'year']) {
+      const select = document.querySelector<HTMLSelectElement>(`[data-part="${part}"]`)!;
+      select.focus();
+      await press('Escape');
+    }
+    expect(wrapper.emitted('escape')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('Page Down from 31 January lands on 28 February and shows February', async () => {
+    const wrapper = mountCalendar({ focusDate: d(2027, 1, 31) });
+    day('2027-01-31').focus();
+    await press('PageDown');
+    expect(activeDate()).toBe('2027-02-28');
+    expect(gridLabel(grids()[0]!)).toBe('February 2027');
+    wrapper.unmount();
+  });
+
   it('keeps two months still while the active day moves between them', async () => {
     const wrapper = mountCalendar({ months: 2, focusDate: d(2026, 12, 31) });
     day('2026-12-31').focus();
@@ -274,6 +294,17 @@ describe('DateCalendar: a range', () => {
       (cell) => (cell.querySelector('button') as HTMLElement).dataset.date
     );
     expect(selected).toEqual(['2026-12-10', '2026-12-11', '2026-12-12']);
+    wrapper.unmount();
+  });
+
+  it('emits nothing for a range pick outside min or max', async () => {
+    const wrapper = mountCalendar({ mode: 'range', min: d(2026, 12, 5), max: d(2026, 12, 20) });
+    await day('2026-12-04').click();
+    await day('2026-12-21').click();
+    expect(wrapper.emitted('rangeSelect')).toBeUndefined();
+    await day('2026-12-06').click();
+    await day('2026-12-21').click();
+    expect(wrapper.emitted('rangeSelect')).toEqual([[[d(2026, 12, 6), null]]]);
     wrapper.unmount();
   });
 

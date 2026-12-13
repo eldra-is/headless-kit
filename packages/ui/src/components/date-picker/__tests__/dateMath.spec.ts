@@ -6,6 +6,7 @@ import {
   fromValue,
   isWithin,
   monthGrid,
+  timeFromValue,
   toDate,
   toIso,
   today,
@@ -68,6 +69,27 @@ describe('fromValue / toIso', () => {
     expect(fromValue('2026-02-30')).toBeNull();
     expect(fromValue('nonsense')).toBeNull();
     expect(fromValue(new Date(NaN))).toBeNull();
+  });
+
+  it('accepts seconds and refuses a time out of range', () => {
+    expect(fromValue('2026-12-13T09:05:00')).toEqual(d(2026, 12, 13));
+    expect(fromValue('2026-12-13T25:99')).toBeNull();
+    expect(fromValue('2026-12-13T24:00')).toBeNull();
+    expect(fromValue('2026-12-13T09:05:60')).toBeNull();
+  });
+});
+
+describe('timeFromValue', () => {
+  it('reads the time of a string or a Date', () => {
+    expect(timeFromValue('2026-12-13T09:05')).toEqual({ hour: 9, minute: 5 });
+    expect(timeFromValue('2026-12-13T23:59:30')).toEqual({ hour: 23, minute: 59 });
+    expect(timeFromValue(new Date(2026, 11, 13, 7, 45))).toEqual({ hour: 7, minute: 45 });
+  });
+
+  it('is undefined for a date alone or nothing', () => {
+    expect(timeFromValue('2026-12-13')).toBeUndefined();
+    expect(timeFromValue(null)).toBeUndefined();
+    expect(timeFromValue('2026-12-13T25:99')).toBeUndefined();
   });
 });
 
