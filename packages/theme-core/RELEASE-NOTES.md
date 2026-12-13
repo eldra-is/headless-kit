@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.7](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.6...theme-core-v0.4.7) (2026-12-13)
+
+
+### Features
+
+* **theme-core:** WS-2020 listing pages opened with a query show skeletons, not the prerendered default list ([#293](https://github.com/eldra-is/headless-kit/issues/293)) ([46781ad](https://github.com/eldra-is/headless-kit/commit/46781ad1beae6429100ac22bc904fec5cf26deb3))
+
 ## [0.4.6](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.5...theme-core-v0.4.6) (2026-12-12)
 
 

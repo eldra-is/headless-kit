@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.33](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.32...theme-cli-v0.2.33) (2026-12-13)
+
+
+### Features
+
+* **theme-core:** WS-2020 listing pages opened with a query show skeletons, not the prerendered default list ([#293](https://github.com/eldra-is/headless-kit/issues/293)) ([46781ad](https://github.com/eldra-is/headless-kit/commit/46781ad1beae6429100ac22bc904fec5cf26deb3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.7
+    * @eldrajs/vite-plugin-theme bumped to 0.4.11
+
 ## [0.2.32](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.31...theme-cli-v0.2.32) (2026-12-13)
 
 
