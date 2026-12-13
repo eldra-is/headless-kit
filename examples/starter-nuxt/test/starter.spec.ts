@@ -992,7 +992,9 @@ describe('seeded templates and pages (app/templates.ts)', () => {
     const signedIn = new Set(['account', 'account-orders', 'account-order', 'account-addresses']);
     for (const seed of pageSeeds) {
       expect(Object.keys(seed)).toEqual(
-        signedIn.has(seed.slug) ? ['slug', 'title', 'blocks', 'audience'] : ['slug', 'title', 'blocks']
+        signedIn.has(seed.slug)
+          ? ['slug', 'title', 'blocks', 'audience']
+          : ['slug', 'title', 'blocks']
       );
     }
     // The header region is a placement in the page's own order, not a frame around the blocks.
