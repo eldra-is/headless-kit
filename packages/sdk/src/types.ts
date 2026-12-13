@@ -482,6 +482,16 @@ export interface EldraClient {
   checkout: EldraCheckoutClient;
   inventory: EldraInventoryClient;
   customer: EldraCustomerClient;
+  /**
+   * The shop's data type definitions (contract 6.53.0), every word in `locale`, else the shop's default.
+   * `usedOn` narrows to the types kept on products, accounts or at registration. 403 `FEATURE_DISABLED`
+   * without `DATA_TYPES`.
+   */
+  dataTypes(
+    usedOn?: 'PRODUCTS' | 'ACCOUNTS' | 'REGISTRATION',
+    locale?: string,
+    context?: EldraRequestContext
+  ): Promise<EldraDataTypeList>;
   salesOrders: EldraSalesOrdersClient;
   account: EldraAccountClient;
 }
@@ -873,6 +883,9 @@ export interface EldraProblemErrors {
   ACCOUNT_FIELD_NOT_EDITABLE: { fields: string[] };
   ACCOUNT_ADDRESS_LIMIT: { limit: number };
   ACCOUNT_FAVOURITE_LIMIT: { limit: number };
+  DATA_ENTRY_LIMIT_REACHED: { limit: number };
+  DATA_TYPE_VALUES_INVALID: { fields: string[] };
+  DATA_ENTRY_LABEL_INVALID: { reason: 'REQUIRED' | 'LENGTH' };
 }
 
 /** A problem's `errorId`: the ids above, or any other the gateway answers. */
@@ -947,6 +960,20 @@ export type EldraAccountFavouriteInput = EldraContractBody<
   '/account/v1/favourites/{productId}',
   'put'
 >;
+export type EldraAccountDataEntryList = EldraContractResponse<'/account/v1/data', 'get'>;
+export type EldraAccountDataEntry = Item<Prop<EldraAccountDataEntryList, 'items'>>;
+export type EldraAccountDataEntryCreateInput = EldraContractBody<'/account/v1/data', 'post'>;
+export type EldraAccountDataEntryUpdateInput = EldraContractBody<
+  '/account/v1/data/{entryId}',
+  'patch'
+>;
+export type EldraAccountDataConsentNotice = EldraContractResponse<
+  '/account/v1/data/consent-notice',
+  'get'
+>;
+export type EldraDataTypeList = EldraContractResponse<'/customer/v1/data-types', 'get'>;
+export type EldraDataType = Item<Prop<EldraDataTypeList, 'data'>>;
+export type EldraDataTypeListOptions = EldraContractQuery<'/customer/v1/data-types', 'get'>;
 export type EldraAccountCartMerge = EldraContractResponse<'/account/v1/cart/merge', 'post'>;
 export type EldraAccountCartLeftOutLine = Item<Prop<EldraAccountCartMerge, 'leftOut'>>;
 
@@ -985,7 +1012,20 @@ export type EldraAccountErrorId =
   | 'CART_CUSTOMER_UNAVAILABLE'
   | 'CART_CUSTOMER_PRICES_OFF'
   | 'CART_MERGE_UNAVAILABLE'
-  | 'CART_PRICES_UNAVAILABLE';
+  | 'CART_PRICES_UNAVAILABLE'
+  | 'DATA_TYPE_NOT_FOUND'
+  | 'DATA_ENTRY_NOT_FOUND'
+  | 'DATA_TYPE_ARCHIVED'
+  | 'DATA_TYPE_NOT_USED_ON'
+  | 'DATA_ENTRY_LIMIT_REACHED'
+  | 'DATA_TYPE_VALUES_INVALID'
+  | 'DATA_ENTRY_LABEL_INVALID'
+  | 'DATA_ENTRY_CONSENT_REQUIRED'
+  | 'DATA_ENTRY_CONSENT_CHANGED'
+  | 'DATA_ENTRY_CONSENT_NOTICE_UNAVAILABLE'
+  | 'DATA_ENTRY_CHANGED'
+  | 'DATA_TYPE_CHANGED'
+  | 'DATA_ENTRY_VAULT_UNAVAILABLE';
 
 /**
  * My account for a signed-in customer (contract 6.43.0): a consumer under `CUSTOMER_ACCOUNTS` or a
@@ -1077,6 +1117,39 @@ export interface EldraAccountClient {
   ): Promise<EldraAccountFavourite>;
   /** Takes a product off the list; succeeds when it was not on it. */
   deleteFavourite(productId: string, context?: EldraRequestContext): Promise<void>;
+  /**
+   * The customer's saved data entries (contract 6.54.0) of the shop's data types kept on accounts
+   * (`dataTypes('ACCOUNTS')`), oldest first. A sensitive value is `{ hidden: true }` and `revealed`
+   * false unless the sign-in is under 15 minutes old: offer `loginUrl(returnTo, { reauth: true })`.
+   * Acts for the active customer (`X-Customer-Id`).
+   */
+  dataEntries(context?: EldraRequestContext): Promise<EldraAccountDataEntryList>;
+  /**
+   * Saves an entry (201). Setting a sensitive value needs `consent: { noticeVersion }` from
+   * `dataConsentNotice` and a sign-in under 15 minutes old (403 `SHOP_REAUTH_REQUIRED`). Refusals are
+   * the `DATA_*` ids in `EldraAccountErrorId`; a company's buyer may read but not write
+   * (`ACCOUNT_ADMIN_REQUIRED`).
+   */
+  createDataEntry(
+    input: EldraAccountDataEntryCreateInput,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountDataEntry>;
+  /** Changes an entry: a field left out of `values` keeps its value, a null clears it. */
+  updateDataEntry(
+    entryId: string,
+    input: EldraAccountDataEntryUpdateInput,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountDataEntry>;
+  /** Removes an entry and its sealed values. */
+  removeDataEntry(entryId: string, context?: EldraRequestContext): Promise<void>;
+  /**
+   * The sentence to show beside an unticked box before a sensitive value is saved, `{ version, text }`;
+   * send `version` back as `consent.noticeVersion`. The shop's default locale when `locale` is left out.
+   */
+  dataConsentNotice(
+    locale?: string,
+    context?: EldraRequestContext
+  ): Promise<EldraAccountDataConsentNotice>;
   /**
    * A sign-in's cart step (contract 6.46.0): call it once a shopper has signed in, and again after
    * switching the active customer. Acts for the active customer (`X-Customer-Id`).

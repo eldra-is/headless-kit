@@ -11,6 +11,12 @@ import type {
   EldraAccountCartMerge,
   EldraAccountCartMergeOptions,
   EldraAccountFavourite,
+  EldraAccountDataConsentNotice,
+  EldraAccountDataEntry,
+  EldraAccountDataEntryCreateInput,
+  EldraAccountDataEntryList,
+  EldraAccountDataEntryUpdateInput,
+  EldraDataTypeList,
   EldraAccountFavouriteInput,
   EldraAccountFavouriteList,
   EldraAccountMe,
@@ -878,6 +884,12 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: '/customer/v1/locations',
         }),
     },
+    dataTypes: (usedOn, locale, context) =>
+      request<EldraDataTypeList>({
+        ...context,
+        path: '/customer/v1/data-types',
+        query: { usedOn, locale },
+      }),
     salesOrders: {
       preview: (input: EldraSalesOrderPreviewInput, context?: EldraRequestContext) =>
         request<EldraSalesOrderPreview>({
@@ -1004,6 +1016,39 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: `/account/v1/favourites/${encodeURIComponent(productId)}`,
         });
       },
+      dataEntries: (context?: EldraRequestContext) =>
+        request<EldraAccountDataEntryList>({ ...context, path: '/account/v1/data' }),
+      createDataEntry: (input: EldraAccountDataEntryCreateInput, context?: EldraRequestContext) =>
+        request<EldraAccountDataEntry>({
+          ...context,
+          method: 'POST',
+          path: '/account/v1/data',
+          body: input,
+        }),
+      updateDataEntry: (
+        entryId: string,
+        input: EldraAccountDataEntryUpdateInput,
+        context?: EldraRequestContext
+      ) =>
+        request<EldraAccountDataEntry>({
+          ...context,
+          method: 'PATCH',
+          path: `/account/v1/data/${encodeURIComponent(entryId)}`,
+          body: input,
+        }),
+      removeDataEntry: async (entryId: string, context?: EldraRequestContext) => {
+        await request<unknown>({
+          ...context,
+          method: 'DELETE',
+          path: `/account/v1/data/${encodeURIComponent(entryId)}`,
+        });
+      },
+      dataConsentNotice: (locale?: string, context?: EldraRequestContext) =>
+        request<EldraAccountDataConsentNotice>({
+          ...context,
+          path: '/account/v1/data/consent-notice',
+          query: { locale },
+        }),
       // The cart's token goes in the header (the path names no cart), and the account's cart comes
       // back with a new one, kept like a new cart's.
       mergeCart: (
