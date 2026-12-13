@@ -612,6 +612,16 @@ export const enUS = {
   amountNotANumber: 'Enter a number.',
   /** The same, for a fraction in a field that takes whole numbers (a currency without decimals). */
   amountNoDecimals: 'Enter a whole number.',
+  /** `DateCalendar`: the button that shows the month before. */
+  datePickerPreviousMonth: 'Previous month',
+  /** `DateCalendar`: the button that shows the month after. */
+  datePickerNextMonth: 'Next month',
+  /** `DateCalendar`: the button that picks today and shows its month. */
+  datePickerToday: 'Today',
+  /** `DateCalendar`: the month select's accessible name. */
+  datePickerChooseMonth: 'Month',
+  /** `DateCalendar`: the year select's accessible name. */
+  datePickerChooseYear: 'Year',
 };
 
 /**

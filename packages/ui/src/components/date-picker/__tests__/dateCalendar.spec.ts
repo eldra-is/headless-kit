@@ -1,0 +1,329 @@
+import { flushPromises, type VueWrapper } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import { axe } from '../../../test/axe';
+import { mountWith } from '../../../test/mount';
+import DateCalendar from '../DateCalendar.vue';
+import type { CalendarDate } from '../dateMath';
+
+const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
+const DEC_13 = d(2026, 12, 13);
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+type Wrapper = VueWrapper<InstanceType<typeof DateCalendar>>;
+
+const mountCalendar = (props: Record<string, unknown> = {}): Wrapper =>
+  mountWith(DateCalendar, { props: { locale: 'en-US', focusDate: DEC_13, ...props } }) as Wrapper;
+
+const grids = () => [...document.querySelectorAll('[role="grid"]')];
+const gridLabel = (grid: Element) =>
+  document.getElementById(grid.getAttribute('aria-labelledby') ?? '')?.textContent?.trim();
+const day = (iso: string) => document.querySelector<HTMLButtonElement>(`[data-date="${iso}"]`)!;
+const activeDate = () => (document.activeElement as HTMLElement | null)?.dataset.date;
+
+async function press(key: string, init: KeyboardEventInit = {}): Promise<void> {
+  const target = document.activeElement!;
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  );
+  await nextTick();
+  await nextTick();
+}
+
+describe('DateCalendar: the grid', () => {
+  it('renders the focus month, labelled by its title, with every day as a button', () => {
+    const wrapper = mountCalendar();
+    expect(grids()).toHaveLength(1);
+    expect(gridLabel(grids()[0]!)).toBe('December 2026');
+    expect(grids()[0]!.querySelectorAll('button[data-date]')).toHaveLength(31);
+    expect(day('2026-12-13').getAttribute('aria-label')).toBe('Sunday, December 13, 2026');
+    wrapper.unmount();
+  });
+
+  it('names the weekdays from the locale, starting on weekStart', () => {
+    const wrapper = mountCalendar();
+    const names = () =>
+      [...document.querySelectorAll('[data-part="weekday"]')].map((th) => th.textContent?.trim());
+    expect(names()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    wrapper.unmount();
+
+    const icelandic = mountCalendar({ locale: 'is-IS' });
+    expect(names()).toEqual(['mán.', 'þri.', 'mið.', 'fim.', 'fös.', 'lau.', 'sun.']);
+    expect(document.querySelector('[data-part="weekday"]')!.getAttribute('abbr')).toBe('mánudagur');
+    expect(gridLabel(grids()[0]!)).toBe('desember 2026');
+    icelandic.unmount();
+
+    const sunday = mountCalendar({ weekStart: 0 });
+    expect(names()[0]).toBe('Sun');
+    sunday.unmount();
+  });
+
+  it('keeps one tab stop, on the focus date', () => {
+    const wrapper = mountCalendar();
+    const stops = [...document.querySelectorAll('button[data-date]')].filter(
+      (b) => b.getAttribute('tabindex') === '0'
+    );
+    expect(stops.map((b) => (b as HTMLElement).dataset.date)).toEqual(['2026-12-13']);
+    wrapper.unmount();
+  });
+
+  it('marks today with aria-current and the chosen day as selected', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    const wrapper = mountCalendar({ modelValue: d(2026, 12, 20) });
+    expect(day('2026-12-13').getAttribute('aria-current')).toBe('date');
+    expect(day('2026-12-14').hasAttribute('aria-current')).toBe(false);
+    expect(day('2026-12-20').closest('[role="gridcell"]')!.getAttribute('aria-selected')).toBe(
+      'true'
+    );
+    expect(day('2026-12-21').closest('[role="gridcell"]')!.getAttribute('aria-selected')).toBe(
+      'false'
+    );
+    wrapper.unmount();
+  });
+
+  it('shows two months side by side', () => {
+    const wrapper = mountCalendar({ months: 2 });
+    expect(grids().map(gridLabel)).toEqual(['December 2026', 'January 2027']);
+    wrapper.unmount();
+  });
+
+  it('moves to the month and year picked in the header', async () => {
+    const wrapper = mountCalendar();
+    await wrapper.get('select[data-part="month"]').setValue('3');
+    expect(gridLabel(grids()[0]!)).toBe('March 2026');
+    await wrapper.get('select[data-part="year"]').setValue('2030');
+    expect(gridLabel(grids()[0]!)).toBe('March 2030');
+    expect(day('2030-03-13').getAttribute('tabindex')).toBe('0');
+    wrapper.unmount();
+  });
+
+  it('steps a month with the previous and next buttons', async () => {
+    const wrapper = mountCalendar();
+    await wrapper.get('button[aria-label="Next month"]').trigger('click');
+    expect(gridLabel(grids()[0]!)).toBe('January 2027');
+    await wrapper.get('button[aria-label="Previous month"]').trigger('click');
+    await wrapper.get('button[aria-label="Previous month"]').trigger('click');
+    expect(gridLabel(grids()[0]!)).toBe('November 2026');
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: the keyboard', () => {
+  it('keyboard moves the active day', async () => {
+    const wrapper = mountCalendar();
+    day('2026-12-13').focus();
+
+    await press('ArrowRight');
+    expect(activeDate()).toBe('2026-12-14');
+    await press('ArrowLeft');
+    expect(activeDate()).toBe('2026-12-13');
+    await press('ArrowDown');
+    expect(activeDate()).toBe('2026-12-20');
+    await press('ArrowUp');
+    expect(activeDate()).toBe('2026-12-13');
+
+    await press('PageDown');
+    expect(activeDate()).toBe('2027-01-13');
+    expect(gridLabel(grids()[0]!)).toBe('January 2027');
+    await press('PageUp');
+    expect(activeDate()).toBe('2026-12-13');
+    await press('PageDown', { shiftKey: true });
+    expect(activeDate()).toBe('2027-12-13');
+    await press('PageUp', { shiftKey: true });
+    expect(activeDate()).toBe('2026-12-13');
+
+    // Monday is the week's first day by default; the 13th is a Sunday.
+    await press('Home');
+    expect(activeDate()).toBe('2026-12-07');
+    await press('End');
+    expect(activeDate()).toBe('2026-12-13');
+
+    // Leaving the month by a day shows the next one.
+    day('2026-12-13').focus();
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await press('ArrowDown');
+    expect(activeDate()).toBe('2027-01-03');
+    expect(gridLabel(grids()[0]!)).toBe('January 2027');
+
+    const stops = [...document.querySelectorAll('button[data-date]')].filter(
+      (b) => b.getAttribute('tabindex') === '0'
+    );
+    expect(stops).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('selects with Enter and Space, and says Escape', async () => {
+    const wrapper = mountCalendar();
+    day('2026-12-13').focus();
+    await press('Enter');
+    await press('ArrowRight');
+    await press(' ');
+    await press('Escape');
+    expect(wrapper.emitted('select')).toEqual([[DEC_13], [d(2026, 12, 14)]]);
+    expect(wrapper.emitted('escape')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('keeps two months still while the active day moves between them', async () => {
+    const wrapper = mountCalendar({ months: 2, focusDate: d(2026, 12, 31) });
+    day('2026-12-31').focus();
+    await press('ArrowRight');
+    expect(activeDate()).toBe('2027-01-01');
+    expect(grids().map(gridLabel)).toEqual(['December 2026', 'January 2027']);
+    await press('PageDown');
+    expect(activeDate()).toBe('2027-02-01');
+    expect(grids().map(gridLabel)).toEqual(['January 2027', 'February 2027']);
+    wrapper.unmount();
+  });
+
+  it('focuses the active day through focusActive()', async () => {
+    const wrapper = mountCalendar();
+    wrapper.vm.focusActive();
+    await nextTick();
+    expect(activeDate()).toBe('2026-12-13');
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: min and max', () => {
+  const bounds = { min: d(2026, 12, 5), max: d(2026, 12, 20) };
+
+  it('marks the days outside min and max disabled, and they cannot be picked', async () => {
+    const wrapper = mountCalendar(bounds);
+    expect(day('2026-12-04').getAttribute('aria-disabled')).toBe('true');
+    expect(day('2026-12-21').getAttribute('aria-disabled')).toBe('true');
+    expect(day('2026-12-05').hasAttribute('aria-disabled')).toBe(false);
+    await day('2026-12-04').click();
+    await day('2026-12-21').click();
+    expect(wrapper.emitted('select')).toBeUndefined();
+    await day('2026-12-05').click();
+    expect(wrapper.emitted('select')).toEqual([[d(2026, 12, 5)]]);
+    wrapper.unmount();
+  });
+
+  it('keeps the active day within min and max', async () => {
+    const wrapper = mountCalendar({ ...bounds, focusDate: d(2026, 12, 6) });
+    day('2026-12-06').focus();
+    await press('ArrowUp');
+    expect(activeDate()).toBe('2026-12-05');
+    await press('PageDown');
+    expect(activeDate()).toBe('2026-12-20');
+    wrapper.unmount();
+  });
+
+  it('starts within min and max when the focus date is outside them', () => {
+    const wrapper = mountCalendar({ ...bounds, focusDate: d(2027, 3, 1) });
+    expect(day('2026-12-20').getAttribute('tabindex')).toBe('0');
+    wrapper.unmount();
+  });
+
+  it('turns off the month buttons that would leave min and max', () => {
+    const wrapper = mountCalendar(bounds);
+    expect(wrapper.get('button[aria-label="Previous month"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('button[aria-label="Next month"]').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: a range', () => {
+  it('takes the first pick as the start and the second as the end', async () => {
+    const wrapper = mountCalendar({ mode: 'range' });
+    await day('2026-12-10').click();
+    await day('2026-12-15').click();
+    expect(wrapper.emitted('rangeSelect')).toEqual([
+      [[d(2026, 12, 10), null]],
+      [[d(2026, 12, 10), d(2026, 12, 15)]],
+    ]);
+    wrapper.unmount();
+  });
+
+  it('makes an end picked before the start the new start', async () => {
+    const wrapper = mountCalendar({ mode: 'range' });
+    await day('2026-12-15').click();
+    await day('2026-12-10').click();
+    await day('2026-12-12').click();
+    expect(wrapper.emitted('rangeSelect')).toEqual([
+      [[d(2026, 12, 15), null]],
+      [[d(2026, 12, 10), null]],
+      [[d(2026, 12, 10), d(2026, 12, 12)]],
+    ]);
+    wrapper.unmount();
+  });
+
+  it('shows the days under the pointer as in range once a start is picked', async () => {
+    const wrapper = mountCalendar({ mode: 'range' });
+    await day('2026-12-10').click();
+    day('2026-12-14').dispatchEvent(new MouseEvent('mouseenter'));
+    await nextTick();
+    const inRange = [...document.querySelectorAll('[data-in-range]')].map(
+      (b) => (b as HTMLElement).dataset.date
+    );
+    expect(inRange).toEqual(['2026-12-11', '2026-12-12', '2026-12-13']);
+    wrapper.unmount();
+  });
+
+  it('selects every day of a chosen range', () => {
+    const wrapper = mountCalendar({ mode: 'range', range: [d(2026, 12, 10), d(2026, 12, 12)] });
+    const selected = [...document.querySelectorAll('[role="gridcell"][aria-selected="true"]')].map(
+      (cell) => (cell.querySelector('button') as HTMLElement).dataset.date
+    );
+    expect(selected).toEqual(['2026-12-10', '2026-12-11', '2026-12-12']);
+    wrapper.unmount();
+  });
+
+  it('continues a range whose start the parent already holds', async () => {
+    const wrapper = mountCalendar({ mode: 'range', range: [d(2026, 12, 10), null] });
+    await day('2026-12-12').click();
+    expect(wrapper.emitted('rangeSelect')).toEqual([[[d(2026, 12, 10), d(2026, 12, 12)]]]);
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: Today', () => {
+  it('Today focuses and selects today', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    const wrapper = mountCalendar({ focusDate: d(2027, 3, 1) });
+    await wrapper.get('[data-part="footer"] button').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('select')).toEqual([[DEC_13]]);
+    expect(gridLabel(grids()[0]!)).toBe('December 2026');
+    expect(activeDate()).toBe('2026-12-13');
+    expect(wrapper.get('[data-part="footer"] button').text()).toBe('Today');
+    wrapper.unmount();
+  });
+
+  it('turns off Today when today is outside min and max', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    const wrapper = mountCalendar({ min: d(2027, 1, 1) });
+    expect(wrapper.get('[data-part="footer"] button').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+});
+
+describe('DateCalendar: accessibility', () => {
+  it('is axe clean in a single month', async () => {
+    const wrapper = mountCalendar({ modelValue: DEC_13 });
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('is axe clean picking a range', async () => {
+    const wrapper = mountCalendar({ mode: 'range', range: [d(2026, 12, 10), d(2026, 12, 15)] });
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('is axe clean in two months', async () => {
+    const wrapper = mountCalendar({ months: 2, min: d(2026, 12, 5) });
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+});

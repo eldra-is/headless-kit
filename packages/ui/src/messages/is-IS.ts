@@ -250,6 +250,11 @@ export const isIS: UiMessages = {
   addressSource: 'Byggir á upplýsingum frá HMS',
   amountNotANumber: 'Sláðu inn tölu.',
   amountNoDecimals: 'Sláðu inn heila tölu.',
+  datePickerPreviousMonth: 'Fyrri mánuður',
+  datePickerNextMonth: 'Næsti mánuður',
+  datePickerToday: 'Í dag',
+  datePickerChooseMonth: 'Mánuður',
+  datePickerChooseYear: 'Ár',
 };
 
 export default isIS;

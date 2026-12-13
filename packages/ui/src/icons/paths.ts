@@ -28,3 +28,9 @@ export const ALERT_CIRCLE_PATHS = ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M12 
 
 /** `check`: a completed step's mark in `StepIndicator`. */
 export const CHECK_PATHS = ['M5 12l5 5l10 -10'];
+
+/** `chevron-left`: `DateCalendar`'s previous month. */
+export const CHEVRON_LEFT_PATHS = ['M15 6l-6 6l6 6'];
+
+/** `chevron-right`: `DateCalendar`'s next month. */
+export const CHEVRON_RIGHT_PATHS = ['M9 6l6 6l-6 6'];

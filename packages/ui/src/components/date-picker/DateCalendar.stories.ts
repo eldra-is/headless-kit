@@ -1,0 +1,81 @@
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { h, ref } from 'vue';
+import { isIS } from '../../messages/is-IS';
+import DateCalendar from './DateCalendar.vue';
+import type { CalendarDate } from './dateMath';
+import type { DateCalendarProps, DateRange } from './types';
+
+const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
+
+/** Holds what the calendar picks, as `DatePicker` will. */
+function render(args: DateCalendarProps) {
+  return {
+    setup() {
+      const value = ref<CalendarDate | null>(args.modelValue ?? null);
+      const range = ref<DateRange | null>(args.range ?? null);
+      return () =>
+        h(DateCalendar, {
+          ...args,
+          modelValue: value.value,
+          range: range.value,
+          onSelect: (date: CalendarDate) => (value.value = date),
+          onRangeSelect: (next: DateRange) => (range.value = next),
+        });
+    },
+  };
+}
+
+const meta = {
+  title: 'Forms/DateCalendar',
+  component: DateCalendar,
+  tags: ['autodocs'],
+  render,
+  args: { locale: 'en-US', focusDate: d(2026, 12, 13) },
+  argTypes: {
+    classes: { table: { disable: true } },
+    messages: { table: { disable: true } },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'The month grid `DatePicker` opens: a WAI-ARIA date grid with one tab stop. The arrows',
+          'move a day or a week, Page Up and Page Down a month (Shift: a year), Home and End to the',
+          "week's ends, Enter or Space picks, Escape emits `escape`. Month and day names come from",
+          '`@eldrajs/sdk/format/date`, so Icelandic reads the same in every browser.',
+          '',
+          '**Parts** (`data-part`): `root`, `header`, `title`, `nav`, `grid`, `weekday`, `day`,',
+          '`footer`.',
+        ].join('\n'),
+      },
+    },
+  },
+} satisfies Meta<typeof DateCalendar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** One date, with the 20th chosen. */
+export const Single: Story = {
+  args: { modelValue: d(2026, 12, 20) },
+};
+
+/** A range: the first pick is the start, the second the end. */
+export const Range: Story = {
+  args: { mode: 'range', range: [d(2026, 12, 10), d(2026, 12, 16)] },
+};
+
+/** Two months side by side, for a range that crosses a month. */
+export const TwoMonths: Story = {
+  args: { mode: 'range', months: 2, range: [d(2026, 12, 28), d(2027, 1, 4)] },
+};
+
+/** Only the days between `min` and `max` can be picked. */
+export const MinMax: Story = {
+  args: { min: d(2026, 12, 5), max: d(2026, 12, 20) },
+};
+
+/** Icelandic names and texts, weeks from Monday. */
+export const Icelandic: Story = {
+  args: { locale: 'is-IS', messages: isIS, modelValue: d(2026, 12, 13) },
+};
