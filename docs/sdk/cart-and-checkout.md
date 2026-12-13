@@ -255,15 +255,15 @@ code. A code can be on the cart and still take 0, for example when nothing is le
 
 **Errors worth handling**
 
-| errorId                                 | Status | What it means                                                                     |
-| --------------------------------------- | ------ | --------------------------------------------------------------------------------- |
-| `CART_DISCOUNT_NOT_USABLE`              | 404    | The code cannot be used.                                                          |
-| `CART_DISCOUNT_EXHAUSTED`               | 409    | The code has been fully used.                                                     |
-| `CART_DISCOUNT_ALREADY_APPLIED`         | 409    | The cart already holds this code.                                                 |
-| `CART_DISCOUNT_NOT_COMBINABLE`          | 409    | It cannot be used with a code on the cart; `errors.blockingCode` names that code. |
-| `CART_DISCOUNT_CODES_LIMIT_REACHED`     | 409    | The cart already holds `errors.limit` codes (6).                                  |
-| `CART_DISCOUNT_TOO_MANY_ATTEMPTS`       | 429    | Too many tries on this cart. Gift cards share the same budget.                    |
-| `CART_DISCOUNT_NOT_FOR_CUSTOMER_PRICES` | 409    | A business customer's cart: codes do not combine with their prices.               |
+| errorId                                 | Status | What it means                                                                                                    |
+| --------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| `CART_DISCOUNT_NOT_USABLE`              | 404    | The code cannot be used.                                                                                         |
+| `CART_DISCOUNT_EXHAUSTED`               | 409    | The code has been fully used.                                                                                    |
+| `CART_DISCOUNT_ALREADY_APPLIED`         | 409    | The cart already holds this code.                                                                                |
+| `CART_DISCOUNT_NOT_COMBINABLE`          | 409    | It cannot be used with a code on the cart; `errors.blockingCode` names that code.                                |
+| `CART_DISCOUNT_CODES_LIMIT_REACHED`     | 409    | The cart already holds `errors.limit` codes (6).                                                                 |
+| `CART_DISCOUNT_TOO_MANY_ATTEMPTS`       | 429    | Too many tries on this cart. Gift cards share the same budget.                                                   |
+| `CART_DISCOUNT_NOT_FOR_CUSTOMER_PRICES` | 409    | A cart at the customer's own prices (a business, or a person with a price list): codes do not combine with them. |
 
 ```ts
 try {

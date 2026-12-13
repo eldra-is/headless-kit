@@ -97,7 +97,9 @@ const applying = ref(false);
  * request and say so. (The store also keeps the underlying message in `cart.error`, which stays out
  * of the UI: it is a backend string, not one of this theme's translated sentences.)
  */
-type DiscountRefusal = { reason: 'invalid'; code: string } | { reason: 'failed' | 'unsupported' };
+type DiscountRefusal =
+  | { reason: 'invalid'; code: string }
+  | { reason: 'failed' | 'unsupported' | 'customerPrices' };
 
 const refusal = ref<DiscountRefusal | null>(null);
 const isInvalidCode = computed(() => refusal.value?.reason === 'invalid');
@@ -106,6 +108,7 @@ const refusalMessage = computed(() => {
   const current = refusal.value;
   if (current === null) return '';
   if (current.reason === 'invalid') return t('cart.invalidCode', { code: current.code });
+  if (current.reason === 'customerPrices') return t('cart.codeNotWithYourPrices');
   return current.reason === 'unsupported' ? t('cart.applyUnsupported') : t('cart.applyFailed');
 });
 
@@ -124,7 +127,11 @@ async function onApply(payload: FormLayoutSubmitPayload): Promise<void> {
     if (ack.ok) {
       code.value = '';
       refusal.value = null;
-    } else if (ack.reason === 'unsupported' || ack.reason === 'failed') {
+    } else if (
+      ack.reason === 'unsupported' ||
+      ack.reason === 'failed' ||
+      ack.reason === 'customerPrices'
+    ) {
       refusal.value = { reason: ack.reason };
     } else {
       refusal.value = { reason: 'invalid', code: entered };

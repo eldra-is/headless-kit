@@ -576,7 +576,11 @@ export interface StorefrontSearchResponse {
 
 export interface StorefrontAck {
   ok: boolean;
-  reason?: 'unsupported' | 'invalid' | 'failed';
+  /**
+   * Why it was refused. `customerPrices` is a discount code refused because the cart is priced at
+   * the signed-in customer's own prices, which codes never combine with.
+   */
+  reason?: 'unsupported' | 'invalid' | 'failed' | 'customerPrices';
 }
 
 /**

@@ -508,6 +508,7 @@
     "invalidCode": "{code} isn't a valid code. Check the spelling and try again.",
     "applyFailed": "We couldn't reach the store to check that code. Try again in a moment.",
     "applyUnsupported": "Discount codes are not available in this store.",
+    "codeNotWithYourPrices": "Discount codes can't be used with your prices.",
     "subtotal": "Subtotal",
     "discount": "Discount ({code})",
     "shipping": "Shipping",
