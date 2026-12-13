@@ -208,31 +208,29 @@ describe('collection sample page', () => {
   });
 
   /**
-   * The `filter-bar` variant replaces the sidebar *and* the drawer: there is no Filter button and no
-   * `<dialog>` drawer at any width — the bar's row wraps on a phone (`flex-wrap`), and the block
-   * renders its drawer only when `!isBar` — so the drawer's old dialog contract has no subject on
-   * this page. What it guarded still does: a filter control that opens a dialog-like surface names
-   * it (`aria-haspopup`/`aria-expanded`/`aria-controls`), applies on the shopper's action, and Esc
-   * returns focus to the control that opened it. Unlike the drawer, a bar popover applies **live**
-   * (the sidebar's own path), so there is no pending "Show N products" step to defer to.
+   * The `filter-bar` variant replaces the sidebar: from 64rem its chips are the filter path, and
+   * below 64rem a Filter button opens the same drawer the other variants use (WS-1987). The drawer's
+   * own contract is covered on the pages that use it; here a chip opens a dialog-like surface that
+   * names it (`aria-haspopup`/`aria-expanded`/`aria-controls`), applies on the shopper's action, and
+   * Esc returns focus to the chip. Unlike the drawer, a bar popover applies **live** (the sidebar's
+   * own path), so there is no pending "Show N products" step to defer to.
    */
-  it('offers its filters in a bar with no drawer; a group chip opens a dialog popover, applies live, and Esc returns focus to the chip', async () => {
+  it('offers its filters in a bar, the drawer below 64rem; a group chip opens a dialog popover, applies live, and Esc returns focus to the chip', async () => {
     const wrapper = await mountAttached();
     const gridEl = pageBlockRoots(wrapper)[3]!;
 
-    // No sidebar, no Filter button, no drawer — the bar is the only filter path, at every width.
+    // No sidebar; the Filter button and its closed drawer are there for below 64rem.
     expect(gridEl.querySelector('aside')).toBeNull();
-    expect(gridEl.querySelector('dialog')).toBeNull();
-    expect(
-      Array.from(gridEl.querySelectorAll('button')).some(
-        (button) => button.textContent?.trim() === 'Filter'
-      )
-    ).toBe(false);
+    expect(gridEl.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+    const drawerButton = filterBar(gridEl).querySelector('[data-eldra-filter-bar-drawer-button]');
+    expect(drawerButton?.textContent?.trim()).toBe('Filter');
     // A chip per group (on/off Availability is a pressed chip of its own, not a popover).
     expect(
-      Array.from(filterBar(gridEl).querySelectorAll('button[aria-haspopup="dialog"]')).map(
-        (button) => button.textContent?.trim()
-      )
+      Array.from(
+        filterBar(gridEl).querySelectorAll(
+          '[data-eldra-filter-bar-chips] button[aria-haspopup="dialog"]'
+        )
+      ).map((button) => button.textContent?.trim())
     ).toEqual(['Category', 'Size', 'Colour', 'Price']);
 
     const colour = barTrigger(gridEl, 'Colour');
