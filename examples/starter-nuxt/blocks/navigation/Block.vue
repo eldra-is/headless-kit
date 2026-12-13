@@ -437,9 +437,18 @@ const infoEndClass = computed(() => (infoStart.value.length > 0 ? '@max-[68.8125
 const infoEndLinks = computed(() =>
   infoStart.value.length > 0 ? infoEnd.value.filter((item) => item.href !== undefined) : []
 );
-/** Phones keep only the strip's very first item. */
+/**
+ * **The strip is one line at every width** (WS-2045). The fixed bar's spacer prerenders the
+ * strip's `min-h-9`, before anything is measured; a strip that wraps is taller than that, and the
+ * whole page dropped by the difference the moment the bar was measured after load (5.6px on a
+ * 768px tablet, where three items and the picker shared one row). So phones keep only the first
+ * item, the second joins from the tablet stage, and the third and later only from the stage where
+ * the end of the strip appears too (68.8125rem); and each item stays on one line, cut short with an
+ * ellipsis rather than wrapped when a shop's own words do not fit.
+ */
 function infoItemClass(index: number): string {
-  return index === 0 ? '' : '@max-[47.5625rem]:hidden';
+  if (index === 0) return '';
+  return index === 1 ? '@max-[47.5625rem]:hidden' : '@max-[68.8125rem]:hidden';
 }
 
 // --- search ------------------------------------------------------------------------------------
@@ -1293,17 +1302,20 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
         width="wide"
         class="flex min-h-9 items-center justify-between gap-4 @max-[47.5625rem]:justify-center"
       >
-        <ul v-if="infoStart.length > 0" class="m-0 flex list-none gap-6 p-0">
+        <ul v-if="infoStart.length > 0" class="m-0 flex min-w-0 list-none gap-6 p-0">
           <li
             v-for="(item, index) in infoStart"
             :key="`start-${index}`"
-            :class="['inline-flex items-center gap-1.5', infoItemClass(index)]"
+            :class="[
+              'inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap',
+              infoItemClass(index),
+            ]"
           >
             <EldraIcon
               v-if="item.icon"
               :name="item.icon"
               size="sm"
-              :class="['size-4', isTransparent ? '' : 'text-primary']"
+              :class="['size-4 shrink-0', isTransparent ? '' : 'text-primary']"
             />
             <Link
               v-if="item.href"
@@ -1311,10 +1323,13 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
               :as="item.linkAs"
               variant="standalone"
               :underline="false"
-              :class="['font-normal', isTransparent ? 'text-current' : 'text-text']"
+              :class="[
+                'min-w-0 truncate font-normal',
+                isTransparent ? 'text-current' : 'text-text',
+              ]"
               >{{ item.text }}</Link
             >
-            <span v-else>{{ item.text }}</span>
+            <span v-else class="min-w-0 truncate">{{ item.text }}</span>
           </li>
         </ul>
         <div
@@ -1322,12 +1337,15 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
           data-eldra-header-info-end
           class="flex items-center gap-4"
         >
-          <ul v-if="infoEnd.length > 0" :class="['m-0 flex list-none gap-6 p-0', infoEndClass]">
+          <ul
+            v-if="infoEnd.length > 0"
+            :class="['m-0 flex min-w-0 list-none gap-6 p-0', infoEndClass]"
+          >
             <li
               v-for="(item, index) in infoEnd"
               :key="`end-${index}`"
               :class="[
-                'inline-flex items-center gap-1.5',
+                'inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap',
                 infoStart.length > 0 ? '' : infoItemClass(index),
               ]"
             >
@@ -1335,7 +1353,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                 v-if="item.icon"
                 :name="item.icon"
                 size="sm"
-                :class="['size-4', isTransparent ? '' : 'text-primary']"
+                :class="['size-4 shrink-0', isTransparent ? '' : 'text-primary']"
               />
               <Link
                 v-if="item.href"
@@ -1343,10 +1361,13 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                 :as="item.linkAs"
                 variant="standalone"
                 :underline="false"
-                :class="['font-normal', isTransparent ? 'text-current' : 'text-text']"
+                :class="[
+                  'min-w-0 truncate font-normal',
+                  isTransparent ? 'text-current' : 'text-text',
+                ]"
                 >{{ item.text }}</Link
               >
-              <span v-else>{{ item.text }}</span>
+              <span v-else class="min-w-0 truncate">{{ item.text }}</span>
             </li>
           </ul>
           <div
