@@ -201,7 +201,7 @@ describe('the trigger and panel ARIA', () => {
     const style = panelOf(triggerOf(wrapper)).attributes('style') ?? '';
     expect(style).toContain('z-index: 70');
     expect(style).toContain('max-width: 20rem');
-    expect(style).toContain('position: fixed');
+    expect(style).toContain('position: absolute');
   });
 });
 

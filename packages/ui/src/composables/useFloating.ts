@@ -79,17 +79,20 @@ export interface UseFloatingOptions {
   keepInView?: MaybeRefOrGetter<boolean | undefined>;
   /**
    * Which coordinate space the returned `top`/`left` are in, and the `position` they come with.
-   * Default `'absolute'` — the panel is positioned against its nearest positioned ancestor, which
-   * is what a panel rendered inside its own control needs.
+   * Default `'absolute'` — the panel is positioned against its nearest positioned ancestor: its
+   * own control's box, or the document for a panel teleported to `body`, which the page's own
+   * scrolling then carries along with its trigger on the compositor.
    *
-   * `'fixed'` is for a panel that has been moved out of the control's subtree (a `<Teleport>` to
-   * `body`): coordinates are then relative to the **viewport**, so nothing between the control and
-   * the page root — a scrolled column, a transformed card — can shift the panel off its trigger.
-   * `autoUpdate` keeps it aligned either way: it observes every scrollable ancestor of the
-   * reference (`ancestorScroll`), the window (`ancestorResize`), and both elements' own sizes,
-   * so a panel fixed to the viewport still follows a trigger that scrolls under it.
+   * `'fixed'` puts coordinates relative to the **viewport**, for a panel in a box that does not
+   * scroll with the page (a top-layer `<dialog>`) and would clip an absolute one. A fixed panel is
+   * moved only when the scroll event arrives, a frame or more behind the painted page, so it
+   * trails a trigger the page scrolls. `autoUpdate` keeps it aligned either way: it observes every
+   * scrollable ancestor of the reference (`ancestorScroll`), the window (`ancestorResize`), and
+   * both elements' own sizes. Followed when a ref or getter.
    */
-  strategy?: 'absolute' | 'fixed';
+  strategy?: MaybeRefOrGetter<'absolute' | 'fixed' | undefined>;
+  /** Whether the panel is open, so `isPositioned` starts again at `false` on every opening. */
+  open?: MaybeRefOrGetter<boolean | undefined>;
 }
 
 export interface UseFloatingReturn {
@@ -102,6 +105,8 @@ export interface UseFloatingReturn {
   placement: ComputedRef<string>;
   /** Reposition now. Positions are kept current automatically while both elements are mounted. */
   update(): void;
+  /** Whether a position has been computed since the panel (last) opened. */
+  isPositioned: Readonly<Ref<boolean>>;
 }
 
 /** What each of the spec's two named placements means to `@floating-ui/dom`. */
@@ -206,7 +211,8 @@ export function useFloating(
 
   const position = useFloatingUi(reference, floating, {
     placement: computed(() => resolved.value.placement),
-    strategy: options.strategy ?? 'absolute',
+    strategy: computed(() => toValue(options.strategy) ?? 'absolute'),
+    open: computed(() => toValue(options.open) ?? true),
     transform: false,
     middleware,
     whileElementsMounted: autoUpdate,
@@ -214,7 +220,11 @@ export function useFloating(
 
   const styles = computed<Record<string, string>>(() => {
     const base: Record<string, string> = {
-      position: position.strategy.value,
+      // Floating UI reports the strategy of its last computation, x and y with it; before the
+      // first, the one asked for.
+      position: position.isPositioned.value
+        ? position.strategy.value
+        : (toValue(options.strategy) ?? 'absolute'),
       left: `${position.x.value}px`,
       top: `${position.y.value}px`,
     };
@@ -227,5 +237,6 @@ export function useFloating(
     styles,
     placement: computed<string>(() => position.placement.value),
     update: position.update,
+    isPositioned: position.isPositioned,
   };
 }

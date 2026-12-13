@@ -644,8 +644,8 @@ a consumer whose control needs the same six things rather than reassembling them
 - **the registry** — opening claims a module-level "only one open at a time" slot (via a stable
   per-instance handle) and closes whatever held it;
 - **the teleport** — `teleport` (default `true`) returns `teleportTo` and `teleportDisabled` to
-  put on a `<Teleport>` around the panel, and switches `useFloating` to the `fixed` strategy to
-  match; `tabRedirect` keeps a panel that has tab stops inside the `Tab` walk it left with its
+  put on a `<Teleport>` around the panel, and picks `useFloating`'s strategy to match (`absolute`
+  in the document on `body` once placed, `fixed` in a `<dialog>` or a target of your own); `tabRedirect` keeps a panel that has tab stops inside the `Tab` walk it left with its
   place in the DOM. See [Layering](#layering) below for both, and for how to turn the teleport off;
 - **`useOverlay`** — the outside-press/focus-leaves/`Escape` closing rules, non-modal, so nothing
   traps focus and `Tab` always moves on;
@@ -1044,10 +1044,17 @@ only orders siblings within one context.
 
 So `Select`, `MultiSelect`, `SearchBar` and `Tooltip` render their panel (or bubble) through a
 `<Teleport>` to
-`document.body`, positioned with floating-ui's **`fixed`** strategy — the viewport being the one
-frame the panel and its control still share once they are in different subtrees. `autoUpdate` keeps
-them together: it watches every scrollable ancestor of the control, so the panel follows a trigger
-that scrolls under it. On `body` the panel is a child of the root stacking context, where
+`document.body`, positioned in the **document** (floating-ui's `absolute` strategy, against `body`)
+once its first position is known, and `fixed` until then (so focus moved into it at once cannot
+scroll the page to its corner). In the document, the page's own scrolling carries the panel with its
+control on the compositor, frame for frame; a `fixed` panel is moved only when the scroll event
+arrives, a frame or more after the page has been painted moved, and visibly trails a wheel scroll.
+`autoUpdate` keeps them together otherwise: it watches every scrollable ancestor of the control, so
+the panel follows a trigger that scrolls inside an `overflow` box (a frame behind, at most, since
+that box scrolls on the compositor too). Inside a modal `<dialog>` and in a target you name the
+panel stays `fixed`: the dialog does not scroll with the page, and an absolute panel would be
+clipped by its box. `Tooltip`'s bubble stays `fixed` throughout: it shows only while its trigger is
+hovered or focused, and is never scrolled with. On `body` the panel is a child of the root stacking context, where
 `z-popover` (`--eldra-z-popover`, default `30`) means what the spec's layer table says it means,
 above `z-sticky` (`20`) and below `z-drawer` (`40`).
 
@@ -2896,7 +2903,8 @@ aria-busy aria-label="Loading product"`, `ContentCard`'s loading root now matche
   overflow" — a rule a store owner cannot be asked to hold, since the container is usually a card
   or a sticky header they did not write. `Select`, `MultiSelect` and `SearchBar` now render their
   panel through a `<Teleport>` to `body` (or to the modal `<dialog>` the control sits in) with
-  floating-ui's `fixed` strategy. `data-part` and `classes` still reach it — both are on the
+  floating-ui positioning (in the document on `body`, `fixed` in a dialog). `data-part` and
+  `classes` still reach it — both are on the
   element — but a descendant selector rooted above the control does not, custom properties set on
   a wrapper are no longer inherited, and the panel is no longer in document order after its
   trigger, so the `Tab` walk into it is `usePopover`'s `tabRedirect` rather than the browser's.
