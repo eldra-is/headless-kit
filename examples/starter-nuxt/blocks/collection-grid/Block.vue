@@ -4,7 +4,8 @@
  * sidebar from 64rem of the block's own width, a filter drawer below that (and at every width in
  * `drawer-only`) (spec `02-blocks.md` "Collection grid", 3047–3170, over the shared "Product grid"
  * and "Progress bar" parts at 3036–3045) — or, in `filter-bar`, one horizontal row of filter chips
- * above the grid with the applied filters as removable tags under it (see `isBar`).
+ * above the grid from 64rem, the same filter drawer below it (WS-1987), with the applied filters as
+ * removable tags under it (see `isBar`).
  *
  * **Where the data comes from.** Everything a shopper sees — cards, prices, filter values, counts,
  * the total — is `useStorefront().catalog.collectionProducts()`; the CMS fields only configure the
@@ -192,8 +193,8 @@ const variant = computed<Variant>(() =>
 );
 const hasSidebar = computed(() => variant.value === 'sidebar');
 /**
- * **`filter-bar`**: one horizontal row of filter chips above the grid instead of a sidebar or a
- * drawer — a chip per group that opens that group's own `FilterPanel` in a `Popover`, a pressed chip
+ * **`filter-bar`**: from 64rem, one horizontal row of filter chips above the grid instead of a
+ * sidebar; below it, the Filter button and the same drawer as the other variants (WS-1987) — a chip per group that opens that group's own `FilterPanel` in a `Popover`, a pressed chip
  * per on/off value (In stock only), and the sort on the far end — with the applied filters as
  * removable tags under it beside the count. Only the **layout** differs: every change goes through
  * the sidebar's own live path (`onPanelChange` and its debounce, `onPanelRemove`'s focus rule,
@@ -1770,10 +1771,6 @@ const SIDEBAR_CLASS =
 const hasFilters = computed(() => filterFacets.value.length > 0);
 const hasSort = computed(() => sortOptions.value.length > 0);
 const showTopBar = computed(() => hasFilters.value || hasSort.value);
-/** Any chip in the bar: the sort is set off from them by a rule while they scroll. */
-const barHasChips = computed(
-  () => barPopoverFacets.value.length > 0 || barToggleFacets.value.length > 0
-);
 
 const layoutClass = computed(() =>
   showSidebar.value
@@ -1880,13 +1877,35 @@ function hrefForPage(page: number): string {
                 :aria-label="t('grid.filterAndSort')"
                 class="border-border bg-background @tablet:sticky @tablet:top-[var(--eldra-header-height,0px)] @tablet:z-10 motion-safe:duration-base @content:gap-x-6 flex items-center gap-x-3 border-y py-3.5 motion-safe:transition-[top]"
               >
-                <!-- Below 64rem the chips are one line that scrolls sideways rather than wrapping
-                     into a stack, with the sort pinned at the end so it is always in reach; from
-                     64rem they wrap as one row with the sort at the right. Every chip's popover is
-                     teleported, so the scroller clips none of them. -->
+                <!-- Below 64rem the bar is the Filter button and the sort, and the filters open in
+                     the same drawer the other variants use (WS-1987): a row of chips does not fit a
+                     phone. From 64rem the chips wrap as one row with the sort at the right. Every
+                     chip's popover is teleported, so nothing here clips them. -->
+                <Button
+                  v-if="hasFilters"
+                  data-eldra-filter-bar-drawer-button
+                  variant="outline"
+                  :icon-left="AdjustmentsIcon"
+                  class="@content:hidden min-h-11"
+                  aria-haspopup="dialog"
+                  :aria-expanded="drawerOpen ? 'true' : 'false'"
+                  :aria-controls="drawerId"
+                  @click="openDrawer"
+                >
+                  {{ t('grid.filter') }}
+                  <Badge
+                    v-if="activeCount > 0"
+                    tone="primary"
+                    pill
+                    class="ms-1"
+                    :hidden-suffix="t('grid.nActive', { count: activeCount })"
+                  >
+                    <span aria-hidden="true">{{ activeCount }}</span>
+                  </Badge>
+                </Button>
                 <div
                   data-eldra-filter-bar-chips
-                  class="@max-content:overflow-x-auto @max-content:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] @max-content:pe-6 @max-content:[scrollbar-width:none] @max-content:[&::-webkit-scrollbar]:hidden @content:flex-wrap -my-1 flex min-w-0 flex-1 items-center gap-2 py-1"
+                  class="@max-content:hidden -my-1 flex min-w-0 flex-1 flex-wrap items-center gap-2 py-1"
                 >
                   <Popover
                     v-for="facet in barPopoverFacets"
@@ -1952,12 +1971,7 @@ function hrefForPage(page: number): string {
 
                 <div
                   data-eldra-filter-bar-sort
-                  :class="[
-                    'flex shrink-0 items-center gap-x-6',
-                    barHasChips
-                      ? '@max-content:border-border @max-content:border-l @max-content:ps-3'
-                      : '',
-                  ]"
+                  class="@max-content:ms-auto flex shrink-0 items-center gap-x-6"
                 >
                   <FieldWrapper
                     v-if="hasSort"
@@ -2210,8 +2224,9 @@ function hrefForPage(page: number): string {
           </div>
         </div>
 
+        <!-- Every variant's drawer: `filter-bar` opens it below 64rem (WS-1987). -->
         <Drawer
-          v-if="hasFilters && !isBar"
+          v-if="hasFilters"
           :id="drawerId"
           v-model="drawerOpen"
           side="right"

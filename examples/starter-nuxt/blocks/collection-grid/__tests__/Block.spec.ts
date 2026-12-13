@@ -3278,30 +3278,58 @@ describe('collection-grid — the filter-bar variant', () => {
     document.body.innerHTML = '';
   });
 
-  it('keeps the chips on one scrolling line below 64rem, the sort pinned after them as a chip', () => {
+  it('is the Filter button and the sort below 64rem, the chips from 64rem (WS-1987)', async () => {
     const wrapper = mountGrid(barMock);
+    await wrapper.vm.$nextTick();
+    // Below 64rem the chips give way to the Filter button, which opens the drawer.
     const chips = bar(wrapper).get('[data-eldra-filter-bar-chips]');
-    // One line that scrolls, not a wrapping stack, until 64rem; it wraps from there.
-    expect(chips.classes()).toContain('@max-content:overflow-x-auto');
-    expect(chips.classes()).toContain('@content:flex-wrap');
-    expect(chips.classes()).not.toContain('flex-wrap');
-    // The sort sits outside the scroller, so it never scrolls out of reach.
+    expect(chips.classes()).toContain('@max-content:hidden');
+    expect(chips.classes()).toContain('flex-wrap');
+    const filter = bar(wrapper).get('[data-eldra-filter-bar-drawer-button]');
+    expect(filter.classes()).toContain('@content:hidden');
+    expect(filter.text()).toContain(enUS.grid.filter);
+    expect(filter.attributes('aria-haspopup')).toBe('dialog');
+    expect(filter.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find(`dialog#${filter.attributes('aria-controls')!}`).exists()).toBe(true);
+    // The sort stays in the bar at every width, at its far end below 64rem, a chip there.
     const sort = bar(wrapper).get('[data-eldra-filter-bar-sort]');
     expect(chips.element.contains(sort.element)).toBe(false);
-    expect(sort.find('[role="combobox"]').exists()).toBe(true);
-    // A chip's pill shape below 64rem, with its label read but not shown there.
+    expect(sort.classes()).toContain('@max-content:ms-auto');
     expect(sort.get('[role="combobox"]').classes()).toContain('@max-content:rounded-full');
     expect(sort.get('label').classes()).toContain('@max-content:sr-only');
     wrapper.unmount();
   });
 
-  it('draws a chip per group, a pressed chip per on/off value and the sort — no sidebar, no drawer', async () => {
+  it('opens the drawer from the Filter button, and its Show N products applies the pending filters', async () => {
+    const wrapper = mountGrid(barMock, { attachTo: document.body });
+    await wrapper.vm.$nextTick();
+    const filter = bar(wrapper).get('[data-eldra-filter-bar-drawer-button]');
+    await filter.trigger('click');
+    const drawer = wrapper.get(`dialog#${filter.attributes('aria-controls')!}`);
+    expect(drawer.attributes('open')).toBe('');
+    expect(filter.attributes('aria-expanded')).toBe('true');
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+
+    // A value ticked in the drawer waits for Show N products, then counts on the Filter button.
+    useFilterTimers();
+    await drawer.get('input[type="checkbox"]').setValue(true);
+    expect(filter.text().trim()).toBe(enUS.grid.filter);
+    const show = drawer.findAll('button').find((button) => button.text().startsWith('Show'))!;
+    await show.trigger('click');
+    await settleFilterDebounce(wrapper);
+    expect(filter.text()).toContain('1');
+    wrapper.unmount();
+  });
+
+  it('draws a chip per group, a pressed chip per on/off value and the sort — no sidebar, the drawer closed', async () => {
     const wrapper = mountGrid(barMock);
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find('aside').exists()).toBe(false);
-    expect(wrapper.find('dialog').exists()).toBe(false);
-    const groups = bar(wrapper).findAll('button[aria-haspopup="dialog"]');
+    expect(wrapper.get('dialog').attributes('open')).toBeUndefined();
+    const groups = bar(wrapper)
+      .get('[data-eldra-filter-bar-chips]')
+      .findAll('button[aria-haspopup="dialog"]');
     // Category, Size, Colour, Price: every seeded group but the on/off Availability one.
     expect(groups.map((button) => button.text())).toEqual([
       enUS.grid.legendCategory,
