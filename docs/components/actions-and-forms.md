@@ -368,7 +368,8 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 | `min` / `max`   | none             | The earliest and latest date. A date outside them cannot be typed or picked.                                                                             |
 | `months`        | `1`              | How many months the calendar shows side by side.                                                                                                         |
 | `inline`        | `false`          | Shows the calendar (or the time view) on its own, with no field and no popup.                                                                            |
-| `autoApply`     | `true`           | A pick applies at once. With `false` the panel has Cancel and Apply.                                                                                     |
+| `autoApply`     | `true`           | A pick that completes the value applies it and closes the popup. With `false` the panel has Cancel and Apply (see below).                                |
+| `openOnFocus`   | `true`           | Focusing a field, by a click or `Tab`, opens the popup and leaves focus in the field. With `false` only the calendar button and `Alt+ArrowDown` open it. |
 | `clearable`     | `false`          | Shows a button that empties the field.                                                                                                                   |
 | `disabled`      | `false`          | Turns off the fields, the buttons and the calendar.                                                                                                      |
 | `readonly`      | `false`          | The date shows and can be selected but not changed, and the calendar does not open.                                                                      |
@@ -377,7 +378,7 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 | `locale`        | the app's locale | The order dates are typed in, and the language of the month and day names.                                                                               |
 | `name`          | none             | Posts the date with a form, as an ISO string.                                                                                                            |
 | `size`          | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                                                                                                  |
-| `placement`     | `'bottom-start'` | Where the calendar opens, next to the field. Read once.                                                                                                  |
+| `placement`     | `'bottom-start'` | Where the calendar opens: under the field it was opened from (a range's end opens under the end), from its start. Read once.                             |
 | `teleport`      | `true`           | Where the calendar popup is rendered: `true` for the page (or the dialog the field is in), a selector, or `false` to keep it in place. Read once.        |
 | `classes`       | none             | Classes for the parts: `field`, `label`, `control`, `calendarButton`, `clearButton`, `panel` and `actions`.                                              |
 | `@update:valid` | none             | Emitted once on mount and whenever it changes: `false` while typed text cannot be read or is outside `min`/`max`, `true` when it can.                    |
@@ -386,7 +387,18 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 The value keeps the type you give it: a `Date` comes back as a `Date`, a string as a string. In `time` mode it is always an `HH:mm` string.
 :::
 
-An `inline` panel always applies a pick at once: it has no Cancel or Apply, whatever `autoApply` says. It has no field, so `loading` marks it busy but shows no spinner. With `time`, picking a day in the popup keeps it open, so the time can be set too.
+Cancel and Apply show wherever a pick does not finish the value:
+
+| Where             | `autoApply: true`                                | `autoApply: false` |
+| ----------------- | ------------------------------------------------ | ------------------ |
+| Popup, date       | No row: the pick (a range's end) applies, closes | Cancel and Apply   |
+| Popup, date+time  | Cancel and Apply: a day leaves the time to set   | Cancel and Apply   |
+| Popup, time alone | Cancel and Apply                                 | Cancel and Apply   |
+| `inline`          | No row: every pick applies at once               | Cancel and Apply   |
+
+While the row shows, the panel holds its picks: Apply writes them, closes the popup and puts focus back on the field. Cancel, Escape, `Tab` out of the panel and a press outside it all drop them and leave the value as the panel found it. A date typed into the field while the panel is open is the field's own edit, written as it always is, and the panel follows it. An `inline` panel has no field, so `loading` marks it busy but shows no spinner.
+
+Focus never falls to the page. The field and its buttons belong to the popup: `Tab` walks the field's stops, then the panel's, and from the panel's last stop closes it and moves on to whatever follows the picker (inside a modal dialog, the dialog's next stop). `Shift+Tab` from the panel's first stop goes back to the field. Escape closes the panel, or first a month, year, hour or minute grid open in it, and puts focus on the field; a dialog around the picker stays open. A press outside closes the panel and leaves focus on what was pressed. A click in a field selects the part under the pointer; `Tab` into a field selects its first part still to fill. When the shown months change, a polite live region says which months are in view.
 
 `DateCalendar` is the calendar on its own, for a picker of your own (inside a `Popover`, say). Bind `v-model` for one date or `v-model:range` with `mode="range"`. It takes and gives a `CalendarDate`, `{ year, month, day }` with the month from 1 to 12, never a `Date` or a string, so a day never moves with the time zone. Build one from a `Date` or read one from text with `parseDateText`:
 

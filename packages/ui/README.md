@@ -581,7 +581,7 @@ const { styles, placement, update } = useFloating(trigger, panel, {
   placement: 'auto', // 'auto' = below, flipping above when it does not fit; 'above' never flips
   offset: 4, // the gap in pixels
   matchWidth: true, // adds `minWidth` equal to the trigger's
-  // keepInView: true, // a panel too tall for either side slides back into the viewport, over the trigger if it must
+  // keepInView: true, // (or a ref or getter) a panel too tall for either side slides back into the viewport, over the trigger if it must
 });
 ```
 
@@ -2219,14 +2219,21 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
   `min`/`max` (or a range end before its start), marks the field invalid and emits nothing;
   `update:valid` (on every change and once on mount, as `UnitInput`'s) says whether the text reads,
   and the exposed `isValid` and `invalidReason` (`'notADate'` or `'outOfRange'`) say why. The
-  calendar button at the field's start (a clock in `time` mode) opens the panel in a non-modal
+  field taking focus (`openOnFocus`, default `true`; focus stays in the field), the calendar button
+  at the field's start (a clock in `time` mode) and Alt+Arrow Down open the panel in a non-modal
   `role="dialog"` popup through `usePopover` (so it is teleported into a modal `<dialog>` the field
-  sits in), Alt+Arrow Down opens it from the field, and Escape closes it, returns focus to the button
-  and is consumed so the `<dialog>` stays open. The panel is `DateCalendar`, then with `time` a clock
-  button that lays the time view over it (hours and minutes, each with a step up and down and a grid
-  of every hour or every five minutes, or `minuteStep`), then Cancel and Apply when `autoApply` is
-  off. With `time`, a day picked keeps the popup open for the time. `inline` renders the panel alone,
-  with no field. A range is two fields, each with its own label (`datePickerStart`,
+  sits in, and placed against the top layer rather than the page behind it), under the field it was
+  opened from. The field belongs to the popup: `Tab` walks the field, then the panel, then out past
+  the picker, closing the panel; `Shift+Tab` from the panel's first stop returns to the field;
+  Escape closes it, returns focus to the field and is consumed so the `<dialog>` stays open; a press
+  outside leaves focus where it was pressed. A click selects the segment under the pointer, a
+  keyboard focus the first segment still to fill. The panel is `DateCalendar`, then with `time` a
+  clock button that lays the time view over it (hours and minutes, each with a step up and down and
+  a grid of every hour or every five minutes, or `minuteStep`), then Cancel and Apply wherever a pick
+  does not finish the value: `autoApply: false`, and in a popup a date and time or a time alone.
+  While they show, the panel holds its picks until Apply, and every other way out drops them.
+  `inline` renders the panel alone, with no field, and shows Cancel and Apply only with
+  `autoApply: false`. A range is two fields, each with its own label (`datePickerStart`,
   `datePickerEnd`) and calendar button, side by side and stacked in a narrow container; the end is
   disabled until the start reads as a date, typing the start whole moves on to the end, and the two
   are a `role="group"` named by the field's label. The value keeps the type it was given (a `Date`
