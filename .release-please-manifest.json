@@ -2,11 +2,11 @@
   "packages/sdk": "0.5.18",
   "packages/rich-text": "0.1.3",
   "packages/vue": "0.1.30",
-  "packages/theme-core": "0.4.6",
-  "packages/theme-vue": "0.2.14",
-  "packages/vite-plugin-theme": "0.4.10",
-  "packages/theme-cli": "0.2.32",
-  "packages/theme-nuxt": "0.5.25",
+  "packages/theme-core": "0.4.7",
+  "packages/theme-vue": "0.2.15",
+  "packages/vite-plugin-theme": "0.4.11",
+  "packages/theme-cli": "0.2.33",
+  "packages/theme-nuxt": "0.5.26",
   "packages/ui": "0.3.43",
   "packages/nuxt": "0.2.0"
 }
