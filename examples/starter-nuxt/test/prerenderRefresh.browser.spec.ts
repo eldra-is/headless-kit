@@ -734,7 +734,10 @@ describe('prerendered commerce data on the generated static site', () => {
       expect(html, path).toContain(formatMoney(42, 'ISK', MOCK_REGION.formatLocale));
       expect(html, path).not.toContain('$42.00');
       expect(html, path).toContain('Ash glaze mug');
-      expect(html, path).not.toContain('eldra-skeleton');
+      // The grid's arrival skeleton (WS-2020) is in the HTML on purpose, hidden unless the page is
+      // opened with a listing query; nothing else may be.
+      const shown = html.replace(/<ul[^>]*data-eldra-listing-arrival[\s\S]*?<\/ul>/g, '');
+      expect(shown, path).not.toContain('eldra-skeleton');
       expect(html, path).not.toContain('eldra-revalidating');
       expect(html, path).not.toContain('aria-busy="true"');
       expect(html, path).not.toContain('Loading…');

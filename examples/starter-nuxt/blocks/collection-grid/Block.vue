@@ -78,7 +78,7 @@ import {
   type SelectOption,
   type UiMessages,
 } from '@eldrajs/ui';
-import { useEldraLink } from '@eldrajs/theme-vue';
+import { useEldraLink, useEldraListingArrival } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
@@ -763,12 +763,81 @@ const showUnresolvedCollectionHint = computed(
  *   button spinning for the life of the page.
  */
 const loading = products.loading;
+
+/**
+ * **Arriving with a query on a prerendered page** (WS-2020). The static HTML is always the
+ * unfiltered collection (see `adoptRouteState()`), so a page opened at `?sort=price-asc&price=…`
+ * used to paint that list, pulse it, and only then show the one the URL asked for. The page is now
+ * marked before it paints (`@eldrajs/theme-core/listing-query`: the head script `theme-nuxt` writes,
+ * or Eldra's site router), and while it is the theme's CSS hides the prerendered results under the
+ * skeleton this template renders for exactly that (`data-eldra-listing-arrival`, below). Once
+ * mounted the block takes the mark and `arriving` keeps the ordinary skeleton up instead, until the
+ * read the query asked for has answered.
+ *
+ * Two ways it ends, and a third that should never be needed:
+ *
+ * - **The read answers.** The request options have moved off the ones the page was built with and
+ *   a fresh answer is in (`data` is a new value and nothing is loading).
+ * - **There was nothing to read.** The route has caught up with the URL (Nuxt restores the query
+ *   only after hydration) and, a turn later, the request options still have not moved: a key no
+ *   facet answers (`?fabric=` on a store with no such option), a `sort` equal to the default.
+ * - **A backstop** after `ARRIVAL_BACKSTOP_MS`, so a read that never answers cannot hold the
+ *   skeleton forever; the ordinary error and empty states take over from there.
+ */
+const arrival = useEldraListingArrival();
+const ARRIVAL_BACKSTOP_MS = 10_000;
+/** False for the server render and the hydrating first render, so both draw the arrival skeleton
+ *  the CSS shows only on a marked page; true from mount, when `arriving` takes over. */
+const hydrated = ref(false);
+
+/** Whether the route already carries every key the page was marked with. */
+function routeCarries(keys: readonly string[]): boolean {
+  return keys.every((key) => {
+    if (key === 'sort') return route.sort !== null;
+    if (key === 'page') return route.page !== 1;
+    return route.filters[key] !== undefined;
+  });
+}
+
+function watchArrival(): void {
+  if (!arrival.arriving.value) return;
+  const builtOptions = requestOptions.value;
+  const builtData = products.data.value;
+  const stops: Array<() => void> = [];
+  const backstop = setTimeout(finish, ARRIVAL_BACKSTOP_MS);
+  function finish(): void {
+    clearTimeout(backstop);
+    for (const stop of stops) stop();
+    arrival.end();
+  }
+  stops.push(
+    watch([requestOptions, products.data, loading], () => {
+      if (requestOptions.value === builtOptions) return;
+      if (loading.value || products.data.value === builtData) return;
+      finish();
+    })
+  );
+  stops.push(
+    watch(
+      () => routeCarries(arrival.keys.value),
+      (carried) => {
+        if (!carried) return;
+        // A turn later, so `adoptRouteState()` (its own watcher on the same route) has moved
+        // whatever request option it was going to.
+        setTimeout(() => {
+          if (arrival.arriving.value && requestOptions.value === builtOptions) finish();
+        }, 0);
+      },
+      { immediate: true }
+    )
+  );
+}
 const hasData = computed(() => products.data.value !== null);
 const loadingMore = ref(false);
 watch(loading, (value) => {
   if (!value) loadingMore.value = false;
 });
-const showSkeletons = computed(() => pending.value && !hasData.value);
+const showSkeletons = computed(() => (pending.value && !hasData.value) || arrival.arriving.value);
 
 /**
  * Both "a fresher value is on its way" states, gated identically: the volatile refresh (money and
@@ -1220,6 +1289,8 @@ function sameSelection(a: FilterSelection, b: FilterSelection): boolean {
 }
 
 onMounted(() => {
+  hydrated.value = true;
+  watchArrival();
   adoptRouteState();
   // The facets are in there because they are what makes an option key *readable* at all
   // (`readableOptionKeys`): a shared `?fabric=linen` can only be adopted once the store has said it
@@ -2015,6 +2086,7 @@ function hrefForPage(page: number): string {
                   ref="countEl"
                   tabindex="-1"
                   role="status"
+                  data-eldra-listing-results
                   aria-live="polite"
                   class="text-muted me-2 tabular-nums"
                 >
@@ -2098,6 +2170,7 @@ function hrefForPage(page: number): string {
                 tabindex="-1"
                 role="status"
                 aria-live="polite"
+                data-eldra-listing-results
                 class="text-body-sm text-muted tabular-nums"
               >
                 {{ countText }}
@@ -2134,7 +2207,7 @@ function hrefForPage(page: number): string {
 
             <!-- Results: 2rem under the filter bar's count row (the design's own gap), 1.5rem
                  under the sidebar layout's toolbar rule. -->
-            <div :class="isBar ? 'mt-8' : 'mt-6'">
+            <div :class="['relative', isBar ? 'mt-8' : 'mt-6']">
               <VisuallyHidden as="h2" :id="productsHeadingId">{{
                 t('grid.products')
               }}</VisuallyHidden>
@@ -2144,6 +2217,26 @@ function hrefForPage(page: number): string {
                    announced unreliably, and the cards deliberately do not announce for themselves
                    (`:announce="false"` below). -->
               <VisuallyHidden as="p" role="status">{{ announcement }}</VisuallyHidden>
+
+              <!-- The arrival skeleton (WS-2020): in the prerendered HTML only, and drawn by the
+                   theme's CSS (`app/assets/main.css`) over the results below only while the page
+                   is marked as arriving with a listing query. Gone once mounted, when
+                   `showSkeletons` above takes over. -->
+              <ul
+                v-if="!hydrated && !showSkeletons && cards.length > 0"
+                role="list"
+                aria-hidden="true"
+                data-eldra-listing-arrival
+                :class="gridClass"
+              >
+                <!-- One per card it covers, not `skeletonCount`: that is kept by a watcher a
+                     server render runs before its data is in, so the server would draw a full
+                     page of them and the browser only the cards it has. -->
+                <li v-for="index in cards.length" :key="index" class="flex flex-col gap-3">
+                  <Skeleton variant="media" ratio="4x5" />
+                  <Skeleton variant="text" :lines="2" />
+                </li>
+              </ul>
 
               <ul
                 v-if="showSkeletons"
@@ -2161,6 +2254,7 @@ function hrefForPage(page: number): string {
               <ul
                 v-else-if="cards.length > 0"
                 role="list"
+                data-eldra-listing-results
                 :aria-labelledby="productsHeadingId"
                 :aria-busy="updating ? 'true' : undefined"
                 :class="[GRID_LAYER_CLASS, gridClass, updating ? UPDATING_PULSE : '']"
@@ -2201,7 +2295,7 @@ function hrefForPage(page: number): string {
             </div>
 
             <!-- Paging. -->
-            <div v-if="showPaging" class="mt-14">
+            <div v-if="showPaging" data-eldra-listing-results class="mt-14">
               <LoadMore
                 v-if="isLoadMore"
                 :shown="cards.length"

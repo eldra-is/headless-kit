@@ -67,4 +67,33 @@ createEldraClient({ gatewayUrl: '…', orgId: '…', retry: { attempts: 0 } });
 A Nuxt theme sets this once, as `eldra.retry` in `nuxt.config.ts` — see
 [@eldrajs/theme-nuxt](../theme-nuxt/README.md).
 
+## Arriving at a listing with a query
+
+A category or collection page is prerendered once, unfiltered, so a visitor opening
+`/categories/knitwear?sort=price-asc&price=-14090` would see the default list paint before the app
+reads the query and asks for the filtered one. `@eldrajs/theme-core/listing-query` is the
+framework-free contract that keeps that list from being seen:
+
+1. **Mark the page before it paints.** Write `listingQueryHeadScript()` into `<head>` as an inline
+   script (`@eldrajs/theme-nuxt` does it for every page). It sets `data-eldra-listing-query` on
+   `<html>` when the URL holds a key a listing reads; tracking keys, `columns`, empty values and
+   `page=1` never mark a page. Eldra's site router sets the same attribute with the same rule, so a
+   site Eldra hosts is marked whatever its framework.
+2. **Prerender a skeleton beside the results.** Put `data-eldra-listing-results` on the listing's
+   cards, count and paging, and render a skeleton with `data-eldra-listing-arrival` next to them.
+   The theme's CSS hides the results and shows the skeleton only on a marked page, and shows the
+   results again after a few seconds whatever happens (the starter's rules are in its
+   `app/assets/main.css`).
+3. **Take the mark once mounted.** `takeListingQueryMark()` returns the keys and removes the mark;
+   from there the listing shows its own loading state until the read the URL asked for has
+   answered. `@eldrajs/theme-vue`'s `useEldraListingArrival()` wraps this for Vue.
+
+```ts
+import { listingQueryHeadScript, takeListingQueryMark } from '@eldrajs/theme-core/listing-query';
+
+// At build, in the page head:  <script>${listingQueryHeadScript()}</script>
+// In the listing, once mounted:
+const keys = takeListingQueryMark(); // null when the page was not marked
+```
+
 See [docs/theme-reference.md](../../docs/theme-reference.md) for the full theme integration guide.

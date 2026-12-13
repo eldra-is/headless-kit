@@ -15,6 +15,7 @@ export default defineConfig({
     'design-tokens': 'src/designTokens.ts',
     'image-framing': 'src/imageFraming.ts',
     i18n: 'src/i18n.ts',
+    'listing-query': 'src/listingQuery.ts',
   },
   format: 'esm',
   platform: 'neutral',

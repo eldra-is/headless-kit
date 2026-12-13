@@ -352,7 +352,8 @@ module.exports = [
     name: '@eldrajs/theme-vue — everything, without vue',
     path: 'packages/theme-vue/dist/index.js',
     ignore: ['vue', 'virtual:eldra/blocks', 'virtual:eldra/manifest', 'virtual:eldra/breakpoints'],
-    // 32.5 kB until the overlay's price-chip surface (WS-1474) added 0.16 kB over it.
-    limit: '33 kB',
+    // 32.5 kB until the overlay's price-chip surface (WS-1474) added 0.16 kB over it; 33 kB until
+    // `useEldraListingArrival` (WS-2020), with theme-core's mark reader, added 0.04 kB over that.
+    limit: '33.25 kB',
   },
 ];

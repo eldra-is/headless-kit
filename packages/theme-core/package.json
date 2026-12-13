@@ -78,6 +78,10 @@
       "types": "./dist/i18n.d.ts",
       "import": "./dist/i18n.js"
     },
+    "./listing-query": {
+      "types": "./dist/listing-query.d.ts",
+      "import": "./dist/listing-query.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
