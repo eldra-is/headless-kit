@@ -5,7 +5,9 @@ import {
   shift,
   size,
   useFloating as useFloatingUi,
+  type Boundary,
   type Middleware,
+  type MiddlewareState,
   type Placement,
   type ReferenceElement,
 } from '@floating-ui/vue';
@@ -118,6 +120,27 @@ const RESOLVED: Record<FloatingPlacement, { placement: Placement; flip: boolean 
   'right-end': { placement: 'right-end', flip: true },
 };
 
+const TOP_LAYER = ':modal, :popover-open';
+
+/**
+ * The top-layer element (a modal `<dialog>`, an open popover) the panel is drawn in, if any.
+ *
+ * A top-layer element covers the viewport whatever its DOM ancestors are, but Floating UI's default
+ * boundary still walks those ancestors: a modal opened from a clipped, transformed card far down a
+ * long page measured that card, and the panel was pushed thousands of pixels off its field.
+ */
+function boundaryOf(floating: HTMLElement): Boundary {
+  try {
+    const layer = floating.parentElement?.closest(TOP_LAYER);
+    if (layer) return layer;
+  } catch {
+    // A browser without `:popover-open` throws on the selector; it has no top layer to escape.
+  }
+  return 'clippingAncestors';
+}
+
+const boundary = (state: MiddlewareState) => ({ boundary: boundaryOf(state.elements.floating) });
+
 /**
  * Positions a floating panel against the element that opened it — the one piece of every popup in
  * this package that has to measure the page.
@@ -160,10 +183,10 @@ export function useFloating(
 
   const middleware = computed<Middleware[]>(() => {
     const list: Middleware[] = [offset(toValue(options.offset) ?? 4)];
-    if (options.flip ?? resolved.value.flip) list.push(flip());
-    list.push(
-      shift({ padding: toValue(options.padding) ?? 8, crossAxis: options.keepInView === true })
-    );
+    if (options.flip ?? resolved.value.flip) list.push(flip(boundary));
+    const padding = toValue(options.padding) ?? 8;
+    const crossAxis = options.keepInView === true;
+    list.push(shift((state) => ({ ...boundary(state), padding, crossAxis })));
     if (matchWidth) {
       list.push(
         size({
