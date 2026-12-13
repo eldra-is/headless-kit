@@ -1148,7 +1148,7 @@ the root entry loads fine without it (a test proves both, in the source graph an
 pnpm add vee-validate   # optional peer, ^4.12
 ```
 
-It exports `Form`, fourteen `Field*` components, `API_ERRORS_KEY` and the `useFieldControl`
+It exports `Form`, fifteen `Field*` components, `API_ERRORS_KEY` and the `useFieldControl`
 composable they are all built on.
 
 ### The `FieldWrapper` pattern
@@ -1253,22 +1253,23 @@ and `FieldQuantityStepper` — and those draw their message themselves **only ou
 
 ### The components
 
-| Component              | Wraps             | Field value                                                                   |
-| ---------------------- | ----------------- | ----------------------------------------------------------------------------- |
-| `FieldInput`           | `Input`           | `string`                                                                      |
-| `FieldTextarea`        | `Textarea`        | `string`                                                                      |
-| `FieldAutocomplete`    | `Autocomplete`    | `string` (the text in the field, typed or written by a chosen suggestion)     |
-| `FieldUnitInput`       | `UnitInput`       | `number \| null` (`null` is an empty field)                                   |
-| `FieldCurrencyInput`   | `CurrencyInput`   | `number \| null` (`null` is an empty field)                                   |
-| `FieldCheckbox`        | `Checkbox`        | `boolean` (one consent box)                                                   |
-| `FieldCheckboxGroup`   | `CheckboxGroup`   | `string[]` (one question, several answers)                                    |
-| `FieldRadioGroup`      | `RadioGroup`      | `string`                                                                      |
-| `FieldSwitch`          | `Switch`          | `boolean`                                                                     |
-| `FieldSelect`          | `Select`          | `string`                                                                      |
-| `FieldMultiSelect`     | `MultiSelect`     | `string[]`                                                                    |
-| `FieldQuantityStepper` | `QuantityStepper` | `number`                                                                      |
-| `FieldVariantPicker`   | `VariantPicker`   | `string` (`name` is the visible legend unless `legend` is given — see `path`) |
-| `FieldSearchBar`       | `SearchBar`       | `string`                                                                      |
+| Component              | Wraps             | Field value                                                                                                                                          |
+| ---------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldInput`           | `Input`           | `string`                                                                                                                                             |
+| `FieldTextarea`        | `Textarea`        | `string`                                                                                                                                             |
+| `FieldAutocomplete`    | `Autocomplete`    | `string` (the text in the field, typed or written by a chosen suggestion)                                                                            |
+| `FieldUnitInput`       | `UnitInput`       | `number \| null` (`null` is an empty field)                                                                                                          |
+| `FieldCurrencyInput`   | `CurrencyInput`   | `number \| null` (`null` is an empty field)                                                                                                          |
+| `FieldCheckbox`        | `Checkbox`        | `boolean` (one consent box)                                                                                                                          |
+| `FieldCheckboxGroup`   | `CheckboxGroup`   | `string[]` (one question, several answers)                                                                                                           |
+| `FieldRadioGroup`      | `RadioGroup`      | `string`                                                                                                                                             |
+| `FieldSwitch`          | `Switch`          | `boolean`                                                                                                                                            |
+| `FieldSelect`          | `Select`          | `string`                                                                                                                                             |
+| `FieldDatePicker`      | `DatePicker`      | `Date \| string` (`[start, end]` in `range` mode), `null` when empty; text that is not a date is refused with `datePickerInvalid` before `rules` run |
+| `FieldMultiSelect`     | `MultiSelect`     | `string[]`                                                                                                                                           |
+| `FieldQuantityStepper` | `QuantityStepper` | `number`                                                                                                                                             |
+| `FieldVariantPicker`   | `VariantPicker`   | `string` (`name` is the visible legend unless `legend` is given — see `path`)                                                                        |
+| `FieldSearchBar`       | `SearchBar`       | `string`                                                                                                                                             |
 
 Each takes `name` (the control's native `name`, and by default the field's path too), optional
 `path`, optional `rules` (vee-validate's own `RuleExpression`: a rule string, an object, a function,

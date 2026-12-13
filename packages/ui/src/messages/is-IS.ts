@@ -261,6 +261,7 @@ export const isIS: UiMessages = {
   datePickerCancel: 'Hætta við',
   datePickerStart: 'Frá',
   datePickerEnd: 'Til',
+  datePickerInvalid: 'Sláðu inn gilda dagsetningu',
 };
 
 export default isIS;

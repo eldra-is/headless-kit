@@ -67,6 +67,8 @@ const emit = defineEmits<{
   focus: [event: FocusEvent];
   /** Focus left the picker and its calendar. */
   blur: [event: FocusEvent];
+  /** Typed text cannot be read (or is out of bounds) in either field, or can be again. */
+  textInvalid: [value: boolean];
 }>();
 
 const m = useMessages(() => props.messages);
@@ -115,6 +117,13 @@ const startMax = computed(() =>
 const endMin = computed(() => later(minDate.value, ends.value[0]?.date ?? null));
 
 const startParses = ref(false);
+const unreadable = [false, false];
+function onUnreadable(index: number, value: boolean): void {
+  const before = unreadable.some(Boolean);
+  unreadable[index] = value;
+  const after = unreadable.some(Boolean);
+  if (after !== before) emit('textInvalid', after);
+}
 const endDisabled = computed(
   () => props.disabled || (!ends.value[0] && !ends.value[1] && !startParses.value)
 );
@@ -320,6 +329,7 @@ defineExpose({
         :control-class="classes?.control"
         @commit="commitEnd(0, $event)"
         @draft="startParses = $event"
+        @unreadable="onUnreadable(0, $event)"
         @enter="onStartEnter"
         @open-calendar="open"
       >
@@ -386,6 +396,7 @@ defineExpose({
           :described-by="describedBy"
           :control-class="classes?.control"
           @commit="commitEnd(1, $event)"
+          @unreadable="onUnreadable(1, $event)"
           @open-calendar="open"
         >
           <template v-if="showClear" #suffix>

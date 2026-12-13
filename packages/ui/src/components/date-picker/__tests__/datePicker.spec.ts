@@ -146,6 +146,26 @@ describe('DatePicker: typing a date', () => {
     expect(emitted(wrapper)).toEqual(['2026-02-28']);
   });
 
+  it('tells the parent when typed text cannot be read, and when it can again', async () => {
+    const wrapper = mountPicker({ valueFormat: 'iso' });
+    await type(startInput(), '31.02.2026');
+    await blur(startInput());
+    expect(wrapper.emitted('textInvalid')).toEqual([[true]]);
+    await type(startInput(), '28.02.2026');
+    await blur(startInput());
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
+  it('reports a range as unreadable while either end is', async () => {
+    const wrapper = mountPicker({ mode: 'range', modelValue: ['2026-12-10', null] });
+    await type(endInput(), '09.12.2026');
+    await blur(endInput());
+    expect(wrapper.emitted('textInvalid')).toEqual([[true]]);
+    await type(endInput(), '15.12.2026');
+    await blur(endInput());
+    expect(wrapper.emitted('textInvalid')).toEqual([[true], [false]]);
+  });
+
   it('emits null when the text is emptied', async () => {
     const wrapper = mountPicker({ modelValue: '2026-12-13' });
     await type(startInput(), '');

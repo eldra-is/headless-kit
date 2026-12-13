@@ -634,6 +634,8 @@ export const enUS = {
   datePickerStart: 'From',
   /** `DatePicker` in `range` mode: the end field's name. */
   datePickerEnd: 'To',
+  /** `FieldDatePicker`: the error while typed text is not a date. */
+  datePickerInvalid: 'Enter a valid date',
 };
 
 /**

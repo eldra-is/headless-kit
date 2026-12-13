@@ -520,6 +520,8 @@ describe('the three defaults of every Field*', () => {
     // Choice: one click or selection is the whole value.
     FieldCheckbox: true,
     FieldCheckboxGroup: true,
+    // Writes its value only for a whole, readable date, never per keystroke.
+    FieldDatePicker: true,
     FieldMultiSelect: true,
     // Writes its value only on a committed number or a button press, never per keystroke.
     FieldQuantityStepper: true,

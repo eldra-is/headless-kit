@@ -45,6 +45,8 @@ const emit = defineEmits<{
   commit: [value: PickedDate | null];
   /** Whether the text in the field reads as a date right now. */
   draft: [parses: boolean];
+  /** The typed text became unreadable (or out of bounds), or readable again. */
+  unreadable: [value: boolean];
   /** Enter, after a successful read. */
   enter: [event: KeyboardEvent];
   /** Alt+Arrow Down. */
@@ -63,12 +65,17 @@ const format = (picked: PickedDate | null): string =>
 
 const text = ref(format(props.value));
 const typedInvalid = ref(false);
+function setTypedInvalid(next: boolean): void {
+  if (typedInvalid.value === next) return;
+  typedInvalid.value = next;
+  emit('unreadable', next);
+}
 
 watch(
   () => `${isoOf(props.value)}|${props.locale}|${props.time}`,
   () => {
     text.value = format(props.value);
-    typedInvalid.value = false;
+    setTypedInvalid(false);
   }
 );
 watch(text, (next) => emit('draft', parseText(next, props.locale) !== null), { immediate: true });
@@ -85,16 +92,16 @@ function commit(): boolean {
   if (props.readonly || props.disabled) return true;
   const current = text.value.trim();
   if (current === '') {
-    typedInvalid.value = false;
+    setTypedInvalid(false);
     emit('commit', null);
     return true;
   }
   const next = read(current);
   if (!next || !isWithin(next.date, props.min, props.max)) {
-    typedInvalid.value = true;
+    setTypedInvalid(true);
     return false;
   }
-  typedInvalid.value = false;
+  setTypedInvalid(false);
   text.value = format(next);
   emit('commit', next);
   return true;
