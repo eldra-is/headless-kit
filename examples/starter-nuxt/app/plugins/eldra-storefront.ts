@@ -25,7 +25,9 @@ import {
   builtInCurrencyAnswer,
   createLiveValues,
   fetchLiveData,
+  NAVIGATION_LIVE_WAIT_MS,
   readInlineLiveData,
+  waitAtMost,
   watchStaleTab,
 } from '../storefront/live';
 import {
@@ -290,8 +292,23 @@ export default defineNuxtPlugin({
       },
     });
     if (import.meta.client && live.enabled) {
+      // The destination's values, asked for beside its `_payload.json`.
+      let arriving: Promise<void> | null = null;
       router.beforeEach((to, from) => {
-        if (!nuxtApp.isHydrating && to.path !== from.path) live.navigate(to.path);
+        if (!nuxtApp.isHydrating && to.path !== from.path) arriving = live.navigate(to.path);
+      });
+      // In another currency than the build's, the page waits for them as it waits for its payload
+      // (WS-2057): its results are created over the build's answers in the store currency and fit
+      // them to the visitor's only from the live values (`builtInCurrencyAnswer`), so without them
+      // every list and card would read again, skeleton and all. In the store currency the payload is
+      // already the page, and nothing waits. Registered after Nuxt's payload guard, so the two
+      // reads overlap and only a slower live answer adds time, at most NAVIGATION_LIVE_WAIT_MS.
+      router.beforeResolve(async () => {
+        const waiting = arriving;
+        arriving = null;
+        const active = source?.currency.active.value;
+        if (waiting === null || active === undefined || active === commerce?.currency) return;
+        await waitAtMost(waiting, NAVIGATION_LIVE_WAIT_MS);
       });
       watchStaleTab(window, document, () => void live.refresh());
     }
