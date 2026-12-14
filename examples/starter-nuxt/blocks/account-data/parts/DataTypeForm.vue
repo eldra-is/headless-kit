@@ -1,0 +1,253 @@
+<script setup lang="ts">
+/**
+ * The form for one entry of a saved data type: a name for a type kept many times, then one control
+ * per field (`DataFieldControl`), checked in the browser by the platform's own rules
+ * (`./dataRules.ts`), and the platform's refusals (`serverErrors`, field key to reason) under their
+ * fields.
+ *
+ * What it emits is what the platform should change. A new entry sends every value given. A change
+ * sends only the fields the shopper changed, `null` for one emptied, so a field left out keeps what
+ * it holds. A private value read without a recent sign-in, or any private field while the sign-in
+ * is old (`revealed` false), is shown and never a field of the form, so it is never sent: sending
+ * it back would blank it (docs/my-account.md, Saved data).
+ *
+ * Setting a private value asks for consent: the platform's own sentence (`consent.text`, never a
+ * theme text) beside an unticked box, which must be ticked to save; the save then carries the
+ * notice's version. With no notice to show, nothing private can be saved and the form says so.
+ */
+import { computed } from 'vue';
+import { Button, FieldWrapper, formatNumber, localeSeparators } from '@eldrajs/ui';
+import { FieldCheckbox, FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { useI18n } from 'vue-i18n';
+import { useFormatLocale } from '../../../app/composables/useRegionalFormat';
+import type {
+  ConsentNotice,
+  DataEntry,
+  DataEntryInput,
+  DataEntryValue,
+  DataField,
+  DataType,
+} from '../../../app/storefront/dataTypes';
+import DataFieldControl from './DataFieldControl.vue';
+import {
+  LABEL_MAX,
+  TEXT_LIMITS,
+  dataRules,
+  entryValueOf,
+  formValueOf,
+  labelReason,
+  labelValueOf,
+  reasonKey,
+  sameEntryValue,
+  type DataFormValue,
+} from './dataRules';
+
+const props = withDefaults(
+  defineProps<{
+    type: DataType;
+    entry?: DataEntry | null;
+    /** Whether the sign-in is recent enough to show and set private values. */
+    revealed: boolean;
+    consent: ConsentNotice | null;
+    /** The platform's refusal: field key (or `label`) to its reason. */
+    serverErrors?: Record<string, string>;
+    busy?: boolean;
+  }>(),
+  { entry: null, serverErrors: undefined, busy: false }
+);
+
+const emit = defineEmits<{ submit: [input: DataEntryInput]; cancel: [] }>();
+
+const { t, te } = useI18n();
+const formatLocale = useFormatLocale();
+
+const LABEL = 'label';
+const CONSENT = 'consent';
+const pathOf = (key: string): string => `field-${key}`;
+
+const many = computed(() => props.type.entries === 'MANY');
+const fieldByKey = computed(() => new Map(props.type.fields.map((field) => [field.key, field])));
+
+/** Why a field is shown and not edited, or `null` for a field of the form. */
+const locks = computed(() => {
+  const out = new Map<string, 'hidden' | 'unset' | null>();
+  for (const field of props.type.fields) {
+    const held = props.entry?.values[field.key];
+    if (held?.hidden) out.set(field.key, 'hidden');
+    else if (field.sensitive && !props.revealed) out.set(field.key, held ? 'hidden' : 'unset');
+    else out.set(field.key, null);
+  }
+  return out;
+});
+const editable = computed(() =>
+  props.type.fields.filter((field) => locks.value.get(field.key) === null)
+);
+
+// Read once: the form starts on these, and a change is measured against them.
+const decimal = localeSeparators(formatLocale.value).decimal;
+const initialValues: FormValues = { [LABEL]: props.entry?.label ?? '' };
+const stored = new Map<string, DataEntryValue>();
+for (const field of editable.value) {
+  const start = formValueOf(field, props.entry?.values[field.key], decimal);
+  initialValues[pathOf(field.key)] = start;
+  stored.set(field.key, entryValueOf(field, start));
+}
+
+function bound(field: DataField, value: number | undefined): string {
+  if (value === undefined) return '';
+  return field.type === 'NUMBER' || field.type === 'DECIMAL'
+    ? formatNumber(value, { locale: formatLocale.value, maxFraction: 20 })
+    : String(value);
+}
+
+function reasonMessage(field: DataField, reason: string): string {
+  if (reason === 'WRONG_TYPE' && field.type === 'NUMBER') {
+    return t('account.data.errors.notAWholeNumber');
+  }
+  if (reason === 'WRONG_TYPE' && field.type === 'DECIMAL') {
+    return t('account.data.errors.notANumber');
+  }
+  const key = `account.data.errors.${reasonKey(reason)}`;
+  if (!te(key)) return t('account.data.errors.other');
+  const ceiling =
+    field.type === 'TEXT' || field.type === 'LONG_TEXT'
+      ? Math.min(field.max ?? Infinity, TEXT_LIMITS[field.type])
+      : field.max;
+  return t(key, { min: bound(field, field.min), max: bound(field, ceiling) });
+}
+
+function labelMessage(reason: string): string {
+  const key = `account.data.labelErrors.${reasonKey(reason)}`;
+  return te(key) ? t(key, { max: LABEL_MAX }) : t('account.data.errors.other');
+}
+
+const rules = computed(
+  () =>
+    new Map(
+      props.type.fields.map((field) => [
+        field.key,
+        dataRules(field, (reason) => reasonMessage(field, reason)),
+      ])
+    )
+);
+const labelRule = (value: unknown): true | string => {
+  const reason = labelReason(typeof value === 'string' ? value : '', many.value);
+  return reason === null ? true : labelMessage(reason);
+};
+const consentRule = (value: unknown): true | string =>
+  value === true || t('account.data.consentRequired');
+
+/** The platform's refusals, sorted by where they can be shown. */
+const refusals = computed(() => {
+  const form: Record<string, string> = {};
+  const locked: Record<string, string> = {};
+  let stray = false;
+  for (const [key, reason] of Object.entries(props.serverErrors ?? {})) {
+    const field = fieldByKey.value.get(key);
+    // `label` names the entry's label unless a field of that name refused something it cannot.
+    if (key === LABEL && many.value && (field === undefined || reason === 'LENGTH')) {
+      form[LABEL] = labelMessage(reason);
+    } else if (field === undefined) {
+      stray = true;
+    } else if (locks.value.get(key) === null) {
+      form[pathOf(key)] = reasonMessage(field, reason);
+    } else {
+      locked[key] = reasonMessage(field, reason);
+    }
+  }
+  return { form, locked, stray };
+});
+
+/** The values the platform should change, from what the form holds. */
+function changedValues(values: FormValues): Record<string, DataEntryValue> {
+  const out: Record<string, DataEntryValue> = {};
+  for (const field of editable.value) {
+    const next = entryValueOf(field, values[pathOf(field.key)] as DataFormValue);
+    if (props.entry === null) {
+      if (next !== null) out[field.key] = next;
+    } else if (!sameEntryValue(field, next, stored.get(field.key) ?? null)) {
+      out[field.key] = next;
+    }
+  }
+  return out;
+}
+
+function setsPrivate(values: Record<string, DataEntryValue>): boolean {
+  return Object.entries(values).some(
+    ([key, value]) => value !== null && fieldByKey.value.get(key)?.sensitive === true
+  );
+}
+
+function needsConsent(values: FormValues): boolean {
+  return setsPrivate(changedValues(values));
+}
+
+function onSubmit(values: FormValues): void {
+  const changed = changedValues(values);
+  const consented = setsPrivate(changed);
+  if (consented && props.consent === null) return;
+  const input: DataEntryInput = { values: changed };
+  if (many.value) {
+    const label = labelValueOf(values[LABEL]);
+    if (props.entry === null || label !== (props.entry.label ?? '')) input.label = label;
+  }
+  if (consented && props.consent) input.consent = { noticeVersion: props.consent.version };
+  emit('submit', input);
+}
+</script>
+
+<template>
+  <Form
+    :aria-label="type.name"
+    :initial-values="initialValues"
+    :api-errors="refusals.form"
+    :submitting="busy"
+    data-data-type-form
+    @submit="onSubmit"
+  >
+    <template #default="{ errors, values }">
+      <p v-if="refusals.stray" role="alert" class="text-danger m-0">
+        {{ t('account.data.otherErrors') }}
+      </p>
+
+      <FieldWrapper
+        v-if="many"
+        :label="t('account.data.label')"
+        required
+        :help="t('account.data.labelHelp')"
+        :error="errors[LABEL]"
+      >
+        <FieldInput :name="LABEL" :rules="labelRule" autocomplete="off" />
+      </FieldWrapper>
+
+      <DataFieldControl
+        v-for="field in type.fields"
+        :key="field.key"
+        :field="field"
+        :name="pathOf(field.key)"
+        :rules="rules.get(field.key)!"
+        :locked="locks.get(field.key)"
+        :error="locks.get(field.key) ? refusals.locked[field.key] : errors[pathOf(field.key)]"
+      />
+
+      <template v-if="needsConsent(values)">
+        <FieldWrapper v-if="consent" :error="errors[CONSENT]" data-data-consent>
+          <FieldCheckbox :name="CONSENT" :rules="consentRule">{{ consent.text }}</FieldCheckbox>
+        </FieldWrapper>
+        <p v-else role="alert" class="text-danger m-0" data-data-consent-unavailable>
+          {{ t('account.data.consentUnavailable') }}
+        </p>
+      </template>
+    </template>
+
+    <template #actions>
+      <Button
+        type="button"
+        variant="ghost"
+        :label="t('account.data.cancel')"
+        @click="emit('cancel')"
+      />
+      <Button type="submit" variant="primary" :loading="busy" :label="t('account.data.save')" />
+    </template>
+  </Form>
+</template>

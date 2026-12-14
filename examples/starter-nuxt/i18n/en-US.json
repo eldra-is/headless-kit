@@ -867,6 +867,44 @@
     "reauth": {
       "note": "To keep your account safe, we asked you to sign in again to confirm it's you.",
       "failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again."
+    },
+    "data": {
+      "private": "Private",
+      "hiddenValue": "Hidden",
+      "lockedValue": "Sign in again to add this.",
+      "yes": "Yes",
+      "no": "No",
+      "label": "Name",
+      "labelHelp": "A name to tell it apart from the others.",
+      "choose": "Choose",
+      "save": "Save",
+      "cancel": "Cancel",
+      "consentRequired": "Tick the box to save private details.",
+      "consentUnavailable": "Private details can't be saved right now. Try again later.",
+      "otherErrors": "Some details could not be saved. Check them and try again.",
+      "errors": {
+        "required": "Fill this in.",
+        "unknownField": "The shop no longer asks for this.",
+        "retired": "The shop no longer keeps this.",
+        "wrongType": "This doesn't fit here.",
+        "notANumber": "Enter a number.",
+        "notAWholeNumber": "Enter a whole number.",
+        "tooShort": "Use at least {min} characters.",
+        "tooLong": "Use at most {max} characters.",
+        "patternMismatch": "This isn't in the format asked for.",
+        "belowMin": "Enter {min} or more.",
+        "aboveMax": "Enter {max} or less.",
+        "unknownOption": "Choose one of the options.",
+        "duplicateOption": "Choose each option only once.",
+        "tooFew": "Choose at least {min}.",
+        "tooMany": "Choose at most {max}.",
+        "invalidDate": "Enter a real date.",
+        "other": "Check this and try again."
+      },
+      "labelErrors": {
+        "required": "Give it a name.",
+        "length": "Use at most {max} characters."
+      }
     }
   }
 }
