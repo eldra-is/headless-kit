@@ -21,7 +21,11 @@ const eldra = useEldraScope();
  * `useForm`, the submit that only reaches the consumer with valid values, the error summary the
  * spec asks a long form for, and the place a server's field errors attach to.
  */
-const props = defineProps<FormProps>();
+const props = withDefaults(defineProps<FormProps>(), {
+  // `FormLayout`'s own booleans keep its defaults: Vue would cast an absent one to `false`.
+  novalidate: undefined,
+  submitting: undefined,
+});
 
 const emit = defineEmits<{
   /** The form validated. Carries the values and vee-validate's own submission context. */

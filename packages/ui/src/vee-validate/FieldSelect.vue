@@ -12,7 +12,14 @@ import {
   useFieldControl,
 } from './useFieldControl';
 
-const props = withDefaults(defineProps<FieldSelectProps>(), FIELD_CHOICE_VALIDATION_DEFAULTS);
+// Vue casts an absent boolean prop to `false`, which would override the control's own default (or
+// the `FieldWrapper`'s `required`), so each is left `undefined` and the control decides.
+const props = withDefaults(defineProps<FieldSelectProps>(), {
+  ...FIELD_CHOICE_VALIDATION_DEFAULTS,
+  searchable: undefined,
+  required: undefined,
+  teleport: undefined,
+});
 
 const { model, invalid, id, onBlur } = useFieldControl<string>(props, { empty: '' });
 

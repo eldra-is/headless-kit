@@ -63,7 +63,8 @@ async function choose(wrapper: Mounted, index: number): Promise<void> {
   await trigger.trigger('pointerdown');
   await trigger.trigger('click');
   await settle();
-  await wrapper.findAll('[data-part="option"]')[index]?.trigger('click');
+  // `Select` teleports its panel to `body` by default, so the options are not inside the wrapper.
+  document.querySelectorAll<HTMLElement>('[data-part="option"]')[index]?.click();
   await settle();
 }
 

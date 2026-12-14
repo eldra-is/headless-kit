@@ -29,6 +29,10 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<CurrencyInputProps>(), {
   currency: 'USD',
   narrowSymbol: false,
+  // Undefined, not false: `UnitInput` takes these two from the field wrapper when they are unset,
+  // and Vue would otherwise cast an absent one to `false` here and forward that.
+  invalid: undefined,
+  required: undefined,
 });
 
 const instance = getCurrentInstance();
