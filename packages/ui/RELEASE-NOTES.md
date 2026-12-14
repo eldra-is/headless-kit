@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.44](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.43...ui-v0.3.44) (2026-12-14)
+
+
+### Features
+
+* **ui:** WS-1995 a DatePicker, DateCalendar and FieldDatePicker of our own ([#297](https://github.com/eldra-is/headless-kit/issues/297)) ([315b11f](https://github.com/eldra-is/headless-kit/commit/315b11fb9044f790c47cc71ce83c9744b7f6318b))
+
 ## [0.3.43](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.42...ui-v0.3.43) (2026-12-12)
 
 
