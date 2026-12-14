@@ -14,6 +14,7 @@ import { computed, inject } from 'vue';
 import { FormContextKey } from 'vee-validate';
 import type { AutocompleteSuggestion } from '../components/autocomplete/types';
 import type { AddressField } from '../components/address-fields/types';
+import type { SelectOption } from '../components/select/types';
 import { useAddressAutofill } from '../components/address-fields/useAddressAutofill';
 import FieldWrapper from '../components/field-wrapper/FieldWrapper.vue';
 import { useEldraScope } from '../composables/useEldraScope';
@@ -28,13 +29,12 @@ import type { FieldAddressFieldsProps } from './types';
 const eldra = useEldraScope();
 
 const props = withDefaults(defineProps<FieldAddressFieldsProps>(), {
-  countries: () => [],
+  countries: (): SelectOption[] => [],
   lookup: null,
   names: undefined,
   ids: undefined,
   disabled: undefined,
   messages: undefined,
-  classes: undefined,
   rules: undefined,
   ruleMessages: undefined,
 });
