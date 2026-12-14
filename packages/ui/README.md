@@ -1248,18 +1248,16 @@ wrapper through the form's default slot:
 import { Button, FieldWrapper } from '@eldrajs/ui';
 import { FieldInput, Form } from '@eldrajs/ui/vee-validate';
 
-// A form-level schema names the fields itself; a `rules` string on the field reads the same.
-const schema = { email: 'required|email' };
 function send(values) {
   /* … */
 }
 </script>
 
 <template>
-  <Form heading="Ask the studio" :validation-schema="schema" @submit="send">
+  <Form heading="Ask the studio" @submit="send">
     <template #default="{ errors }">
       <FieldWrapper label="Email address" :error="errors.email">
-        <FieldInput name="email" type="email" autocomplete="email" />
+        <FieldInput name="email" type="email" autocomplete="email" rules="required|email" />
       </FieldWrapper>
     </template>
     <template #actions>
@@ -1268,6 +1266,10 @@ function send(values) {
   </Form>
 </template>
 ```
+
+`required` in the field's own `rules` is what draws the wrapper's `*` and sets the control's native
+`required`. A form-level `validationSchema` checks the value but says neither; a field checked that
+way needs its own `required` prop.
 
 Vue refuses a `v-slot` on a component that also has named slot templates as children, so the fields
 go in an explicit `<template #default="{ errors }">` whenever there is an actions row — which there
