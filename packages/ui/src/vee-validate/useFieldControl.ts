@@ -209,7 +209,9 @@ export function useFieldControl<TValue>(
         const answer = (await (rule as GenericValidateFunction<unknown>)(value, ctx)) as unknown;
         if (answer === true) continue;
         if (Array.isArray(answer)) return (answer[0] as string | undefined) ?? false;
-        return typeof answer === 'string' ? answer : answer ? true : false;
+        if (typeof answer === 'string') return answer;
+        if (answer) continue;
+        return false;
       }
       const result = await validateValue(value, rule as string, {
         name: props.label ?? path.value,

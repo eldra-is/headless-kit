@@ -12,6 +12,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- **A function in a `rules` list that answers something truthy other than `true` passes only itself (WS-1954).** The rules after it still run; such an answer used to pass the whole list, so a named rule after it never refused.
 - **`Field*` components no longer turn an unset boolean into `false` (WS-1954).** Vue casts an absent boolean prop to `false`, so `FieldInput`, `FieldAutocomplete`, `FieldTextarea`, `FieldCheckbox`, `FieldSelect`, `FieldMultiSelect`, `FieldRadioGroup`, `FieldUnitInput`, `FieldCurrencyInput`, `FieldSearchBar` and `FieldPhoneInput` handed their control `required: false` and the like, which overrode the control's own default and the `FieldWrapper`'s `required`: a field in a required wrapper was not required, a number field lost its numeric keypad (`inputmode`), a search field its clear button, a `FieldSelect` or `FieldMultiSelect` its teleported panel, `FieldSearchBar` its `/` shortcut and recent searches, `FieldPhoneInput` its example placeholder. Each is now left to the control. `CurrencyInput` had the same defect for `required` and `invalid`, so one in an invalid or required `FieldWrapper` was neither. `Form` now renders `novalidate`, as `FormLayout` does by default: it did not, so a browser could stop a submit with its own bubble before the form's messages ran.
 
 ## 0.3.44 — 2026-12-14

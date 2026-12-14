@@ -281,6 +281,21 @@ describe('a list of rules', () => {
     await flushPromises();
     expect(submitted).toEqual([{ code: '1234' }]);
   });
+
+  it('runs the next rule after a function answers something truthy that is not true', async () => {
+    const truthy = () => 1 as unknown as true;
+    const { submitted, wrapper } = mountForm((slot) =>
+      h(FieldWrapper, { label: 'Email', error: slot.errors.email }, () =>
+        h(FieldInput, { name: 'email', rules: [truthy, 'email'] })
+      )
+    );
+    await leave(document.querySelector('input')!, 'nope');
+    expect(errorText()).toBe('Enter a valid email address.');
+
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(submitted).toEqual([]);
+  });
 });
 
 describe('Form', () => {
