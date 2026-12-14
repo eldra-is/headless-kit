@@ -8,7 +8,8 @@ import {
   type EldraHttpRequest,
 } from '@eldrajs/sdk';
 import { accountFailure, createGatewayAccount } from '../../app/storefront/account';
-import { createDemoAccount, DEMO_DATA_TYPES } from '../../app/storefront/accountDemo';
+import { createDemoAccount } from '../../app/storefront/accountDemo';
+import { DEMO_DATA_TYPES } from '../../app/storefront/accountDemoData';
 import { mapConsentNotice, mapDataEntry, mapDataType } from '../../app/storefront/dataTypes';
 
 const SIGNED_IN = {
@@ -141,6 +142,22 @@ describe('the data type mappers', () => {
     expect(mapDataType({ ...RAW_TYPE, entries: 'SOME' })).toBeNull();
     expect(mapDataType({ name: 'No key' })).toBeNull();
     expect(mapDataType(null)).toBeNull();
+  });
+
+  it('hide a type whose required field the theme cannot render, never show it without one', () => {
+    const later = {
+      key: 'scan',
+      type: 'HOLOGRAM',
+      required: true,
+      sensitive: false,
+      label: 'Scan',
+    };
+    expect(mapDataType({ ...RAW_TYPE, fields: [...RAW_TYPE.fields, later] })).toBeNull();
+    // An optional one is only left out (`hologram` above), and the type stays.
+    expect(mapDataType({ ...RAW_TYPE, fields: [{ ...later, required: false }] })).toMatchObject({
+      key: 'prescription',
+      fields: [],
+    });
   });
 
   it('keep a hidden value hidden, and a value only in a shape a field takes', () => {
@@ -515,7 +532,7 @@ describe('the demo account’s saved data', () => {
       data: {
         typeKey: 'prescription',
         label: 'Sunglasses',
-        values: { rightSphere: { value: '-2.25' } },
+        values: { rightSphere: { value: -2.25 } },
       },
     });
   });
@@ -583,6 +600,30 @@ describe('the demo account’s saved data', () => {
       reason: 'forbidden',
       errorId: 'ACCOUNT_ADMIN_REQUIRED',
     });
+  });
+
+  it('numbers new entries in turn, and hands out types the caller cannot change for it', async () => {
+    const account = await demo();
+    const first = await account.saveDataEntry(null, 'prescription', {
+      label: 'Spare',
+      values: { rightSphere: '1', examined: '2026-01-05' },
+      consent: { noticeVersion: 'demo-1' },
+    });
+    const second = await account.saveDataEntry(null, 'prescription', {
+      label: 'Sports',
+      values: { rightSphere: '1', examined: '2026-02-05' },
+      consent: { noticeVersion: 'demo-1' },
+    });
+    expect(first).toMatchObject({ ok: true, data: { id: 'data-prescription-1' } });
+    expect(second).toMatchObject({ ok: true, data: { id: 'data-prescription-2' } });
+
+    const given = await account.dataTypes();
+    if (!given.ok) throw new Error('no types');
+    given.data[0]!.fields[0]!.label = 'Changed';
+    given.data[1]!.fields.find((field) => field.type === 'SINGLE_CHOICE')!.options.pop();
+    given.data.pop();
+    await expect(account.dataTypes()).resolves.toEqual({ ok: true, data: DEMO_DATA_TYPES });
+    expect(DEMO_DATA_TYPES[0]!.fields[0]!.label).toBe('Right eye (SPH)');
   });
 
   it('answers a shop without saved data as the feature being off', async () => {

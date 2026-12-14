@@ -13,13 +13,16 @@ import {
   type StorefrontAccount,
 } from './account';
 import type { EldraAddressLookup, EldraAddressSuggestion } from '@eldrajs/sdk';
-import type {
-  ConsentNotice,
-  DataEntry,
-  DataEntryInput,
-  DataEntryValue,
-  DataType,
-} from './dataTypes';
+import {
+  checkDataValue,
+  checkDataValues,
+  DATA_ENTRY_LIMIT,
+  DEMO_CONSENT_NOTICE,
+  DEMO_DATA_TYPES,
+  demoDataEntries,
+  type StoredDataEntry,
+} from './accountDemoData';
+import type { DataEntry, DataEntryInput, DataEntryValue, DataType } from './dataTypes';
 import type { StorefrontCartLine } from './types';
 
 /**
@@ -163,253 +166,7 @@ export const demoAddressLookup: EldraAddressLookup = {
   },
 };
 
-/**
- * The demo shop's data types kept on accounts: a glasses prescription kept many times, with private
- * decimals and a date, and one type kept once that uses every field type and every check.
- */
-export const DEMO_DATA_TYPES: DataType[] = [
-  {
-    key: 'prescription',
-    name: 'Glasses prescription',
-    help: 'Keep your prescription here and choose it when you order frames.',
-    entries: 'MANY',
-    fields: [
-      {
-        key: 'rightSphere',
-        type: 'DECIMAL',
-        label: 'Right eye (SPH)',
-        help: 'In dioptres, from your optician.',
-        required: true,
-        sensitive: true,
-        options: [],
-        min: -20,
-        max: 20,
-      },
-      {
-        key: 'leftSphere',
-        type: 'DECIMAL',
-        label: 'Left eye (SPH)',
-        required: false,
-        sensitive: true,
-        options: [],
-        min: -20,
-        max: 20,
-      },
-      {
-        key: 'pupillaryDistance',
-        type: 'DECIMAL',
-        label: 'Pupillary distance (mm)',
-        required: false,
-        sensitive: true,
-        options: [],
-        min: 50,
-        max: 80,
-      },
-      {
-        key: 'examined',
-        type: 'DATE',
-        label: 'Date of the eye test',
-        required: true,
-        sensitive: false,
-        options: [],
-      },
-      {
-        key: 'notes',
-        type: 'LONG_TEXT',
-        label: 'Notes for the workshop',
-        required: false,
-        sensitive: false,
-        options: [],
-        max: 200,
-      },
-    ],
-  },
-  {
-    key: 'all-fields',
-    name: 'All field types',
-    help: 'One of every kind of field, each with its checks.',
-    entries: 'ONE',
-    fields: [
-      {
-        key: 'memberCode',
-        type: 'TEXT',
-        label: 'Member code',
-        help: 'Two capital letters, a dash and four digits, like AB-1234.',
-        required: true,
-        sensitive: false,
-        options: [],
-        min: 7,
-        max: 7,
-        pattern: '[A-Z]{2}-[0-9]{4}',
-      },
-      {
-        key: 'notes',
-        type: 'LONG_TEXT',
-        label: 'Allergies or other notes',
-        required: false,
-        sensitive: true,
-        options: [],
-        min: 3,
-        max: 500,
-      },
-      {
-        key: 'household',
-        type: 'NUMBER',
-        label: 'People in the household',
-        required: false,
-        sensitive: false,
-        options: [],
-        min: 1,
-        max: 12,
-      },
-      {
-        key: 'shoeSize',
-        type: 'DECIMAL',
-        label: 'Shoe size (EU)',
-        required: false,
-        sensitive: false,
-        options: [],
-        min: 30,
-        max: 50.5,
-      },
-      {
-        key: 'contactTime',
-        type: 'SINGLE_CHOICE',
-        label: 'Best time to call',
-        required: true,
-        sensitive: false,
-        options: [
-          { key: 'morning', label: 'Morning' },
-          { key: 'afternoon', label: 'Afternoon' },
-          { key: 'evening', label: 'Evening' },
-        ],
-      },
-      {
-        key: 'rooms',
-        type: 'MULTIPLE_CHOICE',
-        label: 'Rooms you are furnishing',
-        help: 'Choose one to three.',
-        required: false,
-        sensitive: false,
-        options: [
-          { key: 'living', label: 'Living room' },
-          { key: 'bedroom', label: 'Bedroom' },
-          { key: 'kitchen', label: 'Kitchen' },
-          { key: 'office', label: 'Home office' },
-          { key: 'outdoor', label: 'Outdoors' },
-        ],
-        min: 1,
-        max: 3,
-      },
-      {
-        key: 'birthday',
-        type: 'DATE',
-        label: 'Birthday',
-        required: false,
-        sensitive: false,
-        options: [],
-      },
-      {
-        key: 'giftWrap',
-        type: 'YES_NO',
-        label: 'Gift wrap my orders',
-        required: false,
-        sensitive: false,
-        options: [],
-      },
-    ],
-  },
-];
-
-/** Fields the shop has retired since entries were kept: the entry holds the value, nobody sees it. */
-const DEMO_RETIRED_FIELDS: Record<string, string[]> = { 'all-fields': ['favouriteColour'] };
-
-const DEMO_CONSENT_NOTICE: ConsentNotice = {
-  version: 'demo-1',
-  text: 'I agree that Northwind Goods keeps this information to use with my orders. I can remove it at any time.',
-};
-
-/** What the demo keeps of an entry: every stored value, retired ones included, none hidden. */
-interface StoredDataEntry {
-  id: string;
-  typeKey: string;
-  label?: string;
-  values: Record<string, DataEntryValue>;
-  updatedAt: string;
-}
-
-/** The seeded entries, oldest first as the platform lists them. */
-function demoDataEntries(): StoredDataEntry[] {
-  return [
-    {
-      id: 'data-glasses',
-      typeKey: 'prescription',
-      label: 'Reading glasses',
-      values: {
-        rightSphere: '1.25',
-        leftSphere: '1.5',
-        pupillaryDistance: '62',
-        examined: '2025-10-02',
-        notes: 'Anti-glare coating.',
-      },
-      updatedAt: '2025-10-04T09:00:00Z',
-    },
-    {
-      id: 'data-distance',
-      typeKey: 'prescription',
-      label: 'Distance glasses',
-      values: { rightSphere: '-0.75', leftSphere: '-1', examined: '2026-03-14' },
-      updatedAt: '2026-03-16T11:20:00Z',
-    },
-    {
-      id: 'data-all-fields',
-      typeKey: 'all-fields',
-      values: {
-        memberCode: 'NW-2048',
-        notes: 'Allergic to wool.',
-        household: 3,
-        shoeSize: '41.5',
-        contactTime: 'evening',
-        rooms: ['living', 'office'],
-        birthday: '1990-06-21',
-        giftWrap: true,
-        favouriteColour: 'Teal',
-      },
-      updatedAt: '2026-11-28T16:45:00Z',
-    },
-  ];
-}
-
-const DATA_ENTRY_LIMIT = { ONE: 1, MANY: 20 } as const;
-
-/** A value as the platform keeps it: a number's comma read as a point, an empty value as none. */
-function keptValue(
-  type: DataType['fields'][number]['type'],
-  value: DataEntryValue
-): DataEntryValue {
-  if (value === '' || (Array.isArray(value) && value.length === 0)) return null;
-  if ((type === 'NUMBER' || type === 'DECIMAL') && typeof value === 'string') {
-    const point = value.trim().replace(',', '.');
-    return type === 'NUMBER' ? Number(point) : point;
-  }
-  return typeof value === 'string' ? value.trim() : value;
-}
-
-/** Whether a kept value has the shape its field's type takes. */
-function takesValue(type: DataType['fields'][number]['type'], value: DataEntryValue): boolean {
-  switch (type) {
-    case 'NUMBER':
-      return Number.isInteger(value);
-    case 'DECIMAL':
-      return /^-?\d+(\.\d+)?$/.test(String(value));
-    case 'MULTIPLE_CHOICE':
-      return Array.isArray(value);
-    case 'YES_NO':
-      return typeof value === 'boolean';
-    default:
-      return typeof value === 'string';
-  }
-}
+export { DEMO_DATA_TYPES } from './accountDemoData';
 
 /** An in-memory account, for Storybook and block specs. Every write succeeds a tick later. */
 export function createDemoAccount(options: DemoAccountOptions): StorefrontAccount {
@@ -537,6 +294,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
   const dataTypes = options.dataTypes ?? DEMO_DATA_TYPES;
   const dataRevealed = options.dataRevealed ?? true;
   let dataEntries = demoDataEntries();
+  let dataEntryCount = 0;
   const dataDisabled = { ok: false, reason: 'unavailable', errorId: 'FEATURE_DISABLED' } as const;
   const typeOf = (key: string): DataType | undefined =>
     dataTypes === 'disabled' ? undefined : dataTypes.find((type) => type.key === key);
@@ -546,7 +304,10 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     for (const field of type.fields) {
       const value = stored.values[field.key];
       if (value === undefined || value === null) continue;
-      values[field.key] = field.sensitive && !dataRevealed ? { hidden: true } : { value };
+      values[field.key] =
+        field.sensitive && !dataRevealed
+          ? { hidden: true }
+          : { value: Array.isArray(value) ? [...value] : value };
     }
     return {
       id: stored.id,
@@ -557,7 +318,21 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       updatedAt: stored.updatedAt,
     };
   };
-  /** The refusal the platform would give a save, or the values it would keep. */
+  /** Whether a save sets a private value: gives one that is not cleared or kept as stored. */
+  const setsPrivateValue = (
+    type: DataType,
+    stored: StoredDataEntry | undefined,
+    given: Record<string, DataEntryValue>
+  ): boolean =>
+    type.fields.some((field) => {
+      if (!field.sensitive || given[field.key] === undefined || given[field.key] === null) {
+        return false;
+      }
+      const checked = checkDataValue(field, given[field.key]!);
+      const kept = 'value' in checked ? checked.value : given[field.key];
+      return JSON.stringify(kept) !== JSON.stringify(stored?.values[field.key] ?? null);
+    });
+  /** The refusal the platform would give a save, or the label and values it would keep. */
   const checkDataEntry = (
     type: DataType,
     stored: StoredDataEntry | undefined,
@@ -565,13 +340,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
   ):
     | { ok: true; label?: string; values: Record<string, DataEntryValue> }
     | Extract<AccountResult<never>, { ok: false }> => {
-    const setsPrivate = type.fields.some(
-      (field) =>
-        field.sensitive &&
-        input.values[field.key] != null &&
-        JSON.stringify(keptValue(field.type, input.values[field.key]!)) !==
-          JSON.stringify(stored?.values[field.key] ?? null)
-    );
+    const setsPrivate = setsPrivateValue(type, stored, input.values);
     if (setsPrivate && !dataRevealed) {
       return { ok: false, reason: 'reauth', errorId: 'SHOP_REAUTH_REQUIRED' };
     }
@@ -584,26 +353,14 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
         fields: { label: label ? 'LENGTH' : 'REQUIRED' },
       };
     }
-    const values = { ...stored?.values };
-    const refused: Record<string, string> = {};
-    for (const [key, value] of Object.entries(input.values)) {
-      const field = type.fields.find((candidate) => candidate.key === key);
-      if (field === undefined) {
-        if (value === null) delete values[key];
-        else
-          refused[key] = DEMO_RETIRED_FIELDS[type.key]?.includes(key) ? 'RETIRED' : 'UNKNOWN_FIELD';
-        continue;
-      }
-      const kept = keptValue(field.type, value);
-      if (kept === null) delete values[key];
-      else if (!takesValue(field.type, kept)) refused[key] = 'WRONG_TYPE';
-      else values[key] = kept;
-    }
-    for (const field of type.fields) {
-      if (field.required && (values[field.key] ?? null) === null) refused[field.key] ??= 'REQUIRED';
-    }
-    if (Object.keys(refused).length > 0) {
-      return { ok: false, reason: 'invalid', errorId: 'DATA_TYPE_VALUES_INVALID', fields: refused };
+    const checked = checkDataValues(type, stored?.values ?? {}, input.values);
+    if ('refused' in checked) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        errorId: 'DATA_TYPE_VALUES_INVALID',
+        fields: checked.refused,
+      };
     }
     if (setsPrivate && input.consent === undefined) {
       return { ok: false, reason: 'invalid', errorId: 'DATA_ENTRY_CONSENT_REQUIRED' };
@@ -611,7 +368,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
     if (setsPrivate && input.consent?.noticeVersion !== DEMO_CONSENT_NOTICE.version) {
       return { ok: false, reason: 'conflict', errorId: 'DATA_ENTRY_CONSENT_CHANGED' };
     }
-    return { ok: true, ...(label ? { label } : {}), values };
+    return { ok: true, ...(label ? { label } : {}), values: checked.values };
   };
   /** A company's buyer reads the company's entries; only its admin changes them. */
   const dataWriteRefusal = (): Extract<AccountResult<never>, { ok: false }> | null => {
@@ -708,7 +465,11 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
         total: all.length,
       });
     },
-    dataTypes: () => (dataTypes === 'disabled' ? refuse(dataDisabled) : after([...dataTypes])),
+    // A copy each time, so a caller that changes what it was given changes nothing here.
+    dataTypes: () =>
+      dataTypes === 'disabled'
+        ? refuse(dataDisabled)
+        : after(JSON.parse(JSON.stringify(dataTypes)) as DataType[]),
     dataEntries: () => {
       if (dataTypes === 'disabled') return refuse(dataDisabled);
       const items = dataEntries.flatMap((stored) => {
@@ -743,7 +504,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       const checked = checkDataEntry(type, stored, input);
       if (!checked.ok) return refuse(checked);
       const saved: StoredDataEntry = {
-        id: stored?.id ?? `data-${type.key}-${Date.now()}`,
+        id: stored?.id ?? `data-${type.key}-${(dataEntryCount += 1)}`,
         typeKey: type.key,
         ...(checked.label === undefined ? {} : { label: checked.label }),
         values: checked.values,

@@ -139,19 +139,29 @@ export function mapDataField(raw: unknown): DataField | null {
   };
 }
 
-/** A data type from `GET /customer/v1/data-types`, or `null` for one the theme cannot read. */
+/**
+ * A data type from `GET /customer/v1/data-types`, or `null` for one the theme cannot read. An
+ * optional field the theme cannot render is left out; a required one hides the whole type, since no
+ * entry of it could be saved without that field.
+ */
 export function mapDataType(raw: unknown): DataType | null {
   const type = record(raw);
   if (!type || typeof type.key !== 'string' || type.key === '') return null;
   if (typeof type.name !== 'string') return null;
   if (type.entries !== 'ONE' && type.entries !== 'MANY') return null;
+  const fields: DataField[] = [];
+  for (const rawField of Array.isArray(type.fields) ? type.fields : []) {
+    const field = mapDataField(rawField);
+    if (field) fields.push(field);
+    else if (record(rawField)?.required === true) return null;
+  }
   const help = nonEmpty(type.help);
   return {
     key: type.key,
     name: type.name,
     ...(help === undefined ? {} : { help }),
     entries: type.entries,
-    fields: Array.isArray(type.fields) ? type.fields.flatMap((f) => mapDataField(f) ?? []) : [],
+    fields,
   };
 }
 
