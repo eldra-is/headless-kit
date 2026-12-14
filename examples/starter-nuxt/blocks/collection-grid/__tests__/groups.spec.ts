@@ -434,6 +434,16 @@ describe('buildFilterFacets', () => {
     expect(out).toHaveLength(0);
   });
 
+  it('draws the price facet as loading while its span is read in the visitor’s currency (WS-2046)', () => {
+    const out = buildFilterFacets([{ source: 'price' }], {
+      ...baseOptions,
+      price: { min: 0, max: 0, step: 1, slider: true, currency: true, loading: true },
+    });
+    expect(out).toEqual([
+      { id: 'price', label: 'Label:price', type: 'range', collapsed: false, loading: true },
+    ]);
+  });
+
   it('carries a histogram through only when the facets supplied one', () => {
     const withHistogram = buildFilterFacets([{ source: 'price' }], {
       ...baseOptions,

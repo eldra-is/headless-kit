@@ -387,6 +387,12 @@ export interface CatalogFacets {
      */
     histogram?: number[];
   };
+  /**
+   * The price span is on its way: the list is shown in the visitor's currency, but its span is
+   * still the store currency's and is being read in theirs (WS-2046). The panel draws the price
+   * filter as loading until the read answers, which never carries this.
+   */
+  pricePending?: true;
   categories: CatalogFacetTerm[];
   /**
    * **Whether a category term's `count` already includes its descendants'.**

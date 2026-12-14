@@ -778,3 +778,21 @@ describe('FilterPanel — axe, one state at a time', () => {
     wrapper.unmount();
   });
 });
+
+describe('FilterPanel — a facet still loading', () => {
+  it('draws a skeleton in place of the control and keeps a range selection meanwhile', async () => {
+    const wrapper = mountModel({
+      facets: [{ ...PRICE_FACET, min: 0, max: 0, loading: true }, MATERIAL_FACET],
+      modelValue: { price: [20, 80] },
+    });
+    await nextTick();
+    const price = group(wrapper, 'price');
+    expect(price.exists()).toBe(true);
+    expect(price.find('[data-part="facet-loading"]').attributes('aria-busy')).toBe('true');
+    expect(price.find('input').exists()).toBe(false);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    await wrapper.setProps({ facets: [PRICE_FACET, MATERIAL_FACET] });
+    expect(group(wrapper, 'price').find('[data-part="facet-loading"]').exists()).toBe(false);
+    expect(group(wrapper, 'price').find('input').exists()).toBe(true);
+  });
+});

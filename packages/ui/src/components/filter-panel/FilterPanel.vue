@@ -35,6 +35,7 @@ import Chip from '../chip/Chip.vue';
 import ColourFacet from './facets/ColourFacet.vue';
 import ListFacet from './facets/ListFacet.vue';
 import RangeFacet from './facets/RangeFacet.vue';
+import Skeleton from '../skeleton/Skeleton.vue';
 import SizeFacet from './facets/SizeFacet.vue';
 import ToggleFacet from './facets/ToggleFacet.vue';
 import FilterGroup from './FilterGroup.vue';
@@ -370,8 +371,17 @@ const groupId = (facet: FilterFacet, part: string): string =>
         :selection="model"
         :toggle="(value: string, checked: boolean) => onToggleValue(facet, value, checked)"
       >
+        <div
+          v-if="facet.loading"
+          data-part="facet-loading"
+          aria-busy="true"
+          class="flex flex-col gap-3 py-1"
+        >
+          <Skeleton variant="box" height="2rem" />
+          <Skeleton variant="text" :lines="2" />
+        </div>
         <ListFacet
-          v-if="facet.type === 'list'"
+          v-else-if="facet.type === 'list'"
           :facet="facet"
           :selection="model"
           :id-prefix="groupId(facet, 'facet')"

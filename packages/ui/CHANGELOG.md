@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Added
 
+- `FilterFacet.loading` (WS-2046): a facet whose values are on their way keeps its heading and draws a skeleton in place of its control (`data-part="facet-loading"`, `aria-busy`). A loading range facet is drawn whatever its `min` and `max`, so a selection held under its key is kept meanwhile.
 - A popup in a modal `<dialog>` is placed against the dialog, in the top layer, rather than against the page behind it: one opened deep in a long page was drawn far below its control. `useOverlay` no longer sends focus back to the trigger when it left the control itself for nowhere, only when it dropped out of the panel.
 - Popover panels (`animate-eldra-popover-in`) transition no property, so a position written as the page scrolls lands at once; only the entrance animates.
 - A popover panel teleported to `body` (`Select`, `MultiSelect`, `SearchBar`, `Autocomplete`, `Popover`, `DatePicker`) is positioned in the document once placed, so the page's own scrolling carries it with its control frame for frame; as a `fixed` panel it trailed a wheel or trackpad scroll by a frame and snapped back. It is `fixed` until its first position is known, and in a modal `<dialog>` or a teleport target of your own, as before. `useFloating` takes `open` and returns `isPositioned`; its `strategy` may be a ref or getter.

@@ -1128,6 +1128,7 @@ function facetViewFor(
         slider: priceSlider.value,
         currency: money.currency.value !== undefined,
         ...(facetsOf()?.price?.histogram ? { histogram: facetsOf()!.price!.histogram } : {}),
+        ...(facetsOf()?.pricePending === true ? { loading: true } : {}),
       },
     })
   );

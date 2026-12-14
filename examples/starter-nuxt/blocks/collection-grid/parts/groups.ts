@@ -517,6 +517,8 @@ export interface FacetBuildOptions {
     /** Whether this range is money the store can actually name (`money.currency` is known). */
     currency: boolean;
     histogram?: number[];
+    /** The span is still being read in the visitor's currency (`CatalogFacets.pricePending`). */
+    loading?: boolean;
   };
 }
 
@@ -542,6 +544,11 @@ export function buildFilterFacets(
     const collapsed = row.collapsed === true;
 
     if (source === 'price') {
+      // Drawn as loading while its span is read (WS-2046), with no bounds to offer meanwhile.
+      if (options.price.loading === true) {
+        out.push({ id: 'price', label, type: 'range', collapsed, loading: true });
+        continue;
+      }
       // Omit a range where min === max: nothing for the panel to filter.
       if (options.price.min === options.price.max) continue;
       out.push({

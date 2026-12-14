@@ -172,7 +172,7 @@ export function isRangeAtLimits(selection: FilterSelection, facet: FilterFacet):
  * also what a facet looks like for one tick while its counts are refreshing).
  */
 export function facetIsRenderable(facet: FilterFacet): boolean {
-  if (facet.type !== 'range') return true;
+  if (facet.type !== 'range' || facet.loading === true) return true;
   const [min, max] = rangeLimits(facet);
   return max > min;
 }

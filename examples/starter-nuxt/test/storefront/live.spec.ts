@@ -1287,6 +1287,7 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     expect(grid.pending.value).toBe(false);
     expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
     expect(grid.data.value?.facets?.price).toBeUndefined();
+    expect(grid.data.value?.facets?.pricePending).toBe(true);
     await settle();
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
@@ -1312,6 +1313,7 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     expect(grid.loading.value).toBe(false);
     expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
     expect(grid.data.value?.facets?.price).toBeUndefined();
+    expect(grid.data.value?.facets?.pricePending).toBe(true);
     await settle();
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });

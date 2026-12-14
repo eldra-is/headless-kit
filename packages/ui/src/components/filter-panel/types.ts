@@ -97,6 +97,12 @@ export interface FilterFacet {
    * both shapes (`RangeSlider`'s own `trackVisible` prop).
    */
   slider?: boolean;
+  /**
+   * The facet's values are still on their way: the group keeps its heading and draws a skeleton in
+   * place of its control until they arrive. A range facet waiting for its span is drawn whatever its
+   * `min` and `max` say, so a selection held under its key is kept meanwhile.
+   */
+  loading?: boolean;
 }
 
 /**

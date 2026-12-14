@@ -2669,10 +2669,13 @@ export function createGatewayStorefront(
           const ordered = priceOrderInCurrency(list, opts.value?.sort);
           if (ordered === null || requested.value === undefined) return ordered;
           if (ordered.data?.facets?.price === undefined) return ordered;
-          // The items are right; only the facet is not (WS-2046). Shown without it, the price
-          // control spans the loaded products, in this currency, until the quiet read answers.
+          // The items are right; only the facet is not (WS-2046). Shown without it and marked
+          // pending, so the price filter draws as loading until the quiet read answers.
           const { price: _storeCurrencySpan, ...facets } = ordered.data.facets;
-          return { data: { ...ordered.data, facets }, readQuietly: true };
+          return {
+            data: { ...ordered.data, facets: { ...facets, pricePending: true } },
+            readQuietly: true,
+          };
         },
       }
     );
