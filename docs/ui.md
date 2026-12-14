@@ -324,6 +324,15 @@ also validates on each change. Three props per field change that: `validateOnBlu
 `true`), `validateOnValueUpdate` (default `false` typed, `true` choice) and `validateOnMount`
 (default `false`; it also shows the message at once).
 
+A field's constraints are its `rules`, written as in Eldra Studio: `rules="required|email|max:254"`,
+or an object when a value is computed. Call `defineValidationRules()` from
+`@eldrajs/ui/vee-validate` once where the app starts: it registers the kit's own rules under
+`@vee-validate/rules`' names (`required`, `email`, `min`, `max`, `min_value`, `max_value`,
+`between`, `numeric`, `integer`, `decimal`, `regex`, `length`, `digits`, `one_of`, `not_one_of`,
+`confirmed`, `url`), with messages in English and Icelandic. A `required` rule is what puts the `*`
+on the `FieldWrapper` and native `required` on the control, and a `max` rule sets `maxlength`; never
+write `required` on the field. `ruleMessages` gives one field its own words for a rule.
+
 The components' own text (close, clear, "N results"…) can come from the app's vue-i18n through the
 optional `@eldrajs/ui/vue-i18n` entry (`useEldraUiI18n()`); see the README's Messages section.
 

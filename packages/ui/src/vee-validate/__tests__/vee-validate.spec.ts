@@ -145,6 +145,7 @@ describe('the ./vee-validate entry surface', () => {
     expect([...entry.FIELD_ONLY]).toEqual([
       'path',
       'rules',
+      'ruleMessages',
       'label',
       'id',
       'validateOnMount',

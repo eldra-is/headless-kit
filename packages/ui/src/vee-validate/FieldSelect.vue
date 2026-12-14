@@ -21,13 +21,20 @@ const props = withDefaults(defineProps<FieldSelectProps>(), {
   teleport: undefined,
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string>(props, { empty: '' });
+const { model, invalid, id, onBlur, required } = useFieldControl<string>(props, { empty: '' });
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <Select v-bind="control" :id="id" v-model="model" :invalid="invalid" @blur="onBlur">
+  <Select
+    v-bind="control"
+    :id="id"
+    v-model="model"
+    :required="required"
+    :invalid="invalid"
+    @blur="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

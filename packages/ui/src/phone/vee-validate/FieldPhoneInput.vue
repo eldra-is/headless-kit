@@ -53,7 +53,10 @@ const binding = reactive({
   rules: computed(() => props.rules ?? defaultRule),
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string>(binding, { empty: '' });
+const { model, invalid, id, onBlur, required } = useFieldControl<string>(binding, {
+  empty: '',
+  messages: () => props.messages,
+});
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
@@ -63,6 +66,7 @@ const control = useControlProps(props, FIELD_ONLY);
     v-bind="control"
     :id="id"
     v-model="model"
+    :required="required"
     :invalid="invalid"
     @blur="onBlur"
     @update:country="emit('update:country', $event)"

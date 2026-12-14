@@ -32,7 +32,10 @@ export interface FieldWrapperProps {
   label?: string;
   /** The control's id. Generated when it is not given, and handed to the control either way. */
   id?: string;
-  /** Shows `*` and sets native `required` on the control. */
+  /**
+   * Shows `*` and sets native `required` on the control. Left unset, a `Field*` inside whose `rules`
+   * name `required` turns it on; `false` keeps the mark off even then (a one-field sign-up).
+   */
   required?: boolean;
   /** Shows "(optional)". Mark only the minority of fields per form. */
   optional?: boolean;

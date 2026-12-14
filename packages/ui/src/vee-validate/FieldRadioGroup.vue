@@ -20,13 +20,22 @@ const props = withDefaults(defineProps<FieldRadioGroupProps>(), {
   required: undefined,
 });
 
-const { model, ownError, onBlur } = useFieldControl<string>(props, { empty: '', hasIdProp: false });
+const { model, ownError, onBlur, required } = useFieldControl<string>(props, {
+  empty: '',
+  hasIdProp: false,
+});
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <RadioGroup v-bind="control" v-model="model" :error="ownError" @focusout="onBlur">
+  <RadioGroup
+    v-bind="control"
+    v-model="model"
+    :required="required"
+    :error="ownError"
+    @focusout="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

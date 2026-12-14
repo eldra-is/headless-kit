@@ -276,6 +276,29 @@ export const isIS: UiMessages = {
   datePickerEnd: 'Lokadagur',
   datePickerInvalid: 'Sláðu inn gilda dagsetningu',
   datePickerOutOfRange: 'Þessi dagsetning er ekki leyfð',
+  ruleRequired: 'Þennan reit þarf að fylla út.',
+  ruleEmail: 'Sláðu inn gilt netfang.',
+  ruleMin: (length: number) =>
+    `Hér þurfa að vera að minnsta kosti ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+  ruleMax: (length: number) =>
+    `Hér mega vera í mesta lagi ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+  ruleMinValue: (min: string) => `Talan má ekki vera lægri en ${min}.`,
+  ruleMaxValue: (max: string) => `Talan má ekki vera hærri en ${max}.`,
+  ruleBetween: (min: string, max: string) => `Sláðu inn tölu á bilinu ${min} til ${max}.`,
+  ruleNumeric: 'Sláðu aðeins inn tölustafi.',
+  ruleInteger: 'Sláðu inn heila tölu.',
+  ruleDecimal: 'Sláðu inn tölu.',
+  ruleDecimalPlaces: (decimals: number) =>
+    `Sláðu inn tölu með í mesta lagi ${decimals} ${singular(decimals) ? 'aukastaf' : 'aukastöfum'}.`,
+  ruleRegex: 'Þetta er ekki á réttu formi.',
+  ruleLength: (length: number) =>
+    `Hér þurfa að vera nákvæmlega ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+  ruleDigits: (length: number) =>
+    `Sláðu inn ${length} ${singular(length) ? 'tölustaf' : 'tölustafi'}.`,
+  ruleOneOf: 'Veldu einn af valkostunum.',
+  ruleNotOneOf: 'Þetta gildi er ekki leyft.',
+  ruleConfirmed: 'Reitirnir tveir stemma ekki saman.',
+  ruleUrl: 'Sláðu inn gilt veffang.',
 };
 
 export default isIS;

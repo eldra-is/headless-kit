@@ -665,6 +665,43 @@ export const enUS = {
   datePickerInvalid: 'Enter a valid date',
   /** `FieldDatePicker`: the error for a readable date outside `min`/`max`. */
   datePickerOutOfRange: 'This date is not allowed',
+  /**
+   * The `./vee-validate` entry's rules (`defineValidationRules`), one message per rule. A field
+   * changes one for itself with `ruleMessages`; these change them for every field. The field's
+   * label is beside the message, so no message names it.
+   */
+  ruleRequired: 'This field is required.',
+  ruleEmail: 'Enter a valid email address.',
+  /** `min:length`, in characters. */
+  ruleMin: (length: number) =>
+    `Enter at least ${length} ${length === 1 ? 'character' : 'characters'}.`,
+  /** `max:length`, in characters. */
+  ruleMax: (length: number) =>
+    `Enter no more than ${length} ${length === 1 ? 'character' : 'characters'}.`,
+  /** `min_value:min`. `min` is the number as the locale writes it. */
+  ruleMinValue: (min: string) => `Enter ${min} or more.`,
+  /** `max_value:max`. */
+  ruleMaxValue: (max: string) => `Enter ${max} or less.`,
+  /** `between:min,max`. */
+  ruleBetween: (min: string, max: string) => `Enter a number from ${min} to ${max}.`,
+  /** `numeric`: digits only. */
+  ruleNumeric: 'Enter digits only.',
+  ruleInteger: 'Enter a whole number.',
+  /** `decimal` with no limit on the decimal places. */
+  ruleDecimal: 'Enter a number.',
+  /** `decimal:decimals`. */
+  ruleDecimalPlaces: (decimals: number) =>
+    `Enter a number with no more than ${decimals} decimal ${decimals === 1 ? 'place' : 'places'}.`,
+  ruleRegex: 'Check the format of this value.',
+  /** `length:length`. */
+  ruleLength: (length: number) =>
+    `Enter exactly ${length} ${length === 1 ? 'character' : 'characters'}.`,
+  /** `digits:length`. */
+  ruleDigits: (length: number) => `Enter ${length} ${length === 1 ? 'digit' : 'digits'}.`,
+  ruleOneOf: 'Choose one of the options.',
+  ruleNotOneOf: 'This value is not allowed.',
+  ruleConfirmed: 'The two entries do not match.',
+  ruleUrl: 'Enter a valid web address.',
 };
 
 /**

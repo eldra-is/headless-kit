@@ -28,13 +28,22 @@ const props = withDefaults(defineProps<FieldMultiSelectProps>(), {
   selectAll: undefined,
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string[]>(props, { empty: EMPTY });
+const { model, invalid, id, onBlur, required } = useFieldControl<string[]>(props, {
+  empty: EMPTY,
+});
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <MultiSelect v-bind="control" :id="id" v-model="model" :invalid="invalid" @blur="onBlur">
+  <MultiSelect
+    v-bind="control"
+    :id="id"
+    v-model="model"
+    :required="required"
+    :invalid="invalid"
+    @blur="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

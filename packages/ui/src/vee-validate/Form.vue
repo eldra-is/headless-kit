@@ -4,8 +4,10 @@ import { computed, nextTick, onMounted, provide, ref, watch } from 'vue';
 import FormLayout from '../components/form-layout/FormLayout.vue';
 import { focusInvalid } from '../components/form-layout/focusInvalid';
 import type { FormLayoutSubmitPayload } from '../components/form-layout/types';
+import { useEldraUiLocale } from '../composables/useLocale';
 import { useMessages } from '../composables/useMessages';
 import { API_ERRORS_KEY, FIELD_ANCHORS_KEY, FIELD_MESSAGES_KEY } from './context';
+import { ruleMessage } from './rules';
 import type { FormProps, FormSlotProps, FormValues } from './types';
 import { useControlProps } from './useFieldControl';
 import { useEldraScope } from '../composables/useEldraScope';
@@ -22,6 +24,13 @@ const eldra = useEldraScope();
  * spec asks a long form for, and the place a server's field errors attach to.
  */
 const props = withDefaults(defineProps<FormProps>(), {
+  initialValues: undefined,
+  validationSchema: undefined,
+  apiErrors: undefined,
+  successMessage: undefined,
+  focusOnInvalid: true,
+  summary: true,
+  formErrors: undefined,
   // `FormLayout`'s own booleans keep its defaults: Vue would cast an absent one to `false`.
   novalidate: undefined,
   submitting: undefined,
@@ -44,6 +53,12 @@ defineSlots<{
 }>();
 
 const m = useMessages();
+const locale = useEldraUiLocale();
+
+/** A kit rule's token in words, for a message no `Field*` resolved (see `rules.ts`). */
+function words(message: string | undefined): string | undefined {
+  return ruleMessage(message, m.value, { locale: locale.value });
+}
 
 const form = useForm<FormValues>({
   initialValues: props.initialValues,
@@ -95,7 +110,7 @@ const visibleErrors = computed<Record<string, string>>(() => {
   for (const [path, message] of Object.entries(errors.value)) {
     if (message === undefined || path in reported.value) continue;
     if (submitCount.value > 0 || form.isFieldTouched(path) || path in apiErrors.value) {
-      shown[path] = message;
+      shown[path] = words(message) ?? message;
     }
   }
   return shown;
@@ -123,7 +138,7 @@ interface SummaryEntry {
   href?: string;
 }
 
-const summary = computed<SummaryEntry[]>(() =>
+const entries = computed<SummaryEntry[]>(() =>
   Object.entries(visibleErrors.value).map(([name, message]) => {
     const id = anchors.value[name];
     return { name, message, href: id === undefined ? undefined : `#${id}` };
@@ -135,7 +150,11 @@ const summary = computed<SummaryEntry[]>(() =>
  * top … that lists a link to each error". After a submit, and only then — before the first attempt
  * an alert listing everything still to fill in is noise, not help.
  */
-const showSummary = computed(() => submitCount.value > 0 && summary.value.length > 0);
+const fieldSummary = computed(
+  () => props.summary && submitCount.value > 0 && entries.value.length > 0
+);
+const formMessages = computed(() => (props.formErrors ?? []).filter((message) => message !== ''));
+const showSummary = computed(() => fieldSummary.value || formMessages.value.length > 0);
 
 watch(
   () => props.apiErrors,
@@ -190,7 +209,7 @@ function focusFirstInvalid(): void {
     focusInvalid(marked);
     return;
   }
-  const first = summary.value.find((entry) => entry.href !== undefined);
+  const first = entries.value.find((entry) => entry.href !== undefined);
   if (first?.href === undefined) return;
   const target = root.ownerDocument.getElementById(first.href.slice(1));
   if (target !== null) focusInvalid(target);
@@ -207,8 +226,12 @@ const runSubmit = handleSubmit(
   },
   ({ errors: failed }) => {
     settled.value += 1;
-    emit('invalid', failed);
-    void nextTick(focusFirstInvalid);
+    const inWords: Record<string, string | undefined> = {};
+    for (const [path, message] of Object.entries(failed)) {
+      inWords[path] = reported.value[path] ?? words(message);
+    }
+    emit('invalid', inWords);
+    if (props.focusOnInvalid) void nextTick(focusFirstInvalid);
   }
 );
 
@@ -249,12 +272,15 @@ const statusMessage = computed(
 const submitting = computed(() => props.submitting === true || isSubmitting.value);
 
 const layoutProps = useControlProps(props, [
+  'summary',
+  'formErrors',
   'initialValues',
   'validationSchema',
   'apiErrors',
   'successMessage',
   'statusMessage',
   'submitting',
+  'focusOnInvalid',
 ] as const);
 
 const slotProps = computed<FormSlotProps>(() => ({
@@ -286,11 +312,19 @@ const SUMMARY_LINK = 'underline';
   >
     <template v-if="showSummary" #errorSummary>
       <slot name="errorSummary" v-bind="slotProps">
-        <p :data-eldra-scope="eldra.scope" :class="SUMMARY_TITLE">
-          {{ m.formErrors(summary.length) }}
+        <p
+          v-for="message in formMessages"
+          :key="message"
+          :data-eldra-scope="eldra.scope"
+          :class="SUMMARY_TITLE"
+        >
+          {{ message }}
         </p>
-        <ul :data-eldra-scope="eldra.scope" :class="SUMMARY_LIST">
-          <li v-for="entry in summary" :key="entry.name">
+        <p v-if="fieldSummary" :data-eldra-scope="eldra.scope" :class="SUMMARY_TITLE">
+          {{ m.formErrors(entries.length) }}
+        </p>
+        <ul v-if="fieldSummary" :data-eldra-scope="eldra.scope" :class="SUMMARY_LIST">
+          <li v-for="entry in entries" :key="entry.name">
             <a v-if="entry.href !== undefined" :href="entry.href" :class="SUMMARY_LINK">{{
               entry.message
             }}</a>

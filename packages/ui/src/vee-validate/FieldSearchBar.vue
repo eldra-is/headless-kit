@@ -39,6 +39,7 @@ const { model, onBlur } = useFieldControl<string>(props, { empty: '', hasIdProp:
 const control = useControlProps(props, [
   'path',
   'rules',
+  'ruleMessages',
   'id',
   'name',
   ...FIELD_VALIDATION_PROPS,

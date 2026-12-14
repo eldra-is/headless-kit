@@ -20,13 +20,25 @@ const props = withDefaults(defineProps<FieldTextareaProps>(), {
   required: undefined,
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string>(props, { empty: '' });
+const { model, invalid, id, onBlur, required, maxLength } = useFieldControl<string>(props, {
+  empty: '',
+});
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <Textarea v-bind="control" :id="id" v-model="model" :invalid="invalid" @blur="onBlur">
+  <!-- A `max` rule is the native `maxlength` too, unless the field says otherwise. -->
+  <Textarea
+    v-bind="control"
+    :id="id"
+    v-model="model"
+    :required="required"
+    :max-length="props.maxLength ?? maxLength"
+    :hard-limit="props.hardLimit ?? (maxLength !== undefined || undefined)"
+    :invalid="invalid"
+    @blur="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

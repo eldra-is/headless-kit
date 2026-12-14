@@ -31,6 +31,23 @@ export { default as FieldVariantPicker } from './FieldVariantPicker.vue';
 
 export { API_ERRORS_KEY } from './context';
 
+/**
+ * The kit's validation rules, `@vee-validate/rules`' names and parameters written here:
+ * `defineValidationRules()` registers them, once, where the app starts. A failed rule answers with a
+ * token that every `Field*` and `Form` turns into the message in its own locale; `ruleMessage` does
+ * the same for code of your own reading vee-validate's errors directly.
+ */
+export { defineValidationRules } from './defineRules';
+export {
+  ruleMessage,
+  rulesMaxLength,
+  rulesRequire,
+  VALIDATION_RULES,
+  type RuleMessages,
+  type RuleValidator,
+  type ValidationRuleName,
+} from './rules';
+
 export type {
   FieldAutocompleteProps,
   FieldBinding,
@@ -40,6 +57,7 @@ export type {
   FieldDatePickerProps,
   FieldInputProps,
   FieldMultiSelectProps,
+  FieldRules,
   FieldQuantityStepperProps,
   FieldRadioGroupProps,
   FieldSearchBarProps,

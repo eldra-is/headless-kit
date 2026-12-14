@@ -26,13 +26,23 @@ const props = withDefaults(defineProps<FieldAutocompleteProps>(), {
   required: undefined,
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string>(props, { empty: '' });
+const { model, invalid, id, onBlur, required, maxLength } = useFieldControl<string>(props, {
+  empty: '',
+});
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <Autocomplete v-bind="control" :id="id" v-model="model" :invalid="invalid" @blur="onBlur">
+  <Autocomplete
+    v-bind="control"
+    :id="id"
+    v-model="model"
+    :required="required"
+    :maxlength="maxLength"
+    :invalid="invalid"
+    @blur="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

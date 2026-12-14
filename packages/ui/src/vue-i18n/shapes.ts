@@ -98,6 +98,14 @@ export const SHAPES: { readonly [K in FunctionMessageKey]: MessageShape } = {
   filterPanelShowResults: counted(),
   formTooShort: counted('min'),
   formTooLong: counted('max'),
+  ruleMin: counted('length'),
+  ruleMax: counted('length'),
+  ruleMinValue: text('min'),
+  ruleMaxValue: text('max'),
+  ruleBetween: text('min', 'max'),
+  ruleDecimalPlaces: counted('decimals'),
+  ruleLength: counted('length'),
+  ruleDigits: counted('length'),
 };
 
 /** The key a call reads: `pageN`, or `pageN_current` for the branch its arguments select. */
