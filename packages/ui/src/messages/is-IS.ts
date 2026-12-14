@@ -279,9 +279,13 @@ export const isIS: UiMessages = {
   ruleRequired: 'Þennan reit þarf að fylla út.',
   ruleEmail: 'Sláðu inn gilt netfang.',
   ruleMin: (length: number) =>
-    `Hér þurfa að vera að minnsta kosti ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+    singular(length)
+      ? `Hér þarf að vera að minnsta kosti ${length} stafur.`
+      : `Hér þurfa að vera að minnsta kosti ${length} stafir.`,
   ruleMax: (length: number) =>
-    `Hér mega vera í mesta lagi ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+    singular(length)
+      ? `Hér má vera í mesta lagi ${length} stafur.`
+      : `Hér mega vera í mesta lagi ${length} stafir.`,
   ruleMinValue: (min: string) => `Talan má ekki vera lægri en ${min}.`,
   ruleMaxValue: (max: string) => `Talan má ekki vera hærri en ${max}.`,
   ruleBetween: (min: string, max: string) => `Sláðu inn tölu á bilinu ${min} til ${max}.`,
@@ -292,7 +296,9 @@ export const isIS: UiMessages = {
     `Sláðu inn tölu með í mesta lagi ${decimals} ${singular(decimals) ? 'aukastaf' : 'aukastöfum'}.`,
   ruleRegex: 'Þetta er ekki á réttu formi.',
   ruleLength: (length: number) =>
-    `Hér þurfa að vera nákvæmlega ${length} ${singular(length) ? 'stafur' : 'stafir'}.`,
+    singular(length)
+      ? `Hér þarf að vera nákvæmlega ${length} stafur.`
+      : `Hér þurfa að vera nákvæmlega ${length} stafir.`,
   ruleDigits: (length: number) =>
     `Sláðu inn ${length} ${singular(length) ? 'tölustaf' : 'tölustafi'}.`,
   ruleOneOf: 'Veldu einn af valkostunum.',

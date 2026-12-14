@@ -64,7 +64,14 @@ function param(params: RuleParams, name: string): unknown {
   return Array.isArray(params) ? params[0] : (params as Record<string, unknown>)[name];
 }
 
-function asNumberParam(value: unknown): number {
+/**
+ * A rule's number, or `undefined` when none was given: `{ max: field.maxLength }` with no maximum
+ * reaches the rule as `[undefined]` (vee-validate drops a rule only when it is `false`), and
+ * `Number(undefined)` is `NaN`, which every comparison fails. A bound that was not given bounds
+ * nothing.
+ */
+function asNumberParam(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
   return Number(value);
 }
 
@@ -74,9 +81,18 @@ const required: RuleValidator = (value) => {
   return String(value).trim().length > 0 || fail('required');
 };
 
-// The pattern `@vee-validate/rules` uses (zod's), so an address passes here exactly when it does
-// there.
-const EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
+/*
+ * An address as the platform takes one (Go's `net/mail`, a plain address with no display name),
+ * which is deliberately more permissive than `@vee-validate/rules`' (zod's ASCII pattern): any
+ * letter in either part (`jón@dæmi.is`, `anna@hús.is`), a one-letter top-level domain (`a@b.c`),
+ * and a bracketed address literal. The parts are dot-atoms: no dot first, last or twice running.
+ * The domain needs a dot. What the platform refuses this refuses too: a space or control
+ * character, `()<>[]:;@\,"` outside a literal, a quoted local part, a display name.
+ */
+const ATEXT = '[^\\x00-\\x20\\x7f()<>\\[\\]:;@\\\\,".]';
+const DOT_ATOM = `${ATEXT}+(?:\\.${ATEXT}+)*`;
+const DOMAIN_LITERAL = '\\[(?=[^\\]]*\\.)[^\\x00-\\x20\\x7f\\[\\]\\\\]+\\]';
+const EMAIL = new RegExp(`^${DOT_ATOM}@(?:${ATEXT}+(?:\\.${ATEXT}+)+|${DOMAIN_LITERAL})$`, 'u');
 
 const email: RuleValidator = (value) => {
   if (isEmpty(value)) return true;
@@ -92,6 +108,7 @@ function charLength(value: unknown): number {
 const min: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const length = asNumberParam(param(params, 'length'));
+  if (length === undefined) return true;
   const values = Array.isArray(value) ? value : [value];
   return values.every((item) => charLength(item) >= length) || fail('min', { length });
 };
@@ -99,6 +116,7 @@ const min: RuleValidator = (value, params) => {
 const max: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const length = asNumberParam(param(params, 'length'));
+  if (length === undefined) return true;
   const values = Array.isArray(value) ? value : [value];
   return values.every((item) => charLength(item) <= length) || fail('max', { length });
 };
@@ -106,6 +124,7 @@ const max: RuleValidator = (value, params) => {
 const minValue: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const bound = asNumberParam(param(params, 'min'));
+  if (bound === undefined) return true;
   const ok = Array.isArray(value)
     ? value.length > 0 && value.every((item) => Number(item) >= bound)
     : Number(value) >= bound;
@@ -115,6 +134,7 @@ const minValue: RuleValidator = (value, params) => {
 const maxValue: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const bound = asNumberParam(param(params, 'max'));
+  if (bound === undefined) return true;
   const ok = Array.isArray(value)
     ? value.length > 0 && value.every((item) => Number(item) <= bound)
     : Number(value) <= bound;
@@ -130,10 +150,16 @@ const between: RuleValidator = (value, params) => {
     Array.isArray(params) ? params[1] : (params as Record<string, unknown> | undefined)?.max
   );
   const values = Array.isArray(value) ? value : [value];
-  return (
-    values.every((item) => lower <= Number(item) && upper >= Number(item)) ||
-    fail('between', { min: lower, max: upper })
+  const ok = values.every(
+    (item) =>
+      (lower === undefined || lower <= Number(item)) &&
+      (upper === undefined || upper >= Number(item))
   );
+  if (ok) return true;
+  // With one bound missing the refusal is the other bound's, worded as that one-sided rule.
+  if (lower === undefined) return upper === undefined || fail('max_value', { max: upper });
+  if (upper === undefined) return fail('min_value', { min: lower });
+  return fail('between', { min: lower, max: upper });
 };
 
 const DIGITS = /^[0-9]+$/;
@@ -190,6 +216,7 @@ const decimal: RuleValidator = (value, params) => {
 const regex: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const raw = param(params, 'regex');
+  if (raw === undefined || raw === null || raw === '') return true;
   const pattern = raw instanceof RegExp ? raw : new RegExp(String(raw));
   const values = Array.isArray(value) ? value : [value];
   return (
@@ -205,6 +232,7 @@ const regex: RuleValidator = (value, params) => {
 const length: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const expected = asNumberParam(param(params, 'length'));
+  if (expected === undefined) return true;
   let measured = (typeof value === 'number' ? String(value) : value) as { length?: number };
   if (!measured.length) measured = Array.from(measured as unknown as Iterable<unknown>);
   return measured.length === expected || fail('length', { length: expected });
@@ -213,6 +241,7 @@ const length: RuleValidator = (value, params) => {
 const digits: RuleValidator = (value, params) => {
   if (isEmpty(value)) return true;
   const expected = asNumberParam(param(params, 'length'));
+  if (expected === undefined) return true;
   const values = Array.isArray(value) ? value : [value];
   return (
     values.every((item) => {
@@ -384,7 +413,9 @@ export function namedRules(rules: unknown): Record<string, unknown> | undefined 
 export function rulesRequire(rules: unknown): boolean {
   if (Array.isArray(rules)) return rules.some(rulesRequire);
   const named = namedRules(rules);
-  return named !== undefined && named.required !== undefined && named.required !== false;
+  // As vee-validate reads it: a rule is off only when it is `false`, so `{ required: undefined }`
+  // is enforced, and shows the mark.
+  return named !== undefined && 'required' in named && named.required !== false;
 }
 
 /** The `max` a rule expression names, as a number, or `undefined`. */

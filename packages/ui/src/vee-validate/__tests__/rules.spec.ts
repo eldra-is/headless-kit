@@ -70,11 +70,45 @@ describe('the kit rule set', () => {
     for (const value of ['a', 0, true, ['a'], ' x ']) expect(check('required', value)).toBe(true);
   });
 
-  it('email takes a plain address and refuses the rest, item by item in a list', () => {
-    expect(check('email', 'name@example.com')).toBe(true);
-    expect(check('email', "o'neil+shop@mail.example.is")).toBe(true);
-    for (const value of ['name', 'name@', '@example.com', 'a..b@example.com', 'a@b.c']) {
-      expect(check('email', value)).toBe('email');
+  it('email takes what the platform takes (Go net/mail), Icelandic letters included', () => {
+    for (const value of [
+      'name@example.com',
+      "o'neil+shop@mail.example.is",
+      'a@b.c',
+      'jón@dæmi.is',
+      'anna@hús.is',
+      'a!#$%&*/=?^`{|}~@x.is',
+      'a@[1.2.3.4]',
+      'a@1.2',
+    ]) {
+      expect(check('email', value), value).toBe(true);
+    }
+  });
+
+  it('email refuses what the platform refuses, item by item in a list', () => {
+    for (const value of [
+      'name',
+      'name@',
+      '@example.com',
+      'a@b',
+      'a..b@example.com',
+      '.a@b.c',
+      'a.@b.c',
+      'a@.b.c',
+      'a@b..c',
+      'a@b.c.',
+      'a@@b.c',
+      'a b@c.d',
+      '"ab"@c.d',
+      'a(b)@c.d',
+      'a@b.c (x)',
+      'Anna <anna@hús.is>',
+      'a\\b@c.d',
+      'a:b@c.d',
+      'a]@b.c',
+      'a\u007f@b.c',
+    ]) {
+      expect(check('email', value), value).toBe('email');
     }
     expect(check('email', ['a@example.com', 'b@example.com'])).toBe(true);
     expect(check('email', ['a@example.com', 'nope'])).toBe('email');
@@ -197,6 +231,16 @@ describe('rule strings through vee-validate', () => {
     expect(await firstError('B-1', { regex: /^[A-Z]-\d$/ })).toBe(true);
   });
 
+  it('a bound left undefined bounds nothing, as `{ max: field.maxLength }` with no maximum gives', async () => {
+    for (const rule of ['min', 'max', 'min_value', 'max_value', 'length', 'digits', 'regex']) {
+      expect(await firstError('12', { [rule]: undefined }), rule).toBe(true);
+    }
+    expect(await firstError('12', { between: { min: undefined, max: 20 } })).toBe(true);
+    expect(await firstError('12', { between: { min: undefined, max: 5 } })).toBe('max_value');
+    // `required` left undefined is still enforced, as vee-validate drops a rule only when false.
+    expect(await firstError('', { required: undefined, max: undefined })).toBe('required');
+  });
+
   it('confirmed reads another field’s value with @target', async () => {
     const values = { password: 'secret' };
     const ok = await validate('secret', 'confirmed:@password', { name: 'again', values });
@@ -228,8 +272,15 @@ describe('rule messages', () => {
     expect(ruleMessage(token('max', 'abcd', ['3']), isIS)).toBe(
       'Hér mega vera í mesta lagi 3 stafir.'
     );
+    // The verb agrees with the noun: one (and 21, 31, …) takes the singular.
     expect(ruleMessage(token('max', 'a'.repeat(22), ['21']), isIS)).toBe(
-      'Hér mega vera í mesta lagi 21 stafur.'
+      'Hér má vera í mesta lagi 21 stafur.'
+    );
+    expect(ruleMessage(token('min', 'a', ['21']), isIS)).toBe(
+      'Hér þarf að vera að minnsta kosti 21 stafur.'
+    );
+    expect(ruleMessage(token('length', 'ab', ['11']), isIS)).toBe(
+      'Hér þurfa að vera nákvæmlega 11 stafir.'
     );
     expect(ruleMessage(token('min_value', 1, ['2.5']), isIS, { locale: 'is-IS' })).toBe(
       'Talan má ekki vera lægri en 2,5.'
@@ -269,6 +320,8 @@ describe('what a rule expression says about its field', () => {
     expect(rulesRequire('required|email')).toBe(true);
     expect(rulesRequire({ required: true, max: 3 })).toBe(true);
     expect(rulesRequire({ required: false })).toBe(false);
+    expect(rulesRequire({ required: undefined })).toBe(true);
+    expect(rulesRequire({ max: 3 })).toBe(false);
     expect(rulesRequire('email')).toBe(false);
     expect(rulesRequire(() => true)).toBe(false);
     expect(rulesRequire(undefined)).toBe(false);

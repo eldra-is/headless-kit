@@ -1176,7 +1176,7 @@ defineValidationRules(); // safe to call again; it registers the same rules
 | Rule                                        | Passes                                                                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `required`                                  | anything but `null`, `undefined`, `false`, `[]` and blank text                                                |
-| `email`                                     | an email address                                                                                              |
+| `email`                                     | an email address as the platform takes one: more permissive than `@vee-validate/rules`, on purpose (below)    |
 | `min:n`, `max:n`                            | at least / at most `n` characters (an emoji is one)                                                           |
 | `min_value:n`, `max_value:n`, `between:a,b` | a number at least `n`, at most `n`, from `a` to `b`                                                           |
 | `numeric`, `integer`                        | digits only; a whole number, a minus sign allowed                                                             |
@@ -1187,10 +1187,20 @@ defineValidationRules(); // safe to call again; it registers the same rules
 | `confirmed:@field`                          | the same text as another field of the form                                                                    |
 | `url`                                       | what `new URL()` reads, and matches `pattern` when one is given                                               |
 
+**`email` deliberately differs from `@vee-validate/rules`.** Theirs is an ASCII pattern that refuses
+`jón@dæmi.is`, `anna@hús.is` and `a@b.c`, all of which the platform (Go's `net/mail`) keeps, and this
+kit serves Icelandic shops. The kit's `email` takes what the platform takes: any letter in either
+part, a one-letter top-level domain and a bracketed address literal; it refuses a space, a quoted
+local part, a display name, a domain with no dot, and a dot first, last or twice running.
+
 Every rule but `required` and `confirmed` passes an empty value (`null`, `undefined`, `''`, `[]`):
 whether a field must be filled in is `required`'s question. `confirmed` compares as
 `@vee-validate/rules` does, so an empty field matches only an empty target. A function rule
 (`(value) => true | 'message'`) and a typed schema still work exactly as before.
+
+A bound left `undefined` in an object (`{ max: field.maxLength }` when there is no maximum) bounds
+nothing. `required` is read as vee-validate reads every rule, off only when it is `false`: write
+`required: false`, or leave the key out, rather than `required: undefined`, which is enforced.
 
 A check no named rule expresses goes beside the named ones in a list, run in order until one fails:
 `:rules="[{ required: true, max: 32 }, isPostcode]"`. The named entries still say whether the field
@@ -1199,7 +1209,9 @@ is required and how long it may be.
 **`rules` is what makes a field required.** A string or object naming `required` puts the `*` on the
 `FieldWrapper` around the field and native `required` (and `aria-required`) on the control, with no
 `required` prop on either; a `max` on `FieldInput`, `FieldTextarea` or `FieldAutocomplete` sets its
-`maxlength` (a `max` of your own on the control wins). A function or a schema says neither, so give
+`maxlength` (a `max` of your own on the control wins). The browser counts `maxlength` in UTF-16
+units and the rule counts characters, so for an emoji the browser stops typing first; it never lets
+through a value the rule refuses, and every Icelandic letter is one unit. A function or a schema says neither, so give
 the wrapper `required` then. The `required` props stay for compatibility, but a rule is the way to
 say it. The wrapper learns it when the field sets up, so a page rendered on the server shows the `*`
 once it hydrates. A `required` the wrapper is given wins either way: `:required="false"` keeps the
