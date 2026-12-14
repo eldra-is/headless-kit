@@ -13,6 +13,7 @@
  * See the package README, "Live value markers", for the full grammar.
  */
 import { formatMinorAmount } from './format/number';
+import { appendQueryValue } from './query';
 
 /** Whose value it is: a catalogue product or one of its variants. */
 export type LiveKind = 'product' | 'variant';
@@ -143,6 +144,44 @@ export function liveMoneyAttributes(input: LiveMoneyInput): Record<string, strin
   if (input.currency) attributes[LIVE_CURRENCY_ATTRIBUTE] = input.currency;
   if (input.narrowSymbol) attributes[LIVE_NARROW_ATTRIBUTE] = '';
   return attributes;
+}
+
+/**
+ * A listing whose price filter's range a router writes into the page (WS-2046): the storefront's own catalog read,
+ * `/catalog/v1/products/list?…` or `/catalog/v1/collections/<slug>/products?…`, spelled by `liveListPath`. The router
+ * asks the edge for that read's price facet in the visitor's currency and puts it in the page's live data
+ * (`lists`, by this same spelling), so the filter is current and in that currency with no read from the browser.
+ */
+export const LIVE_LIST_ATTRIBUTE = 'data-eldra-live-list';
+/** The longest list a router asks the edge about; a longer read is not marked. */
+export const LIVE_LIST_MAX_LENGTH = 2048;
+/** Parameters that say nothing about a list's price range: its page, the facets switch, the currency it is asked in. */
+const LIST_PARAMETERS_IGNORED: ReadonlySet<string> = new Set([
+  'page',
+  'pageSize',
+  'facets',
+  'currency',
+]);
+
+/**
+ * A catalog list read as a page marks it (`LIVE_LIST_ATTRIBUTE`): `path` and `query` as the client's own
+ * `listProducts` / `listCollectionProducts` take them, the query spelled exactly as the client sends it, less the
+ * page, the facets switch and the currency. `null` for a path that is not a catalog read or a list too long to mark.
+ */
+export function liveListPath(path: string, query?: object): string | null {
+  if (!path.startsWith('/catalog/v1/')) return null;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (!LIST_PARAMETERS_IGNORED.has(key)) appendQueryValue(params, key, value);
+  }
+  const search = params.toString();
+  const list = search === '' ? path : `${path}?${search}`;
+  return list.length > LIVE_LIST_MAX_LENGTH ? null : list;
+}
+
+/** The attribute that marks a listing with its list (`liveListPath`); `{}` with none. */
+export function liveListAttributes(list: string | null | undefined): Record<string, string> {
+  return typeof list === 'string' && list !== '' ? { [LIVE_LIST_ATTRIBUTE]: list } : {};
 }
 
 /** What a state value's element carries. */
@@ -430,6 +469,31 @@ export function parseCurrencySentences(value: unknown): CurrencySentence[] | nul
 export interface LiveIds {
   product: string[];
   variant: string[];
+  /** The listings it marks (`LIVE_LIST_ATTRIBUTE`, WS-2046), sorted, without repeats; absent with none. */
+  list?: string[];
+}
+
+const LIST_IN_HTML = /\sdata-eldra-live-list=(?:"([^"]*)"|'([^']*)')/g;
+const HTML_ENTITY = /&(?:amp|quot|apos|lt|gt|#39|#x27|#34);/g;
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+  '&amp;': '&',
+  '&quot;': '"',
+  '&apos;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '&#39;': "'",
+  '&#x27;': "'",
+  '&#34;': '"',
+};
+
+/** Every listing a rendered HTML document marks, its attribute's HTML entities decoded. */
+export function collectLiveLists(html: string): string[] {
+  const lists = new Set<string>();
+  for (const match of html.matchAll(LIST_IN_HTML)) {
+    const list = (match[1] ?? match[2] ?? '').replace(HTML_ENTITY, (e) => HTML_ENTITIES[e] ?? e);
+    if (list.startsWith('/catalog/v1/') && list.length <= LIVE_LIST_MAX_LENGTH) lists.add(list);
+  }
+  return [...lists].sort();
 }
 
 const MARKER_IN_HTML =
@@ -450,5 +514,10 @@ export function collectLiveIds(html: string): LiveIds {
     if (parsed === null) continue;
     (parsed.kind === 'product' ? product : variant).add(parsed.id);
   }
-  return { product: [...product].sort(), variant: [...variant].sort() };
+  const list = collectLiveLists(html);
+  return {
+    product: [...product].sort(),
+    variant: [...variant].sort(),
+    ...(list.length > 0 ? { list } : {}),
+  };
 }

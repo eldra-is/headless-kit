@@ -272,3 +272,51 @@ describe('a page served in another currency (WS-1943)', () => {
     });
   });
 });
+
+describe('liveListPath (WS-2046)', () => {
+  it('spells a list as the client sends it, less the page, the facets switch and the currency', async () => {
+    const { liveListPath, liveListAttributes, LIVE_LIST_ATTRIBUTE } = await import('../live');
+    expect(
+      liveListPath('/catalog/v1/products/list', {
+        page: 2,
+        pageSize: 24,
+        sort: ['-createdAt'],
+        categoryId: ['a', 'b'],
+        filter: ['status:eq:ACTIVE'],
+        facets: true,
+        currency: 'EUR',
+        brandId: undefined,
+      })
+    ).toBe(
+      '/catalog/v1/products/list?sort=-createdAt&categoryId=a&categoryId=b&filter=status%3Aeq%3AACTIVE'
+    );
+    expect(liveListPath('/catalog/v1/collections/winter/products', { page: 1 })).toBe(
+      '/catalog/v1/collections/winter/products'
+    );
+    expect(liveListPath('/cms/v1/entries', {})).toBeNull();
+    expect(liveListPath('/catalog/v1/products/list', { q: 'x'.repeat(3000) })).toBeNull();
+    expect(liveListAttributes('/catalog/v1/products/list')).toEqual({
+      [LIVE_LIST_ATTRIBUTE]: '/catalog/v1/products/list',
+    });
+    expect(liveListAttributes(null)).toEqual({});
+  });
+});
+
+describe('collectLiveIds — listings (WS-2046)', () => {
+  it('names each listing a page marks, its entities decoded, sorted and without repeats', () => {
+    const html =
+      '<section data-eldra-live-list="/catalog/v1/products/list?categoryId=a&amp;categoryId=b">' +
+      '<span data-eldra-live="product:p1:minPrice" data-eldra-minor="100">1</span></section>' +
+      "<section data-eldra-live-list='/catalog/v1/collections/winter/products'></section>" +
+      '<section data-eldra-live-list="/catalog/v1/products/list?categoryId=a&amp;categoryId=b"></section>' +
+      '<section data-eldra-live-list="/cms/v1/entries"></section>';
+    expect(collectLiveIds(html)).toEqual({
+      product: ['p1'],
+      variant: [],
+      list: [
+        '/catalog/v1/collections/winter/products',
+        '/catalog/v1/products/list?categoryId=a&categoryId=b',
+      ],
+    });
+  });
+});

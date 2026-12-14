@@ -1267,6 +1267,77 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
   });
 
+  /** The build's answer with a krónur price facet, its list as the page marks it, and the router's values with that list's euro span. */
+  async function servedWithListPrice(list: 'answered' | 'none' = 'answered') {
+    const { payload, key } = await buildPayload();
+    const built = payload[key] as Record<string, unknown>;
+    payload[key] = {
+      ...built,
+      facets: { price: { min: 2490, max: 22900 }, priceIn: 'ISK', categories: [] },
+    };
+    const liveList = built.liveList as string;
+    const inline = parseLiveData({
+      gen: 7,
+      currency: 'EUR',
+      values: {
+        product: { 'p-1': { minPrice: 3000, maxPrice: 3000, available: true, currency: 'EUR' } },
+        variant: {},
+      },
+      ...(list === 'answered'
+        ? { lists: { [liveList]: { price: { min: 1450, max: 15900, histogram: [1, 0, 2] } } } }
+        : {}),
+    })!;
+    return { payload, liveList, inline };
+  }
+
+  it('marks the list it read, as the client spelled the read, less its page and facets (WS-2046)', async () => {
+    const { liveList } = await servedWithListPrice();
+    expect(liveList).toBe('/catalog/v1/collections/knit/products');
+  });
+
+  it('takes the router’s euro span once hydrated and reads nothing (WS-2046)', async () => {
+    const { payload, inline } = await servedWithListPrice();
+    const { source, reads, hydrated } = hydrateServed(payload, inline, 'EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    // As served while hydrating: the build's span.
+    expect(grid.data.value?.facets?.price).toMatchObject({ min: 2490, max: 22900 });
+    hydrated();
+    await settle();
+    expect(reads).toEqual([]);
+    expect(grid.loading.value).toBe(false);
+    expect(grid.data.value?.facets?.price).toEqual({ min: 14.5, max: 159, histogram: [1, 0, 2] });
+    expect(grid.data.value?.facets?.priceIn).toBe('EUR');
+    expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+  });
+
+  it('shows a list made after hydration with the router’s euro span, reading nothing (WS-2046)', async () => {
+    const { payload, inline } = await servedWithListPrice();
+    const { source, reads, hydrated } = hydrateServed(payload, inline, 'EUR');
+    hydrated();
+    await settle();
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    expect(grid.pending.value).toBe(false);
+    expect(grid.data.value?.facets?.price).toMatchObject({ min: 14.5, max: 159 });
+    await settle();
+    expect(reads).toEqual([]);
+  });
+
+  it('still reads the euro span when the router wrote none for the list (WS-1956)', async () => {
+    const { payload, inline } = await servedWithListPrice('none');
+    const { source, reads, hydrated } = hydrateServed(payload, inline, 'EUR');
+    source.catalog.collectionProducts(ref({ slug: 'knit' }), ref({ page: 1, pageSize: 24 }));
+    hydrated();
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
+  });
+
   it('hydrates what the router served when its values miss a product, and reads it in euros after', async () => {
     const { payload } = await buildPayload();
     const { source, reads, hydrated } = hydrateServed(payload, liveData('EUR'), 'EUR');

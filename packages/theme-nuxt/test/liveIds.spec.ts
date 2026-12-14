@@ -25,6 +25,22 @@ afterEach(() => {
 });
 
 describe('live ids', () => {
+  it('keeps a page that marks only a listing, with its list (WS-2046)', () => {
+    const collector = createLiveIdsCollector();
+    collector.add({
+      route: '/categories/empty',
+      contents:
+        '<section data-eldra-live-list="/catalog/v1/products/list?categoryId=c1"></section>',
+    });
+    expect(collector.toJSON().routes).toEqual({
+      '/categories/empty': {
+        product: [],
+        variant: [],
+        list: ['/catalog/v1/products/list?categoryId=c1'],
+      },
+    });
+  });
+
   it('lists the records each prerendered page marks, and leaves out pages that mark none', () => {
     const collector = createLiveIdsCollector();
     collector.add({

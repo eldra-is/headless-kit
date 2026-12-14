@@ -387,6 +387,11 @@ export interface CatalogFacets {
      */
     histogram?: number[];
   };
+  /**
+   * The currency `price` is in (WS-2046): the read's, or the one a site router wrote the span in. Absent
+   * on a list from before it was carried, which only a read in the visitor's currency can vouch for.
+   */
+  priceIn?: string;
   categories: CatalogFacetTerm[];
   /**
    * **Whether a category term's `count` already includes its descendants'.**
@@ -492,6 +497,12 @@ export interface StorefrontCollectionProducts {
    * heard of this field.
    */
   unsortable?: readonly string[];
+  /**
+   * **The catalog read this answer came from, as the page marks it** (`liveListPath`, WS-2046): a site
+   * router asks the edge for that read's price facet in the visitor's currency and writes it into the
+   * page's live data under this key, so the price filter needs no read from the browser.
+   */
+  liveList?: string;
 }
 
 export interface StorefrontCartLine {

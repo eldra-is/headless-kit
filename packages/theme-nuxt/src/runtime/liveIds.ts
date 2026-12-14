@@ -11,6 +11,9 @@ import { collectLiveIds, type LiveIds } from '@eldrajs/sdk/live';
  * { "version": 1, "routes": { "/products/oat": { "product": ["p1"], "variant": ["v1"] } } }
  * ```
  *
+ * A page with a listing also names its list (`"list": ["/catalog/v1/products/list?…"]`, WS-2046), so the
+ * router can ask the edge for that list's price range in the visitor's currency.
+ *
  * Route keys are the paths Nitro prerendered, exactly as requested (`/`, `/en-US/products/oat`).
  */
 export interface LiveIdsFile {
@@ -46,7 +49,8 @@ export function createLiveIdsCollector(): {
       if (route.error || route.skip || typeof route.contents !== 'string') return;
       if (route.contentType !== undefined && !route.contentType.startsWith('text/html')) return;
       const ids = collectLiveIds(route.contents);
-      if (ids.product.length === 0 && ids.variant.length === 0) routes.delete(route.route);
+      if (ids.product.length === 0 && ids.variant.length === 0 && ids.list === undefined)
+        routes.delete(route.route);
       else routes.set(route.route, ids);
     },
     clear: () => routes.clear(),

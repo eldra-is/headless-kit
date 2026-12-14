@@ -8,6 +8,7 @@ import {
   type EldraClient,
   type EldraFormDefinition,
 } from '@eldrajs/sdk';
+import { liveListPath } from '@eldrajs/sdk/live';
 import { safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
 import type { CheckoutHandoff } from './checkout';
@@ -1113,8 +1114,27 @@ function createGatewayResult<T>(
       data.value = built.data;
       pending.value = false;
       loading.value = false;
+      const baseKey = resultKey(options.method, keyParts);
       options.runtime?.afterHydration?.(() => {
-        if (isCurrent(mine)) reloadUnlessShown();
+        if (!isCurrent(mine)) return;
+        // Hydrated: the build's copy with every live value the router wrote, the state and a list's
+        // price span included (WS-2046). When that is the whole answer in this currency, nothing is
+        // read; otherwise a read in it, as before.
+        const whole =
+          inCurrency === undefined
+            ? null
+            : (options.runtime?.builtInLiveCurrency?.<T>(baseKey, inCurrency) ?? null);
+        const settled =
+          whole === null || whole.hydrating === true
+            ? null
+            : options.fitToCurrency === undefined
+              ? whole
+              : (options.fitToCurrency(whole.data) as { data: T | null } | null);
+        if (settled !== null) {
+          data.value = settled.data;
+          return;
+        }
+        reloadUnlessShown();
       });
       return;
     }
@@ -1881,6 +1901,7 @@ function mapFacets(
               ? { histogram: price.histogram.map((count) => Math.max(0, Math.trunc(count ?? 0))) }
               : {}),
           },
+          ...(currency === undefined ? {} : { priceIn: currency }),
         }),
     categories: mapFacetTerms(raw.categories, placed),
     ...(placed ? { categoryCounts: 'rolled-up' as const } : {}),
@@ -2611,16 +2632,21 @@ export function createGatewayStorefront(
           ...filterQuery,
           facets: true,
         };
+        // The catalogue-wide list answers every product the merchant has, drafts included,
+        // unless it is told otherwise — the collection route filters by status itself.
+        const listQuery = slug === false ? { ...query, filter: [STATUS_ACTIVE] } : query;
+        const listPath =
+          slug === false
+            ? '/catalog/v1/products/list'
+            : `/catalog/v1/collections/${encodeURIComponent(slug)}/products`;
         const raw = (slug === false
-          ? await client.catalog.listProducts(
-              // The catalogue-wide list answers every product the merchant has, drafts included,
-              // unless it is told otherwise — the collection route filters by status itself.
-              { ...query, filter: [STATUS_ACTIVE] },
-              { signal }
-            )
-          : await client.catalog.listCollectionProducts(slug, query, {
+          ? await client.catalog.listProducts(listQuery, { signal })
+          : await client.catalog.listCollectionProducts(slug, listQuery, {
               signal,
             })) as unknown as RawProductList;
+        // The read as the page marks it, so a site router can write its price facet in the visitor's
+        // currency (WS-2046).
+        const liveList = liveListPath(listPath, listQuery);
         // The facets pass through as the platform sent them. A family it did not place and did not
         // count up is **not** completed from the category list here: a synthesised parent row is a
         // filter such a gateway cannot honour, and the panel keeps that family flat instead (see
@@ -2633,6 +2659,7 @@ export function createGatewayStorefront(
           ...(scope.unfilterable === undefined ? {} : { unfilterable: scope.unfilterable }),
           ...(scope.unsortable === undefined ? {} : { unsortable: scope.unsortable }),
           ...(facets === undefined ? {} : { facets }),
+          ...(liveList === null ? {} : { liveList }),
         };
       },
       {
@@ -2641,13 +2668,19 @@ export function createGatewayStorefront(
         locale,
         currency: requested,
         volatile: 'batch',
-        // A list held in another currency than the store's keeps its items' prices, not its price
-        // facet: the build's span is the store currency's, and the platform answers the facet in
-        // the asked one (WS-1956). So such a list reads; on a page the router wrote in the
-        // visitor's currency, once the app has hydrated (WS-1943).
+        // A list held in another currency than the store's keeps its items' prices; its price facet
+        // is in that currency only when the site router wrote it so (`priceIn`, WS-2046). A span
+        // still the store currency's reads, since the platform answers it in the asked one
+        // (WS-1956); on a page the router wrote in the visitor's currency, once hydrated (WS-1943).
         fitToCurrency: (current) => {
           const list = current as StorefrontCollectionProducts | null;
-          if (requested.value !== undefined && list?.facets?.price !== undefined) return null;
+          const facets = list?.facets;
+          if (
+            requested.value !== undefined &&
+            facets?.price !== undefined &&
+            facets.priceIn !== requested.value
+          )
+            return null;
           return priceOrderInCurrency(list, opts.value?.sort);
         },
       }
