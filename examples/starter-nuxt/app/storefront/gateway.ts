@@ -2584,6 +2584,8 @@ export function createGatewayStorefront(
       /** A category page's own scope — the catalogue-wide read only; see
        *  `StorefrontCatalog.products`. */
       categoryPath?: string;
+      /** `false`: no facets (`StorefrontCatalog.products`, WS-2057). */
+      facets?: boolean;
     } | null>,
     scope: {
       method: string;
@@ -2602,7 +2604,7 @@ export function createGatewayStorefront(
         if (asked === null) return null;
         const slug = await scope.slug(signal);
         if (slug === null) return null;
-        const { page, pageSize, sort, filters, categoryPath } = asked;
+        const { page, pageSize, sort, filters, categoryPath, facets: withFacets } = asked;
         const gatewaySort = sort === undefined ? undefined : GATEWAY_SORT[sort];
         // The shopper's facets are the endpoint's own query parameters (contract 3.7.0, see
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
@@ -2630,7 +2632,7 @@ export function createGatewayStorefront(
           pageSize,
           sort: gatewaySort === undefined ? undefined : [gatewaySort],
           ...filterQuery,
-          facets: true,
+          facets: withFacets !== false,
         };
         // The catalogue-wide list answers every product the merchant has, drafts included,
         // unless it is told otherwise — the collection route filters by status itself.

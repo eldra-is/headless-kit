@@ -771,6 +771,13 @@ export interface StorefrontCatalog {
        * never the unscoped catalogue.
        */
       categoryPath?: string;
+      /**
+       * `false`: the list without its facets (WS-2057), for a reader that uses only the items, such
+       * as the page's structured data. Its answer then carries no price span in the store's
+       * currency, so in another currency the page's live values cover it and it is not read again.
+       * Absent or `true`: with facets, as the grid reads it.
+       */
+      facets?: boolean;
     } | null>
   ): StorefrontResult<StorefrontCollectionProducts>;
   /**
@@ -793,7 +800,14 @@ export interface StorefrontCatalog {
   category(path: Ref<string | null>): StorefrontResult<StorefrontCategory>;
   collectionProducts(
     collection: Ref<StorefrontCollectionSelector | null>,
-    opts: Ref<{ page: number; pageSize: number; sort?: string; filters?: Record<string, string[]> }>
+    opts: Ref<{
+      page: number;
+      pageSize: number;
+      sort?: string;
+      filters?: Record<string, string[]>;
+      /** As `products`' `facets`: `false` reads the list without them (WS-2057). */
+      facets?: boolean;
+    }>
   ): StorefrontResult<StorefrontCollectionProducts>;
   related(handle: Ref<string | null>, limit: number): StorefrontResult<StorefrontProductListItem[]>;
   byHandles(handles: Ref<string[]>): StorefrontResult<StorefrontProductListItem[]>;
