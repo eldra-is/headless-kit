@@ -14,6 +14,9 @@
  * Setting a private value asks for consent: the platform's own sentence (`consent.text`, never a
  * theme text) beside an unticked box, which must be ticked to save; the save then carries the
  * notice's version. With no notice to show, nothing private can be saved and the form says so.
+ *
+ * It reads its starting values once, so a parent re-keys it (`:key`) when `entry` or `revealed`
+ * changes.
  */
 import { computed } from 'vue';
 import { Button, FieldWrapper, formatNumber, localeSeparators } from '@eldrajs/ui';
@@ -158,13 +161,21 @@ const refusals = computed(() => {
   return { form, locked, stray };
 });
 
+/**
+ * An optional private box left unticked on a new entry: no answer, so it is not sent and asks for no
+ * consent. A required one is sent as `false`, which the platform keeps as the answer it needs.
+ */
+function unansweredPrivateBox(field: DataField, value: DataEntryValue): boolean {
+  return field.type === 'YES_NO' && field.sensitive && !field.required && value === false;
+}
+
 /** The values the platform should change, from what the form holds. */
 function changedValues(values: FormValues): Record<string, DataEntryValue> {
   const out: Record<string, DataEntryValue> = {};
   for (const field of editable.value) {
     const next = entryValueOf(field, values[pathOf(field.key)] as DataFormValue);
     if (props.entry === null) {
-      if (next !== null) out[field.key] = next;
+      if (next !== null && !unansweredPrivateBox(field, next)) out[field.key] = next;
     } else if (!sameEntryValue(field, next, stored.get(field.key) ?? null)) {
       out[field.key] = next;
     }

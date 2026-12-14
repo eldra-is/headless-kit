@@ -345,11 +345,110 @@ describe('DataTypeForm: accessibility', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
-  it('cancels from the keyboard, as the button it is', async () => {
+  it('Cancel is a plain button, not a submit, and emits cancel', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS });
     const cancel = wrapper.findAll('button').find((button) => button.text() === messages.cancel)!;
     expect(cancel.attributes('type')).toBe('button');
     await cancel.trigger('click');
     expect(wrapper.emitted('cancel')).toHaveLength(1);
+    expect(submitted(wrapper)).toEqual([]);
+  });
+});
+
+/**
+ * jsdom runs no key's default action, so this does what a browser does with Enter in a one-line
+ * field: it submits the field's form (implicit submission), unless a handler prevented it.
+ */
+async function pressEnter(input: HTMLInputElement): Promise<void> {
+  input.focus();
+  const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+  input.dispatchEvent(event);
+  if (!event.defaultPrevented) input.form?.requestSubmit();
+  await settle();
+}
+
+describe('DataTypeForm: the keyboard', () => {
+  it('Enter in a field saves the form', async () => {
+    const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
+    const input = wrapper.find<HTMLInputElement>('[data-data-field="household"] input');
+    input.element.focus();
+    input.element.value = '4';
+    input.element.dispatchEvent(new Event('input', { bubbles: true }));
+    await pressEnter(input.element);
+    expect(submitted(wrapper)).toEqual([{ values: { household: 4 } }]);
+  });
+
+  it('Enter on a refused form saves nothing and moves focus to the first field in error', async () => {
+    const wrapper = mountForm({ type: ALL_FIELDS });
+    const household = wrapper.find<HTMLInputElement>('[data-data-field="household"] input');
+    await pressEnter(household.element);
+    expect(submitted(wrapper)).toEqual([]);
+    const code = wrapper.find<HTMLInputElement>('[data-data-field="member_code"] input');
+    expect(errorOf(wrapper, 'member_code')).toBe(messages.errors.required);
+    expect(document.activeElement).toBe(code.element);
+  });
+
+  it('a locked field holds nothing to tab to', () => {
+    const wrapper = mountForm({ type: PRESCRIPTION, revealed: false });
+    const locked = wrapper.find('[data-data-field="right_sphere"]');
+    expect(locked.attributes('data-data-field-locked')).toBeDefined();
+    expect(
+      locked.element.querySelectorAll(
+        'input, textarea, select, button, [tabindex]:not([tabindex="-1"])'
+      )
+    ).toHaveLength(0);
+  });
+});
+
+describe('DataTypeForm: a private yes-or-no on a new entry', () => {
+  const PRIVATE_BOX: DataType = {
+    key: 'health',
+    name: 'Health',
+    entries: 'ONE',
+    fields: [
+      { key: 'name', type: 'TEXT', label: 'Name', required: false, sensitive: false, options: [] },
+      {
+        key: 'diabetic',
+        type: 'YES_NO',
+        label: 'Diabetic',
+        required: false,
+        sensitive: true,
+        options: [],
+      },
+    ],
+  };
+
+  it('left unticked, is no answer: no consent asked, nothing private sent, saves with no notice', async () => {
+    const wrapper = mountForm({ type: PRIVATE_BOX, consent: null });
+    expect(wrapper.find('[data-data-consent]').exists()).toBe(false);
+    expect(wrapper.find('[data-data-consent-unavailable]').exists()).toBe(false);
+    await wrapper.find('[data-data-field="name"] input').setValue('Avery');
+    await submit(wrapper);
+    expect(submitted(wrapper)).toEqual([{ values: { name: 'Avery' } }]);
+  });
+
+  it('ticked, is a private answer that asks for consent', async () => {
+    const wrapper = mountForm({ type: PRIVATE_BOX });
+    await wrapper.find('[data-data-field="diabetic"] input[type="checkbox"]').setValue(true);
+    expect(wrapper.find('[data-data-consent]').exists()).toBe(true);
+  });
+
+  it('when required, is sent as No, the answer the platform needs, and asks for consent', async () => {
+    const required: DataType = {
+      ...PRIVATE_BOX,
+      fields: PRIVATE_BOX.fields.map((field) =>
+        field.key === 'diabetic' ? { ...field, required: true } : field
+      ),
+    };
+    const wrapper = mountForm({ type: required });
+    expect(wrapper.find('[data-data-consent]').exists()).toBe(true);
+    await wrapper.find('[data-data-consent] input[type="checkbox"]').setValue(true);
+    await submit(wrapper);
+    expect(submitted(wrapper)).toEqual([
+      {
+        values: { diabetic: false },
+        consent: { noticeVersion: DEMO_CONSENT_NOTICE.version },
+      },
+    ]);
   });
 });

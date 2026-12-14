@@ -2,7 +2,7 @@
   "ui": "@eldrajs/ui#src:e873afa8f29ed7cd0f5c9e9cfb572a5597ec833d1f76fa081bb3808dde10b83e",
   "blocks": {
     "account-addresses": "50c6491758db7b214fb04a1f116efd6b4b7be901b78e28f9f9b725eadd85b47d",
-    "account-data": "ba089590ff89234b9b97b67af8668e51f46a9066857652d05c8c0af50a94411b",
+    "account-data": "fcbb3cf2af964bc9cbcc223257a95dc6a6ee1ac89f07c6f282be27f45f288b4e",
     "account-order": "02a765db386015d261cbcdaf7dd2e3c7fc075fb64cbf11eabdb1ec3c768fd29f",
     "account-orders": "6fe1870fe14fabec001d6358f52493160a6bb075d8f22034bff72f20407c754e",
     "account-profile": "3e84401ee8a3b3706e142ee0e80f3f781ebcefa511fdbc6a7c6c75874bfc07d4",
