@@ -469,6 +469,31 @@ export function parseCurrencySentences(value: unknown): CurrencySentence[] | nul
 export interface LiveIds {
   product: string[];
   variant: string[];
+  /** The listings it marks (`LIVE_LIST_ATTRIBUTE`, WS-2046), sorted, without repeats; absent with none. */
+  list?: string[];
+}
+
+const LIST_IN_HTML = /\sdata-eldra-live-list=(?:"([^"]*)"|'([^']*)')/g;
+const HTML_ENTITY = /&(?:amp|quot|apos|lt|gt|#39|#x27|#34);/g;
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+  '&amp;': '&',
+  '&quot;': '"',
+  '&apos;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '&#39;': "'",
+  '&#x27;': "'",
+  '&#34;': '"',
+};
+
+/** Every listing a rendered HTML document marks, its attribute's HTML entities decoded. */
+export function collectLiveLists(html: string): string[] {
+  const lists = new Set<string>();
+  for (const match of html.matchAll(LIST_IN_HTML)) {
+    const list = (match[1] ?? match[2] ?? '').replace(HTML_ENTITY, (e) => HTML_ENTITIES[e] ?? e);
+    if (list.startsWith('/catalog/v1/') && list.length <= LIVE_LIST_MAX_LENGTH) lists.add(list);
+  }
+  return [...lists].sort();
 }
 
 const MARKER_IN_HTML =
@@ -489,5 +514,10 @@ export function collectLiveIds(html: string): LiveIds {
     if (parsed === null) continue;
     (parsed.kind === 'product' ? product : variant).add(parsed.id);
   }
-  return { product: [...product].sort(), variant: [...variant].sort() };
+  const list = collectLiveLists(html);
+  return {
+    product: [...product].sort(),
+    variant: [...variant].sort(),
+    ...(list.length > 0 ? { list } : {}),
+  };
 }

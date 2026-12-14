@@ -301,3 +301,22 @@ describe('liveListPath (WS-2046)', () => {
     expect(liveListAttributes(null)).toEqual({});
   });
 });
+
+describe('collectLiveIds — listings (WS-2046)', () => {
+  it('names each listing a page marks, its entities decoded, sorted and without repeats', () => {
+    const html =
+      '<section data-eldra-live-list="/catalog/v1/products/list?categoryId=a&amp;categoryId=b">' +
+      '<span data-eldra-live="product:p1:minPrice" data-eldra-minor="100">1</span></section>' +
+      "<section data-eldra-live-list='/catalog/v1/collections/winter/products'></section>" +
+      '<section data-eldra-live-list="/catalog/v1/products/list?categoryId=a&amp;categoryId=b"></section>' +
+      '<section data-eldra-live-list="/cms/v1/entries"></section>';
+    expect(collectLiveIds(html)).toEqual({
+      product: ['p1'],
+      variant: [],
+      list: [
+        '/catalog/v1/collections/winter/products',
+        '/catalog/v1/products/list?categoryId=a&categoryId=b',
+      ],
+    });
+  });
+});
