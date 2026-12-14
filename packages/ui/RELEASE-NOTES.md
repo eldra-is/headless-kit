@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.45](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.44...ui-v0.3.45) (2026-12-14)
+
+
+### Features
+
+* **ui,sdk,starter:** WS-1954 saved data entries on My account, and every starter form on vee-validate rules ([#301](https://github.com/eldra-is/headless-kit/issues/301)) ([0c3e7d0](https://github.com/eldra-is/headless-kit/commit/0c3e7d0069dda84350065f58324c7dc5c7b808d3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.19
+
 ## [0.3.44](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.43...ui-v0.3.44) (2026-12-14)
 
 
