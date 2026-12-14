@@ -223,14 +223,12 @@ export function applyLiveValues<T>(
 ): LiveOverlay<T> {
   const withState = options.state ?? true;
   let covered = true;
-  let named = false;
   const next = applyVolatileWith(data, (item): VolatileSnapshot | undefined => {
     const record = live.values.product[item.productId];
     if (record === undefined) {
       covered = false;
       return undefined;
     }
-    named = true;
     const detail = 'variantId' in item && typeof item.variantId === 'string';
     const variant = detail ? live.values.variant[item.variantId as string] : undefined;
     const minor = detail ? (record.price ?? record.minPrice) : record.minPrice;
@@ -273,16 +271,10 @@ export function applyLiveValues<T>(
       stock: detail ? (variant?.stock ?? item.stock) : record.available ? 'in' : 'out',
     };
   });
-  // A list moved off the store's currency is not wholly in it while it carries a price facet: the
-  // facet's span is the store currency's, and the platform answers it in the visitor's (WS-1956), so
-  // the switch reads the list in that currency. Not while the app hydrates (`state: false`): the
-  // router served the page with its facets, and hydration renders what it served (WS-1943).
-  const moved = withState && live.currency !== base && named && hasPriceFacet(next);
-  return { data: next, covered: covered && !moved };
-}
-
-function hasPriceFacet(data: unknown): boolean {
-  return isRecord(data) && isRecord(data.facets) && data.facets.price !== undefined;
+  // A list's price facet stays the store currency's span here: the values cover the items, which is
+  // all they speak for. The list's own `fitToCurrency` (gateway.ts) drops that span and reads it in
+  // the visitor's currency quietly, behind cards that are already right (WS-1956, WS-2046).
+  return { data: next, covered };
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1011,8 +1011,12 @@ interface GatewayResultOptions {
    * currency would answer — `{ data }`, possibly reordered — or `null` when only a read can
    * (WS-1588). A list sorted by price is in the build's order, the store currency's; another
    * currency's prices need not keep it. Omitted: the live values alone are the answer.
+   *
+   * `readQuietly`: `data` is right to show as it is, but a read in the currency still has something
+   * to add (a list's price facet, WS-2046), so the result shows `data` and reads behind it without
+   * ever going `loading` or `pending`: nothing on screen is out of date, so nothing says "updating".
    */
-  fitToCurrency?: (data: unknown) => { data: unknown } | null;
+  fitToCurrency?: (data: unknown) => { data: unknown; readQuietly?: boolean } | null;
   /** Shares a read with every other result asking for the same key at once (`inFlight.ts`). */
   inFlight?: InFlightReads;
 }
@@ -1076,10 +1080,14 @@ function createGatewayResult<T>(
   /** Only the newest load may write; an older one has already been superseded. */
   const isCurrent = (mine: number): boolean => generation === mine;
 
-  async function load(): Promise<void> {
+  async function load(asked = false): Promise<void> {
     generation += 1;
     const mine = generation;
-    loading.value = true;
+    // A quiet read (`fitToCurrency`'s `readQuietly`) adds to data already right to show: it is
+    // never `loading`, `pending` stays false since there is data, and a failure keeps that data
+    // rather than replacing it with an error.
+    let quiet = asked;
+    loading.value = !quiet;
     revalidating.value = NOTHING_REVALIDATING;
     // `pending` is the skeleton state and nothing else: a read in flight with nothing to show yet.
     // A page that already shows a prerendered product must not flash a skeleton over it
@@ -1118,16 +1126,20 @@ function createGatewayResult<T>(
       });
       return;
     }
-    const fitted =
+    const fitted: { data: T | null; readQuietly?: boolean } | null =
       built === null || options.fitToCurrency === undefined
         ? built
-        : (options.fitToCurrency(built.data) as { data: T | null } | null);
+        : (options.fitToCurrency(built.data) as { data: T | null; readQuietly?: boolean } | null);
     if (fitted !== null) {
       ranUnderPrerender = true;
       data.value = fitted.data;
       pending.value = false;
       loading.value = false;
-      return;
+      if (fitted.readQuietly !== true) return;
+      // A client navigation to a page whose list only lacks its price facet in this currency: the
+      // cards are shown from the build with the live values, and the read below fills the facet
+      // in without a skeleton or the "updating" state (WS-2046).
+      quiet = true;
     }
     const handle =
       first && options.runtime?.prerender !== undefined
@@ -1189,7 +1201,7 @@ function createGatewayResult<T>(
       data.value = result;
     } catch (caught) {
       if (controller.signal.aborted || !isCurrent(mine)) return;
-      error.value = errorMessage(caught);
+      if (!quiet) error.value = errorMessage(caught);
     } finally {
       if (!controller.signal.aborted && isCurrent(mine)) {
         pending.value = false;
@@ -1199,8 +1211,8 @@ function createGatewayResult<T>(
   }
 
   /** Every load, handed to the runtime as well (`StorefrontRuntime.hold`). */
-  function run(): Promise<void> {
-    const loaded = load();
+  function run(quiet = false): Promise<void> {
+    const loaded = load(quiet);
     options.runtime?.hold?.(loaded);
     return loaded;
   }
@@ -1234,6 +1246,12 @@ function createGatewayResult<T>(
           : options.fitToCurrency(data.value);
       if (fitted !== null) {
         if (fitted.data !== data.value) data.value = fitted.data as T | null;
+        if (fitted.readQuietly !== true) return;
+        // The data on screen is right; the read only adds to it (a list's price facet in this
+        // currency, WS-2046), so it runs without the "updating" state.
+        shownIn = NOT_SHOWN;
+        loadedSources = sourcesKey();
+        void run(true);
         return;
       }
     }
@@ -1294,7 +1312,7 @@ function createGatewayResult<T>(
     options.runtime.register(entry);
   }
 
-  return { data, pending, loading, error, revalidating, refresh: run };
+  return { data, pending, loading, error, revalidating, refresh: () => run() };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2644,11 +2662,17 @@ export function createGatewayStorefront(
         // A list held in another currency than the store's keeps its items' prices, not its price
         // facet: the build's span is the store currency's, and the platform answers the facet in
         // the asked one (WS-1956). So such a list reads; on a page the router wrote in the
-        // visitor's currency, once the app has hydrated (WS-1943).
+        // visitor's currency, once the app has hydrated (WS-1943). Quietly, without its price
+        // facet meanwhile: the cards are already right (WS-2046).
         fitToCurrency: (current) => {
           const list = current as StorefrontCollectionProducts | null;
-          if (requested.value !== undefined && list?.facets?.price !== undefined) return null;
-          return priceOrderInCurrency(list, opts.value?.sort);
+          const ordered = priceOrderInCurrency(list, opts.value?.sort);
+          if (ordered === null || requested.value === undefined) return ordered;
+          if (ordered.data?.facets?.price === undefined) return ordered;
+          // The items are right; only the facet is not (WS-2046). Shown without it, the price
+          // control spans the loaded products, in this currency, until the quiet read answers.
+          const { price: _storeCurrencySpan, ...facets } = ordered.data.facets;
+          return { data: { ...ordered.data, facets }, readQuietly: true };
         },
       }
     );

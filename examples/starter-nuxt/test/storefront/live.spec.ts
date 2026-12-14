@@ -1,4 +1,4 @@
-import { nextTick, ref } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EldraClient } from '@eldrajs/sdk';
 import {
@@ -157,12 +157,11 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     });
     expect(next.items[0]!.available).toBe(false);
     expect(next.items[0]!.stock).toBe('out');
-    // The price span is the store's currency's: the list is not wholly in EUR, so the switch reads it
-    // there, where the platform answers the span in EUR (WS-1956).
-    expect(overlay.covered).toBe(false);
+    // The values cover every item; the price span is the list's own fit to settle (WS-2046).
+    expect(overlay.covered).toBe(true);
   });
 
-  it('keeps the price facet while the app hydrates, and reads the list again with the state (WS-1943, WS-1956)', () => {
+  it('keeps the price facet, hydrating or not, for the list’s own fit to settle (WS-1943, WS-2046)', () => {
     const live = liveData('EUR', {
       product: { 'p-1': { minPrice: 1250, maxPrice: 1500, available: true, currency: 'EUR' } },
     });
@@ -176,9 +175,9 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     expect(hydrating.items[0]!.price.currency).toBe('EUR');
     expect(hydrating.facets.price).toEqual({ min: 1800, max: 2200 });
     expect(served.covered).toBe(true);
-    expect(applyLiveValues(hydrating, live, 'ISK').covered).toBe(false);
-    // A list with no price facet is wholly in the answer's currency.
-    expect(applyLiveValues({ ...grid, facets: {} }, live, 'ISK').covered).toBe(true);
+    const after = applyLiveValues(hydrating, live, 'ISK');
+    expect(after.covered).toBe(true);
+    expect(after.data.facets.price).toEqual({ min: 1800, max: 2200 });
   });
 
   it('marks a record in another currency than the answer as not sold in it', () => {
@@ -1265,6 +1264,58 @@ describe('gateway storefront — a page the router wrote in the visitor’s curr
     await settle();
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
+  });
+
+  it('reads the euro facet quietly once hydrated: the cards stay, never loading (WS-2046)', async () => {
+    const { payload, key } = await buildPayload();
+    payload[key] = {
+      ...(payload[key] as Record<string, unknown>),
+      facets: { price: { min: 2490, max: 22900 }, categories: [] },
+    };
+    const { source, reads, hydrated } = hydrateServed(payload, EUR_ONE, 'EUR');
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    const states: Array<[boolean, boolean]> = [];
+    watch([grid.pending, grid.loading], ([pending, loading]) => states.push([pending, loading]), {
+      flush: 'sync',
+    });
+    hydrated();
+    // Behind the cards: the router's euros, the krónur span gone until the euro one answers.
+    expect(grid.loading.value).toBe(false);
+    expect(grid.pending.value).toBe(false);
+    expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+    expect(grid.data.value?.facets?.price).toBeUndefined();
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
+    expect(states.every(([pending, loading]) => !pending && !loading)).toBe(true);
+    expect(grid.data.value?.items).toHaveLength(1);
+  });
+
+  it('shows a list made after hydration from the build in euros, reading its facet quietly (WS-2046)', async () => {
+    const { payload, key } = await buildPayload();
+    payload[key] = {
+      ...(payload[key] as Record<string, unknown>),
+      facets: { price: { min: 2490, max: 22900 }, categories: [] },
+    };
+    const { source, reads, hydrated } = hydrateServed(payload, EUR_ONE, 'EUR');
+    hydrated();
+    await settle();
+    // A client navigation's grid: the build's copy with the router's euros, no skeleton.
+    const grid = source.catalog.collectionProducts(
+      ref({ slug: 'knit' }),
+      ref({ page: 1, pageSize: 24 })
+    );
+    expect(grid.pending.value).toBe(false);
+    expect(grid.loading.value).toBe(false);
+    expect(grid.data.value?.items[0]?.price).toMatchObject({ amount: 30, currency: 'EUR' });
+    expect(grid.data.value?.facets?.price).toBeUndefined();
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({ currency: 'EUR', facets: true });
+    expect(grid.loading.value).toBe(false);
   });
 
   it('hydrates what the router served when its values miss a product, and reads it in euros after', async () => {
