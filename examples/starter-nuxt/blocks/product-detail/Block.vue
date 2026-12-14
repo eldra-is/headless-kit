@@ -49,8 +49,6 @@ import {
   Dialog,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
   Price,
   QuantityStepper,
@@ -59,8 +57,9 @@ import {
   StockBadge,
   VariantPicker,
   useToast,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
+import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { EldraRichText, useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -722,35 +721,29 @@ async function primaryAction(): Promise<void> {
 /* Back-in-stock dialog                                                      */
 /* ------------------------------------------------------------------------- */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const notifyOpen = ref(false);
-const notifyEmail = ref('');
-const notifyError = ref<string | null>(null);
+/** The platform's refusal, under the address (the `Form`'s `apiErrors`). */
+const notifyRefusal = ref<Record<string, string>>({});
 const notifySubmitting = ref(false);
 const notifySucceeded = ref(false);
+/** A fresh, empty form each time the dialog is opened again: the form is re-keyed on close. */
+const notifyRound = ref(0);
+const notifyMessages = computed(() => ({
+  required: t('product.notifyInvalid'),
+  email: t('product.notifyInvalid'),
+}));
 
-/** `FormLayout` refuses to emit `submit` while any field still carries `aria-invalid` (see its own
- *  doc comment), so the error clears as soon as the value changes rather than only on the next
- *  successful submit — the same shape the `newsletter` block documents. */
-watch(notifyEmail, () => {
-  notifyError.value = null;
-});
 watch(notifyOpen, (open) => {
   if (open) return;
-  notifyError.value = null;
+  notifyRefusal.value = {};
   notifySucceeded.value = false;
-  notifyEmail.value = '';
+  notifyRound.value += 1;
 });
 
-async function submitNotify(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function submitNotify(values: FormValues): Promise<void> {
   if (notifySubmitting.value) return;
-  const email = String(payload.data.get('email') ?? '').trim();
-  if (!EMAIL_PATTERN.test(email)) {
-    notifyError.value = t('product.notifyInvalid');
-    return;
-  }
+  const email = String(values.email ?? '').trim();
+  notifyRefusal.value = {};
   const variantId = product.value?.variantId;
   if (variantId === undefined || variantId === '') return;
   notifySubmitting.value = true;
@@ -760,8 +753,10 @@ async function submitNotify(payload: FormLayoutSubmitPayload): Promise<void> {
     notifySucceeded.value = true;
     return;
   }
-  notifyError.value =
-    ack.reason === 'unsupported' ? t('product.notifyUnsupported') : t('product.notifyInvalid');
+  notifyRefusal.value = {
+    email:
+      ack.reason === 'unsupported' ? t('product.notifyUnsupported') : t('product.notifyInvalid'),
+  };
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1160,28 +1155,32 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
         <div role="status">
           <p v-if="notifySucceeded" class="text-text">{{ t('product.notifySuccess') }}</p>
         </div>
-        <FormLayout
+        <Form
           v-if="!notifySucceeded"
-          novalidate
+          :key="notifyRound"
           :submitting="notifySubmitting"
+          :summary="false"
+          :api-errors="notifyRefusal"
           @submit="submitNotify"
         >
-          <FieldWrapper :label="t('product.notifyEmail')" :error="notifyError ?? undefined">
-            <Input
-              v-model="notifyEmail"
-              type="email"
-              name="email"
-              autocomplete="email"
-              required
-              autofocus
-            />
-          </FieldWrapper>
+          <template #default="{ errors }">
+            <FieldWrapper :required="false" :label="t('product.notifyEmail')" :error="errors.email">
+              <FieldInput
+                type="email"
+                name="email"
+                autocomplete="email"
+                :rules="EMAIL_RULES"
+                :rule-messages="notifyMessages"
+                autofocus
+              />
+            </FieldWrapper>
+          </template>
           <template #actions>
             <Button type="submit" variant="primary" :label="t('product.notifySubmit')">
               {{ t('product.notifySubmit') }}
             </Button>
           </template>
-        </FormLayout>
+        </Form>
       </Dialog>
     </Container>
   </Section>

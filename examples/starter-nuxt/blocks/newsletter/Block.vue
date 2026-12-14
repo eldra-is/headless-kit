@@ -51,10 +51,12 @@
  *
  * The newsletter posts through `useStorefront().forms.submit(formKey, { values: { email } })` — the
  * platform's own form (`formKey`, `newsletter` by default; the seeded one subscribes the visitor with
- * a double opt-in email) — see
- * `blocks/footer/Block.vue`'s own newsletter zone for the identical local-validation-first,
- * backend-`{ok:false}`-second pattern this reuses: empty/malformed email never reaches the
- * storefront, and a backend `reason: 'invalid'` shows the exact same message a local check would.
+ * a double opt-in email). It is a vee-validate `Form`, as `blocks/footer/Block.vue`'s sign-up is:
+ * the address (`required|email`) and the optional checkbox (`required`) are checked by their
+ * `rules` when they are left and on submit, so an empty or malformed address never reaches the
+ * storefront; a backend `{ ok: false }` or a spam check not passed goes under the address as a
+ * server error, which the next attempt drops, so pressing Subscribe again, unchanged, reaches the
+ * service again.
  *
  * `role="status"` region: the spec requires the region to exist **before** submission (empty) so
  * the success content is announced when it lands (4.1.3) and receives focus itself
@@ -63,20 +65,18 @@
  * for a plain announced sentence) — so this block renders its own, always-mounted `role="status"`
  * element and only ever changes what is inside it.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import {
   Button,
-  Checkbox,
   Container,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
   Section,
-  type FormLayoutSubmitPayload,
   type SectionBackground,
 } from '@eldrajs/ui';
+import { FieldCheckbox, FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -258,66 +258,27 @@ const controlSize = computed<'md' | 'lg'>(() => (isSplit.value ? 'md' : 'lg'));
 /* Form state                                                              */
 /* ---------------------------------------------------------------------- */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const email = ref('');
-const emailError = ref<string | null>(null);
-const consentChecked = ref(false);
-const consentError = ref<string | null>(null);
+/** The server's word on the address, or the spam check's, under the field (the `Form`'s `apiErrors`). */
+const emailRefusal = ref<Record<string, string>>({});
 const isSubmitting = ref(false);
 const succeeded = ref(false);
 
 const emailFieldRoot = ref<HTMLElement | null>(null);
-const checkboxFieldRoot = ref<HTMLElement | null>(null);
 const statusRoot = ref<HTMLElement | null>(null);
 const consentRoot = ref<HTMLElement | null>(null);
 
 useRichTextScrollRegions(consentRoot, (caption) => caption ?? t('newsletter.richTextTableLabel'));
 
-/**
- * `FormLayout`'s own submit handler refuses to emit `submit` at all while *any* element in the
- * form still carries `aria-invalid="true"` — it emits `invalid` and returns instead (see that
- * component's own doc comment). So an error has to clear itself the moment its own condition is
- * fixed, not only inside a later successful `onSubmit`: otherwise a corrected but still-marked
- * field wedges every future submit, this block's own included, before this handler ever runs.
- */
-watch(email, () => {
-  emailError.value = null;
-  retryable.value = false;
-});
-watch(consentChecked, (checked) => {
-  if (checked) consentError.value = null;
-});
-
-/**
- * A sign-up-service failure marks the field invalid too (spec "Error (sign-up service failed)":
- * "Same treatment"), but unlike a malformed address nothing about the *value* is wrong, so the
- * visitor's natural next move — pressing Subscribe again, unchanged — must reach the service
- * again. `FormLayout`'s gate above would refuse that submit on the stale mark, so the block
- * remembers that its current error is retryable and, when the gate fires, clears the mark and
- * re-submits the form itself.
- */
-const retryable = ref(false);
-
-function onInvalid(): void {
-  if (!retryable.value) return;
-  retryable.value = false;
-  emailError.value = null;
-  const form = emailFieldRoot.value?.closest('form');
-  if (!form) return;
-  void nextTick(() => {
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  });
-}
+/** An empty or malformed address says one thing, the theme's own; so does an unticked box. */
+const emailMessages = computed(() => ({
+  required: t('newsletter.invalidEmail'),
+  email: t('newsletter.invalidEmail'),
+}));
+const consentMessages = computed(() => ({ required: t('newsletter.consentRequired') }));
 
 async function focusEmailField(): Promise<void> {
   await nextTick();
   emailFieldRoot.value?.querySelector<HTMLInputElement>('input')?.focus();
-}
-
-async function focusCheckbox(): Promise<void> {
-  await nextTick();
-  checkboxFieldRoot.value?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
 }
 
 async function focusStatus(): Promise<void> {
@@ -325,38 +286,27 @@ async function focusStatus(): Promise<void> {
   statusRoot.value?.focus();
 }
 
-async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function refuseEmail(message: string): Promise<void> {
+  emailRefusal.value = { email: message };
+  await focusEmailField();
+}
+
+async function onSubmit(values: FormValues): Promise<void> {
   // Spec "Submitting": "Repeat submits are ignored." The submit Button stays clickable while
   // loading (see `Button.vue`'s own comment on that), so this guard is the one thing that has to
   // actually stop it.
   if (isSubmitting.value) return;
 
-  const value = String(payload.data.get('email') ?? '').trim();
-
-  if (!EMAIL_PATTERN.test(value)) {
-    emailError.value = t('newsletter.invalidEmail');
-    await focusEmailField();
-    return;
-  }
-
-  if (requireConsentCheckbox.value && !consentChecked.value) {
-    consentError.value = t('newsletter.consentRequired');
-    await focusCheckbox();
-    return;
-  }
+  const value = String(values.email ?? '').trim();
 
   // Turnstile is on and not passed: nothing about the address is wrong, so a retry is welcome.
   const blocked = challenge();
   if (blocked !== null) {
-    retryable.value = true;
-    emailError.value = blocked;
-    await focusEmailField();
+    await refuseEmail(blocked);
     return;
   }
 
-  emailError.value = null;
-  consentError.value = null;
+  emailRefusal.value = {};
   isSubmitting.value = true;
   const result = await storefront.forms.submit(formKey.value, {
     values: { email: value },
@@ -372,13 +322,12 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
     return;
   }
 
-  const serviceFailed = result.reason !== 'invalid';
-  retryable.value = serviceFailed;
   // The platform's own message for the email, when it gave one; ours for a bare refusal.
-  emailError.value = serviceFailed
-    ? t('newsletter.failed')
-    : (result.errors.email?.[0] ?? t('newsletter.invalidEmail'));
-  await focusEmailField();
+  await refuseEmail(
+    result.reason !== 'invalid'
+      ? t('newsletter.failed')
+      : (result.errors.email?.[0] ?? t('newsletter.invalidEmail'))
+  );
 }
 </script>
 
@@ -435,100 +384,100 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
           </div>
 
           <div :class="formColumnClass" :data-section="formColumnSection">
-            <FormLayout
+            <Form
               v-if="!succeeded"
-              novalidate
               :submitting="isSubmitting"
+              :summary="false"
+              :api-errors="emailRefusal"
               :classes="{ fields: fieldsClass }"
               @submit="onSubmit"
-              @invalid="onInvalid"
             >
-              <div ref="emailFieldRoot" class="contents">
-                <FieldWrapper
-                  :label="fieldLabelText"
-                  :error="emailError ?? undefined"
-                  :classes="fieldWrapperClasses"
-                >
-                  <Input
-                    v-model="email"
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                    :size="controlSize"
-                    :placeholder="placeholderText"
-                  />
-                </FieldWrapper>
-              </div>
+              <template #default="{ errors }">
+                <div ref="emailFieldRoot" class="contents">
+                  <!-- A one-field sign-up: the field is required, and a mark would say nothing more. -->
+                  <FieldWrapper
+                    :required="false"
+                    :label="fieldLabelText"
+                    :error="errors.email"
+                    :classes="fieldWrapperClasses"
+                  >
+                    <FieldInput
+                      type="email"
+                      name="email"
+                      autocomplete="email"
+                      :rules="EMAIL_RULES"
+                      :rule-messages="emailMessages"
+                      :size="controlSize"
+                      :placeholder="placeholderText"
+                    />
+                  </FieldWrapper>
+                </div>
 
-              <FormHoneypot v-model="honeypot" :name="honeypotField" />
-              <div v-if="siteKey" ref="turnstileRoot" class="order-2" :class="spanAllClass" />
+                <FormHoneypot v-model="honeypot" :name="honeypotField" />
+                <div v-if="siteKey" ref="turnstileRoot" class="order-2" :class="spanAllClass" />
 
-              <div
-                v-if="requireConsentCheckbox"
-                ref="checkboxFieldRoot"
-                class="order-2 grid gap-1"
-                :class="spanAllClass"
-              >
-                <Checkbox
-                  v-model="consentChecked"
-                  name="consent"
-                  :invalid="consentError !== null"
-                  :described-by="consentError ? consentErrorId : undefined"
-                  :classes="checkboxClasses"
+                <div v-if="requireConsentCheckbox" class="order-2 grid gap-1" :class="spanAllClass">
+                  <FieldCheckbox
+                    name="consent"
+                    rules="required"
+                    :rule-messages="consentMessages"
+                    :described-by="errors.consent ? consentErrorId : undefined"
+                    :classes="checkboxClasses"
+                  >
+                    {{ consentCheckboxLabelText }}
+                  </FieldCheckbox>
+                  <p
+                    v-if="errors.consent"
+                    :id="consentErrorId"
+                    class="text-field-note text-danger flex items-start gap-1.25 font-medium"
+                    :class="errorChipClass"
+                  >
+                    <EldraIcon
+                      name="alert-circle"
+                      size="sm"
+                      class="size-4 shrink-0 translate-y-[0.1em]"
+                      aria-hidden="true"
+                    />
+                    <span>{{ errors.consent }}</span>
+                  </p>
+                </div>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  :size="controlSize"
+                  :class="submitWidthClass"
+                  :label="t('newsletter.subscribing')"
+                  :aria-describedby="consentSentence ? consentSentenceId : undefined"
                 >
-                  {{ consentCheckboxLabelText }}
-                </Checkbox>
+                  {{ buttonLabelText }}
+                </Button>
+
                 <p
-                  v-if="consentError"
-                  :id="consentErrorId"
-                  class="text-field-note text-danger flex items-start gap-1.25 font-medium"
-                  :class="errorChipClass"
+                  v-if="consentSentence"
+                  :id="consentSentenceId"
+                  data-part="consent-sentence"
+                  class="text-body-sm order-3"
+                  :class="[consentToneClass, spanAllClass]"
                 >
-                  <EldraIcon
-                    name="alert-circle"
-                    size="sm"
-                    class="size-4 shrink-0 translate-y-[0.1em]"
-                    aria-hidden="true"
-                  />
-                  <span>{{ consentError }}</span>
+                  {{ consentSentence }}
                 </p>
-              </div>
 
-              <Button
-                type="submit"
-                variant="primary"
-                :size="controlSize"
-                :class="submitWidthClass"
-                :label="t('newsletter.subscribing')"
-                :aria-describedby="consentSentence ? consentSentenceId : undefined"
-              >
-                {{ buttonLabelText }}
-              </Button>
-
-              <p
-                v-if="consentSentence"
-                :id="consentSentenceId"
-                data-part="consent-sentence"
-                class="text-body-sm order-3"
-                :class="[consentToneClass, spanAllClass]"
-              >
-                {{ consentSentence }}
-              </p>
-
-              <div ref="consentRoot" class="order-3" :class="spanAllClass">
-                <!-- Under this block's own `h2`, so any heading in the consent copy starts at `h3`. -->
-                <EldraRichText
-                  v-if="hasConsent"
-                  class="prose-eldra text-body-sm"
-                  :class="consentToneClass"
-                  :entry-id="entryId"
-                  field="consent"
-                  :doc="data.consent"
-                  api-id="newsletter"
-                  :min-heading-level="3"
-                />
-              </div>
-            </FormLayout>
+                <div ref="consentRoot" class="order-3" :class="spanAllClass">
+                  <!-- Under this block's own `h2`, so any heading in the consent copy starts at `h3`. -->
+                  <EldraRichText
+                    v-if="hasConsent"
+                    class="prose-eldra text-body-sm"
+                    :class="consentToneClass"
+                    :entry-id="entryId"
+                    field="consent"
+                    :doc="data.consent"
+                    api-id="newsletter"
+                    :min-heading-level="3"
+                  />
+                </div>
+              </template>
+            </Form>
 
             <div
               ref="statusRoot"

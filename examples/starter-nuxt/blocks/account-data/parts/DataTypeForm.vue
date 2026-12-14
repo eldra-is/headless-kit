@@ -13,12 +13,18 @@
  *
  * Setting a private value asks for consent: the platform's own sentence (`consent.text`, never a
  * theme text) beside an unticked box, which must be ticked to save; the save then carries the
- * notice's version. With no notice to show, nothing private can be saved and the form says so.
+ * notice's version. With no notice to show, nothing private can be saved and the form says so. A
+ * new notice (the wording changed while the form was open) unticks the box and keeps every value
+ * typed: consent is only proof when it was given to the wording on record.
+ *
+ * Each field's constraints are its `rules` (`./dataRules.ts`), so a field is checked when it is left
+ * and on submit, and each rule is worded with the platform's reason (`ruleMessages`), so a refusal
+ * reads the same whether the browser or the platform made it.
  *
  * It reads its starting values once, so a parent re-keys it (`:key`) when `entry` or `revealed`
  * changes.
  */
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Button, FieldWrapper, formatNumber, localeSeparators } from '@eldrajs/ui';
 import { FieldCheckbox, FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useI18n } from 'vue-i18n';
@@ -35,10 +41,12 @@ import DataFieldControl from './DataFieldControl.vue';
 import {
   LABEL_MAX,
   TEXT_LIMITS,
-  dataRules,
+  dataFieldMessages,
+  dataFieldRules,
   entryValueOf,
   formValueOf,
-  labelReason,
+  labelMessages,
+  labelRules,
   labelValueOf,
   reasonKey,
   sameEntryValue,
@@ -129,16 +137,30 @@ const rules = computed(
     new Map(
       props.type.fields.map((field) => [
         field.key,
-        dataRules(field, (reason) => reasonMessage(field, reason)),
+        dataFieldRules(field, (reason) => reasonMessage(field, reason)),
       ])
     )
 );
-const labelRule = (value: unknown): true | string => {
-  const reason = labelReason(typeof value === 'string' ? value : '', many.value);
-  return reason === null ? true : labelMessage(reason);
-};
-const consentRule = (value: unknown): true | string =>
-  value === true || t('account.data.consentRequired');
+const ruleMessages = computed(
+  () =>
+    new Map(
+      props.type.fields.map((field) => [
+        field.key,
+        dataFieldMessages((reason) => reasonMessage(field, reason)),
+      ])
+    )
+);
+const labelRuleMessages = computed(() => labelMessages(labelMessage));
+const consentMessages = computed(() => ({ required: t('account.data.consentRequired') }));
+
+const formRef = ref<{ form: { setFieldValue(path: string, value: unknown): void } } | null>(null);
+/** Another notice than the one the box was ticked under: untick it, keep everything else. */
+watch(
+  () => props.consent,
+  (next, previous) => {
+    if (previous !== null && next !== previous) formRef.value?.form.setFieldValue(CONSENT, false);
+  }
+);
 
 /** The platform's refusals, sorted by where they can be shown. */
 const refusals = computed(() => {
@@ -209,6 +231,7 @@ function onSubmit(values: FormValues): void {
 
 <template>
   <Form
+    ref="formRef"
     :aria-label="type.name"
     :initial-values="initialValues"
     :api-errors="refusals.form"
@@ -224,11 +247,15 @@ function onSubmit(values: FormValues): void {
       <FieldWrapper
         v-if="many"
         :label="t('account.data.label')"
-        required
         :help="t('account.data.labelHelp')"
         :error="errors[LABEL]"
       >
-        <FieldInput :name="LABEL" :rules="labelRule" autocomplete="off" />
+        <FieldInput
+          :name="LABEL"
+          :rules="labelRules(true)"
+          :rule-messages="labelRuleMessages"
+          autocomplete="off"
+        />
       </FieldWrapper>
 
       <DataFieldControl
@@ -236,14 +263,17 @@ function onSubmit(values: FormValues): void {
         :key="field.key"
         :field="field"
         :name="pathOf(field.key)"
-        :rules="rules.get(field.key)!"
+        :rules="rules.get(field.key)"
+        :rule-messages="ruleMessages.get(field.key)"
         :locked="locks.get(field.key)"
         :error="locks.get(field.key) ? refusals.locked[field.key] : errors[pathOf(field.key)]"
       />
 
       <template v-if="needsConsent(values)">
         <FieldWrapper v-if="consent" :error="errors[CONSENT]" data-data-consent>
-          <FieldCheckbox :name="CONSENT" :rules="consentRule">{{ consent.text }}</FieldCheckbox>
+          <FieldCheckbox :name="CONSENT" rules="required" :rule-messages="consentMessages">{{
+            consent.text
+          }}</FieldCheckbox>
         </FieldWrapper>
         <p v-else role="alert" class="text-danger m-0" data-data-consent-unavailable>
           {{ t('account.data.consentUnavailable') }}

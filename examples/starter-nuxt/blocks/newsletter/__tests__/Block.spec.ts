@@ -192,6 +192,22 @@ describe('newsletter block', () => {
       expect(document.activeElement).toBe(input.element);
     });
 
+    it('says the email is wrong once the field is left, sends nothing on submit, with no axe violations', async () => {
+      const submit = vi.fn(async () => ({ ok: true as const, pending: false }));
+      const wrapper = mountNewsletter(mock, { submit });
+      const input = wrapper.find('input[type="email"]');
+      await input.setValue('not-an-email');
+      await input.trigger('blur');
+      await flushPromises();
+      expect(input.attributes('aria-invalid')).toBe('true');
+      expect(wrapper.text()).toContain(renderedMessage(enUS.newsletter.invalidEmail));
+
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(submit).not.toHaveBeenCalled();
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
     it('a malformed (not-an-email) submit sets aria-invalid the same way and keeps focus in the field', async () => {
       const wrapper = mountNewsletter(mock);
       const input = wrapper.find('input[type="email"]');

@@ -179,6 +179,24 @@ describe('contact block', () => {
     expect((name.element as HTMLInputElement).value).toBe('Priya');
   });
 
+  it('says a field is wrong once it is left, sends nothing on submit, with no axe violations', async () => {
+    const submit = vi.fn(async () => ({ ok: true as const, pending: false }));
+    const wrapper = mountContact(mock, { submit });
+    const { name, email, message } = fillValid(wrapper);
+    await name.setValue('Hannah Reyes');
+    await message.setValue('Do you carry the moss glaze in stock right now?');
+    await email.setValue('hannah@');
+    await email.trigger('blur');
+    await flushPromises();
+    expect(email.attributes('aria-invalid')).toBe('true');
+    expect(wrapper.text()).toContain(renderedMessage(enUS.contact.emailInvalidError));
+
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(submit).not.toHaveBeenCalled();
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
   it('each error summary link moves focus to its own field', async () => {
     const wrapper = mountContact(mock);
     await wrapper.find('form').trigger('submit');

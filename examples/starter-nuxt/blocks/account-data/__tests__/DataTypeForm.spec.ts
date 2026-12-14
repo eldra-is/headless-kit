@@ -80,6 +80,20 @@ describe('DataTypeForm: one control per field type, each checked as the platform
     expect(submitted(wrapper)).toEqual([]);
   });
 
+  it('says what is wrong once a field is left, saves nothing, with no axe violations', async () => {
+    const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
+    const input = wrapper.find<HTMLInputElement>('[data-data-field="member_code"] input');
+    await input.setValue('nw-2048');
+    await input.trigger('blur');
+    await settle();
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(errorOf(wrapper, 'member_code')).toBe(messages.errors.patternMismatch);
+
+    await submit(wrapper);
+    expect(submitted(wrapper)).toEqual([]);
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
   it('LONG_TEXT: a text area, refused below its length', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
     const area = wrapper.find('[data-data-field="notes"] textarea');

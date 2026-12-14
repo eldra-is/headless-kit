@@ -220,6 +220,65 @@ describe('account-data', () => {
     expect(section(wrapper, 'prescription').find('[data-account-data-add]').exists()).toBe(false);
   });
 
+  it('unticks the box for a new notice, keeps what was typed, and saves only once ticked again', async () => {
+    const NEW_NOTICE = {
+      version: 'demo-2',
+      text: 'Northwind Goods keeps this until you remove it.',
+    };
+    const saves: unknown[] = [];
+    const { wrapper } = await mountAccountBlock(Block, mock, {
+      override: {
+        saveDataEntry: async (_id, _typeKey, input) => {
+          saves.push(input);
+          return saves.length === 1
+            ? { ok: false, reason: 'conflict', errorId: 'DATA_ENTRY_CONSENT_CHANGED' }
+            : { ok: false, reason: 'conflict', errorId: 'DATA_ENTRY_LIMIT_REACHED' };
+        },
+        dataConsentNotice: async () => ({
+          ok: true,
+          data: saves.length === 0 ? DEMO_CONSENT_NOTICE : NEW_NOTICE,
+        }),
+      },
+    });
+    await byLabel(wrapper, 'Add Glasses prescription').trigger('click');
+    await settle();
+    const dialog = formDialog(wrapper);
+    await typeInto(dialog.find('input[name="label"]').element, 'Spare');
+    await typeInto(dialog.find('input[name="field-right_sphere"]').element, '1');
+    const examined = dialog.find('[data-data-field="examined"] input:not([type="hidden"])');
+    await typeInto(examined.element, '2026-12-01');
+    await press(examined.element, 'Enter');
+    await dialog.find('[data-data-consent] input[type="checkbox"]').setValue(true);
+    await dialog.find('form').trigger('submit');
+    await settle();
+    expect(saves).toHaveLength(1);
+
+    const box = () =>
+      formDialog(wrapper).find<HTMLInputElement>('[data-data-consent] input[type="checkbox"]');
+    expect(formDialog(wrapper).text()).toContain(messages.consentChanged);
+    expect(formDialog(wrapper).find('[data-data-consent]').text()).toContain(NEW_NOTICE.text);
+    expect(box().element.checked).toBe(false);
+    expect(formDialog(wrapper).find<HTMLInputElement>('input[name="label"]').element.value).toBe(
+      'Spare'
+    );
+    expect(
+      formDialog(wrapper).find<HTMLInputElement>('input[name="field-right_sphere"]').element.value
+    ).toBe('1');
+
+    await formDialog(wrapper).find('form').trigger('submit');
+    await settle();
+    expect(saves).toHaveLength(1);
+    expect(formDialog(wrapper).find('[data-data-consent] [data-part="error"]').text()).toBe(
+      messages.consentRequired
+    );
+
+    await box().setValue(true);
+    await formDialog(wrapper).find('form').trigger('submit');
+    await settle();
+    expect(saves).toHaveLength(2);
+    expect(saves[1]).toMatchObject({ label: 'Spare', consent: { noticeVersion: 'demo-2' } });
+  });
+
   it('removes an entry only after the confirmation', async () => {
     const { wrapper } = await mountAccountBlock(Block, mock);
     await byLabel(wrapper, 'Remove Reading glasses').trigger('click');

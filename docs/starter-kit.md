@@ -1349,6 +1349,16 @@ thrown error. Forms need the organisation's `FORMS` feature (not `PAGE_BUILDER`)
 and unsubscribe links go to the web gateway's own page, so the storefront needs no route for them;
 see "Forms without a theme" in `sdk-reference.md`.
 
+- **Every form in the starter is `@eldrajs/ui/vee-validate`'s `Form` with `Field*` controls**, each
+  constraint a rule on the field it belongs to (`rules="required"`, never a `required` prop): the
+  rule gives the label its `*`, sets `maxlength` from a `max`, shows its message when the field is
+  left and blocks the submit. `app/plugins/eldra-validation.ts` registers the kit's rules with
+  `defineValidationRules()` (Storybook's `preview.ts` and `test/setup.ts` do the same). A field
+  keeps the theme's own words through `ruleMessages` (`{ required: t('…') }`). A value the
+  platform trims before it checks is checked trimmed too: `trimmed(rules)` in
+  `app/utils/trimmedRule.ts`, and `EMAIL_RULES` for every email field, so a phone keyboard's
+  trailing space is no mistake. A refusal from the server about one field goes on that field through
+  `Form`'s `apiErrors`; one about the form as a whole is the form's own message (`formErrors`).
 - **`useStorefront().forms`** is the starter's view of it: `definition(key)` is a
   `StorefrontResult` of the form with every per-locale text already resolved to the page's content
   locale (`app/storefront/forms.ts`, `pickLocalized`: the exact tag, then the same language, then the
@@ -1359,9 +1369,10 @@ see "Forms without a theme" in `sdk-reference.md`.
 - **`form` block** — one generic block rendering `@eldrajs/ui`'s `FormLayout` from the definition,
   for any form key (`contact`, `newsletter`, one a merchant made). `preset`: `default` (fields
   stacked in two columns) or `inline` (one field and the button on one row, a sign-up). Errors are
-  **field-keyed**: a failed local check (required, shape, length, pattern — the rules of
-  `blocks/form/validate.ts`) and a `422` both land under the field they name as `FieldWrapper`'s
-  `error`, and focus moves to the first invalid control; messages about the form as a whole go in the
+  **field-keyed**: a failed local check (required, shape, length, pattern — the kit rules
+  `blocks/form/validate.ts` makes from the definition, checked on the trimmed value) shows under its
+  field once the field is left and on submit, a `422` lands under the field it names (`apiErrors`),
+  and focus moves to the first invalid control; messages about the form as a whole go in the
   form's `role="alert"` summary. The honeypot field the definition names is rendered off-screen and
   `inert`, and sent as `hp`; when the merchant turned on Cloudflare Turnstile the widget is rendered
   (`app/composables/useTurnstile.ts`) and its token sent — a site without it loads nothing

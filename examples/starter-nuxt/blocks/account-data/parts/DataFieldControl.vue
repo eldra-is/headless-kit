@@ -11,6 +11,7 @@
 import { computed } from 'vue';
 import { FieldWrapper } from '@eldrajs/ui';
 import {
+  type FieldRules,
   FieldCheckbox,
   FieldCheckboxGroup,
   FieldDatePicker,
@@ -28,7 +29,9 @@ const props = defineProps<{
   field: DataField;
   /** The field's path in the form. */
   name: string;
-  rules: (value: unknown) => true | string;
+  rules?: FieldRules;
+  /** The field's own wording for each rule (the platform's reasons). */
+  ruleMessages?: Record<string, string>;
   error?: string;
   locked?: 'hidden' | 'unset' | null;
 }>();
@@ -70,7 +73,7 @@ const inputmode = computed(() => {
     :error="error"
     :data-data-field="field.key"
   >
-    <FieldCheckbox :name="name" :rules="rules">
+    <FieldCheckbox :name="name" :rules="rules" :rule-messages="ruleMessages">
       {{ field.label }}
       <span
         v-if="field.sensitive"
@@ -86,7 +89,6 @@ const inputmode = computed(() => {
     v-else
     :group="isGroup"
     :label="field.label"
-    :required="field.required"
     :help="field.help"
     :error="error"
     :data-data-field="field.key"
@@ -100,14 +102,37 @@ const inputmode = computed(() => {
       </span>
     </template>
 
-    <FieldInput v-if="field.type === 'TEXT'" :name="name" :rules="rules" />
-    <FieldTextarea v-else-if="field.type === 'LONG_TEXT'" :name="name" :rules="rules" />
-    <FieldInput v-else-if="isNumber" :name="name" :rules="rules" :inputmode="inputmode" />
-    <FieldRadioGroup v-else-if="asRadios" :name="name" :rules="rules" :options="options" />
+    <FieldInput
+      v-if="field.type === 'TEXT'"
+      :name="name"
+      :rules="rules"
+      :rule-messages="ruleMessages"
+    />
+    <FieldTextarea
+      v-else-if="field.type === 'LONG_TEXT'"
+      :name="name"
+      :rules="rules"
+      :rule-messages="ruleMessages"
+    />
+    <FieldInput
+      v-else-if="isNumber"
+      :name="name"
+      :rules="rules"
+      :rule-messages="ruleMessages"
+      :inputmode="inputmode"
+    />
+    <FieldRadioGroup
+      v-else-if="asRadios"
+      :name="name"
+      :rules="rules"
+      :rule-messages="ruleMessages"
+      :options="options"
+    />
     <FieldSelect
       v-else-if="field.type === 'SINGLE_CHOICE'"
       :name="name"
       :rules="rules"
+      :rule-messages="ruleMessages"
       :options="options"
       :placeholder="t('account.data.choose')"
       :clearable="!field.required"
@@ -117,6 +142,7 @@ const inputmode = computed(() => {
       v-else-if="field.type === 'MULTIPLE_CHOICE'"
       :name="name"
       :rules="rules"
+      :rule-messages="ruleMessages"
       :options="options"
       legend=""
       :classes="{ legend: 'sr-only' }"
@@ -125,6 +151,7 @@ const inputmode = computed(() => {
       v-else-if="field.type === 'DATE'"
       :name="name"
       :rules="rules"
+      :rule-messages="ruleMessages"
       value-format="iso"
       :clearable="!field.required"
     />

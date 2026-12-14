@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { validate } from 'vee-validate';
+import { enUS as kit } from '@eldrajs/ui';
+import { ruleMessage } from '@eldrajs/ui/vee-validate';
 import type { DataField, DataFieldType } from '../../../app/storefront/dataTypes';
 import {
   DATA_LABEL_REASONS,
   DATA_VALUE_REASONS,
-  dataRules,
+  dataFieldMessages,
+  dataFieldRules,
   dataValueReason,
   entryValueOf,
   formValueOf,
+  labelMessages,
   labelReason,
+  labelRules,
   reasonKey,
   sameEntryValue,
 } from '../parts/dataRules';
@@ -108,11 +114,126 @@ describe('dataValueReason mirrors Core', () => {
   });
 });
 
-describe('dataRules', () => {
-  it("answers true for a good value and the reason's message for a bad one", () => {
-    const rule = dataRules(field('NUMBER', { min: 1 }), (reason) => `bad: ${reason}`);
-    expect(rule('2')).toBe(true);
-    expect(rule('0')).toBe('bad: BELOW_MIN');
+/**
+ * What a field's rules answer for `value`, run as a `Field*` runs them (a list in order until one
+ * fails): `null`, the platform's reason from the field's own check (`own:REASON`), or the kit's
+ * message. The kit's rules are registered by `test/setup.ts`.
+ */
+async function check(
+  rules: unknown,
+  value: unknown,
+  overrides?: Record<string, string>
+): Promise<string | null> {
+  if (rules === undefined) return null;
+  for (const rule of Array.isArray(rules) ? rules : [rules]) {
+    const result = await validate(value, rule as Parameters<typeof validate>[1], { name: 'f' });
+    if (!result.valid) return ruleMessage(result.errors[0], kit, { overrides }) ?? null;
+  }
+  return null;
+}
+
+const own = (reason: string): string => `own:${reason}`;
+
+describe('dataFieldRules', () => {
+  it("names a text's need and pattern as the kit's rules, and checks its length itself", () => {
+    const rules = dataFieldRules(
+      field('TEXT', { required: true, min: 2, max: 7, pattern: '[A-Z]+' }),
+      own
+    ) as [Record<string, unknown>, unknown, Record<string, unknown>];
+    expect(rules[0]).toEqual({ required: true });
+    expect(typeof rules[1]).toBe('function');
+    expect(rules[2].regex).toBeInstanceOf(RegExp);
+  });
+
+  it('refuses a text as the platform does', async () => {
+    const rules = dataFieldRules(
+      field('TEXT', { required: true, min: 7, max: 7, pattern: '[A-Z]{2}-[0-9]{4}' }),
+      own
+    );
+    expect(await check(rules, '')).toBe(kit.ruleRequired);
+    expect(await check(rules, '   ')).toBe(kit.ruleRequired);
+    expect(await check(rules, ' AB-1234 ')).toBeNull();
+    expect(await check(rules, 'AB-12345')).toBe('own:TOO_LONG');
+    expect(await check(rules, 'AB-123')).toBe('own:TOO_SHORT');
+    expect(await check(rules, 'ab-1234')).toBe(kit.ruleRegex);
+    // Long enough as typed, too short once the platform trims it.
+    expect(await check(dataFieldRules(field('TEXT', { min: 3 }), own), ' ab ')).toBe(
+      'own:TOO_SHORT'
+    );
+    expect(await check(dataFieldRules(field('TEXT'), own), 'two\nlines')).toBe('own:WRONG_TYPE');
+    // The platform's own ceiling when the field sets none, counted in characters.
+    expect(await check(dataFieldRules(field('TEXT'), own), 'x'.repeat(201))).toBe('own:TOO_LONG');
+    expect(await check(dataFieldRules(field('TEXT', { max: 3 }), own), 'ñññ')).toBeNull();
+    expect(await check(dataFieldRules(field('LONG_TEXT'), own), 'two\nlines')).toBeNull();
+  });
+
+  it('leaves out a pattern this browser cannot read', async () => {
+    const rules = dataFieldRules(field('TEXT', { pattern: '\\pL+(' }), own) as unknown[];
+    expect(rules).toHaveLength(2);
+    expect(await check(rules, 'anything')).toBeNull();
+  });
+
+  it('checks a number with its own rule, which reads a comma', async () => {
+    const rules = dataFieldRules(field('NUMBER', { required: true, min: 1, max: 12 }), own);
+    expect(await check(rules, '')).toBe(kit.ruleRequired);
+    expect(await check(rules, '3,0')).toBeNull();
+    expect(await check(rules, '2,5')).toBe('own:WRONG_TYPE');
+    expect(await check(rules, '0')).toBe('own:BELOW_MIN');
+    expect(await check(rules, '13')).toBe('own:ABOVE_MAX');
+    expect(await check(dataFieldRules(field('DECIMAL'), own), '-0,75')).toBeNull();
+  });
+
+  it('checks a choice against its options, and a multiple choice by its count', async () => {
+    const one = dataFieldRules(field('SINGLE_CHOICE', { required: true, options: OPTIONS }), own);
+    expect(one).toEqual({ required: true, one_of: ['a', 'b', 'c'] });
+    expect(await check(one, 'b')).toBeNull();
+    expect(await check(one, 'z')).toBe(kit.ruleOneOf);
+    expect(await check(one, '')).toBe(kit.ruleRequired);
+
+    const many = dataFieldRules(
+      field('MULTIPLE_CHOICE', { required: true, options: OPTIONS, min: 2, max: 2 }),
+      own
+    );
+    expect(await check(many, [])).toBe(kit.ruleRequired);
+    expect(await check(many, ['a', 'c'])).toBeNull();
+    expect(await check(many, ['a'])).toBe('own:TOO_FEW');
+    expect(await check(many, ['a', 'b', 'c'])).toBe('own:TOO_MANY');
+    expect(await check(many, ['a', 'a'])).toBe('own:DUPLICATE_OPTION');
+    expect(await check(many, ['a', 'z'])).toBe(kit.ruleOneOf);
+  });
+
+  it('asks a date only to be there, and a box nothing', async () => {
+    expect(dataFieldRules(field('DATE', { required: true }), own)).toBe('required');
+    expect(dataFieldRules(field('DATE'), own)).toBeUndefined();
+    expect(dataFieldRules(field('YES_NO', { required: true }), own)).toBeUndefined();
+    expect(await check('required', null)).toBe(kit.ruleRequired);
+  });
+});
+
+describe("the rules' words", () => {
+  it("words each kit rule with the platform's reason", async () => {
+    const field_ = field('TEXT', { required: true, min: 7, max: 7, pattern: '[A-Z]{2}-[0-9]{4}' });
+    const rules = dataFieldRules(field_, own);
+    const words = dataFieldMessages((reason) => `reason:${reason}`);
+    expect(await check(rules, '', words)).toBe('reason:REQUIRED');
+    expect(await check(rules, 'ab-1234', words)).toBe('reason:PATTERN_MISMATCH');
+    const one = dataFieldRules(field('SINGLE_CHOICE', { options: OPTIONS }), own);
+    expect(await check(one, 'z', words)).toBe('reason:UNKNOWN_OPTION');
+  });
+
+  it("words the label's rules with the platform's label reasons", async () => {
+    const words = labelMessages((reason) => `label:${reason}`);
+    expect(await check(labelRules(true), '', words)).toBe('label:REQUIRED');
+    expect(await check(labelRules(true), 'x'.repeat(81), words)).toBe('label:LENGTH');
+  });
+});
+
+describe('labelRules', () => {
+  it('requires a label only where asked, and at most 80 characters', async () => {
+    expect(await check(labelRules(true), ' ')).toBe(kit.ruleRequired);
+    expect(await check(labelRules(false), '')).toBeNull();
+    expect(await check(labelRules(true), 'x'.repeat(80))).toBeNull();
+    expect(await check(labelRules(false), 'x'.repeat(81))).toBe(kit.ruleMax(80));
   });
 });
 

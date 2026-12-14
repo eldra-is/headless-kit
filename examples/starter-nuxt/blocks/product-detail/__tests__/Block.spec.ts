@@ -1311,6 +1311,26 @@ describe('product-detail block', () => {
       expect(dialog.text()).toContain('Enter an email address like name@example.com.');
     });
 
+    it('says the address is wrong once the field is left, sends nothing, with no axe violations', async () => {
+      const storefront = soldOut();
+      const notify = vi.fn(storefront.catalog.notifyBackInStock);
+      storefront.catalog.notifyBackInStock = notify;
+      const wrapper = await mountReady(mock, { storefront });
+      await open(wrapper);
+      const dialog = wrapper.get('dialog[aria-labelledby]');
+      const email = dialog.get('input[type="email"]');
+      await email.setValue('not-an-address');
+      await email.trigger('blur');
+      await flushPromises();
+      expect(email.attributes('aria-invalid')).toBe('true');
+      expect(dialog.text()).toContain('Enter an email address like name@example.com.');
+
+      await dialog.get('form').trigger('submit');
+      await flushPromises();
+      expect(notify).not.toHaveBeenCalled();
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
     it('confirms a successful sign-up', async () => {
       const wrapper = await mountReady(mock, { storefront: soldOut() });
       await open(wrapper);

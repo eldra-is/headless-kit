@@ -1,5 +1,6 @@
 import { setup, type Preview } from '@storybook/vue3-vite';
 import { registerBlockFields } from '@eldrajs/theme-vue';
+import { defineValidationRules } from '@eldrajs/ui/vee-validate';
 import blockFields from 'virtual:eldra/block-fields';
 import manifest from 'virtual:eldra/manifest';
 import '../app/assets/main.css';
@@ -18,6 +19,9 @@ import { NuxtLinkStub } from './nuxt-link-stub';
 // `useEldraBlockField` / `EldraRichText` (the `article` block's rich-text
 // field) resolve a field's `localized` flag the same way a real page does.
 registerBlockFields(blockFields, manifest.theme.id);
+
+// The kit's validation rules every form names, as `app/plugins/eldra-validation.ts` registers them.
+defineValidationRules();
 
 setup((app) => {
   // No gateway, no `virtual:eldra/messages` — every block calls `useI18n()` directly, with no

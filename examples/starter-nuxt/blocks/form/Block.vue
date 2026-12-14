@@ -10,9 +10,11 @@
  *  - `inline`: one field and the button on one row, centred under the copy — a sign-up. A form of
  *    several fields falls back to the stacked layout rather than squeezing them into one row.
  *
- * **Errors are field-keyed.** A failed local check (required, shape, length) and a `422` from the
- * platform land in the same place — under the field they name, as `FieldWrapper`'s `error` — and
- * focus moves to the first invalid control. Messages about the form as a whole (the `422`'s `form`
+ * **Errors are field-keyed.** The form is a vee-validate `Form`, and each field's `rules` are built
+ * from the definition (`./validate.ts`: required, the type's shape, length, pattern), so a field is
+ * checked when it is left and on submit. A failed check and a `422` from the platform land in the
+ * same place — under the field they name, as `FieldWrapper`'s `error` (the platform's through
+ * `apiErrors`) — and focus moves to the first invalid control. Messages about the form as a whole (the `422`'s `form`
  * list, a rate limit, the service being down) go in the form's error summary, a `role="alert"`
  * region above the fields. Nothing reaches the platform from a form that fails its own checks, but
  * the platform decides: its messages are shown verbatim and win over the local ones.
@@ -27,25 +29,27 @@
  * visitor answers `pending: true` — a confirmation email is on its way — and the title says so. A
  * merchant-set redirect sends the visitor on instead, outside the editor.
  *
- * **`FormLayout`'s own gate.** It refuses to emit `submit` while any control is `aria-invalid`, so
- * an error clears itself the moment its field changes, and a server failure that marks no field
- * (every `form`-level message) never blocks the visitor's retry.
+ * **A retry is never gated.** The `Form` drops the platform's field messages at the start of every
+ * attempt and validates again, so a corrected form, or the same one after a failure that marked no
+ * field (every `form`-level message), always reaches the platform.
  */
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import {
   Button,
-  Checkbox,
   Container,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Section,
-  Select,
-  Textarea,
-  type FormLayoutSubmitPayload,
   type SectionBackground,
 } from '@eldrajs/ui';
+import {
+  FieldCheckbox,
+  FieldInput,
+  FieldSelect,
+  FieldTextarea,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -58,7 +62,7 @@ import EldraIcon from '../../app/components/EldraIcon.vue';
 import FormHoneypot from '../../app/components/FormHoneypot.vue';
 import { safeHref } from '../../app/utils/links';
 import type { StorefrontFormField, StorefrontFormSubmitResult } from '../../app/storefront/types';
-import { validateField } from './validate';
+import { formFieldMessages, formFieldRules } from './validate';
 
 const props = defineProps<{ entry: EldraBlockEntry<'form'> }>();
 const { data, entryId } = useBlockData(props, 'form');
@@ -139,33 +143,40 @@ const checkboxClasses = computed(() => ({ label: contrastTextClass.value }));
 /* State                                                                   */
 /* ---------------------------------------------------------------------- */
 
-const values = reactive<Record<string, string | boolean>>({});
-const fieldErrors = reactive<Record<string, string | undefined>>({});
+/** The platform's messages for the fields it refused, under those fields (`apiErrors`). */
+const fieldRefusals = ref<Record<string, string>>({});
+/** Messages about the form as a whole, in its summary. */
 const formErrors = ref<string[]>([]);
 const honeypot = ref('');
 const isSubmitting = ref(false);
 const succeeded = ref<{ pending: boolean } | null>(null);
+/** A new, empty form after "Send another", or when the definition names another form. */
+const round = ref(0);
 
-/** Seeds one value per field when the definition arrives (or the form it names changes). */
+/** What every field starts on: an empty answer, or an unticked box. */
+const initialValues = computed<FormValues>(() =>
+  Object.fromEntries(
+    (form.value?.fields ?? []).map((field) => [field.id, isBoolean(field) ? false : ''])
+  )
+);
+
+/** Starts over when the definition arrives, or the form it names changes. */
 watch(
   () => form.value?.key,
   () => {
-    for (const key of Object.keys(values)) delete values[key];
-    for (const key of Object.keys(fieldErrors)) delete fieldErrors[key];
-    for (const field of form.value?.fields ?? []) {
-      values[field.id] = isBoolean(field) ? false : '';
-    }
+    fieldRefusals.value = {};
     formErrors.value = [];
     succeeded.value = null;
-  },
-  { immediate: true }
+    round.value += 1;
+  }
 );
 
-function setValue(field: StorefrontFormField, value: string | boolean): void {
-  values[field.id] = value;
-  // The gate described in the file doc: a field's error is gone the moment its value changes.
-  fieldErrors[field.id] = undefined;
-}
+const fieldRules = computed(
+  () => new Map((form.value?.fields ?? []).map((field) => [field.id, formFieldRules(field, t)]))
+);
+const fieldMessages = computed(
+  () => new Map((form.value?.fields ?? []).map((field) => [field.id, formFieldMessages(field, t)]))
+);
 
 const statusRoot = ref<HTMLElement | null>(null);
 const consentRoot = ref<HTMLElement | null>(null);
@@ -176,8 +187,6 @@ const turnstileKey = computed(() =>
   succeeded.value ? null : (form.value?.turnstileSiteKey ?? null)
 );
 const turnstile = useTurnstile(turnstileKey, turnstileRoot);
-
-const errorCount = computed(() => Object.values(fieldErrors).filter(Boolean).length);
 
 /** Inline only when the form is one text-like field, which is the one shape a row can hold. */
 const isInlineRow = computed(() => {
@@ -251,12 +260,11 @@ function inputType(field: StorefrontFormField): 'text' | 'email' | 'tel' | 'url'
 /* Submit                                                                  */
 /* ---------------------------------------------------------------------- */
 
-async function focusFirstInvalid(): Promise<void> {
+async function focusFirstRefused(): Promise<void> {
   await nextTick();
-  const first = (form.value?.fields ?? []).find((field) => fieldErrors[field.id]);
+  const first = (form.value?.fields ?? []).find((field) => fieldRefusals.value[field.id]);
   if (first === undefined) return;
-  const element = document.getElementById(fieldId(first.id));
-  element?.focus();
+  document.getElementById(fieldId(first.id))?.focus();
 }
 
 async function focusStatus(): Promise<void> {
@@ -285,8 +293,7 @@ function redirectTarget(): string | null {
   return target ? safeHref(target) : null;
 }
 
-async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function onSubmit(submitted: FormValues): Promise<void> {
   // Spec "Submitting": repeat submits are ignored. The submit Button stays clickable while loading,
   // so this guard is what stops them.
   if (isSubmitting.value) return;
@@ -294,16 +301,7 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
   if (current === null) return;
 
   formErrors.value = [];
-  let valid = true;
-  for (const field of current.fields) {
-    const message = validateField(field, values[field.id], t);
-    fieldErrors[field.id] = message ?? undefined;
-    if (message !== null) valid = false;
-  }
-  if (!valid) {
-    await focusFirstInvalid();
-    return;
-  }
+  fieldRefusals.value = {};
   if (current.turnstileSiteKey !== null && turnstile.token.value === null) {
     formErrors.value = [
       turnstile.failed.value ? t('form.turnstileFailed') : t('form.turnstileRequired'),
@@ -311,9 +309,15 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
     return;
   }
 
+  const values: Record<string, string | boolean> = {};
+  for (const field of current.fields) {
+    const value = submitted[field.id];
+    values[field.id] = isBoolean(field) ? value === true : String(value ?? '');
+  }
+
   isSubmitting.value = true;
   const result = await storefront.forms.submit(current.key, {
-    values: { ...values },
+    values,
     ...(turnstile.token.value ? { turnstileToken: turnstile.token.value } : {}),
     ...(honeypot.value ? { hp: honeypot.value } : {}),
   });
@@ -333,10 +337,12 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
   // A token is single-use: whatever failed, the next attempt needs a fresh one.
   turnstile.reset();
   if (result.reason === 'invalid') {
+    const refusals: Record<string, string> = {};
     for (const field of current.fields) {
-      const messages = result.errors[field.id];
-      fieldErrors[field.id] = messages?.[0];
+      const message = result.errors[field.id]?.[0];
+      if (message !== undefined) refusals[field.id] = message;
     }
+    fieldRefusals.value = refusals;
     // A message about a field this form does not render would otherwise vanish.
     const orphaned = Object.entries(result.errors)
       .filter(([id]) => !current.fields.some((field) => field.id === id))
@@ -346,19 +352,17 @@ async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
       summary.length > 0 || Object.keys(result.errors).length > 0
         ? summary
         : [t('form.invalidForm')];
-    if (errorCount.value > 0) await focusFirstInvalid();
+    if (Object.keys(refusals).length > 0) await focusFirstRefused();
     return;
   }
   formErrors.value = formMessageFor(result);
 }
 
 async function onSendAnother(): Promise<void> {
-  for (const field of form.value?.fields ?? []) {
-    values[field.id] = isBoolean(field) ? false : '';
-    fieldErrors[field.id] = undefined;
-  }
   honeypot.value = '';
+  fieldRefusals.value = {};
   formErrors.value = [];
+  round.value += 1;
   succeeded.value = null;
   await nextTick();
   const first = form.value?.fields[0];
@@ -422,129 +426,133 @@ const successTitle = computed(
             {{ t('form.loadFailed') }}
           </p>
 
-          <FormLayout
+          <Form
             v-else-if="!succeeded"
-            novalidate
+            :key="`${form.key}-${round}`"
             :layout="layout"
             :aria-label="form.name"
             :submitting="isSubmitting"
+            :initial-values="initialValues"
+            :api-errors="fieldRefusals"
+            :summary="false"
+            :form-errors="formErrors"
             :classes="fieldsClass ? { fields: fieldsClass } : undefined"
             @submit="onSubmit"
           >
-            <template v-if="formErrors.length > 0" #errorSummary>
+            <template #errorSummary>
               <p v-for="message in formErrors" :key="message" class="font-medium">{{ message }}</p>
             </template>
 
-            <template v-for="field in form.fields" :key="field.id">
-              <div v-if="isBoolean(field)" class="@two-col:col-span-2 grid gap-1">
-                <Checkbox
-                  :id="fieldId(field.id)"
-                  :model-value="values[field.id] === true"
-                  :name="field.id"
-                  :invalid="Boolean(fieldErrors[field.id])"
-                  :described-by="fieldErrors[field.id] ? fieldErrorId(field.id) : undefined"
-                  :classes="checkboxClasses"
-                  @update:model-value="setValue(field, $event)"
-                >
-                  {{ field.label }}
-                </Checkbox>
-                <p
-                  v-if="fieldErrors[field.id]"
-                  :id="fieldErrorId(field.id)"
-                  class="text-field-note text-danger flex items-start gap-1.25 font-medium"
-                  :class="errorChipClass"
-                >
-                  <EldraIcon
-                    name="alert-circle"
-                    size="sm"
-                    class="size-4 shrink-0 translate-y-[0.1em]"
-                    aria-hidden="true"
-                  />
-                  <span>{{ fieldErrors[field.id] }}</span>
-                </p>
-              </div>
+            <template #default="{ errors }">
+              <template v-for="field in form.fields" :key="field.id">
+                <div v-if="isBoolean(field)" class="@two-col:col-span-2 grid gap-1">
+                  <FieldCheckbox
+                    :id="fieldId(field.id)"
+                    :name="field.id"
+                    :rules="fieldRules.get(field.id)"
+                    :rule-messages="fieldMessages.get(field.id)"
+                    :described-by="errors[field.id] ? fieldErrorId(field.id) : undefined"
+                    :classes="checkboxClasses"
+                  >
+                    {{ field.label }}
+                  </FieldCheckbox>
+                  <p
+                    v-if="errors[field.id]"
+                    :id="fieldErrorId(field.id)"
+                    class="text-field-note text-danger flex items-start gap-1.25 font-medium"
+                    :class="errorChipClass"
+                  >
+                    <EldraIcon
+                      name="alert-circle"
+                      size="sm"
+                      class="size-4 shrink-0 translate-y-[0.1em]"
+                      aria-hidden="true"
+                    />
+                    <span>{{ errors[field.id] }}</span>
+                  </p>
+                </div>
 
-              <FieldWrapper
-                v-else
-                :id="fieldId(field.id)"
-                :label="field.label"
-                :required="field.required"
-                :optional="!field.required && form.fields.length > 1"
-                :full="field.type === 'textarea'"
-                :error="fieldErrors[field.id]"
-                :classes="fieldWrapperClasses"
-              >
-                <Textarea
-                  v-if="field.type === 'textarea'"
-                  :model-value="String(values[field.id] ?? '')"
-                  :name="field.id"
-                  :placeholder="field.placeholder"
-                  min-height="8rem"
-                  @update:model-value="setValue(field, $event)"
-                />
-                <Select
-                  v-else-if="field.type === 'select'"
-                  :model-value="String(values[field.id] ?? '')"
-                  :name="field.id"
-                  :options="field.options ?? []"
-                  :placeholder="field.placeholder ?? t('form.selectPlaceholder')"
-                  clearable
-                  @update:model-value="setValue(field, $event ?? '')"
-                />
-                <Input
+                <FieldWrapper
                   v-else
-                  :model-value="String(values[field.id] ?? '')"
-                  :type="inputType(field)"
-                  :name="field.id"
-                  :inputmode="NUMERIC_INPUT_MODE[field.type]"
-                  :autocomplete="autocompleteFor(field)"
-                  :size="isInlineRow ? 'lg' : undefined"
-                  :placeholder="field.placeholder"
-                  @update:model-value="setValue(field, $event)"
-                />
-              </FieldWrapper>
-            </template>
+                  :id="fieldId(field.id)"
+                  :label="field.label"
+                  :optional="!field.required && form.fields.length > 1"
+                  :full="field.type === 'textarea'"
+                  :error="errors[field.id]"
+                  :classes="fieldWrapperClasses"
+                >
+                  <FieldTextarea
+                    v-if="field.type === 'textarea'"
+                    :name="field.id"
+                    :rules="fieldRules.get(field.id)"
+                    :rule-messages="fieldMessages.get(field.id)"
+                    :placeholder="field.placeholder"
+                    min-height="8rem"
+                  />
+                  <FieldSelect
+                    v-else-if="field.type === 'select'"
+                    :name="field.id"
+                    :rules="fieldRules.get(field.id)"
+                    :rule-messages="fieldMessages.get(field.id)"
+                    :options="field.options ?? []"
+                    :placeholder="field.placeholder ?? t('form.selectPlaceholder')"
+                    clearable
+                  />
+                  <FieldInput
+                    v-else
+                    :type="inputType(field)"
+                    :name="field.id"
+                    :rules="fieldRules.get(field.id)"
+                    :rule-messages="fieldMessages.get(field.id)"
+                    :inputmode="NUMERIC_INPUT_MODE[field.type]"
+                    :autocomplete="autocompleteFor(field)"
+                    :size="isInlineRow ? 'lg' : undefined"
+                    :placeholder="field.placeholder"
+                  />
+                </FieldWrapper>
+              </template>
 
-            <!-- The honeypot: off-screen and inert, so a person never reaches it; a bot that fills
+              <!-- The honeypot: off-screen and inert, so a person never reaches it; a bot that fills
                  every input does, and the platform drops the submission. -->
-            <FormHoneypot v-model="honeypot" :name="form.honeypotField" />
+              <FormHoneypot v-model="honeypot" :name="form.honeypotField" />
 
-            <div v-if="form.turnstileSiteKey" ref="turnstileRoot" class="@two-col:col-span-2" />
+              <div v-if="form.turnstileSiteKey" ref="turnstileRoot" class="@two-col:col-span-2" />
 
-            <Button
-              v-if="isInlineRow"
-              type="submit"
-              variant="primary"
-              size="lg"
-              class="@two-col:w-auto w-full"
-              :label="t('form.submitting')"
-              :aria-describedby="consentSentence ? consentSentenceId : undefined"
-            >
-              {{ buttonLabelText }}
-            </Button>
-            <p
-              v-if="isInlineRow && consentSentence"
-              :id="consentSentenceId"
-              data-part="consent-sentence"
-              class="text-body-sm @two-col:col-span-2"
-              :class="consentSentenceToneClass"
-            >
-              {{ consentSentence }}
-            </p>
+              <Button
+                v-if="isInlineRow"
+                type="submit"
+                variant="primary"
+                size="lg"
+                class="@two-col:w-auto w-full"
+                :label="t('form.submitting')"
+                :aria-describedby="consentSentence ? consentSentenceId : undefined"
+              >
+                {{ buttonLabelText }}
+              </Button>
+              <p
+                v-if="isInlineRow && consentSentence"
+                :id="consentSentenceId"
+                data-part="consent-sentence"
+                class="text-body-sm @two-col:col-span-2"
+                :class="consentSentenceToneClass"
+              >
+                {{ consentSentence }}
+              </p>
 
-            <div ref="consentRoot" class="@two-col:col-span-2">
-              <!-- Under this block's own `h2`, so any heading in the consent copy starts at `h3`. -->
-              <EldraRichText
-                v-if="hasConsent"
-                class="prose-eldra text-body-sm"
-                :class="consentToneClass"
-                :entry-id="entryId"
-                field="consent"
-                :doc="data.consent"
-                api-id="form"
-                :min-heading-level="3"
-              />
-            </div>
+              <div ref="consentRoot" class="@two-col:col-span-2">
+                <!-- Under this block's own `h2`, so any heading in the consent copy starts at `h3`. -->
+                <EldraRichText
+                  v-if="hasConsent"
+                  class="prose-eldra text-body-sm"
+                  :class="consentToneClass"
+                  :entry-id="entryId"
+                  field="consent"
+                  :doc="data.consent"
+                  api-id="form"
+                  :min-heading-level="3"
+                />
+              </div>
+            </template>
 
             <template v-if="!isInlineRow" #actions>
               <div v-if="consentSentence" class="grid w-full gap-2">
@@ -577,7 +585,7 @@ const successTitle = computed(
                 {{ buttonLabelText }}
               </Button>
             </template>
-          </FormLayout>
+          </Form>
 
           <div
             ref="statusRoot"

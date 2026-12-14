@@ -51,24 +51,14 @@
  * The currency selector drives the same choice as the header's picker; one currency is plain text.
  *
  * The newsletter zone posts through `useStorefront().forms.submit('newsletter', …)` — the platform's
- * seeded `newsletter` form, the same one the newsletter block defaults to. Email format is validated
- * locally (empty/malformed never reaches the storefront); a backend `{ ok: false }` shows the same
- * error slot. Both failure paths return focus to the email field — `FormLayout`'s own submit
- * handler only refuses a *second* submit while a field is already marked invalid, so the first
- * invalid attempt's error + refocus is this block's own job.
- *
- * A backend failure (`{ ok: false }` for a reason other than the address itself) marks the field
- * invalid the same way a malformed address does, but nothing about the *value* is wrong — the
- * visitor's natural next move is pressing Subscribe again, unchanged. `FormLayout`'s own submit
- * handler refuses to emit `submit` at all while any field still carries `aria-invalid="true"` (see
- * that component's own doc comment), so an unchanged resubmit after a backend failure would
- * otherwise be silently swallowed forever — the exact gap `blocks/newsletter/Block.vue` fixed
- * first (`retryable` + `@invalid`, ported here verbatim): `retryable` remembers that the current
- * error came from the service, not the address, and `onNewsletterInvalid` (wired to `FormLayout`'s
- * `@invalid`) clears the stale mark and re-dispatches the same submit once, the moment the gate
- * actually fires.
+ * seeded `newsletter` form, the same one the newsletter block defaults to. It is a vee-validate
+ * `Form`: the address is checked by its `rules` (`required|email`), when the field is left and on
+ * submit, so an empty or malformed one never reaches the storefront and focus goes to the field. A
+ * backend `{ ok: false }`, or a spam check not passed, goes under the same field as a server error
+ * (`apiErrors`) and focus goes back to it; the form drops server errors at the start of the next
+ * attempt, so pressing Subscribe again, unchanged, reaches the service again.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useEldraLink, useEldraLocale } from '@eldrajs/theme-vue';
 import type { ResolvedLink } from '@eldrajs/theme-vue';
 import {
@@ -77,16 +67,15 @@ import {
   CurrencyPicker,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
   Section,
   Select,
   useEldraUiLocale,
   VisuallyHidden,
-  type FormLayoutSubmitPayload,
   type SelectOption,
 } from '@eldrajs/ui';
+import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
@@ -388,10 +377,8 @@ const locale = computed<string>({
 /* Newsletter                                                              */
 /* ---------------------------------------------------------------------- */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const email = ref('');
-const emailError = ref<string | null>(null);
+/** The server's word on the address, or the spam check's, under the field (the `Form`'s `apiErrors`). */
+const emailRefusal = ref<Record<string, string>>({});
 const newsletterState = ref<'idle' | 'submitting' | 'success'>('idle');
 const emailFieldRoot = ref<HTMLElement | null>(null);
 
@@ -417,29 +404,15 @@ const emailField = computed(() => definition.value?.fields.find((field) => field
 const emailLabel = computed(() => emailField.value?.label || t('footer.emailLabel'));
 const emailPlaceholder = computed(() => emailField.value?.placeholder || undefined);
 
-/** Mirrors `blocks/newsletter/Block.vue`'s own comment: an error has to clear itself the moment
- *  its own condition is fixed (the visitor edits the address), not only inside a later successful
- *  `onNewsletterSubmit` — otherwise a corrected but still-marked field wedges every future submit
- *  behind `FormLayout`'s own invalid gate before this handler ever runs. */
-watch(email, () => {
-  emailError.value = null;
-  retryable.value = false;
-});
+/** An empty or malformed address says one thing, the theme's own. */
+const emailMessages = computed(() => ({
+  required: t('footer.emailInvalid'),
+  email: t('footer.emailInvalid'),
+}));
 
-/** See the module doc comment: a sign-up-service failure is retryable — nothing about the value
- *  itself is wrong — so the field is remembered as such and, when `FormLayout`'s invalid gate
- *  fires on the unchanged resubmit, the stale mark is cleared and the same submit is re-dispatched. */
-const retryable = ref(false);
-
-function onNewsletterInvalid(): void {
-  if (!retryable.value) return;
-  retryable.value = false;
-  emailError.value = null;
-  const form = emailFieldRoot.value?.closest('form');
-  if (!form) return;
-  void nextTick(() => {
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  });
+async function refuseEmail(message: string): Promise<void> {
+  emailRefusal.value = { email: message };
+  await focusEmailField();
 }
 
 async function focusEmailField(): Promise<void> {
@@ -447,30 +420,21 @@ async function focusEmailField(): Promise<void> {
   emailFieldRoot.value?.querySelector<HTMLInputElement>('input')?.focus();
 }
 
-async function onNewsletterSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function onNewsletterSubmit(values: FormValues): Promise<void> {
   // Spec "Newsletter submitting": repeat submits are ignored while one is already in flight (the
   // submit Button stays clickable while loading — see `Button.vue`'s own comment on that).
   if (newsletterState.value === 'submitting') return;
 
-  const value = String(payload.data.get('email') ?? '').trim();
-
-  if (!EMAIL_PATTERN.test(value)) {
-    emailError.value = t('footer.emailInvalid');
-    await focusEmailField();
-    return;
-  }
+  const value = String(values.email ?? '').trim();
 
   // Turnstile is on and not passed: nothing about the address is wrong, so a retry is welcome.
   const blocked = challenge();
   if (blocked !== null) {
-    retryable.value = true;
-    emailError.value = blocked;
-    await focusEmailField();
+    await refuseEmail(blocked);
     return;
   }
 
-  emailError.value = null;
+  emailRefusal.value = {};
   newsletterState.value = 'submitting';
   const result = await storefront.forms.submit(NEWSLETTER_FORM_KEY, {
     values: { email: value },
@@ -485,12 +449,11 @@ async function onNewsletterSubmit(payload: FormLayoutSubmitPayload): Promise<voi
   }
 
   newsletterState.value = 'idle';
-  const serviceFailed = result.reason !== 'invalid';
-  retryable.value = serviceFailed;
-  emailError.value = serviceFailed
-    ? t('footer.emailError')
-    : (result.errors.email?.[0] ?? t('footer.emailInvalid'));
-  await focusEmailField();
+  await refuseEmail(
+    result.reason !== 'invalid'
+      ? t('footer.emailError')
+      : (result.errors.email?.[0] ?? t('footer.emailInvalid'))
+  );
 }
 </script>
 
@@ -645,39 +608,44 @@ async function onNewsletterSubmit(payload: FormLayoutSubmitPayload): Promise<voi
           class="bg-background text-text col-span-full rounded-xl p-6 @min-[47.5rem]:p-8"
         >
           <template v-if="newsletterState !== 'success'">
-            <FormLayout
+            <Form
               layout="inline"
               :heading="data.newsletterTitle || undefined"
               :heading-level="3"
               :aria-label="data.newsletterTitle ? undefined : t('footer.newsletterAriaLabel')"
               :submitting="newsletterState === 'submitting'"
+              :summary="false"
+              :api-errors="emailRefusal"
               :classes="{ actions: 'w-full mt-3' }"
               @submit="onNewsletterSubmit"
-              @invalid="onNewsletterInvalid"
             >
-              <p
-                v-if="data.newsletterText"
-                class="text-muted mb-1 w-full text-base leading-relaxed"
-              >
-                {{ data.newsletterText }}
-              </p>
-              <div ref="emailFieldRoot" class="contents">
-                <FieldWrapper
-                  :label="emailLabel"
-                  :error="emailError ?? undefined"
-                  class="block w-full"
+              <template #default="{ errors }">
+                <p
+                  v-if="data.newsletterText"
+                  class="text-muted mb-1 w-full text-base leading-relaxed"
                 >
-                  <Input
-                    v-model="email"
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                    :placeholder="emailPlaceholder"
-                  />
-                </FieldWrapper>
-              </div>
-              <FormHoneypot v-model="honeypot" :name="honeypotField" />
-              <div v-if="siteKey" ref="turnstileRoot" class="w-full" />
+                  {{ data.newsletterText }}
+                </p>
+                <div ref="emailFieldRoot" class="contents">
+                  <FieldWrapper
+                    :required="false"
+                    :label="emailLabel"
+                    :error="errors.email"
+                    class="block w-full"
+                  >
+                    <FieldInput
+                      type="email"
+                      name="email"
+                      autocomplete="email"
+                      :rules="EMAIL_RULES"
+                      :rule-messages="emailMessages"
+                      :placeholder="emailPlaceholder"
+                    />
+                  </FieldWrapper>
+                </div>
+                <FormHoneypot v-model="honeypot" :name="honeypotField" />
+                <div v-if="siteKey" ref="turnstileRoot" class="w-full" />
+              </template>
               <template #actions>
                 <div class="grid w-full grid-cols-[minmax(0,1fr)] gap-2">
                   <Button
@@ -698,7 +666,7 @@ async function onNewsletterSubmit(payload: FormLayoutSubmitPayload): Promise<voi
                   </p>
                 </div>
               </template>
-            </FormLayout>
+            </Form>
           </template>
           <p v-else role="status" class="text-text flex items-center gap-2 text-base">
             <EldraIcon name="circle-check" size="md" class="text-success" />

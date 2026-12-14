@@ -154,6 +154,24 @@ describe('account-profile', () => {
     expect(updateProfile).not.toHaveBeenCalled();
   });
 
+  it('says a name is needed once the emptied field is left, saves nothing, with no axe violations', async () => {
+    const updateProfile = vi.fn();
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { updateProfile } });
+    await button(wrapper, enUS.account.profile.edit).trigger('click');
+    await settle();
+    const first = wrapper.find('input[name="firstName"]');
+    await first.setValue('');
+    await first.trigger('blur');
+    await settle();
+    expect(first.attributes('aria-invalid')).toBe('true');
+    expect(wrapper.text()).toContain(enUS.account.profile.firstNameRequired);
+
+    await wrapper.find('form').trigger('submit');
+    await settle();
+    expect(updateProfile).not.toHaveBeenCalled();
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
   it('keeps a business login’s phone read-only and says why', async () => {
     const updateProfile = vi.fn(async () => ({ ok: false as const, reason: 'failed' as const }));
     const { wrapper } = await mountAccountBlock(Block, mock, {

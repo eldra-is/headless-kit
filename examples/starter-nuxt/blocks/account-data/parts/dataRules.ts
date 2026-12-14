@@ -1,10 +1,15 @@
 /**
- * The platform's checks on a saved data value, run in the browser in the platform's order, so the
- * shopper hears why before anything is sent. A reason is the platform's own (`errors.fields` of
- * `DATA_TYPE_VALUES_INVALID`), which is what lets one message per reason serve both. Where this
- * browser cannot judge as the platform does (a pattern JavaScript cannot compile, a character the
- * two regex engines read differently) it passes the value and leaves the answer to the platform.
+ * The platform's checks on a saved data value. `dataFieldRules` is what the form validates with:
+ * each of a field's constraints the kit has a rule for as that rule (`required`, `regex`,
+ * `one_of`), so the field shows its `*` and is checked as every other form's field is, plus one
+ * small check of its own where no kit rule says what the platform does (a text's length once
+ * trimmed, a line break in a one-line text, a number typed with a comma and its bounds, how many
+ * choices and none twice), worded with the platform's reason. `dataValueReason` is the platform's whole check, in its order, with its own
+ * reasons (`errors.fields` of `DATA_TYPE_VALUES_INVALID`), which is what the server's refusals
+ * are named by. Where this browser cannot judge as the platform does (a pattern JavaScript cannot
+ * compile) it passes the value and leaves the answer to the platform.
  */
+import type { FieldRules } from '@eldrajs/ui/vee-validate';
 import type { DataEntryValue, DataField } from '../../../app/storefront/dataTypes';
 
 /** Every reason the platform gives for a refused value. */
@@ -73,12 +78,19 @@ function compilePattern(pattern: string): RegExp | null {
   }
 }
 
-function textReason(field: DataField, text: string): DataValueReason | null {
+/** A trimmed text's shape and length, which the platform checks before its pattern. */
+function textShapeReason(field: DataField, text: string): DataValueReason | null {
   if (text.includes('\0') || (field.type === 'TEXT' && /[\n\r]/.test(text))) return 'WRONG_TYPE';
   const length = Array.from(text).length;
   if (length > TEXT_LIMITS[field.type as 'TEXT' | 'LONG_TEXT']) return 'TOO_LONG';
   if (field.min !== undefined && length < field.min) return 'TOO_SHORT';
   if (field.max !== undefined && length > field.max) return 'TOO_LONG';
+  return null;
+}
+
+function textReason(field: DataField, text: string): DataValueReason | null {
+  const shape = textShapeReason(field, text);
+  if (shape !== null) return shape;
   if (field.pattern === undefined || ENGINES_DISAGREE.test(text)) return null;
   const expression = compilePattern(field.pattern);
   return expression === null || expression.test(text) ? null : 'PATTERN_MISMATCH';
@@ -145,17 +157,89 @@ export function dataValueReason(field: DataField, value: DataFormValue): DataVal
 }
 
 /**
- * A vee-validate rule for `field`: `true` for a value the platform keeps, else `message` for the
- * platform's reason.
+ * The pattern as a `regex` rule: the whole value, as the platform matches it, with the spaces the
+ * platform trims allowed around it. `undefined` for one JavaScript cannot compile.
  */
-export function dataRules(
+function patternRule(pattern: string): RegExp | undefined {
+  try {
+    return new RegExp(`^[${SPACE}]*(?:${pattern})[${SPACE}]*$`, 'u');
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The rules a field of `field`'s type is validated with: its constraints as the kit's rules, and for
+ * a number or a multiple choice one check of its own, which answers `message` for the platform's
+ * reason. A box (YES_NO) has none: unticked is an answer too.
+ */
+export function dataFieldRules(
   field: DataField,
   message: (reason: DataValueReason) => string
-): (value: unknown) => true | string {
-  return (value) => {
+): FieldRules | undefined {
+  const required = field.required ? { required: true } : {};
+  const own = (value: unknown): true | string => {
     const reason = dataValueReason(field, value as DataFormValue);
     return reason === null ? true : message(reason);
   };
+  switch (field.type) {
+    case 'TEXT':
+    case 'LONG_TEXT': {
+      // Its length is the platform's own check: the platform measures the text once trimmed, the
+      // kit's `min` and `max` (and the `maxlength` they set) as typed, which would refuse or cut
+      // off a value the platform keeps.
+      const shape = (value: unknown): true | string => {
+        const text = entryValueOf(field, value as DataFormValue);
+        const reason = text === null ? null : textShapeReason(field, text as string);
+        return reason === null ? true : message(reason);
+      };
+      const pattern = field.pattern === undefined ? undefined : patternRule(field.pattern);
+      // In the platform's order: there at all, then its shape and length, then its pattern.
+      return pattern === undefined ? [required, shape] : [required, shape, { regex: pattern }];
+    }
+    case 'NUMBER':
+    case 'DECIMAL':
+      // The kit's `min_value` cannot read a decimal comma, so the bounds are the platform's check.
+      return [required, own];
+    case 'SINGLE_CHOICE':
+      return { ...required, one_of: field.options.map((option) => option.key) };
+    case 'MULTIPLE_CHOICE':
+      // How many, and none twice: the kit's `min` and `max` measure each item, not the list.
+      return [{ ...required, one_of: field.options.map((option) => option.key) }, own];
+    case 'DATE':
+      // The date picker writes only a real day.
+      return field.required ? 'required' : undefined;
+    case 'YES_NO':
+      return undefined;
+  }
+}
+
+/** The platform's reason each kit rule stands for, so a refusal in the browser reads as the platform's. */
+const RULE_REASONS = {
+  required: 'REQUIRED',
+  regex: 'PATTERN_MISMATCH',
+  one_of: 'UNKNOWN_OPTION',
+} as const satisfies Record<string, DataValueReason>;
+
+/** A field's `ruleMessages`: each kit rule worded with the platform's reason, by `message`. */
+export function dataFieldMessages(
+  message: (reason: DataValueReason) => string
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(RULE_REASONS).map(([rule, reason]) => [rule, message(reason)])
+  );
+}
+
+/** The label's `ruleMessages`, worded with the platform's label reasons. */
+export function labelMessages(
+  message: (reason: DataLabelReason) => string
+): Record<string, string> {
+  return { required: message('REQUIRED'), max: message('LENGTH') };
+}
+
+/** The entry's label: needed when the type keeps many, and at most the platform's length. */
+export function labelRules(required: boolean): string {
+  return required ? `required|max:${LABEL_MAX}` : `max:${LABEL_MAX}`;
 }
 
 /** Why the platform would refuse an entry's label, or `null`. */

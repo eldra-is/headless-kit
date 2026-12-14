@@ -8,6 +8,7 @@ import { mountOptions } from '../../../test/support/mountBlock';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
 import type {
   StorefrontFormDefinition,
+  StorefrontFormField,
   StorefrontFormSubmitResult,
   StorefrontSource,
 } from '../../../app/storefront/types';
@@ -26,6 +27,7 @@ function withForms(options: {
   turnstileSiteKey?: string;
   successRedirect?: string;
   locale?: string;
+  fields?: StorefrontFormField[];
 }) {
   const base = createDemoStorefront({ formLocale: options.locale });
   return {
@@ -33,7 +35,11 @@ function withForms(options: {
     forms: {
       definition: (key: Parameters<StorefrontSource['forms']['definition']>[0]) => {
         const result = base.forms.definition(key);
-        if (options.turnstileSiteKey === undefined && options.successRedirect === undefined) {
+        if (
+          options.turnstileSiteKey === undefined &&
+          options.successRedirect === undefined &&
+          options.fields === undefined
+        ) {
           return result;
         }
         const { data } = result;
@@ -48,6 +54,7 @@ function withForms(options: {
                       ...data.value,
                       turnstileSiteKey: options.turnstileSiteKey ?? null,
                       successRedirect: options.successRedirect ?? null,
+                      ...(options.fields ? { fields: options.fields } : {}),
                     };
               },
             } as typeof data;
@@ -74,13 +81,15 @@ async function mountForm(
     turnstileSiteKey?: string;
     successRedirect?: string;
     locale?: string;
+    fields?: StorefrontFormField[];
   } = {}
 ) {
   const base = mountOptions({ entry: { id: 'e1', data } }, { locale: options.locale });
   const custom =
     options.submit ||
     options.turnstileSiteKey !== undefined ||
-    options.successRedirect !== undefined
+    options.successRedirect !== undefined ||
+    options.fields !== undefined
       ? { [STOREFRONT_KEY]: withForms(options) }
       : {};
   const wrapper = mount(Block, {
@@ -287,12 +296,14 @@ describe('form block', () => {
       expect(wrapper.text()).toContain('Use at least 10 characters.');
     });
 
-    it('clears a field’s error as soon as that field changes, so a retry is not gated', async () => {
+    it('clears a field’s error once the corrected field is left, and a retry is not gated', async () => {
       const send = ok();
       const wrapper = await mountForm(mock, { submit: send });
       await submit(wrapper);
       expect(wrapper.get('input[name="name"]').attributes('aria-invalid')).toBe('true');
       await wrapper.find('input[name="name"]').setValue('Anna');
+      await wrapper.find('input[name="name"]').trigger('blur');
+      await flushPromises();
       expect(wrapper.get('input[name="name"]').attributes('aria-invalid')).toBeUndefined();
       await wrapper.find('input[name="email"]').setValue('anna@example.is');
       await wrapper.find('textarea[name="message"]').setValue('A long enough message.');
@@ -359,6 +370,94 @@ describe('form block', () => {
     );
   });
 
+  describe('the definition’s rules, one test per kind', () => {
+    const answer = (extra: Partial<StorefrontFormField>): StorefrontFormField => ({
+      id: 'answer',
+      type: 'text',
+      required: false,
+      label: 'Answer',
+      ...extra,
+    });
+
+    it.each([
+      ['required', { required: true }, '', 'Answer is required.'],
+      ['email', { type: 'email' }, 'anna@', 'Enter a full email address'],
+      ['number', { type: 'number' }, 'twelve', enUS.form.invalidNumber],
+      ['url', { type: 'url' }, 'example.com', enUS.form.invalidUrl],
+      ['minLength', { validation: { minLength: 3 } }, ' ab ', 'Use at least 3 characters.'],
+      ['maxLength', { validation: { maxLength: 4 } }, 'abcdef', 'Use at most 4 characters.'],
+      ['pattern', { validation: { pattern: '[0-9]+' } }, 'abc', enUS.form.invalidFormat],
+    ] as const)(
+      '%s: refused once the field is left, the send blocked, no axe violations',
+      async (_kind, extra, typed, message) => {
+        const send = ok();
+        const wrapper = await mountForm(mock, {
+          submit: send,
+          fields: [answer(extra as Partial<StorefrontFormField>)],
+        });
+        const input = wrapper.get('input[name="answer"]');
+        await input.setValue(typed);
+        await input.trigger('blur');
+        await flushPromises();
+        expect(input.attributes('aria-invalid')).toBe('true');
+        expect(wrapper.text()).toContain(message);
+
+        await submit(wrapper);
+        expect(send).not.toHaveBeenCalled();
+        expect(await axe(wrapper.element)).toHaveNoViolations();
+      }
+    );
+
+    it('select: a required one with no answer is refused, the send blocked, no axe violations', async () => {
+      const send = ok();
+      const options = [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ];
+      const wrapper = await mountForm(mock, {
+        submit: send,
+        fields: [answer({ type: 'select', required: true, options })],
+      });
+      await submit(wrapper);
+      expect(send).not.toHaveBeenCalled();
+      expect(wrapper.text()).toContain('Answer is required.');
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
+    it('checkbox: a required box unticked again is refused once left, the send blocked', async () => {
+      const send = ok();
+      const wrapper = await mountForm(mock, {
+        submit: send,
+        fields: [answer({ type: 'checkbox', required: true, label: 'I agree' })],
+      });
+      const box = wrapper.get<HTMLInputElement>('input[type="checkbox"][name="answer"]');
+      await box.setValue(true);
+      await box.setValue(false);
+      await box.trigger('blur');
+      await flushPromises();
+      expect(wrapper.text()).toContain('Tick the box: I agree');
+
+      await submit(wrapper);
+      expect(send).not.toHaveBeenCalled();
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+
+      await box.setValue(true);
+      await submit(wrapper);
+      expect(send).toHaveBeenCalledWith('contact', { values: { answer: true } });
+    });
+
+    it('a valid answer with spaces around it is sent, as the platform trims it', async () => {
+      const send = ok();
+      const wrapper = await mountForm(mock, {
+        submit: send,
+        fields: [answer({ type: 'email', required: true, validation: { maxLength: 15 } })],
+      });
+      await wrapper.get('input[name="answer"]').setValue(' anna@example.is ');
+      await submit(wrapper);
+      expect(send).toHaveBeenCalledOnce();
+    });
+  });
+
   describe('submitting', () => {
     it('sends the values keyed by field id, with the honeypot only when something filled it', async () => {
       const send = ok();
@@ -399,7 +498,10 @@ describe('form block', () => {
       const wrapper = await mountForm(mock, { submit: send });
       await fillContact(wrapper);
       await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(send).toHaveBeenCalledOnce();
       await wrapper.find('form').trigger('submit');
+      await flushPromises();
       expect(send).toHaveBeenCalledOnce();
       release({ ok: true, pending: false });
       await flushPromises();
