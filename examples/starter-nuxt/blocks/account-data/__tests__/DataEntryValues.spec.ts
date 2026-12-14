@@ -16,15 +16,15 @@ const ENTRY: DataEntry = {
   id: 'data-all-fields',
   typeKey: 'all-fields',
   values: {
-    memberCode: { value: 'NW-2048' },
+    member_code: { value: 'NW-2048' },
     notes: { value: 'Allergic to wool.' },
     household: { value: 1200 },
-    shoeSize: { value: 41.5 },
-    contactTime: { value: 'evening' },
+    shoe_size: { value: 41.5 },
+    contact_time: { value: 'evening' },
     rooms: { value: ['living', 'office'] },
     birthday: { value: '1990-06-21' },
-    giftWrap: { value: false },
-    favouriteColour: { value: 'Teal' },
+    gift_wrap: { value: false },
+    favourite_colour: { value: 'Teal' },
   },
   sensitive: ['notes'],
   updatedAt: '2026-11-28T16:45:00Z',
@@ -47,14 +47,14 @@ describe('DataEntryValues', () => {
   it('writes each value as its type reads, in the order of the fields', () => {
     const wrapper = mountValues(ENTRY);
     expect(rows(wrapper)).toEqual({
-      memberCode: 'NW-2048',
+      member_code: 'NW-2048',
       notes: 'Allergic to wool.',
       household: '1,200',
-      shoeSize: '41.5',
-      contactTime: 'Evening',
+      shoe_size: '41.5',
+      contact_time: 'Evening',
       rooms: 'Living room, Home office',
       birthday: 'Jun 21, 1990',
-      giftWrap: enUS.account.data.no,
+      gift_wrap: enUS.account.data.no,
     });
     expect(wrapper.findAll('dt').map((dt) => dt.text())[0]).toBe('Member code');
   });
@@ -63,9 +63,9 @@ describe('DataEntryValues', () => {
     const wrapper = mountValues(ENTRY, ALL_FIELDS, 'is-IS');
     const values = rows(wrapper);
     expect(values.household).toBe('1.200');
-    expect(values.shoeSize).toBe('41,5');
+    expect(values.shoe_size).toBe('41,5');
     expect(values.birthday).toBe('21. jún. 1990');
-    expect(values.giftWrap).toBe(isIS.account.data.no);
+    expect(values.gift_wrap).toBe(isIS.account.data.no);
   });
 
   it('keeps the digits a decimal was given with', () => {
@@ -74,13 +74,13 @@ describe('DataEntryValues', () => {
         id: 'p',
         typeKey: 'prescription',
         label: 'Distance',
-        values: { rightSphere: { value: -0.75 }, examined: { value: '2026-03-14' } },
+        values: { right_sphere: { value: -0.75 }, examined: { value: '2026-03-14' } },
         sensitive: [],
         updatedAt: '',
       },
       PRESCRIPTION
     );
-    expect(rows(wrapper).rightSphere).toBe('-0.75');
+    expect(rows(wrapper).right_sphere).toBe('-0.75');
   });
 
   it('says a hidden value is hidden, and leaves out fields with no value', async () => {
@@ -89,14 +89,14 @@ describe('DataEntryValues', () => {
         id: 'p',
         typeKey: 'prescription',
         label: 'Reading',
-        values: { rightSphere: { hidden: true }, examined: { value: '2025-10-02' } },
-        sensitive: ['rightSphere', 'leftSphere', 'pupillaryDistance'],
+        values: { right_sphere: { hidden: true }, examined: { value: '2025-10-02' } },
+        sensitive: ['right_sphere', 'left_sphere', 'pupillary_distance'],
         updatedAt: '',
       },
       PRESCRIPTION
     );
-    expect(Object.keys(rows(wrapper))).toEqual(['rightSphere', 'examined']);
-    expect(rows(wrapper).rightSphere).toBe(enUS.account.data.hiddenValue);
+    expect(Object.keys(rows(wrapper))).toEqual(['right_sphere', 'examined']);
+    expect(rows(wrapper).right_sphere).toBe(enUS.account.data.hiddenValue);
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 

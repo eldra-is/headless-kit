@@ -19,7 +19,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
     entries: 'MANY',
     fields: [
       {
-        key: 'rightSphere',
+        key: 'right_sphere',
         type: 'DECIMAL',
         label: 'Right eye (SPH)',
         help: 'In dioptres, from your optician.',
@@ -30,7 +30,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
         max: 20,
       },
       {
-        key: 'leftSphere',
+        key: 'left_sphere',
         type: 'DECIMAL',
         label: 'Left eye (SPH)',
         required: false,
@@ -40,7 +40,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
         max: 20,
       },
       {
-        key: 'pupillaryDistance',
+        key: 'pupillary_distance',
         type: 'DECIMAL',
         label: 'Pupillary distance (mm)',
         required: false,
@@ -75,7 +75,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
     entries: 'ONE',
     fields: [
       {
-        key: 'memberCode',
+        key: 'member_code',
         type: 'TEXT',
         label: 'Member code',
         help: 'Two capital letters, a dash and four digits, like AB-1234.',
@@ -107,7 +107,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
         max: 12,
       },
       {
-        key: 'shoeSize',
+        key: 'shoe_size',
         type: 'DECIMAL',
         label: 'Shoe size (EU)',
         required: false,
@@ -117,7 +117,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
         max: 50.5,
       },
       {
-        key: 'contactTime',
+        key: 'contact_time',
         type: 'SINGLE_CHOICE',
         label: 'Best time to call',
         required: true,
@@ -154,7 +154,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
         options: [],
       },
       {
-        key: 'giftWrap',
+        key: 'gift_wrap',
         type: 'YES_NO',
         label: 'Gift wrap my orders',
         required: false,
@@ -166,7 +166,7 @@ export const DEMO_DATA_TYPES: DataType[] = [
 ];
 
 /** Fields the shop has retired since entries were kept: the entry holds the value, nobody sees it. */
-export const DEMO_RETIRED_FIELDS: Record<string, string[]> = { 'all-fields': ['favouriteColour'] };
+export const DEMO_RETIRED_FIELDS: Record<string, string[]> = { 'all-fields': ['favourite_colour'] };
 
 export const DEMO_CONSENT_NOTICE: ConsentNotice = {
   version: 'demo-1',
@@ -193,9 +193,9 @@ export function demoDataEntries(): StoredDataEntry[] {
       typeKey: 'prescription',
       label: 'Reading glasses',
       values: {
-        rightSphere: 1.25,
-        leftSphere: 1.5,
-        pupillaryDistance: 62,
+        right_sphere: 1.25,
+        left_sphere: 1.5,
+        pupillary_distance: 62,
         examined: '2025-10-02',
         notes: 'Anti-glare coating.',
       },
@@ -205,22 +205,22 @@ export function demoDataEntries(): StoredDataEntry[] {
       id: 'data-distance',
       typeKey: 'prescription',
       label: 'Distance glasses',
-      values: { rightSphere: -0.75, leftSphere: -1, examined: '2026-03-14' },
+      values: { right_sphere: -0.75, left_sphere: -1, examined: '2026-03-14' },
       updatedAt: '2026-03-16T11:20:00Z',
     },
     {
       id: 'data-all-fields',
       typeKey: 'all-fields',
       values: {
-        memberCode: 'NW-2048',
+        member_code: 'NW-2048',
         notes: 'Allergic to wool.',
         household: 3,
-        shoeSize: 41.5,
-        contactTime: 'evening',
+        shoe_size: 41.5,
+        contact_time: 'evening',
         rooms: ['living', 'office'],
         birthday: '1990-06-21',
-        giftWrap: true,
-        favouriteColour: 'Teal',
+        gift_wrap: true,
+        favourite_colour: 'Teal',
       },
       updatedAt: '2026-11-28T16:45:00Z',
     },

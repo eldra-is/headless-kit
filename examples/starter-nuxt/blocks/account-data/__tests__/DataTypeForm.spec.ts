@@ -21,14 +21,14 @@ const ALL_FIELDS_ENTRY: DataEntry = {
   id: 'data-all-fields',
   typeKey: 'all-fields',
   values: {
-    memberCode: { value: 'NW-2048' },
+    member_code: { value: 'NW-2048' },
     notes: { value: 'Allergic to wool.' },
     household: { value: 3 },
-    shoeSize: { value: 41.5 },
-    contactTime: { value: 'evening' },
+    shoe_size: { value: 41.5 },
+    contact_time: { value: 'evening' },
     rooms: { value: ['living', 'office'] },
     birthday: { value: '1990-06-21' },
-    giftWrap: { value: true },
+    gift_wrap: { value: true },
   },
   sensitive: ['notes'],
   updatedAt: '2026-11-28T16:45:00Z',
@@ -71,12 +71,12 @@ function submitted(wrapper: VueWrapper): unknown[] {
 describe('DataTypeForm: one control per field type, each checked as the platform checks it', () => {
   it('TEXT: a text field, refused when it misses its pattern', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
-    const input = wrapper.find<HTMLInputElement>('[data-data-field="memberCode"] input');
-    expect(input.attributes('name')).toBe('field-memberCode');
+    const input = wrapper.find<HTMLInputElement>('[data-data-field="member_code"] input');
+    expect(input.attributes('name')).toBe('field-member_code');
     expect(input.element.value).toBe('NW-2048');
     await input.setValue('nw-2048');
     await submit(wrapper);
-    expect(errorOf(wrapper, 'memberCode')).toBe(messages.errors.patternMismatch);
+    expect(errorOf(wrapper, 'member_code')).toBe(messages.errors.patternMismatch);
     expect(submitted(wrapper)).toEqual([]);
   });
 
@@ -103,34 +103,34 @@ describe('DataTypeForm: one control per field type, each checked as the platform
 
   it('DECIMAL: a decimal field that takes a comma, refused above its maximum', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
-    const input = wrapper.find('[data-data-field="shoeSize"] input');
+    const input = wrapper.find('[data-data-field="shoe_size"] input');
     expect(input.attributes('inputmode')).toBe('decimal');
     await input.setValue('51');
     await submit(wrapper);
-    expect(errorOf(wrapper, 'shoeSize')).toBe('Enter 50.5 or less.');
+    expect(errorOf(wrapper, 'shoe_size')).toBe('Enter 50.5 or less.');
     await input.setValue('42,5');
     await submit(wrapper);
-    expect(errorOf(wrapper, 'shoeSize')).toBeUndefined();
-    expect(submitted(wrapper)).toEqual([{ values: { shoeSize: 42.5 } }]);
+    expect(errorOf(wrapper, 'shoe_size')).toBeUndefined();
+    expect(submitted(wrapper)).toEqual([{ values: { shoe_size: 42.5 } }]);
   });
 
   it('DECIMAL that takes a negative keeps the full keyboard, which has a minus sign', () => {
     const wrapper = mountForm({ type: PRESCRIPTION });
-    expect(wrapper.find('[data-data-field="rightSphere"] input').attributes('inputmode')).toBe(
+    expect(wrapper.find('[data-data-field="right_sphere"] input').attributes('inputmode')).toBe(
       undefined
     );
   });
 
   it('SINGLE_CHOICE: radios, refused when a required one has no answer', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS });
-    const radios = wrapper.findAll('[data-data-field="contactTime"] input[type="radio"]');
+    const radios = wrapper.findAll('[data-data-field="contact_time"] input[type="radio"]');
     expect(radios.map((radio) => radio.attributes('value'))).toEqual([
       'morning',
       'afternoon',
       'evening',
     ]);
     await submit(wrapper);
-    expect(errorOf(wrapper, 'contactTime')).toBe(messages.errors.required);
+    expect(errorOf(wrapper, 'contact_time')).toBe(messages.errors.required);
   });
 
   it('SINGLE_CHOICE past six options: a select', async () => {
@@ -169,15 +169,15 @@ describe('DataTypeForm: one control per field type, each checked as the platform
   it('YES_NO: one box named by the field, sent as an answer either way', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
     const box = wrapper.find<HTMLInputElement>(
-      '[data-data-field="giftWrap"] input[type="checkbox"]'
+      '[data-data-field="gift_wrap"] input[type="checkbox"]'
     );
     expect(box.element.checked).toBe(true);
-    expect(wrapper.find('[data-data-field="giftWrap"] label').text()).toContain(
+    expect(wrapper.find('[data-data-field="gift_wrap"] label').text()).toContain(
       'Gift wrap my orders'
     );
     await box.setValue(false);
     await submit(wrapper);
-    expect(submitted(wrapper)).toEqual([{ values: { giftWrap: false } }]);
+    expect(submitted(wrapper)).toEqual([{ values: { gift_wrap: false } }]);
   });
 
   it('a MANY type asks for a name, refused when it is missing', async () => {
@@ -194,15 +194,15 @@ describe("DataTypeForm: the platform's refusals", () => {
       type: ALL_FIELDS,
       entry: ALL_FIELDS_ENTRY,
       serverErrors: {
-        memberCode: 'PATTERN_MISMATCH',
-        shoeSize: 'ABOVE_MAX',
+        member_code: 'PATTERN_MISMATCH',
+        shoe_size: 'ABOVE_MAX',
         rooms: 'TOO_FEW',
-        favouriteColour: 'RETIRED',
+        favourite_colour: 'RETIRED',
       },
     });
     await settle();
-    expect(errorOf(wrapper, 'memberCode')).toBe(messages.errors.patternMismatch);
-    expect(errorOf(wrapper, 'shoeSize')).toBe('Enter 50.5 or less.');
+    expect(errorOf(wrapper, 'member_code')).toBe(messages.errors.patternMismatch);
+    expect(errorOf(wrapper, 'shoe_size')).toBe('Enter 50.5 or less.');
     expect(errorOf(wrapper, 'rooms')).toBe('Choose at least 2.');
     expect(wrapper.find('[role="alert"]').text()).toBe(messages.otherErrors);
     expect(await axe(wrapper.element)).toHaveNoViolations();
@@ -221,23 +221,23 @@ describe('DataTypeForm: what a save sends', () => {
     typeKey: 'prescription',
     label: 'Reading glasses',
     values: {
-      rightSphere: { hidden: true },
-      leftSphere: { hidden: true },
+      right_sphere: { hidden: true },
+      left_sphere: { hidden: true },
       examined: { value: '2025-10-02' },
       notes: { value: 'Anti-glare coating.' },
     },
-    sensitive: ['rightSphere', 'leftSphere', 'pupillaryDistance'],
+    sensitive: ['right_sphere', 'left_sphere', 'pupillary_distance'],
     updatedAt: '2025-10-04T09:00:00Z',
   };
 
   it('never sends a hidden private value, and sends only what changed (Review Focus 5)', async () => {
     const wrapper = mountForm({ type: PRESCRIPTION, entry: STALE, revealed: false });
-    const hidden = wrapper.find('[data-data-field="rightSphere"]');
+    const hidden = wrapper.find('[data-data-field="right_sphere"]');
     expect(hidden.attributes('data-data-field-locked')).toBeDefined();
     expect(hidden.text()).toContain(messages.hiddenValue);
     expect(hidden.find('input').exists()).toBe(false);
     // An empty private field cannot be filled on an old sign-in either.
-    expect(wrapper.find('[data-data-field="pupillaryDistance"]').text()).toContain(
+    expect(wrapper.find('[data-data-field="pupillary_distance"]').text()).toContain(
       messages.lockedValue
     );
 
@@ -248,7 +248,7 @@ describe('DataTypeForm: what a save sends', () => {
 
   it('sends an emptied value as null, and nothing for one written another way', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS, entry: ALL_FIELDS_ENTRY });
-    await wrapper.find('[data-data-field="shoeSize"] input').setValue('41.50');
+    await wrapper.find('[data-data-field="shoe_size"] input').setValue('41.50');
     await wrapper.find('[data-data-field="household"] input').setValue('');
     await submit(wrapper);
     expect(submitted(wrapper)).toEqual([{ values: { household: null } }]);
@@ -256,8 +256,8 @@ describe('DataTypeForm: what a save sends', () => {
 
   it('sends every value given for a new entry, with its name', async () => {
     const wrapper = mountForm({ type: ALL_FIELDS });
-    await wrapper.find('[data-data-field="memberCode"] input').setValue(' AB-1234 ');
-    await wrapper.find('[data-data-field="contactTime"] input[value="morning"]').setValue(true);
+    await wrapper.find('[data-data-field="member_code"] input').setValue(' AB-1234 ');
+    await wrapper.find('[data-data-field="contact_time"] input[value="morning"]').setValue(true);
     const rooms = wrapper.findAll('[data-data-field="rooms"] input[type="checkbox"]');
     await rooms[3]!.setValue(true);
     await rooms[0]!.setValue(true);
@@ -265,10 +265,10 @@ describe('DataTypeForm: what a save sends', () => {
     expect(submitted(wrapper)).toEqual([
       {
         values: {
-          memberCode: 'AB-1234',
-          contactTime: 'morning',
+          member_code: 'AB-1234',
+          contact_time: 'morning',
           rooms: ['living', 'office'],
-          giftWrap: false,
+          gift_wrap: false,
         },
       },
     ]);
@@ -336,7 +336,7 @@ describe('DataTypeForm: accessibility', () => {
   it('has no axe violations with every field in error', async () => {
     const wrapper = mountForm({ type: PRESCRIPTION });
     await submit(wrapper);
-    expect(errorOf(wrapper, 'rightSphere')).toBe(messages.errors.required);
+    expect(errorOf(wrapper, 'right_sphere')).toBe(messages.errors.required);
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 

@@ -460,15 +460,15 @@ describe('the demo account’s saved data', () => {
     expect(Object.keys(one.values).every((key) => known.has(key))).toBe(true);
     // The retired field still holds a value: giving it a new one is refused, clearing it is not.
     await expect(
-      account.saveDataEntry(one.id, 'all-fields', { values: { favouriteColour: 'Teal' } })
+      account.saveDataEntry(one.id, 'all-fields', { values: { favourite_colour: 'Teal' } })
     ).resolves.toMatchObject({
       ok: false,
       reason: 'invalid',
       errorId: 'DATA_TYPE_VALUES_INVALID',
-      fields: { favouriteColour: 'RETIRED' },
+      fields: { favourite_colour: 'RETIRED' },
     });
     await expect(
-      account.saveDataEntry(one.id, 'all-fields', { values: { favouriteColour: null } })
+      account.saveDataEntry(one.id, 'all-fields', { values: { favourite_colour: null } })
     ).resolves.toMatchObject({ ok: true });
   });
 
@@ -495,7 +495,7 @@ describe('the demo account’s saved data', () => {
     }
     await expect(
       account.saveDataEntry(glasses.id, 'prescription', {
-        values: { rightSphere: '-1.5' },
+        values: { right_sphere: '-1.5' },
         consent: { noticeVersion: 'demo-1' },
       })
     ).resolves.toMatchObject({ ok: false, reason: 'reauth', errorId: 'SHOP_REAUTH_REQUIRED' });
@@ -509,7 +509,10 @@ describe('the demo account’s saved data', () => {
     const account = await demo();
     const notice = await account.dataConsentNotice();
     if (!notice.ok) throw new Error('no notice');
-    const input = { label: 'Sunglasses', values: { rightSphere: '-2.25', examined: '2026-11-30' } };
+    const input = {
+      label: 'Sunglasses',
+      values: { right_sphere: '-2.25', examined: '2026-11-30' },
+    };
 
     await expect(account.saveDataEntry(null, 'prescription', input)).resolves.toMatchObject({
       ok: false,
@@ -532,7 +535,7 @@ describe('the demo account’s saved data', () => {
       data: {
         typeKey: 'prescription',
         label: 'Sunglasses',
-        values: { rightSphere: { value: -2.25 } },
+        values: { right_sphere: { value: -2.25 } },
       },
     });
   });
@@ -542,7 +545,7 @@ describe('the demo account’s saved data', () => {
     await expect(
       account.saveDataEntry(null, 'prescription', {
         label: 'Spare',
-        values: { rightSphere: '-1' },
+        values: { right_sphere: '-1' },
         consent: { noticeVersion: 'demo-1' },
       })
     ).resolves.toMatchObject({
@@ -561,7 +564,7 @@ describe('the demo account’s saved data', () => {
     });
     await expect(
       account.saveDataEntry('data-all-fields', 'all-fields', {
-        values: { household: 'three', shoeSize: '42,5' },
+        values: { household: 'three', shoe_size: '42,5' },
       })
     ).resolves.toEqual({
       ok: false,
@@ -582,7 +585,7 @@ describe('the demo account’s saved data', () => {
     });
     if (!changed.ok) throw new Error('not saved');
     expect(changed.data.values.notes).toBeUndefined();
-    expect(changed.data.values.rightSphere).toEqual(glasses.values.rightSphere);
+    expect(changed.data.values.right_sphere).toEqual(glasses.values.right_sphere);
 
     await expect(account.removeDataEntry(glasses.id)).resolves.toEqual({ ok: true, data: null });
     await expect(account.removeDataEntry(glasses.id)).resolves.toMatchObject({
@@ -606,12 +609,12 @@ describe('the demo account’s saved data', () => {
     const account = await demo();
     const first = await account.saveDataEntry(null, 'prescription', {
       label: 'Spare',
-      values: { rightSphere: '1', examined: '2026-01-05' },
+      values: { right_sphere: '1', examined: '2026-01-05' },
       consent: { noticeVersion: 'demo-1' },
     });
     const second = await account.saveDataEntry(null, 'prescription', {
       label: 'Sports',
-      values: { rightSphere: '1', examined: '2026-02-05' },
+      values: { right_sphere: '1', examined: '2026-02-05' },
       consent: { noticeVersion: 'demo-1' },
     });
     expect(first).toMatchObject({ ok: true, data: { id: 'data-prescription-1' } });

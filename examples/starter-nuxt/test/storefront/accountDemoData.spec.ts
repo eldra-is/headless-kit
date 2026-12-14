@@ -4,6 +4,8 @@ import {
   checkDataValue,
   checkDataValues,
   DEMO_DATA_TYPES,
+  DEMO_RETIRED_FIELDS,
+  demoDataEntries,
 } from '../../app/storefront/accountDemoData';
 import type { DataEntryValue, DataField } from '../../app/storefront/dataTypes';
 
@@ -19,9 +21,31 @@ function expectChecks(key: string, cases: Array<[DataEntryValue, { value: unknow
   }
 }
 
+describe('the demo keys are keys the shop would take', () => {
+  // web-studio-core `internal/modules/customer/service/data_type_definition.go`: a type copied from
+  // the demo into Studio must not be refused there.
+  const TYPE_KEY = /^[a-z][a-z0-9_-]{0,39}$/;
+  const FIELD_KEY = /^[a-z][a-z0-9_]{0,39}$/;
+  const OPTION_KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+  it('every type, field and option key matches the shop’s pattern', () => {
+    for (const type of DEMO_DATA_TYPES) {
+      expect(type.key, type.key).toMatch(TYPE_KEY);
+      for (const field of type.fields) {
+        expect(field.key, `${type.key}.${field.key}`).toMatch(FIELD_KEY);
+        for (const option of field.options) expect(option.key, option.key).toMatch(OPTION_KEY);
+      }
+    }
+    for (const key of Object.values(DEMO_RETIRED_FIELDS).flat()) expect(key).toMatch(FIELD_KEY);
+    for (const entry of demoDataEntries()) {
+      for (const key of Object.keys(entry.values)) expect(key, entry.id).toMatch(FIELD_KEY);
+    }
+  });
+});
+
 describe('the demo checks a value as the shop does', () => {
   it('a text: its length, its pattern matched whole, one line', () => {
-    expectChecks('memberCode', [
+    expectChecks('member_code', [
       ['  AB-1234 ', { value: 'AB-1234' }],
       ['AB-12', 'TOO_SHORT'],
       ['AB-12345', 'TOO_LONG'],
@@ -77,7 +101,7 @@ describe('the demo checks a value as the shop does', () => {
   });
 
   it('a decimal: a comma read as a point, within its bounds', () => {
-    expectChecks('shoeSize', [
+    expectChecks('shoe_size', [
       ['42,5', { value: 42.5 }],
       [50.5, { value: 50.5 }],
       ['29,5', 'BELOW_MIN'],
@@ -88,7 +112,7 @@ describe('the demo checks a value as the shop does', () => {
   });
 
   it('a single choice: one of its options', () => {
-    expectChecks('contactTime', [
+    expectChecks('contact_time', [
       ['evening', { value: 'evening' }],
       ['noon', 'UNKNOWN_OPTION'],
       [['evening'], 'WRONG_TYPE'],
@@ -120,7 +144,7 @@ describe('the demo checks a value as the shop does', () => {
   });
 
   it('a yes or no: a boolean, never a word', () => {
-    expectChecks('giftWrap', [
+    expectChecks('gift_wrap', [
       [false, { value: false }],
       ['yes', 'WRONG_TYPE'],
       [1, 'WRONG_TYPE'],
@@ -129,20 +153,20 @@ describe('the demo checks a value as the shop does', () => {
 });
 
 describe('the demo checks a save as the shop does', () => {
-  const stored = { memberCode: 'NW-2048', contactTime: 'evening', favouriteColour: 'Teal' };
+  const stored = { member_code: 'NW-2048', contact_time: 'evening', favourite_colour: 'Teal' };
 
   it('names an unknown field, a retired field given a value and a required one left empty', () => {
     expect(
-      checkDataValues(ALL, stored, { shoe: '42', favouriteColour: 'Red', memberCode: null })
+      checkDataValues(ALL, stored, { shoe: '42', favourite_colour: 'Red', member_code: null })
     ).toEqual({
-      refused: { shoe: 'UNKNOWN_FIELD', favouriteColour: 'RETIRED', memberCode: 'REQUIRED' },
+      refused: { shoe: 'UNKNOWN_FIELD', favourite_colour: 'RETIRED', member_code: 'REQUIRED' },
     });
   });
 
   it('keeps what it was not given, clears a null and keeps the values as the shop does', () => {
     expect(
-      checkDataValues(ALL, stored, { favouriteColour: null, shoeSize: '41,5', household: null })
-    ).toEqual({ values: { memberCode: 'NW-2048', contactTime: 'evening', shoeSize: 41.5 } });
+      checkDataValues(ALL, stored, { favourite_colour: null, shoe_size: '41,5', household: null })
+    ).toEqual({ values: { member_code: 'NW-2048', contact_time: 'evening', shoe_size: 41.5 } });
   });
 
   it('answers every refused field at once, the way the gateway does', async () => {
@@ -151,11 +175,11 @@ describe('the demo checks a save as the shop does', () => {
     await expect(
       account.saveDataEntry('data-all-fields', 'all-fields', {
         values: {
-          memberCode: 'AB-12',
+          member_code: 'AB-12',
           household: 20,
           rooms: ['living'],
           birthday: '2026-13-01',
-          contactTime: 'noon',
+          contact_time: 'noon',
         },
       })
     ).resolves.toEqual({
@@ -163,11 +187,11 @@ describe('the demo checks a save as the shop does', () => {
       reason: 'invalid',
       errorId: 'DATA_TYPE_VALUES_INVALID',
       fields: {
-        memberCode: 'TOO_SHORT',
+        member_code: 'TOO_SHORT',
         household: 'ABOVE_MAX',
         rooms: 'TOO_FEW',
         birthday: 'INVALID_DATE',
-        contactTime: 'UNKNOWN_OPTION',
+        contact_time: 'UNKNOWN_OPTION',
       },
     });
   });
