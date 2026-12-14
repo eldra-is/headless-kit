@@ -488,7 +488,7 @@ export interface EldraClient {
    * without `DATA_TYPES`.
    */
   dataTypes(
-    usedOn?: 'PRODUCTS' | 'ACCOUNTS' | 'REGISTRATION',
+    usedOn?: EldraDataTypeListOptions['usedOn'],
     locale?: string,
     context?: EldraRequestContext
   ): Promise<EldraDataTypeList>;
@@ -884,7 +884,7 @@ export interface EldraProblemErrors {
   ACCOUNT_ADDRESS_LIMIT: { limit: number };
   ACCOUNT_FAVOURITE_LIMIT: { limit: number };
   DATA_ENTRY_LIMIT_REACHED: { limit: number };
-  DATA_TYPE_VALUES_INVALID: { fields: string[] };
+  DATA_TYPE_VALUES_INVALID: { fields: Record<string, string> };
   DATA_ENTRY_LABEL_INVALID: { reason: 'REQUIRED' | 'LENGTH' };
 }
 

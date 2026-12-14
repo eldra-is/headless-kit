@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   createEldraAccountSession,
   createEldraClient,
@@ -663,5 +663,21 @@ describe('withCheckoutHandoff', () => {
 
   it('works on a relative link', () => {
     expect(withCheckoutHandoff('/checkout/demo-cart', 'h-1')).toBe('/checkout/demo-cart#h=h-1');
+  });
+});
+
+describe('typed refusals of the data entries', () => {
+  it('types errors by each DATA_* id', () => {
+    const error: unknown = null;
+    if (isEldraError(error, 'DATA_TYPE_VALUES_INVALID')) {
+      expectTypeOf(error.errors?.fields).toEqualTypeOf<Record<string, string> | undefined>();
+    }
+    if (isEldraError(error, 'DATA_ENTRY_LIMIT_REACHED')) {
+      expectTypeOf(error.errors?.limit).toEqualTypeOf<number | undefined>();
+    }
+    if (isEldraError(error, 'DATA_ENTRY_LABEL_INVALID')) {
+      expectTypeOf(error.errors?.reason).toEqualTypeOf<'REQUIRED' | 'LENGTH' | undefined>();
+    }
+    expect(true).toBe(true);
   });
 });
