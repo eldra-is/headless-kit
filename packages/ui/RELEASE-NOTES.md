@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.46](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.45...ui-v0.3.46) (2026-12-14)
+
+
+### Features
+
+* **ui:** WS-2047 DatePicker takes region, the format dates are typed in, apart from locale's month names ([#303](https://github.com/eldra-is/headless-kit/issues/303)) ([7614cfd](https://github.com/eldra-is/headless-kit/commit/7614cfd2b40c2f2b5689455c54831c0119f49415))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.20
+
 ## [0.3.45](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.44...ui-v0.3.45) (2026-12-14)
 
 
