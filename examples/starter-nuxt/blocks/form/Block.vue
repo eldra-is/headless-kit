@@ -477,6 +477,7 @@ const successTitle = computed(
                   :id="fieldId(field.id)"
                   :label="field.label"
                   :optional="!field.required && form.fields.length > 1"
+                  :required-mark="field.required"
                   :full="field.type === 'textarea'"
                   :error="errors[field.id]"
                   :classes="fieldWrapperClasses"

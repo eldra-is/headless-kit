@@ -490,8 +490,10 @@ const successText = computed(() => data.value.successText || t('contact.successT
                 </template>
 
                 <template #default="{ errors }">
+                  <!-- Marked here, not only from the rules, so the prerendered HTML carries the `*`. -->
                   <FieldWrapper
                     :id="nameFieldId"
+                    required-mark
                     :label="t('contact.nameLabel')"
                     :error="errors.name"
                   >
@@ -505,6 +507,7 @@ const successText = computed(() => data.value.successText || t('contact.successT
 
                   <FieldWrapper
                     :id="emailFieldId"
+                    required-mark
                     :label="t('contact.emailFieldLabel')"
                     :error="errors.email"
                   >
@@ -539,6 +542,7 @@ const successText = computed(() => data.value.successText || t('contact.successT
 
                   <FieldWrapper
                     :id="messageFieldId"
+                    required-mark
                     :label="t('contact.messageLabel')"
                     full
                     :error="errors.message"
