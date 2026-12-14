@@ -56,11 +56,12 @@ export function parseText(
     return { date, time: isoTime };
   }
   let time: TimeOfDay | undefined;
-  const t = /\s+(\d{1,2}):(\d{2})$/.exec(rest);
-  if (t) {
-    time = { hour: Number(t[1]), minute: Number(t[2]) };
+  const at = rest.search(/\s\d{1,2}:\d{2}$/);
+  if (at !== -1) {
+    const [hour, minute] = rest.slice(at + 1).split(':');
+    time = { hour: Number(hour), minute: Number(minute) };
     if (time.hour > 23 || time.minute > 59) return null;
-    rest = rest.slice(0, t.index);
+    rest = rest.slice(0, at).trimEnd();
   }
   const pieces = rest.split(/[./\-\s]+/).filter(Boolean);
   if (pieces.length !== 3 || !pieces.every((p) => /^\d+$/.test(p))) return null;

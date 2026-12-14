@@ -31,6 +31,16 @@ describe('formatText', () => {
 });
 
 describe('parseText', () => {
+  it('reads a time after several spaces and answers a long whitespace run at once', () => {
+    expect(parseText('13.12.2026   09:05', 'is-IS')).toEqual({
+      date: d(2026, 12, 13),
+      time: { hour: 9, minute: 5 },
+    });
+    const started = performance.now();
+    expect(parseText(`1${'\t'.repeat(50_000)}1`, 'is-IS')).toBeNull();
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it('reads Icelandic order, even on an English browser locale string', () => {
     expect(parseText('13.12.2026', 'is-IS')?.date).toEqual(d(2026, 12, 13));
   });
