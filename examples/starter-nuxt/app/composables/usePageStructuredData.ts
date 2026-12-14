@@ -59,14 +59,18 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
       ? storefront.catalog.offers(ref(catalogSlug), offered).data
       : ref(null);
   const category = storefront.catalog.category(ref(kind === 'category' ? categoryPath : null)).data;
+  // The ItemList uses the items only: read without facets (WS-2057), so in another currency than the
+  // build's the page's live values cover it and it is not read again on every load and navigation.
   const items =
     kind === 'collection' && catalogSlug !== null
       ? storefront.catalog.collectionProducts(
           ref({ slug: catalogSlug }),
-          ref({ page: 1, pageSize: ITEM_LIST_SIZE })
+          ref({ page: 1, pageSize: ITEM_LIST_SIZE, facets: false })
         ).data
       : kind === 'category' && categoryPath !== null
-        ? storefront.catalog.products(ref({ page: 1, pageSize: ITEM_LIST_SIZE, categoryPath })).data
+        ? storefront.catalog.products(
+            ref({ page: 1, pageSize: ITEM_LIST_SIZE, categoryPath, facets: false })
+          ).data
         : ref(null);
 
   const origin = siteOrigin(profile.siteUrl);

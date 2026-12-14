@@ -889,6 +889,20 @@ describe('createGatewayStorefront', () => {
     }
   });
 
+  it('reads a list without facets when asked, for a reader that uses only the items (WS-2057)', async () => {
+    const calls = recordingClient();
+    const storefront = createGatewayStorefront(calls.client, { route: fakeRoute() });
+    const collection = ref<StorefrontCollectionSelector | null>({ slug: 'winter-knitwear' });
+    storefront.catalog.collectionProducts(
+      collection,
+      ref({ page: 1, pageSize: 24, facets: false })
+    );
+    await settle();
+    expect(calls.collectionProductQueries).toEqual([
+      { page: 1, pageSize: 24, sort: undefined, facets: false },
+    ]);
+  });
+
   it('collectionProducts resolves nothing — never an error — for an id the gateway cannot match', async () => {
     // A gateway that ignores the filter token answers with some other
     // collection; matching the id back is what keeps that from loading the
