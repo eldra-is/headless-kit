@@ -240,6 +240,8 @@ describe('add to cart feedback', () => {
     expect(addToCart(wrapper).attributes('aria-busy')).toBeUndefined();
 
     await wrapper.get('form').trigger('submit');
+    // The form validates before it submits, so the add starts a tick later.
+    await flushPromises();
 
     expect(addToCart(wrapper).find('[data-part="spinner"]').exists()).toBe(true);
     expect(addToCart(wrapper).attributes('aria-busy')).toBe('true');
@@ -295,6 +297,20 @@ describe('add to cart feedback', () => {
     // Nothing was learned about stock, so nothing about stock changes.
     expect(statusLine(wrapper).text()).toContain('In stock, ready to ship');
     expect(addToCart(wrapper).text()).toContain('Add to cart · $96.00');
+  });
+
+  it('adds what the buy form holds: the chosen variant and the quantity on the stepper', async () => {
+    const storefront = storefrontWith({ inventory: 5 });
+    const add = vi.spyOn(storefront.cart, 'add');
+    const wrapper = await mountReady({ ...mock, lowStockThreshold: 'off' }, { storefront });
+    await wrapper.get('[data-part="increase"]').trigger('click');
+    await wrapper.get('[data-part="increase"]').trigger('click');
+    expect(wrapper.get('[role="spinbutton"]').attributes('aria-valuenow')).toBe('3');
+
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(add).toHaveBeenCalledOnce();
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 3 });
   });
 
   it('reports a request that never reached the gateway the same generic way', async () => {
@@ -1278,7 +1294,7 @@ describe('product-detail block', () => {
       const button = addToCart(wrapper);
       button.element.focus();
       await wrapper.get('form').trigger('submit');
-      await nextTick();
+      await flushPromises();
       return button;
     }
 
