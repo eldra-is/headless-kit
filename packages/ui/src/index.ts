@@ -25,6 +25,8 @@ export { default as Container } from './components/container/Container.vue';
 export { default as ContentCard } from './components/card/ContentCard.vue';
 export { default as CurrencyInput } from './components/currency-input/CurrencyInput.vue';
 export { default as CurrencyPicker } from './components/currency-picker/CurrencyPicker.vue';
+export { default as DateCalendar } from './components/date-picker/DateCalendar.vue';
+export { default as DatePicker } from './components/date-picker/DatePicker.vue';
 export { default as Dialog } from './components/dialog/Dialog.vue';
 export { default as Drawer } from './components/drawer/Drawer.vue';
 export { default as EditorPlaceholder } from './components/empty-state/EditorPlaceholder.vue';
@@ -141,6 +143,17 @@ export type {
   ButtonSpinnerPlacement,
   ButtonVariant,
 } from './components/button/types';
+export type {
+  CalendarDateRange,
+  DateCalendarPart,
+  DateCalendarProps,
+  DatePickerInvalidReason,
+  DatePickerPart,
+  DatePickerProps,
+  DateRangeValue,
+  DateValue,
+  TimeOfDay,
+} from './components/date-picker/types';
 export type {
   CarouselControls,
   CarouselPart,
@@ -622,6 +635,15 @@ export { zoomSizes } from './utils/sizes';
 // spelled-out month, a weekday, two-digit parts), so a caller can restyle the output without
 // reaching for `Intl.DateTimeFormat` itself and losing those guards.
 export { formatDate, type FormatDateOptions } from './utils/date';
+// `DatePicker`'s reading and writing of a typed date: the locale's order (`13.12.2026` in
+// Icelandic, `12/13/2026` in English), `.`, `/`, `-` or a space between, a two-digit year as 20xx,
+// a pasted ISO date in any locale, and an optional `HH:mm` after. For a validation rule that has to
+// agree with the field about what a typed date is.
+export {
+  formatText as formatDateText,
+  parseText as parseDateText,
+  type CalendarDate,
+} from './components/date-picker/dateText';
 // `Rating`'s own rounding/star-fill rules, pulled out for a consumer building a rating display of
 // their own (or a custom `Rating` slot) that still rounds to the nearest half star the same way.
 export { ratingStarStates, roundRatingToHalf, type RatingStarState } from './utils/rating';

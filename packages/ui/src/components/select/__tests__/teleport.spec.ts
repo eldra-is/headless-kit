@@ -112,12 +112,12 @@ describe('the popover panels are teleported out of their control', () => {
     expect(panel.element.parentElement).toBe(document.body);
   });
 
-  it('positions it against the viewport, since it no longer shares a frame with its control', async () => {
+  it('positions it in the document once placed, so the page scrolls it with its control', async () => {
     const wrapper = mountSelect();
     await press(triggerOf(wrapper));
     const panel = panelOf(wrapper.find('[data-part="trigger"]').element);
 
-    expect(panel.attributes('style')).toContain('position: fixed');
+    expect(panel.attributes('style')).toContain('position: absolute');
     // Unchanged by the move: the width floor and the entrance the keyframes read.
     expect(panel.attributes('style')).toContain('min-width');
     expect(panel.attributes('style')).toContain('--eldra-popover-origin');

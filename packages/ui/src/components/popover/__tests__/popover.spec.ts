@@ -277,7 +277,8 @@ describe('teleport target rules', () => {
     const panel = panelOf(trigger);
     expect(panel.element.parentElement).toBe(document.body);
     expect(wrapper.element.contains(panel.element)).toBe(false);
-    expect(panel.attributes('style')).toContain('position: fixed');
+    // In the document, once positioned, so the page's scrolling carries it with its trigger.
+    expect(panel.attributes('style')).toContain('position: absolute');
   });
 
   it('keeps the panel in place, positioned absolutely, under teleport: false', async () => {

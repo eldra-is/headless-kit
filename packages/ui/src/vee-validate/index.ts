@@ -1,4 +1,4 @@
-// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form` and the fourteen `Field*`
+// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form` and the fifteen `Field*`
 // components.
 //
 // This directory is the **only** place in the package that may import `vee-validate`. The root
@@ -17,6 +17,7 @@ export { default as FieldAutocomplete } from './FieldAutocomplete.vue';
 export { default as FieldCheckbox } from './FieldCheckbox.vue';
 export { default as FieldCheckboxGroup } from './FieldCheckboxGroup.vue';
 export { default as FieldCurrencyInput } from './FieldCurrencyInput.vue';
+export { default as FieldDatePicker } from './FieldDatePicker.vue';
 export { default as FieldInput } from './FieldInput.vue';
 export { default as FieldMultiSelect } from './FieldMultiSelect.vue';
 export { default as FieldQuantityStepper } from './FieldQuantityStepper.vue';
@@ -36,6 +37,7 @@ export type {
   FieldCheckboxGroupProps,
   FieldCheckboxProps,
   FieldCurrencyInputProps,
+  FieldDatePickerProps,
   FieldInputProps,
   FieldMultiSelectProps,
   FieldQuantityStepperProps,
@@ -53,7 +55,7 @@ export type {
 } from './types';
 
 /**
- * The building block the fourteen `Field*` components are made of, exported so a consumer wrapping a
+ * The building block the fifteen `Field*` components are made of, exported so a consumer wrapping a
  * control this package does not ship — or one of its own — binds it the same way: the value, the
  * message shown at the field's own moments (blur, submit, and the two opt-in ones), the `id` the
  * error summary links to, and the server error that clears when the value changes.

@@ -1,11 +1,14 @@
 import {
   autoUpdate,
   flip,
+  limitShift,
   offset,
   shift,
   size,
   useFloating as useFloatingUi,
+  type Boundary,
   type Middleware,
+  type MiddlewareState,
   type Placement,
   type ReferenceElement,
 } from '@floating-ui/vue';
@@ -67,18 +70,29 @@ export interface UseFloatingOptions {
   /** Override the flipping that the placement implies: on for `auto`, off for `above`. */
   flip?: boolean;
   /**
-   * Which coordinate space the returned `top`/`left` are in, and the `position` they come with.
-   * Default `'absolute'` — the panel is positioned against its nearest positioned ancestor, which
-   * is what a panel rendered inside its own control needs.
-   *
-   * `'fixed'` is for a panel that has been moved out of the control's subtree (a `<Teleport>` to
-   * `body`): coordinates are then relative to the **viewport**, so nothing between the control and
-   * the page root — a scrolled column, a transformed card — can shift the panel off its trigger.
-   * `autoUpdate` keeps it aligned either way: it observes every scrollable ancestor of the
-   * reference (`ancestorScroll`), the window (`ancestorResize`), and both elements' own sizes,
-   * so a panel fixed to the viewport still follows a trigger that scrolls under it.
+   * Keep a panel taller (or wider) than the room on either side of the reference inside the
+   * viewport, by sliding it along the other axis too, over the reference if it has to, but never
+   * off it: once the reference scrolls away the panel goes with it. Default
+   * `false`: only the main axis is kept in view, so such a panel runs off the edge. A calendar in a
+   * centred dialog on a short screen is what this is for. Followed when a ref or getter.
    */
-  strategy?: 'absolute' | 'fixed';
+  keepInView?: MaybeRefOrGetter<boolean | undefined>;
+  /**
+   * Which coordinate space the returned `top`/`left` are in, and the `position` they come with.
+   * Default `'absolute'` — the panel is positioned against its nearest positioned ancestor: its
+   * own control's box, or the document for a panel teleported to `body`, which the page's own
+   * scrolling then carries along with its trigger on the compositor.
+   *
+   * `'fixed'` puts coordinates relative to the **viewport**, for a panel in a box that does not
+   * scroll with the page (a top-layer `<dialog>`) and would clip an absolute one. A fixed panel is
+   * moved only when the scroll event arrives, a frame or more behind the painted page, so it
+   * trails a trigger the page scrolls. `autoUpdate` keeps it aligned either way: it observes every
+   * scrollable ancestor of the reference (`ancestorScroll`), the window (`ancestorResize`), and
+   * both elements' own sizes. Followed when a ref or getter.
+   */
+  strategy?: MaybeRefOrGetter<'absolute' | 'fixed' | undefined>;
+  /** Whether the panel is open, so `isPositioned` starts again at `false` on every opening. */
+  open?: MaybeRefOrGetter<boolean | undefined>;
 }
 
 export interface UseFloatingReturn {
@@ -91,6 +105,8 @@ export interface UseFloatingReturn {
   placement: ComputedRef<string>;
   /** Reposition now. Positions are kept current automatically while both elements are mounted. */
   update(): void;
+  /** Whether a position has been computed since the panel (last) opened. */
+  isPositioned: Readonly<Ref<boolean>>;
 }
 
 /** What each of the spec's two named placements means to `@floating-ui/dom`. */
@@ -110,6 +126,27 @@ const RESOLVED: Record<FloatingPlacement, { placement: Placement; flip: boolean 
   'right-start': { placement: 'right-start', flip: true },
   'right-end': { placement: 'right-end', flip: true },
 };
+
+const TOP_LAYER = ':modal, :popover-open';
+
+/**
+ * The top-layer element (a modal `<dialog>`, an open popover) the panel is drawn in, if any.
+ *
+ * A top-layer element covers the viewport whatever its DOM ancestors are, but Floating UI's default
+ * boundary still walks those ancestors: a modal opened from a clipped, transformed card far down a
+ * long page measured that card, and the panel was pushed thousands of pixels off its field.
+ */
+function boundaryOf(floating: HTMLElement): Boundary {
+  try {
+    const layer = floating.parentElement?.closest(TOP_LAYER);
+    if (layer) return layer;
+  } catch {
+    // A browser without `:popover-open` throws on the selector; it has no top layer to escape.
+  }
+  return 'clippingAncestors';
+}
+
+const boundary = (state: MiddlewareState) => ({ boundary: boundaryOf(state.elements.floating) });
 
 /**
  * Positions a floating panel against the element that opened it — the one piece of every popup in
@@ -153,8 +190,13 @@ export function useFloating(
 
   const middleware = computed<Middleware[]>(() => {
     const list: Middleware[] = [offset(toValue(options.offset) ?? 4)];
-    if (options.flip ?? resolved.value.flip) list.push(flip());
-    list.push(shift({ padding: toValue(options.padding) ?? 8 }));
+    if (options.flip ?? resolved.value.flip) list.push(flip(boundary));
+    const padding = toValue(options.padding) ?? 8;
+    const crossAxis = toValue(options.keepInView) === true;
+    // `limitShift`: slid over its reference when there is no room, never detached from it, so a
+    // panel whose control scrolls away goes with it rather than staying pinned to the edge.
+    const limiter = crossAxis ? limitShift({ crossAxis: true }) : undefined;
+    list.push(shift((state) => ({ ...boundary(state), padding, crossAxis, limiter })));
     if (matchWidth) {
       list.push(
         size({
@@ -169,7 +211,8 @@ export function useFloating(
 
   const position = useFloatingUi(reference, floating, {
     placement: computed(() => resolved.value.placement),
-    strategy: options.strategy ?? 'absolute',
+    strategy: computed(() => toValue(options.strategy) ?? 'absolute'),
+    open: computed(() => toValue(options.open) ?? true),
     transform: false,
     middleware,
     whileElementsMounted: autoUpdate,
@@ -177,7 +220,11 @@ export function useFloating(
 
   const styles = computed<Record<string, string>>(() => {
     const base: Record<string, string> = {
-      position: position.strategy.value,
+      // Floating UI reports the strategy of its last computation, x and y with it; before the
+      // first, the one asked for.
+      position: position.isPositioned.value
+        ? position.strategy.value
+        : (toValue(options.strategy) ?? 'absolute'),
       left: `${position.x.value}px`,
       top: `${position.y.value}px`,
     };
@@ -190,5 +237,6 @@ export function useFloating(
     styles,
     placement: computed<string>(() => position.placement.value),
     update: position.update,
+    isPositioned: position.isPositioned,
   };
 }

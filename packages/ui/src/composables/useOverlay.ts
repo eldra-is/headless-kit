@@ -6,7 +6,7 @@ import { onScopeDispose, watch, type Ref } from 'vue';
  * not part of the sequence a keyboard user walks, and `focusFirst()` exists to put focus where a
  * user would have put it themselves.
  */
-const FOCUSABLE =
+export const FOCUSABLE =
   'a[href], area[href], button, input, select, textarea, details > summary:first-of-type, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex^="-"])';
 
 /**
@@ -224,7 +224,11 @@ export function useOverlay(options: UseOverlayOptions): UseOverlayReturn {
     // Focus fell to `<body>` because the press landed inside on something unfocusable: still ours.
     if (next === null && pressedInside) return;
     close();
-    if (returnFocus() && next === null) trigger.value?.focus();
+    // Only focus dropped out of the panel is sent back; focus that left the control itself for
+    // nowhere (the window lost focus, a field blurred) stays where it went.
+    const fromPanel =
+      event.target instanceof Node && content.value?.contains(event.target) === true;
+    if (returnFocus() && next === null && fromPanel) trigger.value?.focus();
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {

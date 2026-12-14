@@ -612,6 +612,59 @@ export const enUS = {
   amountNotANumber: 'Enter a number.',
   /** The same, for a fraction in a field that takes whole numbers (a currency without decimals). */
   amountNoDecimals: 'Enter a whole number.',
+  /** `DateCalendar`: the button that shows the month before. */
+  datePickerPreviousMonth: 'Previous month',
+  /** `DateCalendar`: the button that shows the month after. */
+  datePickerNextMonth: 'Next month',
+  /** `DateCalendar`: the month button and the month grid's accessible name. */
+  datePickerChooseMonth: 'Month',
+  /** `DateCalendar`: the year button and the year grid's accessible name. */
+  datePickerChooseYear: 'Year',
+  /** `DateCalendar` and `DatePicker`: the button that closes a month, year or time view. */
+  datePickerBackToCalendar: 'Back to calendar',
+  /** `DatePicker` with `time`: the button under the calendar that shows the time. */
+  datePickerOpenTime: 'Choose a time',
+  datePickerKeyboardHint: 'Alt+Down arrow to choose from the calendar.',
+  datePickerTimeKeyboardHint: 'Alt+Down arrow to choose a time.',
+  /** `DatePicker`: the time view's accessible name, and the popup's in `time` mode. */
+  datePickerTime: 'Time',
+  /** `DatePicker`'s time view: the hour button and the hour grid's accessible name. */
+  datePickerHour: 'Hour',
+  /** `DatePicker`'s time view: the minute button and the minute grid's accessible name. */
+  datePickerMinute: 'Minute',
+  /** `DatePicker`'s time view: the button that adds an hour. */
+  datePickerNextHour: 'Next hour',
+  /** `DatePicker`'s time view: the button that takes an hour off. */
+  datePickerPreviousHour: 'Previous hour',
+  /** `DatePicker`'s time view: the button that adds a minute step. */
+  datePickerNextMinute: 'Next minute',
+  /** `DatePicker`'s time view: the button that takes a minute step off. */
+  datePickerPreviousMinute: 'Previous minute',
+  /** `DatePicker`'s time view: the button that closes the hour or minute grid. */
+  datePickerBackToTime: 'Back to time',
+  /**
+   * `DatePicker`'s empty field: the letters for the day, the month and the year, one per digit and
+   * separated by spaces, in that order whatever the locale writes them in.
+   */
+  datePickerDateLetters: 'dd mm yyyy',
+  /** `DatePicker`'s empty field: the letters for the hour and the minutes, separated by a space. */
+  datePickerTimeLetters: 'hh mm',
+  /** `DatePicker`: the button that opens the calendar. */
+  datePickerOpenCalendar: 'Open calendar',
+  /** `DatePicker`: the calendar popup's accessible name. */
+  datePickerDialog: 'Choose a date',
+  /** `DatePicker` with `autoApply: false`: the button that applies the dates picked. */
+  datePickerApply: 'Apply',
+  /** `DatePicker` with `autoApply: false`: the button that closes without applying them. */
+  datePickerCancel: 'Cancel',
+  /** `DatePicker` in `range` mode: the start field's label. */
+  datePickerStart: 'Start date',
+  /** `DatePicker` in `range` mode: the end field's label. */
+  datePickerEnd: 'End date',
+  /** `FieldDatePicker`: the error while typed text is not a date. */
+  datePickerInvalid: 'Enter a valid date',
+  /** `FieldDatePicker`: the error for a readable date outside `min`/`max`. */
+  datePickerOutOfRange: 'This date is not allowed',
 };
 
 /**

@@ -43,13 +43,15 @@ export const FIELD_VALIDATION_DEFAULTS = {
 /**
  * Their defaults for a **choice** control — `FieldCheckbox`, `FieldCheckboxGroup`,
  * `FieldRadioGroup`, `FieldSwitch`, `FieldSelect`, `FieldMultiSelect`, `FieldVariantPicker`,
- * `FieldQuantityStepper`. One click or selection is the whole value there — there is no typing in
- * between, and often no blur afterwards — so a box that only validated on blur would go on saying
- * "required" after it had been ticked. These validate on each change as well as on blur.
+ * `FieldQuantityStepper`, `FieldDatePicker`. One click or selection is the whole value there —
+ * there is no typing in between, and often no blur afterwards — so a box that only validated on
+ * blur would go on saying "required" after it had been ticked. These validate on each change as
+ * well as on blur.
  *
  * `FieldQuantityStepper` belongs here although it has a text field: a `QuantityStepper` writes its
  * value only when a typed number is committed (on blur or `Enter`) or a button is pressed, never
- * per keystroke, so every change it reports is a complete quantity.
+ * per keystroke, so every change it reports is a complete quantity. `FieldDatePicker` is the same:
+ * it writes only a whole, readable date, and a calendar pick closes the popup with no blur after it.
  */
 export const FIELD_CHOICE_VALIDATION_DEFAULTS = {
   validateOnMount: false,
@@ -81,6 +83,12 @@ export interface UseFieldControlOptions<TValue> {
    * this a rule would pass that number and the form would submit it.
    */
   unreadable?: () => string | undefined;
+  /**
+   * Called when the field goes from touched or submitted back to neither, which is what
+   * `resetForm` and `resetField` do. A control holding text its value does not show clears it here:
+   * a reset to an unchanged primitive writes nothing, so the control would never hear of it.
+   */
+  onReset?: () => void;
 }
 
 export interface UseFieldControlReturn<TValue> {
@@ -99,6 +107,8 @@ export interface UseFieldControlReturn<TValue> {
   id: ComputedRef<string | undefined>;
   /** Marks the field touched and, unless `validateOnBlur` is `false`, validates it. */
   onBlur: (event?: Event) => void;
+  /** Validates now and shows the result, without marking the field touched. */
+  revalidate: () => void;
 }
 
 /**
@@ -107,7 +117,7 @@ export interface UseFieldControlReturn<TValue> {
  * Each `Field*` is a thin SFC over this: `useField(name, rules, { label })` for the value and the
  * validation, the message the field **shows**, the `id` the form's error summary links to, and the
  * server error that stops being true as soon as the value changes. Keeping it here is what makes
- * the fourteen components agree on all of that rather than fourteen files drifting apart.
+ * the fifteen components agree on all of that rather than fifteen files drifting apart.
  *
  * **When a field validates, and when its message changes.** The spec's rule (Form layout →
  * Behaviour & motion) is "Validate on submit, then on blur for fields that were invalid after the
@@ -204,6 +214,11 @@ export function useFieldControl<TValue>(
 
   /** Whether a live (`validateOnValueUpdate`) field has earned a message yet. */
   const earned = computed(() => meta.touched || submitted.value);
+  if (options.onReset !== undefined) {
+    watch(earned, (now, was) => {
+      if (was && !now) options.onReset?.();
+    });
+  }
 
   watch([errorMessage, earned, hasApiError], ([message, isEarned, isApi], [, , wasApi]) => {
     /**
@@ -320,7 +335,11 @@ export function useFieldControl<TValue>(
     if (props.validateOnBlur !== false) void validate().then(reveal);
   }
 
-  return { model, error, invalid, ownError, id, onBlur };
+  function revalidate(): void {
+    void validate().then(reveal);
+  }
+
+  return { model, error, invalid, ownError, id, onBlur, revalidate };
 }
 
 /**

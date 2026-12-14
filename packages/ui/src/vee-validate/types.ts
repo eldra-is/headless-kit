@@ -1,6 +1,7 @@
 import type { FormMeta, FormOptions, RuleExpression } from 'vee-validate';
 import type { AutocompleteProps } from '../components/autocomplete/types';
 import type { CheckboxGroupProps, CheckboxProps } from '../components/checkbox/types';
+import type { DatePickerProps, DateRangeValue, DateValue } from '../components/date-picker/types';
 import type { FormLayoutProps } from '../components/form-layout/types';
 import type { InputProps } from '../components/input/types';
 import type { CurrencyInputProps } from '../components/currency-input/types';
@@ -102,6 +103,10 @@ export type FieldRadioGroupProps = Omit<RadioGroupProps, 'modelValue' | 'error'>
   FieldBinding<string>;
 
 export type FieldSwitchProps = Omit<SwitchProps, 'modelValue'> & FieldBinding<boolean>;
+
+/** A date, or in `range` mode `[start, end]`; `null` is an empty field. */
+export type FieldDatePickerProps = Omit<DatePickerProps, 'modelValue' | 'invalid'> &
+  FieldBinding<DateValue | DateRangeValue | null>;
 
 export type FieldSelectProps = Omit<SelectProps, 'modelValue' | 'invalid'> & FieldBinding<string>;
 

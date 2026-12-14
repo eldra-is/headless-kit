@@ -10,6 +10,7 @@ import {
   Checkbox,
   CheckboxGroup,
   CurrencyInput,
+  DatePicker,
   FieldWrapper,
   FormLayout,
   Input,
@@ -38,6 +39,10 @@ const giftNote = ref('');
 // UnitInput and CurrencyInput
 const weight = ref<number | null>(0.45);
 const giftCard = ref<number | null>(5000);
+
+// DatePicker
+const delivery = ref<string | null>('2026-12-18');
+const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 
 // QuantityStepper
 const quantity = ref(1);
@@ -314,6 +319,99 @@ const giftCard = ref<number | null>(5000);
 ::: tip
 The value is the amount people read: `5000` is 5.000 kr. It is not in minor units like `Price` takes.
 :::
+
+## DatePicker
+
+A date field. People type the date in their own order (`13.12.2026` in Icelandic, `12/13/2026` in English) or pick it from the calendar button at the start of the field. It can also take a time of day, a range with a start and an end, or a time of day alone.
+
+The field is split into segments. Focus selects one; Left and Right move between them, Up and Down change it, digits fill it and move on, and Backspace empties it. A pasted date is read whole. The calendar's month and year are buttons that open a month grid and a year grid, and with `time` a clock under the calendar opens the time view: hours and minutes with steps up and down, and a grid on each number.
+
+<div class="eldra-demo">
+  <div style="width: 16rem">
+    <FieldWrapper label="Delivery date">
+      <DatePicker v-model="delivery" locale="is-IS" clearable />
+    </FieldWrapper>
+  </div>
+  <div style="width: 24rem">
+    <FieldWrapper label="Stay">
+      <DatePicker v-model="stay" mode="range" :months="2" locale="is-IS" />
+    </FieldWrapper>
+  </div>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { DatePicker, FieldWrapper } from '@eldrajs/ui';
+
+const delivery = ref<string | null>('2026-12-18');
+const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
+</script>
+
+<template>
+  <FieldWrapper label="Delivery date">
+    <DatePicker v-model="delivery" locale="is-IS" clearable />
+  </FieldWrapper>
+  <FieldWrapper label="Stay">
+    <DatePicker v-model="stay" mode="range" :months="2" locale="is-IS" />
+  </FieldWrapper>
+</template>
+```
+
+| Prop            | Default          | What it does                                                                                                                                             |
+| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`       | `undefined`      | The date, a `Date` or an ISO string (`2026-12-13`), or `[start, end]` for a range. Emptying a range's start gives `[null, end]`, so handle a null start. |
+| `mode`          | `'single'`       | `single` for one date, `range` for a start and an end in two labelled fields, `time` for a time of day alone (`'09:30'`).                                |
+| `time`          | `false`          | Adds a time of day, typed after the date (`13.12.2026 09:30`) or set in the time view.                                                                   |
+| `minuteStep`    | `1`              | Minutes the time view's steps add. Its minute grid offers every `minuteStep` minutes when that is more than one, else every five.                        |
+| `valueFormat`   | `'date'`         | What a new value is when none was given: a `Date`, or an ISO string with `'iso'`.                                                                        |
+| `min` / `max`   | none             | The earliest and latest date. A date outside them cannot be typed or picked.                                                                             |
+| `months`        | `1`              | How many months the calendar shows side by side.                                                                                                         |
+| `inline`        | `false`          | Shows the calendar (or the time view) on its own, with no field and no popup.                                                                            |
+| `autoApply`     | `true`           | A pick that completes the value applies it and closes the popup. With `false` the panel has Cancel and Apply (see below).                                |
+| `openOnFocus`   | `true`           | Focusing a field, by a click or `Tab`, opens the popup and leaves focus in the field. With `false` only the calendar button and `Alt+ArrowDown` open it. |
+| `clearable`     | `false`          | Shows a button that empties the field.                                                                                                                   |
+| `disabled`      | `false`          | Turns off the fields, the buttons and the calendar.                                                                                                      |
+| `readonly`      | `false`          | The date shows and can be selected but not changed, and the calendar does not open.                                                                      |
+| `loading`       | `false`          | Marks the field busy and shows a spinner at its end.                                                                                                     |
+| `weekStart`     | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                                                                                           |
+| `locale`        | the app's locale | The order dates are typed in, and the language of the month and day names.                                                                               |
+| `name`          | none             | Posts the date with a form, as an ISO string.                                                                                                            |
+| `size`          | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                                                                                                  |
+| `placement`     | `'bottom-start'` | Where the calendar opens: under the field it was opened from (a range's end opens under the end), from its start. Read once.                             |
+| `teleport`      | `true`           | Where the calendar popup is rendered: `true` for the page (or the dialog the field is in), a selector, or `false` to keep it in place. Read once.        |
+| `classes`       | none             | Classes for the parts: `field`, `label`, `control`, `calendarButton`, `clearButton`, `panel` and `actions`.                                              |
+| `@update:valid` | none             | Emitted once on mount and whenever it changes: `false` while typed text cannot be read or is outside `min`/`max`, `true` when it can.                    |
+
+::: tip
+The value keeps the type you give it: a `Date` comes back as a `Date`, a string as a string. In `time` mode it is always an `HH:mm` string.
+:::
+
+Cancel and Apply show wherever a pick does not finish the value:
+
+| Where             | `autoApply: true`                                | `autoApply: false` |
+| ----------------- | ------------------------------------------------ | ------------------ |
+| Popup, date       | No row: the pick (a range's end) applies, closes | Cancel and Apply   |
+| Popup, date+time  | Cancel and Apply: a day leaves the time to set   | Cancel and Apply   |
+| Popup, time alone | Cancel and Apply                                 | Cancel and Apply   |
+| `inline`          | No row: every pick applies at once               | Cancel and Apply   |
+
+While the row shows, the panel holds its picks: Apply writes them, closes the popup and puts focus back on the field. Cancel, Escape, `Tab` out of the panel and a press outside it all drop them and leave the value as the panel found it. A date typed into the field while the panel is open is the field's own edit, written as it always is, and the panel follows it. An `inline` panel has no field, so `loading` marks it busy but shows no spinner.
+
+Focus never falls to the page. The field and its buttons belong to the popup: `Tab` walks the field's stops, then the panel's, and from the panel's last stop closes it and moves on to whatever follows the picker (inside a modal dialog, the dialog's next stop). `Shift+Tab` from the panel's first stop goes back to the field. Escape closes the panel, or first a month, year, hour or minute grid open in it, and puts focus on the field; a dialog around the picker stays open. A press outside closes the panel and leaves focus on what was pressed. From the keyboard, `Alt+ArrowDown` in a field opens the panel if it is closed and moves focus into it: onto the chosen day, else today, else the nearest day allowed, or onto the hour in `time` mode. `Alt+ArrowUp` in the panel, like Escape, closes it, drops a held pick and puts focus back on the field. `ArrowUp` and `ArrowDown` alone step the selected part. Each field's description tells a screen reader so ("Alt+Down arrow to choose from the calendar."). Popup panels follow their field as the page scrolls; only their entrance animates. A click in a field selects the part under the pointer; `Tab` into a field selects its first part still to fill. When the shown months change, a polite live region says which months are in view.
+
+`DateCalendar` is the calendar on its own, for a picker of your own (inside a `Popover`, say). Bind `v-model` for one date or `v-model:range` with `mode="range"`. It takes and gives a `CalendarDate`, `{ year, month, day }` with the month from 1 to 12, never a `Date` or a string, so a day never moves with the time zone. Build one from a `Date` or read one from text with `parseDateText`:
+
+```ts
+import { parseDateText, type CalendarDate } from '@eldrajs/ui';
+
+const fromDate = (d: Date): CalendarDate => ({
+  year: d.getFullYear(),
+  month: d.getMonth() + 1,
+  day: d.getDate(),
+});
+const typed = parseDateText('13.12.2026', 'is-IS')?.date;
+```
 
 ## QuantityStepper
 

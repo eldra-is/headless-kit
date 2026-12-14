@@ -114,6 +114,37 @@ describe('useFloating', () => {
     expect(api.styles.value).not.toHaveProperty('width');
   });
 
+  describe('keepInView', () => {
+    const tall = {
+      reference: { x: 100, y: 400, width: 240, height: 40 },
+      floating: { x: 0, y: 0, width: 300, height: 500 },
+    };
+
+    it('lets a panel taller than the room on either side run off the viewport by default', async () => {
+      await setup({ placement: 'bottom-start' }, tall);
+      const top = parseFloat(api.styles.value.top!);
+      expect(top < 8 || top + 500 > 768 - 8).toBe(true);
+    });
+
+    it('slides such a panel back into the viewport, over its trigger if it has to', async () => {
+      await setup({ placement: 'bottom-start', keepInView: true }, tall);
+      const top = parseFloat(api.styles.value.top!);
+      expect(top).toBeGreaterThanOrEqual(8);
+      expect(top + 500).toBeLessThanOrEqual(768 - 8);
+    });
+
+    it('never holds the panel in view once its trigger has scrolled away: it goes with it', async () => {
+      await setup(
+        { placement: 'bottom-start', keepInView: true },
+        {
+          reference: { x: 100, y: -100, width: 240, height: 40 },
+          floating: { x: 0, y: 0, width: 300, height: 300 },
+        }
+      );
+      expect(parseFloat(api.styles.value.top!)).toBe(-56);
+    });
+  });
+
   describe('placement', () => {
     it("flips above when 'auto' runs out of room below", async () => {
       await setup({ placement: 'auto' }, { reference: { x: 100, y: 700, width: 240, height: 40 } });

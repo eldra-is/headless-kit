@@ -49,6 +49,8 @@ export interface UsePopoverOptions {
   returnFocus?: boolean | (() => boolean);
   /** Give the panel a `minWidth` equal to the control's — and, under `'exact'`, a `maxWidth` too. */
   matchWidth?: boolean | 'exact';
+  /** Passed to `useFloating`: keep a panel too tall for either side in the viewport. Default `false`. */
+  keepInView?: MaybeRefOrGetter<boolean | undefined>;
   /**
    * Where the panel is rendered. Read once.
    *
@@ -302,20 +304,40 @@ export function usePopover(options: UsePopoverOptions): UsePopoverReturn {
   });
 
   const reference = computed<ReferenceElement | null>(() => options.anchor?.value ?? trigger.value);
+  /**
+   * On `body` (or kept in place) the panel is positioned in the document, so the page's own
+   * scrolling carries it with its control on the compositor, frame for frame; a `fixed` panel is
+   * moved only when the scroll event arrives, a frame or more after the page has been painted
+   * moved, and visibly trailed its control. In a top-layer `<dialog>` it stays `fixed`: the dialog
+   * does not scroll with the page, and an absolute panel would be clipped by the dialog's box. A
+   * consumer's own teleport target is an unknown box, so it stays `fixed` too. Scrolling inside
+   * an `overflow` container still moves the panel through `autoUpdate`.
+   *
+   * On `body` it is `fixed` until its first position is known: an absolute panel starts at the
+   * document's corner, and focus moved into it there (a calendar's day, a list's search) scrolled
+   * the page to the top.
+   */
+  const positioned = ref(false);
+  const strategy = computed<'absolute' | 'fixed'>(() => {
+    if (teleport === false || teleportDisabled.value) return 'absolute';
+    const onPage = typeof document !== 'undefined' && teleportTo.value === document.body;
+    return onPage && positioned.value ? 'absolute' : 'fixed';
+  });
   const {
     styles: floatingStyles,
     placement,
     update,
+    isPositioned,
   } = useFloating(reference, content, {
+    open: isOpen,
     placement: options.placement ?? 'auto',
     offset: options.offset,
     padding: options.padding,
     matchWidth: options.matchWidth,
-    // A teleported panel has left its control's positioning context behind, so the viewport is the
-    // only frame both elements still share. `autoUpdate` observes the reference's scroll ancestors
-    // either way, so the panel follows a trigger that scrolls under it.
-    strategy: teleport === false ? 'absolute' : 'fixed',
+    keepInView: options.keepInView,
+    strategy,
   });
+  watch(isPositioned, (value) => (positioned.value = value), { immediate: true, flush: 'sync' });
 
   // --- keeping the teleported panel in the Tab walk ------------------------------------------------
 
