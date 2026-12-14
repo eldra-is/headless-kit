@@ -1026,6 +1026,12 @@ only while the merchant has not edited it, as with forms. A seed the platform re
 a deploy warning and the others apply. The storefront reads the shop's types with their words in one
 locale from `GET /customer/v1/data-types`.
 
+The SDK reads them with `client.dataTypes(usedOn?, locale?)` (`'ACCOUNTS'` for the ones kept on
+accounts), and a signed-in customer's own entries are `client.account.dataEntries()`,
+`createDataEntry`, `updateDataEntry`, `removeDataEntry` and `dataConsentNotice(locale?)`, which the
+starter's `account-data` block uses: [My account, Saved data](my-account.md#saved-data). A value
+marked `sensitive` comes back `{ hidden: true }` on a sign-in older than 15 minutes.
+
 ## Layout sizing and container queries
 
 Blocks adapt to the width they are given with container queries: every block root is a
