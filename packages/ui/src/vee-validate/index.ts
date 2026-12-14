@@ -57,6 +57,7 @@ export type {
   FieldDatePickerProps,
   FieldInputProps,
   FieldMultiSelectProps,
+  DeprecatedRequired,
   FieldRules,
   FieldQuantityStepperProps,
   FieldRadioGroupProps,

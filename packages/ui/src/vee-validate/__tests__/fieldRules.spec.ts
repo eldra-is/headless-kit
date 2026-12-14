@@ -117,15 +117,36 @@ describe('a Field reads required from its rules', () => {
     expect(document.querySelector<HTMLInputElement>('input[type="radio"]')!.required).toBe(true);
   });
 
-  it('keeps the mark off when the wrapper says required false, the control still required', async () => {
+  it('keeps the mark off with requiredMark false, the field still required', async () => {
     mountForm(() =>
-      h(FieldWrapper, { label: 'Email', required: false }, () =>
+      h(FieldWrapper, { label: 'Email', requiredMark: false }, () =>
         h(FieldInput, { name: 'email', rules: 'required|email' })
       )
     );
     await flushPromises();
     expect(mark()).toBeNull();
     expect(document.querySelector('input')!.required).toBe(true);
+  });
+
+  it('never reads required false on the wrapper as "hide the mark" over a required field', async () => {
+    mountForm(() =>
+      h(FieldWrapper, { label: 'Email', required: false }, () =>
+        h(FieldInput, { name: 'email', rules: 'required|email' })
+      )
+    );
+    await flushPromises();
+    expect(mark()).not.toBeNull();
+  });
+
+  it('draws the mark with requiredMark true for a field checked another way', async () => {
+    mountForm(() =>
+      h(FieldWrapper, { label: 'Code', requiredMark: true }, () =>
+        h(FieldInput, { name: 'code', rules: (value: unknown) => Boolean(value) || 'Enter it' })
+      )
+    );
+    await flushPromises();
+    expect(mark()).not.toBeNull();
+    expect(document.querySelector('input')!.required).toBe(false);
   });
 
   it('lets a function rule say nothing about required', async () => {

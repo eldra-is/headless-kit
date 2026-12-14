@@ -1212,10 +1212,11 @@ is required and how long it may be.
 `maxlength` (a `max` of your own on the control wins). The browser counts `maxlength` in UTF-16
 units and the rule counts characters, so for an emoji the browser stops typing first; it never lets
 through a value the rule refuses, and every Icelandic letter is one unit. A function or a schema says neither, so give
-the wrapper `required` then. The `required` props stay for compatibility, but a rule is the way to
-say it. The wrapper learns it when the field sets up, so a page rendered on the server shows the `*`
-once it hydrates. A `required` the wrapper is given wins either way: `:required="false"` keeps the
-`*` off a field its rules require, for a one-field sign-up where the mark says nothing more.
+the wrapper `required` then. The wrapper learns it when the field sets up, so a page rendered on the server shows the `*`
+once it hydrates. The `required` prop on a `Field*` is deprecated (it still works): write the rule.
+`FieldWrapper`'s `requiredMark` says whether the `*` is drawn, apart from whether the field is
+required: unset it follows the field, and `:required-mark="false"` keeps the `*` off a one-field
+sign-up while the field stays required. The wrapper's `required` only ever means required.
 
 **Messages.** A failed kit rule answers with a token, not a sentence: each `Field*` writes it as the
 rule's message (`ruleRequired`, `ruleEmail`, `ruleMax`, … in `messages/en-US.ts` and `is-IS.ts`), in

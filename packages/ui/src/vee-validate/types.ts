@@ -101,42 +101,72 @@ export interface FieldBinding<TValue = unknown> {
  * are `Omit`ted rather than ignored, so passing one is a compile error rather than a prop that
  * silently does nothing.
  */
-export type FieldInputProps = Omit<InputProps, 'modelValue' | 'invalid'> & FieldBinding<string>;
+/**
+ * A control's own `required`, kept on its `Field*` so existing code still compiles and works.
+ */
+export interface DeprecatedRequired {
+  /**
+   * @deprecated Write it as a rule: `rules="required"` (or `{ required: true }`) makes the field
+   * required, puts the `*` on the `FieldWrapper` and sets native `required`, with no prop. This
+   * prop still works.
+   */
+  required?: boolean;
+}
+
+export type FieldInputProps = Omit<InputProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 /** The field's value is the text in the field, typed or written by a chosen suggestion. */
-export type FieldAutocompleteProps = Omit<AutocompleteProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string>;
+export type FieldAutocompleteProps = Omit<
+  AutocompleteProps,
+  'modelValue' | 'invalid' | 'required'
+> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
-export type FieldTextareaProps = Omit<TextareaProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string>;
+export type FieldTextareaProps = Omit<TextareaProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 /** `number | null`, not a string: a rule compares numbers and the form submits one. */
-export type FieldUnitInputProps = Omit<UnitInputProps, 'modelValue' | 'invalid'> &
-  FieldBinding<number | null>;
+export type FieldUnitInputProps = Omit<UnitInputProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<number | null> &
+  DeprecatedRequired;
 
 /** The same value as `FieldUnitInput`'s, for the money field. */
-export type FieldCurrencyInputProps = Omit<CurrencyInputProps, 'modelValue' | 'invalid'> &
-  FieldBinding<number | null>;
+export type FieldCurrencyInputProps = Omit<
+  CurrencyInputProps,
+  'modelValue' | 'invalid' | 'required'
+> &
+  FieldBinding<number | null> &
+  DeprecatedRequired;
 
-export type FieldCheckboxProps = Omit<CheckboxProps, 'modelValue' | 'invalid'> &
-  FieldBinding<boolean>;
+export type FieldCheckboxProps = Omit<CheckboxProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<boolean> &
+  DeprecatedRequired;
 
 export type FieldCheckboxGroupProps = Omit<CheckboxGroupProps, 'modelValue' | 'error'> &
   FieldBinding<string[]>;
 
-export type FieldRadioGroupProps = Omit<RadioGroupProps, 'modelValue' | 'error'> &
-  FieldBinding<string>;
+export type FieldRadioGroupProps = Omit<RadioGroupProps, 'modelValue' | 'error' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 export type FieldSwitchProps = Omit<SwitchProps, 'modelValue'> & FieldBinding<boolean>;
 
 /** A date, or in `range` mode `[start, end]`; `null` is an empty field. */
-export type FieldDatePickerProps = Omit<DatePickerProps, 'modelValue' | 'invalid'> &
-  FieldBinding<DateValue | DateRangeValue | null>;
+export type FieldDatePickerProps = Omit<DatePickerProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<DateValue | DateRangeValue | null> &
+  DeprecatedRequired;
 
-export type FieldSelectProps = Omit<SelectProps, 'modelValue' | 'invalid'> & FieldBinding<string>;
+export type FieldSelectProps = Omit<SelectProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
-export type FieldMultiSelectProps = Omit<MultiSelectProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string[]>;
+export type FieldMultiSelectProps = Omit<MultiSelectProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string[]> &
+  DeprecatedRequired;
 
 export type FieldQuantityStepperProps = Omit<QuantityStepperProps, 'modelValue' | 'error'> &
   FieldBinding<number>;

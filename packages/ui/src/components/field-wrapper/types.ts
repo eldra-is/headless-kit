@@ -33,10 +33,18 @@ export interface FieldWrapperProps {
   /** The control's id. Generated when it is not given, and handed to the control either way. */
   id?: string;
   /**
-   * Shows `*` and sets native `required` on the control. Left unset, a `Field*` inside whose `rules`
-   * name `required` turns it on; `false` keeps the mark off even then (a one-field sign-up).
+   * The field is required: shows `*` and sets native `required` on the control. A `Field*` inside
+   * whose `rules` name `required` says so itself, with no prop here; this is for a control that is
+   * not a `Field*`, or whose rules are a function or a schema.
    */
   required?: boolean;
+  /**
+   * Whether the `*` is drawn. Unset, it follows whether the field is required (the `required` prop
+   * or the `rules` of a `Field*` inside). `false` hides it while the field stays required, for a
+   * one-field sign-up where the mark says nothing the field does not; `true` draws it for a field
+   * that is checked another way.
+   */
+  requiredMark?: boolean;
   /** Shows "(optional)". Mark only the minority of fields per form. */
   optional?: boolean;
   /** A short instruction ("Like BS1 4XE"), linked to the control by `aria-describedby`. */

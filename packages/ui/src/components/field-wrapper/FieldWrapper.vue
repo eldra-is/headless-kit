@@ -27,8 +27,9 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FieldWrapperProps>(), {
   label: undefined,
   id: undefined,
-  // Undefined, not false: unset, a `Field*` inside may say its field is required (see below).
-  required: undefined,
+  required: false,
+  // Undefined, not false: unset, the mark follows whether the field is required (see below).
+  requiredMark: undefined,
   optional: false,
   help: undefined,
   error: undefined,
@@ -96,10 +97,10 @@ const describedBy = computed(() => {
 });
 
 /**
- * Whether a control inside reported its field as required (a `Field*` whose `rules` name
- * `required`), which shows the `*` exactly as the `required` prop does. See `context.ts`. A
- * `required` given to the wrapper wins: `false` draws no mark over a required field, for a one-field
- * sign-up where a mark says nothing the field does not.
+ * Whether the field is required: the `required` prop, or a control inside that reported its field as
+ * required (a `Field*` whose `rules` name `required`). See `context.ts`. The `*` follows it unless
+ * `requiredMark` says otherwise: `false` draws no mark over a required field (a one-field sign-up,
+ * where a mark says nothing the field does not), and the field stays required.
  */
 const reported = ref(new Map<symbol, boolean>());
 provide(FIELD_REQUIRED_KEY, {
@@ -111,8 +112,9 @@ provide(FIELD_REQUIRED_KEY, {
   },
 });
 const isRequired = computed(
-  () => props.required ?? [...reported.value.values()].some((required) => required)
+  () => props.required || [...reported.value.values()].some((required) => required)
 );
+const showsMark = computed(() => props.requiredMark ?? isRequired.value);
 
 /**
  * What the control inside reads (see `context.ts`). A `ComputedRef`, so a control that mounted
@@ -307,7 +309,7 @@ const counterClass = computed(() => [
         :class="group ? legendClass : labelClass"
       >
         <slot name="label">{{ label }}</slot>
-        <RequiredMark v-if="isRequired" :classes="classes" />
+        <RequiredMark v-if="showsMark" :classes="classes" />
         <span
           v-else-if="optional"
           :data-eldra-scope="eldra.scope"
