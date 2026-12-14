@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.35](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.34...theme-cli-v0.2.35) (2026-12-14)
+
+
+### Features
+
+* **sdk,starter:** WS-2046 a listing's price range comes from the site router, in every currency ([#300](https://github.com/eldra-is/headless-kit/issues/300)) ([4ecc103](https://github.com/eldra-is/headless-kit/commit/4ecc10321696e9c9332660d2156d96fadb1d9c8e))
+
 ## [0.2.34](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.33...theme-cli-v0.2.34) (2026-12-13)
 
 
