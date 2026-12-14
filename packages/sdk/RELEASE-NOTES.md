@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.21](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.20...sdk-v0.5.21) (2026-12-14)
+
+
+### Features
+
+* **sdk,starter:** WS-2046 a listing's price range comes from the site router, in every currency ([#300](https://github.com/eldra-is/headless-kit/issues/300)) ([4ecc103](https://github.com/eldra-is/headless-kit/commit/4ecc10321696e9c9332660d2156d96fadb1d9c8e))
+
 ## [0.5.20](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.19...sdk-v0.5.20) (2026-12-14)
 
 

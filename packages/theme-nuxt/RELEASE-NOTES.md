@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.29](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.28...theme-nuxt-v0.5.29) (2026-12-14)
+
+
+### Features
+
+* **sdk,starter:** WS-2046 a listing's price range comes from the site router, in every currency ([#300](https://github.com/eldra-is/headless-kit/issues/300)) ([4ecc103](https://github.com/eldra-is/headless-kit/commit/4ecc10321696e9c9332660d2156d96fadb1d9c8e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.21
+
 ## [0.5.28](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.27...theme-nuxt-v0.5.28) (2026-12-14)
 
 
