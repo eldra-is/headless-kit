@@ -29,6 +29,7 @@ const nuxi = join(templateDir, 'node_modules', '.bin', 'nuxi');
 const inKit = existsSync(join(templateDir, '..', '..', 'packages', 'theme-cli', 'package.json'));
 const expectedBlocks = [
   'account-addresses',
+  'account-data',
   'account-order',
   'account-orders',
   'account-profile',
@@ -113,7 +114,7 @@ describe('starter theme', () => {
       ])
     );
     const expectedFields: Record<string, string[]> = {
-      // Every one of the 40 blocks has its field list here — the map used to cover 31, leaving
+      // Every one of the 41 blocks has its field list here — the map used to cover 31, leaving
       // `announcement-bar` and `newsletter` with only the manifest version rule behind a field
       // rename or reorder, not the explicit list every sibling block has.
       'account-sign-in': ['heading', 'text', 'returnTo', 'showCreateAccountNote'],
@@ -121,6 +122,7 @@ describe('starter theme', () => {
       'account-orders': ['heading', 'shopLink'],
       'account-order': ['backLabel'],
       'account-addresses': ['heading'],
+      'account-data': ['heading', 'types'],
       'announcement-bar': ['variant', 'message', 'linkLabel', 'linkHref', 'dismissable'],
       newsletter: [
         'variant',
@@ -569,6 +571,7 @@ describe('starter theme', () => {
       'account-orders',
       'account-order',
       'account-addresses',
+      'account-data',
     ]);
     expect([built.templateRoles?.header?.apiId, built.templateRoles?.footer?.apiId]).toEqual([
       'navigation',
@@ -987,9 +990,16 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       ['account-orders', 'Your orders'],
       ['account-order', 'Order'],
       ['account-addresses', 'Your addresses'],
+      ['account-data', 'Your saved details'],
     ]);
-    // The four account pages carry their audience after the blocks (WS-1992); the rest carry none.
-    const signedIn = new Set(['account', 'account-orders', 'account-order', 'account-addresses']);
+    // The five account pages carry their audience after the blocks (WS-1992); the rest carry none.
+    const signedIn = new Set([
+      'account',
+      'account-orders',
+      'account-order',
+      'account-addresses',
+      'account-data',
+    ]);
     for (const seed of pageSeeds) {
       expect(Object.keys(seed)).toEqual(
         signedIn.has(seed.slug)
@@ -1020,6 +1030,7 @@ describe('seeded templates and pages (app/templates.ts)', () => {
       ['account-orders'],
       ['account-order'],
       ['account-addresses'],
+      ['account-data'],
     ]);
     // A region placement is the reserved type and nothing else; a block always carries data.
     for (const seed of pageSeeds) {

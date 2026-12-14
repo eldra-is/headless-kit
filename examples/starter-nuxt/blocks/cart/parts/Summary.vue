@@ -14,9 +14,9 @@
  * own element rather than `FieldWrapper`'s `error` prop, because the wrapper's error row is a plain
  * `<p>` (correct for a field the shopper is still filling in, but the spec asks for an alert here) —
  * the same "hand-written row reusing `FieldError`'s recipe" the `newsletter` block already uses for
- * its consent error. The alert is cleared as soon as the code is edited, both because a corrected
- * field should stop shouting and because `FormLayout` refuses to submit a form that still contains
- * an `aria-invalid` control.
+ * its consent error. The entry is a vee-validate `Form` with no rule of its own (an empty code does
+ * nothing, and the code is the platform's to judge): a refused code is a server error on the field
+ * (`apiErrors`), which marks it invalid and goes when the code is edited, as the alert does.
  *
  * **Money.** Every amount is a `<Price>`, which formats from the store's own currency and locale —
  * including the discount row, passed as a negative amount so the minus sign is the locale's own.
@@ -27,18 +27,16 @@
  * open in a new tab. With no checkout URL from the store there is nothing to link to, and a button
  * that goes nowhere is worse than none, so the row renders nothing at all until the store has one.
  */
-import { computed, inject, ref, watch } from 'vue';
+import { computed, inject, ref } from 'vue';
 import {
   Button,
   Chip,
   FieldWrapper,
-  FormLayout,
-  Input,
   MESSAGES_KEY,
   Price,
   provideEldraUiMessages,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
+import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import { useStorefrontFeedback } from '../../../app/composables/useStorefrontFeedback';
 import { useI18n } from 'vue-i18n';
@@ -85,8 +83,9 @@ const errorId = `cart-discount-error-${uid}`;
 const totals = computed(() => cart.totals.value);
 const discount = computed(() => totals.value?.discount ?? null);
 
-const code = ref('');
 const applying = ref(false);
+/** A new, empty entry after a code is applied: the form is re-keyed. */
+const round = ref(0);
 
 /**
  * Why the code was refused, never just "it was". `StorefrontAck.reason` (`app/storefront/types.ts`)
@@ -102,7 +101,10 @@ type DiscountRefusal =
   | { reason: 'failed' | 'unsupported' | 'customerPrices' };
 
 const refusal = ref<DiscountRefusal | null>(null);
-const isInvalidCode = computed(() => refusal.value?.reason === 'invalid');
+/** A refused code, on the field (the `Form`'s `apiErrors`), so the field reads invalid. */
+const codeRefusal = computed((): Record<string, string> =>
+  refusal.value?.reason === 'invalid' ? { discountCode: refusalMessage.value } : {}
+);
 
 const refusalMessage = computed(() => {
   const current = refusal.value;
@@ -112,20 +114,17 @@ const refusalMessage = computed(() => {
   return current.reason === 'unsupported' ? t('cart.applyUnsupported') : t('cart.applyFailed');
 });
 
-watch(code, () => {
-  refusal.value = null;
-});
-
-async function onApply(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function onApply(values: FormValues): Promise<void> {
   if (applying.value) return;
-  const entered = code.value.trim().toUpperCase();
+  const entered = String(values.discountCode ?? '')
+    .trim()
+    .toUpperCase();
   if (entered === '') return;
   applying.value = true;
   try {
     const ack = await cart.applyDiscount(entered);
     if (ack.ok) {
-      code.value = '';
+      round.value += 1;
       refusal.value = null;
     } else if (
       ack.reason === 'unsupported' ||
@@ -193,22 +192,24 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
         <Chip size="sm" removable :label="discount.code" @remove="() => void onRemoveCode()" />
       </div>
 
-      <FormLayout
+      <Form
         v-else
+        :key="round"
         layout="inline"
         :aria-label="t('cart.discountCode')"
         :submitting="applying"
+        :summary="false"
+        :api-errors="codeRefusal"
         @submit="onApply"
       >
         <FieldWrapper :label="t('cart.discountCode')">
-          <Input
-            v-model="code"
+          <FieldInput
             name="discountCode"
             autocomplete="off"
             :placeholder="t('cart.discountPlaceholder')"
-            :invalid="isInvalidCode"
             :described-by="refusal !== null ? errorId : undefined"
             :classes="{ control: 'uppercase' }"
+            @update:model-value="refusal = null"
           />
         </FieldWrapper>
         <p
@@ -223,7 +224,7 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
         <template #actions>
           <Button type="submit" variant="outline">{{ t('cart.apply') }}</Button>
         </template>
-      </FormLayout>
+      </Form>
     </template>
 
     <dl v-if="totals" class="grid gap-2">

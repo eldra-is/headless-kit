@@ -52,3 +52,22 @@ export interface FieldContext {
 
 /** The key a `FieldWrapper` provides its `FieldContext` on. */
 export const FIELD_KEY: InjectionKey<ComputedRef<FieldContext>> = Symbol('eldra-ui:field');
+
+/**
+ * How a control inside a `FieldWrapper` says that its field must be filled in, when the wrapper was
+ * not told so itself: a `Field*` whose `rules` name `required` reports it here, so the wrapper shows
+ * its `*` and hands `required` on to the control, with no `required` prop on either.
+ *
+ * Each reporter holds its own key, so two controls in one wrapper cannot clear each other's answer.
+ * The wrapper's own `required` prop still wins when it is set.
+ */
+export interface FieldRequiredRegistry {
+  /** Record whether the control holding `key` is required. */
+  report(key: symbol, required: boolean): void;
+  /** Forget `key`, when its control unmounts. */
+  forget(key: symbol): void;
+}
+
+/** The key a `FieldWrapper` provides its {@link FieldRequiredRegistry} on. */
+export const FIELD_REQUIRED_KEY: InjectionKey<FieldRequiredRegistry> =
+  Symbol('eldra-ui:field-required');

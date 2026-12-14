@@ -35,6 +35,42 @@
       "previewImage": ".eldra/previews/account-addresses.png"
     },
     {
+      "apiId": "account-data",
+      "name": "Account saved data",
+      "description": "The signed-in customer's saved details of the shop's data types kept on accounts, such as a glasses prescription: see, add, edit and remove them. Private details show only after a recent sign-in. A company's buyer sees the company's details but only its admins change them.",
+      "icon": "id-badge-2",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Your saved details\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "types",
+          "name": "Data types",
+          "type": "list",
+          "helpText": "Leave empty to show every type",
+          "metadata": {
+            "item": {
+              "fieldId": "value",
+              "name": "Data type key",
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/account-data.png"
+    },
+    {
       "apiId": "account-order",
       "name": "Account order",
       "description": "One of the signed-in customer's orders, chosen by the link from their list: number, date and status, the items, the totals and where it went. Works for web orders, purchases in the shop and orders on account.",
@@ -9168,6 +9204,26 @@
       "audience": {
         "audience": "SIGNED_IN"
       }
+    },
+    {
+      "slug": "account-data",
+      "title": "Your saved details",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
     }
   ],
   "formSeeds": [
@@ -10029,6 +10085,7 @@
         "account.nav.profile": "Details",
         "account.nav.orders": "Orders",
         "account.nav.addresses": "Addresses",
+        "account.nav.data": "Saved details",
         "account.status.pendingPayment": "Awaiting payment",
         "account.status.paymentProcessing": "Payment processing",
         "account.status.paid": "Paid",
@@ -10188,7 +10245,65 @@
         "account.cards.removeFailed": "We couldn't remove the card. Try again.",
         "account.cards.loadFailed": "We couldn't load your saved cards.",
         "account.reauth.note": "To keep your account safe, we asked you to sign in again to confirm it's you.",
-        "account.reauth.failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again."
+        "account.reauth.failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again.",
+        "account.data.title": "Your saved details",
+        "account.data.nothing": "This shop doesn't keep any details on your account.",
+        "account.data.loadFailed": "Your saved details could not be loaded.",
+        "account.data.empty": "Nothing saved yet.",
+        "account.data.add": "Add",
+        "account.data.addNeedsSignIn": "Sign in again to add one.",
+        "account.data.addTo": "Add {name}",
+        "account.data.edit": "Edit {name}",
+        "account.data.editShort": "Edit",
+        "account.data.remove": "Remove {name}",
+        "account.data.removeShort": "Remove",
+        "account.data.formAdd": "Add {name}",
+        "account.data.formEdit": "Edit {name}",
+        "account.data.removeTitle": "Remove {name}?",
+        "account.data.removeText": "These details are removed from your account, private ones included.",
+        "account.data.removeConfirm": "Remove",
+        "account.data.saved": "Saved.",
+        "account.data.removed": "Removed {name}.",
+        "account.data.signInAgain": "Sign in again to see or change private details.",
+        "account.data.signInAgainButton": "Sign in again",
+        "account.data.adminOnly": "Your company's account admins keep these details.",
+        "account.data.limit": "You have saved as many as you can. Remove one to add another.",
+        "account.data.changed": "These details changed since the page loaded. Check them and try again.",
+        "account.data.consentChanged": "The wording you agree to has changed. Read it again and save.",
+        "account.data.failed": "The details could not be saved. Try again.",
+        "account.data.removeFailed": "The details could not be removed. Try again.",
+        "account.data.private": "Private",
+        "account.data.hiddenValue": "Hidden",
+        "account.data.lockedValue": "Sign in again to add this.",
+        "account.data.yes": "Yes",
+        "account.data.no": "No",
+        "account.data.label": "Name",
+        "account.data.labelHelp": "A name to tell it apart from the others.",
+        "account.data.choose": "Choose",
+        "account.data.save": "Save",
+        "account.data.cancel": "Cancel",
+        "account.data.consentRequired": "Tick the box to save private details.",
+        "account.data.consentUnavailable": "Private details can't be saved right now. Try again later.",
+        "account.data.otherErrors": "Some details could not be saved. Check them and try again.",
+        "account.data.errors.required": "Fill this in.",
+        "account.data.errors.unknownField": "The shop no longer asks for this.",
+        "account.data.errors.retired": "The shop no longer keeps this.",
+        "account.data.errors.wrongType": "This doesn't fit here.",
+        "account.data.errors.notANumber": "Enter a number.",
+        "account.data.errors.notAWholeNumber": "Enter a whole number.",
+        "account.data.errors.tooShort": "Use at least {min} characters.",
+        "account.data.errors.tooLong": "Use at most {max} characters.",
+        "account.data.errors.patternMismatch": "This isn't in the format asked for.",
+        "account.data.errors.belowMin": "Enter {min} or more.",
+        "account.data.errors.aboveMax": "Enter {max} or less.",
+        "account.data.errors.unknownOption": "Choose one of the options.",
+        "account.data.errors.duplicateOption": "Choose each option only once.",
+        "account.data.errors.tooFew": "Choose at least {min}.",
+        "account.data.errors.tooMany": "Choose at most {max}.",
+        "account.data.errors.invalidDate": "Enter a real date.",
+        "account.data.errors.other": "Check this and try again.",
+        "account.data.labelErrors.required": "Give it a name.",
+        "account.data.labelErrors.length": "Use at most {max} characters."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -10787,6 +10902,7 @@
         "account.nav.profile": "Upplýsingar",
         "account.nav.orders": "Pantanir",
         "account.nav.addresses": "Heimilisföng",
+        "account.nav.data": "Vistaðar upplýsingar",
         "account.status.pendingPayment": "Bíður greiðslu",
         "account.status.paymentProcessing": "Greiðsla í vinnslu",
         "account.status.paid": "Greidd",
@@ -10946,7 +11062,65 @@
         "account.cards.removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
         "account.cards.loadFailed": "Ekki tókst að sækja vistuðu kortin.",
         "account.reauth.note": "Til öryggis báðum við þig að skrá þig inn aftur og staðfesta að þetta sért þú.",
-        "account.reauth.failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný."
+        "account.reauth.failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný.",
+        "account.data.title": "Vistaðar upplýsingar",
+        "account.data.nothing": "Þessi verslun geymir engar upplýsingar á aðganginum þínum.",
+        "account.data.loadFailed": "Ekki tókst að sækja vistuðu upplýsingarnar.",
+        "account.data.empty": "Ekkert vistað enn.",
+        "account.data.add": "Bæta við",
+        "account.data.addNeedsSignIn": "Skráðu þig inn aftur til að bæta við.",
+        "account.data.addTo": "Bæta við: {name}",
+        "account.data.edit": "Breyta: {name}",
+        "account.data.editShort": "Breyta",
+        "account.data.remove": "Fjarlægja {name}",
+        "account.data.removeShort": "Fjarlægja",
+        "account.data.formAdd": "Bæta við: {name}",
+        "account.data.formEdit": "Breyta: {name}",
+        "account.data.removeTitle": "Fjarlægja {name}?",
+        "account.data.removeText": "Upplýsingarnar eru fjarlægðar af aðganginum, trúnaðarupplýsingar líka.",
+        "account.data.removeConfirm": "Fjarlægja",
+        "account.data.saved": "Vistað.",
+        "account.data.removed": "Færslan „{name}“ var fjarlægð.",
+        "account.data.signInAgain": "Skráðu þig inn aftur til að sjá eða breyta trúnaðarupplýsingum.",
+        "account.data.signInAgainButton": "Skrá inn aftur",
+        "account.data.adminOnly": "Stjórnendur aðgangs fyrirtækisins sjá um þessar upplýsingar.",
+        "account.data.limit": "Þú hefur vistað eins mikið og hægt er. Fjarlægðu eitt til að bæta öðru við.",
+        "account.data.changed": "Þetta hefur breyst frá því síðan var opnuð. Athugaðu upplýsingarnar og reyndu aftur.",
+        "account.data.consentChanged": "Orðalaginu sem þú samþykkir var breytt. Lestu það aftur og vistaðu.",
+        "account.data.failed": "Ekki tókst að vista upplýsingarnar. Reyndu aftur.",
+        "account.data.removeFailed": "Ekki tókst að fjarlægja upplýsingarnar. Reyndu aftur.",
+        "account.data.private": "Trúnaðarmál",
+        "account.data.hiddenValue": "Falið",
+        "account.data.lockedValue": "Skráðu þig inn aftur til að bæta þessu við.",
+        "account.data.yes": "Já",
+        "account.data.no": "Nei",
+        "account.data.label": "Heiti",
+        "account.data.labelHelp": "Heiti svo þú þekkir þetta frá hinu.",
+        "account.data.choose": "Veldu",
+        "account.data.save": "Vista",
+        "account.data.cancel": "Hætta við",
+        "account.data.consentRequired": "Hakaðu í reitinn til að vista trúnaðarupplýsingar.",
+        "account.data.consentUnavailable": "Ekki er hægt að vista trúnaðarupplýsingar núna. Reyndu aftur síðar.",
+        "account.data.otherErrors": "Ekki tókst að vista allar upplýsingarnar. Athugaðu þær og reyndu aftur.",
+        "account.data.errors.required": "Fylltu þetta út.",
+        "account.data.errors.unknownField": "Verslunin biður ekki lengur um þetta.",
+        "account.data.errors.retired": "Verslunin geymir þetta ekki lengur.",
+        "account.data.errors.wrongType": "Þetta passar ekki hér.",
+        "account.data.errors.notANumber": "Sláðu inn tölu.",
+        "account.data.errors.notAWholeNumber": "Sláðu inn heila tölu.",
+        "account.data.errors.tooShort": "Notaðu að minnsta kosti {min} stafi.",
+        "account.data.errors.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "account.data.errors.patternMismatch": "Þetta er ekki á því sniði sem beðið er um.",
+        "account.data.errors.belowMin": "Sláðu inn {min} eða meira.",
+        "account.data.errors.aboveMax": "Sláðu inn {max} eða minna.",
+        "account.data.errors.unknownOption": "Veldu einn af valkostunum.",
+        "account.data.errors.duplicateOption": "Veldu hvern valkost aðeins einu sinni.",
+        "account.data.errors.tooFew": "Veldu að minnsta kosti {min}.",
+        "account.data.errors.tooMany": "Veldu í mesta lagi {max}.",
+        "account.data.errors.invalidDate": "Sláðu inn gilda dagsetningu.",
+        "account.data.errors.other": "Athugaðu þetta og reyndu aftur.",
+        "account.data.labelErrors.required": "Gefðu þessu heiti.",
+        "account.data.labelErrors.length": "Notaðu í mesta lagi {max} stafi."
       }
     }
   },

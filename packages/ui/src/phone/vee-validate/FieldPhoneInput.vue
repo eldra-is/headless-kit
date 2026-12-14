@@ -23,7 +23,13 @@ import PhoneInput from '../PhoneInput.vue';
 import { phoneRule } from '../rule';
 import type { FieldPhoneInputProps } from './types';
 
-const props = withDefaults(defineProps<FieldPhoneInputProps>(), FIELD_VALIDATION_DEFAULTS);
+// Vue casts an absent boolean prop to `false`, which would override the control's own default (or
+// the `FieldWrapper`'s `required`), so each is left `undefined` and the control decides.
+const props = withDefaults(defineProps<FieldPhoneInputProps>(), {
+  ...FIELD_VALIDATION_DEFAULTS,
+  placeholder: undefined,
+  required: undefined,
+});
 
 /**
  * Declared and re-emitted by hand: `country` is a prop here, and Vue does not let an
@@ -47,7 +53,10 @@ const binding = reactive({
   rules: computed(() => props.rules ?? defaultRule),
 });
 
-const { model, invalid, id, onBlur } = useFieldControl<string>(binding, { empty: '' });
+const { model, invalid, id, onBlur, required } = useFieldControl<string>(binding, {
+  empty: '',
+  messages: () => props.messages,
+});
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
@@ -57,6 +66,7 @@ const control = useControlProps(props, FIELD_ONLY);
     v-bind="control"
     :id="id"
     v-model="model"
+    :required="required"
     :invalid="invalid"
     @blur="onBlur"
     @update:country="emit('update:country', $event)"

@@ -13,6 +13,8 @@ import Order from '../../blocks/account-order/Block.vue';
 import orderMock from '../../blocks/account-order/mock.json';
 import Addresses from '../../blocks/account-addresses/Block.vue';
 import addressesMock from '../../blocks/account-addresses/mock.json';
+import Data from '../../blocks/account-data/Block.vue';
+import dataMock from '../../blocks/account-data/mock.json';
 import enUS from '../../i18n/en-US.json';
 import isIS from '../../i18n/is-IS.json';
 
@@ -28,6 +30,7 @@ const BLOCKS: Array<[string, Component, Record<string, unknown>]> = [
   ['account-orders', Orders, ordersMock],
   ['account-order', Order, orderMock],
   ['account-addresses', Addresses, addressesMock],
+  ['account-data', Data, dataMock],
 ];
 
 const MESSAGES = { 'en-US': enUS, 'is-IS': isIS } as const;

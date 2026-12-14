@@ -21,13 +21,18 @@ import {
   useFieldControl,
 } from './useFieldControl';
 
-const props = withDefaults(defineProps<FieldUnitInputProps>(), FIELD_VALIDATION_DEFAULTS);
+// Vue casts an absent boolean prop to `false`, which would override the control's own default (or
+// the `FieldWrapper`'s `required`), so each is left `undefined` and the control decides.
+const props = withDefaults(defineProps<FieldUnitInputProps>(), {
+  ...FIELD_VALIDATION_DEFAULTS,
+  required: undefined,
+});
 
 const control$ = ref<InstanceType<typeof UnitInput> | null>(null);
 const readable = ref(true);
 const messages = useMessages();
 
-const { model, invalid, id, onBlur } = useFieldControl<number | null>(props, {
+const { model, invalid, id, onBlur, required } = useFieldControl<number | null>(props, {
   empty: null,
   unreadable: () => {
     if (readable.value) return undefined;
@@ -46,6 +51,7 @@ const control = useControlProps(props, FIELD_ONLY);
     :id="id"
     ref="control$"
     v-model="model"
+    :required="required"
     :invalid="invalid"
     @update:valid="readable = $event"
     @blur="onBlur"

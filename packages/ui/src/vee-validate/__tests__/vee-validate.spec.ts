@@ -145,6 +145,7 @@ describe('the ./vee-validate entry surface', () => {
     expect([...entry.FIELD_ONLY]).toEqual([
       'path',
       'rules',
+      'ruleMessages',
       'label',
       'id',
       'validateOnMount',
@@ -200,9 +201,10 @@ describe('what a Field forwards', () => {
     await trigger.trigger('click');
     await settle();
 
-    const own = wrapper.findAll('[data-testid="own-option"]');
+    // `Select` teleports its panel to `body` by default, so the options are not inside the wrapper.
+    const own = document.querySelectorAll('[data-testid="own-option"]');
     expect(own).toHaveLength(2);
-    expect(own[0]?.text()).toBe('Iceland:false');
+    expect(own[0]?.textContent).toBe('Iceland:false');
     wrapper.unmount();
   });
 
@@ -607,7 +609,7 @@ describe('every Field binds its control', () => {
     await trigger.trigger('pointerdown');
     await trigger.trigger('click');
     await settle();
-    await wrapper.findAll('[data-part="option"]')[0]?.trigger('click');
+    document.querySelector<HTMLElement>('[data-part="option"]')?.click();
     await settle();
 
     expect(wrapper.find('[data-part="value"]').text()).toBe('Iceland');

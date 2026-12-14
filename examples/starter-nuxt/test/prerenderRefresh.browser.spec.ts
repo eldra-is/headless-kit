@@ -459,6 +459,7 @@ describe('prerendered commerce data on the generated static site', () => {
       '/account-orders',
       '/account-order',
       '/account-addresses',
+      '/account-data',
     ]);
     for (const path of SEEDED_PAGE_PATHS) {
       expect(existsInOutput(join(path, 'index.html')), `${path}/index.html`).toBe(true);

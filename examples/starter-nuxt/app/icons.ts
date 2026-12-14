@@ -50,6 +50,7 @@ import fileTextIcon from '@tabler/icons/outline/file-text.svg?raw';
 import gridDotsIcon from '@tabler/icons/outline/grid-dots.svg?raw';
 import heartIcon from '@tabler/icons/outline/heart.svg?raw';
 import helpCircleIcon from '@tabler/icons/outline/help-circle.svg?raw';
+import idBadge2Icon from '@tabler/icons/outline/id-badge-2.svg?raw';
 import infoCircleIcon from '@tabler/icons/outline/info-circle.svg?raw';
 import languageIcon from '@tabler/icons/outline/language.svg?raw';
 import layoutAlignTopIcon from '@tabler/icons/outline/layout-align-top.svg?raw';
@@ -137,6 +138,7 @@ const RAW = {
   'grid-dots': gridDotsIcon,
   heart: heartIcon,
   'help-circle': helpCircleIcon,
+  'id-badge-2': idBadge2Icon,
   'info-circle': infoCircleIcon,
   language: languageIcon,
   'layout-align-top': layoutAlignTopIcon,

@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { computed, h, inject, provide, useAttrs, useSlots, type FunctionalComponent } from 'vue';
+import {
+  computed,
+  h,
+  inject,
+  provide,
+  ref,
+  useAttrs,
+  useSlots,
+  type FunctionalComponent,
+} from 'vue';
 import { useMessages } from '../../composables/useMessages';
 import { useSlotPresence } from '../../composables/useSlotPresence';
 import { useUiId } from '../../utils/id';
 import { mergeClass } from '../../utils/mergeClass';
 import { FORM_LAYOUT_KEY } from '../form-layout/context';
-import { FIELD_KEY, type FieldContext } from './context';
+import { FIELD_KEY, FIELD_REQUIRED_KEY, type FieldContext } from './context';
 import FieldError from './FieldError.vue';
 import RequiredMark from './RequiredMark.vue';
 import type { FieldWrapperProps } from './types';
@@ -19,6 +28,8 @@ const props = withDefaults(defineProps<FieldWrapperProps>(), {
   label: undefined,
   id: undefined,
   required: false,
+  // Undefined, not false: unset, the mark follows whether the field is required (see below).
+  requiredMark: undefined,
   optional: false,
   help: undefined,
   error: undefined,
@@ -86,6 +97,26 @@ const describedBy = computed(() => {
 });
 
 /**
+ * Whether the field is required: the `required` prop, or a control inside that reported its field as
+ * required (a `Field*` whose `rules` name `required`). See `context.ts`. The `*` follows it unless
+ * `requiredMark` says otherwise: `false` draws no mark over a required field (a one-field sign-up,
+ * where a mark says nothing the field does not), and the field stays required.
+ */
+const reported = ref(new Map<symbol, boolean>());
+provide(FIELD_REQUIRED_KEY, {
+  report(key, required) {
+    reported.value.set(key, required);
+  },
+  forget(key) {
+    reported.value.delete(key);
+  },
+});
+const isRequired = computed(
+  () => props.required || [...reported.value.values()].some((required) => required)
+);
+const showsMark = computed(() => props.requiredMark ?? isRequired.value);
+
+/**
  * What the control inside reads (see `context.ts`). A `ComputedRef`, so a control that mounted
  * while the field was valid still sees `invalid` the moment an error arrives.
  *
@@ -98,7 +129,7 @@ const context = computed<FieldContext>(() => ({
   labelled: hasLabel.value,
   describedBy: describedBy.value,
   invalid: hasError.value,
-  required: props.required,
+  required: isRequired.value,
   // A `group` is a `<fieldset>` named by its `<legend>`: there is no `<label for>`, so a control
   // that draws its own label keeps it, and nothing inside should claim the id the fieldset holds.
   labelsControl: !props.group,
@@ -278,7 +309,7 @@ const counterClass = computed(() => [
         :class="group ? legendClass : labelClass"
       >
         <slot name="label">{{ label }}</slot>
-        <RequiredMark v-if="required" :classes="classes" />
+        <RequiredMark v-if="showsMark" :classes="classes" />
         <span
           v-else-if="optional"
           :data-eldra-scope="eldra.scope"

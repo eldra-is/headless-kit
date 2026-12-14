@@ -13,6 +13,16 @@ import {
   type StorefrontAccount,
 } from './account';
 import type { EldraAddressLookup, EldraAddressSuggestion } from '@eldrajs/sdk';
+import {
+  checkDataValue,
+  checkDataValues,
+  DATA_ENTRY_LIMIT,
+  DEMO_CONSENT_NOTICE,
+  DEMO_DATA_TYPES,
+  demoDataEntries,
+  type StoredDataEntry,
+} from './accountDemoData';
+import type { DataEntry, DataEntryInput, DataEntryValue, DataType } from './dataTypes';
 import type { StorefrontCartLine } from './types';
 
 /**
@@ -33,6 +43,13 @@ export interface DemoAccountOptions {
   favourites?: string[];
   /** The demo's own order lines, reused for the past orders. */
   lines: StorefrontCartLine[];
+  /**
+   * The shop's data types kept on accounts, `DEMO_DATA_TYPES` by default; `'disabled'` for a shop
+   * without saved data (`FEATURE_DISABLED`).
+   */
+  dataTypes?: DataType[] | 'disabled';
+  /** Whether the sign-in is recent enough to show and set private values; true by default. */
+  dataRevealed?: boolean;
 }
 
 const CONSUMER = { id: 'cust-avery', name: 'Avery Lindqvist', type: 'PERSON', role: 'ADMIN' };
@@ -149,6 +166,8 @@ export const demoAddressLookup: EldraAddressLookup = {
   },
 };
 
+export { DEMO_DATA_TYPES } from './accountDemoData';
+
 /** An in-memory account, for Storybook and block specs. Every write succeeds a tick later. */
 export function createDemoAccount(options: DemoAccountOptions): StorefrontAccount {
   const mode = options.mode ?? 'consumer';
@@ -264,6 +283,100 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       return { ok: false, reason: 'signed-out' };
     return { ok: true, data };
   };
+  /** A refusal, after the same tick and the same signed-out check every answer has. */
+  const refuse = async <T>(
+    failure: Extract<AccountResult<never>, { ok: false }>
+  ): Promise<AccountResult<T>> => {
+    const gate = await after(null);
+    return gate.ok ? failure : gate;
+  };
+
+  const dataTypes = options.dataTypes ?? DEMO_DATA_TYPES;
+  const dataRevealed = options.dataRevealed ?? true;
+  let dataEntries = demoDataEntries();
+  let dataEntryCount = 0;
+  const dataDisabled = { ok: false, reason: 'unavailable', errorId: 'FEATURE_DISABLED' } as const;
+  const typeOf = (key: string): DataType | undefined =>
+    dataTypes === 'disabled' ? undefined : dataTypes.find((type) => type.key === key);
+  /** An entry as the shopper's list answers it: today's fields only, private ones maybe hidden. */
+  const shownEntry = (stored: StoredDataEntry, type: DataType): DataEntry => {
+    const values: DataEntry['values'] = {};
+    for (const field of type.fields) {
+      const value = stored.values[field.key];
+      if (value === undefined || value === null) continue;
+      values[field.key] =
+        field.sensitive && !dataRevealed
+          ? { hidden: true }
+          : { value: Array.isArray(value) ? [...value] : value };
+    }
+    return {
+      id: stored.id,
+      typeKey: stored.typeKey,
+      ...(stored.label === undefined ? {} : { label: stored.label }),
+      values,
+      sensitive: type.fields.filter((field) => field.sensitive).map((field) => field.key),
+      updatedAt: stored.updatedAt,
+    };
+  };
+  /** Whether a save sets a private value: gives one that is not cleared or kept as stored. */
+  const setsPrivateValue = (
+    type: DataType,
+    stored: StoredDataEntry | undefined,
+    given: Record<string, DataEntryValue>
+  ): boolean =>
+    type.fields.some((field) => {
+      if (!field.sensitive || given[field.key] === undefined || given[field.key] === null) {
+        return false;
+      }
+      const checked = checkDataValue(field, given[field.key]!);
+      const kept = 'value' in checked ? checked.value : given[field.key];
+      return JSON.stringify(kept) !== JSON.stringify(stored?.values[field.key] ?? null);
+    });
+  /** The refusal the platform would give a save, or the label and values it would keep. */
+  const checkDataEntry = (
+    type: DataType,
+    stored: StoredDataEntry | undefined,
+    input: DataEntryInput
+  ):
+    | { ok: true; label?: string; values: Record<string, DataEntryValue> }
+    | Extract<AccountResult<never>, { ok: false }> => {
+    const setsPrivate = setsPrivateValue(type, stored, input.values);
+    if (setsPrivate && !dataRevealed) {
+      return { ok: false, reason: 'reauth', errorId: 'SHOP_REAUTH_REQUIRED' };
+    }
+    const label = input.label === undefined ? stored?.label : input.label.trim();
+    if ((type.entries === 'MANY' && !label) || (label?.length ?? 0) > 80) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        errorId: 'DATA_ENTRY_LABEL_INVALID',
+        fields: { label: label ? 'LENGTH' : 'REQUIRED' },
+      };
+    }
+    const checked = checkDataValues(type, stored?.values ?? {}, input.values);
+    if ('refused' in checked) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        errorId: 'DATA_TYPE_VALUES_INVALID',
+        fields: checked.refused,
+      };
+    }
+    if (setsPrivate && input.consent === undefined) {
+      return { ok: false, reason: 'invalid', errorId: 'DATA_ENTRY_CONSENT_REQUIRED' };
+    }
+    if (setsPrivate && input.consent?.noticeVersion !== DEMO_CONSENT_NOTICE.version) {
+      return { ok: false, reason: 'conflict', errorId: 'DATA_ENTRY_CONSENT_CHANGED' };
+    }
+    return { ok: true, ...(label ? { label } : {}), values: checked.values };
+  };
+  /** A company's buyer reads the company's entries; only its admin changes them. */
+  const dataWriteRefusal = (): Extract<AccountResult<never>, { ok: false }> | null => {
+    if (dataTypes === 'disabled') return dataDisabled;
+    return profile.activeCustomer?.role === 'BUYER'
+      ? { ok: false, reason: 'forbidden', errorId: 'ACCOUNT_ADMIN_REQUIRED' }
+      : null;
+  };
   const endSession = async (): Promise<AccountResult<null>> => {
     const result = await after(null);
     if (result.ok) session.value = SIGNED_OUT;
@@ -352,6 +465,67 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
         total: all.length,
       });
     },
+    // A copy each time, so a caller that changes what it was given changes nothing here.
+    dataTypes: () =>
+      dataTypes === 'disabled'
+        ? refuse(dataDisabled)
+        : after(JSON.parse(JSON.stringify(dataTypes)) as DataType[]),
+    dataEntries: () => {
+      if (dataTypes === 'disabled') return refuse(dataDisabled);
+      const items = dataEntries.flatMap((stored) => {
+        const type = typeOf(stored.typeKey);
+        return type ? [shownEntry(stored, type)] : [];
+      });
+      return after({ items, revealed: dataRevealed });
+    },
+    saveDataEntry: (id, typeKey, input) => {
+      const refusal = dataWriteRefusal();
+      if (refusal) return refuse(refusal);
+      const stored = id === null ? undefined : dataEntries.find((entry) => entry.id === id);
+      if (id !== null && stored === undefined) {
+        return refuse({ ok: false, reason: 'not-found', errorId: 'DATA_ENTRY_NOT_FOUND' });
+      }
+      const type = typeOf(stored?.typeKey ?? typeKey);
+      if (type === undefined) {
+        return refuse({ ok: false, reason: 'not-found', errorId: 'DATA_TYPE_NOT_FOUND' });
+      }
+      const limit = DATA_ENTRY_LIMIT[type.entries];
+      if (
+        stored === undefined &&
+        dataEntries.filter((e) => e.typeKey === type.key).length >= limit
+      ) {
+        return refuse({
+          ok: false,
+          reason: 'conflict',
+          errorId: 'DATA_ENTRY_LIMIT_REACHED',
+          limit,
+        });
+      }
+      const checked = checkDataEntry(type, stored, input);
+      if (!checked.ok) return refuse(checked);
+      const saved: StoredDataEntry = {
+        id: stored?.id ?? `data-${type.key}-${(dataEntryCount += 1)}`,
+        typeKey: type.key,
+        ...(checked.label === undefined ? {} : { label: checked.label }),
+        values: checked.values,
+        updatedAt: new Date().toISOString(),
+      };
+      dataEntries = stored
+        ? dataEntries.map((entry) => (entry.id === saved.id ? saved : entry))
+        : [...dataEntries, saved];
+      return after(shownEntry(saved, type));
+    },
+    removeDataEntry: (id) => {
+      const refusal = dataWriteRefusal();
+      if (refusal) return refuse(refusal);
+      if (!dataEntries.some((entry) => entry.id === id)) {
+        return refuse({ ok: false, reason: 'not-found', errorId: 'DATA_ENTRY_NOT_FOUND' });
+      }
+      dataEntries = dataEntries.filter((entry) => entry.id !== id);
+      return after(null);
+    },
+    dataConsentNotice: () =>
+      dataTypes === 'disabled' ? refuse(dataDisabled) : after(DEMO_CONSENT_NOTICE),
     order: async (id, kind) => {
       const summary = (kind === 'SALES_ORDER' ? salesOrders : orders).find(
         (order) => order.id === id

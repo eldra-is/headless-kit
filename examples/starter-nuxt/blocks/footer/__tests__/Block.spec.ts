@@ -434,6 +434,43 @@ describe('footer block', () => {
     expect(document.activeElement).toBe(input.element);
   });
 
+  it('says the email is wrong once the field is left, sends nothing on submit, with no axe violations', async () => {
+    const subscribe = vi.fn(async () => ({ ok: true as const, pending: false }));
+    const wrapper = mountFooter(withNewsletter, { subscribe });
+    const input = wrapper.find('input[type="email"]');
+    await input.setValue('not-an-email');
+    await input.trigger('blur');
+    await flushPromises();
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(wrapper.text()).toContain(enUS.footer.emailInvalid);
+
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
+  it.each(['jón@dæmi.is', 'anna@hús.is', 'a@b.c'])(
+    'signs up %s, an address the platform keeps',
+    async (address) => {
+      const subscribe = vi.fn(async () => ({ ok: true as const, pending: false }));
+      const wrapper = mountFooter(withNewsletter, { subscribe });
+      await wrapper.find('input[type="email"]').setValue(address);
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(subscribe).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('takes an address with a space after it, as a phone keyboard leaves one', async () => {
+    const subscribe = vi.fn(async () => ({ ok: true as const, pending: false }));
+    const wrapper = mountFooter(withNewsletter, { subscribe });
+    await wrapper.find('input[type="email"]').setValue('reader@example.com ');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(subscribe).toHaveBeenCalledOnce();
+  });
+
   it('an empty submit is invalid too', async () => {
     const wrapper = mountFooter(withNewsletter);
     await wrapper.find('form').trigger('submit');

@@ -15,6 +15,10 @@
 import { computed, defineComponent, h } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import Cart from '../../blocks/cart/Block.vue';
+import Contact from '../../blocks/contact/Block.vue';
+import contactMock from '../../blocks/contact/mock.json';
+import FormBlock from '../../blocks/form/Block.vue';
+import formMock from '../../blocks/form/mock.json';
 import Navigation from '../../blocks/navigation/Block.vue';
 import navigationMock from '../../blocks/navigation/mock.json';
 import ProductDetail from '../../blocks/product-detail/Block.vue';
@@ -368,6 +372,24 @@ describe('server rendering', () => {
       // Not the narrow sign in front of an amount, anywhere: not in a price, not in a button label.
       expect(html).not.toMatch(/\bkr(\s|&nbsp;)\d/);
     });
+
+    it.each([
+      ['contact', Contact, contactMock],
+      ['form', FormBlock, formMock],
+    ] as const)(
+      'server-renders the %s block’s required marks, one per required field',
+      async (_name, block, mock) => {
+        const html = await renderBlockToString(block, {
+          id: 'ssr-required-marks',
+          data: mock as unknown as Record<string, unknown>,
+        });
+
+        const required = html.match(/<(?:input|textarea|select)\b[^>]*\srequired\b/g) ?? [];
+        const marks = html.match(/data-part="requiredMark"/g) ?? [];
+        expect(required.length).toBeGreaterThan(0);
+        expect(marks).toHaveLength(required.length);
+      }
+    );
 
     it('server-renders product-carousel with real cards, and no skeleton', async () => {
       const html = await renderBlockToString(ProductCarousel, {

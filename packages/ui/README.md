@@ -1156,8 +1156,86 @@ the root entry loads fine without it (a test proves both, in the source graph an
 pnpm add vee-validate   # optional peer, ^4.12
 ```
 
-It exports `Form`, fifteen `Field*` components, `API_ERRORS_KEY` and the `useFieldControl`
-composable they are all built on.
+It exports `Form`, fifteen `Field*` components, `FieldAddressFields`, `API_ERRORS_KEY`, the kit's rule set
+(`defineValidationRules`) and the `useFieldControl` composable they are all built on.
+
+### Rules
+
+A field's constraints are its `rules`: a rule string (`rules="required|email|max:254"`) or, when a
+value is computed, an object (`:rules="{ required: true, max: field.maxLength, regex: pattern }"`).
+The rule names and parameters are `@vee-validate/rules`' own, so a string means the same here as in
+Eldra Studio, but the rules are the kit's own code: the package depends on nothing for them.
+Register them once where the app starts (a plugin, Storybook's preview, the test set-up):
+
+```ts
+import { defineValidationRules } from '@eldrajs/ui/vee-validate';
+
+defineValidationRules(); // safe to call again; it registers the same rules
+```
+
+| Rule                                        | Passes                                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `required`                                  | anything but `null`, `undefined`, `false`, `[]` and blank text                                                |
+| `email`                                     | an email address as the platform takes one: more permissive than `@vee-validate/rules`, on purpose (below)    |
+| `min:n`, `max:n`                            | at least / at most `n` characters (an emoji is one)                                                           |
+| `min_value:n`, `max_value:n`, `between:a,b` | a number at least `n`, at most `n`, from `a` to `b`                                                           |
+| `numeric`, `integer`                        | digits only; a whole number, a minus sign allowed                                                             |
+| `decimal:d,sep`                             | a number with at most `d` decimal places after `sep` (`*` and `.` by default); not in `@vee-validate/rules` 4 |
+| `regex:pattern`                             | text the pattern matches (give a `RegExp` in an object: a string rule splits on commas)                       |
+| `length:n`, `digits:n`                      | exactly `n` characters (or list items); exactly `n` digits                                                    |
+| `one_of:a,b`, `not_one_of:a,b`              | one of the values; none of them                                                                               |
+| `confirmed:@field`                          | the same text as another field of the form                                                                    |
+| `url`                                       | what `new URL()` reads, and matches `pattern` when one is given                                               |
+
+**`email` deliberately differs from `@vee-validate/rules`.** Theirs is an ASCII pattern that refuses
+`jón@dæmi.is`, `anna@hús.is` and `a@b.c`, all of which the platform (Go's `net/mail`) keeps, and this
+kit serves Icelandic shops. The kit's `email` takes what the platform takes: any letter in either
+part, a one-letter top-level domain and a bracketed address literal; it refuses a space, a quoted
+local part, a display name, a domain with no dot, and a dot first, last or twice running.
+
+Every rule but `required` and `confirmed` passes an empty value (`null`, `undefined`, `''`, `[]`):
+whether a field must be filled in is `required`'s question. `confirmed` compares as
+`@vee-validate/rules` does, so an empty field matches only an empty target. A function rule
+(`(value) => true | 'message'`) and a typed schema still work exactly as before.
+
+A bound left `undefined` in an object (`{ max: field.maxLength }` when there is no maximum) bounds
+nothing. `required` is read as vee-validate reads every rule, off only when it is `false`: write
+`required: false`, or leave the key out, rather than `required: undefined`, which is enforced.
+
+A check no named rule expresses goes beside the named ones in a list, run in order until one fails:
+`:rules="[{ required: true, max: 32 }, isPostcode]"`. The named entries still say whether the field
+is required and how long it may be.
+
+**`rules` is what makes a field required.** A string or object naming `required` puts the `*` on the
+`FieldWrapper` around the field and native `required` (and `aria-required`) on the control, with no
+`required` prop on either; a `max` on `FieldInput`, `FieldTextarea` or `FieldAutocomplete` sets its
+`maxlength` (a `max` of your own on the control wins). The browser counts `maxlength` in UTF-16
+units and the rule counts characters, so for an emoji the browser stops typing first; it never lets
+through a value the rule refuses, and every Icelandic letter is one unit. A function or a schema says neither, so give
+the wrapper `required` then. The wrapper learns it when the field sets up, so a page rendered on the server shows the `*`
+once it hydrates. The `required` prop on a `Field*` is deprecated (it still works): write the rule.
+`FieldWrapper`'s `requiredMark` says whether the `*` is drawn, apart from whether the field is
+required: unset it follows the field, and `:required-mark="false"` keeps the `*` off a one-field
+sign-up while the field stays required. The wrapper's `required` only ever means required.
+
+**Messages.** A failed kit rule answers with a token, not a sentence: each `Field*` writes it as the
+rule's message (`ruleRequired`, `ruleEmail`, `ruleMax`, … in `messages/en-US.ts` and `is-IS.ts`), in
+the locale its messages and numbers come from, so the message follows a locale switch. The `Form`'s
+summary, its `errors` slot prop and its `invalid` event carry the same words. To word one rule
+differently for one field, the place Studio's `validation.<field>.<rule>` goes, pass `ruleMessages`:
+
+```vue
+<FieldInput
+  name="email"
+  type="email"
+  rules="required|email|max:254"
+  :rule-messages="{ required: t('contact.emailRequired') }"
+/>
+```
+
+For every field at once, override `ruleRequired` and the rest like any other message
+(`provideEldraUiMessages`, or the `vue-i18n` entry). `ruleMessage(error, messages, { locale })` turns
+a token into words for code of your own that reads vee-validate's errors directly.
 
 ### The `FieldWrapper` pattern
 
@@ -1170,17 +1248,16 @@ wrapper through the form's default slot:
 import { Button, FieldWrapper } from '@eldrajs/ui';
 import { FieldInput, Form } from '@eldrajs/ui/vee-validate';
 
-const schema = { email: 'required|email' };
 function send(values) {
   /* … */
 }
 </script>
 
 <template>
-  <Form heading="Ask the studio" :validation-schema="schema" @submit="send">
+  <Form heading="Ask the studio" @submit="send">
     <template #default="{ errors }">
-      <FieldWrapper label="Email address" required :error="errors.email">
-        <FieldInput name="email" type="email" autocomplete="email" />
+      <FieldWrapper label="Email address" :error="errors.email">
+        <FieldInput name="email" type="email" autocomplete="email" rules="required|email" />
       </FieldWrapper>
     </template>
     <template #actions>
@@ -1189,6 +1266,10 @@ function send(values) {
   </Form>
 </template>
 ```
+
+`required` in the field's own `rules` is what draws the wrapper's `*` and sets the control's native
+`required`. A form-level `validationSchema` checks the value but says neither; a field checked that
+way needs its own `required` prop.
 
 Vue refuses a `v-slot` on a component that also has named slot templates as children, so the fields
 go in an explicit `<template #default="{ errors }">` whenever there is an actions row — which there
@@ -1278,11 +1359,14 @@ and `FieldQuantityStepper` — and those draw their message themselves **only ou
 | `FieldQuantityStepper` | `QuantityStepper` | `number`                                                                                                                                                                                                                                                                                                                                                                              |
 | `FieldVariantPicker`   | `VariantPicker`   | `string` (`name` is the visible legend unless `legend` is given — see `path`)                                                                                                                                                                                                                                                                                                         |
 | `FieldSearchBar`       | `SearchBar`       | `string`                                                                                                                                                                                                                                                                                                                                                                              |
+| `FieldAddressFields`   | `AddressFields`   | four `string`s at four paths (`names`, by default `country`, `street`, `postcode`, `city`), each with its own `rules` and `ruleMessages`; its labels, `*` and messages are its own, so it takes no `errors` or `required`                                                                                                                                                             |
 
 Each takes `name` (the control's native `name`, and by default the field's path too), optional
 `path`, optional `rules` (vee-validate's own `RuleExpression`: a rule string, an object, a function,
-or a typed schema) and optional `label` — the name a rule message uses for the field, not a visible
-label. Everything else its component takes is forwarded untouched, slots, `classes` and attributes
+or a typed schema; see [Rules](#rules)), optional `ruleMessages` and optional `label` — the name a
+rule message uses for the field, not a visible label. A boolean the field is not given (`required`,
+`teleport`, `clearable`, …) is left to the control's own default, never forced to `false`.
+Everything else its component takes is forwarded untouched, slots, `classes` and attributes
 included; the props it keeps back are `modelValue`, `invalid` and `error`, which are `Omit`ted from
 the type so passing one is a compile error rather than a prop that silently does nothing.
 
@@ -1324,7 +1408,14 @@ status region are the ones documented above. It adds:
 - **`initialValues`** and **`validationSchema`** — handed to `useForm`.
 - **`submit(values, ctx)`** — fires only with valid values; `ctx` is vee-validate's submission
   context (`resetForm`, `setErrors`, …). **`invalid(errors)`** fires instead when validation fails,
-  after focus has already moved to the first invalid field.
+  with each message in words, after focus has already moved to the first invalid field.
+- **`focusOnInvalid`** — `false` leaves focus where it is on a refused submit, for a form whose
+  `invalid` handler moves it itself (to a summary of its own, say). Default `true`.
+- **`summary`** — `false` lists no fields in error above the form: the spec asks a summary of a
+  long form, and a one-field form (a sign-up, a code field) says it all under its field.
+- **`formErrors`** — the server's messages about the form as a whole, a refusal that names no field
+  (the service is down, a spam check failed): shown in the summary box whenever there are any,
+  whatever `summary` says. A message about one field goes in `apiErrors`.
 - **`submitting`** — `isSubmitting`, or the prop, whichever is true. `submit` is an event rather
   than an awaited handler, so bind `submitting` yourself for a request you own.
 - **The error summary** — after a failed submit the spec's alert box appears above the fields with

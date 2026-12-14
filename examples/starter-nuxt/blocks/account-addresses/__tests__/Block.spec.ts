@@ -186,6 +186,25 @@ describe('account-addresses', () => {
     expect(saveAddress).not.toHaveBeenCalled();
   });
 
+  it('says a name is too long once the field is left, saves nothing, with no axe violations', async () => {
+    const saveAddress = vi.fn();
+    const { wrapper } = await mountAccountBlock(Block, mock, { override: { saveAddress } });
+    await wrapper.find('[data-account-address-add]').trigger('click');
+    await settle();
+    const name = wrapper.find('input[name="name"]');
+    expect(name.attributes('maxlength')).toBe('255');
+    await name.setValue('x'.repeat(256));
+    await name.trigger('blur');
+    await settle();
+    expect(name.attributes('aria-invalid')).toBe('true');
+    expect(wrapper.find('dialog').text()).toContain('Use at most 255 characters.');
+
+    await wrapper.find('dialog form').trigger('submit');
+    await settle();
+    expect(saveAddress).not.toHaveBeenCalled();
+    expect(await axe(wrapper.find('dialog').element)).toHaveNoViolations();
+  });
+
   it('edits an address with its own values in the form', async () => {
     const { wrapper } = await mountAccountBlock(Block, mock);
     await byLabel(wrapper, 'Edit Studio').trigger('click');

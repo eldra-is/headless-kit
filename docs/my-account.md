@@ -120,7 +120,7 @@ A relative `apiBaseUrl` such as `/_eldra/api` is resolved against the page's ori
 a browser only. Give an absolute URL anywhere else.
 
 `client.account` (web contract 6.43.0; saved cards 6.45.0; favourites and the cart at sign-in
-6.46.0) is the signed-in customer's own data.
+6.46.0; saved data 6.54.0) is the signed-in customer's own data.
 Its types come from the generated contract, like every other response.
 
 | Method                                        | Route                                       |
@@ -142,6 +142,11 @@ Its types come from the generated contract, like every other response.
 | `addFavourite(productId, { variantId? })`     | `PUT /account/v1/favourites/{productId}`    |
 | `deleteFavourite(productId)`                  | `DELETE /account/v1/favourites/{productId}` |
 | `mergeCart({ cartId?, cartToken?, locale? })` | `POST /account/v1/cart/merge`               |
+| `dataEntries()`                               | `GET /account/v1/data`                      |
+| `createDataEntry(input)`                      | `POST /account/v1/data`                     |
+| `updateDataEntry(entryId, input)`             | `PATCH /account/v1/data/{entryId}`          |
+| `removeDataEntry(entryId)`                    | `DELETE /account/v1/data/{entryId}`         |
+| `dataConsentNotice({ locale? })`              | `GET /account/v1/data/consent-notice`       |
 
 `me()` says how the login signs in, `signInMethod: 'CODE' | 'PASSWORD'`, once the platform's
 contract carries it. Only a `PASSWORD` login (a business login) has a password, so only it is
@@ -331,6 +336,64 @@ in.
   here, everywhere, or their session ended), the browser forgets the cart id and its token at once,
   and the next add starts a new guest cart.
 
+## Saved data
+
+A shop can keep details beside the account that are not an address or a name: an optician's
+prescription, a pet, the car a parts shop fits. The merchant defines each as a data type in Studio
+(Settings, Data types), or a theme seeds it ([Data types](theme-reference.md#data-types)); this is
+the part of the account where the shopper keeps their own. Only a type marked as used on accounts
+appears here.
+
+**What the shopper sees.** `/account-data` (the `account-data` block) lists each type with the
+entries saved under it, an Add button, and Edit and Remove on every entry. A type that allows one
+entry (`entries: 'ONE'`, the default) has one card and no Add once it exists; a type that allows
+many (`'MANY'`) lists its entries oldest first, each with a label ("Anna's glasses"), up to the
+platform's limit, after which Add goes (`DATA_ENTRY_LIMIT_REACHED` carries it as `errors.limit`).
+A refused save says why: the limit is reached, or the details changed since the page loaded.
+The account pages' row of links (`AccountNav`) shows "Saved details" only when the shop keeps a
+data type on accounts, found by one public read per visit, so a shop with none shows no link, and
+the page itself says the shop keeps no details. The `types` list on the block narrows the page to
+some type keys.
+
+**One form for every field type.** The form is built from the type's definition, a control for
+each of the eight field types: TEXT (one line), LONG_TEXT (a text area), NUMBER and DECIMAL (a
+text field that takes the shopper's decimal comma), SINGLE_CHOICE (radio buttons up to six
+options, a select above), MULTIPLE_CHOICE (checkboxes, with the type's minimum and maximum count),
+DATE (the kit's `FieldDatePicker`, written `YYYY-MM-DD`) and YES_NO (a checkbox: unticked is an
+answer, `false`, not a missing one). Each field's checks come from its definition (required, text
+length, a pattern, a number's range, a count of choices) and run in the browser as the platform
+runs them (`blocks/account-data/parts/dataRules.ts`), so the shopper is told while they can fix
+it. The platform checks again, and a refusal (`DATA_TYPE_VALUES_INVALID`) names each field and why
+in `errors.fields`; the form puts each reason under its field. A field the merchant retired keeps
+its stored value, which the shopper cannot change.
+
+**Private values.** A field marked `sensitive` (health details, say) is stored encrypted, and a
+read answers `{ hidden: true }` in place of its value unless the sign-in is under 15 minutes old
+(`revealed` on the list says which). The page shows "Hidden" with "Sign in again to see or change
+private details."; its button is `account.reauthHref(…)`, the same fresh sign-in as
+[deleting an account](#a-fresh-sign-in-for-deleting). The action waits in `sessionStorage`
+(`edit-private-data`), so when the person is back the page says why they were asked to sign in and
+shows the private values; the form does not open again by itself, and anything typed into it before
+the sign-in is not kept, so they open it and enter it again. Setting a private value also
+needs **consent**: the form shows the platform's own sentence (`dataConsentNotice()`, with its
+version) beside an unticked box, and sends the version back as `consent.noticeVersion`. The
+sentence is never local copy, because the version on record is the proof. A change to the wording
+since the page loaded is refused (`DATA_ENTRY_CONSENT_CHANGED`) and the form shows the new
+sentence. An entry saved with no private value asks nothing. Where a type has a required private field, Add
+waits for a fresh sign-in ("Sign in again to add one."), because that field cannot be filled on an
+old one.
+
+**A buyer under a company** sees the company's details, as with addresses, but only its admins
+change them: the page has no Add, Edit or Remove for a buyer (`ACCOUNT_ADMIN_REQUIRED` from the
+platform if one is tried), and says the company's account admins keep these details. The entries
+belong to the customer the request names (`X-Customer-Id`), not to the login.
+
+`account.dataTypes()`, `dataEntries()`, `saveDataEntry()`, `removeDataEntry()` and
+`dataConsentNotice()` in `app/storefront/account.ts` carry it, and never throw: a failure is a
+`reason` (`invalid` with `fields`, `conflict` with the `errorId` and `limit`, `reauth`, `forbidden`,
+`unavailable`, `not-found`). The in-memory demo account checks values the way the platform does, so
+Storybook and the block specs exercise every refusal.
+
 ## Themes: the same-origin API
 
 With `sameOriginApi` on, `@eldrajs/theme-nuxt` sends a browser's gateway requests to the site's own
@@ -367,7 +430,7 @@ module's own content client uses it, and so does the starter's commerce client
 
 ## The starter's pages
 
-The starter seeds five pages, each a header, one account block (its node locked, so it cannot be
+The starter seeds six pages, each a header, one account block (its node locked, so it cannot be
 deleted) and a footer:
 
 | Path                  | Block               | What it is                                                                                         |
@@ -377,8 +440,9 @@ deleted) and a footer:
 | `/account-orders`     | `account-orders`    | This site's orders newest first, ten to a page; a business login gets a tab for orders on account. |
 | `/account-order?id=…` | `account-order`     | One order: items, totals, address and delivery. `&kind=SALES_ORDER` for a sales order.             |
 | `/account-addresses`  | `account-addresses` | Add, edit, remove and choose the default; a company's buyer reads them only.                       |
+| `/account-data`       | `account-data`      | The saved details the shop's data types keep on an account ([Saved data](#saved-data)).            |
 
-`/sign-in` is for everyone. The four account pages are seeded for signed-in visitors
+`/sign-in` is for everyone. The five account pages are seeded for signed-in visitors
 (`audience: { audience: 'SIGNED_IN' }` on their page seeds; see
 [Pages only some visitors may see](theme-reference.md#pages-only-some-visitors-may-see)), so the
 site's router sends a signed-out visitor straight to the platform's sign-in and back: the header's
@@ -458,3 +522,8 @@ Commerce data reaches the blocks through `useStorefront().account` (`app/storefr
 the gateway implementation on a real page, an in-memory Northwind customer in Storybook and the
 block specs (`createDemoStorefront({ account: 'consumer' | 'business' | 'signed-out' | 'unavailable' |
 'no-accounts' })`; `no-accounts` is a shop whose session route answers 404).
+
+## Open
+
+- 2026-12-14: reopening the saved data form with what the person had typed, after they sign in again
+  to see or change private details, is not built; they open the form again and retype.

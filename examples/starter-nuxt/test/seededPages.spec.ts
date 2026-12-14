@@ -17,7 +17,13 @@ describe('the account pages', () => {
     const audiences = Object.fromEntries(
       starterPages().map((seed) => [seed.page.slug, seed.audience ?? null])
     );
-    for (const slug of ['account', 'account-orders', 'account-order', 'account-addresses']) {
+    for (const slug of [
+      'account',
+      'account-orders',
+      'account-order',
+      'account-addresses',
+      'account-data',
+    ]) {
       expect(audiences[slug], slug).toEqual({ audience: 'SIGNED_IN' });
     }
     expect(audiences['sign-in']).toBeNull();

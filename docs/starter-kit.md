@@ -161,7 +161,7 @@ runtime config.
 
 ### The starter's own blocks
 
-`blocks/` ships 40 blocks, `block.json`'s `category` grouping them the same way Studio's insert
+`blocks/` ships 41 blocks, `block.json`'s `category` grouping them the same way Studio's insert
 palette does:
 
 - **structure** (4) — `navigation` (display name "Header"), `announcement-bar`, `breadcrumbs`,
@@ -170,10 +170,10 @@ palette does:
   `logo-cloud`, `testimonials`, `faq`, `pricing-table`, `newsletter`, `contact` ("Contact and
   map"), `form`, `video-embed`, `team`, `timeline`.
 - **content** (7) — `article`, `article-list`, `rich-text`, `gallery`, `image`, `quote`, `tabs`.
-- **commerce** (14) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
-  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`, and the five account blocks
+- **commerce** (15) — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
+  `cart`, `search`, `wishlist`, `order-status`, `trust-strip`, and the six account blocks
   `account-sign-in` ("Sign in"), `account-profile` ("Account details"), `account-orders`,
-  `account-order` and `account-addresses`, each seeded on a page of its own
+  `account-order`, `account-addresses` and `account-data` ("Account saved data"), each seeded on a page of its own
   ([My account](my-account.md)). There is no register block: a personal login signs in with a code
   sent to its email, and where the shop's registration is open the first sign-in creates the
   account.
@@ -1349,6 +1349,20 @@ thrown error. Forms need the organisation's `FORMS` feature (not `PAGE_BUILDER`)
 and unsubscribe links go to the web gateway's own page, so the storefront needs no route for them;
 see "Forms without a theme" in `sdk-reference.md`.
 
+- **Every form in the starter is `@eldrajs/ui/vee-validate`'s `Form` with `Field*` controls**, each
+  constraint a rule on the field it belongs to (`rules="required"`, never a `required` prop): the
+  rule gives the label its `*`, sets `maxlength` from a `max`, shows its message when the field is
+  left and blocks the submit. `app/plugins/eldra-validation.ts` registers the kit's rules with
+  `defineValidationRules()` (Storybook's `preview.ts` and `test/setup.ts` do the same). A field
+  keeps the theme's own words through `ruleMessages` (`{ required: t('…') }`). A value the
+  platform trims before it checks is checked trimmed too: `trimmed(rules)` in
+  `app/utils/trimmedRule.ts`, and `EMAIL_RULES` for every email field, so a phone keyboard's
+  trailing space is no mistake. A refusal from the server about one field goes on that field through
+  `Form`'s `apiErrors`; one about the form as a whole is the form's own message (`formErrors`).
+  The search forms (the `search` block and the header's search in `navigation`) are the one
+  exception: `SearchBar` and `SearchModal` are themselves a `<form role="search" method="get">`
+  that works without JavaScript, a `Form` around one would nest a form in a form, which HTML does
+  not allow, and a search has nothing to check.
 - **`useStorefront().forms`** is the starter's view of it: `definition(key)` is a
   `StorefrontResult` of the form with every per-locale text already resolved to the page's content
   locale (`app/storefront/forms.ts`, `pickLocalized`: the exact tag, then the same language, then the
@@ -1359,9 +1373,10 @@ see "Forms without a theme" in `sdk-reference.md`.
 - **`form` block** — one generic block rendering `@eldrajs/ui`'s `FormLayout` from the definition,
   for any form key (`contact`, `newsletter`, one a merchant made). `preset`: `default` (fields
   stacked in two columns) or `inline` (one field and the button on one row, a sign-up). Errors are
-  **field-keyed**: a failed local check (required, shape, length, pattern — the rules of
-  `blocks/form/validate.ts`) and a `422` both land under the field they name as `FieldWrapper`'s
-  `error`, and focus moves to the first invalid control; messages about the form as a whole go in the
+  **field-keyed**: a failed local check (required, shape, length, pattern — the kit rules
+  `blocks/form/validate.ts` makes from the definition, checked on the trimmed value) shows under its
+  field once the field is left and on submit, a `422` lands under the field it names (`apiErrors`),
+  and focus moves to the first invalid control; messages about the form as a whole go in the
   form's `role="alert"` summary. The honeypot field the definition names is rendered off-screen and
   `inert`, and sent as `hp`; when the merchant turned on Cloudflare Turnstile the widget is rendered
   (`app/composables/useTurnstile.ts`) and its token sent — a site without it loads nothing
@@ -2310,3 +2325,9 @@ pnpm check                                    # everything above, repo-wide, in 
 
 See [examples/starter-nuxt/README.md](../examples/starter-nuxt/README.md) for how to run the
 starter itself, add a block, and restyle it via tokens.
+
+## Open
+
+- 2026-12-14: a block's preview hash covers only `blocks/<id>/`, `main.css` and `@eldrajs/ui`, not
+  `app/components/AccountNav.vue`, which the account blocks render; a change there leaves their
+  previews stale with `previewsFresh` green.
