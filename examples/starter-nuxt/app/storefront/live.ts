@@ -402,8 +402,11 @@ export interface LiveValues {
    * while the app hydrates, its live state (`available`, `stock`) is written after hydration.
    */
   register(entry: VolatileRefreshEntry): void;
-  /** A client navigation to `path` has started: ask for its values now, beside the payload. */
-  navigate(path: string): void;
+  /**
+   * A client navigation to `path` has started: ask for its values now, beside the payload. Settles
+   * once they have answered or failed, or at once when the navigation is superseded; never rejects.
+   */
+  navigate(path: string): Promise<void>;
   /** One more read of the current page's values (a tab back from bfcache, or long hidden). */
   refresh(): Promise<void>;
   /**
@@ -510,7 +513,7 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
       else if (page.status === 'failed') options.fallback(entry);
     },
     navigate(path) {
-      if (!enabled) return;
+      if (!enabled) return Promise.resolve();
       page.controller?.abort();
       const controller = new AbortController();
       const state: PageState = {
@@ -521,10 +524,14 @@ export function createLiveValues(options: LiveValuesOptions): LiveValues {
       };
       page = state;
       refreshing = null;
-      options.fetch(path, controller.signal).then(
+      const answered = options.fetch(path, controller.signal).then(
         (live) => (controller.signal.aborted ? undefined : settle(state, live)),
         () => (controller.signal.aborted ? undefined : settle(state, null))
       );
+      const superseded = new Promise<void>((resolve) =>
+        controller.signal.addEventListener('abort', () => resolve(), { once: true })
+      );
+      return Promise.race([answered, superseded]);
     },
     switchTo(currency) {
       if (!enabled) return Promise.resolve();
@@ -635,4 +642,26 @@ export function builtInCurrencyAnswer<T>(
   if (answer === null) return null;
   const whole = live.overlayWhole(answer, currency);
   return whole === null ? null : { data: whole };
+}
+
+/**
+ * How long a navigation in another currency than the build's waits for its live values (WS-2057).
+ * The router answers within its own 150 ms budget, beside the payload Nuxt already waits for, so this
+ * only bounds a slow or lost answer: past it the page renders and its results read, as before.
+ */
+export const NAVIGATION_LIVE_WAIT_MS = 1000;
+
+/** `waiting`, or nothing after `ms`: whichever is first. Never rejects. */
+export function waitAtMost(waiting: Promise<unknown>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([
+    waiting.then(
+      () => undefined,
+      () => undefined
+    ),
+    late,
+  ]).finally(() => clearTimeout(timer));
 }

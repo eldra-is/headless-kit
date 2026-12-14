@@ -9,6 +9,7 @@ import {
   liveDataUrl,
   parseLiveData,
   readInlineLiveData,
+  waitAtMost,
   watchStaleTab,
   STALE_AFTER_MS,
   type LiveData,
@@ -512,6 +513,63 @@ describe('createLiveValues — the page load', () => {
     again.resolve(P1_ISK);
     await nextTick();
     expect(reloaded.box.data[0]!.price.amount).toBe(10);
+  });
+
+  it('settles a navigation once its values answer or fail, and a superseded one at once (WS-2057)', async () => {
+    const first = deferred<LiveData | null>();
+    const second = deferred<LiveData | null>();
+    const answers = [first.promise, second.promise];
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: () => answers.shift()!,
+      currentPath: () => '/b',
+      fallback: vi.fn(),
+    });
+    const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+    let firstSettled = false;
+    let secondSettled = false;
+    void live.navigate('/a').then(() => (firstSettled = true));
+    await flush();
+    expect(firstSettled).toBe(false);
+    void live.navigate('/b').then(() => (secondSettled = true));
+    await flush();
+    expect(firstSettled).toBe(true);
+    expect(secondSettled).toBe(false);
+    second.resolve(P1_ISK);
+    await flush();
+    expect(secondSettled).toBe(true);
+    // Settled means applied: a result created now takes the values with nothing pending.
+    const { entry, box } = entryOver([card('p-1', 10)]);
+    live.register(entry);
+    expect(box.data[0]!.price.amount).not.toBe(10);
+  });
+
+  it('settles a navigation whose values fail, without rejecting', async () => {
+    const live = createLiveValues({
+      inline: P1_ISK,
+      base: 'ISK',
+      fetch: () => Promise.reject(new Error('down')),
+      currentPath: () => '/b',
+      fallback: vi.fn(),
+    });
+    await expect(live.navigate('/b')).resolves.toBeUndefined();
+  });
+
+  it('waits at most the given time, and never rejects (WS-2057)', async () => {
+    vi.useFakeTimers();
+    try {
+      let done = false;
+      void waitAtMost(new Promise(() => undefined), 1000).then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(999);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(done).toBe(true);
+      await expect(waitAtMost(Promise.reject(new Error('x')), 1000)).resolves.toBeUndefined();
+      await expect(waitAtMost(Promise.resolve(7), 1000)).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('drops the answer for a page the visitor has already left', async () => {
