@@ -334,4 +334,13 @@ describe('what a rule expression says about its field', () => {
     expect(rulesMaxLength('max_value:80')).toBeUndefined();
     expect(rulesMaxLength(() => true)).toBeUndefined();
   });
+
+  it('has none when max names no number, since the rule then bounds nothing', () => {
+    expect(rulesMaxLength('max')).toBeUndefined();
+    expect(rulesMaxLength('required|max')).toBeUndefined();
+    expect(rulesMaxLength({ max: true })).toBeUndefined();
+    expect(rulesMaxLength({ max: '' })).toBeUndefined();
+    expect(rulesMaxLength({ max: 'many' })).toBeUndefined();
+    expect(rulesMaxLength({ max: '80' })).toBe(80);
+  });
 });

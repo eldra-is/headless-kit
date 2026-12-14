@@ -432,6 +432,12 @@ export function rulesMaxLength(rules: unknown): number | undefined {
     : raw !== null && typeof raw === 'object'
       ? (raw as { length?: unknown }).length
       : raw;
-  const length = Number(value);
+  // A bare `max` reaches here as `true`, which `Number` reads as 1 while the rule bounds nothing.
+  const length =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim() !== ''
+        ? Number(value)
+        : Number.NaN;
   return Number.isFinite(length) && length >= 0 ? length : undefined;
 }
