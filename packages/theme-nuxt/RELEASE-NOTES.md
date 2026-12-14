@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.28](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.27...theme-nuxt-v0.5.28) (2026-12-14)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.20
+
 ## [0.5.27](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.26...theme-nuxt-v0.5.27) (2026-12-14)
 
 

@@ -180,6 +180,11 @@ export const Icelandic: Story = {
   },
 };
 
+/** English month names on Icelandic dates (`region`), as in Eldra Studio. Type `13.12.2026`. */
+export const EnglishNamesIcelandicDates: Story = {
+  args: { locale: 'en-US', region: 'is-IS', modelValue: '2026-12-13', label: 'Delivery date' },
+};
+
 /**
  * Inside a modal `Dialog`: the calendar opens in the dialog's top layer, and Escape closes the
  * calendar, not the dialog.

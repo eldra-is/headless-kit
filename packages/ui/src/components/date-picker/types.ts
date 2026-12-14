@@ -100,8 +100,17 @@ export interface DatePickerProps {
   max?: DateValue | null;
   /** The first day of the week: `0` Sunday to `6` Saturday. Defaults to `1`, Monday. */
   weekStart?: number;
-  /** The locale dates are written and read in. Defaults to `useEldraUiLocale()`. */
+  /**
+   * The language the calendar's month and weekday names are written in, and the format dates are
+   * written and read in unless `region` says otherwise. Defaults to `useEldraUiLocale()`.
+   */
   locale?: string;
+  /**
+   * The regional format dates are written and read in: the order of day, month and year and what
+   * separates them (`is-IS` 14.12.2026, `en-US` 12/14/2026). Defaults to `locale`. Set both to show
+   * one language's names with another region's dates.
+   */
+  region?: string;
   /**
    * A pick that completes the value applies it and closes the popup (the default). `false` adds
    * Cancel and Apply. Date and time, and a time alone, show Cancel and Apply in a popup whatever this
