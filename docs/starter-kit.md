@@ -2325,3 +2325,9 @@ pnpm check                                    # everything above, repo-wide, in 
 
 See [examples/starter-nuxt/README.md](../examples/starter-nuxt/README.md) for how to run the
 starter itself, add a block, and restyle it via tokens.
+
+## Open
+
+- 2026-12-14: a block's preview hash covers only `blocks/<id>/`, `main.css` and `@eldrajs/ui`, not
+  `app/components/AccountNav.vue`, which the account blocks render; a change there leaves their
+  previews stale with `previewsFresh` green.
