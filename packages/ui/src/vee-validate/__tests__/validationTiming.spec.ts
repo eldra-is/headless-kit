@@ -502,7 +502,11 @@ describe("a Field inside a vee-validate form that is not this package's Form", (
 
 describe('the three defaults of every Field*', () => {
   const fields = Object.fromEntries(
-    Object.entries(entry).filter(([name]) => name.startsWith('Field') && name !== 'FieldWrapper')
+    // `FieldAddressFields` is four of these laid out, with no validation timing of its own.
+    Object.entries(entry).filter(
+      ([name]) =>
+        name.startsWith('Field') && name !== 'FieldWrapper' && name !== 'FieldAddressFields'
+    )
   ) as Record<string, Component & { props?: Record<string, { default?: unknown }> }>;
 
   /**

@@ -1,5 +1,5 @@
-// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form` and the fifteen `Field*`
-// components.
+// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form`, the fifteen `Field*`
+// controls and `FieldAddressFields`, four of them laid out as an address.
 //
 // This directory is the **only** place in the package that may import `vee-validate`. The root
 // entry stays validation-agnostic — a `FieldWrapper` takes an `error` string and an `Input` takes
@@ -13,6 +13,7 @@
 
 export { default as Form } from './Form.vue';
 
+export { default as FieldAddressFields } from './FieldAddressFields.vue';
 export { default as FieldAutocomplete } from './FieldAutocomplete.vue';
 export { default as FieldCheckbox } from './FieldCheckbox.vue';
 export { default as FieldCheckboxGroup } from './FieldCheckboxGroup.vue';
@@ -49,6 +50,7 @@ export {
 } from './rules';
 
 export type {
+  FieldAddressFieldsProps,
   FieldAutocompleteProps,
   FieldBinding,
   FieldCheckboxGroupProps,

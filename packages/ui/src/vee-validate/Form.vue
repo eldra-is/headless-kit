@@ -6,7 +6,12 @@ import { focusInvalid } from '../components/form-layout/focusInvalid';
 import type { FormLayoutSubmitPayload } from '../components/form-layout/types';
 import { useEldraUiLocale } from '../composables/useLocale';
 import { useMessages } from '../composables/useMessages';
-import { API_ERRORS_KEY, FIELD_ANCHORS_KEY, FIELD_MESSAGES_KEY } from './context';
+import {
+  API_ERRORS_KEY,
+  FIELD_ANCHORS_KEY,
+  FIELD_MESSAGES_KEY,
+  FORM_SHOWN_ERRORS_KEY,
+} from './context';
 import { ruleMessage } from './rules';
 import type { FormProps, FormSlotProps, FormValues } from './types';
 import { useControlProps } from './useFieldControl';
@@ -115,6 +120,7 @@ const visibleErrors = computed<Record<string, string>>(() => {
   }
   return shown;
 });
+provide(FORM_SHOWN_ERRORS_KEY, visibleErrors);
 
 /**
  * Where the summary's links point. Only a `Field*` can resolve its control's id — it may be the one

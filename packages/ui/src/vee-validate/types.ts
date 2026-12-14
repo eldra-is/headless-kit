@@ -1,3 +1,4 @@
+import type { AddressField, AddressFieldsProps } from '../components/address-fields/types';
 import type { FormMeta, FormOptions, GenericValidateFunction, RuleExpression } from 'vee-validate';
 import type { AutocompleteProps } from '../components/autocomplete/types';
 import type { CheckboxGroupProps, CheckboxProps } from '../components/checkbox/types';
@@ -248,4 +249,20 @@ export interface FormSlotProps {
   isSubmitting: boolean;
   /** How many times the form has been submitted. `0` before the first attempt. */
   submitCount: number;
+}
+
+/**
+ * `AddressFields` bound to a form: four fields at four paths of the form (`names`, by default
+ * `country`, `street`, `postcode` and `city`), each with its own `rules` and `ruleMessages`. The
+ * values are the form's, so there are no models; each field's message is the form's, so there is
+ * no `errors`; and whether a field is required is its rules', so there is no `required`.
+ */
+export interface FieldAddressFieldsProps extends Omit<
+  AddressFieldsProps,
+  'country' | 'street' | 'postcode' | 'city' | 'errors' | 'required'
+> {
+  /** Each field's rules, as a `Field*`'s `rules`: `{ street: 'required|max:255' }`. */
+  rules?: Partial<Record<AddressField, FieldRules<string>>>;
+  /** Each field's own wording for its rules, as a `Field*`'s `ruleMessages`. */
+  ruleMessages?: Partial<Record<AddressField, Partial<Record<string, string>>>>;
 }

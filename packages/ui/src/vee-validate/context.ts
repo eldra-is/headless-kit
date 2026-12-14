@@ -79,3 +79,12 @@ export interface FieldMessageRegistry {
 /** The key a `Form` provides its {@link FieldMessageRegistry} on. Internal to this entry. */
 export const FIELD_MESSAGES_KEY: InjectionKey<FieldMessageRegistry> =
   Symbol('eldra-ui:field-messages');
+
+/**
+ * The messages a `Form` is showing, by path, in words: what its `errors` slot prop holds. A
+ * component that lays out several fields under wrappers of its own (`FieldAddressFields`) reads
+ * each field's message here, so its caller hands it nothing. Internal to this entry.
+ */
+export const FORM_SHOWN_ERRORS_KEY: InjectionKey<Readonly<Ref<Record<string, string>>>> = Symbol(
+  'eldra-ui:form-shown-errors'
+);

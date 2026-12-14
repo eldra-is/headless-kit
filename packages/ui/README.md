@@ -1156,7 +1156,7 @@ the root entry loads fine without it (a test proves both, in the source graph an
 pnpm add vee-validate   # optional peer, ^4.12
 ```
 
-It exports `Form`, fifteen `Field*` components, `API_ERRORS_KEY`, the kit's rule set
+It exports `Form`, fifteen `Field*` components, `FieldAddressFields`, `API_ERRORS_KEY`, the kit's rule set
 (`defineValidationRules`) and the `useFieldControl` composable they are all built on.
 
 ### Rules
@@ -1357,6 +1357,7 @@ and `FieldQuantityStepper` — and those draw their message themselves **only ou
 | `FieldQuantityStepper` | `QuantityStepper` | `number`                                                                                                                                                                                                                                                                                                                                                                              |
 | `FieldVariantPicker`   | `VariantPicker`   | `string` (`name` is the visible legend unless `legend` is given — see `path`)                                                                                                                                                                                                                                                                                                         |
 | `FieldSearchBar`       | `SearchBar`       | `string`                                                                                                                                                                                                                                                                                                                                                                              |
+| `FieldAddressFields`   | `AddressFields`   | four `string`s at four paths (`names`, by default `country`, `street`, `postcode`, `city`), each with its own `rules` and `ruleMessages`; its labels, `*` and messages are its own, so it takes no `errors` or `required`                                                                                                                                                             |
 
 Each takes `name` (the control's native `name`, and by default the field's path too), optional
 `path`, optional `rules` (vee-validate's own `RuleExpression`: a rule string, an object, a function,
