@@ -78,6 +78,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   max: null,
   weekStart: 1,
   locale: undefined,
+  region: undefined,
   autoApply: true,
   openOnFocus: true,
   clearable: false,
@@ -113,6 +114,7 @@ const m = useMessages(() => props.messages);
 const attrs = useAttrs();
 const ambientLocale = useEldraUiLocale();
 const locale = computed(() => props.locale ?? ambientLocale.value);
+const region = computed(() => props.region ?? locale.value);
 const isRange = computed(() => props.mode === 'range');
 const timeOnly = computed(() => props.mode === 'time');
 const withTime = computed(() => props.time && !timeOnly.value);
@@ -674,7 +676,7 @@ defineExpose({
           v-bind="isRange ? {} : ownAttrs"
           class="eldra:w-full"
           :value="ends[index] ?? null"
-          :locale="locale"
+          :locale="region"
           :kind="kind"
           :letters="letters"
           :min="index === 0 ? minDate : endMin"

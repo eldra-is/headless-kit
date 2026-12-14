@@ -66,6 +66,18 @@ async function type(text: string, leave = true): Promise<void> {
 }
 
 describe('FieldDatePicker', () => {
+  it('reads typed dates in its region, apart from its locale', async () => {
+    const { wrapper, submitted } = mountForm({
+      locale: 'en-US',
+      region: 'is-IS',
+      rules: undefined,
+    });
+    await type('14.12.2026');
+    await wrapper.find('form').trigger('submit');
+    await settle();
+    expect(submitted).toEqual([{ date: '2026-12-14' }]);
+  });
+
   it('validates required and shows the error after blur', async () => {
     mountForm();
     input().focus();
