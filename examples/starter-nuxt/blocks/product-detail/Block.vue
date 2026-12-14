@@ -22,7 +22,10 @@
  *
  * **The buy area is a real `<form>`**, the way a storefront's add-to-cart form always is: the
  * pickers are its radio groups, the stepper its quantity field and Add to cart its submit button,
- * so `Enter` inside the form buys.
+ * so `Enter` inside the form buys. It is the kit's `Form`, as every starter form is, with
+ * `FieldVariantPicker` and `FieldQuantityStepper`; the page itself still reads `selection` and
+ * `quantity`, which the fields write as they change and which write the fields back when the page
+ * changes them (a new product's first available values, a quantity held to the stock).
  *
  * **Each radio group gets a unique native `name`.** `VariantPicker`'s `legend` prop (separate from
  * `name`, see `packages/ui/src/components/variant-picker/VariantPicker.vue`) is what makes this
@@ -49,18 +52,21 @@ import {
   Dialog,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
   Price,
-  QuantityStepper,
   Rating,
   Section,
   StockBadge,
-  VariantPicker,
   useToast,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
+import {
+  FieldInput,
+  FieldQuantityStepper,
+  FieldVariantPicker,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
+import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { EldraRichText, useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -547,6 +553,37 @@ watch(
   }
 );
 
+/** Each picker's path in the buy form: by position, since an option's name is the merchant's text. */
+const optionPath = (index: number): string => `option${index}`;
+/** What the buy form starts on: the page's own selection and quantity. */
+const buyStart = computed<FormValues>(() => ({
+  ...Object.fromEntries(
+    options.value.map((option, index) => [optionPath(index), selection.value[option.name] ?? ''])
+  ),
+  quantity: quantity.value,
+}));
+const buyForm = ref<{
+  form: { values: FormValues; setFieldValue(path: string, value: unknown): void };
+} | null>(null);
+/** The page changed a value the form holds (a new product's selection, a clamped quantity). */
+watch(
+  buyStart,
+  (next) => {
+    const form = buyForm.value?.form;
+    if (!form) return;
+    for (const [path, value] of Object.entries(next)) {
+      if (form.values[path] !== value) form.setFieldValue(path, value);
+    }
+  },
+  { deep: true }
+);
+function chooseValue(option: { name: string }, value: unknown): void {
+  if (typeof value === 'string') selection.value = { ...selection.value, [option.name]: value };
+}
+function chooseQuantity(value: unknown): void {
+  if (typeof value === 'number') quantity.value = value;
+}
+
 /**
  * The cart's own in-flight state, which is a *shopper's* — and therefore gated on mount (see
  * `mounted` above). The cart store asks for whatever cart the browser already remembers as soon as
@@ -722,35 +759,29 @@ async function primaryAction(): Promise<void> {
 /* Back-in-stock dialog                                                      */
 /* ------------------------------------------------------------------------- */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const notifyOpen = ref(false);
-const notifyEmail = ref('');
-const notifyError = ref<string | null>(null);
+/** The platform's refusal, under the address (the `Form`'s `apiErrors`). */
+const notifyRefusal = ref<Record<string, string>>({});
 const notifySubmitting = ref(false);
 const notifySucceeded = ref(false);
+/** A fresh, empty form each time the dialog is opened again: the form is re-keyed on close. */
+const notifyRound = ref(0);
+const notifyMessages = computed(() => ({
+  required: t('product.notifyInvalid'),
+  email: t('product.notifyInvalid'),
+}));
 
-/** `FormLayout` refuses to emit `submit` while any field still carries `aria-invalid` (see its own
- *  doc comment), so the error clears as soon as the value changes rather than only on the next
- *  successful submit — the same shape the `newsletter` block documents. */
-watch(notifyEmail, () => {
-  notifyError.value = null;
-});
 watch(notifyOpen, (open) => {
   if (open) return;
-  notifyError.value = null;
+  notifyRefusal.value = {};
   notifySucceeded.value = false;
-  notifyEmail.value = '';
+  notifyRound.value += 1;
 });
 
-async function submitNotify(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function submitNotify(values: FormValues): Promise<void> {
   if (notifySubmitting.value) return;
-  const email = String(payload.data.get('email') ?? '').trim();
-  if (!EMAIL_PATTERN.test(email)) {
-    notifyError.value = t('product.notifyInvalid');
-    return;
-  }
+  const email = String(values.email ?? '').trim();
+  notifyRefusal.value = {};
   const variantId = product.value?.variantId;
   if (variantId === undefined || variantId === '') return;
   notifySubmitting.value = true;
@@ -760,8 +791,10 @@ async function submitNotify(payload: FormLayoutSubmitPayload): Promise<void> {
     notifySucceeded.value = true;
     return;
   }
-  notifyError.value =
-    ack.reason === 'unsupported' ? t('product.notifyUnsupported') : t('product.notifyInvalid');
+  notifyRefusal.value = {
+    email:
+      ack.reason === 'unsupported' ? t('product.notifyUnsupported') : t('product.notifyInvalid'),
+  };
 }
 
 /* ------------------------------------------------------------------------- */
@@ -921,7 +954,13 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
 
           <p v-if="product.description" class="text-muted">{{ product.description }}</p>
 
-          <form class="flex flex-col gap-5" @submit.prevent="primaryAction">
+          <Form
+            ref="buyForm"
+            :initial-values="buyStart"
+            :summary="false"
+            :classes="{ fields: 'flex flex-col gap-5' }"
+            @submit="primaryAction"
+          >
             <!--
               Spec Layout, Pickers: the size-guide link sits "at the far end" of the legend row.
               `VariantPicker` draws its own legend and has no slot beside it, so the link is a
@@ -946,13 +985,14 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
               :data-option-kind="option.kind"
               :data-option-metadata="option.metadata"
             >
-              <VariantPicker
-                v-model="selection[option.name]"
+              <FieldVariantPicker
+                :path="optionPath(optionIndex)"
                 :name="`${option.name}-${instanceId}`"
                 :legend="option.label"
                 :type="option.type"
                 :options="option.values"
                 :classes="option.type === 'swatches' ? SWATCH_PILL_CLASSES : PILL_CLASSES"
+                @update:model-value="chooseValue(option, $event)"
               />
               <Link
                 v-if="optionIndex === sizeGuideOptionIndex && sizeGuideHref"
@@ -997,12 +1037,12 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 class="shrink-0"
                 :classes="{ label: 'sr-only' }"
               >
-                <QuantityStepper
-                  v-model="quantity"
+                <FieldQuantityStepper
                   name="quantity"
                   :max="stockLine.max"
                   :class="QUANTITY_STEPPER_CLASS"
                   :classes="quantityStepperClasses"
+                  @update:model-value="chooseQuantity"
                 />
               </FieldWrapper>
               <Button
@@ -1070,7 +1110,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
             <p v-if="cartWillSwitch" class="text-muted text-body-sm -mt-2">
               {{ t('currency.cartWillSwitch', { currency: defaultCurrency }) }}
             </p>
-          </form>
+          </Form>
 
           <ul
             v-if="perks.length > 0"
@@ -1160,28 +1200,36 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
         <div role="status">
           <p v-if="notifySucceeded" class="text-text">{{ t('product.notifySuccess') }}</p>
         </div>
-        <FormLayout
+        <Form
           v-if="!notifySucceeded"
-          novalidate
+          :key="notifyRound"
           :submitting="notifySubmitting"
+          :summary="false"
+          :api-errors="notifyRefusal"
           @submit="submitNotify"
         >
-          <FieldWrapper :label="t('product.notifyEmail')" :error="notifyError ?? undefined">
-            <Input
-              v-model="notifyEmail"
-              type="email"
-              name="email"
-              autocomplete="email"
-              required
-              autofocus
-            />
-          </FieldWrapper>
+          <template #default="{ errors }">
+            <FieldWrapper
+              :required-mark="false"
+              :label="t('product.notifyEmail')"
+              :error="errors.email"
+            >
+              <FieldInput
+                type="email"
+                name="email"
+                autocomplete="email"
+                :rules="EMAIL_RULES"
+                :rule-messages="notifyMessages"
+                autofocus
+              />
+            </FieldWrapper>
+          </template>
           <template #actions>
             <Button type="submit" variant="primary" :label="t('product.notifySubmit')">
               {{ t('product.notifySubmit') }}
             </Button>
           </template>
-        </FormLayout>
+        </Form>
       </Dialog>
     </Container>
   </Section>

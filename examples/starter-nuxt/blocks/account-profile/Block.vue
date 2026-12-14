@@ -21,7 +21,7 @@
  * confirmation opens again with a note saying why they were asked (`./accountReauth.ts` keeps the
  * action in this tab meanwhile). Refused again right after that, it says so instead of looping.
  */
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import {
   Badge,
   Button,
@@ -29,13 +29,12 @@ import {
   Dialog,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Section,
   VisuallyHidden,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
-import { isValidPhone, PhoneInput } from '@eldrajs/ui/phone';
+import { isValidPhone } from '@eldrajs/ui/phone';
+import { FieldPhoneInput } from '@eldrajs/ui/phone/vee-validate';
+import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from '../../app/composables/useAccount';
 import { useBlockData } from '../../app/composables/useBlockData';
@@ -247,20 +246,32 @@ async function removeCard(): Promise<void> {
 // --- edit details -----------------------------------------------------------------------------
 
 const editingDetails = ref(false);
-const form = reactive({ firstName: '', lastName: '', phone: '' });
-const formErrors = reactive<{ firstName?: string; lastName?: string; phone?: string }>({});
+/** What the form starts on: the profile as read when Edit was pressed. */
+const detailsStart = ref<FormValues>({});
+/** The platform's refusal of the phone, under it (the `Form`'s `apiErrors`). */
+const fieldRefusals = ref<Record<string, string>>({});
+/** A refusal that names no field, in the form's summary. */
 const formError = ref('');
 const saving = ref(false);
 const editButton = ref<InstanceType<typeof Button> | null>(null);
 
+const firstNameMessages = computed(() => ({ required: t('account.profile.firstNameRequired') }));
+const lastNameMessages = computed(() => ({ required: t('account.profile.lastNameRequired') }));
+/** A number the shop can call, when one is given and the platform lets it be changed here. */
+function phoneRule(value: unknown): true | string {
+  const phone = typeof value === 'string' ? value : '';
+  if (profile.value?.phoneEditable !== true || phone === '') return true;
+  return isValidPhone(phone) || t('account.profile.phoneInvalid');
+}
+
 async function startEdit(): Promise<void> {
   if (profile.value === null) return;
-  form.firstName = profile.value.firstName;
-  form.lastName = profile.value.lastName;
-  form.phone = profile.value.phone;
-  formErrors.firstName = undefined;
-  formErrors.lastName = undefined;
-  formErrors.phone = undefined;
+  detailsStart.value = {
+    firstName: profile.value.firstName,
+    lastName: profile.value.lastName,
+    phone: profile.value.phone,
+  };
+  fieldRefusals.value = {};
   formError.value = '';
   editingDetails.value = true;
   await nextTick();
@@ -273,31 +284,16 @@ async function stopEdit(): Promise<void> {
   (editButton.value?.$el as HTMLElement | undefined)?.focus();
 }
 
-async function saveDetails(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function saveDetails(values: FormValues): Promise<void> {
   if (saving.value || profile.value === null) return;
-  formErrors.firstName =
-    form.firstName.trim() === '' ? t('account.profile.firstNameRequired') : undefined;
-  formErrors.lastName =
-    form.lastName.trim() === '' ? t('account.profile.lastNameRequired') : undefined;
-  formErrors.phone =
-    profile.value.phoneEditable && form.phone !== '' && !isValidPhone(form.phone)
-      ? t('account.profile.phoneInvalid')
-      : undefined;
-  const firstInvalid = (['firstName', 'lastName', 'phone'] as const).find(
-    (field) => formErrors[field] !== undefined
-  );
-  if (firstInvalid !== undefined) {
-    await nextTick();
-    document.getElementById(fieldId(firstInvalid))?.focus();
-    return;
-  }
+  const text = (key: string): string => String(values[key] ?? '').trim();
   saving.value = true;
   formError.value = '';
+  fieldRefusals.value = {};
   const result = await account.updateProfile({
-    firstName: form.firstName.trim(),
-    lastName: form.lastName.trim(),
-    ...(profile.value.phoneEditable ? { phone: form.phone.trim() } : {}),
+    firstName: text('firstName'),
+    lastName: text('lastName'),
+    ...(profile.value.phoneEditable ? { phone: text('phone') } : {}),
   });
   saving.value = false;
   if (result.ok) {
@@ -307,7 +303,7 @@ async function saveDetails(payload: FormLayoutSubmitPayload): Promise<void> {
     return;
   }
   if (result.reason === 'invalid' && result.field === 'phone') {
-    formErrors.phone = t('account.profile.invalid');
+    fieldRefusals.value = { phone: t('account.profile.invalid') };
     return;
   }
   formError.value =
@@ -430,60 +426,62 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
               />
             </div>
 
-            <FormLayout
+            <Form
               v-if="editingDetails"
-              novalidate
               layout="two"
               :aria-label="t('account.profile.edit')"
               :submitting="saving"
+              :initial-values="detailsStart"
+              :api-errors="fieldRefusals"
+              :summary="false"
+              :form-errors="formError ? [formError] : []"
               @submit="saveDetails"
             >
-              <template v-if="formError" #errorSummary>
+              <template #errorSummary>
                 <p class="font-medium">{{ formError }}</p>
               </template>
-              <FieldWrapper
-                :id="fieldId('firstName')"
-                :label="t('account.profile.firstName')"
-                required
-                :error="formErrors.firstName"
-              >
-                <Input
-                  v-model="form.firstName"
-                  name="firstName"
-                  autocomplete="given-name"
-                  @update:model-value="formErrors.firstName = undefined"
-                />
-              </FieldWrapper>
-              <FieldWrapper
-                :id="fieldId('lastName')"
-                :label="t('account.profile.lastName')"
-                required
-                :error="formErrors.lastName"
-              >
-                <Input
-                  v-model="form.lastName"
-                  name="lastName"
-                  autocomplete="family-name"
-                  @update:model-value="formErrors.lastName = undefined"
-                />
-              </FieldWrapper>
-              <FieldWrapper
-                :id="fieldId('phone')"
-                :label="t('account.profile.phone')"
-                optional
-                :help="profile.phoneEditable ? undefined : t('account.profile.phoneNotEditable')"
-                :error="formErrors.phone"
-              >
-                <PhoneInput
-                  v-model="form.phone"
-                  name="phone"
-                  :default-country="shopCountry"
-                  :preferred-countries="[shopCountry]"
-                  :locale="locale"
-                  :readonly="!profile.phoneEditable"
-                  @update:model-value="formErrors.phone = undefined"
-                />
-              </FieldWrapper>
+              <template #default="{ errors }">
+                <FieldWrapper
+                  :id="fieldId('firstName')"
+                  :label="t('account.profile.firstName')"
+                  :error="errors.firstName"
+                >
+                  <FieldInput
+                    name="firstName"
+                    autocomplete="given-name"
+                    rules="required"
+                    :rule-messages="firstNameMessages"
+                  />
+                </FieldWrapper>
+                <FieldWrapper
+                  :id="fieldId('lastName')"
+                  :label="t('account.profile.lastName')"
+                  :error="errors.lastName"
+                >
+                  <FieldInput
+                    name="lastName"
+                    autocomplete="family-name"
+                    rules="required"
+                    :rule-messages="lastNameMessages"
+                  />
+                </FieldWrapper>
+                <FieldWrapper
+                  :id="fieldId('phone')"
+                  :label="t('account.profile.phone')"
+                  optional
+                  :help="profile.phoneEditable ? undefined : t('account.profile.phoneNotEditable')"
+                  :error="errors.phone"
+                >
+                  <FieldPhoneInput
+                    name="phone"
+                    :rules="phoneRule"
+                    :default-country="shopCountry"
+                    :preferred-countries="[shopCountry]"
+                    :locale="locale"
+                    :readonly="!profile.phoneEditable"
+                  />
+                </FieldWrapper>
+              </template>
               <template #actions>
                 <Button
                   type="button"
@@ -498,7 +496,7 @@ const CARD = 'border-border bg-surface grid gap-4 rounded-lg border p-6';
                   :label="t('account.profile.save')"
                 />
               </template>
-            </FormLayout>
+            </Form>
 
             <template v-else>
               <dl class="@tablet:grid-cols-3 m-0 grid gap-4">

@@ -28,7 +28,9 @@ module.exports = [
     // `apiBaseUrl` resolved against the page's origin (`/_eldra/api`; WS-1903) take it to 6 kB.
     // The account's favourites and the cart merged at sign-in (`account.favourites`,
     // `addFavourite`, `deleteFavourite`, `mergeCart`; WS-1913, WS-1912) take it to 6.12 kB.
-    limit: '6.15 kB',
+    // The account's saved data (`dataEntries`, `createDataEntry`, `updateDataEntry`, `removeDataEntry`,
+    // `dataConsentNotice`, `dataTypes`; WS-1954) takes it to 6.23 kB.
+    limit: '6.3 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -81,7 +83,8 @@ module.exports = [
     // (WS-1913, WS-1912) take it to 8.88 kB, and sending `ui_locales` as a BCP 47 tag
     // (`toLanguageTag`; WS-1962) to 8.97 kB.
     // `createAddressLookup` and its readiness rules (WS-1933) take it to 9.43 kB.
-    limit: '9.5 kB',
+    // The same saved-data calls (WS-1954) take it to 9.54 kB.
+    limit: '9.65 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',

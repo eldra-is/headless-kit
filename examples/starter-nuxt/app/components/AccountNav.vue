@@ -1,21 +1,34 @@
 <script setup lang="ts">
 /**
- * The three account pages, as a row of links under an account block's heading, the current one
- * marked with `aria-current="page"`.
+ * The account pages, as a row of links under an account block's heading, the current one marked
+ * with `aria-current="page"`. Saved details is linked only when the shop keeps a data type on
+ * accounts: a public read, made once per visit (`hasAccountDataTypes`).
  */
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Link } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
-import { ACCOUNT_PATHS } from '../storefront/account';
+import { useStorefront } from '../composables/useStorefront';
+import { ACCOUNT_PATHS, hasAccountDataTypes } from '../storefront/account';
 import EldraRouterLink from './EldraRouterLink.vue';
 
-const props = defineProps<{ current: 'profile' | 'orders' | 'addresses' }>();
+type NavKey = 'profile' | 'orders' | 'addresses' | 'data';
+
+const props = defineProps<{ current: NavKey }>();
 const { t } = useI18n();
+const { account } = useStorefront();
+
+const showData = ref(props.current === 'data');
+onMounted(async () => {
+  if (!showData.value && (await hasAccountDataTypes(account))) showData.value = true;
+});
 
 const items = computed(() => [
   { key: 'profile' as const, href: ACCOUNT_PATHS.profile, label: t('account.nav.profile') },
   { key: 'orders' as const, href: ACCOUNT_PATHS.orders, label: t('account.nav.orders') },
   { key: 'addresses' as const, href: ACCOUNT_PATHS.addresses, label: t('account.nav.addresses') },
+  ...(showData.value
+    ? [{ key: 'data' as const, href: ACCOUNT_PATHS.data, label: t('account.nav.data') }]
+    : []),
 ]);
 </script>
 

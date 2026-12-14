@@ -7,7 +7,8 @@
  */
 export type AccountReauthAction =
   | { action: 'delete-account' }
-  | { action: 'remove-card'; cardId: string };
+  | { action: 'remove-card'; cardId: string }
+  | { action: 'edit-private-data' };
 
 const KEY = 'eldra-account-reauth';
 export const ACCOUNT_REAUTH_WINDOW_MS = 15 * 60 * 1000;
@@ -49,6 +50,7 @@ export function takeReauth(path: string, now = Date.now()): AccountReauthAction 
   const at = typeof kept.at === 'number' ? kept.at : Number.NaN;
   if (!(now - at >= 0 && now - at <= ACCOUNT_REAUTH_WINDOW_MS)) return null;
   if (kept.action === 'delete-account') return { action: 'delete-account' };
+  if (kept.action === 'edit-private-data') return { action: 'edit-private-data' };
   if (kept.action === 'remove-card' && typeof kept.cardId === 'string' && kept.cardId !== '') {
     return { action: 'remove-card', cardId: kept.cardId };
   }

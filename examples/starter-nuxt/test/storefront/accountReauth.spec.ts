@@ -14,6 +14,9 @@ describe('the action kept for a fresh sign-in', () => {
     expect(takeReauth('/account', 2_000)).toEqual({ action: 'remove-card', cardId: 'card-1' });
     expect(takeReauth('/account', 2_000)).toBeNull();
 
+    rememberReauth('/account-data', { action: 'edit-private-data' }, 1_000);
+    expect(takeReauth('/account-data', 2_000)).toEqual({ action: 'edit-private-data' });
+
     rememberReauth('/account', { action: 'delete-account' }, 1_000);
     expect(takeReauth('/account-orders', 2_000)).toBeNull();
     expect(takeReauth('/account', 2_000)).toBeNull();

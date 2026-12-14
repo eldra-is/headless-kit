@@ -16,15 +16,27 @@ import {
   useFieldControl,
 } from './useFieldControl';
 
-const props = withDefaults(defineProps<FieldCheckboxProps>(), FIELD_CHOICE_VALIDATION_DEFAULTS);
+// Vue casts an absent boolean prop to `false`, which would override the control's own default (or
+// the `FieldWrapper`'s `required`), so each is left `undefined` and the control decides.
+const props = withDefaults(defineProps<FieldCheckboxProps>(), {
+  ...FIELD_CHOICE_VALIDATION_DEFAULTS,
+  required: undefined,
+});
 
-const { model, invalid, id, onBlur } = useFieldControl<boolean>(props, { empty: false });
+const { model, invalid, id, onBlur, required } = useFieldControl<boolean>(props, { empty: false });
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <Checkbox v-bind="control" :id="id" v-model="model" :invalid="invalid" @blur="onBlur">
+  <Checkbox
+    v-bind="control"
+    :id="id"
+    v-model="model"
+    :required="required"
+    :invalid="invalid"
+    @blur="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

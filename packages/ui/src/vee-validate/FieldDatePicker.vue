@@ -43,8 +43,10 @@ const {
   id,
   onBlur,
   revalidate,
+  required,
 } = useFieldControl<DateValue | DateRangeValue | null>(props, {
   empty: null,
+  messages: () => props.messages,
   unreadable: () => {
     if (readable.value) return undefined;
     return picker.value?.invalidReason === 'outOfRange'
@@ -76,6 +78,7 @@ const control = useControlProps(props, FIELD_ONLY);
     :id="id"
     ref="picker"
     v-model="model"
+    :required="required"
     :invalid="invalid"
     @update:valid="onValid"
     @blur="onBlur"

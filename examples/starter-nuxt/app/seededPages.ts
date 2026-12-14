@@ -14,4 +14,5 @@ export const SEEDED_PAGE_SLUGS: readonly string[] = [
   'account-orders',
   'account-order',
   'account-addresses',
+  'account-data',
 ];

@@ -5,25 +5,28 @@
  * announced. A company's buyer may read its addresses, not change them (`ACCOUNT_ADMIN_REQUIRED`),
  * so for a buyer the controls are left out and a line says who keeps them.
  */
-import { computed, nextTick, reactive, ref, watch, type Component } from 'vue';
+import { computed, nextTick, ref, watch, type Component } from 'vue';
 import {
-  AddressFields,
   Badge,
   Button,
-  Checkbox,
   Container,
   Dialog,
   EditorPlaceholder,
   EmptyState,
   FieldWrapper,
-  FormLayout,
-  Input,
   Notice,
   Section,
   VisuallyHidden,
-  type FormLayoutSubmitPayload,
 } from '@eldrajs/ui';
-import { isValidPhone, PhoneInput } from '@eldrajs/ui/phone';
+import { isValidPhone } from '@eldrajs/ui/phone';
+import { FieldPhoneInput } from '@eldrajs/ui/phone/vee-validate';
+import {
+  FieldAddressFields,
+  FieldCheckbox,
+  FieldInput,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
 import { displayNames } from '@eldrajs/sdk/format/display-names';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from '../../app/composables/useAccount';
@@ -124,33 +127,17 @@ function linesOf(address: AccountAddress): string[] {
 
 // --- add and edit -----------------------------------------------------------------------------
 
+/** The platform's length limits, in characters: each a `max` rule on its field. */
 const LIMITS = {
   name: 255,
   addressLine1: 255,
   addressLine2: 255,
   city: 128,
   postalCode: 32,
-  phone: 64,
 };
 type TextField = keyof typeof LIMITS;
-const TEXT_FIELDS: TextField[] = [
-  'name',
-  'addressLine1',
-  'addressLine2',
-  'postalCode',
-  'city',
-  'phone',
-];
-const AUTOCOMPLETE: Record<TextField, string> = {
-  name: 'name',
-  addressLine1: 'address-line1',
-  addressLine2: 'address-line2',
-  postalCode: 'postal-code',
-  city: 'address-level2',
-  phone: 'tel-national',
-};
 
-/** `AddressFields` names its four fields its own way; the form posts them under the API's names. */
+/** The form's paths of `FieldAddressFields`' four fields: the account address's own names. */
 const ADDRESS_NAMES = {
   country: 'countryCode',
   street: 'addressLine1',
@@ -171,19 +158,32 @@ const addressMessages = computed(() => ({
   addressCity: t('account.addresses.city'),
 }));
 
+const rulesFor = (field: TextField): string =>
+  field === 'name' ? `required|max:${LIMITS.name}` : `max:${LIMITS[field]}`;
+const messagesFor = (field: TextField): Record<string, string> => ({
+  required: t('account.addresses.nameRequired'),
+  max: t('account.addresses.tooLong', { max: LIMITS[field] }),
+});
+const addressRules = computed(() => ({
+  street: rulesFor('addressLine1'),
+  postcode: rulesFor('postalCode'),
+  city: rulesFor('city'),
+}));
+const addressRuleMessages = computed(() => ({
+  street: messagesFor('addressLine1'),
+  postcode: messagesFor('postalCode'),
+  city: messagesFor('city'),
+}));
+/** A number the shop can call, when one is given, in any country. */
+function phoneRule(value: unknown): true | string {
+  const phone = typeof value === 'string' ? value : '';
+  return phone === '' || isValidPhone(phone) || t('account.addresses.phoneInvalid');
+}
+
 const dialogOpen = ref(false);
 const editingId = ref<string | null>(null);
-const form = reactive<AccountAddressInput & { isDefault: boolean }>({
-  name: '',
-  addressLine1: '',
-  addressLine2: '',
-  postalCode: '',
-  city: '',
-  countryCode: 'IS',
-  phone: '',
-  isDefault: false,
-});
-const fieldErrors = reactive<Partial<Record<TextField, string>>>({});
+/** What the form starts on: the address being edited, or an empty one in Iceland. */
+const formStart = ref<FormValues>({});
 const formError = ref('');
 const saving = ref(false);
 let returnFocus: HTMLElement | null = null;
@@ -191,28 +191,18 @@ let returnFocus: HTMLElement | null = null;
 function openForm(address: AccountAddress | null, event?: Event): void {
   returnFocus = (event?.currentTarget as HTMLElement | null) ?? null;
   editingId.value = address?.id ?? null;
-  form.name = address?.name ?? '';
-  form.addressLine1 = address?.addressLine1 ?? '';
-  form.addressLine2 = address?.addressLine2 ?? '';
-  form.postalCode = address?.postalCode ?? '';
-  form.city = address?.city ?? '';
-  form.countryCode = address?.countryCode || 'IS';
-  form.phone = address?.phone ?? '';
-  form.isDefault = address?.isDefault ?? false;
-  for (const field of TEXT_FIELDS) fieldErrors[field] = undefined;
+  formStart.value = {
+    name: address?.name ?? '',
+    addressLine1: address?.addressLine1 ?? '',
+    addressLine2: address?.addressLine2 ?? '',
+    postalCode: address?.postalCode ?? '',
+    city: address?.city ?? '',
+    countryCode: address?.countryCode || 'IS',
+    phone: address?.phone ?? '',
+    isDefault: address?.isDefault ?? false,
+  };
   formError.value = '';
   dialogOpen.value = true;
-}
-
-const addressErrors = computed(() => ({
-  street: fieldErrors.addressLine1,
-  postcode: fieldErrors.postalCode,
-  city: fieldErrors.city,
-}));
-
-function setField(field: TextField, value: string): void {
-  form[field] = value;
-  fieldErrors[field] = undefined;
 }
 
 const ADDRESS_REFUSALS: Record<string, string> = {
@@ -222,35 +212,20 @@ const ADDRESS_REFUSALS: Record<string, string> = {
   CUSTOMER_COUNTRY_INVALID: 'account.addresses.invalid',
 };
 
-async function save(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
+async function save(values: FormValues): Promise<void> {
   if (saving.value) return;
-  fieldErrors.name = form.name.trim() === '' ? t('account.addresses.nameRequired') : undefined;
-  for (const field of TEXT_FIELDS) {
-    if (form[field].trim().length > LIMITS[field]) {
-      fieldErrors[field] = t('account.addresses.tooLong', { max: LIMITS[field] });
-    }
-  }
-  if (form.phone !== '' && !isValidPhone(form.phone)) {
-    fieldErrors.phone = t('account.addresses.phoneInvalid');
-  }
-  const firstInvalid = TEXT_FIELDS.find((field) => fieldErrors[field] !== undefined);
-  if (firstInvalid !== undefined) {
-    await nextTick();
-    document.getElementById(fieldId(firstInvalid))?.focus();
-    return;
-  }
+  const text = (key: string): string => String(values[key] ?? '').trim();
   saving.value = true;
   formError.value = '';
   const input: AccountAddressInput = {
-    name: form.name.trim(),
-    addressLine1: form.addressLine1.trim(),
-    addressLine2: form.addressLine2.trim(),
-    postalCode: form.postalCode.trim(),
-    city: form.city.trim(),
-    countryCode: form.countryCode,
-    phone: form.phone.trim(),
-    ...(form.isDefault ? { isDefault: true } : {}),
+    name: text('name'),
+    addressLine1: text('addressLine1'),
+    addressLine2: text('addressLine2'),
+    postalCode: text('postalCode'),
+    city: text('city'),
+    countryCode: text('countryCode') || 'IS',
+    phone: text('phone'),
+    ...(values.isDefault === true ? { isDefault: true } : {}),
   };
   const result = await account.saveAddress(editingId.value, input);
   saving.value = false;
@@ -447,83 +422,78 @@ async function remove(): Promise<void> {
         "
         @close="onDialogClose"
       >
-        <FormLayout
+        <Form
           v-if="dialogOpen"
-          novalidate
           layout="two"
           :aria-label="
             editingId === null ? t('account.addresses.formAdd') : t('account.addresses.formEdit')
           "
           :submitting="saving"
+          :initial-values="formStart"
+          :summary="false"
+          :form-errors="formError ? [formError] : []"
           @submit="save"
         >
-          <template v-if="formError" #errorSummary>
+          <template #errorSummary>
             <p class="font-medium">{{ formError }}</p>
           </template>
-          <FieldWrapper
-            :id="fieldId('name')"
-            :label="t('account.addresses.name')"
-            :help="t('account.addresses.nameHelp')"
-            required
-            full
-            :error="fieldErrors.name"
-          >
-            <Input
-              :model-value="form.name"
-              name="name"
-              :autocomplete="AUTOCOMPLETE.name"
-              @update:model-value="setField('name', $event)"
-            />
-          </FieldWrapper>
-          <AddressFields
-            :country="form.countryCode"
-            :street="form.addressLine1"
-            :postcode="form.postalCode"
-            :city="form.city"
-            :countries="countryOptions"
-            :lookup="account.addressLookup"
-            :names="ADDRESS_NAMES"
-            :ids="addressIds"
-            :errors="addressErrors"
-            :messages="addressMessages"
-            @update:country="form.countryCode = $event || 'IS'"
-            @update:street="setField('addressLine1', $event)"
-            @update:postcode="setField('postalCode', $event)"
-            @update:city="setField('city', $event)"
-          >
+          <template #default="{ errors, values }">
             <FieldWrapper
-              :id="fieldId('addressLine2')"
-              :label="t('account.addresses.addressLine2')"
-              :error="fieldErrors.addressLine2"
+              :id="fieldId('name')"
+              :label="t('account.addresses.name')"
+              :help="t('account.addresses.nameHelp')"
+              full
+              :error="errors.name"
             >
-              <Input
-                :model-value="form.addressLine2"
-                name="addressLine2"
-                :autocomplete="AUTOCOMPLETE.addressLine2"
-                @update:model-value="setField('addressLine2', $event)"
+              <FieldInput
+                name="name"
+                autocomplete="name"
+                :rules="rulesFor('name')"
+                :rule-messages="messagesFor('name')"
               />
             </FieldWrapper>
-          </AddressFields>
-          <FieldWrapper
-            :id="fieldId('phone')"
-            :label="t('account.addresses.phone')"
-            :error="fieldErrors.phone"
-          >
-            <PhoneInput
-              :model-value="form.phone"
-              name="phone"
-              :default-country="form.countryCode"
-              :preferred-countries="[shopCountry]"
-              :locale="locale"
-              :autocomplete="AUTOCOMPLETE.phone"
-              @update:model-value="setField('phone', $event)"
-            />
-          </FieldWrapper>
-          <div class="@two-col:col-span-2">
-            <Checkbox v-model="form.isDefault" name="isDefault">
-              {{ t('account.addresses.setDefault') }}
-            </Checkbox>
-          </div>
+            <FieldAddressFields
+              :names="ADDRESS_NAMES"
+              :countries="countryOptions"
+              :lookup="account.addressLookup"
+              :ids="addressIds"
+              :messages="addressMessages"
+              :rules="addressRules"
+              :rule-messages="addressRuleMessages"
+            >
+              <FieldWrapper
+                :id="fieldId('addressLine2')"
+                :label="t('account.addresses.addressLine2')"
+                :error="errors.addressLine2"
+              >
+                <FieldInput
+                  name="addressLine2"
+                  autocomplete="address-line2"
+                  :rules="rulesFor('addressLine2')"
+                  :rule-messages="messagesFor('addressLine2')"
+                />
+              </FieldWrapper>
+            </FieldAddressFields>
+            <FieldWrapper
+              :id="fieldId('phone')"
+              :label="t('account.addresses.phone')"
+              :error="errors.phone"
+            >
+              <FieldPhoneInput
+                name="phone"
+                :rules="phoneRule"
+                :default-country="String(values.countryCode || 'IS')"
+                :preferred-countries="[shopCountry]"
+                :locale="locale"
+                autocomplete="tel-national"
+              />
+            </FieldWrapper>
+            <div class="@two-col:col-span-2">
+              <FieldCheckbox name="isDefault">
+                {{ t('account.addresses.setDefault') }}
+              </FieldCheckbox>
+            </div>
+          </template>
           <template #actions>
             <Button
               type="button"
@@ -538,7 +508,7 @@ async function remove(): Promise<void> {
               :label="t('account.addresses.save')"
             />
           </template>
-        </FormLayout>
+        </Form>
       </Dialog>
 
       <Dialog

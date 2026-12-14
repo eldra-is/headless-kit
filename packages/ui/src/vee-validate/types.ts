@@ -1,4 +1,5 @@
-import type { FormMeta, FormOptions, RuleExpression } from 'vee-validate';
+import type { AddressField, AddressFieldsProps } from '../components/address-fields/types';
+import type { FormMeta, FormOptions, GenericValidateFunction, RuleExpression } from 'vee-validate';
 import type { AutocompleteProps } from '../components/autocomplete/types';
 import type { CheckboxGroupProps, CheckboxProps } from '../components/checkbox/types';
 import type { DatePickerProps, DateRangeValue, DateValue } from '../components/date-picker/types';
@@ -15,12 +16,23 @@ import type { UnitInputProps } from '../components/unit-input/types';
 import type { VariantPickerProps } from '../components/variant-picker/types';
 
 /**
+ * A field's rules: vee-validate's own `RuleExpression`, or a list that mixes named rules (a string,
+ * an object) with functions, run in order until one fails: `[{ required: true, max: 80 }, ownCheck]`.
+ * A check no named rule expresses goes beside the named ones that way, and they still say whether
+ * the field is required.
+ */
+export type FieldRules<TValue = unknown> =
+  | RuleExpression<TValue>
+  | ReadonlyArray<string | Record<string, unknown> | GenericValidateFunction<TValue>>;
+
+/**
  * What every `Field*` adds to the agnostic component it wraps.
  *
  * `rules` is vee-validate's own `RuleExpression`: a rule string (`'required|email'`), an object
  * (`{ required: true, min: 3 }`), a validator function, or a typed schema (yup, or zod through
- * `@vee-validate/zod`). A `Form` carrying a `validationSchema` needs none of it — the schema names
- * the fields itself — so `rules` is for the per-field case.
+ * `@vee-validate/zod`). A string or an object names rules registered with `defineRule`; the kit's
+ * own set is registered by `defineValidationRules()`. A `Form` carrying a `validationSchema` needs
+ * none of it — the schema names the fields itself — so `rules` is for the per-field case.
  */
 export interface FieldBinding<TValue = unknown> {
   /**
@@ -38,8 +50,22 @@ export interface FieldBinding<TValue = unknown> {
    * `validationSchema`, `apiErrors` and the `errors` slot prop all use.
    */
   path?: string;
-  /** Per-field rules. Leave it out when the `Form` carries a `validationSchema`. */
-  rules?: RuleExpression<TValue>;
+  /**
+   * Per-field rules. Leave it out when the `Form` carries a `validationSchema`.
+   *
+   * A string or an object that names `required` is what makes the field required: the
+   * `FieldWrapper` around it shows its `*` and the control gets native `required` (and
+   * `aria-required`), with no `required` prop. One that names `max` on a text field
+   * (`FieldInput`, `FieldTextarea`, `FieldAutocomplete`) sets its `maxlength` too. A function or a
+   * schema says neither; give the wrapper `required` then.
+   */
+  rules?: FieldRules<TValue>;
+  /**
+   * This field's own words for a kit rule, keyed by the rule's name
+   * (`{ required: 'Enter your email address.' }`), over the app's `ruleRequired` and the rest.
+   * A rule of your own answers with its own message and needs none.
+   */
+  ruleMessages?: Partial<Record<string, string>>;
   /** The name a rule message uses for this field ("Email address"), not a visible label. */
   label?: string;
   /**
@@ -76,42 +102,72 @@ export interface FieldBinding<TValue = unknown> {
  * are `Omit`ted rather than ignored, so passing one is a compile error rather than a prop that
  * silently does nothing.
  */
-export type FieldInputProps = Omit<InputProps, 'modelValue' | 'invalid'> & FieldBinding<string>;
+/**
+ * A control's own `required`, kept on its `Field*` so existing code still compiles and works.
+ */
+export interface DeprecatedRequired {
+  /**
+   * @deprecated Write it as a rule: `rules="required"` (or `{ required: true }`) makes the field
+   * required, puts the `*` on the `FieldWrapper` and sets native `required`, with no prop. This
+   * prop still works.
+   */
+  required?: boolean;
+}
+
+export type FieldInputProps = Omit<InputProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 /** The field's value is the text in the field, typed or written by a chosen suggestion. */
-export type FieldAutocompleteProps = Omit<AutocompleteProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string>;
+export type FieldAutocompleteProps = Omit<
+  AutocompleteProps,
+  'modelValue' | 'invalid' | 'required'
+> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
-export type FieldTextareaProps = Omit<TextareaProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string>;
+export type FieldTextareaProps = Omit<TextareaProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 /** `number | null`, not a string: a rule compares numbers and the form submits one. */
-export type FieldUnitInputProps = Omit<UnitInputProps, 'modelValue' | 'invalid'> &
-  FieldBinding<number | null>;
+export type FieldUnitInputProps = Omit<UnitInputProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<number | null> &
+  DeprecatedRequired;
 
 /** The same value as `FieldUnitInput`'s, for the money field. */
-export type FieldCurrencyInputProps = Omit<CurrencyInputProps, 'modelValue' | 'invalid'> &
-  FieldBinding<number | null>;
+export type FieldCurrencyInputProps = Omit<
+  CurrencyInputProps,
+  'modelValue' | 'invalid' | 'required'
+> &
+  FieldBinding<number | null> &
+  DeprecatedRequired;
 
-export type FieldCheckboxProps = Omit<CheckboxProps, 'modelValue' | 'invalid'> &
-  FieldBinding<boolean>;
+export type FieldCheckboxProps = Omit<CheckboxProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<boolean> &
+  DeprecatedRequired;
 
 export type FieldCheckboxGroupProps = Omit<CheckboxGroupProps, 'modelValue' | 'error'> &
   FieldBinding<string[]>;
 
-export type FieldRadioGroupProps = Omit<RadioGroupProps, 'modelValue' | 'error'> &
-  FieldBinding<string>;
+export type FieldRadioGroupProps = Omit<RadioGroupProps, 'modelValue' | 'error' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
 export type FieldSwitchProps = Omit<SwitchProps, 'modelValue'> & FieldBinding<boolean>;
 
 /** A date, or in `range` mode `[start, end]`; `null` is an empty field. */
-export type FieldDatePickerProps = Omit<DatePickerProps, 'modelValue' | 'invalid'> &
-  FieldBinding<DateValue | DateRangeValue | null>;
+export type FieldDatePickerProps = Omit<DatePickerProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<DateValue | DateRangeValue | null> &
+  DeprecatedRequired;
 
-export type FieldSelectProps = Omit<SelectProps, 'modelValue' | 'invalid'> & FieldBinding<string>;
+export type FieldSelectProps = Omit<SelectProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string> &
+  DeprecatedRequired;
 
-export type FieldMultiSelectProps = Omit<MultiSelectProps, 'modelValue' | 'invalid'> &
-  FieldBinding<string[]>;
+export type FieldMultiSelectProps = Omit<MultiSelectProps, 'modelValue' | 'invalid' | 'required'> &
+  FieldBinding<string[]> &
+  DeprecatedRequired;
 
 export type FieldQuantityStepperProps = Omit<QuantityStepperProps, 'modelValue' | 'error'> &
   FieldBinding<number>;
@@ -140,6 +196,25 @@ export type FormValidationSchema = FormOptions<FormValues>['validationSchema'];
  * turns the layout's own focus move off rather than letting a caller ask for two of them.
  */
 export interface FormProps extends Omit<FormLayoutProps, 'focusOnInvalid'> {
+  /**
+   * Whether a refused submit moves focus to the first field in error. Default `true`. `false`
+   * leaves the move to the `invalid` handler, for a form that sends focus to its own summary.
+   * (Not `FormLayout`'s prop of the same name, which the `Form` always turns off: see
+   * `focusFirstInvalid` in `Form.vue`.)
+   */
+  focusOnInvalid?: boolean;
+  /**
+   * Whether a refused submit lists the fields in error in a summary above them. Default `true`.
+   * The spec asks it of a long form; a one-field form (a sign-up, a code field) says it all under
+   * its field, so `false` there.
+   */
+  summary?: boolean;
+  /**
+   * The server's messages about the form as a whole, a refusal that names no field (the service is
+   * down, a spam check failed). Shown in the summary box above the fields whenever there are any,
+   * whatever `summary` says; a message about a field goes in `apiErrors`.
+   */
+  formErrors?: string[];
   /** The values the form starts with, keyed by each field's path (its `path`, else its `name`). */
   initialValues?: FormValues;
   /** A form-level schema. Fields then need no `rules` of their own. */
@@ -174,4 +249,20 @@ export interface FormSlotProps {
   isSubmitting: boolean;
   /** How many times the form has been submitted. `0` before the first attempt. */
   submitCount: number;
+}
+
+/**
+ * `AddressFields` bound to a form: four fields at four paths of the form (`names`, by default
+ * `country`, `street`, `postcode` and `city`), each with its own `rules` and `ruleMessages`. The
+ * values are the form's, so there are no models; each field's message is the form's, so there is
+ * no `errors`; and whether a field is required is its rules', so there is no `required`.
+ */
+export interface FieldAddressFieldsProps extends Omit<
+  AddressFieldsProps,
+  'country' | 'street' | 'postcode' | 'city' | 'errors' | 'required'
+> {
+  /** Each field's rules, as a `Field*`'s `rules`: `{ street: 'required|max:255' }`. */
+  rules?: Partial<Record<AddressField, FieldRules<string>>>;
+  /** Each field's own wording for its rules, as a `Field*`'s `ruleMessages`. */
+  ruleMessages?: Partial<Record<AddressField, Partial<Record<string, string>>>>;
 }

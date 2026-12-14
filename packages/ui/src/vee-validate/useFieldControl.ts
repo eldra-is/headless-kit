@@ -1,4 +1,9 @@
-import { FormContextKey, useField, validate as validateValue } from 'vee-validate';
+import {
+  FormContextKey,
+  useField,
+  validate as validateValue,
+  type GenericValidateFunction,
+} from 'vee-validate';
 import {
   computed,
   inject,
@@ -10,13 +15,22 @@ import {
   type MaybeRef,
   type WritableComputedRef,
 } from 'vue';
-import { FIELD_KEY } from '../components/field-wrapper/context';
+import { FIELD_KEY, FIELD_REQUIRED_KEY } from '../components/field-wrapper/context';
+import { useEldraUiLocale } from '../composables/useLocale';
+import { useMessages, type UiMessages } from '../composables/useMessages';
 import { useUiId } from '../utils/id';
 import { API_ERRORS_KEY, FIELD_ANCHORS_KEY, FIELD_MESSAGES_KEY } from './context';
+import { ruleMessage, rulesMaxLength, rulesRequire } from './rules';
 import type { FieldBinding } from './types';
 
-/** The props every `Field*` passes in: its `FieldBinding`, plus the control's own `id` if it has one. */
-type FieldControlProps<TValue> = FieldBinding<TValue> & { id?: string };
+/** What vee-validate hands a rule function besides the value: the form's values among it. */
+type RuleContext = Parameters<GenericValidateFunction>[1];
+
+/**
+ * The props every `Field*` passes in: its `FieldBinding`, plus the control's own `id` and
+ * `required` if it has them.
+ */
+type FieldControlProps<TValue> = FieldBinding<TValue> & { id?: string; required?: boolean };
 
 /** The three props that decide when a field validates. Never forwarded to the wrapped control. */
 export const FIELD_VALIDATION_PROPS = [
@@ -60,7 +74,14 @@ export const FIELD_CHOICE_VALIDATION_DEFAULTS = {
 } as const;
 
 /** The props a `Field*` keeps for itself and never forwards to the component it wraps. */
-export const FIELD_ONLY = ['path', 'rules', 'label', 'id', ...FIELD_VALIDATION_PROPS] as const;
+export const FIELD_ONLY = [
+  'path',
+  'rules',
+  'ruleMessages',
+  'label',
+  'id',
+  ...FIELD_VALIDATION_PROPS,
+] as const;
 
 export interface UseFieldControlOptions<TValue> {
   /**
@@ -89,6 +110,11 @@ export interface UseFieldControlOptions<TValue> {
    * a reset to an unchanged primitive writes nothing, so the control would never hear of it.
    */
   onReset?: () => void;
+  /**
+   * The control's own `messages` prop, for a control that has one (`DatePicker`, `PhoneInput`): a
+   * rule's message is read from it before the app's.
+   */
+  messages?: () => Partial<UiMessages> | undefined;
 }
 
 export interface UseFieldControlReturn<TValue> {
@@ -109,6 +135,14 @@ export interface UseFieldControlReturn<TValue> {
   onBlur: (event?: Event) => void;
   /** Validates now and shows the result, without marking the field touched. */
   revalidate: () => void;
+  /**
+   * The `required` to hand the control: the field's own `required` prop when it was given,
+   * else `true` when the `rules` name `required`, else `undefined` (the control's own default,
+   * or the `FieldWrapper`'s).
+   */
+  required: ComputedRef<boolean | undefined>;
+  /** The `max` the `rules` name, for a text control's `maxlength`; `undefined` when they name none. */
+  maxLength: ComputedRef<number | undefined>;
 }
 
 /**
@@ -153,9 +187,45 @@ export function useFieldControl<TValue>(
    */
   const path = computed(() => props.path ?? props.name);
 
+  /**
+   * The form above, for `submitCount` and the values a cross-field rule (`confirmed:@password`)
+   * reads. Injected rather than taken from `useFormContext()` so a `Field*` used on its own — a
+   * single validated search box, say — works with no form at all.
+   */
+  const form = inject(FormContextKey, null);
+
   const unreadable = options.unreadable;
+  /**
+   * A list may mix named rules (a string, an object) with functions, run in order until one fails.
+   * vee-validate runs a list of functions only, and re-validates whenever a list it was given is
+   * replaced by an unequal one, which a list written inline in a render is on every render. So a
+   * list is handed over as one function, the same one for the field's whole life, that reads the
+   * current list each time it runs.
+   */
+  async function runList(value: unknown, ctx: RuleContext): Promise<true | string | false> {
+    const list = (Array.isArray(props.rules) ? props.rules : []) as readonly unknown[];
+    for (const rule of list) {
+      if (typeof rule === 'function') {
+        const answer = (await (rule as GenericValidateFunction<unknown>)(value, ctx)) as unknown;
+        if (answer === true) continue;
+        if (Array.isArray(answer)) return (answer[0] as string | undefined) ?? false;
+        if (typeof answer === 'string') return answer;
+        if (answer) continue;
+        return false;
+      }
+      const result = await validateValue(value, rule as string, {
+        name: props.label ?? path.value,
+        values: ctx.form ?? form?.values,
+      });
+      if (!result.valid) return result.errors[0] ?? false;
+    }
+    return true;
+  }
+  const ownRules = computed(() =>
+    Array.isArray(props.rules) ? (runList as GenericValidateFunction<TValue>) : props.rules
+  );
   const rules = computed(() => {
-    const own = props.rules;
+    const own = ownRules.value;
     if (unreadable === undefined) return own;
     return async (value: unknown) => {
       const message = unreadable();
@@ -163,6 +233,7 @@ export function useFieldControl<TValue>(
       if (own === undefined) return true;
       const result = await validateValue(value, own as Parameters<typeof validateValue>[1], {
         name: props.label ?? path.value,
+        values: form?.values,
       });
       return result.valid || (result.errors[0] ?? false);
     };
@@ -172,11 +243,15 @@ export function useFieldControl<TValue>(
    * is not handed over: the mount-time validation is run below instead, so its result can be shown
    * when it settles (vee-validate's own run reports to nobody).
    */
-  const { value, errorMessage, handleBlur, meta, validate } = useField<TValue>(path, rules, {
-    label: () => props.label,
-    initialValue: options.initialValue,
-    validateOnValueUpdate: props.validateOnValueUpdate === true,
-  });
+  const { value, errorMessage, handleBlur, meta, validate } = useField<TValue>(
+    path,
+    rules as unknown as Parameters<typeof useField<TValue>>[1],
+    {
+      label: () => props.label,
+      initialValue: options.initialValue,
+      validateOnValueUpdate: props.validateOnValueUpdate === true,
+    }
+  );
 
   const model = computed<TValue>({
     get: () => (value.value ?? options.empty) as TValue,
@@ -185,11 +260,6 @@ export function useFieldControl<TValue>(
     },
   });
 
-  /**
-   * The form above, for `submitCount`. Injected rather than taken from `useFormContext()` so a
-   * `Field*` used on its own — a single validated search box, say — works with no form at all.
-   */
-  const form = inject(FormContextKey, null);
   const submitted = computed(() => (form?.submitCount.value ?? 0) > 0);
 
   const apiErrors = inject(API_ERRORS_KEY, null);
@@ -197,14 +267,16 @@ export function useFieldControl<TValue>(
     () => apiErrors !== null && apiErrors.value[path.value] !== undefined
   );
 
-  /** The message on screen. See the doc comment above for the only moments it changes. */
+  /**
+   * The message on screen, as validation answered it. See the doc comment above for the only
+   * moments it changes. A kit rule answers with a token, which `error` turns into the message.
+   */
   const shown = shallowRef<string | undefined>(undefined);
 
   const messages = inject(FIELD_MESSAGES_KEY, null);
 
   function show(message: string | undefined): void {
     shown.value = message;
-    messages?.report(path.value, message);
   }
 
   /** Take the field's current validation result as the message to show. */
@@ -263,7 +335,19 @@ export function useFieldControl<TValue>(
     if (props.validateOnMount) void validate().then(reveal);
   });
 
-  const error = computed(() => shown.value);
+  /**
+   * The message in words: a kit rule's token read through the field's `ruleMessages`, then the
+   * control's own `messages`, then the app's, in the locale numbers are written in. Computed, so a
+   * locale switch rewrites a message already on screen.
+   */
+  const uiMessages = useMessages(() => options.messages?.());
+  const locale = useEldraUiLocale();
+  const error = computed(() =>
+    ruleMessage(shown.value, uiMessages.value, {
+      locale: locale.value,
+      overrides: props.ruleMessages,
+    })
+  );
   const invalid = computed(() => error.value !== undefined);
 
   const wrapper = inject(FIELD_KEY, null);
@@ -304,11 +388,29 @@ export function useFieldControl<TValue>(
       path,
       (current, previous) => {
         if (previous !== undefined && previous !== current) messages.forget(previous);
-        messages.report(current, shown.value);
+        messages.report(current, error.value);
       },
       { immediate: true }
     );
+    // Synchronous, as the report used to be made inside `show()`: a submit's focus move reads it.
+    watch(error, (message) => messages.report(path.value, message), { flush: 'sync' });
     onScopeDispose(() => messages.forget(path.value));
+  }
+
+  /**
+   * What the `rules` say about the field's shape: `required` (the `*` and native `required`) and
+   * `max` (a text control's `maxlength`). Only a rule string or object names them; a function or a
+   * schema says nothing, and the field's `required` prop is then the only way to say it.
+   */
+  const rulesRequired = computed(() => rulesRequire(props.rules));
+  const required = computed(() => props.required ?? (rulesRequired.value ? true : undefined));
+  const maxLength = computed(() => rulesMaxLength(props.rules));
+
+  const requiredRegistry = inject(FIELD_REQUIRED_KEY, null);
+  if (requiredRegistry !== null) {
+    const key = Symbol('field');
+    watch(rulesRequired, (value) => requiredRegistry.report(key, value), { immediate: true });
+    onScopeDispose(() => requiredRegistry.forget(key));
   }
 
   /**
@@ -339,7 +441,7 @@ export function useFieldControl<TValue>(
     void validate().then(reveal);
   }
 
-  return { model, error, invalid, ownError, id, onBlur, revalidate };
+  return { model, error, invalid, ownError, id, onBlur, revalidate, required, maxLength };
 }
 
 /**

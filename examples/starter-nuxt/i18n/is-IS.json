@@ -686,7 +686,8 @@
       "label": "Aðgangurinn þinn",
       "profile": "Upplýsingar",
       "orders": "Pantanir",
-      "addresses": "Heimilisföng"
+      "addresses": "Heimilisföng",
+      "data": "Vistaðar upplýsingar"
     },
     "status": {
       "pendingPayment": "Bíður greiðslu",
@@ -867,6 +868,70 @@
     "reauth": {
       "note": "Til öryggis báðum við þig að skrá þig inn aftur og staðfesta að þetta sért þú.",
       "failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný."
+    },
+    "data": {
+      "title": "Vistaðar upplýsingar",
+      "nothing": "Þessi verslun geymir engar upplýsingar á aðganginum þínum.",
+      "loadFailed": "Ekki tókst að sækja vistuðu upplýsingarnar.",
+      "empty": "Ekkert vistað enn.",
+      "add": "Bæta við",
+      "addNeedsSignIn": "Skráðu þig inn aftur til að bæta við.",
+      "addTo": "Bæta við: {name}",
+      "edit": "Breyta: {name}",
+      "editShort": "Breyta",
+      "remove": "Fjarlægja {name}",
+      "removeShort": "Fjarlægja",
+      "formAdd": "Bæta við: {name}",
+      "formEdit": "Breyta: {name}",
+      "removeTitle": "Fjarlægja {name}?",
+      "removeText": "Upplýsingarnar eru fjarlægðar af aðganginum, trúnaðarupplýsingar líka.",
+      "removeConfirm": "Fjarlægja",
+      "saved": "Vistað.",
+      "removed": "Færslan „{name}“ var fjarlægð.",
+      "signInAgain": "Skráðu þig inn aftur til að sjá eða breyta trúnaðarupplýsingum.",
+      "signInAgainButton": "Skrá inn aftur",
+      "adminOnly": "Stjórnendur aðgangs fyrirtækisins sjá um þessar upplýsingar.",
+      "limit": "Þú hefur vistað eins mikið og hægt er. Fjarlægðu eitt til að bæta öðru við.",
+      "changed": "Þetta hefur breyst frá því síðan var opnuð. Athugaðu upplýsingarnar og reyndu aftur.",
+      "consentChanged": "Orðalaginu sem þú samþykkir var breytt. Lestu það aftur og vistaðu.",
+      "failed": "Ekki tókst að vista upplýsingarnar. Reyndu aftur.",
+      "removeFailed": "Ekki tókst að fjarlægja upplýsingarnar. Reyndu aftur.",
+      "private": "Trúnaðarmál",
+      "hiddenValue": "Falið",
+      "lockedValue": "Skráðu þig inn aftur til að bæta þessu við.",
+      "yes": "Já",
+      "no": "Nei",
+      "label": "Heiti",
+      "labelHelp": "Heiti svo þú þekkir þetta frá hinu.",
+      "choose": "Veldu",
+      "save": "Vista",
+      "cancel": "Hætta við",
+      "consentRequired": "Hakaðu í reitinn til að vista trúnaðarupplýsingar.",
+      "consentUnavailable": "Ekki er hægt að vista trúnaðarupplýsingar núna. Reyndu aftur síðar.",
+      "otherErrors": "Ekki tókst að vista allar upplýsingarnar. Athugaðu þær og reyndu aftur.",
+      "errors": {
+        "required": "Fylltu þetta út.",
+        "unknownField": "Verslunin biður ekki lengur um þetta.",
+        "retired": "Verslunin geymir þetta ekki lengur.",
+        "wrongType": "Þetta passar ekki hér.",
+        "notANumber": "Sláðu inn tölu.",
+        "notAWholeNumber": "Sláðu inn heila tölu.",
+        "tooShort": "Notaðu að minnsta kosti {min} stafi.",
+        "tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "patternMismatch": "Þetta er ekki á því sniði sem beðið er um.",
+        "belowMin": "Sláðu inn {min} eða meira.",
+        "aboveMax": "Sláðu inn {max} eða minna.",
+        "unknownOption": "Veldu einn af valkostunum.",
+        "duplicateOption": "Veldu hvern valkost aðeins einu sinni.",
+        "tooFew": "Veldu að minnsta kosti {min}.",
+        "tooMany": "Veldu í mesta lagi {max}.",
+        "invalidDate": "Sláðu inn gilda dagsetningu.",
+        "other": "Athugaðu þetta og reyndu aftur."
+      },
+      "labelErrors": {
+        "required": "Gefðu þessu heiti.",
+        "length": "Notaðu í mesta lagi {max} stafi."
+      }
     }
   }
 }

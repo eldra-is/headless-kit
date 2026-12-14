@@ -13,15 +13,29 @@ import {
   useFieldControl,
 } from './useFieldControl';
 
-const props = withDefaults(defineProps<FieldRadioGroupProps>(), FIELD_CHOICE_VALIDATION_DEFAULTS);
+// Vue casts an absent boolean prop to `false`, which would override the control's own default (or
+// the `FieldWrapper`'s `required`), so each is left `undefined` and the control decides.
+const props = withDefaults(defineProps<FieldRadioGroupProps>(), {
+  ...FIELD_CHOICE_VALIDATION_DEFAULTS,
+  required: undefined,
+});
 
-const { model, ownError, onBlur } = useFieldControl<string>(props, { empty: '', hasIdProp: false });
+const { model, ownError, onBlur, required } = useFieldControl<string>(props, {
+  empty: '',
+  hasIdProp: false,
+});
 
 const control = useControlProps(props, FIELD_ONLY);
 </script>
 
 <template>
-  <RadioGroup v-bind="control" v-model="model" :error="ownError" @focusout="onBlur">
+  <RadioGroup
+    v-bind="control"
+    v-model="model"
+    :required="required"
+    :error="ownError"
+    @focusout="onBlur"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]="scope">
       <slot :name="slotName" v-bind="scope ?? {}" />
     </template>

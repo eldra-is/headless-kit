@@ -1,5 +1,5 @@
-// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form` and the fifteen `Field*`
-// components.
+// The optional vee-validate entry (`@eldrajs/ui/vee-validate`): `Form`, the fifteen `Field*`
+// controls and `FieldAddressFields`, four of them laid out as an address.
 //
 // This directory is the **only** place in the package that may import `vee-validate`. The root
 // entry stays validation-agnostic — a `FieldWrapper` takes an `error` string and an `Input` takes
@@ -13,6 +13,7 @@
 
 export { default as Form } from './Form.vue';
 
+export { default as FieldAddressFields } from './FieldAddressFields.vue';
 export { default as FieldAutocomplete } from './FieldAutocomplete.vue';
 export { default as FieldCheckbox } from './FieldCheckbox.vue';
 export { default as FieldCheckboxGroup } from './FieldCheckboxGroup.vue';
@@ -31,7 +32,25 @@ export { default as FieldVariantPicker } from './FieldVariantPicker.vue';
 
 export { API_ERRORS_KEY } from './context';
 
+/**
+ * The kit's validation rules, `@vee-validate/rules`' names and parameters written here:
+ * `defineValidationRules()` registers them, once, where the app starts. A failed rule answers with a
+ * token that every `Field*` and `Form` turns into the message in its own locale; `ruleMessage` does
+ * the same for code of your own reading vee-validate's errors directly.
+ */
+export { defineValidationRules } from './defineRules';
+export {
+  ruleMessage,
+  rulesMaxLength,
+  rulesRequire,
+  VALIDATION_RULES,
+  type RuleMessages,
+  type RuleValidator,
+  type ValidationRuleName,
+} from './rules';
+
 export type {
+  FieldAddressFieldsProps,
   FieldAutocompleteProps,
   FieldBinding,
   FieldCheckboxGroupProps,
@@ -40,6 +59,8 @@ export type {
   FieldDatePickerProps,
   FieldInputProps,
   FieldMultiSelectProps,
+  DeprecatedRequired,
+  FieldRules,
   FieldQuantityStepperProps,
   FieldRadioGroupProps,
   FieldSearchBarProps,

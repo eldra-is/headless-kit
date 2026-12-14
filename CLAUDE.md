@@ -147,8 +147,8 @@ which is not shipped in the tarball; the GitHub release carries the same text.
   generated from `src/index.ts`, guarded by `src/__tests__/componentNames.spec.ts` importing the
   index and comparing its component keys; a generator was judged not worth a build step ahead of
   `vite build` for 19 names that change once per component, ever), `./vee-validate` (`Form` and
-  fifteen `Field*` components wrapping `vee-validate`'s `useField`/`useForm`, plus `API_ERRORS_KEY`
-  and `useFieldControl`; `src/vee-validate/**` is the only place in the package that may import
+  sixteen `Field*` components (`FieldAddressFields` among them) wrapping `vee-validate`'s `useField`/`useForm`,
+  `defineValidationRules` (the kit's own rules, registered once), plus `API_ERRORS_KEY` and `useFieldControl`; `src/vee-validate/**` is the only place in the package that may import
   `vee-validate`, and `src/__tests__/veeValidateIsolation.spec.ts` proves the root entry loads
   without it in both the source graph and the built `dist/`), `./vue-i18n` (`useEldraUiI18n`,
   `eldraUiI18nMessages`, `toVueI18nMessages`, `icelandicPluralRule`: the messages read through an
@@ -206,13 +206,13 @@ which is not shipped in the tarball; the GitHub release carries the same text.
   controls come from `@eldrajs/ui` (a real dependency, restyled through the `--eldra-*` tokens,
   never forked); everything else is copied source the customer owns — `app/components/ui/` is down
   to just `UiImage` now (every other hand-rolled primitive was replaced, block by block, by the
-  matching `@eldrajs/ui` component). **40 blocks** ship under `blocks/`, `block.json`'s `category`
+  matching `@eldrajs/ui` component). **41 blocks** ship under `blocks/`, `block.json`'s `category`
   grouping them `structure`/`marketing`/`content`/`commerce` (see `docs/starter-kit.md` for the
-  full set); fourteen hand-authored sample pages, `pages/*.page.json`
+  full set); fifteen hand-authored sample pages, `pages/*.page.json`
   (`{template,title,blocks:[{apiId,id,data}]}`, the same shape a real CMS page document has, with
-  `page: {slug}` in place of `template` on the nine that seed a static Page — `/cart`,
-  `/wishlist`, `/search`, the five account pages (`/sign-in`, `/account`,
-  `/account-orders`, `/account-order`, `/account-addresses`; `docs/my-account.md`; no register
+  `page: {slug}` in place of `template` on the ten that seed a static Page — `/cart`,
+  `/wishlist`, `/search`, the six account pages (`/sign-in`, `/account`,
+  `/account-orders`, `/account-order`, `/account-addresses`, `/account-data`; `docs/my-account.md`; no register
   page: a first sign-in with an emailed code creates a personal account) and `/products` (the catalogue; a page, not a template, which is also what
   lets it sit beside the product template's `/products/:slug` — `resolveRoute` matches an exact page
   before any pattern), which Core creates with the one block each exists for `required`, i.e.

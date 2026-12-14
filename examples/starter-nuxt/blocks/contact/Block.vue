@@ -26,48 +26,44 @@
  * the same CMS media pipeline every other image field does.
  *
  * **Error summary and focus (spec → Keyboard & accessibility, "After an error submit, focus moves
- * to the summary").** `FormLayout`'s own `focusOnInvalid` (default `true`) moves focus to the
- * first invalid *field*, not the summary — right for a one-field form (`footer`'s newsletter), not
- * for this one. So `focus-on-invalid` is `false` here and this block owns the focus move itself:
- * `runValidation()` sets the three error refs (and, since a `FieldWrapper` mirrors `error` onto its
- * control as `aria-invalid`, that is also what an invalid field's accessible state is) and
- * `focusSummary()` moves focus onto the summary's own `tabindex="-1"` wrapper afterwards.
- * `FormLayout` still does the useful part of the DOM work: once one bad submit has left a field's
- * `aria-invalid="true"` in place, a browser's *next* native `submit` is intercepted by `FormLayout`
- * itself (it scans for `[aria-invalid="true"]` before this block ever sees the event) and re-fires
- * as `@invalid` instead of `@submit` — so both handlers below call the same
- * `attemptSubmit`/`focusSummary` pair. Each error ref also clears the moment its own field changes
- * (the three `watch`es), which is what lets a corrected field's `aria-invalid` go false in time for
- * that next submit to get past `FormLayout`'s own scan.
+ * to the summary").** The form is a vee-validate `Form`: name, email and message are checked by
+ * their `rules` when each is left and on submit, and a refused submit fills the `Form`'s summary box
+ * with this block's own content (the count and a link to each field in error). The `Form` would
+ * move focus to the first field in error; `focus-on-invalid` is off and this block moves it to the
+ * summary's own `tabindex="-1"` wrapper instead.
  *
  * **Submitting** is the platform's own form, `forms.submit('contact', { values })`: the seeded
  * `contact` form (`app/formSeeds.ts`) names the fields this block sends (`name`, `email`, `topic`,
  * `orderNumber`, `message`), and who is notified is the merchant's setting on the Forms page, not
- * block data. A `422` marks the field it names (the same three error refs a local check sets);
- * every other failure shows the server summary.
+ * block data. A `422` puts the platform's message for each field it names under that field
+ * (`apiErrors`); a refusal that names none of them, or a spam check not passed, is the summary's
+ * own sentence (`formErrors`).
  *
  * **Success.** `forms.submit` resolving `{ ok: true }` swaps the card's content for a
  * `role="status" tabindex="-1"` panel that receives focus (spec: "the card content is replaced").
  * "Send another message" restores an empty form and focuses the Name field (spec: "moves focus to
  * its first field").
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import {
   Button,
   Container,
   EditorPlaceholder,
   FieldWrapper,
-  FormLayout,
-  Input,
   Link,
   Section,
-  Select,
-  Textarea,
   VisuallyHidden,
   type ContainerWidth,
-  type FormLayoutSubmitPayload,
   type SelectOption,
 } from '@eldrajs/ui';
+import {
+  FieldInput,
+  FieldSelect,
+  FieldTextarea,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
+import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useFormSpam } from '../../app/composables/useFormSpam';
@@ -257,32 +253,26 @@ const topicOptions = computed<SelectOption[]>(() =>
   topics.value.map((item) => ({ value: item.label, label: item.label }))
 );
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The three fields a visitor must fill in, in the order the summary lists them. */
+const CHECKED_FIELDS = ['name', 'email', 'message'] as const;
 
-const name = ref('');
-const emailValue = ref('');
-const orderNumber = ref('');
-const topic = ref(topics.value[0]?.label ?? '');
-const message = ref('');
+const initialValues = computed<FormValues>(() => ({ topic: topics.value[0]?.label ?? '' }));
+/** A new form after "Send another message": re-keyed, so it starts empty and untouched. */
+const round = ref(0);
 
-const nameError = ref<string | null>(null);
-const emailError = ref<string | null>(null);
-const messageError = ref<string | null>(null);
-
-/** Clears each field's own error as soon as it changes — see file doc's focus/retry note. */
-watch(name, () => {
-  if (nameError.value) nameError.value = null;
-});
-watch(emailValue, () => {
-  if (emailError.value) emailError.value = null;
-});
-watch(message, () => {
-  if (messageError.value) messageError.value = null;
-});
+const nameMessages = computed(() => ({ required: t('contact.nameRequiredError') }));
+const emailMessages = computed(() => ({
+  required: t('contact.emailInvalidError'),
+  email: t('contact.emailInvalidError'),
+}));
+const messageMessages = computed(() => ({ required: t('contact.messageRequiredError') }));
 
 const spam = useFormSpam(computed(() => (hasForm.value ? 'contact' : '')));
 const { honeypot, honeypotField, siteKey, turnstileRoot } = spam;
 const sending = ref(false);
+/** The platform's messages for the fields it refused, under those fields. */
+const fieldRefusals = ref<Record<string, string>>({});
+/** A refusal that named none of the three fields: the summary's own sentence. */
 const serverError = ref(false);
 /** The spam check (Turnstile) is on and the visitor has not passed it. */
 const challengeError = ref<string | null>(null);
@@ -291,26 +281,35 @@ const sent = ref(false);
 const summaryRef = ref<HTMLElement | null>(null);
 const statusRef = ref<HTMLElement | null>(null);
 
-const invalidCount = computed(
-  () => [nameError.value, emailError.value, messageError.value].filter(Boolean).length
-);
-const hasFormError = computed(
-  () => invalidCount.value > 0 || serverError.value || challengeError.value !== null
-);
-const summaryTitle = computed(() =>
-  invalidCount.value === 1
-    ? t('contact.summaryTitleOne')
-    : t('contact.summaryTitleMany', { count: String(invalidCount.value) })
-);
+/** What the summary box says about the form as a whole; the box opens for it with no field error. */
+const formMessage = computed(() => {
+  if (challengeError.value !== null) return challengeError.value;
+  if (!serverError.value) return null;
+  return email.value
+    ? t('contact.serverError', { email: email.value })
+    : t('contact.serverErrorGeneric');
+});
 
-function runValidation(): boolean {
-  nameError.value = name.value.trim() === '' ? t('contact.nameRequiredError') : null;
-  emailError.value = EMAIL_PATTERN.test(emailValue.value.trim())
-    ? null
-    : t('contact.emailInvalidError');
-  messageError.value = message.value.trim() === '' ? t('contact.messageRequiredError') : null;
-  return !nameError.value && !emailError.value && !messageError.value;
+function invalidFields(errors: Record<string, string>): (typeof CHECKED_FIELDS)[number][] {
+  return CHECKED_FIELDS.filter((field) => errors[field] !== undefined);
 }
+
+function summaryTitle(count: number): string {
+  return count === 1
+    ? t('contact.summaryTitleOne')
+    : t('contact.summaryTitleMany', { count: String(count) });
+}
+
+const FIELD_IDS: Record<(typeof CHECKED_FIELDS)[number], string> = {
+  name: nameFieldId,
+  email: emailFieldId,
+  message: messageFieldId,
+};
+const FIELD_LABELS: Record<(typeof CHECKED_FIELDS)[number], string> = {
+  name: 'contact.nameLabel',
+  email: 'contact.emailFieldLabel',
+  message: 'contact.messageLabel',
+};
 
 async function focusSummary(): Promise<void> {
   await nextTick();
@@ -321,8 +320,9 @@ function focusField(id: string): void {
   document.getElementById(id)?.focus();
 }
 
-async function sendForm(): Promise<void> {
+async function onSubmit(values: FormValues): Promise<void> {
   serverError.value = false;
+  fieldRefusals.value = {};
   challengeError.value = spam.challenge();
   if (challengeError.value !== null) {
     await focusSummary();
@@ -330,15 +330,15 @@ async function sendForm(): Promise<void> {
   }
   sending.value = true;
 
+  const text = (key: string): string => String(values[key] ?? '').trim();
   const payload: Record<string, string> = {
-    name: name.value.trim(),
-    email: emailValue.value.trim(),
-    message: message.value.trim(),
+    name: text('name'),
+    email: text('email'),
+    message: text('message'),
   };
-  if (showOrderNumber.value && orderNumber.value.trim() !== '') {
-    payload.orderNumber = orderNumber.value.trim();
-  }
-  if (hasTopics.value && topic.value !== '') payload.topic = topic.value;
+  if (showOrderNumber.value && text('orderNumber') !== '')
+    payload.orderNumber = text('orderNumber');
+  if (hasTopics.value && text('topic') !== '') payload.topic = text('topic');
 
   const result = await storefront.forms.submit('contact', { values: payload, ...spam.signals() });
   sending.value = false;
@@ -346,15 +346,18 @@ async function sendForm(): Promise<void> {
   spam.reset();
 
   if (!result.ok) {
+    const refusals: Record<string, string> = {};
     if (result.reason === 'invalid') {
       // The platform's own message for each field it refused, shown where a local check's would be.
-      nameError.value = result.errors.name?.[0] ?? null;
-      emailError.value = result.errors.email?.[0] ?? null;
-      messageError.value = result.errors.message?.[0] ?? null;
+      for (const field of CHECKED_FIELDS) {
+        const message = result.errors[field]?.[0];
+        if (message !== undefined) refusals[field] = message;
+      }
     }
+    fieldRefusals.value = refusals;
     // A refusal that named none of the three fields (another field, the form as a whole, or no
     // reason at all) would otherwise leave nothing on screen.
-    serverError.value = !nameError.value && !emailError.value && !messageError.value;
+    serverError.value = Object.keys(refusals).length === 0;
     await focusSummary();
     return;
   }
@@ -364,33 +367,12 @@ async function sendForm(): Promise<void> {
   statusRef.value?.focus();
 }
 
-async function onSubmit(payload: FormLayoutSubmitPayload): Promise<void> {
-  payload.event.preventDefault();
-  if (!runValidation()) {
-    await focusSummary();
-    return;
-  }
-  await sendForm();
-}
-
-/** `FormLayout` itself intercepts a retry submit once a field's `aria-invalid` is already set (see
- * file doc) and emits this instead of `submit`. */
-async function onInvalid(): Promise<void> {
-  if (!runValidation()) await focusSummary();
-}
-
 async function onSendAnother(): Promise<void> {
-  name.value = '';
-  emailValue.value = '';
-  orderNumber.value = '';
-  topic.value = topics.value[0]?.label ?? '';
-  message.value = '';
-  nameError.value = null;
-  emailError.value = null;
-  messageError.value = null;
+  fieldRefusals.value = {};
   serverError.value = false;
   challengeError.value = null;
   honeypot.value = '';
+  round.value += 1;
   sent.value = false;
   await nextTick();
   focusField(nameFieldId);
@@ -475,53 +457,31 @@ const successText = computed(() => data.value.successText || t('contact.successT
           <!-- Form -->
           <div v-if="hasForm" class="bg-surface @tablet:p-8 rounded-lg p-6">
             <template v-if="!sent">
-              <FormLayout
+              <Form
+                :key="round"
                 layout="two"
-                novalidate
                 :focus-on-invalid="false"
                 :heading="formTitle"
                 :heading-level="3"
                 :submitting="sending"
+                :initial-values="initialValues"
+                :api-errors="fieldRefusals"
+                :form-errors="formMessage ? [formMessage] : []"
                 @submit="onSubmit"
-                @invalid="onInvalid"
+                @invalid="focusSummary"
               >
-                <template v-if="hasFormError" #errorSummary>
+                <template #errorSummary="{ errors }">
                   <div ref="summaryRef" tabindex="-1">
-                    <p v-if="challengeError">{{ challengeError }}</p>
-                    <template v-else-if="serverError">
-                      <p>
-                        {{
-                          email
-                            ? t('contact.serverError', { email })
-                            : t('contact.serverErrorGeneric')
-                        }}
-                      </p>
-                    </template>
+                    <p v-if="formMessage">{{ formMessage }}</p>
                     <template v-else>
-                      <p class="font-semibold">{{ summaryTitle }}</p>
+                      <p class="font-semibold">{{ summaryTitle(invalidFields(errors).length) }}</p>
                       <ul class="mt-1 list-disc pl-4">
-                        <li v-if="nameError">
+                        <li v-for="field in invalidFields(errors)" :key="field">
                           <a
-                            :href="`#${nameFieldId}`"
+                            :href="`#${FIELD_IDS[field]}`"
                             class="underline"
-                            @click.prevent="focusField(nameFieldId)"
-                            >{{ t('contact.nameLabel') }}</a
-                          >
-                        </li>
-                        <li v-if="emailError">
-                          <a
-                            :href="`#${emailFieldId}`"
-                            class="underline"
-                            @click.prevent="focusField(emailFieldId)"
-                            >{{ t('contact.emailFieldLabel') }}</a
-                          >
-                        </li>
-                        <li v-if="messageError">
-                          <a
-                            :href="`#${messageFieldId}`"
-                            class="underline"
-                            @click.prevent="focusField(messageFieldId)"
-                            >{{ t('contact.messageLabel') }}</a
+                            @click.prevent="focusField(FIELD_IDS[field])"
+                            >{{ t(FIELD_LABELS[field]) }}</a
                           >
                         </li>
                       </ul>
@@ -529,58 +489,76 @@ const successText = computed(() => data.value.successText || t('contact.successT
                   </div>
                 </template>
 
-                <FieldWrapper
-                  :id="nameFieldId"
-                  :label="t('contact.nameLabel')"
-                  required
-                  :error="nameError ?? undefined"
-                >
-                  <Input v-model="name" name="name" autocomplete="name" />
-                </FieldWrapper>
+                <template #default="{ errors }">
+                  <!-- Marked here, not only from the rules, so the prerendered HTML carries the `*`. -->
+                  <FieldWrapper
+                    :id="nameFieldId"
+                    required-mark
+                    :label="t('contact.nameLabel')"
+                    :error="errors.name"
+                  >
+                    <FieldInput
+                      name="name"
+                      autocomplete="name"
+                      rules="required"
+                      :rule-messages="nameMessages"
+                    />
+                  </FieldWrapper>
 
-                <FieldWrapper
-                  :id="emailFieldId"
-                  :label="t('contact.emailFieldLabel')"
-                  required
-                  :error="emailError ?? undefined"
-                >
-                  <Input v-model="emailValue" type="email" name="email" autocomplete="email" />
-                </FieldWrapper>
+                  <FieldWrapper
+                    :id="emailFieldId"
+                    required-mark
+                    :label="t('contact.emailFieldLabel')"
+                    :error="errors.email"
+                  >
+                    <FieldInput
+                      type="email"
+                      name="email"
+                      autocomplete="email"
+                      :rules="EMAIL_RULES"
+                      :rule-messages="emailMessages"
+                    />
+                  </FieldWrapper>
 
-                <FieldWrapper
-                  v-if="showOrderNumber"
-                  :id="orderFieldId"
-                  :label="t('contact.orderNumberLabel')"
-                  optional
-                >
-                  <Input
-                    v-model="orderNumber"
-                    name="orderNumber"
-                    :placeholder="t('contact.orderNumberPlaceholder')"
-                  />
-                </FieldWrapper>
+                  <FieldWrapper
+                    v-if="showOrderNumber"
+                    :id="orderFieldId"
+                    :label="t('contact.orderNumberLabel')"
+                    optional
+                  >
+                    <FieldInput
+                      name="orderNumber"
+                      :placeholder="t('contact.orderNumberPlaceholder')"
+                    />
+                  </FieldWrapper>
 
-                <FieldWrapper v-if="hasTopics" :id="topicFieldId" :label="t('contact.topicLabel')">
-                  <Select v-model="topic" name="topic" :options="topicOptions" />
-                </FieldWrapper>
+                  <FieldWrapper
+                    v-if="hasTopics"
+                    :id="topicFieldId"
+                    :label="t('contact.topicLabel')"
+                  >
+                    <FieldSelect name="topic" :options="topicOptions" />
+                  </FieldWrapper>
 
-                <FieldWrapper
-                  :id="messageFieldId"
-                  :label="t('contact.messageLabel')"
-                  required
-                  full
-                  :error="messageError ?? undefined"
-                >
-                  <Textarea
-                    v-model="message"
-                    name="message"
-                    min-height="8rem"
-                    :classes="{ control: '@tablet:min-h-44' }"
-                  />
-                </FieldWrapper>
+                  <FieldWrapper
+                    :id="messageFieldId"
+                    required-mark
+                    :label="t('contact.messageLabel')"
+                    full
+                    :error="errors.message"
+                  >
+                    <FieldTextarea
+                      name="message"
+                      rules="required"
+                      :rule-messages="messageMessages"
+                      min-height="8rem"
+                      :classes="{ control: '@tablet:min-h-44' }"
+                    />
+                  </FieldWrapper>
 
-                <FormHoneypot v-model="honeypot" :name="honeypotField" />
-                <div v-if="siteKey" ref="turnstileRoot" class="@two-col:col-span-2" />
+                  <FormHoneypot v-model="honeypot" :name="honeypotField" />
+                  <div v-if="siteKey" ref="turnstileRoot" class="@two-col:col-span-2" />
+                </template>
 
                 <template #actions>
                   <Button variant="primary" type="submit" size="lg" :label="t('contact.sending')">{{
@@ -588,7 +566,7 @@ const successText = computed(() => data.value.successText || t('contact.successT
                   }}</Button>
                   <p class="text-muted text-body-sm">{{ t('contact.replyTime') }}</p>
                 </template>
-              </FormLayout>
+              </Form>
             </template>
             <div v-else ref="statusRef" role="status" tabindex="-1" class="grid gap-4 text-center">
               <EldraIcon name="circle-check" size="xl" class="text-success mx-auto" />

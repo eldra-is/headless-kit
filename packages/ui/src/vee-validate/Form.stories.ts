@@ -8,6 +8,10 @@ import FieldInput from './FieldInput.vue';
 import FieldSelect from './FieldSelect.vue';
 import FieldTextarea from './FieldTextarea.vue';
 import Form from './Form.vue';
+import { defineValidationRules } from './defineRules';
+
+// What an app does once where it starts; the Rules story uses the kit's rule strings.
+defineValidationRules();
 
 /**
  * The optional `@eldrajs/ui/vee-validate` entry. One story per shape the design spec's Form layout
@@ -44,8 +48,8 @@ const meta = {
           '```vue',
           '<Form :validation-schema="schema" @submit="send">',
           '  <template #default="{ errors }">',
-          '    <FieldWrapper label="Email address" required :error="errors.email">',
-          '      <FieldInput name="email" type="email" autocomplete="email" />',
+          '    <FieldWrapper label="Email address" :error="errors.email">',
+          '      <FieldInput name="email" type="email" rules="required|email" />',
           '    </FieldWrapper>',
           '  </template>',
           '  <template #actions>',
@@ -78,6 +82,13 @@ const meta = {
           '**Validation.** Either a form-level `validationSchema` (a vee-validate rule map, or a typed',
           'schema through yup / `@vee-validate/zod`) or `rules` on each `Field*`. `label` on a',
           '`Field*` is the name a rule message uses for it, not a visible label.',
+          '',
+          "**Rules.** `defineValidationRules()`, called once where the app starts, registers the kit's",
+          'own rules under `@vee-validate/rules`\' names, so `rules="required|email|max:254"` reads',
+          'as it does in Eldra Studio. A `required` rule puts the `*` on the wrapper and native',
+          '`required` on the control; a `max` rule sets `maxlength`. The messages are the',
+          "package's own (`ruleRequired`, `ruleEmail`…), in the field's locale; `ruleMessages`",
+          'words one rule differently for one field. See the Rules story.',
           '',
           '**When a field validates.** When it loses focus and when the form is submitted. A typed',
           'field (`FieldInput`, `FieldTextarea`…) never validates while typing, so no message appears',
@@ -125,6 +136,47 @@ const email = (value: unknown) =>
 
 const required = (message: string) => (value: unknown) =>
   (typeof value === 'string' ? value.trim() !== '' : Boolean(value)) || message;
+
+/**
+ * Rule strings and objects, with no `required` prop anywhere: the wrappers take their `*` from the
+ * rules, the name field its `maxlength`, and the email field words its `required` rule its own way.
+ */
+export const Rules: Story = {
+  args: { heading: 'Ask the studio' },
+  render: (args) => ({
+    components: { Form, FieldWrapper, FieldInput, FieldTextarea, Button },
+    setup: () => ({ args, orderRules: { regex: /^[0-9]{4,8}$/ } }),
+    template: `
+      <div class="max-w-narrow">
+        <Form v-bind="args">
+          <template #default="{ errors }">
+          <FieldWrapper label="Name" :error="errors.name">
+            <FieldInput name="name" autocomplete="name" rules="required|max:80" />
+          </FieldWrapper>
+          <FieldWrapper label="Email address" :error="errors.email">
+            <FieldInput
+              name="email"
+              type="email"
+              autocomplete="email"
+              rules="required|email|max:254"
+              :rule-messages="{ required: 'Enter the address we should reply to.' }"
+            />
+          </FieldWrapper>
+          <FieldWrapper label="Order number" optional :error="errors.order">
+            <FieldInput name="order" :rules="orderRules" inputmode="numeric" />
+          </FieldWrapper>
+          <FieldWrapper label="Message" :error="errors.message">
+            <FieldTextarea name="message" :rules="{ required: true, min: 10, max: 2000 }" />
+          </FieldWrapper>
+          </template>
+          <template #actions>
+            <Button variant="primary" type="submit" label="Sending">Send message</Button>
+          </template>
+        </Form>
+      </div>
+    `,
+  }),
+};
 
 /**
  * The inline newsletter row, validated. One `FieldWrapper`, one `FieldInput`, one button — and the

@@ -211,7 +211,7 @@ const PAGE_SEEDS: ReadonlyArray<{
   // and the page wins its own path. Its grid is the required block: a catalogue page without the
   // catalogue is not a page a merchant should be able to empty by accident.
   { fixture: 'products', required: 'collection-grid' },
-  // My account (docs/my-account.md): sign in and the three account pages, plus one order. There is
+  // My account (docs/my-account.md): sign in and the four account pages, plus one order. There is
   // no register page: a first sign-in with an emailed code creates a personal account.
   // Core page slugs are one path segment, so the account's own pages are `account-…` rather than
   // `/account/orders`, and an order is `/account-order?id=…` (one prerendered file for every order).
@@ -224,6 +224,7 @@ const PAGE_SEEDS: ReadonlyArray<{
   { fixture: 'account-orders', required: 'account-orders', audience: SIGNED_IN },
   { fixture: 'account-order', required: 'account-order', audience: SIGNED_IN },
   { fixture: 'account-addresses', required: 'account-addresses', audience: SIGNED_IN },
+  { fixture: 'account-data', required: 'account-data', audience: SIGNED_IN },
 ];
 
 /** Every seed `eldra.templates` carries: the route templates, then the pages. */

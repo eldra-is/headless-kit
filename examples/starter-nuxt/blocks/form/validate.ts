@@ -1,12 +1,12 @@
+import type { FieldRules } from '@eldrajs/ui/vee-validate';
 import type { StorefrontFormField } from '../../app/storefront/types';
+import { trimmed } from '../../app/utils/trimmedRule';
 
 /** The message catalogue lookup a block hands in: `useI18n()`'s `t`. */
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** A finite decimal number, written with a `.` or, as an Icelandic visitor types it, a `,`. */
-function isNumber(text: string): boolean {
+export function isFormNumber(text: string): boolean {
   const normalized = text.replace(',', '.');
   return (
     /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized) &&
@@ -14,55 +14,85 @@ function isNumber(text: string): boolean {
   );
 }
 
-/** An absolute http(s) URL: what a `url` field collects. */
-function isHttpUrl(text: string): boolean {
+/** What a `url` field collects: an absolute http(s) address (the `url` rule's `pattern`). */
+const HTTP_URL = /^https?:/i;
+
+/**
+ * A number field's check, which no kit rule expresses: a decimal comma is as good as a point, as the
+ * platform reads it. Empty passes, as every rule but `required` does.
+ */
+function numberRule(message: string) {
+  return (value: unknown): true | string => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text === '' || isFormNumber(text) || message;
+  };
+}
+
+/**
+ * The definition's pattern, matched against the whole (trimmed) value as the platform matches it
+ * (`^(?:…)$`). `undefined` for a pattern this browser cannot compile: that one is the platform's to
+ * enforce, not a reason to block.
+ */
+function wholeValue(pattern: string): RegExp | undefined {
   try {
-    const url = new URL(text);
-    return url.protocol === 'http:' || url.protocol === 'https:';
+    return new RegExp(`^(?:${pattern})$`);
   } catch {
-    return false;
+    return undefined;
   }
 }
 
 /**
- * The first reason `value` is not an acceptable answer to `field`, in the visitor's language, or
- * `null`. The same rules the platform enforces (required, shape, length, pattern), checked first
- * so an obvious mistake never costs a round trip; the platform still decides, and its own message
- * replaces ours for anything it refuses.
- *
- * An empty optional field is always fine, whatever its shape rules say: shape and length rules
- * describe an answer, and no answer was given.
+ * A form field's rules, from the platform's definition, in the order the platform checks them:
+ * required, the type's shape (an address, a number, a web address, one of the options), then the
+ * length and the pattern, each on the value trimmed, as the platform trims it. The kit's own rules
+ * wherever one says it; a number's shape is the one check no kit rule expresses.
  */
-export function validateField(
+export function formFieldRules(
   field: StorefrontFormField,
-  value: string | boolean | undefined,
   t: Translate
-): string | null {
+): FieldRules<string | boolean> | undefined {
   if (field.type === 'checkbox' || field.type === 'consent') {
-    return field.required && value !== true
-      ? t('form.requiredCheckbox', { field: field.label })
-      : null;
+    return field.required ? 'required' : undefined;
   }
-  const text = typeof value === 'string' ? value.trim() : '';
-  if (text === '') return field.required ? t('form.required', { field: field.label }) : null;
-
-  if (field.type === 'email' && !EMAIL_PATTERN.test(text)) return t('form.invalidEmail');
-  if (field.type === 'number' && !isNumber(text)) return t('form.invalidNumber');
-  if (field.type === 'url' && !isHttpUrl(text)) return t('form.invalidUrl');
-  if (field.type === 'select' && field.options && !field.options.some((o) => o.value === text)) {
-    return t('form.required', { field: field.label });
+  const required = field.required ? 'required' : {};
+  const shape: Record<string, unknown> = {};
+  if (field.type === 'email') shape.email = true;
+  if (field.type === 'url') shape.url = { pattern: HTTP_URL };
+  if (field.type === 'select' && field.options) {
+    shape.one_of = field.options.map((option) => option.value);
   }
-
-  const length = Array.from(text).length;
   const { minLength, maxLength, pattern } = field.validation ?? {};
-  if (minLength !== undefined && length < minLength) return t('form.tooShort', { min: minLength });
-  if (maxLength !== undefined && length > maxLength) return t('form.tooLong', { max: maxLength });
-  if (pattern !== undefined) {
-    try {
-      if (!new RegExp(`^(?:${pattern})$`).test(text)) return t('form.invalidFormat');
-    } catch {
-      // A pattern this browser cannot compile is the platform's to enforce, not a reason to block.
-    }
+  const rest: Record<string, unknown> = {};
+  if (minLength !== undefined) rest.min = minLength;
+  if (maxLength !== undefined) rest.max = maxLength;
+  const whole = pattern === undefined ? undefined : wholeValue(pattern);
+  if (whole !== undefined) rest.regex = whole;
+
+  const checks = (named: Record<string, unknown>) =>
+    Object.keys(named).length === 0 ? [] : [trimmed(named)];
+  if (field.type === 'number') {
+    return [required, numberRule(t('form.invalidNumber')), ...checks(rest)];
   }
-  return null;
+  return [required, ...checks({ ...shape, ...rest })];
+}
+
+/** The theme's own words for each of a field's rules, in the visitor's language. */
+export function formFieldMessages(
+  field: StorefrontFormField,
+  t: Translate
+): Record<string, string> {
+  const { minLength, maxLength } = field.validation ?? {};
+  const isBox = field.type === 'checkbox' || field.type === 'consent';
+  return {
+    required: isBox
+      ? t('form.requiredCheckbox', { field: field.label })
+      : t('form.required', { field: field.label }),
+    email: t('form.invalidEmail'),
+    url: t('form.invalidUrl'),
+    // An answer that is not one of the options reads as no answer, as it always has.
+    one_of: t('form.required', { field: field.label }),
+    min: t('form.tooShort', { min: minLength }),
+    max: t('form.tooLong', { max: maxLength }),
+    regex: t('form.invalidFormat'),
+  };
 }

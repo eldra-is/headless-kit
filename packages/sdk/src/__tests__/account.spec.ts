@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   createEldraAccountSession,
   createEldraClient,
@@ -59,6 +59,52 @@ describe('client.account', () => {
       'DELETE https://api.example.test/api/account/v1/addresses/a%2F1',
     ]);
     expect(JSON.parse(requests[2]!.body as string)).toEqual({ isDefault: true });
+  });
+
+  it('keeps data entries, escaping the id and acting for the active customer', async () => {
+    const { client, requests } = recording({ items: [], revealed: false });
+    const as = { headers: { 'X-Customer-Id': 'cust-1' } };
+
+    await client.account.dataEntries(as);
+    await client.account.createDataEntry(
+      { typeKey: 'pet', label: 'Rex', values: { name: 'Rex' }, consent: { noticeVersion: 'v1' } },
+      as
+    );
+    await client.account.updateDataEntry('e/1', { values: { name: null } }, as);
+    await client.account.removeDataEntry('e/1', as);
+    await client.account.dataConsentNotice({ locale: 'is-IS' }, as);
+    await client.account.dataConsentNotice(undefined, as);
+
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'GET https://api.example.test/api/account/v1/data',
+      'POST https://api.example.test/api/account/v1/data',
+      'PATCH https://api.example.test/api/account/v1/data/e%2F1',
+      'DELETE https://api.example.test/api/account/v1/data/e%2F1',
+      'GET https://api.example.test/api/account/v1/data/consent-notice?locale=is-IS',
+      'GET https://api.example.test/api/account/v1/data/consent-notice',
+    ]);
+    expect(JSON.parse(requests[1]!.body as string)).toEqual({
+      typeKey: 'pet',
+      label: 'Rex',
+      values: { name: 'Rex' },
+      consent: { noticeVersion: 'v1' },
+    });
+    expect(JSON.parse(requests[2]!.body as string)).toEqual({ values: { name: null } });
+    expect(requests.every((request) => request.headers.get('X-Customer-Id') === 'cust-1')).toBe(
+      true
+    );
+  });
+
+  it('reads the shop data type definitions', async () => {
+    const { client, requests } = recording({ data: [] });
+
+    await client.dataTypes({ usedOn: 'ACCOUNTS', locale: 'is-IS' });
+    await client.dataTypes();
+
+    expect(requests.map((request) => request.url)).toEqual([
+      'https://api.example.test/api/customer/v1/data-types?usedOn=ACCOUNTS&locale=is-IS',
+      'https://api.example.test/api/customer/v1/data-types',
+    ]);
   });
 
   it('lists saved cards and removes one, escaping the id', async () => {
@@ -617,5 +663,21 @@ describe('withCheckoutHandoff', () => {
 
   it('works on a relative link', () => {
     expect(withCheckoutHandoff('/checkout/demo-cart', 'h-1')).toBe('/checkout/demo-cart#h=h-1');
+  });
+});
+
+describe('typed refusals of the data entries', () => {
+  it('types errors by each DATA_* id', () => {
+    const error: unknown = null;
+    if (isEldraError(error, 'DATA_TYPE_VALUES_INVALID')) {
+      expectTypeOf(error.errors?.fields).toEqualTypeOf<Record<string, string> | undefined>();
+    }
+    if (isEldraError(error, 'DATA_ENTRY_LIMIT_REACHED')) {
+      expectTypeOf(error.errors?.limit).toEqualTypeOf<number | undefined>();
+    }
+    if (isEldraError(error, 'DATA_ENTRY_LABEL_INVALID')) {
+      expectTypeOf(error.errors?.reason).toEqualTypeOf<'REQUIRED' | 'LENGTH' | undefined>();
+    }
+    expect(true).toBe(true);
   });
 });
