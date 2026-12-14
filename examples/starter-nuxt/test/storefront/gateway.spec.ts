@@ -196,6 +196,8 @@ describe('createGatewayStorefront', () => {
       // The one source a collection's own product list cannot narrow by, declared rather than
       // dropped so the panel can stop offering it (`COLLECTION_SCOPE_UNFILTERABLE`).
       unfilterable: ['collection'],
+      // The read as the page marks it for a site router's list prices (WS-2046).
+      liveList: '/catalog/v1/collections/winter-knitwear/products',
       // The one sort id neither scope reads sales data for, declared the same way
       // (`GATEWAY_UNSORTABLE`).
       unsortable: ['best-selling'],
@@ -216,6 +218,8 @@ describe('createGatewayStorefront', () => {
       // its own test).
       facets: {
         price: { min: 9600, max: 9600 },
+        // The currency the span is in, so a list moved to another one knows to read it (WS-2046).
+        priceIn: 'ISK',
         categories: [{ id: 'cat-1', slug: 'knitwear', title: 'Knitwear', count: 1 }],
         collections: [],
         availability: { in_stock: 1, out_of_stock: 0 },
@@ -709,6 +713,7 @@ describe('createGatewayStorefront', () => {
       total: 0,
       unfilterable: ['collection'],
       unsortable: ['best-selling'],
+      liveList: '/catalog/v1/collections/winter-knitwear/products',
     });
     expect(result.data.value).not.toHaveProperty('facets');
   });
@@ -1234,6 +1239,7 @@ describe('createGatewayStorefront', () => {
       expect(await facetsFor(FACETS)).toEqual({
         // $24–$164, from the platform's own 2400–16400 minor units.
         price: { min: 24, max: 164 },
+        priceIn: 'USD',
         categories: [{ id: 'cat-1', slug: 'ceramics', title: 'Ceramics', count: 12 }],
         collections: [
           { id: 'col-1', slug: 'the-winter-edit', title: 'The winter edit', count: 48 },

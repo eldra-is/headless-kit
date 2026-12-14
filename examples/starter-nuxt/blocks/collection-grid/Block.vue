@@ -78,6 +78,7 @@ import {
   type SelectOption,
   type UiMessages,
 } from '@eldrajs/ui';
+import { liveListAttributes } from '@eldrajs/sdk/live';
 import { useEldraLink, useEldraListingArrival } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -667,6 +668,11 @@ const products = storeWideScope.value
   : storefront.catalog.collectionProducts(selected, requestOptions);
 
 const items = computed(() => products.data.value?.items ?? []);
+/**
+ * The list this grid shows, marked for a site router (`data-eldra-live-list`, WS-2046): it writes the
+ * list's price facet into the page in the visitor's currency, so the price filter needs no read.
+ */
+const liveListMark = computed(() => liveListAttributes(products.data.value?.liveList));
 const money = useMoney();
 const shopperCurrency = useStorefront().currency.active;
 /**
@@ -1887,6 +1893,7 @@ function hrefForPage(page: number): string {
 <template>
   <Section
     v-if="hasCollection || showNoCollectionHint || showNoCategoryHint"
+    v-bind="liveListMark"
     spacing="none"
     :aria-label="sectionLabel"
     class="pt-6 pb-[var(--eldra-section-md)]"

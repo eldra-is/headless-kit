@@ -64,6 +64,16 @@ export interface LiveData {
     product: Record<string, LiveProductValues>;
     variant: Record<string, LiveVariantValues>;
   };
+  /**
+   * The price facet of each list the page marks (`data-eldra-live-list`, WS-2046), in `currency`'s minor
+   * units, by the list's own spelling. `{ price: null }`: no variant is priced in the currency. A list
+   * the edge did not answer is absent (or `null`): the storefront reads it as before.
+   */
+  lists?: Record<string, LiveListPrice>;
+}
+
+export interface LiveListPrice {
+  price: { min: number; max: number; histogram?: number[] } | null;
 }
 
 /** The global the router's inline script assigns. */
@@ -128,10 +138,36 @@ function recordsOf<V>(
   return out;
 }
 
+function listPrice(raw: unknown): LiveListPrice | null {
+  if (!isRecord(raw)) return null;
+  if (raw.price === null) return { price: null };
+  const price = raw.price;
+  if (!isRecord(price) || !isAmount(price.min) || !isAmount(price.max)) return null;
+  const histogram =
+    Array.isArray(price.histogram) && price.histogram.length > 0 && price.histogram.every(isAmount)
+      ? (price.histogram as number[])
+      : undefined;
+  return {
+    price: { min: price.min, max: price.max, ...(histogram ? { histogram } : {}) },
+  };
+}
+
+function listsOf(raw: unknown): Record<string, LiveListPrice> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: Record<string, LiveListPrice> = {};
+  for (const [list, value] of Object.entries(raw)) {
+    // A list the edge did not answer (`null`), or one this theme cannot read, is left out: read as before.
+    const parsed = listPrice(value);
+    if (parsed !== null) out[list] = parsed;
+  }
+  return out;
+}
+
 /** The router's answer, checked; `null` for anything that is not one. */
 export function parseLiveData(raw: unknown): LiveData | null {
   if (!isRecord(raw) || !isCode(raw.currency) || !isRecord(raw.values)) return null;
   const currency = raw.currency;
+  const lists = listsOf(raw.lists);
   return {
     gen: raw.gen,
     currency,
@@ -139,7 +175,33 @@ export function parseLiveData(raw: unknown): LiveData | null {
       product: recordsOf(raw.values.product, productValues, currency),
       variant: recordsOf(raw.values.variant, variantValues, currency),
     },
+    ...(lists === undefined ? {} : { lists }),
   };
+}
+
+/**
+ * `data` with the price facet the router wrote for its list (`LiveData.lists`, WS-2046), in the answer's
+ * currency: the span and the histogram the platform answers a read in that currency with, so the price
+ * filter is current and needs no read. The same object when the data marks no list the answer names.
+ */
+export function applyLiveListPrice<T>(data: T, live: LiveData): T {
+  if (!isRecord(data) || typeof data.liveList !== 'string' || !isRecord(data.facets)) return data;
+  const answer = live.lists?.[data.liveList];
+  if (answer === undefined) return data;
+  const { price: _built, priceIn: _builtIn, ...rest } = data.facets;
+  const facets =
+    answer.price === null
+      ? { ...rest, priceIn: live.currency }
+      : {
+          ...rest,
+          price: {
+            min: liveMajor(answer.price.min, live.currency),
+            max: liveMajor(answer.price.max, live.currency),
+            ...(answer.price.histogram ? { histogram: answer.price.histogram } : {}),
+          },
+          priceIn: live.currency,
+        };
+  return { ...data, facets } as T;
 }
 
 /** The values the router injected into the document, or `null` when it did not. */
@@ -222,6 +284,9 @@ export function applyLiveValues<T>(
   options: { state?: boolean } = {}
 ): LiveOverlay<T> {
   const withState = options.state ?? true;
+  // The list's price facet with the state, not while hydrating: the served page drew the build's span,
+  // and hydration renders what it served (WS-1943); the router's span lands right after (WS-2046).
+  if (withState) data = applyLiveListPrice(data, live);
   let covered = true;
   let named = false;
   const next = applyVolatileWith(data, (item): VolatileSnapshot | undefined => {
@@ -277,12 +342,22 @@ export function applyLiveValues<T>(
   // facet's span is the store currency's, and the platform answers it in the visitor's (WS-1956), so
   // the switch reads the list in that currency. Not while the app hydrates (`state: false`): the
   // router served the page with its facets, and hydration renders what it served (WS-1943).
-  const moved = withState && live.currency !== base && named && hasPriceFacet(next);
+  // A span the router wrote in the answer's currency (`priceIn`, WS-2046) is that currency's already.
+  const moved =
+    withState &&
+    live.currency !== base &&
+    named &&
+    hasPriceFacet(next) &&
+    priceIn(next) !== live.currency;
   return { data: next, covered: covered && !moved };
 }
 
 function hasPriceFacet(data: unknown): boolean {
   return isRecord(data) && isRecord(data.facets) && data.facets.price !== undefined;
+}
+
+function priceIn(data: unknown): unknown {
+  return isRecord(data) && isRecord(data.facets) ? data.facets.priceIn : undefined;
 }
 
 // ---------------------------------------------------------------------------------------------
