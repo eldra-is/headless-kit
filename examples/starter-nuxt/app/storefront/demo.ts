@@ -8,6 +8,7 @@ import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import { createHistoryStore, createWishlistStore } from './history';
 import { startAccountSync } from './accountSync';
 import type { StorefrontAccount } from './account';
+import type { DataType } from './dataTypes';
 import { roundMoney } from './money';
 import { optionDisplayType } from './options';
 import {
@@ -1401,6 +1402,10 @@ export interface DemoStorefrontOptions {
   path?: string;
   /** Who is signed in (`./accountDemo.ts`): a consumer by default. */
   account?: DemoAccountMode;
+  /** The account's saved data types (`DemoAccountOptions.dataTypes`); the demo's two by default. */
+  accountDataTypes?: DataType[] | 'disabled';
+  /** Whether the sign-in is recent enough to show private values; true by default. */
+  accountDataRevealed?: boolean;
 }
 
 /** Northwind fixtures in the theme's own view types — the "knobs" are exactly what a block spec
@@ -1616,6 +1621,8 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
   const account = createDemoAccount({
     mode: options.account,
     lines: ORDER_LINES,
+    dataTypes: options.accountDataTypes,
+    dataRevealed: options.accountDataRevealed,
   });
   const wishlist = createWishlistStore({ account: demoWishlistAccount(account) });
   if (typeof window !== 'undefined') startAccountSync({ account, cart, wishlist });

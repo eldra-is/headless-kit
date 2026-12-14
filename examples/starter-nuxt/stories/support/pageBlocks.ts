@@ -24,6 +24,7 @@ import { partitionPageBlocks } from '../../app/utils/pageStructure';
 // an entry when the last fixture that named it stops doing so: an entry no fixture uses still
 // pulls that block into every page spec's and page story's bundle.
 import AccountAddresses from '../../blocks/account-addresses/Block.vue';
+import AccountData from '../../blocks/account-data/Block.vue';
 import AccountOrder from '../../blocks/account-order/Block.vue';
 import AccountOrders from '../../blocks/account-orders/Block.vue';
 import AccountProfile from '../../blocks/account-profile/Block.vue';
@@ -50,6 +51,7 @@ import Wishlist from '../../blocks/wishlist/Block.vue';
 
 export const pageBlockComponents: Record<string, Component> = {
   'account-addresses': AccountAddresses,
+  'account-data': AccountData,
   'account-order': AccountOrder,
   'account-orders': AccountOrders,
   'account-profile': AccountProfile,

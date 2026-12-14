@@ -56,6 +56,12 @@ export interface DataType {
   fields: DataField[];
 }
 
+/**
+ * How many entries of a type the platform keeps per customer (web-studio-core
+ * `MaxDataEntriesOne`, `MaxDataEntriesMany`); a save past it is `DATA_ENTRY_LIMIT_REACHED`.
+ */
+export const DATA_ENTRY_LIMIT = { ONE: 1, MANY: 20 } as const;
+
 /** A value as its field's type takes it: a `YYYY-MM-DD` date, choice keys for a multiple choice. */
 export type DataEntryValue = string | number | boolean | string[] | null;
 

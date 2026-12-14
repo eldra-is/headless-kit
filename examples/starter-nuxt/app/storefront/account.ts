@@ -368,6 +368,30 @@ export const ACCOUNT_PATHS = {
   data: '/account-data',
 } as const;
 
+const dataTypesRead = new WeakMap<StorefrontAccount, Promise<boolean>>();
+
+/**
+ * Whether the shop keeps a data type on accounts, for the account navigation's Saved details link:
+ * read once per visit and account source, so every account page after the first asks nothing. A
+ * failed read answers false and is not kept, so a later page asks again.
+ */
+export function hasAccountDataTypes(account: StorefrontAccount): Promise<boolean> {
+  const kept = dataTypesRead.get(account);
+  if (kept) return kept;
+  const read = account
+    .dataTypes()
+    .then((result) => {
+      if (!result.ok && result.reason !== 'unavailable') dataTypesRead.delete(account);
+      return result.ok && result.data.length > 0;
+    })
+    .catch(() => {
+      dataTypesRead.delete(account);
+      return false;
+    });
+  dataTypesRead.set(account, read);
+  return read;
+}
+
 /** `/account-order?id=…`, with the kind for a sales order. */
 export function accountOrderHref(order: { id: string; kind: AccountOrderKind }): string {
   const query = new URLSearchParams({ id: order.id });

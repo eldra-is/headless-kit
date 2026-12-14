@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The seeded account pages (`pages/{sign-in,account,account-orders,account-order,
-// account-addresses}.page.json`, docs/my-account.md): the shared header, the one account block the
+// account-addresses,account-data}.page.json`, docs/my-account.md): the shared header, the one account block the
 // page exists for, the shared footer. What a block spec cannot see: the landmarks around it, one
 // `h1` on the whole page, and the seed Core ingests, with the account block's node required.
 import { afterEach, describe, expect, it } from 'vitest';
@@ -20,6 +20,7 @@ import accountPage from '../../pages/account.page.json';
 import ordersPage from '../../pages/account-orders.page.json';
 import orderPage from '../../pages/account-order.page.json';
 import addressesPage from '../../pages/account-addresses.page.json';
+import dataPage from '../../pages/account-data.page.json';
 import { starterPages } from '../../app/templates';
 import { createDemoStorefront } from '../../app/storefront/demo';
 
@@ -76,6 +77,14 @@ const PAGES: AccountPage[] = [
     block: 'account-addresses',
     heading: 'Your addresses',
     icelandicHeading: 'Heimilisföngin þín',
+  },
+  {
+    fixture: dataPage as unknown as PageFixture,
+    slug: 'account-data',
+    title: 'Your saved details',
+    block: 'account-data',
+    heading: 'Your saved details',
+    icelandicHeading: 'Vistaðar upplýsingar',
   },
 ];
 

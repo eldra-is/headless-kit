@@ -1,4 +1,10 @@
-import type { ConsentNotice, DataEntryValue, DataField, DataType } from './dataTypes';
+import {
+  DATA_ENTRY_LIMIT,
+  type ConsentNotice,
+  type DataEntryValue,
+  type DataField,
+  type DataType,
+} from './dataTypes';
 
 /**
  * The demo account's saved data (`accountDemo.ts`): the shop's data types, the seeded entries, and
@@ -173,8 +179,7 @@ export const DEMO_CONSENT_NOTICE: ConsentNotice = {
   text: 'I agree that Northwind Goods keeps this information to use with my orders. I can remove it at any time.',
 };
 
-/** How many entries a type holds per customer. */
-export const DATA_ENTRY_LIMIT = { ONE: 1, MANY: 20 } as const;
+export { DATA_ENTRY_LIMIT };
 
 /** What the demo keeps of an entry: every stored value, retired ones included, none hidden. */
 export interface StoredDataEntry {
