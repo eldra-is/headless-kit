@@ -82,6 +82,17 @@ describe('formFieldRules', () => {
     expect(await check(field, '')).toBe('form.required');
   });
 
+  it('takes every address the platform keeps, Icelandic letters included', async () => {
+    const field: StorefrontFormField = { id: 'e', type: 'email', required: true, label: 'Email' };
+    for (const address of ['a@b.c', 'jón@dæmi.is', 'anna@hús.is', ' jón@dæmi.is ']) {
+      expect(await check(field, address), address).toBeNull();
+    }
+    // The old pattern's refusals stand: no @, nothing before it, a space, no dot after it.
+    for (const address of ['anna', '@hús.is', 'anna@', 'an na@hús.is', 'anna@hús', 'a@@b.is']) {
+      expect(await check(field, address), address).toBe('form.invalidEmail');
+    }
+  });
+
   it('takes only one of the options in a select', async () => {
     const field: StorefrontFormField = {
       id: 's',

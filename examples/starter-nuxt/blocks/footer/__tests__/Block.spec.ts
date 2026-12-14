@@ -450,6 +450,18 @@ describe('footer block', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
+  it.each(['jón@dæmi.is', 'anna@hús.is', 'a@b.c'])(
+    'signs up %s, an address the platform keeps',
+    async (address) => {
+      const subscribe = vi.fn(async () => ({ ok: true as const, pending: false }));
+      const wrapper = mountFooter(withNewsletter, { subscribe });
+      await wrapper.find('input[type="email"]').setValue(address);
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(subscribe).toHaveBeenCalledOnce();
+    }
+  );
+
   it('takes an address with a space after it, as a phone keyboard leaves one', async () => {
     const subscribe = vi.fn(async () => ({ ok: true as const, pending: false }));
     const wrapper = mountFooter(withNewsletter, { subscribe });

@@ -628,7 +628,7 @@ async function onNewsletterSubmit(values: FormValues): Promise<void> {
                 </p>
                 <div ref="emailFieldRoot" class="contents">
                   <FieldWrapper
-                    :required="false"
+                    :required-mark="false"
                     :label="emailLabel"
                     :error="errors.email"
                     class="block w-full"

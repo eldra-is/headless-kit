@@ -1,13 +1,14 @@
 /**
  * The platform's checks on a saved data value. `dataFieldRules` is what the form validates with:
- * each of a field's constraints the kit has a rule for as that rule (`required`, `regex`,
- * `one_of`), so the field shows its `*` and is checked as every other form's field is, plus one
- * small check of its own where no kit rule says what the platform does (a text's length once
- * trimmed, a line break in a one-line text, a number typed with a comma and its bounds, how many
- * choices and none twice), worded with the platform's reason. `dataValueReason` is the platform's whole check, in its order, with its own
- * reasons (`errors.fields` of `DATA_TYPE_VALUES_INVALID`), which is what the server's refusals
- * are named by. Where this browser cannot judge as the platform does (a pattern JavaScript cannot
- * compile) it passes the value and leaves the answer to the platform.
+ * each of a field's constraints the kit has a rule for as that rule (`required`, `one_of`), so the
+ * field shows its `*` and is checked as every other form's field is, plus small checks of its own
+ * where no kit rule says what the platform does (a text's length once trimmed, a line break in a
+ * one-line text, the pattern as RE2 reads it, a number typed with a comma and its bounds, how many
+ * choices and none twice), worded with the platform's reason. `dataValueReason` is the platform's
+ * whole check, in its order, with its own reasons (`errors.fields` of `DATA_TYPE_VALUES_INVALID`),
+ * which is what the server's refusals are named by. Where this browser cannot judge as the
+ * platform does (a pattern JavaScript cannot compile, or a value RE2 and JavaScript read
+ * differently) it passes the value and leaves the answer to the platform.
  */
 import type { FieldRules } from '@eldrajs/ui/vee-validate';
 import type { DataEntryValue, DataField } from '../../../app/storefront/dataTypes';
@@ -157,15 +158,24 @@ export function dataValueReason(field: DataField, value: DataFormValue): DataVal
 }
 
 /**
- * The pattern as a `regex` rule: the whole value, as the platform matches it, with the spaces the
- * platform trims allowed around it. `undefined` for one JavaScript cannot compile.
+ * The pattern as the platform checks it: against the whole trimmed value (`^(?:…)$`). One small
+ * function rule rather than the kit's `regex`, because RE2 and JavaScript read `.` and `\s`
+ * differently for a few characters (a non-breaking space among them, which pasted text carries):
+ * a value holding one is left to the platform, which is the judge, rather than refused here for a
+ * reason the platform would not give. `undefined` for a pattern JavaScript cannot compile, which is
+ * the platform's to enforce too.
  */
-function patternRule(pattern: string): RegExp | undefined {
-  try {
-    return new RegExp(`^[${SPACE}]*(?:${pattern})[${SPACE}]*$`, 'u');
-  } catch {
-    return undefined;
-  }
+function patternCheck(
+  field: DataField,
+  message: (reason: DataValueReason) => string
+): ((value: unknown) => true | string) | undefined {
+  const expression = field.pattern === undefined ? null : compilePattern(field.pattern);
+  if (expression === null) return undefined;
+  return (value) => {
+    const text = entryValueOf(field, value as DataFormValue);
+    if (text === null || ENGINES_DISAGREE.test(text as string)) return true;
+    return expression.test(text as string) || message('PATTERN_MISMATCH');
+  };
 }
 
 /**
@@ -193,9 +203,9 @@ export function dataFieldRules(
         const reason = text === null ? null : textShapeReason(field, text as string);
         return reason === null ? true : message(reason);
       };
-      const pattern = field.pattern === undefined ? undefined : patternRule(field.pattern);
+      const pattern = patternCheck(field, message);
       // In the platform's order: there at all, then its shape and length, then its pattern.
-      return pattern === undefined ? [required, shape] : [required, shape, { regex: pattern }];
+      return pattern === undefined ? [required, shape] : [required, shape, pattern];
     }
     case 'NUMBER':
     case 'DECIMAL':
@@ -217,7 +227,6 @@ export function dataFieldRules(
 /** The platform's reason each kit rule stands for, so a refusal in the browser reads as the platform's. */
 const RULE_REASONS = {
   required: 'REQUIRED',
-  regex: 'PATTERN_MISMATCH',
   one_of: 'UNKNOWN_OPTION',
 } as const satisfies Record<string, DataValueReason>;
 

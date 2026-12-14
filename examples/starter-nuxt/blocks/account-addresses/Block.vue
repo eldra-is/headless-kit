@@ -20,7 +20,13 @@ import {
 } from '@eldrajs/ui';
 import { isValidPhone } from '@eldrajs/ui/phone';
 import { FieldPhoneInput } from '@eldrajs/ui/phone/vee-validate';
-import { FieldCheckbox, FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import {
+  FieldAddressFields,
+  FieldCheckbox,
+  FieldInput,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
 import { displayNames } from '@eldrajs/sdk/format/display-names';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from '../../app/composables/useAccount';
@@ -33,7 +39,6 @@ import AccountGate from '../../app/components/AccountGate.vue';
 import AccountNav from '../../app/components/AccountNav.vue';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import type { AccountAddress, AccountAddressInput } from '../../app/storefront/account';
-import AddressFormFields from './parts/AddressFormFields.vue';
 import { authorText } from '../../app/utils/authorText';
 import { phoneText } from '../../app/utils/phoneText';
 
@@ -132,19 +137,25 @@ const LIMITS = {
 };
 type TextField = keyof typeof LIMITS;
 
-const ADDRESS_FIELDS = ['countryCode', 'addressLine1', 'postalCode', 'city'] as const;
+/** The form's paths of `FieldAddressFields`' four fields: the account address's own names. */
+const ADDRESS_NAMES = {
+  country: 'countryCode',
+  street: 'addressLine1',
+  postcode: 'postalCode',
+  city: 'city',
+} as const;
 const addressIds = computed(() => ({
-  countryCode: fieldId('country'),
-  addressLine1: fieldId('addressLine1'),
-  postalCode: fieldId('postalCode'),
+  country: fieldId('country'),
+  street: fieldId('addressLine1'),
+  postcode: fieldId('postalCode'),
   city: fieldId('city'),
 }));
 // The labels stay the theme's own texts, so Studio's Theme texts can still change them.
-const addressLabels = computed(() => ({
-  country: t('account.addresses.country'),
-  street: t('account.addresses.addressLine1'),
-  postcode: t('account.addresses.postalCode'),
-  city: t('account.addresses.city'),
+const addressMessages = computed(() => ({
+  addressCountry: t('account.addresses.country'),
+  addressStreet: t('account.addresses.addressLine1'),
+  addressPostcode: t('account.addresses.postalCode'),
+  addressCity: t('account.addresses.city'),
 }));
 
 const rulesFor = (field: TextField): string =>
@@ -153,22 +164,16 @@ const messagesFor = (field: TextField): Record<string, string> => ({
   required: t('account.addresses.nameRequired'),
   max: t('account.addresses.tooLong', { max: LIMITS[field] }),
 });
-const addressRules = computed(() =>
-  Object.fromEntries(
-    ADDRESS_FIELDS.filter((field) => field !== 'countryCode').map((field) => [
-      field,
-      rulesFor(field as TextField),
-    ])
-  )
-);
-const addressRuleMessages = computed(() =>
-  Object.fromEntries(
-    ADDRESS_FIELDS.filter((field) => field !== 'countryCode').map((field) => [
-      field,
-      messagesFor(field as TextField),
-    ])
-  )
-);
+const addressRules = computed(() => ({
+  street: rulesFor('addressLine1'),
+  postcode: rulesFor('postalCode'),
+  city: rulesFor('city'),
+}));
+const addressRuleMessages = computed(() => ({
+  street: messagesFor('addressLine1'),
+  postcode: messagesFor('postalCode'),
+  city: messagesFor('city'),
+}));
 /** A number the shop can call, when one is given, in any country. */
 function phoneRule(value: unknown): true | string {
   const phone = typeof value === 'string' ? value : '';
@@ -181,7 +186,6 @@ const editingId = ref<string | null>(null);
 const formStart = ref<FormValues>({});
 const formError = ref('');
 const saving = ref(false);
-const formRef = ref<{ form: { setFieldValue(path: string, value: unknown): void } } | null>(null);
 let returnFocus: HTMLElement | null = null;
 
 function openForm(address: AccountAddress | null, event?: Event): void {
@@ -199,10 +203,6 @@ function openForm(address: AccountAddress | null, event?: Event): void {
   };
   formError.value = '';
   dialogOpen.value = true;
-}
-
-function setFormValue(path: string, value: string): void {
-  formRef.value?.form.setFieldValue(path, value);
 }
 
 const ADDRESS_REFUSALS: Record<string, string> = {
@@ -424,7 +424,6 @@ async function remove(): Promise<void> {
       >
         <Form
           v-if="dialogOpen"
-          ref="formRef"
           layout="two"
           :aria-label="
             editingId === null ? t('account.addresses.formAdd') : t('account.addresses.formEdit')
@@ -453,14 +452,12 @@ async function remove(): Promise<void> {
                 :rule-messages="messagesFor('name')"
               />
             </FieldWrapper>
-            <AddressFormFields
-              :values="values"
-              :set-value="setFormValue"
+            <FieldAddressFields
+              :names="ADDRESS_NAMES"
               :countries="countryOptions"
               :lookup="account.addressLookup"
               :ids="addressIds"
-              :labels="addressLabels"
-              :errors="errors"
+              :messages="addressMessages"
               :rules="addressRules"
               :rule-messages="addressRuleMessages"
             >
@@ -476,7 +473,7 @@ async function remove(): Promise<void> {
                   :rule-messages="messagesFor('addressLine2')"
                 />
               </FieldWrapper>
-            </AddressFormFields>
+            </FieldAddressFields>
             <FieldWrapper
               :id="fieldId('phone')"
               :label="t('account.addresses.phone')"

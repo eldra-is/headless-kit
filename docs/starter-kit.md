@@ -1359,6 +1359,10 @@ see "Forms without a theme" in `sdk-reference.md`.
   `app/utils/trimmedRule.ts`, and `EMAIL_RULES` for every email field, so a phone keyboard's
   trailing space is no mistake. A refusal from the server about one field goes on that field through
   `Form`'s `apiErrors`; one about the form as a whole is the form's own message (`formErrors`).
+  The search forms (the `search` block and the header's search in `navigation`) are the one
+  exception: `SearchBar` and `SearchModal` are themselves a `<form role="search" method="get">`
+  that works without JavaScript, a `Form` around one would nest a form in a form, which HTML does
+  not allow, and a search has nothing to check.
 - **`useStorefront().forms`** is the starter's view of it: `definition(key)` is a
   `StorefrontResult` of the form with every per-locale text already resolved to the page's content
   locale (`app/storefront/forms.ts`, `pickLocalized`: the exact tag, then the same language, then the

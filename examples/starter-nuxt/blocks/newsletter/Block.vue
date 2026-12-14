@@ -396,7 +396,7 @@ async function onSubmit(values: FormValues): Promise<void> {
                 <div ref="emailFieldRoot" class="contents">
                   <!-- A one-field sign-up: the field is required, and a mark would say nothing more. -->
                   <FieldWrapper
-                    :required="false"
+                    :required-mark="false"
                     :label="fieldLabelText"
                     :error="errors.email"
                     :classes="fieldWrapperClasses"

@@ -446,6 +446,20 @@ describe('form block', () => {
       expect(send).toHaveBeenCalledWith('contact', { values: { answer: true } });
     });
 
+    it.each(['a@b.c', 'jón@dæmi.is', 'anna@hús.is'])(
+      'email: sends %s, an address the platform keeps',
+      async (address) => {
+        const send = ok();
+        const wrapper = await mountForm(mock, {
+          submit: send,
+          fields: [answer({ type: 'email', required: true })],
+        });
+        await wrapper.get('input[name="answer"]').setValue(address);
+        await submit(wrapper);
+        expect(send).toHaveBeenCalledWith('contact', { values: { answer: address } });
+      }
+    );
+
     it('a valid answer with spaces around it is sent, as the platform trims it', async () => {
       const send = ok();
       const wrapper = await mountForm(mock, {

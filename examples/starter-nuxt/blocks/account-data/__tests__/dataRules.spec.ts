@@ -135,14 +135,21 @@ async function check(
 const own = (reason: string): string => `own:${reason}`;
 
 describe('dataFieldRules', () => {
-  it("names a text's need and pattern as the kit's rules, and checks its length itself", () => {
+  it("names a text's need as the kit's rule, and checks its length and pattern itself", () => {
     const rules = dataFieldRules(
       field('TEXT', { required: true, min: 2, max: 7, pattern: '[A-Z]+' }),
       own
-    ) as [Record<string, unknown>, unknown, Record<string, unknown>];
+    ) as unknown[];
     expect(rules[0]).toEqual({ required: true });
-    expect(typeof rules[1]).toBe('function');
-    expect(rules[2].regex).toBeInstanceOf(RegExp);
+    expect(rules.slice(1).map((rule) => typeof rule)).toEqual(['function', 'function']);
+  });
+
+  it('leaves to the platform a value RE2 and JavaScript read differently', async () => {
+    const rules = dataFieldRules(field('TEXT', { pattern: '\\S+' }), own);
+    // A non-breaking space is `\s` to JavaScript and not to RE2: the platform keeps it.
+    expect(await check(rules, 'a\u00a0b')).toBeNull();
+    expect(await check(rules, 'a b')).toBe('own:PATTERN_MISMATCH');
+    expect(await check(rules, 'ab')).toBeNull();
   });
 
   it('refuses a text as the platform does', async () => {
@@ -155,7 +162,7 @@ describe('dataFieldRules', () => {
     expect(await check(rules, ' AB-1234 ')).toBeNull();
     expect(await check(rules, 'AB-12345')).toBe('own:TOO_LONG');
     expect(await check(rules, 'AB-123')).toBe('own:TOO_SHORT');
-    expect(await check(rules, 'ab-1234')).toBe(kit.ruleRegex);
+    expect(await check(rules, 'ab-1234')).toBe('own:PATTERN_MISMATCH');
     // Long enough as typed, too short once the platform trims it.
     expect(await check(dataFieldRules(field('TEXT', { min: 3 }), own), ' ab ')).toBe(
       'own:TOO_SHORT'
@@ -216,7 +223,7 @@ describe("the rules' words", () => {
     const rules = dataFieldRules(field_, own);
     const words = dataFieldMessages((reason) => `reason:${reason}`);
     expect(await check(rules, '', words)).toBe('reason:REQUIRED');
-    expect(await check(rules, 'ab-1234', words)).toBe('reason:PATTERN_MISMATCH');
+    expect(await check(rules, 'ab-1234', words)).toBe('own:PATTERN_MISMATCH');
     const one = dataFieldRules(field('SINGLE_CHOICE', { options: OPTIONS }), own);
     expect(await check(one, 'z', words)).toBe('reason:UNKNOWN_OPTION');
   });

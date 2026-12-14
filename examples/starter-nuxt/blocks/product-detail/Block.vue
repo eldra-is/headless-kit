@@ -1164,7 +1164,11 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
           @submit="submitNotify"
         >
           <template #default="{ errors }">
-            <FieldWrapper :required="false" :label="t('product.notifyEmail')" :error="errors.email">
+            <FieldWrapper
+              :required-mark="false"
+              :label="t('product.notifyEmail')"
+              :error="errors.email"
+            >
               <FieldInput
                 type="email"
                 name="email"

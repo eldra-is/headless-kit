@@ -32,6 +32,9 @@ describe('EMAIL_RULES', () => {
     expect(rulesMaxLength(EMAIL_RULES)).toBe(254);
     expect(await emailError('')).toBe(enUS.ruleRequired);
     expect(await emailError('anna@example.is ')).toBeNull();
+    for (const address of ['a@b.c', 'jón@dæmi.is', 'anna@hús.is']) {
+      expect(await emailError(address), address).toBeNull();
+    }
     expect(await emailError('not an email')).toBe(enUS.ruleEmail);
   });
 });
