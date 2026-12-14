@@ -371,8 +371,10 @@ its stored value, which the shopper cannot change.
 read answers `{ hidden: true }` in place of its value unless the sign-in is under 15 minutes old
 (`revealed` on the list says which). The page shows "Hidden" with "Sign in again to see or change
 private details."; its button is `account.reauthHref(…)`, the same fresh sign-in as
-[deleting an account](#a-fresh-sign-in-for-deleting), and the action waits in `sessionStorage`
-(`edit-private-data`) so the form opens again when the person is back. Setting a private value also
+[deleting an account](#a-fresh-sign-in-for-deleting). The action waits in `sessionStorage`
+(`edit-private-data`), so when the person is back the page says why they were asked to sign in and
+shows the private values; the form does not open again by itself, and anything typed into it before
+the sign-in is not kept, so they open it and enter it again. Setting a private value also
 needs **consent**: the form shows the platform's own sentence (`dataConsentNotice()`, with its
 version) beside an unticked box, and sends the version back as `consent.noticeVersion`. The
 sentence is never local copy, because the version on record is the proof. A change to the wording
@@ -520,3 +522,8 @@ Commerce data reaches the blocks through `useStorefront().account` (`app/storefr
 the gateway implementation on a real page, an in-memory Northwind customer in Storybook and the
 block specs (`createDemoStorefront({ account: 'consumer' | 'business' | 'signed-out' | 'unavailable' |
 'no-accounts' })`; `no-accounts` is a shop whose session route answers 404).
+
+## Open
+
+- 2026-12-14: reopening the saved data form with what the person had typed, after they sign in again
+  to see or change private details, is not built; they open the form again and retype.
