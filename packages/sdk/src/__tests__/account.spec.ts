@@ -72,7 +72,7 @@ describe('client.account', () => {
     );
     await client.account.updateDataEntry('e/1', { values: { name: null } }, as);
     await client.account.removeDataEntry('e/1', as);
-    await client.account.dataConsentNotice('is-IS', as);
+    await client.account.dataConsentNotice({ locale: 'is-IS' }, as);
     await client.account.dataConsentNotice(undefined, as);
 
     expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
@@ -98,7 +98,7 @@ describe('client.account', () => {
   it('reads the shop data type definitions', async () => {
     const { client, requests } = recording({ data: [] });
 
-    await client.dataTypes('ACCOUNTS', 'is-IS');
+    await client.dataTypes({ usedOn: 'ACCOUNTS', locale: 'is-IS' });
     await client.dataTypes();
 
     expect(requests.map((request) => request.url)).toEqual([

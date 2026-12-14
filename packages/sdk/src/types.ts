@@ -483,13 +483,12 @@ export interface EldraClient {
   inventory: EldraInventoryClient;
   customer: EldraCustomerClient;
   /**
-   * The shop's data type definitions (contract 6.53.0), every word in `locale`, else the shop's default.
-   * `usedOn` narrows to the types kept on products, accounts or at registration. 403 `FEATURE_DISABLED`
-   * without `DATA_TYPES`.
+   * The shop's data type definitions (contract 6.53.0), every word in `options.locale`, else the
+   * shop's default. `options.usedOn` narrows to the types kept on products, accounts or at
+   * registration. 403 `FEATURE_DISABLED` without `DATA_TYPES`.
    */
   dataTypes(
-    usedOn?: EldraDataTypeListOptions['usedOn'],
-    locale?: string,
+    options?: EldraDataTypeListOptions,
     context?: EldraRequestContext
   ): Promise<EldraDataTypeList>;
   salesOrders: EldraSalesOrdersClient;
@@ -1119,7 +1118,7 @@ export interface EldraAccountClient {
   deleteFavourite(productId: string, context?: EldraRequestContext): Promise<void>;
   /**
    * The customer's saved data entries (contract 6.54.0) of the shop's data types kept on accounts
-   * (`dataTypes('ACCOUNTS')`), oldest first. A sensitive value is `{ hidden: true }` and `revealed`
+   * (`dataTypes({ usedOn: 'ACCOUNTS' })`), oldest first. A sensitive value is `{ hidden: true }` and `revealed`
    * false unless the sign-in is under 15 minutes old: offer `loginUrl(returnTo, { reauth: true })`.
    * Acts for the active customer (`X-Customer-Id`).
    */
@@ -1144,10 +1143,11 @@ export interface EldraAccountClient {
   removeDataEntry(entryId: string, context?: EldraRequestContext): Promise<void>;
   /**
    * The sentence to show beside an unticked box before a sensitive value is saved, `{ version, text }`;
-   * send `version` back as `consent.noticeVersion`. The shop's default locale when `locale` is left out.
+   * send `version` back as `consent.noticeVersion`. The shop's default locale when `options.locale`
+   * is left out.
    */
   dataConsentNotice(
-    locale?: string,
+    options?: EldraLocaleOptions,
     context?: EldraRequestContext
   ): Promise<EldraAccountDataConsentNotice>;
   /**

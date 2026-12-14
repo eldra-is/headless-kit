@@ -66,6 +66,7 @@ import type {
   EldraCustomerLocationList,
   EldraCustomerMe,
   EldraDataTypeList,
+  EldraDataTypeListOptions,
   EldraDiscountResult,
   EldraErrorId,
   EldraProblemErrors,
@@ -884,11 +885,11 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: '/customer/v1/locations',
         }),
     },
-    dataTypes: (usedOn, locale, context) =>
+    dataTypes: (listOptions?: EldraDataTypeListOptions, context?: EldraRequestContext) =>
       request<EldraDataTypeList>({
         ...context,
         path: '/customer/v1/data-types',
-        query: { usedOn, locale },
+        query: listOptions,
       }),
     salesOrders: {
       preview: (input: EldraSalesOrderPreviewInput, context?: EldraRequestContext) =>
@@ -1043,11 +1044,11 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: `/account/v1/data/${encodeURIComponent(entryId)}`,
         });
       },
-      dataConsentNotice: (locale?: string, context?: EldraRequestContext) =>
+      dataConsentNotice: (localeOptions?: EldraLocaleOptions, context?: EldraRequestContext) =>
         request<EldraAccountDataConsentNotice>({
           ...context,
           path: '/account/v1/data/consent-notice',
-          query: { locale },
+          query: localeOptions,
         }),
       // The cart's token goes in the header (the path names no cart), and the account's cart comes
       // back with a new one, kept like a new cart's.

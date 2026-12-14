@@ -918,7 +918,10 @@ export function createGatewayAccount(
     // The definitions are the shop's, the same for everyone, so no `X-Customer-Id`.
     dataTypes: () =>
       call(async () => {
-        const answer = (await client.dataTypes('ACCOUNTS', options.locale())) as {
+        const answer = (await client.dataTypes({
+          usedOn: 'ACCOUNTS',
+          locale: options.locale(),
+        })) as {
           data?: unknown[] | null;
         };
         return (answer?.data ?? []).flatMap((raw) => mapDataType(raw) ?? []);
@@ -957,7 +960,9 @@ export function createGatewayAccount(
       }),
     dataConsentNotice: async () => {
       const result = await call(async () =>
-        mapConsentNotice(await client.account.dataConsentNotice(options.locale(), context()))
+        mapConsentNotice(
+          await client.account.dataConsentNotice({ locale: options.locale() }, context())
+        )
       );
       if (!result.ok) return result;
       return result.data === null

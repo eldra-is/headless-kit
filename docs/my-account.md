@@ -146,7 +146,7 @@ Its types come from the generated contract, like every other response.
 | `createDataEntry(input)`                      | `POST /account/v1/data`                     |
 | `updateDataEntry(entryId, input)`             | `PATCH /account/v1/data/{entryId}`          |
 | `removeDataEntry(entryId)`                    | `DELETE /account/v1/data/{entryId}`         |
-| `dataConsentNotice(locale?)`                  | `GET /account/v1/data/consent-notice`       |
+| `dataConsentNotice({ locale? })`              | `GET /account/v1/data/consent-notice`       |
 
 `me()` says how the login signs in, `signInMethod: 'CODE' | 'PASSWORD'`, once the platform's
 contract carries it. Only a `PASSWORD` login (a business login) has a password, so only it is
