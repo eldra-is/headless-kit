@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { h, ref, type VNode } from 'vue';
 import Button from '../../components/button/Button.vue';
 import FieldWrapper from '../../components/field-wrapper/FieldWrapper.vue';
@@ -343,6 +343,23 @@ describe('Form', () => {
 
     await wrapper.setProps({ formErrors: [] });
     expect(document.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('shows two equal form-wide messages as two, and updates them without a stale one', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { wrapper } = mountForm(() => h(FieldInput, { name: 'a', 'aria-label': 'A' }), {
+      formErrors: ['Down.', 'Try again.', 'Try again.', 'Sorry.'],
+      summary: false,
+    });
+    await flushPromises();
+    const messages = () =>
+      [...document.querySelectorAll('[role="alert"] p')].map((p) => p.textContent?.trim());
+    expect(messages()).toEqual(['Down.', 'Try again.', 'Try again.', 'Sorry.']);
+
+    await wrapper.setProps({ formErrors: ['Down.', 'Later.', 'Try again.', 'Soon.', 'Sorry.'] });
+    expect(messages()).toEqual(['Down.', 'Later.', 'Try again.', 'Soon.', 'Sorry.']);
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('Duplicate keys');
+    warn.mockRestore();
   });
 
   it('still moves focus to the first field in error by default', async () => {

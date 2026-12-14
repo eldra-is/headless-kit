@@ -319,8 +319,8 @@ const SUMMARY_LINK = 'underline';
     <template v-if="showSummary" #errorSummary>
       <slot name="errorSummary" v-bind="slotProps">
         <p
-          v-for="message in formMessages"
-          :key="message"
+          v-for="(message, index) in formMessages"
+          :key="index"
           :data-eldra-scope="eldra.scope"
           :class="SUMMARY_TITLE"
         >
