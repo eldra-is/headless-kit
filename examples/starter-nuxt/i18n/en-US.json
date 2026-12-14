@@ -875,6 +875,7 @@
       "loadFailed": "Your saved details could not be loaded.",
       "empty": "Nothing saved yet.",
       "add": "Add",
+      "addNeedsSignIn": "Sign in again to add one.",
       "addTo": "Add {name}",
       "edit": "Edit {name}",
       "editShort": "Edit",

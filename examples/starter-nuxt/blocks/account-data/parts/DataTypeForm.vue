@@ -153,12 +153,17 @@ const ruleMessages = computed(
 const labelRuleMessages = computed(() => labelMessages(labelMessage));
 const consentMessages = computed(() => ({ required: t('account.data.consentRequired') }));
 
-const formRef = ref<{ form: { setFieldValue(path: string, value: unknown): void } } | null>(null);
+const formRef = ref<{
+  form: { setFieldValue(path: string, value: unknown, shouldValidate?: boolean): void };
+} | null>(null);
 /** Another notice than the one the box was ticked under: untick it, keep everything else. */
 watch(
   () => props.consent,
   (next, previous) => {
-    if (previous !== null && next !== previous) formRef.value?.form.setFieldValue(CONSENT, false);
+    // Not validated here: a check started now can settle after the next save's and clear the
+    // message it set. The save validates the box itself.
+    if (previous !== null && next !== previous)
+      formRef.value?.form.setFieldValue(CONSENT, false, false);
   }
 );
 

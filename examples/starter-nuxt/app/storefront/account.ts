@@ -381,7 +381,9 @@ export function hasAccountDataTypes(account: StorefrontAccount): Promise<boolean
   const read = account
     .dataTypes()
     .then((result) => {
-      if (!result.ok && result.reason !== 'unavailable') dataTypesRead.delete(account);
+      // Kept for the visit only when it is settled: a list, or a shop without saved data. Any
+      // other refusal may pass, so the next page asks again.
+      if (!result.ok && result.errorId !== 'FEATURE_DISABLED') dataTypesRead.delete(account);
       return result.ok && result.data.length > 0;
     })
     .catch(() => {

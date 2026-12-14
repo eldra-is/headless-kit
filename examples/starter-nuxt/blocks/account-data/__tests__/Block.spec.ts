@@ -321,6 +321,50 @@ describe('account-data', () => {
       expect(wrapper.find('[role="alert"]').text()).toBe(enUS.account.reauth.failed);
     });
 
+    it('offers no Add for a type whose required field is private, and says why', async () => {
+      const { wrapper } = await mountAccountBlock(Block, mock, { accountDataRevealed: false });
+      const prescription = section(wrapper, 'prescription');
+      expect(prescription.find('[data-account-data-add]').exists()).toBe(false);
+      expect(prescription.find('[data-account-data-add-needs-reveal]').text()).toBe(
+        messages.addNeedsSignIn
+      );
+      // A type with no required private field can still be added to.
+      const allFields = section(wrapper, 'all-fields');
+      expect(allFields.find('[data-account-data-add-needs-reveal]').exists()).toBe(false);
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
+    it('sends only the field changed in an edit, never a hidden private value', async () => {
+      const saveDataEntry = vi.fn(async () => ({
+        ok: false as const,
+        reason: 'failed' as const,
+      }));
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        accountDataRevealed: false,
+        override: { saveDataEntry },
+      });
+      await byLabel(wrapper, 'Edit Reading glasses').trigger('click');
+      await settle();
+      await formDialog(wrapper).find('[data-data-field="notes"] textarea').setValue('Thin.');
+      await formDialog(wrapper).find('form').trigger('submit');
+      await settle();
+      expect(saveDataEntry).toHaveBeenCalledOnce();
+      const [, , input] = saveDataEntry.mock.calls[0] as unknown as [
+        string,
+        string,
+        { values: Record<string, unknown> },
+      ];
+      expect(input.values).toEqual({ notes: 'Thin.' });
+    });
+
+    it('has no axe violations with the note on the way back from signing in', async () => {
+      onDataPage();
+      rememberReauth('/account-data', { action: 'edit-private-data' });
+      const { wrapper } = await mountAccountBlock(Block, mock, { accountDataRevealed: false });
+      expect(wrapper.find('[data-account-reauth-note]').exists()).toBe(true);
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
     it('sends the person to sign in again when a save needs it', async () => {
       const assign = onDataPage();
       const { wrapper } = await mountAccountBlock(Block, mock, {
@@ -370,7 +414,72 @@ describe('account-data', () => {
       expect(formDialog(wrapper).attributes('open')).toBeUndefined();
       expect(wrapper.text()).toContain(messages.adminOnly);
       expect(wrapper.find('[data-account-data-add]').exists()).toBe(false);
+      // The Edit that opened the form is gone: focus goes to the type's heading, not the page.
+      expect(document.activeElement).toBe(section(wrapper, 'prescription').find('h2').element);
     });
+
+    it('moves focus to the type’s heading when a removal is refused for not being an admin', async () => {
+      const { wrapper } = await mountAccountBlock(Block, mock, {
+        override: {
+          removeDataEntry: async () => ({
+            ok: false,
+            reason: 'forbidden',
+            errorId: 'ACCOUNT_ADMIN_REQUIRED',
+          }),
+        },
+      });
+      await byLabel(wrapper, 'Remove Reading glasses').trigger('click');
+      await settle();
+      await wrapper.find('[data-account-data-remove-confirm]').trigger('click');
+      await settle();
+      expect(wrapper.text()).toContain(messages.adminOnly);
+      expect(document.activeElement).toBe(section(wrapper, 'prescription').find('h2').element);
+    });
+  });
+
+  it('moves focus to the type’s heading when the entry to remove is already gone', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock, {
+      override: {
+        removeDataEntry: async () => ({
+          ok: false,
+          reason: 'not-found',
+          errorId: 'DATA_ENTRY_NOT_FOUND',
+        }),
+      },
+    });
+    await byLabel(wrapper, 'Remove Reading glasses').trigger('click');
+    await settle();
+    await wrapper.find('[data-account-data-remove-confirm]').trigger('click');
+    await settle();
+    expect(document.activeElement).toBe(section(wrapper, 'prescription').find('h2').element);
+  });
+
+  it('clears a failed removal’s message once a later save succeeds, axe-clean while it shows', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock, {
+      override: { removeDataEntry: async () => ({ ok: false, reason: 'failed' }) },
+    });
+    await byLabel(wrapper, 'Remove Reading glasses').trigger('click');
+    await settle();
+    await wrapper.find('[data-account-data-remove-confirm]').trigger('click');
+    await settle();
+    expect(wrapper.find('[role="alert"]').text()).toBe(messages.removeFailed);
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+
+    await byLabel(wrapper, 'Edit Distance glasses').trigger('click');
+    await settle();
+    await formDialog(wrapper).find('[data-data-field="notes"] textarea').setValue('Thin.');
+    await formDialog(wrapper).find('form').trigger('submit');
+    await settle();
+    expect(wrapper.text()).not.toContain(messages.removeFailed);
+  });
+
+  it('never leaves the loading line up when the read says signed out', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock, {
+      override: { dataEntries: async () => ({ ok: false, reason: 'signed-out' }) },
+    });
+    await settle();
+    expect(wrapper.find('[data-account-data-loading]').exists()).toBe(false);
+    expect(wrapper.find('[data-account-data-retry]').exists()).toBe(true);
   });
 
   describe('nothing to keep', () => {
@@ -414,6 +523,7 @@ describe('account-data', () => {
     const dataEntries = vi.fn(async () => ({ ok: false as const, reason: 'failed' as const }));
     const { wrapper } = await mountAccountBlock(Block, mock, { override: { dataEntries } });
     expect(wrapper.text()).toContain(messages.loadFailed);
+    expect(await axe(wrapper.element)).toHaveNoViolations();
     await wrapper.find('[data-account-data-retry]').trigger('click');
     await settle();
     expect(dataEntries).toHaveBeenCalledTimes(2);
@@ -427,6 +537,15 @@ describe('account-data', () => {
   it('writes its heading in Icelandic on an Icelandic page', async () => {
     const { wrapper } = await mountAccountBlock(Block, mock, { locale: 'is-IS' });
     expect(wrapper.find('h1').text()).toBe(isIS.account.data.title);
+  });
+
+  it('announces a removal in Icelandic without giving the type a gender', async () => {
+    const { wrapper } = await mountAccountBlock(Block, mock, { locale: 'is-IS' });
+    await byLabel(wrapper, 'Fjarlægja Reading glasses').trigger('click');
+    await settle();
+    await wrapper.find('[data-account-data-remove-confirm]').trigger('click');
+    await settle();
+    expect(wrapper.text()).toContain('Færslan „Reading glasses“ var fjarlægð.');
   });
 
   it('has no axe violations in each state', async () => {
@@ -563,6 +682,28 @@ describe('the account navigation’s Saved details link', () => {
       );
       wrapper.unmount();
     }
+  });
+
+  it('keeps only a settled answer: asks again after a passing refusal, never after FEATURE_DISABLED', async () => {
+    const passing = vi.fn(async () => ({
+      ok: false as const,
+      reason: 'unavailable' as const,
+      errorId: 'SERVICE_UNAVAILABLE',
+    }));
+    const account = { dataTypes: passing } as unknown as Parameters<typeof hasAccountDataTypes>[0];
+    expect(await hasAccountDataTypes(account)).toBe(false);
+    expect(await hasAccountDataTypes(account)).toBe(false);
+    expect(passing).toHaveBeenCalledTimes(2);
+
+    const disabled = vi.fn(async () => ({
+      ok: false as const,
+      reason: 'unavailable' as const,
+      errorId: 'FEATURE_DISABLED',
+    }));
+    const off = { dataTypes: disabled } as unknown as Parameters<typeof hasAccountDataTypes>[0];
+    await hasAccountDataTypes(off);
+    await hasAccountDataTypes(off);
+    expect(disabled).toHaveBeenCalledOnce();
   });
 
   it('reads the types once per visit', async () => {

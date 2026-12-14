@@ -97,8 +97,17 @@ const entriesOf = (type: DataType): DataEntry[] =>
   entries.value.filter((entry) => entry.typeKey === type.key);
 const limitOf = (type: DataType): number =>
   learnedLimits.value[type.key] ?? DATA_ENTRY_LIMIT[type.entries];
+/**
+ * A new entry of this type cannot be saved until private values show: one of its required fields
+ * is private, and a private field cannot be filled on an old sign-in.
+ */
+const addNeedsReveal = (type: DataType): boolean =>
+  !revealed.value && type.fields.some((field) => field.required && field.sensitive);
 const canAdd = (type: DataType): boolean =>
-  !readOnly.value && entriesOf(type).length < limitOf(type);
+  !readOnly.value && entriesOf(type).length < limitOf(type) && !addNeedsReveal(type);
+/** Add is held back only by an old sign-in: say so where the button would be. */
+const addWaitsForReveal = (type: DataType): boolean =>
+  !readOnly.value && entriesOf(type).length < limitOf(type) && addNeedsReveal(type);
 const entryName = (type: DataType, entry: DataEntry): string => entry.label || type.name;
 
 const hasPrivate = computed(() =>
@@ -106,12 +115,24 @@ const hasPrivate = computed(() =>
 );
 const needsReveal = computed(() => !revealed.value && hasPrivate.value);
 
+let askedSessionAgain = false;
+
 async function load(): Promise<void> {
   loadFailed.value = false;
   const [typesRead, entriesRead] = await Promise.all([account.dataTypes(), account.dataEntries()]);
   const failure = !typesRead.ok ? typesRead : !entriesRead.ok ? entriesRead : null;
   if (failure !== null || !typesRead.ok || !entriesRead.ok) {
-    if (failure?.reason === 'signed-out') return;
+    // Signed out since the page opened: the line is never left loading. The gate reads the
+    // session again, once, so a sign-in that has ended shows the sign-in; if the session still
+    // says signed in, the failed read stands, with its Try again.
+    if (failure?.reason === 'signed-out') {
+      loadFailed.value = true;
+      if (!askedSessionAgain) {
+        askedSessionAgain = true;
+        void retry();
+      }
+      return;
+    }
     // A shop without saved data: the seeded page says so calmly.
     if (failure?.reason === 'unavailable' && failure.errorId === 'FEATURE_DISABLED') {
       nothing.value = true;
@@ -122,6 +143,7 @@ async function load(): Promise<void> {
     return;
   }
   nothing.value = false;
+  listError.value = '';
   types.value = typesRead.data;
   entries.value = entriesRead.data.items;
   revealed.value = entriesRead.data.revealed;
@@ -207,6 +229,13 @@ function openForm(type: DataType, entry: DataEntry | null, event: Event): void {
   dialogOpen.value = true;
 }
 
+/** A type's heading, for when the control that had focus is gone. */
+function focusSection(typeKey: string): void {
+  document
+    .querySelector<HTMLElement>(`[data-account-data-type="${CSS.escape(typeKey)}"] h2`)
+    ?.focus();
+}
+
 function focusEdit(entryId: string): void {
   document.querySelector<HTMLElement>(`[data-account-data-edit="${CSS.escape(entryId)}"]`)?.focus();
 }
@@ -224,6 +253,7 @@ async function save(input: DataEntryInput): Promise<void> {
   saving.value = true;
   formError.value = '';
   formErrors.value = undefined;
+  listError.value = '';
   const result = await account.saveDataEntry(formEntry.value?.id ?? null, type.key, input);
   saving.value = false;
   if (result.ok) {
@@ -245,8 +275,12 @@ async function save(input: DataEntryInput): Promise<void> {
       formError.value = t('account.reauth.failed');
       return;
     case 'forbidden':
+      // The Edit or Add that opened the form is gone now the page is read-only.
+      returnFocus = null;
       refusedAsBuyer.value = true;
       dialogOpen.value = false;
+      await nextTick();
+      focusSection(type.key);
       return;
     case 'conflict':
       if (result.errorId === 'DATA_ENTRY_LIMIT_REACHED') {
@@ -309,10 +343,18 @@ async function remove(): Promise<void> {
   const result = await account.removeDataEntry(target.entry.id);
   removeBusy.value = false;
   if (!result.ok) {
+    if (result.reason === 'forbidden' || result.reason === 'not-found') {
+      // The Remove that opened the confirmation is gone: the page is read-only, or the entry is.
+      returnFocus = null;
+      confirmOpen.value = false;
+      if (result.reason === 'forbidden') refusedAsBuyer.value = true;
+      else await load();
+      await nextTick();
+      focusSection(target.type.key);
+      return;
+    }
     confirmOpen.value = false;
-    if (result.reason === 'forbidden') refusedAsBuyer.value = true;
-    else if (result.reason === 'not-found') await load();
-    else listError.value = t('account.data.removeFailed');
+    listError.value = t('account.data.removeFailed');
     return;
   }
   returnFocus = null;
@@ -431,6 +473,14 @@ async function remove(): Promise<void> {
                   </h2>
                   <p v-if="type.help" class="text-muted m-0">{{ type.help }}</p>
                 </div>
+                <p
+                  v-if="addWaitsForReveal(type)"
+                  class="text-muted m-0 flex items-center gap-2 text-sm"
+                  data-account-data-add-needs-reveal
+                >
+                  <EldraIcon name="lock" size="sm" />
+                  {{ t('account.data.addNeedsSignIn') }}
+                </p>
                 <Button
                   v-if="canAdd(type)"
                   type="button"
