@@ -108,6 +108,26 @@ describe('DatePicker: typing a date', () => {
     expect(startInput().value).toBe('03.12.2026');
   });
 
+  it('writes and reads dates in the region, and names months in the locale', async () => {
+    const wrapper = mountPicker({
+      modelValue: '2026-12-03',
+      locale: 'en-US',
+      region: 'is-IS',
+      messages: {},
+    });
+    expect(startInput().value).toBe('03.12.2026');
+    await type(startInput(), '14.12.2026');
+    await blur(startInput());
+    expect(emitted(wrapper)).toEqual(['2026-12-14']);
+    await openCalendar();
+    expect(document.querySelector('[data-part="title"]')?.textContent).toContain('December 2026');
+  });
+
+  it('takes the region from the locale when none is set', () => {
+    mountPicker({ modelValue: '2026-12-03', locale: 'en-US', messages: {} });
+    expect(startInput().value).toBe('12/03/2026');
+  });
+
   it('reads a pasted ISO date', async () => {
     const wrapper = mountPicker({ valueFormat: 'iso', locale: 'en-US' });
     await type(startInput(), '2026-12-13');

@@ -375,7 +375,8 @@ const stay = ref<[string | null, string | null]>(['2026-12-20', '2026-12-27']);
 | `readonly`      | `false`          | The date shows and can be selected but not changed, and the calendar does not open.                                                                      |
 | `loading`       | `false`          | Marks the field busy and shows a spinner at its end.                                                                                                     |
 | `weekStart`     | `1`              | The first day of the week, `0` for Sunday to `6` for Saturday.                                                                                           |
-| `locale`        | the app's locale | The order dates are typed in, and the language of the month and day names.                                                                               |
+| `locale`        | the app's locale | The language of the month and day names, and the order dates are typed in unless `region` is set.                                                        |
+| `region`        | `locale`         | The order dates are typed and shown in, such as `is-IS` for `14.12.2026`. Set it with `locale` for English names on Icelandic dates.                     |
 | `name`          | none             | Posts the date with a form, as an ISO string.                                                                                                            |
 | `size`          | `'md'`           | `sm`, `md` or `lg`. Matches the height of a text input.                                                                                                  |
 | `placement`     | `'bottom-start'` | Where the calendar opens: under the field it was opened from (a range's end opens under the end), from its start. Read once.                             |

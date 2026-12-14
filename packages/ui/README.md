@@ -2308,7 +2308,7 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
 - **`DatePicker`** (WS-1995) — a date, a date and time (`time`), a range (`mode: 'range'`) or a
   time of day alone (`mode: 'time'`, an `HH:mm` string), with no date library; the look and the
   interactions of Eldra Studio's date picker. Each date is one `Input` split into segments in the
-  locale's order (`dd.mm.áááá`, `mm/dd/yyyy hh:mm`, the letters from messages): focus selects a
+  order of `region` (a locale, defaulting to `locale`, which names the months and weekdays) (`dd.mm.áááá`, `mm/dd/yyyy hh:mm`, the letters from messages): focus selects a
   segment, Left and Right move between them, Up and Down step the one selected, digits fill it and
   move on (a `4` in the day is `04`), a separator moves on, Backspace empties it. A value is written
   once every segment is filled, or when the field is left or Enter is pressed; a paste, or text the
