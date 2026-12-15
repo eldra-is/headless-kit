@@ -7,6 +7,6 @@
   "packages/vite-plugin-theme": "0.4.11",
   "packages/theme-cli": "0.2.35",
   "packages/theme-nuxt": "0.5.29",
-  "packages/ui": "0.3.47",
+  "packages/ui": "0.3.48",
   "packages/nuxt": "0.2.0"
 }
