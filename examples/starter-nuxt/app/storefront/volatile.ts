@@ -202,7 +202,9 @@ function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem
 }
 
 /**
- * `amount` and `compareAt` only, **for a product that already has a price**. `from` is the price
+ * `amount`, `compareAt` and a signed-in customer's `listPrice` (WS-2066) only, **for a product
+ * that already has a price**. A snapshot without a list price takes one the page had away: the
+ * visitor's prices are public again (signed out), and a struck list price must not outlive that. `from` is the price
  * *spread* across a product's variants, which
  * a card shows as "From $X" — it is a shape of the catalogue, not a value that moves between
  * builds, and taking it off the snapshot would let a refresh of a detail product (whose price has
@@ -223,6 +225,19 @@ function applyPrice(current: StorefrontPrice | null, next: StorefrontPrice): Sto
     return next;
   }
   const compareAt = next.compareAt ?? null;
-  if (current.amount === next.amount && (current.compareAt ?? null) === compareAt) return current;
-  return { ...current, amount: next.amount, compareAt };
+  const listPrice = next.listPrice ?? null;
+  if (
+    current.amount === next.amount &&
+    (current.compareAt ?? null) === compareAt &&
+    (current.listPrice ?? null) === listPrice
+  ) {
+    return current;
+  }
+  const { listPrice: _was, ...rest } = current;
+  return {
+    ...rest,
+    amount: next.amount,
+    compareAt,
+    ...(listPrice === null ? {} : { listPrice }),
+  };
 }

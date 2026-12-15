@@ -71,6 +71,7 @@ export const SHAPES: { readonly [K in FunctionMessageKey]: MessageShape } = {
     variants: { '': () => [], date: (sample) => sample },
   },
   perUnit: text('per'),
+  belowListPrice: { params: ['percent'], numbers: ['percent'] },
   rating: { params: ['value', 'count'], count: 'count', numbers: ['value'] },
   reviewCount: counted(),
   resultsCount: withQuery,

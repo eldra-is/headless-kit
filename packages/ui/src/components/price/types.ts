@@ -22,6 +22,10 @@ export type PricePart =
   | 'currentValue'
   | 'compareAt'
   | 'compareAtValue'
+  | 'yourPrice'
+  | 'listPrice'
+  | 'listPriceValue'
+  | 'belowList'
   | 'from'
   | 'unit'
   | 'srText'
@@ -42,6 +46,16 @@ export interface PriceProps {
    * is ignored entirely (spec "Price" → Properties, `compareAt` row).
    */
   compareAt?: number | null;
+  /**
+   * A signed-in customer's list price, in minor units, same shape as `amount` (WS-2066): the
+   * store's public price when `amount` is the customer's own, from a price list. Only when it is
+   * greater than `amount` does the price show the customer state: a visible "Your price" label
+   * before the amount, the list price struck through after it, and "X% below list price" on a line
+   * of its own (rounded down, left out below 1%). Never a sale: no sale colour, no sale labels, and
+   * `compareAt` is ignored while it shows, since a customer's price is not a reduction from a
+   * prior price. Equal to or below `amount`, it is ignored.
+   */
+  listPrice?: number | null;
   /**
    * ISO 4217 currency code, e.g. `"USD"`, `"ISK"`. Defaults to `useEldraUiCurrency()`, and with
    * no currency from either the amount is rendered as a plain number — there is no default code

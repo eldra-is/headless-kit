@@ -1512,6 +1512,21 @@ describe('createGatewayStorefront', () => {
    * catalogue down to what is buyable: a product that has just gone inactive has to come back
    * saying so, not vanish from the answer the way a product the request could not see would.
    */
+  it('maps a signed-in customer’s list price only when it is above their price (WS-2066)', async () => {
+    const calls = recordingClient([], {
+      products: () => [
+        { ...listRow('merino-crew-sweater'), id: 'p-1', minPrice: 79, maxPrice: 79, listPrice: 96 },
+        { ...listRow('lambswool-scarf'), id: 'p-2', minPrice: 50, maxPrice: 50, listPrice: 50 },
+      ],
+    });
+    const storefront = createGatewayStorefront(calls.client, { route: fakeRoute() });
+    const snapshots = await storefront.catalog.volatileByIds(['p-1', 'p-2']);
+    expect(snapshots.map((s) => s.price)).toEqual([
+      { amount: 79, compareAt: null, listPrice: 96, from: false },
+      { amount: 50, compareAt: null, from: false },
+    ]);
+  });
+
   it('volatileByIds does not filter by status, and maps price/availability like a card', async () => {
     const calls = recordingClient([], {
       products: () => [

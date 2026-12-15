@@ -1091,3 +1091,64 @@ describe('Price — the amount changing', () => {
     wrapper.unmount();
   });
 });
+
+describe("Price — a customer's own price (listPrice, WS-2066)", () => {
+  const member = (props: Partial<PriceProps> = {}) =>
+    mountWith(Price, {
+      props: { amount: 4000, listPrice: 5000, currency: 'USD', locale: 'en-US', ...props },
+    });
+
+  it('labels the amount "Your price", strikes the list price and says how far below it is', async () => {
+    const wrapper = member();
+    expect(wrapper.get('[data-part="yourPrice"]').text()).toBe('Your price');
+    expect(wrapper.get('[data-part="current"]').text()).toBe('$40.00');
+    const list = wrapper.get('[data-part="listPrice"]');
+    expect(list.element.tagName).toBe('S');
+    expect(list.text()).toBe('$50.00');
+    expect(wrapper.get('[data-part="belowList"]').text()).toBe('20% below list price');
+    expect(visibleText(wrapper)).toBe('Your price $40.00 List price $50.00 20% below list price');
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('is never a sale: no sale colour or labels, and a compare-at is ignored', () => {
+    const wrapper = member({ compareAt: 6000 });
+    expect(wrapper.get('[data-part="current"]').classes()).not.toContain('eldra:text-accent');
+    expect(wrapper.find('[data-part="compareAt"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Sale price');
+    wrapper.unmount();
+  });
+
+  it('rounds the percentage down and leaves the line out below 1%', () => {
+    const rounded = member({ amount: 4001 }); // 19.98 %
+    expect(rounded.get('[data-part="belowList"]').text()).toBe('19% below list price');
+    rounded.unmount();
+    const tiny = member({ amount: 4996, listPrice: 5000 }); // 0.08 %
+    expect(tiny.find('[data-part="belowList"]').exists()).toBe(false);
+    expect(tiny.find('[data-part="listPrice"]').exists()).toBe(true);
+    tiny.unmount();
+  });
+
+  it('ignores a list price equal to or below the amount', () => {
+    for (const listPrice of [4000, 3000, null]) {
+      const wrapper = member({ listPrice });
+      expect(wrapper.find('[data-part="yourPrice"]').exists()).toBe(false);
+      expect(wrapper.find('[data-part="listPrice"]').exists()).toBe(false);
+      expect(wrapper.find('[data-part="belowList"]').exists()).toBe(false);
+      wrapper.unmount();
+    }
+  });
+
+  it('speaks Icelandic through the messages', () => {
+    const Wrapped = defineComponent({
+      setup() {
+        provideEldraUiMessages(isIS);
+        return () => h(Price, { amount: 8500, listPrice: 10000, currency: 'ISK', locale: 'is-IS' });
+      },
+    });
+    const wrapper = mountWith(Wrapped);
+    expect(wrapper.get('[data-part="yourPrice"]').text()).toBe('Þitt verð');
+    expect(wrapper.get('[data-part="belowList"]').text()).toBe('15% undir listaverði');
+    wrapper.unmount();
+  });
+});

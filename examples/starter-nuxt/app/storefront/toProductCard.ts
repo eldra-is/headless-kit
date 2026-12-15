@@ -74,7 +74,7 @@ export function toProductCard(
   // decision: `SearchResultItem.price` *is* optional, so a row there keeps the product.
   if (item.price === null) return null;
   const minor = opts?.minorUnits ?? toMinorUnits;
-  const { amount, compareAt, from, currency } = item.price;
+  const { amount, compareAt, from, currency, listPrice } = item.price;
   const notSoldIn = item.price.soldInCurrency === false ? (opts?.shopperCurrency ?? null) : null;
   const isSale = compareAt != null && compareAt > amount;
   return {
@@ -84,6 +84,8 @@ export function toProductCard(
     price: {
       amount: minor(amount, currency),
       compareAt: compareAt == null ? compareAt : minor(compareAt, currency),
+      // A signed-in customer's list price (WS-2066): the card's "Your price" state, never a sale.
+      ...(listPrice == null ? {} : { listPrice: minor(listPrice, currency) }),
       from,
     },
     ...(notSoldIn === null ? {} : { notSoldIn }),

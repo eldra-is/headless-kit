@@ -106,6 +106,8 @@ interface RawProductListItem {
   minPrice: number;
   maxPrice: number;
   compareAtPrice?: number;
+  /** A signed-in customer's list price of the variant `minPrice` came from (WS-2066). */
+  listPrice?: number;
   thumbnail?: RawThumbnail;
   totalVariants: number;
   currency?: string;
@@ -242,6 +244,8 @@ interface RawProductVariant {
   barcode?: string | null;
   price: number;
   compareAtPrice?: number;
+  /** A signed-in customer's list price, beside their own `price` (WS-2066). */
+  listPrice?: number;
   currency?: string;
   soldInCurrency?: boolean;
   status: string;
@@ -457,6 +461,14 @@ function currencyFields(raw: {
   };
 }
 
+/**
+ * A signed-in customer's list price (WS-2066), only when it is above what they pay: the platform
+ * answers it beside every customer price, equal ones included, and an equal one says nothing.
+ */
+function listPriceField(listPrice: number | undefined, amount: number): { listPrice?: number } {
+  return listPrice !== undefined && listPrice > amount ? { listPrice } : {};
+}
+
 function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem {
   const colours = listItemColours(raw);
   return {
@@ -467,6 +479,7 @@ function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem 
     price: {
       amount: raw.minPrice,
       compareAt: raw.compareAtPrice ?? null,
+      ...listPriceField(raw.listPrice, raw.minPrice),
       from: raw.minPrice !== raw.maxPrice,
       ...currencyFields(raw),
     },
@@ -597,6 +610,7 @@ function mapProductDetails(
     price: {
       amount: firstAvailable?.price ?? minPrice,
       compareAt: firstAvailable?.compareAtPrice ?? null,
+      ...(firstAvailable ? listPriceField(firstAvailable.listPrice, firstAvailable.price) : {}),
       ...currencyFields(firstAvailable ?? {}),
     },
     // **The merchant's "Display as" choice is what decides the control**, never the option's name.

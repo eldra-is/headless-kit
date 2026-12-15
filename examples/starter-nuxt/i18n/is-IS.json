@@ -633,6 +633,8 @@
     "salePrice": "Tilboðsverð",
     "regularPrice": "Fullt verð",
     "from": "Frá",
+    "yourPrice": "Þitt verð",
+    "listPrice": "Listaverð",
     "updatingPrice": "Uppfæri verð",
     "updatingStock": "Uppfæri lagerstöðu",
     "noReviews": "Engar umsagnir enn",

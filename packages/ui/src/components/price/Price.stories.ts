@@ -106,6 +106,12 @@ export const Default: Story = {};
  * compare-at, and the hidden "Sale price"/"Regular price" labels. */
 export const Sale: Story = { args: { amount: 3840, compareAt: 4800 } };
 
+/**
+ * A signed-in customer's own price from a price list (`listPrice`, WS-2066): "Your price", the list
+ * price struck through, and how far below it, rounded down. Never a sale's colour or labels.
+ */
+export const CustomerPrice: Story = { args: { amount: 3840, listPrice: 4800 } };
+
 /** `from`, for a product whose variants differ in price. */
 export const From: Story = { args: { amount: 1530, from: true } };
 
