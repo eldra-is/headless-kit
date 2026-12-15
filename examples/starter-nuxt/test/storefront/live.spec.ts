@@ -132,6 +132,37 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     expect(next.inventory).toBe(4);
   });
 
+  it('hydrates a customer’s list price when the router wrote the customer parts (WS-2095)', () => {
+    const raw = {
+      gen: 1,
+      currency: 'ISK',
+      customerPrices: true,
+      values: {
+        product: {
+          'p-1': {
+            minPrice: 4000,
+            maxPrice: 6000,
+            listPrice: 5000,
+            available: true,
+            currency: 'ISK',
+          },
+        },
+        variant: {},
+      },
+    };
+    const live = parseLiveData(raw)!;
+    expect(live.customerPrices).toBe(true);
+    const hydrating = applyLiveValues([card('p-1', 5000)], live, 'ISK', { state: false }).data;
+    expect(hydrating[0]!.price).toEqual({
+      amount: 4000,
+      compareAt: null,
+      from: false,
+      listPrice: 5000,
+    });
+    // Anything but `true` is an older router's page: no customer parts were written.
+    expect(parseLiveData({ ...raw, customerPrices: 'yes' })!.customerPrices).toBeUndefined();
+  });
+
   it('gives a signed-in customer’s list price with the state, never while the app hydrates (WS-2066)', () => {
     const live = liveData('ISK', {
       product: {

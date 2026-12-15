@@ -21,8 +21,15 @@ export type LiveKind = 'product' | 'variant';
 /**
  * The money fields, each carrying its baked amount in minor units. `saving` is derived: the
  * compare-at less the price (a product's `price`, else its `minPrice`), written only on a sale.
+ * `listPrice` is a signed-in customer's list price (WS-2066), written only when the answer has one.
  */
-export type LiveMoneyField = 'price' | 'compareAt' | 'minPrice' | 'maxPrice' | 'saving';
+export type LiveMoneyField =
+  | 'price'
+  | 'compareAt'
+  | 'minPrice'
+  | 'maxPrice'
+  | 'saving'
+  | 'listPrice';
 /** The state fields, each carrying its baked state in `data-eldra-state`. */
 export type LiveStateField = 'available' | 'stock';
 export type LiveField = LiveMoneyField | LiveStateField;
@@ -49,6 +56,22 @@ export const LIVE_ON_SALE_ATTRIBUTE = 'data-eldra-on-sale';
  */
 export const LIVE_PERCENT_OFF_ATTRIBUTE = 'data-eldra-percent-off';
 /**
+ * A part of a signed-in customer's price (WS-2095): "Your price", the struck-through list price and
+ * its label (`liveCustomerPriceAttributes`), `<kind>:<id>:<price field it compares>`. Always rendered
+ * with a live price and styled off `data-eldra-on-customer-price`, which a router rewrites from the
+ * live values, so the page it serves a customer already reads "Your price".
+ */
+export const LIVE_CUSTOMER_PRICE_ATTRIBUTE = 'data-eldra-customer-price';
+/** Whether that part shows, `true` or `false`; a router rewrites it, styles key off it. */
+export const LIVE_ON_CUSTOMER_PRICE_ATTRIBUTE = 'data-eldra-on-customer-price';
+/**
+ * The "X% below list price" line (`liveBelowListAttributes`): marked like a customer-price part,
+ * and shown (`data-eldra-on-customer-price`) only when the percentage is at least 1.
+ */
+export const LIVE_BELOW_LIST_ATTRIBUTE = 'data-eldra-below-list';
+/** The element inside that line whose whole text is the percentage, `50` (`liveBelowListPercent`). */
+export const LIVE_BELOW_LIST_PERCENT_ATTRIBUTE = 'data-eldra-below-list-percent';
+/**
  * A part shown only when the record is (`true`) or is not (`false`) sold in the page's currency
  * (`liveSoldAttributes`): `<kind>:<id>:<true|false>`. A router sets or removes `hidden` on it.
  */
@@ -70,6 +93,7 @@ const MONEY_FIELDS: ReadonlySet<string> = new Set<LiveMoneyField>([
   'minPrice',
   'maxPrice',
   'saving',
+  'listPrice',
 ]);
 const STATE_FIELDS: ReadonlySet<string> = new Set<LiveStateField>(['available', 'stock']);
 
@@ -236,6 +260,8 @@ export interface LiveSaleValues {
   price?: number | null;
   minPrice?: number | null;
   compareAt?: number | null;
+  /** A signed-in customer's list price (WS-2066). */
+  listPrice?: number | null;
 }
 
 function priceOf(values: LiveSaleValues, field: LiveSaleField): number | null {
@@ -326,6 +352,83 @@ export function livePercentOffAttributes(input: LivePercentOffInput): Record<str
   if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return {};
   if (input.field !== 'price' && input.field !== 'minPrice') return {};
   return { [LIVE_PERCENT_OFF_ATTRIBUTE]: `${input.kind}:${input.id}:${input.field}` };
+}
+
+/**
+ * Whether the values are a signed-in customer's own price: a list price above the price `field`
+ * names (`Price`'s `listPrice` rule, WS-2066).
+ */
+export function liveCustomerPrice(values: LiveSaleValues, field: LiveSaleField): boolean {
+  const price = priceOf(values, field);
+  const list = values.listPrice;
+  return price !== null && typeof list === 'number' && Number.isFinite(list) && list > price;
+}
+
+/**
+ * How far below the list price, a whole percent rounded **down** (the claim is never larger than
+ * the truth), or `null` when it is not a customer price or rounds below 1: `Price`'s
+ * "X% below list price" rule, which a router writes a `data-eldra-below-list-percent` text with.
+ */
+export function liveBelowListPercent(values: LiveSaleValues, field: LiveSaleField): number | null {
+  if (!liveCustomerPrice(values, field)) return null;
+  const price = priceOf(values, field) as number;
+  const list = values.listPrice as number;
+  const percent = Math.floor(((list - price) / list) * 100);
+  return percent >= 1 ? percent : null;
+}
+
+/** What a customer-price part carries: the record, the price it compares, and whether it shows. */
+export interface LiveCustomerPriceInput {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+  on: boolean;
+}
+
+function customerMarker(input: {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+}): string | null {
+  if (!KINDS.has(input.kind) || !ID_PATTERN.test(input.id)) return null;
+  if (input.field !== 'price' && input.field !== 'minPrice') return null;
+  return `${input.kind}:${input.id}:${input.field}`;
+}
+
+/**
+ * The attributes for a part of a customer's price that a router turns on (WS-2095): "Your price",
+ * the list price's label and the struck-through list price. `{}` when unmarkable.
+ */
+export function liveCustomerPriceAttributes(input: LiveCustomerPriceInput): Record<string, string> {
+  const marker = customerMarker(input);
+  if (marker === null) return {};
+  return {
+    [LIVE_CUSTOMER_PRICE_ATTRIBUTE]: marker,
+    [LIVE_ON_CUSTOMER_PRICE_ATTRIBUTE]: String(input.on),
+  };
+}
+
+/**
+ * The attributes for the "X% below list price" line: shown (`on`) when `liveBelowListPercent` is
+ * not `null`. `{}` when unmarkable.
+ */
+export function liveBelowListAttributes(input: LiveCustomerPriceInput): Record<string, string> {
+  const marker = customerMarker(input);
+  if (marker === null) return {};
+  return {
+    [LIVE_BELOW_LIST_ATTRIBUTE]: marker,
+    [LIVE_ON_CUSTOMER_PRICE_ATTRIBUTE]: String(input.on),
+  };
+}
+
+/** The attribute for the element whose whole text is that line's percentage. `{}` when unmarkable. */
+export function liveBelowListPercentAttributes(input: {
+  kind: LiveKind;
+  id: string;
+  field: LiveSaleField;
+}): Record<string, string> {
+  const marker = customerMarker(input);
+  return marker === null ? {} : { [LIVE_BELOW_LIST_PERCENT_ATTRIBUTE]: marker };
 }
 
 /** What a part shown by whether the record is sold in the page's currency carries. */
@@ -497,7 +600,7 @@ export function collectLiveLists(html: string): string[] {
 }
 
 const MARKER_IN_HTML =
-  /\sdata-eldra-(live|sale|percent-off|sold)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  /\sdata-eldra-(live|sale|percent-off|sold|customer-price|below-list)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 
 /** Every product and variant id a rendered HTML document marks, read with no DOM. */
 export function collectLiveIds(html: string): LiveIds {

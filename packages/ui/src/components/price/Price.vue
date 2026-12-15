@@ -3,7 +3,14 @@ import { computed } from 'vue';
 import { useEldraUiCurrency, useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
 import { formatMinorAmount, type MinorAmountFormat } from '@eldrajs/sdk/format';
-import { liveMoneyAttributes, liveSaleAttributes } from '@eldrajs/sdk/live';
+import {
+  liveBelowListAttributes,
+  liveBelowListPercentAttributes,
+  liveCustomerPriceAttributes,
+  liveMoneyAttributes,
+  liveSaleAttributes,
+  type LiveSaleField,
+} from '@eldrajs/sdk/live';
 import { createNumberFormat } from '../../utils/number-format';
 import ValueText from '../internal/ValueText.vue';
 import Spinner from '../spinner/Spinner.vue';
@@ -179,7 +186,7 @@ const currentLive = computed(() =>
     : {}
 );
 /** The price field a sale is measured against: a "from" price is the lowest. */
-const saleField = computed(() =>
+const saleField = computed<LiveSaleField>(() =>
   (props.liveField ?? (props.from ? 'minPrice' : 'price')) === 'minPrice' ? 'minPrice' : 'price'
 );
 
@@ -222,18 +229,81 @@ const compareAtLive = computed(() =>
     : {}
 );
 
+/**
+ * **A live price keeps one markup whether or not it is a customer's price** (WS-2095), as it does
+ * for a sale. A prerendered page is the public one; a router serving it to a signed-in customer
+ * writes their price in. So with a `liveId` the customer parts ("Your price", the list price's
+ * label, the struck-through list price, "X% below list price") are always rendered, in the page's
+ * own words, each with `data-eldra-customer-price` (or `data-eldra-below-list`) and
+ * `data-eldra-on-customer-price`, and hidden by that attribute. The router turns them on and writes
+ * the list price and the percentage, the only parts that are numbers; the words never leave the
+ * theme. Without a `liveId` nothing changes: the parts exist only for a customer's price.
+ */
+const customerMarker = computed(() => ({
+  kind: props.liveKind ?? 'product',
+  id: props.liveId ?? '',
+  field: saleField.value,
+}));
+const customerLive = computed(() =>
+  props.liveId ? liveCustomerPriceAttributes({ ...customerMarker.value, on: isMember.value }) : {}
+);
+const stableCustomer = computed(() => Object.keys(customerLive.value).length > 0);
+const showsCustomer = computed(() => isMember.value || stableCustomer.value);
+const customerOnlyClass = computed(() =>
+  stableCustomer.value ? 'eldra:data-[eldra-on-customer-price=false]:hidden' : ''
+);
+const belowListLive = computed(() =>
+  stableCustomer.value
+    ? liveBelowListAttributes({ ...customerMarker.value, on: belowListPercent.value !== null })
+    : {}
+);
+const belowListPercentLive = computed(() =>
+  stableCustomer.value ? liveBelowListPercentAttributes(customerMarker.value) : {}
+);
+const listPriceLive = computed(() =>
+  stableCustomer.value
+    ? liveMoneyAttributes({
+        kind: props.liveKind ?? 'product',
+        id: props.liveId as string,
+        field: 'listPrice',
+        // With no list price the part is hidden, and the baked amount is the price's.
+        minor: isMember.value ? (props.listPrice as number) : props.amount,
+        ...amountFormat.value,
+      })
+    : {}
+);
+
 const formattedCurrent = computed(() => formatAmount(props.amount));
 const formattedCompareAt = computed(() =>
   props.compareAt != null ? formatAmount(props.compareAt) : ''
 );
 const formattedListPrice = computed(() =>
-  isMember.value ? formatAmount(props.listPrice as number) : ''
+  isMember.value
+    ? formatAmount(props.listPrice as number)
+    : stableCustomer.value
+      ? formatAmount(props.amount)
+      : ''
 );
 const yourPriceText = computed(() => messages.value.yourPrice);
 const listPriceLabel = computed(() => messages.value.listPrice);
 const belowListText = computed(() =>
   belowListPercent.value === null ? '' : messages.value.belowListPrice(belowListPercent.value)
 );
+/**
+ * The "X% below list price" sentence around its number, so a router can write the number alone
+ * (WS-2095). Off a customer's price the number is `0` and the line hidden. A message whose text
+ * does not contain the number as digits leaves it whole, with an empty number part.
+ */
+const belowListParts = computed(() => {
+  const percent = belowListPercent.value ?? 0;
+  const text = messages.value.belowListPrice(percent);
+  const digits = String(percent);
+  const at = text.indexOf(digits);
+  return at < 0
+    ? { before: text, number: '', after: '' }
+    : { before: text.slice(0, at), number: digits, after: text.slice(at + digits.length) };
+});
+const showsBelowList = computed(() => belowListText.value !== '' || stableCustomer.value);
 
 /** Spec "Price" → Anatomy, part 4: "$5.10 / 100 g" — the formatted per-unit amount plus
  * `messages.perUnit`'s separator and the caller's own `per` text, rendered verbatim. */
@@ -316,6 +386,7 @@ const yourPriceClass = computed(() => [
   'eldra:text-price-secondary eldra:text-muted',
   SECTION,
   dim.value,
+  customerOnlyClass.value,
   props.classes?.yourPrice,
 ]);
 
@@ -324,6 +395,7 @@ const listPriceClass = computed(() => [
   'eldra:text-price-secondary eldra:text-muted eldra:line-through eldra:decoration-1',
   SECTION,
   dim.value,
+  customerOnlyClass.value,
   props.classes?.listPrice,
 ]);
 
@@ -332,6 +404,7 @@ const belowListClass = computed(() => [
   'eldra:text-price-unit eldra:text-muted eldra:basis-full',
   SECTION,
   dim.value,
+  customerOnlyClass.value,
   props.classes?.belowList,
 ]);
 
@@ -351,6 +424,12 @@ const unitClass = computed(() => [
 ]);
 
 const srTextClass = computed(() => ['eldra:sr-only', saleOnlyClass.value, props.classes?.srText]);
+/** The list price's hidden label, hidden with the customer parts. */
+const srTextCustomerClass = computed(() => [
+  'eldra:sr-only',
+  customerOnlyClass.value,
+  props.classes?.srText,
+]);
 
 /**
  * The two elements the fade plays on: an inner span per money value (`ValueText`), carrying
@@ -445,8 +524,10 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
     -->
     <span v-if="loading" data-part="skeleton" :class="skeletonClass" aria-hidden="true" />
     <template v-else>
-      <template v-if="isMember"
-        ><span data-part="yourPrice" :class="yourPriceClass">{{ yourPriceText }}</span
+      <template v-if="showsCustomer"
+        ><span data-part="yourPrice" :class="yourPriceClass" v-bind="customerLive">{{
+          yourPriceText
+        }}</span
         >{{ ' ' }}</template
       ><template v-if="from"
         ><span data-part="from" :class="fromClass">{{ fromLabel }}</span
@@ -470,19 +551,29 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
             :class="compareAtValueClass"
             :text="formattedCompareAt"
             v-bind="compareAtLive" /></s></template
-      ><template v-if="isMember"
-        >{{ ' ' }}<span data-part="srText" :class="srTextClass">{{ listPriceLabel }}</span
+      ><template v-if="showsCustomer"
         >{{ ' '
-        }}<s data-part="listPrice" :class="listPriceClass"
+        }}<span data-part="srText" :class="srTextCustomerClass" v-bind="customerLive">{{
+          listPriceLabel
+        }}</span
+        >{{ ' '
+        }}<s data-part="listPrice" :class="listPriceClass" v-bind="customerLive"
           ><ValueText
             data-part="listPriceValue"
             :class="listPriceValueClass"
-            :text="formattedListPrice" /></s></template
+            :text="formattedListPrice"
+            v-bind="listPriceLive" /></s></template
       ><span v-if="isRevalidating" data-part="spinner" :class="spinnerClass" aria-hidden="true"
         ><Spinner class="eldra:absolute eldra:start-[0.25em] eldra:top-0 eldra:size-[1em]" /></span
-      ><template v-if="belowListText"
+      ><template v-if="showsBelowList"
         >{{ ' '
-        }}<span data-part="belowList" :class="belowListClass">{{ belowListText }}</span></template
+        }}<span data-part="belowList" :class="belowListClass" v-bind="belowListLive"
+          >{{ belowListParts.before
+          }}<span data-part="belowListPercent" v-bind="belowListPercentLive">{{
+            belowListParts.number
+          }}</span
+          >{{ belowListParts.after }}</span
+        ></template
       ><template v-if="unitPrice"
         >{{ ' ' }}<span data-part="unit" :class="unitClass">{{ formattedUnitLine }}</span></template
       >
