@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.48](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.47...ui-v0.3.48) (2026-12-15)
+
+
+### Features
+
+* **ui:** show a signed-in customer's price as "Your price" beside the struck list price (WS-2066) ([#308](https://github.com/eldra-is/headless-kit/issues/308)) ([01480d9](https://github.com/eldra-is/headless-kit/commit/01480d99fb34e2066a6bab01c5370f2c4e25c0b1))
+
 ## [0.3.47](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.46...ui-v0.3.47) (2026-12-14)
 
 
