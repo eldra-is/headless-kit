@@ -10,7 +10,8 @@ import { useStorefront } from '../composables/useStorefront';
  *
  * What it draws: the photo with a "New" (white) or "Sale" (accent) chip top-left and a "+ Add" pill
  * bottom-right on it; under the photo the title and the price on one row (price right) once the
- * block is wider than 760px, stacked on a phone; the maker in muted text; then a plain row of
+ * block is wider than 760px, stacked on a phone, and always stacked for a signed-in customer's
+ * "Your price" (WS-2096: beside the title it is as wide as the card and squeezes the title out); the maker in muted text; then a plain row of
  * colour dots. No rating and no stock line. On a phone the pill is a round "+" alone, still named
  * "Add <title> to cart". The title is not underlined until hover.
  *
@@ -34,14 +35,18 @@ export const PRODUCT_CARD_CLASSES: Partial<Record<ProductCardPart, string>> = {
   soldOutBadge: 'rounded-[0.25rem] text-xs font-bold tracking-[0.04em]',
   body:
     '[grid-area:2/1] mt-3 grid grid-cols-1 content-start gap-0 ' +
-    '@min-[47.5625rem]:grid-cols-[minmax(0,1fr)_auto] @min-[47.5625rem]:items-baseline @min-[47.5625rem]:gap-x-3',
+    '@min-[47.5625rem]:grid-cols-[minmax(0,1fr)_auto] @min-[47.5625rem]:items-baseline @min-[47.5625rem]:gap-x-3 ' +
+    // A customer's price shown ("Your price" not hidden by its live marker): one column (WS-2096).
+    '@min-[47.5625rem]:has-[[data-part=yourPrice]:not([data-eldra-on-customer-price=false])]:grid-cols-1',
   title: 'leading-[1.35] tracking-normal',
   link:
     'no-underline hover:underline hover:decoration-1 hover:decoration-current ' +
     'hover:underline-offset-[0.2em]',
-  price: 'whitespace-nowrap [&>[data-part=root]]:text-base',
-  vendor: 'mt-1 text-sm leading-[1.6] tracking-normal @min-[47.5625rem]:col-span-2',
-  swatches: 'mt-3 @min-[47.5625rem]:col-span-2',
+  price:
+    'whitespace-nowrap [&>[data-part=root]]:text-base ' +
+    'has-[[data-part=yourPrice]:not([data-eldra-on-customer-price=false])]:whitespace-normal',
+  vendor: 'mt-1 text-sm leading-[1.6] tracking-normal @min-[47.5625rem]:col-span-full',
+  swatches: 'mt-3 @min-[47.5625rem]:col-span-full',
   quickAdd:
     '[grid-area:1/1] z-10 m-3 mt-0 self-end justify-self-end w-auto h-10 min-h-10 gap-1.5 [&_svg]:size-4 ' +
     'rounded-full border-0 bg-background px-3.5 text-sm font-semibold text-text ' +
