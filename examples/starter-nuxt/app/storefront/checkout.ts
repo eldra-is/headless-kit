@@ -7,11 +7,15 @@ import { withCheckoutHandoff } from '@eldrajs/sdk';
  */
 export interface CheckoutHandoff {
   /**
-   * Whether the page already knows someone is signed in. Asked synchronously at the click, so a
-   * guest's click is never held back: it stays the plain link it always was.
+   * Whether someone may be signed in: the page knows they are, or does not know yet (the session
+   * read has not answered, or failed). Asked synchronously at the click, so a known guest's click is
+   * never held back: it stays the plain link it always was.
    */
   signedIn(): boolean;
-  /** A handoff code for the cart the checkout link points at, or `null` to go as a guest. */
+  /**
+   * A handoff code for the cart the checkout link points at, or `null` to go as a guest. Reads the
+   * session first when the page does not know it yet.
+   */
   code(signal: AbortSignal): Promise<string | null>;
 }
 

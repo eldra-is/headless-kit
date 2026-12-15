@@ -1390,7 +1390,10 @@ function createGatewayCartOps(
   client: EldraClient,
   requestedCurrency: () => string | undefined,
   checkoutLocale: () => string | undefined = () => undefined,
-  account?: Pick<StorefrontAccount, 'session' | 'checkoutHandoff'>
+  account?: Pick<
+    StorefrontAccount,
+    'available' | 'signInUnavailable' | 'session' | 'loadSession' | 'checkoutHandoff'
+  >
 ): CartOps {
   const session = createCartSession();
   const tokens = createCartAccessTokens();
@@ -1539,12 +1542,21 @@ function createGatewayCartOps(
       checkoutUrl.value = null;
     },
     // A signed-in shopper's code is for the cart the link points at: `remember()` clears the link
-    // whenever the cart changes, so a link on screen is always this cart's.
+    // whenever the cart changes, so a link on screen is always this cart's. While the session is not
+    // known (its read has not answered, or failed), the click waits for a read rather than sending a
+    // signed-in shopper to the checkout as a guest, who is then refused their own cart (WS-2103).
     ...(account
       ? {
           checkoutHandoff: {
-            signedIn: () => account.session.value?.signedIn === true,
-            code: async (signal) => (cartId ? account.checkoutHandoff(cartId, { signal }) : null),
+            signedIn: () =>
+              account.available &&
+              !account.signInUnavailable.value &&
+              account.session.value?.signedIn !== false,
+            code: async (signal) => {
+              const session = account.session.value ?? (await account.loadSession());
+              if (session?.signedIn !== true || !cartId) return null;
+              return account.checkoutHandoff(cartId, { signal });
+            },
           } satisfies CheckoutHandoff,
         }
       : {}),

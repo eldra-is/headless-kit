@@ -141,6 +141,106 @@ describe('Check out on the gateway storefront', () => {
     expect(calls.map((call) => call.url)).toEqual(['/_eldra/account/session']);
   });
 
+  /**
+   * The session read is answered by `answers`, one per read, each held until `release` is called with
+   * its index; the handoff answers at once.
+   */
+  function stubHeldSessionReads(answers: Array<{ status: number; body: unknown }>) {
+    const calls: string[] = [];
+    const gates = answers.map(() => {
+      let open!: () => void;
+      const opened = new Promise<void>((resolve) => {
+        open = resolve;
+      });
+      return { open, opened };
+    });
+    let read = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        const json = (body: unknown, status = 200) =>
+          new Response(JSON.stringify(body), {
+            status,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        if (url === '/_eldra/account/session') {
+          const index = read++;
+          const answer = answers[index] ?? { status: 200, body: { signedIn: false } };
+          await gates[index]?.opened;
+          return json(answer.body, answer.status);
+        }
+        if (url === '/_eldra/account/handoff') {
+          return json({ code: 'h-abc', expiresAt: '2026-12-11T12:01:00Z' });
+        }
+        return json({}, 404);
+      })
+    );
+    return { calls, release: (index: number) => gates[index]?.open() };
+  }
+
+  const SIGNED_IN = {
+    status: 200,
+    body: { signedIn: true, user: { email: 'a@example.is' }, customers: [] },
+  };
+
+  it('signs in a shopper who clicks before the session read has answered (WS-2103)', async () => {
+    const stub = stubHeldSessionReads([SIGNED_IN]);
+    const storefront = createGatewayStorefront(client(), {
+      route: route(),
+      account: { available: true },
+    });
+    await vi.waitFor(() => expect(storefront.cart.checkoutUrl.value).toBe(PLAIN));
+    expect(storefront.account.session.value).toBeNull();
+
+    const event = click();
+    expect(storefront.cart.goToCheckout(event)).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+    stub.release(0);
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(`${PLAIN}&h=h-abc`));
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the session again at the click when the page’s read failed (WS-2103)', async () => {
+    const stub = stubHeldSessionReads([{ status: 502, body: {} }, SIGNED_IN]);
+    stub.release(0);
+    stub.release(1);
+    const storefront = createGatewayStorefront(client(), {
+      route: route(),
+      account: { available: true },
+    });
+    await vi.waitFor(() => expect(storefront.cart.checkoutUrl.value).toBe(PLAIN));
+    await vi.waitFor(() => expect(stub.calls).toContain('/_eldra/account/session'));
+    // The page's own read fails; nothing reads again until the click.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const readsBefore = stub.calls.filter((url) => url === '/_eldra/account/session').length;
+    expect(storefront.account.session.value).toBeNull();
+
+    expect(storefront.cart.goToCheckout(click())).toBe(true);
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(`${PLAIN}&h=h-abc`));
+    expect(stub.calls.filter((url) => url === '/_eldra/account/session').length).toBe(
+      readsBefore + 1
+    );
+  });
+
+  it('sends a guest who clicks before the read has answered on the plain link (WS-2103)', async () => {
+    const stub = stubHeldSessionReads([{ status: 200, body: { signedIn: false } }]);
+    const storefront = createGatewayStorefront(client(), {
+      route: route(),
+      account: { available: true },
+    });
+    await vi.waitFor(() => expect(storefront.cart.checkoutUrl.value).toBe(PLAIN));
+
+    expect(storefront.cart.goToCheckout(click())).toBe(true);
+    stub.release(0);
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(PLAIN));
+    expect(stub.calls).not.toContain('/_eldra/account/handoff');
+  });
+
   it('reads no session and leaves every click to the link on a site that signs nobody in', async () => {
     const calls = stubSessionRoutes(true);
     const storefront = createGatewayStorefront(client(), { route: route() });
