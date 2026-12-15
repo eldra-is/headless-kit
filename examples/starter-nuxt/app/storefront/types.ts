@@ -223,6 +223,19 @@ export interface StorefrontProductVariant {
   soldInCurrency?: boolean;
   /** `variantStock`'s four states for this variant: `out` for an unpublished one. */
   stock: 'in' | 'low' | 'out' | 'preorder';
+  /**
+   * What the buy box resolves the shopper's selection to (WS-2067). Absent from a source that cannot
+   * say which option values a variant has; the buy box then works per option value, as it did.
+   */
+  id?: string;
+  /** The variant's value per option: keyed by `StorefrontProductOption.name`, valued by a value's `value`. */
+  options?: Record<string, string>;
+  /** Published, and in stock or open to back-order: what an add of this variant needs. */
+  buyable?: boolean;
+  /** Real units on hand, or `null` when the store does not count them. */
+  inventory?: number | null;
+  /** A signed-in customer's list price, above `price` (WS-2066). Major units. */
+  listPrice?: number;
 }
 
 /**

@@ -77,6 +77,7 @@ import { useWishlist } from '../../app/composables/useWishlist';
 import { useStorefrontFeedback } from '../../app/composables/useStorefrontFeedback';
 import { CART_ADD_TOAST_ID, isOutOfStock, WISHLIST_TOAST_ID } from '../../app/storefront/feedback';
 import { roundMoney, useMoney } from '../../app/storefront/money';
+import type { StorefrontPrice, StorefrontProductVariant } from '../../app/storefront/types';
 import { I18nT, useI18n } from 'vue-i18n';
 import {
   currencyTextAttributes,
@@ -91,6 +92,12 @@ import { isInternalHref, safeHref } from '../../app/utils/links';
 import Gallery from './parts/Gallery.vue';
 import StickyBuyBar from './parts/StickyBuyBar.vue';
 import { deriveStockLine, type LowStockThreshold } from './stock';
+import {
+  findVariant,
+  otherValueAvailable,
+  valueAvailable,
+  type SelectableVariant,
+} from './selection';
 import { specsFromBody, type TabSpec } from './specs';
 
 interface PerkItem {
@@ -296,9 +303,7 @@ const showRating = computed(
 const money = useMoney();
 
 const formattedPrice = computed(() =>
-  product.value === null
-    ? ''
-    : money.format(product.value.price.amount, product.value.price.currency)
+  shownPrice.value === null ? '' : money.format(shownPrice.value.amount, shownPrice.value.currency)
 );
 
 /**
@@ -385,8 +390,8 @@ const rendersNotSold = computed(() => notSold.value || soldMarked.value);
  *  typed in.' Only a real sale counts — a `compareAt` at or below the current price is ignored, the
  *  same rule `Price`'s own sale state applies. */
 const saving = computed<string | null>(() => {
-  const price = product.value?.price;
-  if (price === undefined) return null;
+  const price = shownPrice.value;
+  if (price === null) return null;
   // A signed-in customer's own price is never a sale (WS-2066): `Price` shows it as "Your price".
   if (price.listPrice != null && price.listPrice > price.amount) return null;
   const compareAt = price.compareAt ?? null;
@@ -413,8 +418,8 @@ const savingSale = computed(() =>
 );
 const savingMarked = computed(() => Object.keys(savingSale.value).length > 0);
 const savingLive = computed(() => {
-  const price = product.value?.price;
-  if (product.value === null || price === undefined) return {};
+  const price = shownPrice.value;
+  if (product.value === null || price === null) return {};
   const compareAt = price.compareAt ?? price.amount;
   return money.live(
     { kind: 'product', id: product.value.productId, field: 'saving' },
@@ -427,7 +432,47 @@ const savingLive = computed(() => {
 /* Options and the selected variant                                          */
 /* ------------------------------------------------------------------------- */
 
-const options = computed(() => product.value?.options ?? []);
+/** The product's options as the read answered them: what the selection is seeded from. */
+const baseOptions = computed(() => product.value?.options ?? []);
+const optionNames = computed(() => baseOptions.value.map((option) => option.name));
+
+/**
+ * **The variants a selection resolves against** (WS-2067): every variant the read could name the
+ * option values of, narrowed to those sold in the page's currency when any are (as the read's own
+ * `priced` set is). Empty from a source that does not say which values a variant has, and then the
+ * page works per option value, as it always did.
+ */
+const selectable = computed<Array<SelectableVariant & StorefrontProductVariant>>(() => {
+  const all = product.value?.variants ?? [];
+  if (all.length === 0) return [];
+  const named = all.filter(
+    (variant): variant is StorefrontProductVariant & SelectableVariant =>
+      typeof variant.id === 'string' &&
+      variant.id !== '' &&
+      variant.options !== undefined &&
+      typeof variant.buyable === 'boolean'
+  );
+  if (named.length !== all.length) return [];
+  const sold = named.filter((variant) => variant.soldInCurrency !== false);
+  return sold.length > 0 ? sold : named;
+});
+const byCombination = computed(() => selectable.value.length > 0);
+
+/**
+ * The options as the pickers draw them: a value is available when it can be bought **together with
+ * the values chosen before it** (`selection.ts`), so a sold-out colour crosses out every size.
+ */
+const options = computed(() => {
+  if (!byCombination.value) return baseOptions.value;
+  const names = optionNames.value;
+  return baseOptions.value.map((option, index) => ({
+    ...option,
+    values: option.values.map((value) => ({
+      ...value,
+      available: valueAvailable(selectable.value, names, index, value.value, selection.value),
+    })),
+  }));
+});
 
 /**
  * **Which option's legend row the "Size guide" link sits beside — one row, ever.**
@@ -459,10 +504,18 @@ const selection = ref<Record<string, string>>({});
  * changes, never on every render, so a shopper's own choice survives an unrelated re-render.
  */
 watch(
-  options,
+  baseOptions,
   (next) => {
+    // The variant the read opens on is the first buyable one (`gateway.ts`), so its own values are
+    // a combination that can be bought, which each option's first available value need not be.
+    const opening = selectable.value.find((variant) => variant.id === product.value?.variantId);
     const seeded: Record<string, string> = {};
     for (const option of next) {
+      const own = opening?.options[option.name];
+      if (own !== undefined && option.values.some((value) => value.value === own)) {
+        seeded[option.name] = own;
+        continue;
+      }
       const first = option.values.find((value) => value.available) ?? option.values[0];
       if (first !== undefined) seeded[option.name] = first.value;
     }
@@ -483,9 +536,44 @@ const variantLabel = computed(() =>
     .map((value) => value!.label)
     .join(' / ')
 );
-const variantAvailable = computed(() =>
-  selectedValues.value.every((value) => value === undefined || value.available)
+/** The variant the shopper has picked, when the read names its variants' values. */
+const selectedVariant = computed(() =>
+  byCombination.value
+    ? findVariant(selectable.value, optionNames.value, selection.value)
+    : undefined
 );
+/** Whether the picked variant is the one the read priced the product and its live values by. */
+const pickedIsOwn = computed(
+  () => !byCombination.value || selectedVariant.value?.id === product.value?.variantId
+);
+const variantAvailable = computed(() =>
+  byCombination.value
+    ? (selectedVariant.value?.buyable ?? false)
+    : selectedValues.value.every((value) => value === undefined || value.available)
+);
+/** The variant an add or a back-in-stock sign-up is for: the picked one, else the read's own. */
+const chosenVariantId = computed(() => selectedVariant.value?.id ?? product.value?.variantId ?? '');
+
+/**
+ * **The price of what the shopper picked.** The product's own `price` is its opening variant's, and
+ * the one live values keep current (including a signed-in customer's own price), so it stands for
+ * every variant that costs the same in the read. Only a variant the read prices differently shows
+ * its own amounts.
+ */
+const shownPrice = computed<StorefrontPrice | null>(() => {
+  const own = product.value?.price ?? null;
+  const picked = selectedVariant.value;
+  if (own === null || picked === undefined || pickedIsOwn.value) return own;
+  const opening = selectable.value.find((variant) => variant.id === product.value?.variantId);
+  if (opening !== undefined && opening.price === picked.price) return own;
+  return {
+    amount: picked.price,
+    compareAt: picked.compareAt,
+    ...(picked.listPrice === undefined ? {} : { listPrice: picked.listPrice }),
+    ...(picked.currency === undefined ? {} : { currency: picked.currency }),
+    ...(picked.soldInCurrency === undefined ? {} : { soldInCurrency: picked.soldInCurrency }),
+  };
+});
 
 /* ------------------------------------------------------------------------- */
 /* Stock                                                                     */
@@ -518,8 +606,18 @@ watch([() => productResult.data.value, variantLabel], () => {
  */
 const stockLine = computed(() =>
   deriveStockLine({
-    stock: refusedForStock.value ? 'out' : (product.value?.stock ?? 'in'),
-    inventory: product.value?.inventory ?? null,
+    stock: refusedForStock.value
+      ? 'out'
+      : pickedIsOwn.value
+        ? (product.value?.stock ?? 'in')
+        : (selectedVariant.value?.stock ?? 'out'),
+    inventory:
+      pickedIsOwn.value && (product.value?.inventory ?? null) !== null
+        ? (product.value?.inventory ?? null)
+        : (selectedVariant.value?.inventory ?? null),
+    othersAvailable: byCombination.value
+      ? otherValueAvailable(selectable.value, optionNames.value, selection.value)
+      : undefined,
     variantAvailable: variantAvailable.value,
     variantLabel: variantLabel.value,
     threshold: threshold.value,
@@ -567,10 +665,14 @@ const buyStart = computed<FormValues>(() => ({
 const buyForm = ref<{
   form: { values: FormValues; setFieldValue(path: string, value: unknown): void };
 } | null>(null);
-/** The page changed a value the form holds (a new product's selection, a clamped quantity). */
+/**
+ * The page changed a value the form holds (a new product's selection, a clamped quantity), or the
+ * form has just mounted: a picker field starts on its first available value, so the page's own
+ * opening selection (the read's variant, WS-2067) is written once the form is there to take it.
+ */
 watch(
-  buyStart,
-  (next) => {
+  [buyStart, buyForm],
+  ([next]) => {
     const form = buyForm.value?.form;
     if (!form) return;
     for (const [path, value] of Object.entries(next)) {
@@ -730,11 +832,11 @@ async function primaryAction(): Promise<void> {
   // Both ids, because the backend resolves the pair (`app/storefront/cart.ts`'s `CartAddInput`). A
   // product read that answered no buyable variant has nothing to add — `mapProductDetails` leaves
   // `variantId` empty rather than inventing one from the product's own id.
-  if (buyable === null || buyable.variantId === '') return;
+  if (buyable === null || chosenVariantId.value === '') return;
   const cart = storefront.cart;
   const failure = await cart.add({
     productId: buyable.productId,
-    variantId: buyable.variantId,
+    variantId: chosenVariantId.value,
     quantity: quantity.value,
   });
 
@@ -784,8 +886,8 @@ async function submitNotify(values: FormValues): Promise<void> {
   if (notifySubmitting.value) return;
   const email = String(values.email ?? '').trim();
   notifyRefusal.value = {};
-  const variantId = product.value?.variantId;
-  if (variantId === undefined || variantId === '') return;
+  const variantId = chosenVariantId.value;
+  if (variantId === '') return;
   notifySubmitting.value = true;
   const ack = await storefront.catalog.notifyBackInStock({ email, variantId });
   notifySubmitting.value = false;
@@ -919,18 +1021,18 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 v-if="rendersSold"
                 v-bind="soldTrueLive"
                 :hidden="soldMarked && notSold"
-                :amount="money.minor(product.price.amount, product.price.currency)"
+                :amount="money.minor(shownPrice!.amount, shownPrice!.currency)"
                 :compare-at="
-                  product.price.compareAt == null
+                  shownPrice!.compareAt == null
                     ? null
-                    : money.minor(product.price.compareAt, product.price.currency)
+                    : money.minor(shownPrice!.compareAt, shownPrice!.currency)
                 "
                 :list-price="
-                  product.price.listPrice == null
+                  shownPrice!.listPrice == null
                     ? null
-                    : money.minor(product.price.listPrice, product.price.currency)
+                    : money.minor(shownPrice!.listPrice, shownPrice!.currency)
                 "
-                :currency="product.price.currency"
+                :currency="shownPrice!.currency"
                 :revalidating="priceRevalidating"
                 :classes="{ current: 'text-[1.5rem] font-semibold' }"
                 :live-id="product.productId"
@@ -1020,7 +1122,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :revalidating="stockRevalidating"
                 :class="stockClass"
                 :classes="STOCK_CLASSES"
-                :live-id="product.variantId"
+                :live-id="chosenVariantId"
                 live-kind="variant"
               />
               <span
