@@ -14,6 +14,7 @@ const eldra = useEldraScope();
 
 const props = withDefaults(defineProps<PriceProps>(), {
   compareAt: undefined,
+  listPrice: undefined,
   currency: undefined,
   locale: undefined,
   size: 'md',
@@ -85,7 +86,27 @@ const currency = computed(() => {
  * `compareAt > amount`; otherwise it is ignored." A `compareAt` equal to or below `amount` is not
  * a sale — a store correcting a price upward must not render a struck-through "discount".
  */
-const isSale = computed(() => props.compareAt != null && props.compareAt > props.amount);
+/**
+ * A signed-in customer's own price below the list price (`PriceProps.listPrice`, WS-2066). It is
+ * not a sale and outranks one: a customer's price is no reduction from a prior price, so the sale
+ * colour, labels and compare-at stay off while it shows.
+ */
+const isMember = computed(() => props.listPrice != null && props.listPrice > props.amount);
+
+const isSale = computed(
+  () => !isMember.value && props.compareAt != null && props.compareAt > props.amount
+);
+
+/**
+ * How far below the list price, a whole percent rounded **down** so the claim is never larger than
+ * the truth; `null` below 1%, where the line is left out.
+ */
+const belowListPercent = computed(() => {
+  if (!isMember.value) return null;
+  const list = props.listPrice as number;
+  const percent = Math.floor(((list - props.amount) / list) * 100);
+  return percent >= 1 ? percent : null;
+});
 
 /**
  * Amounts arrive in minor units (spec "Price" → Properties, `amount` row: "in minor units
@@ -205,6 +226,14 @@ const formattedCurrent = computed(() => formatAmount(props.amount));
 const formattedCompareAt = computed(() =>
   props.compareAt != null ? formatAmount(props.compareAt) : ''
 );
+const formattedListPrice = computed(() =>
+  isMember.value ? formatAmount(props.listPrice as number) : ''
+);
+const yourPriceText = computed(() => messages.value.yourPrice);
+const listPriceLabel = computed(() => messages.value.listPrice);
+const belowListText = computed(() =>
+  belowListPercent.value === null ? '' : messages.value.belowListPrice(belowListPercent.value)
+);
 
 /** Spec "Price" → Anatomy, part 4: "$5.10 / 100 g" — the formatted per-unit amount plus
  * `messages.perUnit`'s separator and the caller's own `per` text, rendered verbatim. */
@@ -282,6 +311,30 @@ const compareAtClass = computed(() => [
   props.classes?.compareAt,
 ]);
 
+/** The customer state's visible "Your price" label: muted, like "From". */
+const yourPriceClass = computed(() => [
+  'eldra:text-price-secondary eldra:text-muted',
+  SECTION,
+  dim.value,
+  props.classes?.yourPrice,
+]);
+
+/** The list price beside "Your price": struck through and muted, exactly as a compare-at. */
+const listPriceClass = computed(() => [
+  'eldra:text-price-secondary eldra:text-muted eldra:line-through eldra:decoration-1',
+  SECTION,
+  dim.value,
+  props.classes?.listPrice,
+]);
+
+/** "X% below list price", on a line of its own like the unit price. */
+const belowListClass = computed(() => [
+  'eldra:text-price-unit eldra:text-muted eldra:basis-full',
+  SECTION,
+  dim.value,
+  props.classes?.belowList,
+]);
+
 /** Spec "Price" → States, "From / unit" row: label `muted`. */
 const fromClass = computed(() => [
   'eldra:text-price-secondary eldra:text-muted',
@@ -310,6 +363,7 @@ const srTextClass = computed(() => ['eldra:sr-only', saleOnlyClass.value, props.
  */
 const currentValueClass = computed(() => props.classes?.currentValue);
 const compareAtValueClass = computed(() => props.classes?.compareAtValue);
+const listPriceValueClass = computed(() => props.classes?.listPriceValue);
 
 /**
  * Spec "Price" → States, Loading row: "text skeleton (`surface-strong`) at 35% width" — every
@@ -391,7 +445,10 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
     -->
     <span v-if="loading" data-part="skeleton" :class="skeletonClass" aria-hidden="true" />
     <template v-else>
-      <template v-if="from"
+      <template v-if="isMember"
+        ><span data-part="yourPrice" :class="yourPriceClass">{{ yourPriceText }}</span
+        >{{ ' ' }}</template
+      ><template v-if="from"
         ><span data-part="from" :class="fromClass">{{ fromLabel }}</span
         >{{ ' ' }}</template
       ><template v-if="showsSale"
@@ -413,8 +470,19 @@ const srStatusText = computed(() => (isRevalidating.value ? messages.value.updat
             :class="compareAtValueClass"
             :text="formattedCompareAt"
             v-bind="compareAtLive" /></s></template
+      ><template v-if="isMember"
+        >{{ ' ' }}<span data-part="srText" :class="srTextClass">{{ listPriceLabel }}</span
+        >{{ ' '
+        }}<s data-part="listPrice" :class="listPriceClass"
+          ><ValueText
+            data-part="listPriceValue"
+            :class="listPriceValueClass"
+            :text="formattedListPrice" /></s></template
       ><span v-if="isRevalidating" data-part="spinner" :class="spinnerClass" aria-hidden="true"
         ><Spinner class="eldra:absolute eldra:start-[0.25em] eldra:top-0 eldra:size-[1em]" /></span
+      ><template v-if="belowListText"
+        >{{ ' '
+        }}<span data-part="belowList" :class="belowListClass">{{ belowListText }}</span></template
       ><template v-if="unitPrice"
         >{{ ' ' }}<span data-part="unit" :class="unitClass">{{ formattedUnitLine }}</span></template
       >

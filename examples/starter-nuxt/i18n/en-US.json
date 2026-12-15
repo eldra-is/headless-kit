@@ -633,6 +633,8 @@
     "salePrice": "Sale price",
     "regularPrice": "Regular price",
     "from": "From",
+    "yourPrice": "Your price",
+    "listPrice": "List price",
     "updatingPrice": "Updating price",
     "updatingStock": "Updating stock",
     "noReviews": "No reviews yet",

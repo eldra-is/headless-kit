@@ -251,6 +251,21 @@ describe('applyVolatileSnapshots', () => {
   });
 });
 
+describe('applyVolatileSnapshots — a signed-in customer’s list price (WS-2066)', () => {
+  it('takes a list price, keeps the item when it did not move, and drops one the refresh no longer has', () => {
+    const member = snapshot({ price: { amount: 80, compareAt: null, listPrice: 96 } });
+    const [signedIn] = applyVolatileSnapshots([listItem()], [member]);
+    expect(signedIn!.price).toEqual({ amount: 80, compareAt: null, listPrice: 96 });
+    const [same] = applyVolatileSnapshots([signedIn!], [member]);
+    expect(same).toBe(signedIn);
+    const [signedOut] = applyVolatileSnapshots(
+      [signedIn!],
+      [snapshot({ price: { amount: 96, compareAt: null } })]
+    );
+    expect(signedOut!.price).toEqual({ amount: 96, compareAt: null });
+  });
+});
+
 describe('chunkIds', () => {
   const ids = (count: number): string[] =>
     Array.from({ length: count }, (_unused, index) => `id-${index + 1}`);

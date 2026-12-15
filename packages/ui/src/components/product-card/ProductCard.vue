@@ -95,7 +95,9 @@ const badgeKind = computed(() => (isSoldOut.value ? null : (props.product.badge?
  * equal/lower) `compareAt`.
  */
 const discountPercent = computed(() => {
-  const { amount, compareAt } = props.product.price;
+  const { amount, compareAt, listPrice } = props.product.price;
+  // A signed-in customer's own price is never a sale (`Price`'s `listPrice`, WS-2066): no badge.
+  if (listPrice != null && listPrice > amount) return 0;
   if (compareAt == null || compareAt <= amount) return 0;
   return Math.round(((compareAt - amount) / compareAt) * 100);
 });
@@ -532,6 +534,7 @@ const skeletonClass = computed(() => [
           :hidden="stableSold && !soldIn"
           :amount="product.price.amount"
           :compare-at="product.price.compareAt"
+          :list-price="product.price.listPrice"
           :from="product.price.from"
           size="sm"
           :currency="currency"

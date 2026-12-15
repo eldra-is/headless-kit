@@ -56,6 +56,13 @@ export interface StorefrontPrice {
   amount: number;
   /** Major units. Sale styling/badge only apply when this is greater than `amount`. */
   compareAt?: number | null;
+  /**
+   * Major units. A signed-in customer's list price (WS-2066): the platform answers it beside a
+   * customer's own price from a price list. Greater than `amount`, the price reads "Your price"
+   * with this struck through and "X% below list price"; never a sale. Absent for every visitor
+   * without a customer price, and never baked into a prerendered page.
+   */
+  listPrice?: number | null;
   /** "From $X" for a product whose variants span more than one price. */
   from?: boolean;
   /** The currency `amount` is in. Absent: the store's own (`StorefrontCommerce.currency`). */

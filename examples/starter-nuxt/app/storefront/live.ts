@@ -41,6 +41,11 @@ export interface LiveProductValues {
   compareAt?: number | null;
   minPrice: number;
   maxPrice: number;
+  /**
+   * A signed-in customer's list price (WS-2066): the public price of the variant `minPrice` came
+   * from, sent only in the customer's price context and only when above it.
+   */
+  listPrice?: number;
   available: boolean;
   currency: string;
 }
@@ -49,6 +54,8 @@ export interface LiveProductValues {
 export interface LiveVariantValues {
   price: number;
   compareAt?: number | null;
+  /** A signed-in customer's list price, above `price` (WS-2066). */
+  listPrice?: number;
   available: boolean;
   stock: LiveStockState;
   currency: string;
@@ -102,6 +109,8 @@ function productValues(raw: unknown, fallback: string): LiveProductValues | null
   return {
     ...(isAmount(raw.price) ? { price: raw.price } : {}),
     compareAt: isAmount(raw.compareAt) ? raw.compareAt : null,
+    // An unreadable list price is left out, never the price: the visitor still sees what they pay.
+    ...(isAmount(raw.listPrice) ? { listPrice: raw.listPrice } : {}),
     minPrice: raw.minPrice,
     maxPrice: raw.maxPrice,
     available: raw.available,
@@ -117,6 +126,7 @@ function variantValues(raw: unknown, fallback: string): LiveVariantValues | null
   return {
     price: raw.price,
     compareAt: isAmount(raw.compareAt) ? raw.compareAt : null,
+    ...(isAmount(raw.listPrice) ? { listPrice: raw.listPrice } : {}),
     available: raw.available,
     stock: raw.stock as LiveStockState,
     currency: isCode(raw.currency) ? raw.currency : fallback,
@@ -276,6 +286,11 @@ export interface LiveOverlay<T> {
  * `state: false` swaps the money alone and keeps every item's `available` and `stock` as they are:
  * what a hydrating page renders, because the router changed only the state markers' attributes,
  * never what that state draws (WS-1725).
+ *
+ * A signed-in customer's `listPrice` (WS-2066) goes with the state, not the money: the router
+ * writes no "Your price" into the page it serves (a prerendered page is the public one), so the
+ * hydrating render keeps the item's own, and the customer state is drawn right after. A product
+ * page takes its variant's when that variant is what the amount is, else the product's.
  */
 export function applyLiveValues<T>(
   data: T,
@@ -306,12 +321,22 @@ export function applyLiveValues<T>(
     if (!sameCurrency && detail && Array.isArray((item as { variants?: unknown }).variants)) {
       covered = false;
     }
+    const listMinor =
+      variant !== undefined && variant.price === minor && variant.currency === record.currency
+        ? variant.listPrice
+        : record.listPrice;
+    const listPrice = !withState
+      ? (item.price?.listPrice ?? null)
+      : listMinor === undefined
+        ? null
+        : liveMajor(listMinor, record.currency);
     const amounts = {
       amount: liveMajor(minor, record.currency),
       compareAt:
         record.compareAt === null || record.compareAt === undefined
           ? null
           : liveMajor(record.compareAt, record.currency),
+      ...(listPrice === null ? {} : { listPrice }),
     };
     // Not sold in the answer's currency: the store's own price stands in, and says so, as a read
     // in that currency would (`gateway.ts`'s `currencyFields`).
@@ -320,7 +345,7 @@ export function applyLiveValues<T>(
       sameCurrency && !notSold
         ? // Spelled exactly as the page spells it, so only the amounts can count as a change.
           {
-            ...(item.price ?? {}),
+            ...withoutListPrice(item.price),
             ...amounts,
           }
         : {
@@ -350,6 +375,13 @@ export function applyLiveValues<T>(
     hasPriceFacet(next) &&
     priceIn(next) !== live.currency;
   return { data: next, covered: covered && !moved };
+}
+
+/** The page's price without its list price, which `amounts` says (or leaves out) itself. */
+function withoutListPrice(price: StorefrontPrice | null | undefined): Partial<StorefrontPrice> {
+  if (!price) return {};
+  const { listPrice: _shown, ...rest } = price;
+  return rest;
 }
 
 function hasPriceFacet(data: unknown): boolean {

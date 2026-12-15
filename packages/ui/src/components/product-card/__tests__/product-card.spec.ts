@@ -1025,3 +1025,24 @@ describe('ProductCard — a page written in another currency (WS-1943)', () => {
     wrapper.unmount();
   });
 });
+
+describe("ProductCard — a customer's own price (WS-2066)", () => {
+  it('shows "Your price" with the list price struck through, and no sale badge', () => {
+    const product: ProductCardProduct = {
+      ...PRODUCT,
+      // A compare-at too, to prove the customer state outranks a sale.
+      price: { amount: 3840, compareAt: 4800, listPrice: 4800 },
+      badge: { variant: 'sale' },
+    };
+    const wrapper = mountWith(ProductCard, {
+      props: { product, currency: 'USD', locale: 'en-US' },
+    });
+    const price = wrapper.get('[data-part="price"]');
+    expect(price.get('[data-part="yourPrice"]').text()).toBe('Your price');
+    expect(price.get('[data-part="listPrice"]').text()).toBe('$48.00');
+    expect(price.get('[data-part="belowList"]').text()).toBe('20% below list price');
+    expect(wrapper.find('[data-part="badges"] [data-part="root"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('−');
+    wrapper.unmount();
+  });
+});

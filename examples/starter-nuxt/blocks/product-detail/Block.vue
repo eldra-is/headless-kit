@@ -387,6 +387,8 @@ const rendersNotSold = computed(() => notSold.value || soldMarked.value);
 const saving = computed<string | null>(() => {
   const price = product.value?.price;
   if (price === undefined) return null;
+  // A signed-in customer's own price is never a sale (WS-2066): `Price` shows it as "Your price".
+  if (price.listPrice != null && price.listPrice > price.amount) return null;
   const compareAt = price.compareAt ?? null;
   if (compareAt === null || compareAt <= price.amount) return null;
   return money.format(roundMoney(compareAt - price.amount), price.currency);
@@ -922,6 +924,11 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                   product.price.compareAt == null
                     ? null
                     : money.minor(product.price.compareAt, product.price.currency)
+                "
+                :list-price="
+                  product.price.listPrice == null
+                    ? null
+                    : money.minor(product.price.listPrice, product.price.currency)
                 "
                 :currency="product.price.currency"
                 :revalidating="priceRevalidating"

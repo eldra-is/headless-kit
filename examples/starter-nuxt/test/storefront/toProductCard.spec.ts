@@ -75,6 +75,12 @@ describe('toProductCard', () => {
     expect(card.price).toEqual({ amount: 9600, compareAt: 12800, from: true });
   });
 
+  it('converts a signed-in customer’s list price, and makes no sale of it (WS-2066)', () => {
+    const card = expectCard(plainItem({ price: { amount: 80, listPrice: 96 } }));
+    expect(card.price).toEqual({ amount: 8000, listPrice: 9600 });
+    expect(card.badge).toBeNull();
+  });
+
   it('leaves a missing compareAt missing rather than converting it to 0', () => {
     expect(expectCard(baseItem({ price: { amount: 96 } })).price.compareAt).toBeUndefined();
     expect(expectCard(baseItem({ price: { amount: 96, compareAt: null } })).price.compareAt).toBe(

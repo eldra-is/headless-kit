@@ -291,6 +291,18 @@ export const enUS = {
    */
   from: 'From',
   /**
+   * A `Price`'s visible label before a signed-in customer's own price, when it is below the list
+   * price (`PriceProps.listPrice`, WS-2066). Never a sale's wording.
+   */
+  yourPrice: 'Your price',
+  /** A `Price`'s visually hidden label before the struck-through list price beside "Your price". */
+  listPrice: 'List price',
+  /**
+   * A `Price`'s line under a customer's own price: how far below the list price it is, a whole
+   * percent rounded down. Never a bare "−X%" or a sale badge.
+   */
+  belowListPrice: (percent: number) => `${percent}% below list price`,
+  /**
    * A `Price`'s unit-price line (spec "Price" → Anatomy, part 4): "$6.00 / 100 g" — this is the
    * separator and unit half, appended after the formatted per-unit amount.
    */

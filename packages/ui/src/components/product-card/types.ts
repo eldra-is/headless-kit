@@ -34,8 +34,10 @@ export interface ProductCardProduct {
   /** `null`/omitted renders `Image`'s own live "No image" placeholder at the same ratio. */
   featuredImage?: ImageMedia | null;
   /** `Price`'s own inputs, in minor units. Sale styling and the sale badge's percentage both
-   * derive from `compareAt > amount` — see `ProductCard.vue`'s `discountPercent`. */
-  price: { amount: number; compareAt?: number | null; from?: boolean };
+   * derive from `compareAt > amount` — see `ProductCard.vue`'s `discountPercent`. `listPrice` is a
+   * signed-in customer's list price (`Price`'s own prop, WS-2066): above `amount`, the card shows
+   * "Your price" with it struck through, and no sale badge. */
+  price: { amount: number; compareAt?: number | null; from?: boolean; listPrice?: number | null };
   /** `null`/omitted hides `Rating` regardless of `showRating` — spec: "Hide when the store has
    * no reviews at all." */
   rating?: { value: number; count: number } | null;

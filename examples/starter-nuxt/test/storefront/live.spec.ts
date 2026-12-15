@@ -132,6 +132,60 @@ describe('applyLiveValues — minor units to the storefront’s major units', ()
     expect(next.inventory).toBe(4);
   });
 
+  it('gives a signed-in customer’s list price with the state, never while the app hydrates (WS-2066)', () => {
+    const live = liveData('ISK', {
+      product: {
+        'p-1': {
+          minPrice: 4000,
+          maxPrice: 6000,
+          listPrice: 5000,
+          available: true,
+          currency: 'ISK',
+        },
+      },
+      variant: {
+        'v-1': { price: 4000, listPrice: 4800, available: true, stock: 'in', currency: 'ISK' },
+      },
+    });
+    const grid = applyLiveValues([card('p-1', 5000)], live, 'ISK').data;
+    expect(grid[0]!.price).toEqual({ amount: 4000, compareAt: null, from: false, listPrice: 5000 });
+    // A product page whose amount is its variant’s takes the variant’s list price.
+    expect(applyLiveValues(detail(5000), live, 'ISK').data.price.listPrice).toBe(4800);
+    // Hydrating renders what the router served: the public page, with no list price.
+    const hydrating = applyLiveValues([card('p-1', 5000)], live, 'ISK', { state: false }).data;
+    expect(hydrating[0]!.price).toEqual({ amount: 4000, compareAt: null, from: false });
+    // Public values again (signed out): the list price the page showed goes.
+    const pub = liveData('ISK', {
+      product: { 'p-1': { minPrice: 5000, maxPrice: 6000, available: true, currency: 'ISK' } },
+    });
+    const after = applyLiveValues(grid, pub, 'ISK').data;
+    expect(after[0]!.price).toEqual({ amount: 5000, compareAt: null, from: false });
+    // A list price that is not an amount is left out; the price is still read.
+    const odd = parseLiveData({
+      gen: 1,
+      currency: 'ISK',
+      values: {
+        product: {
+          'p-1': {
+            minPrice: 4000,
+            maxPrice: 4000,
+            listPrice: '5000',
+            available: true,
+            currency: 'ISK',
+          },
+        },
+        variant: {},
+      },
+    })!;
+    expect(odd.values.product['p-1']).toEqual({
+      compareAt: null,
+      minPrice: 4000,
+      maxPrice: 4000,
+      available: true,
+      currency: 'ISK',
+    });
+  });
+
   it('moves a price the build wrote in the store’s currency into the visitor’s, keeping `from`', () => {
     const live = liveData('EUR', {
       product: {
