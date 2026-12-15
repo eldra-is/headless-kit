@@ -77,6 +77,12 @@ export interface LiveData {
    * the edge did not answer is absent (or `null`): the storefront reads it as before.
    */
   lists?: Record<string, LiveListPrice>;
+  /**
+   * `true` when the router wrote a signed-in customer's price parts into the page it served ("Your
+   * price", the list price, "X% below list price", WS-2095), so the hydrating render draws them too.
+   * Absent from an older router, which wrote none: the customer state is then drawn after hydration.
+   */
+  customerPrices?: boolean;
 }
 
 export interface LiveListPrice {
@@ -186,6 +192,7 @@ export function parseLiveData(raw: unknown): LiveData | null {
       variant: recordsOf(raw.values.variant, variantValues, currency),
     },
     ...(lists === undefined ? {} : { lists }),
+    ...(raw.customerPrices === true ? { customerPrices: true } : {}),
   };
 }
 
@@ -287,8 +294,9 @@ export interface LiveOverlay<T> {
  * what a hydrating page renders, because the router changed only the state markers' attributes,
  * never what that state draws (WS-1725).
  *
- * A signed-in customer's `listPrice` (WS-2066) goes with the state, not the money: the router
- * writes no "Your price" into the page it serves (a prerendered page is the public one), so the
+ * A signed-in customer's `listPrice` (WS-2066) goes with the money when the router wrote the
+ * customer's price parts into the page (`LiveData.customerPrices`, WS-2095), so hydration renders
+ * "Your price" as served. From an older router, which wrote none, it goes with the state: the
  * hydrating render keeps the item's own, and the customer state is drawn right after. A product
  * page takes its variant's when that variant is what the amount is, else the product's.
  */
@@ -325,11 +333,12 @@ export function applyLiveValues<T>(
       variant !== undefined && variant.price === minor && variant.currency === record.currency
         ? variant.listPrice
         : record.listPrice;
-    const listPrice = !withState
-      ? (item.price?.listPrice ?? null)
-      : listMinor === undefined
-        ? null
-        : liveMajor(listMinor, record.currency);
+    const listPrice =
+      !withState && live.customerPrices !== true
+        ? (item.price?.listPrice ?? null)
+        : listMinor === undefined
+          ? null
+          : liveMajor(listMinor, record.currency);
     const amounts = {
       amount: liveMajor(minor, record.currency),
       compareAt:

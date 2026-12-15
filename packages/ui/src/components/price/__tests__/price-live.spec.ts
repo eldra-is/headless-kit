@@ -114,6 +114,52 @@ describe('Price — live value markers', () => {
     expect(current.attributes('data-eldra-narrow')).toBe('');
   });
 
+  it("renders a customer's price parts in every state, hidden until a router turns them on (WS-2095)", () => {
+    const plain = mountWith(Price, {
+      props: { amount: 6950, currency: 'ISK', locale: 'is-IS', liveId: 'p1' },
+    });
+    const yourPrice = plain.get('[data-part="yourPrice"]');
+    expect(yourPrice.attributes()).toMatchObject({
+      'data-eldra-customer-price': 'product:p1:price',
+      'data-eldra-on-customer-price': 'false',
+    });
+    expect(yourPrice.classes()).toContain('eldra:data-[eldra-on-customer-price=false]:hidden');
+    expect(yourPrice.text()).toBe('Your price');
+    expect(plain.get('[data-part="listPrice"]').attributes('data-eldra-on-customer-price')).toBe(
+      'false'
+    );
+    const listValue = plain.get('[data-part="listPriceValue"]');
+    expect(listValue.attributes('data-eldra-live')).toBe('product:p1:listPrice');
+    expect(listValue.attributes('data-eldra-minor')).toBe('6950');
+    const below = plain.get('[data-part="belowList"]');
+    expect(below.attributes()).toMatchObject({
+      'data-eldra-below-list': 'product:p1:price',
+      'data-eldra-on-customer-price': 'false',
+    });
+    const percent = plain.get('[data-part="belowListPercent"]');
+    expect(percent.attributes('data-eldra-below-list-percent')).toBe('product:p1:price');
+    expect(below.text()).toBe('0% below list price');
+
+    const member = mountWith(Price, {
+      props: { amount: 6950, listPrice: 13900, currency: 'ISK', locale: 'is-IS', liveId: 'p1' },
+    });
+    expect(member.get('[data-part="yourPrice"]').attributes('data-eldra-on-customer-price')).toBe(
+      'true'
+    );
+    expect(member.get('[data-part="listPriceValue"]').attributes('data-eldra-minor')).toBe('13900');
+    expect(member.get('[data-part="belowList"]').attributes('data-eldra-on-customer-price')).toBe(
+      'true'
+    );
+    expect(member.get('[data-part="belowListPercent"]').text()).toBe('50');
+    expect(member.get('[data-part="belowList"]').text()).toBe('50% below list price');
+  });
+
+  it('leaves the customer parts out of a price with no live id', () => {
+    const plain = mountWith(Price, { props: { amount: 6950, currency: 'ISK', locale: 'is-IS' } });
+    expect(plain.find('[data-part="yourPrice"]').exists()).toBe(false);
+    expect(plain.find('[data-part="belowList"]').exists()).toBe(false);
+  });
+
   it('renders the sale parts in every state, hidden by the sale attribute when not on sale (WS-1943)', () => {
     const plain = mountWith(Price, {
       props: { amount: 4800, from: true, currency: 'ISK', locale: 'en-US', liveId: 'p1' },
@@ -127,8 +173,8 @@ describe('Price — live value markers', () => {
     expect(plain.get('[data-part="compareAtValue"]').attributes('data-eldra-live')).toBe(
       'product:p1:compareAt'
     );
-    expect(plain.findAll('[data-part="srText"]')).toHaveLength(2);
-    for (const label of plain.findAll('[data-part="srText"]')) {
+    expect(plain.findAll('[data-part="srText"][data-eldra-sale]')).toHaveLength(2);
+    for (const label of plain.findAll('[data-part="srText"][data-eldra-sale]')) {
       expect(label.attributes('data-eldra-on-sale')).toBe('false');
     }
     expect(plain.get('[data-part="current"]').attributes('data-eldra-on-sale')).toBe('false');
