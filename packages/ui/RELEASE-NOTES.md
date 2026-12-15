@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.49](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.48...ui-v0.3.49) (2026-12-15)
+
+
+### Bug Fixes
+
+* **ui,sdk,starter:** WS-2095 WS-2096 a customer's price arrives in the page, and stacks under the card title ([#311](https://github.com/eldra-is/headless-kit/issues/311)) ([62fafcc](https://github.com/eldra-is/headless-kit/commit/62fafcca9091992e4c3dc6ec22d61443880f7ff3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.22
+
 ## [0.3.48](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.47...ui-v0.3.48) (2026-12-15)
 
 

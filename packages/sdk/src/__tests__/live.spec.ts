@@ -5,6 +5,11 @@ import {
   currencySentencesJson,
   currencyTextAttributes,
   formatLiveMoney,
+  liveBelowListAttributes,
+  liveBelowListPercent,
+  liveBelowListPercentAttributes,
+  liveCustomerPrice,
+  liveCustomerPriceAttributes,
   liveMarker,
   liveMoneyAttributes,
   liveOnSale,
@@ -318,5 +323,56 @@ describe('collectLiveIds — listings (WS-2046)', () => {
         '/catalog/v1/products/list?categoryId=a&categoryId=b',
       ],
     });
+  });
+});
+
+describe("a signed-in customer's price in the served page (WS-2095)", () => {
+  const id = '31ac6c7f-b217-4dfb-80af-588a6ef3ae3a';
+
+  it('is a customer price only when the list price is above the price it compares', () => {
+    expect(liveCustomerPrice({ price: 6950, listPrice: 13900 }, 'price')).toBe(true);
+    expect(liveCustomerPrice({ minPrice: 6950, listPrice: 13900 }, 'minPrice')).toBe(true);
+    expect(liveCustomerPrice({ price: 6950, listPrice: 6950 }, 'price')).toBe(false);
+    expect(liveCustomerPrice({ price: 6950 }, 'price')).toBe(false);
+    expect(liveCustomerPrice({ price: 6950, listPrice: null }, 'price')).toBe(false);
+  });
+
+  it('rounds the percentage below list down and leaves out less than 1%', () => {
+    expect(liveBelowListPercent({ price: 6950, listPrice: 13900 }, 'price')).toBe(50);
+    expect(liveBelowListPercent({ price: 2001, listPrice: 3000 }, 'price')).toBe(33);
+    expect(liveBelowListPercent({ price: 9950, listPrice: 10000 }, 'price')).toBeNull();
+    expect(liveBelowListPercent({ price: 6950 }, 'price')).toBeNull();
+  });
+
+  it('marks the parts, and nothing for an id outside the grammar', () => {
+    expect(liveCustomerPriceAttributes({ kind: 'product', id, field: 'price', on: false })).toEqual(
+      {
+        'data-eldra-customer-price': `product:${id}:price`,
+        'data-eldra-on-customer-price': 'false',
+      }
+    );
+    expect(liveBelowListAttributes({ kind: 'variant', id, field: 'price', on: true })).toEqual({
+      'data-eldra-below-list': `variant:${id}:price`,
+      'data-eldra-on-customer-price': 'true',
+    });
+    expect(liveBelowListPercentAttributes({ kind: 'product', id, field: 'minPrice' })).toEqual({
+      'data-eldra-below-list-percent': `product:${id}:minPrice`,
+    });
+    expect(
+      liveCustomerPriceAttributes({ kind: 'product', id: 'a:b', field: 'price', on: true })
+    ).toEqual({});
+  });
+
+  it('takes the list price as a money field', () => {
+    expect(parseLiveMarker(`product:${id}:listPrice`)).toEqual({
+      kind: 'product',
+      id,
+      field: 'listPrice',
+    });
+  });
+
+  it('collects the ids the customer-price parts name', () => {
+    const html = `<span data-eldra-customer-price="product:${id}:price" data-eldra-on-customer-price="false">Your price</span>`;
+    expect(collectLiveIds(html).product).toEqual([id]);
   });
 });
