@@ -1938,3 +1938,95 @@ describe('Product detail — a page written in another currency (WS-1943)', () =
     expect(wrapper.findAll('[data-eldra-product-actions] button[type="submit"]')).toHaveLength(1);
   });
 });
+
+/**
+ * WS-2067: a product read that names each variant's option values. Moss is sold out in every size,
+ * XL in every colour, and Charcoal in L alone; Clay costs more than the rest.
+ */
+describe('Product detail: the picked combination', () => {
+  const COLOURS = ['oat', 'charcoal', 'clay', 'moss'];
+  const SIZES = ['xs', 's', 'm', 'l', 'xl'];
+  const variants: NonNullable<StorefrontProduct['variants']> = COLOURS.flatMap((colour) =>
+    SIZES.map((size) => {
+      const buyable =
+        colour !== 'moss' && size !== 'xl' && !(colour === 'charcoal' && size === 'l');
+      return {
+        sku: `${colour}-${size}`,
+        barcode: null,
+        price: colour === 'clay' ? 110 : 96,
+        compareAt: null,
+        stock: buyable ? ('in' as const) : ('out' as const),
+        id: `merino-crew-sweater::${colour}::${size}`,
+        options: { colour, size },
+        buyable,
+        inventory: null,
+      };
+    })
+  );
+  const withVariants = () => storefrontWith({ variants });
+
+  /** A value's label by its exact name, so "M" never finds "Moss". */
+  function labelNamed(wrapper: Wrapper, name: string) {
+    return wrapper.findAll('label').find((candidate) => {
+      const text = candidate.text().trim();
+      return text === name || text.startsWith(`${name},`);
+    })!;
+  }
+  function pick(wrapper: Wrapper, name: string) {
+    return labelNamed(wrapper, name).get<HTMLInputElement>('input[type="radio"]');
+  }
+  function soldOutLabel(wrapper: Wrapper, name: string): boolean {
+    return labelNamed(wrapper, name).text().includes(', sold out');
+  }
+
+  it('opens on the variant the read opens on', async () => {
+    const wrapper = await mountReady(mock, { storefront: withVariants() });
+    expect(pick(wrapper, 'Oat').element.checked).toBe(true);
+    expect(pick(wrapper, 'M').element.checked).toBe(true);
+  });
+
+  it('crosses out every size of a colour sold out in all of them, and claims no other size', async () => {
+    const wrapper = await mountReady(mock, { storefront: withVariants() });
+    await pick(wrapper, 'Moss').setValue();
+    await nextTick();
+    for (const size of ['XS', 'S', 'M', 'L', 'XL']) expect(soldOutLabel(wrapper, size)).toBe(true);
+    expect(statusLine(wrapper).text()).toContain('Sold out in Moss / M');
+    expect(statusLine(wrapper).text()).toContain('We restock knitwear every 6 to 8 weeks.');
+    expect(statusLine(wrapper).text()).not.toContain('Other sizes are in stock');
+  });
+
+  it('reads a sold-out combination as sold out even when each value sells elsewhere', async () => {
+    const wrapper = await mountReady(mock, { storefront: withVariants() });
+    await pick(wrapper, 'Charcoal').setValue();
+    await pick(wrapper, 'L').setValue();
+    await nextTick();
+    expect(soldOutLabel(wrapper, 'L')).toBe(true);
+    expect(soldOutLabel(wrapper, 'S')).toBe(false);
+    expect(statusLine(wrapper).text()).toContain('Sold out in Charcoal / L');
+    expect(statusLine(wrapper).text()).toContain('Other sizes are in stock');
+    expect(addToCart(wrapper).text()).toContain('Notify me');
+  });
+
+  it('adds the variant the shopper picked, not the one the page opened on', async () => {
+    const storefront = withVariants();
+    const add = vi.spyOn(storefront.cart, 'add');
+    const wrapper = await mountReady(mock, { storefront });
+    await pick(wrapper, 'Charcoal').setValue();
+    await pick(wrapper, 'S').setValue();
+    await nextTick();
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(add).toHaveBeenCalledOnce();
+    expect(add.mock.calls[0]![0]).toMatchObject({
+      variantId: 'merino-crew-sweater::charcoal::s',
+    });
+  });
+
+  it('shows the price of a variant the read prices differently', async () => {
+    const wrapper = await mountReady(mock, { storefront: withVariants() });
+    expect(addToCart(wrapper).text()).toContain('$96.00');
+    await pick(wrapper, 'Clay').setValue();
+    await nextTick();
+    expect(addToCart(wrapper).text()).toContain('$110.00');
+  });
+});

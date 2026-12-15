@@ -437,6 +437,7 @@
     "backorderShips": "Back-order: ships by {date}",
     "backorderPending": "Back-order: made to order",
     "restockNote": "Other sizes are in stock. We restock knitwear every 6 to 8 weeks.",
+    "restockNoteOnly": "We restock knitwear every 6 to 8 weeks.",
     "backorderNote": "Order now and we reserve one from the next batch. You can cancel any time before it ships.",
     "notifyTitle": "Email me when it’s back",
     "notifyEmail": "Email address",

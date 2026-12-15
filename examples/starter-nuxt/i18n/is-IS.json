@@ -437,6 +437,7 @@
     "backorderShips": "Forpöntun: sent fyrir {date}",
     "backorderPending": "Forpöntun: framleitt eftir ósk",
     "restockNote": "Aðrar stærðir eru til. Við fáum prjónavörur á 6 til 8 vikna fresti.",
+    "restockNoteOnly": "Við fáum prjónavörur á 6 til 8 vikna fresti.",
     "backorderNote": "Pantaðu núna og við tökum eitt frá úr næstu sendingu. Þú getur hætt við hvenær sem er áður en þetta er sent.",
     "notifyTitle": "Senda mér póst þegar þetta kemur aftur",
     "notifyEmail": "Netfang",

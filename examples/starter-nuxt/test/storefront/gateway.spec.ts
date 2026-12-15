@@ -1649,6 +1649,27 @@ describe('createGatewayStorefront', () => {
       expect(requests).toEqual([[{ variantId: 'var-m' }, { variantId: 'var-l' }]]);
     });
 
+    it("names each variant's option values, whether it can be bought and its units (WS-2067)", async () => {
+      const { client } = productClient({
+        items: [
+          { variantId: 'var-m', available: false, allowBackorder: false, availableQuantity: 0 },
+          { variantId: 'var-l', available: true, allowBackorder: false, availableQuantity: 9 },
+        ],
+      });
+      const product = await read(client);
+      expect(
+        product?.variants?.map(({ id, options, buyable, inventory }) => ({
+          id,
+          options,
+          buyable,
+          inventory,
+        }))
+      ).toEqual([
+        { id: 'var-m', options: { size: 'm' }, buyable: false, inventory: 0 },
+        { id: 'var-l', options: { size: 'l' }, buyable: true, inventory: 9 },
+      ]);
+    });
+
     it('keeps the first in-stock variant as the one to buy', async () => {
       const { client } = productClient({
         items: [

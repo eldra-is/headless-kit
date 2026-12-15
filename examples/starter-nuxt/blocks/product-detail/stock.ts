@@ -35,6 +35,12 @@ export interface StockLineInput {
   threshold: LowStockThreshold;
   /** The date the next batch ships, for the back-order line (`StorefrontProduct.shipsBy`). */
   shipsBy?: string | null;
+  /**
+   * Whether another value of the last option (another size) can be bought with the rest of the
+   * selection (WS-2067). `false` drops "Other sizes are in stock" from the sold-out note; absent
+   * from a page that cannot tell, which keeps the note as it was.
+   */
+  othersAvailable?: boolean;
 }
 
 export interface StockLine {
@@ -99,7 +105,7 @@ export function deriveStockLine(input: StockLineInput): StockLine {
       level: 'out',
       key: named ? 'product.soldOutIn' : 'product.soldOut',
       params: named ? { variant: variantLabel } : undefined,
-      noteKey: 'product.restockNote',
+      noteKey: input.othersAvailable === false ? 'product.restockNoteOnly' : 'product.restockNote',
       max: 1,
     };
   }

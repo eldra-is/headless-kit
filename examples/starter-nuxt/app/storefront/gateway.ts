@@ -551,6 +551,28 @@ function variantBuyable(variant: RawProductVariant, stock: StockByVariant | null
   return known === undefined || known.available || known.allowBackorder;
 }
 
+/**
+ * A variant's value per option, keyed and valued as `StorefrontProductOption` spells them (the
+ * option's and the value's `key`), so the buy box can match the shopper's selection against it.
+ */
+function variantOptions(
+  variant: RawProductVariant,
+  options: readonly RawProductOption[]
+): Record<string, string> {
+  const byValueId = new Map<string, { option: string; value: string }>();
+  for (const option of options) {
+    for (const value of option.values ?? []) {
+      byValueId.set(value.id, { option: option.key, value: value.key });
+    }
+  }
+  const chosen: Record<string, string> = {};
+  for (const ov of variant.optionValues ?? []) {
+    const known = byValueId.get(ov.optionValueId);
+    if (known !== undefined) chosen[known.option] = known.value;
+  }
+  return chosen;
+}
+
 /** The units on hand the page may show, or `null` when the store does not count them. */
 function unitsOf(answer: RawStockAvailability | undefined): number | null {
   if (answer === undefined || answer.tracked === false) return null;
@@ -679,6 +701,8 @@ function mapProductDetails(
     stock: variantStock(firstAvailable, stock),
     // Each variant's own price and stock state, for the page's structured data: the same
     // `variantStock` rule the buy box's line uses, so the markup and the page cannot disagree.
+    // And, for the buy box (WS-2067), each variant's id, its value per option and whether it can be
+    // bought, so the page adds, prices and marks availability for the combination the shopper picked.
     variants: variants.map((variant) => ({
       sku: variant.sku,
       barcode: variant.barcode ?? null,
@@ -686,6 +710,11 @@ function mapProductDetails(
       compareAt: variant.compareAtPrice ?? null,
       ...currencyFields(variant),
       stock: variantStock(variant, stock),
+      id: variant.id,
+      options: variantOptions(variant, raw.options ?? []),
+      buyable: variantBuyable(variant, stock),
+      inventory: unitsOf(stock?.get(variant.id)),
+      ...listPriceField(variant.listPrice, variant.price),
     })),
     available: raw.status === 'ACTIVE',
     productId: raw.id,
