@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.36](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.35...theme-cli-v0.2.36) (2026-12-16)
+
+
+### Bug Fixes
+
+* **starter:** WS-2103 a signed-in shopper reaches checkout signed in, not as a guest ([#313](https://github.com/eldra-is/headless-kit/issues/313)) ([eab543e](https://github.com/eldra-is/headless-kit/commit/eab543e4e0274b53a9ae7850a21fa1b1c88dd13d))
+* **theme-vue,starter:** WS-2104 a tab open across a deploy reloads instead of showing a 500 ([#315](https://github.com/eldra-is/headless-kit/issues/315)) ([c3a6da7](https://github.com/eldra-is/headless-kit/commit/c3a6da7b916c875890b295a128cdab166437e632))
+
 ## [0.2.35](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.34...theme-cli-v0.2.35) (2026-12-14)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.16](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.15...theme-vue-v0.2.16) (2026-12-16)
+
+
+### Bug Fixes
+
+* **theme-vue,starter:** WS-2104 a tab open across a deploy reloads instead of showing a 500 ([#315](https://github.com/eldra-is/headless-kit/issues/315)) ([c3a6da7](https://github.com/eldra-is/headless-kit/commit/c3a6da7b916c875890b295a128cdab166437e632))
+
 ## [0.2.15](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.14...theme-vue-v0.2.15) (2026-12-13)
 
 
