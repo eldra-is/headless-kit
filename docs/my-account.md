@@ -228,13 +228,15 @@ location.assign(code ? withCheckoutHandoff(plain, code) : plain); // …#t=…&h
 - **The plain link still works.** A guest, a visitor without JavaScript, and a middle or modified
   click (a new tab) go to the checkout exactly as before, as a guest.
 
-The starter's Check out is a real `<a href>` to the plain link. A plain left click by a shopper the
-page already knows is signed in is taken over: it asks for a code and goes to the link with it, or to
-the plain link when there is no code, the call fails or it takes more than five seconds. One code is
-asked for at a time, so a double click goes once. Every other click is the link's own. Blocks call
-`useStorefront().cart.goToCheckout(event)` (`app/storefront/checkout.ts`); the storefront reads the
-session once per page load where the site signs anyone in (below), so it knows by the time of the
-click.
+The starter's Check out is a real `<a href>` to the plain link. A plain left click by a shopper who
+may be signed in is taken over: it asks for a code and goes to the link with it, or to the plain link
+when there is no code, the call fails or it takes more than five seconds. One code is asked for at a
+time, so a double click goes once. Every other click is the link's own. Blocks call
+`useStorefront().cart.goToCheckout(event)` (`app/storefront/checkout.ts`). The storefront reads the
+session once per page load where the site signs anyone in (below); a click before that read has
+answered, or after it failed, waits for a read within the same five seconds rather than going as a
+guest, because a guest is refused a cart that is the account's. Only a shopper the page knows is
+signed out, or a site that signs nobody in, follows the plain link at once.
 
 ### Favourites and the cart at sign-in
 
