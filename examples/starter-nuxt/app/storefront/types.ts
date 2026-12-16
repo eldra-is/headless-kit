@@ -543,6 +543,9 @@ export interface StorefrontCartLine {
   max: number | null;
   /** `false`: no price in the cart's currency; the line is left out of the totals until removed. */
   soldInCurrency?: boolean;
+  /** Major units, one unit. A signed-in customer's line priced below the list price carries the
+   *  list price, which the cart strikes through beside the line total; absent otherwise. */
+  listPrice?: number;
 }
 
 export interface StorefrontCartTotals {
