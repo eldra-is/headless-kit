@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.31](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.30...theme-nuxt-v0.5.31) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-vue bumped to 0.2.16
+
 ## [0.5.30](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.29...theme-nuxt-v0.5.30) (2026-12-15)
 
 
