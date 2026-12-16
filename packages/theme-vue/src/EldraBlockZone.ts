@@ -35,7 +35,15 @@ export function getBlockComponent(apiId: string): Component | null {
   if (importer === undefined) return null;
   let component = componentCache.get(apiId);
   if (component === undefined) {
-    component = defineAsyncComponent(async () => (await importer()).default);
+    component = defineAsyncComponent(async () => {
+      const loaded = (await importer()) as { default?: Component } | undefined;
+      // Vite's preload helper resolves nothing for a chunk a deploy removed once its preload error was
+      // cancelled; fail as a failed import, which chunk-reload handling recognises (WS-2104).
+      if (loaded?.default === undefined) {
+        throw new Error(`Failed to fetch dynamically imported module: block "${apiId}"`);
+      }
+      return loaded.default;
+    });
     componentCache.set(apiId, component);
   }
   return component;

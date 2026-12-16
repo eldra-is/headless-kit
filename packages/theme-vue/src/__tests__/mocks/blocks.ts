@@ -13,6 +13,8 @@ import type { EntryDoc } from '@eldrajs/theme-core';
  * When EldraLayout omits an empty slot, the fallback renders.
  */
 export default {
+  // A chunk a deploy removed, as Vite's preload helper answers it once its error was cancelled.
+  stale: async () => undefined,
   hero: async () => ({
     default: defineComponent({
       props: { entry: { type: Object as PropType<EntryDoc>, required: true } },

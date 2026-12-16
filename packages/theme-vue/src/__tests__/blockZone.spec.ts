@@ -56,4 +56,19 @@ describe('EldraBlockZone', () => {
     expect(marker.attributes('style')).toContain('display: none');
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('not-in-theme'));
   });
+
+  it('fails a block whose import resolved to nothing as a failed import naming it (WS-2104)', async () => {
+    const errors: unknown[] = [];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mount(EldraBlockZone, {
+      props: { blocks: [{ id: 'b7', schemaApiId: 'stale', data: {} }] },
+      global: { config: { errorHandler: (error) => void errors.push(error) } },
+    });
+    await flushPromises();
+    warn.mockRestore();
+    expect(errors).toHaveLength(1);
+    expect(String((errors[0] as Error).message)).toMatch(
+      /^Failed to fetch dynamically imported module: block "stale"/
+    );
+  });
 });

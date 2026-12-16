@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isChunkError, shouldReload } from '../app/utils/chunkReload';
+import { cancelIfReloading, isChunkError, shouldReload } from '../app/utils/chunkReload';
 
 describe('chunk reload', () => {
   it('recognises the browsers’ messages for a chunk that is gone', () => {
@@ -16,5 +16,19 @@ describe('chunk reload', () => {
     expect(shouldReload(1_000, null)).toBe(true);
     expect(shouldReload(10_000, 1_000)).toBe(false);
     expect(shouldReload(40_000, 1_000)).toBe(true);
+  });
+
+  // Vite's preload helper swallows the failed import when its event is cancelled and the import
+  // resolves to nothing, so the event is cancelled only when the page is reloading away (WS-2104).
+  it('cancels the preload error only when it reloads the page', () => {
+    const event = () => new Event('vite:preloadError', { cancelable: true });
+
+    const reloading = event();
+    cancelIfReloading(reloading, () => true);
+    expect(reloading.defaultPrevented).toBe(true);
+
+    const notReloading = event();
+    cancelIfReloading(notReloading, () => false);
+    expect(notReloading.defaultPrevented).toBe(false);
   });
 });
