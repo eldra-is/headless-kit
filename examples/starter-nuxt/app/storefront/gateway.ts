@@ -359,6 +359,8 @@ interface RawCartItem {
   quantity: number;
   thumbnail?: { assetId: string; url: string };
   soldInCurrency?: boolean;
+  /** A customer-priced line's list price for one unit, only above `price` (web contract 6.55.0). */
+  listPrice?: number;
   optionSnapshots?: Array<{ optionName?: string; optionValueName?: string }> | null;
 }
 
@@ -757,6 +759,9 @@ function mapCartLine(raw: RawCartItem): StorefrontCartLine {
     image: raw.thumbnail ? { src: raw.thumbnail.url, alt: raw.title } : null,
     max: null,
     ...(raw.soldInCurrency === false ? { soldInCurrency: false } : {}),
+    ...(typeof raw.listPrice === 'number' && raw.listPrice > raw.price
+      ? { listPrice: raw.listPrice }
+      : {}),
   };
 }
 

@@ -42,6 +42,10 @@ prerender them; render signed-in pages dynamically with `no-store` too.
 
 ## Cart binding
 
+A bound cart's line carries `listPrice` (6.55.0), the list price of one unit, when the customer's
+`price` is below it, so the cart can strike it through; it is absent otherwise, and no total reads
+it. The starter strikes it beside the line total (`blocks/cart/parts/CartLines.vue`).
+
 A write with a signed-in token binds an unbound cart to that customer, reprices every line and
 drops the cart's discount code. A cart a signed-in buyer creates is bound from the start. Every
 cart answer, a guest's too, is `Cache-Control: private, no-store`.

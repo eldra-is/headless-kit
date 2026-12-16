@@ -80,6 +80,15 @@ const rootEl = ref<HTMLElement | null>(null);
  *  line, so every stepper and line total reads busy while any update is in flight. */
 const busy = computed(() => (cart.pending.value ? 'true' : undefined));
 
+/** A customer-priced line strikes its list price through and nothing more: the row has no room
+ *  for the visible "Your price" label or the "below list price" line, so the label stays for screen
+ *  readers only and the line is not drawn. */
+const LIST_PRICE_CLASSES = { yourPrice: 'sr-only', belowList: 'hidden' };
+
+function listTotal(line: StorefrontCartLine): number | undefined {
+  return line.listPrice === undefined ? undefined : money.minor(line.listPrice * line.quantity);
+}
+
 function hrefFor(line: StorefrontCartLine): string | null {
   return safeHref(line.url);
 }
@@ -229,7 +238,9 @@ const STEPPER_CLASSES = {
           <Price
             v-if="line.soldInCurrency !== false"
             :amount="money.minor(line.lineTotal)"
+            :list-price="listTotal(line)"
             class="inline"
+            :classes="LIST_PRICE_CLASSES"
           />
         </div>
 
