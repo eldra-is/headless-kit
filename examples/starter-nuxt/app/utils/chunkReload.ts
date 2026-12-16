@@ -9,3 +9,12 @@ export function isChunkError(error: unknown): boolean {
 export function shouldReload(now: number, lastReloadAt: number | null, windowMs = 30_000): boolean {
   return lastReloadAt === null || now - lastReloadAt > windowMs;
 }
+
+/**
+ * Cancels Vite's `vite:preloadError` only when `reload` reloads the page. Cancelling makes Vite's
+ * preload helper swallow the failed import and resolve nothing, which is harmless only when the page
+ * is leaving; otherwise the import must fail as an import (WS-2104).
+ */
+export function cancelIfReloading(event: Event, reload: () => boolean): void {
+  if (reload()) event.preventDefault();
+}

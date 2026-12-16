@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- A block whose import resolves to nothing (a chunk a deploy removed, once Vite's preload error was cancelled) now fails as a failed dynamic import naming the block (`Failed to fetch dynamically imported module: block "hero"`) instead of a TypeError reading `.default` of undefined, so chunk-reload handling recognises it (WS-2104).
 - `useEldraListingArrival()` (WS-2020): a listing's side of arriving at a prerendered page with a listing query, for Vue. Once mounted it takes the page's mark (`@eldrajs/theme-core/listing-query`) and holds `arriving` until the listing calls `end()`; it is false during a server render and the hydrating first render.
 - An `EldraPriceResolver` may answer `{ text, attrs }` (`RichTextPriceText`, re-exported, WS-1943): `EldraRichText` writes the price on a `<span>` with those attributes (`data-*` and `hidden`), the way a page a site router writes in the visitor's currency marks it with `data-eldra-by-currency`.
 - `provideEldraPrices(resolve)` / `useEldraPrices()` (`ELDRA_PRICE_KEY`): `EldraRichText` writes a rich-text `price` node with the provided resolver and hides the paragraph holding one it cannot write (WS-1474).
