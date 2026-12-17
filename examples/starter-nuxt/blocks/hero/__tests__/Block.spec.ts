@@ -56,6 +56,25 @@ describe('hero block', () => {
     }
   );
 
+  it.each(VARIANTS)(
+    "loads the %s variant's first image eagerly at high priority and any later slide lazily (the hero is the LCP element)",
+    async (variant) => {
+      const wrapper = mount(
+        Block,
+        mountOptions({ entry: { id: 'e1', data: { ...withImage, variant } } })
+      );
+      await flushPromises();
+      const images = wrapper.findAll('img[data-part="media"]');
+      expect(images.length).toBeGreaterThan(0);
+      expect(images[0]!.attributes('loading')).toBe('eager');
+      expect(images[0]!.attributes('fetchpriority')).toBe('high');
+      for (const later of images.slice(1)) {
+        expect(later.attributes('loading')).toBe('lazy');
+        expect(later.attributes('fetchpriority')).toBeUndefined();
+      }
+    }
+  );
+
   it('image-background falls back to a plain surface (not primary-contrast-on-nothing) when there is no image yet', () => {
     const wrapper = mount(
       Block,
