@@ -311,6 +311,7 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
       :entry-id="entryId"
       field-path="image"
       fill
+      priority
     />
     <div v-if="hasScrimImage" class="bg-overlay absolute inset-0" aria-hidden="true" />
 
@@ -388,6 +389,8 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
             :entry-id="entryId"
             field-path="image"
             rounded="xl"
+            sizes="(min-width: 64rem) 50vw, 100vw"
+            priority
             :classes="{ frame: 'aspect-[4/3]! @tablet:aspect-[3/2]! @content:aspect-[1/1]!' }"
             :class="['w-full', imageOrderClass]"
           />
@@ -412,6 +415,7 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
             :entry-id="entryId"
             field-path="image"
             rounded="xl"
+            priority
             :classes="{ frame: 'aspect-[4/3]! @tablet:aspect-[21/9]! @content:aspect-[3/1]!' }"
             class="@content:mt-12 mt-8 w-full"
           />
@@ -433,6 +437,7 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
               :entry-id="entryId"
               field-path="image"
               rounded="xl"
+              priority
               :classes="{
                 frame:
                   'aspect-[4/5]! @min-[47.5625rem]:aspect-[16/10]! @min-[68.8125rem]:aspect-[21/9]!',
@@ -490,6 +495,8 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
                   :field-path="`slides.${index}.image`"
                   aspect="4/5"
                   rounded="xl"
+                  sizes="(min-width: 64rem) 58vw, 100vw"
+                  :priority="index === 0"
                 />
               </Link>
               <UiImage
@@ -501,6 +508,8 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
                 :field-path="`slides.${index}.image`"
                 aspect="4/5"
                 rounded="xl"
+                sizes="(min-width: 64rem) 58vw, 100vw"
+                :priority="index === 0"
               />
             </figure>
           </Carousel>

@@ -21,7 +21,9 @@
  *   attributes, never that helper's own `style`, which would otherwise land on `Image`'s root
  *   (class/style go there) instead of the media element it describes; `Image` already recomputes
  *   an equivalent style from `focal`/`zoom` above.
- * - `priority`/`sizes` pass straight through.
+ * - `priority`/`sizes` pass straight through. An Eldra media URL also gets a `srcset` over the
+ *   media host's resized variants (`imageSrcset`, docs/images.md), so `sizes` picks a copy as wide
+ *   as the image is drawn instead of the bare URL's 800 px one; any other URL gets none.
  *
  * **`rounded`/`fill`/`fit`/`classes` — why a wrapper needs four props of its own.** `Image`'s
  * attribute-forwarding contract puts a caller's plain `class`/`style` on the **root** — the
@@ -69,6 +71,7 @@ import { computed, normalizeClass, useAttrs } from 'vue';
 import { twMerge } from 'tailwind-merge';
 import { Image, type ImagePart, type ImageRatio } from '@eldrajs/ui';
 import { imageFramingAttrs, type ImageFraming } from '@eldrajs/theme-vue';
+import { imageSrcset } from '@eldrajs/sdk';
 
 defineOptions({ inheritAttrs: false });
 
@@ -192,7 +195,9 @@ const mergedClasses = computed<Partial<Record<ImagePart, string>>>(() => {
  * therefore pass the media through as-is and get the placeholder, decorative or labelled according
  * to `alt` exactly like a real image.
  */
-const media = computed(() => (props.src === '' ? null : { src: props.src, alt: props.alt }));
+const media = computed(() =>
+  props.src === '' ? null : { src: props.src, alt: props.alt, srcset: imageSrcset(props.src) }
+);
 
 /** `Image`'s own decorative toggle, driven the same way the old component's `role="presentation"`
  * was: an explicitly empty `alt`. */

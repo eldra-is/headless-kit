@@ -52,6 +52,18 @@ describe('UiImage', () => {
     expect(img.attributes('fetchpriority')).toBe('high');
   });
 
+  it('gives an Eldra media URL a srcset over the resized variants, and nothing else one', () => {
+    const asset =
+      'https://media.eldra.app/public/c9b33818-171d-4a1b-9f8b-59766221ef6d/assets/1db37eb4-126a-4e23-8771-c3e93f35e64b';
+    const media = mount(UiImage, { props: { src: asset, alt: 'Hero' } }).get('[data-part="media"]');
+    expect(media.attributes('src')).toBe(asset);
+    expect(media.attributes('srcset')).toBe(
+      `${asset}/sm 400w, ${asset}/md 800w, ${asset}/lg 1200w, ${asset}/xl 1920w, ${asset}/full 2560w, ${asset}/uhd 3840w`
+    );
+    const other = mount(UiImage, { props: { src: '/demo/hero.svg', alt: 'Hero' } });
+    expect(other.get('[data-part="media"]').attributes('srcset')).toBeUndefined();
+  });
+
   it('maps a known aspect string to a fixed ratio preset on the frame', () => {
     const wrapper = mount(UiImage, {
       props: { src: '/demo/hero.svg', alt: 'Hero', aspect: '16/9' },
