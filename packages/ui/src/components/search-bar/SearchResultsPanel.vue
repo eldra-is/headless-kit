@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mediaSrcset } from '../../utils/eldraMedia';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { MatchParts } from '../select/useOptionList';
 import type { SearchBarPart, SearchRow, SearchSection } from './types';
@@ -415,6 +416,8 @@ function onPanelMouseDown(event: MouseEvent): void {
                   <img
                     v-if="row.item.image"
                     :src="row.item.image"
+                    :srcset="mediaSrcset(row.item.image)"
+                    sizes="40px"
                     :alt="row.item.imageAlt ?? ''"
                     class="eldra:size-full eldra:object-cover"
                   />

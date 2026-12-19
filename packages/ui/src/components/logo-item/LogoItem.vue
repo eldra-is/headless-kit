@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mediaSizes, mediaSrcset } from '../../utils/eldraMedia';
 import { computed } from 'vue';
 import { useMessages } from '../../composables/useMessages';
 import type { LogoItemProps } from './types';
@@ -76,6 +77,14 @@ const showContext = computed(() => hasHref.value && resolvedContext.value !== ''
 
 const hasLogo = computed(() => Boolean(props.logo));
 
+/** The logo's `srcset`: the caller's own, or the Eldra media host's sizes. */
+const logoSrcset = computed(() =>
+  mediaSrcset(props.logo?.src, props.logo?.srcset, props.logo?.width)
+);
+const logoSizes = computed(() =>
+  mediaSizes(props.logo?.sizes, Boolean(logoSrcset.value) && !props.logo?.srcset, true)
+);
+
 /**
  * The cell (spec "Logo item" → Sizes, "Behaviour & motion"): centred, at least 4rem tall,
  * `space-3`/`space-4` padding. Linked only: the `group` hover scope the image/wordmark read,
@@ -141,8 +150,8 @@ const srTextClass = computed(() => ['eldra:sr-only', props.classes?.srText]);
         data-part="image"
         :class="imageClass"
         :src="logo!.src"
-        :srcset="logo!.srcset"
-        :sizes="logo!.sizes"
+        :srcset="logoSrcset"
+        :sizes="logoSizes"
         :width="logo!.width"
         :height="logo!.height"
         :alt="name"
@@ -158,8 +167,8 @@ const srTextClass = computed(() => ['eldra:sr-only', props.classes?.srText]);
         data-part="image"
         :class="imageClass"
         :src="logo!.src"
-        :srcset="logo!.srcset"
-        :sizes="logo!.sizes"
+        :srcset="logoSrcset"
+        :sizes="logoSizes"
         :width="logo!.width"
         :height="logo!.height"
         :alt="name"

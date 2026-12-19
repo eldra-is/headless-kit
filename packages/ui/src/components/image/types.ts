@@ -15,13 +15,16 @@ export type ImageRatio = 'auto' | '1x1' | '4x3' | '3x2' | '16x9' | '3x4' | '4x5'
 export interface ImageMedia {
   /** The asset URL. */
   src: string;
-  /** A responsive `srcset`, e.g. `"a.jpg 480w, b.jpg 960w"`. */
+  /** A responsive `srcset`, e.g. `"a.jpg 480w, b.jpg 960w"`. Omit it for an Eldra media URL: the
+   *  kit lists the sizes the media host makes (up to `width`, when given) and, with no `sizes`,
+   *  lets a lazy image's own box choose (`sizes="auto, 100vw"`). */
   srcset?: string;
   /** Per-media `sizes`; `ImageProps.sizes` overrides this when both are given. */
   sizes?: string;
   /** The asset's own stored description, used when `ImageProps.alt` is not given. */
   alt?: string;
-  /** Intrinsic width in pixels. With `height`, reserves the frame's space under `ratio="auto"`. */
+  /** Intrinsic width in pixels. With `height`, reserves the frame's space under `ratio="auto"`.
+   *  For an Eldra media URL it is also the widest size the kit's own `srcset` asks for. */
   width?: number;
   /** Intrinsic height in pixels. See `width`. */
   height?: number;

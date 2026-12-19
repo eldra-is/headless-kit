@@ -220,7 +220,7 @@ describe('Lightbox — images mount only while open', () => {
     wrapper.unmount();
   });
 
-  it('renders one eager <img> per image once opened', async () => {
+  it('renders an eager <img> for the open image and its neighbours only, then each one reached', async () => {
     const wrapper = mountWith(Lightbox, {
       props: { ariaLabel: 'Gallery', images: IMAGES, modelValue: false, thumbnails: true },
     });
@@ -228,10 +228,55 @@ describe('Lightbox — images mount only while open', () => {
     await wrapper.setProps({ modelValue: true });
     await settle();
     const slideImages = wrapper.findAll('[data-part="image"]');
-    expect(slideImages).toHaveLength(4);
+    expect(slideImages.map((img) => img.attributes('src'))).toEqual(['a.jpg', 'b.jpg']);
     slideImages.forEach((img) => expect(img.attributes('loading')).toBe('eager'));
-    // Thumbnails are their own, separate <img>s (cover-fit, decorative) — 4 more, 8 total.
-    expect(document.querySelectorAll('img')).toHaveLength(8);
+    // Thumbnails are their own, separate <img>s (cover-fit, decorative): all 4, 6 in total.
+    expect(document.querySelectorAll('img')).toHaveLength(6);
+    await wrapper.find('[data-part="next"]').trigger('click');
+    await settle();
+    expect(wrapper.findAll('[data-part="image"]').map((img) => img.attributes('src'))).toEqual([
+      'a.jpg',
+      'b.jpg',
+      'c.jpg',
+    ]);
+    wrapper.unmount();
+  });
+
+  it('opened on a later image, renders that one and its neighbours', async () => {
+    const wrapper = mountWith(Lightbox, {
+      props: { ariaLabel: 'Gallery', images: IMAGES, modelValue: true, index: 3 },
+    });
+    await settle();
+    expect(wrapper.findAll('[data-part="image"]').map((img) => img.attributes('src'))).toEqual([
+      'c.jpg',
+      'd.jpg',
+    ]);
+    wrapper.unmount();
+  });
+
+  it('asks for Eldra media at the size it is drawn: the stage for a slide, 48px for a thumbnail', async () => {
+    const asset =
+      'https://media.eldra.app/public/0b6f3f9c-1d2e-4c3b-9a8f-2e1d0c9b8a7f/assets/5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d';
+    const wrapper = mountWith(Lightbox, {
+      props: {
+        ariaLabel: 'Gallery',
+        images: [
+          { src: `${asset}/full`, alt: 'Loafer, side', width: 1000, height: 800 },
+          { src: 'b.jpg', alt: 'Loafer, top', width: 800, height: 800 },
+        ],
+        modelValue: true,
+        thumbnails: true,
+      },
+    });
+    await settle();
+    const slide = wrapper.get('[data-part="image"]');
+    expect(slide.attributes('srcset')).toBe(
+      `${asset}/sm 400w, ${asset}/md 800w, ${asset}/lg 1000w`
+    );
+    expect(slide.attributes('sizes')).toBe('100vw');
+    const thumb = wrapper.get('[data-part="thumbnail"] img');
+    expect(thumb.attributes('srcset')).toContain(`${asset}/sm 400w`);
+    expect(thumb.attributes('sizes')).toBe('48px');
     wrapper.unmount();
   });
 
