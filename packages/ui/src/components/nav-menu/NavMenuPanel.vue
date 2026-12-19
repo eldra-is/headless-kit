@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mediaSrcset } from '../../utils/eldraMedia';
 import { computed, type Component } from 'vue';
 import type { UiMessages } from '../../composables/useMessages';
 import { formatPrice, numberFormat } from '@eldrajs/sdk/format';
@@ -373,6 +374,8 @@ function listLabel(group: string | null, index: number): string | undefined {
               <span v-if="isCard(link)" :data-part="part('card')" :class="cardClass">
                 <img
                   :src="link.card!.image"
+                  :srcset="mediaSrcset(link.card!.image)"
+                  sizes="auto, 100vw"
                   alt=""
                   :data-part="part('cardImage')"
                   :class="cardImageClass"

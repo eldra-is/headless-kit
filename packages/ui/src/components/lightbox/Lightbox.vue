@@ -352,6 +352,37 @@ watch(model, (isOpen) => {
   hoverImage.value = false;
   hoverStage.value = false;
 });
+/**
+ * The slides whose image is rendered: the open one and its neighbours, and every one already shown
+ * since the viewer opened. The rest wait, so opening a long gallery does not download every photo
+ * at once and hold up the one the shopper is looking at.
+ */
+const shown = ref<ReadonlySet<number>>(new Set());
+watch(
+  [model, carouselIndex, () => props.index, () => props.images.length],
+  ([open, current, requested, length], [wasOpen]) => {
+    if (!open) {
+      if (shown.value.size > 0) shown.value = new Set();
+      return;
+    }
+    // On opening, the carousel has not scrolled to the requested image yet, so that one counts.
+    const at = wasOpen ? current : (requested ?? 0);
+    const next = new Set(shown.value);
+    for (const i of [at - 1, at, at + 1]) {
+      if (i >= 0 && i < length) next.add(i);
+    }
+    if (next.size !== shown.value.size) shown.value = next;
+  },
+  { immediate: true }
+);
+
+/** The width a slide's image is chosen for: the stage, or, zoomed in, the photo's own width. */
+function slideSizes(i: number, width: number): string {
+  return zoomed.value && i === carouselIndex.value && width > 0
+    ? `${Math.round(width)}px`
+    : '100vw';
+}
+
 watch([model, carouselIndex, () => props.zoom], () => void nextTick(refreshZoomable), {
   immediate: true,
 });
@@ -770,15 +801,11 @@ const thumbnailClass = computed(() => [
                `trackRef.value.children.length`, and keeping that count constant across open/close
                means neither depends on the `MutationObserver` timing a v-if on the wrapper itself
                would introduce. Only the `<Image>` inside it — the element that actually carries a
-               `src` — is gated on `model` (fix, Major finding: an eager `<img>` starts
-               fetching the instant it is connected to the DOM, `display: none` on an ancestor
-               `<dialog>` notwithstanding; a plain `<img>` is not "lazy" merely by sitting inside a
-               closed dialog). Every slide stays `priority` (eager) once it exists — by definition
-               that is only while the viewer is open, so there is no proximity heuristic to fight
-               (the problem the original task's own screenshot-harness finding hit, when only the
-               current slide was eager and the rest never left `loading="lazy"`'s own proximity
-               heuristic) and no reason to delay any of them once the shopper can already see the
-               current one. -->
+               `src` — is gated: on `model` (an eager `<img>` starts fetching the instant it is
+               connected to the DOM, a closed `<dialog>` notwithstanding) and on `shown`, the open
+               slide, its neighbours and those already seen, so opening a long gallery does not
+               download every photo at once. A rendered slide stays `priority` (eager): a lazy one
+               inside the scrolled track may never leave `loading="lazy"`'s proximity heuristic. -->
           <div
             v-for="(img, i) in images"
             :key="`${img.src}-${i}`"
@@ -786,7 +813,7 @@ const thumbnailClass = computed(() => [
             :data-zoomed="zoomed && i === carouselIndex ? 'true' : undefined"
           >
             <Image
-              v-if="model"
+              v-if="model && shown.has(i)"
               data-part="image"
               :class="imageRootClass"
               :classes="{
@@ -797,6 +824,7 @@ const thumbnailClass = computed(() => [
               :media="{ src: img.src, alt: img.alt, width: img.width, height: img.height }"
               :alt="img.alt"
               :caption="img.caption"
+              :sizes="slideSizes(i, img.width)"
               ratio="auto"
               fit="contain"
               priority
@@ -869,7 +897,13 @@ const thumbnailClass = computed(() => [
           :aria-label="m.goToImage(i + 1)"
           @click="goTo(i)"
         >
-          <Image :media="{ src: img.src, alt: '' }" decorative ratio="1x1" fit="cover" />
+          <Image
+            :media="{ src: img.src, alt: '', width: img.width }"
+            decorative
+            ratio="1x1"
+            fit="cover"
+            sizes="48px"
+          />
         </button>
       </div>
     </div>

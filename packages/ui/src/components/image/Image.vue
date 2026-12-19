@@ -6,6 +6,7 @@ import { scopeSizes, zoomSizes } from '../../utils/sizes';
 import type { ImageCrop, ImageProps } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { mergeClass } from '../../utils/mergeClass';
+import { mediaSizes, mediaSrcset } from '../../utils/eldraMedia';
 
 const eldra = useEldraScope();
 
@@ -182,8 +183,18 @@ const crops = computed(() => props.crops.flatMap((crop) => resolveCrop(crop) ?? 
 const scaledSizes = (sizes: string | undefined, zoom: number) =>
   sizes && props.fit === 'cover' ? zoomSizes(sizes, zoom) : sizes;
 
+/** The caller's `srcset`, or one the kit builds when `src` is an Eldra media asset. */
+const resolvedSrcset = computed(() =>
+  props.media && !isVideo.value
+    ? mediaSrcset(props.media.src, props.media.srcset, props.media.width)
+    : undefined
+);
+
 const resolvedSizes = computed(() => {
-  const sizes = props.sizes ?? props.media?.sizes;
+  const built = Boolean(resolvedSrcset.value) && !props.media?.srcset;
+  // `auto` must stand alone at the head of the list, so crops, which scope every entry, get 100vw.
+  const lazy = !props.priority && crops.value.length === 0;
+  const sizes = mediaSizes(props.sizes ?? props.media?.sizes, built, lazy);
   const own = scaledSizes(sizes, props.zoom);
   if (crops.value.length === 0) return own;
   const scoped = crops.value.flatMap((crop) => {
@@ -275,7 +286,7 @@ const skeletonClass = computed(() => [
         :style="mediaStyle"
         v-bind="forwardedAttrs"
         :src="media.src"
-        :srcset="media.srcset"
+        :srcset="resolvedSrcset"
         :sizes="resolvedSizes"
         :alt="resolvedAlt"
         :width="media.width"

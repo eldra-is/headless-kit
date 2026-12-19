@@ -3,6 +3,7 @@ import { computed, ref, watch, watchEffect } from 'vue';
 import { initialsFromName } from '../../utils/avatar';
 import type { AvatarProps, AvatarSize } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { mediaSrcset } from '../../utils/eldraMedia';
 
 const eldra = useEldraScope();
 
@@ -45,6 +46,23 @@ const ICON_SIZE_CLASS: Record<AvatarSize, string> = {
   lg: 'eldra:eldra-avatar-icon-lg',
   xl: 'eldra:eldra-avatar-icon-xl',
 };
+
+/** Each size's box in CSS pixels, as `sizes` for a `srcset` the kit builds from Eldra media. */
+const AVATAR_PX: Record<AvatarSize, string> = {
+  sm: '32px',
+  md: '40px',
+  lg: '56px',
+  xl: '96px',
+};
+
+/** The avatar's `srcset`: the caller's own, or the Eldra media host's sizes. */
+const resolvedSrcset = computed(() =>
+  mediaSrcset(
+    resolvedSrc.value,
+    typeof props.src === 'object' ? props.src?.srcset : undefined,
+    typeof props.src === 'object' ? props.src?.width : undefined
+  )
+);
 
 /** `AvatarProps.src` accepts the same shorthand `ImageMedia['src']` is — a bare URL string — so a
  * caller with nothing but a photo URL does not have to wrap it in an object first. */
@@ -133,6 +151,8 @@ const iconClass = computed(() => [
       data-part="image"
       :class="imageClass"
       :src="resolvedSrc"
+      :srcset="resolvedSrcset"
+      :sizes="resolvedSrcset ? AVATAR_PX[size] : undefined"
       alt=""
       aria-hidden="true"
       @error="onImageError"

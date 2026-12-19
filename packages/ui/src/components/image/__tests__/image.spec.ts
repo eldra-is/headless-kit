@@ -674,3 +674,39 @@ describe('Image — video', () => {
     wrapper.unmount();
   });
 });
+
+describe('Image — Eldra media', () => {
+  const ASSET =
+    'https://media.eldra.app/public/0b6f3f9c-1d2e-4c3b-9a8f-2e1d0c9b8a7f/assets/5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d';
+
+  it('builds a srcset up to the original width, and lets a lazy image choose by its own box', () => {
+    const wrapper = mountWith(Image, {
+      props: { media: { src: `${ASSET}/full`, width: 1000, height: 800 }, alt: 'Loafer' },
+    });
+    const img = wrapper.get('[data-part="media"]');
+    expect(img.attributes('srcset')).toBe(`${ASSET}/sm 400w, ${ASSET}/md 800w, ${ASSET}/lg 1000w`);
+    expect(img.attributes('sizes')).toBe('auto, 100vw');
+    wrapper.unmount();
+  });
+
+  it('uses the viewport for a priority image, where auto is not allowed', () => {
+    const wrapper = mountWith(Image, {
+      props: { media: { src: ASSET }, alt: 'Loafer', priority: true },
+    });
+    expect(wrapper.get('[data-part="media"]').attributes('sizes')).toBe('100vw');
+    wrapper.unmount();
+  });
+
+  it("keeps the caller's srcset and sizes, and adds none to an image hosted elsewhere", () => {
+    const own = mountWith(Image, {
+      props: { media: { src: ASSET, srcset: 'x.jpg 1x' }, alt: 'Loafer', sizes: '50vw' },
+    });
+    expect(own.get('[data-part="media"]').attributes('srcset')).toBe('x.jpg 1x');
+    expect(own.get('[data-part="media"]').attributes('sizes')).toBe('50vw');
+    own.unmount();
+    const other = mountWith(Image, { props: { media: MEDIA } });
+    expect(other.get('[data-part="media"]').attributes('srcset')).toBeUndefined();
+    expect(other.get('[data-part="media"]').attributes('sizes')).toBeUndefined();
+    other.unmount();
+  });
+});

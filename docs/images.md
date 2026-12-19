@@ -318,6 +318,16 @@ at a breakpoint, `crops`:
 - **The ceiling.** Until the asset carries its width, the `srcset` stops at `uhd`, 3840 px. A
   crop drawn wider than that on a 2x screen is upscaled; see [the original width](#the-original-width).
 
+## In `@eldrajs/ui`
+
+`Image`, `Lightbox`, `Avatar`, `LogoItem` and the images in `SearchBar` results and `NavMenu`
+cards build the `srcset` themselves when given an Eldra media URL and no `srcset`; `width`, when
+given, is the original's width and caps it. With no `sizes`, a lazy `Image` uses
+`sizes="auto, 100vw"`, which lets the browser measure the box it is drawn in, and a `priority` one
+uses `100vw`; pass `sizes` for a priority image narrower than the screen. `Lightbox` asks for the
+stage's width, the photo's own width while zoomed in, and 48 px for its thumbnails, and renders only
+the open image, its neighbours and those already seen.
+
 ## Rich text
 
 `RichText` from `@eldrajs/vue` adds the `srcset` to images inside CMS rich text, with
