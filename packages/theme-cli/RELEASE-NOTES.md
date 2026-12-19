@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.37](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.36...theme-cli-v0.2.37) (2026-12-19)
+
+
+### Features
+
+* **theme-cli:** WS-2107 strike a customer's list price through in the starter's cart ([#316](https://github.com/eldra-is/headless-kit/issues/316)) ([cb5daf4](https://github.com/eldra-is/headless-kit/commit/cb5daf45379a882fb102f4991aa554779d85cd81))
+
 ## [0.2.36](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.35...theme-cli-v0.2.36) (2026-12-16)
 
 

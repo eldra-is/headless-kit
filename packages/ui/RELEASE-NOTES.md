@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.50](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.49...ui-v0.3.50) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ui:** WS-2221 image components size Eldra media themselves ([#319](https://github.com/eldra-is/headless-kit/issues/319)) ([9b24a48](https://github.com/eldra-is/headless-kit/commit/9b24a4844b1ab0325adc857f8d44f7e515a3bc88))
+
 ## [0.3.49](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.48...ui-v0.3.49) (2026-12-15)
 
 
