@@ -202,11 +202,14 @@ const FOCUSABLE = 'input, button, a[href], textarea, select, [tabindex]:not([tab
  * hairline row and the "No matches" text are all press targets, and a press on any of them used to
  * blur the search field — which `useOverlay` then reads as focus leaving the overlay, closing the
  * panel mid-search. Real controls are the exception, because they need the default action to take
- * focus themselves.
+ * focus themselves — but only the panel's own: inside a dialog the panel lives in the page, and a
+ * focusable container above it (a tab panel, `tabindex="0"`) would take the focus and close the list
+ * before the click picked a row.
  */
 function onPanelMouseDown(event: MouseEvent): void {
   const target = event.target;
-  if (target instanceof Element && target.closest(FOCUSABLE) !== null) return;
+  const control = target instanceof Element ? target.closest(FOCUSABLE) : null;
+  if (control !== null && root.value?.contains(control)) return;
   event.preventDefault();
 }
 </script>

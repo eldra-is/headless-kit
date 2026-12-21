@@ -9,6 +9,10 @@ Release-please writes the generated notes from commit messages and does not repl
 
 - **`DatePicker` takes `region` (WS-2047)**: the locale dates are typed and shown in (the order of day, month and year and the separator), apart from `locale`, which now names only the calendar's months and weekdays. It defaults to `locale`, so a picker that sets neither, or only `locale`, is unchanged. `locale="en-US" region="is-IS"` shows `14.12.2026` with December in the calendar. `FieldDatePicker` takes it too.
 
+### Fixed
+
+- **A list in a dialog inside a focusable container picks the row you click (WS-2274).** A `Select` or `MultiSelect` whose dialog sat inside an element that can take focus (a tab panel with `tabindex="0"`) closed on a press on a row and picked nothing: the panel let the press move focus to that container. It now lets a press through only for its own controls (the search field, Clear, Done).
+
 ## 0.3.45 — 2026-12-14
 
 ### Added

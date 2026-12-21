@@ -319,6 +319,43 @@ describe('inside an open native <dialog>', () => {
     expect(panel.element.parentElement).not.toBe(document.body);
   });
 
+  /**
+   * The panel keeps a press on a row from moving focus (`SelectPanel`'s `onPanelMouseDown`), and
+   * lets a press on a control of its own through. In a dialog the panel lives inside the page, so a
+   * focusable container above it (a tab panel, `tabindex="0"`) must not count as such a control:
+   * the press would move focus to it and close the list before the click picked the row (WS-2274).
+   */
+  it('keeps a press on a row from moving focus when a container above can take focus', async () => {
+    const container = document.createElement('div');
+    container.tabIndex = 0;
+    document.body.append(container);
+    hosts.push(container);
+    const dialog = document.createElement('dialog');
+    container.append(dialog);
+    dialog.showModal();
+
+    const multi = mountWith(MultiSelect, {
+      props: { options: OPTIONS },
+      attrs: NAME,
+      attachTo: dialog,
+    });
+    mounted.push(multi as unknown as VueWrapper);
+    await press(multi.find('[data-part="trigger"]'));
+    const panel = panelOf(multi.find('[data-part="trigger"]').element);
+    expect(panel.element.parentElement).toBe(dialog);
+
+    const row = panel.find('[role="option"]').element;
+    const onRow = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    row.dispatchEvent(onRow);
+    expect(onRow.defaultPrevented).toBe(true);
+
+    // Its own Done button still takes the press, and focus with it.
+    const done = panel.find('[data-part="footerDone"]').element;
+    const onDone = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    done.dispatchEvent(onDone);
+    expect(onDone.defaultPrevented).toBe(false);
+  });
+
   it('goes back to the body once the dialog is closed', async () => {
     const dialog = openDialog();
     const wrapper = mountSelect({}, dialog);
