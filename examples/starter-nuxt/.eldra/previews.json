@@ -1,5 +1,5 @@
 {
-  "ui": "@eldrajs/ui#src:48cf824183ed0c8068ca984d1011e9d5cc5153e3030d73977504924bfb061c25",
+  "ui": "@eldrajs/ui#src:2e77db10216d8d9479298bd11009f5e96350f291f525f44a7820e46939df3758",
   "blocks": {
     "account-addresses": "2b628a2875795d1d4f319be3a6d0fa5666956ec30da44e22405ac5e90bceb14c",
     "account-data": "3517da0be79c2bc5fd4693895f6ff8d6991cc5b5c19a50bb172ac1fbdda21a77",
