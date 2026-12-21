@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.51](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.50...ui-v0.3.51) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ui:** WS-2274 a list in a dialog inside a focusable container picks the clicked row ([#320](https://github.com/eldra-is/headless-kit/issues/320)) ([cb4e5b4](https://github.com/eldra-is/headless-kit/commit/cb4e5b47fd940061bcfa7383fbecbc786eaf5ef3))
+
 ## [0.3.50](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.49...ui-v0.3.50) (2026-12-19)
 
 
