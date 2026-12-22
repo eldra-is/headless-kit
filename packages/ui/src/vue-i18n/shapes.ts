@@ -97,6 +97,7 @@ export const SHAPES: { readonly [K in FunctionMessageKey]: MessageShape } = {
   filterPanelImpliedBy: text('parent'),
   filterPanelUnder: text('parent'),
   filterPanelShowResults: counted(),
+  datePickerWeek: text('first', 'last'),
   formTooShort: counted('min'),
   formTooLong: counted('max'),
   ruleMin: counted('length'),

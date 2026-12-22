@@ -93,6 +93,11 @@ export function addDays(d: CalendarDate, n: number): CalendarDate {
   return fromUtc(utcMs(d) + n * DAY_MS);
 }
 
+/** The first day of the week `d` is in. `weekStart`: 0 Sunday to 6 Saturday. */
+export function startOfWeek(d: CalendarDate, weekStart: number): CalendarDate {
+  return addDays(d, -((new Date(utcMs(d)).getUTCDay() - weekStart + 7) % 7));
+}
+
 export function addMonths(d: CalendarDate, n: number): CalendarDate {
   const index = d.year * 12 + (d.month - 1) + n;
   const year = Math.floor(index / 12);
