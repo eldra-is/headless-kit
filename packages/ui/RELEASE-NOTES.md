@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.52](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.51...ui-v0.3.52) (2026-12-22)
+
+
+### Features
+
+* **ui:** WS-2302 DateCalendar picks weeks, shows a status per week and marks dates ([#322](https://github.com/eldra-is/headless-kit/issues/322)) ([9e06533](https://github.com/eldra-is/headless-kit/commit/9e065332ee757f2e32e95d99e65718e06b4774ee))
+
 ## [0.3.51](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.50...ui-v0.3.51) (2026-12-21)
 
 
