@@ -8,10 +8,45 @@ export type { CalendarDate, TimeOfDay };
 export type DatePickerInvalidReason = 'notADate' | 'outOfRange';
 
 /** The parts a consumer can restyle through `DateCalendar`'s `classes`. */
-export type DateCalendarPart = 'root' | 'header' | 'title' | 'nav' | 'grid' | 'weekday' | 'day';
+export type DateCalendarPart =
+  | 'root'
+  | 'header'
+  | 'title'
+  | 'nav'
+  | 'grid'
+  | 'weekday'
+  | 'day'
+  | 'week'
+  | 'weekStatus';
 
 /** A range's two ends. An end is `null` while the range is being picked. */
 export type CalendarDateRange = [CalendarDate | null, CalendarDate | null];
+
+/** How a marked date is drawn: `danger` in the danger colour, `neutral` in the text's; bold in both. */
+export type DateCalendarMarkTone = 'danger' | 'neutral';
+
+/** A date `DateCalendar` marks: a public holiday, a deadline. */
+export interface DateCalendarMark {
+  /** What the date is ("Good Friday"): in its accessible name, and its title under the pointer. */
+  label: string;
+  /** Defaults to `danger`. */
+  tone?: DateCalendarMarkTone;
+}
+
+/** Marks by ISO date (`YYYY-MM-DD`), or a function from one to its mark. */
+export type DateCalendarMarkedDates =
+  | Readonly<Record<string, DateCalendarMark | undefined>>
+  | ((iso: string) => DateCalendarMark | null | undefined);
+
+/** What `DateCalendar`'s `weekStatus` slot is given for each week's row. */
+export interface DateCalendarWeekStatusSlotProps {
+  /** The week's first day, by `weekStart`. */
+  first: CalendarDate;
+  /** The week's last day. */
+  last: CalendarDate;
+  /** Whether the whole week is chosen: in `week` mode, or by a range that covers all of it. */
+  selected: boolean;
+}
 
 /**
  * `DateCalendar` takes and gives `CalendarDate`s, never a `Date` or an ISO string: a plain
@@ -22,24 +57,43 @@ export type CalendarDateRange = [CalendarDate | null, CalendarDate | null];
 export interface DateCalendarProps {
   /** The chosen date, in `single` mode (`v-model`). */
   modelValue?: CalendarDate | null;
-  /** The chosen range, in `range` mode (`v-model:range`). */
+  /**
+   * The chosen range, in `range` mode (`v-model:range`). In `week` mode the chosen week as
+   * `[first day, last day]`; a range that is not a whole week shows the week its first day is in.
+   */
   range?: CalendarDateRange | null;
-  /** `single` (the default) picks one date; `range` picks a start and then an end. */
-  mode?: 'single' | 'range';
+  /**
+   * `single` (the default) picks one date; `range` picks a start and then an end; `week` picks a
+   * whole week, by `weekStart`, at once.
+   */
+  mode?: 'single' | 'range' | 'week';
   /** How many months show side by side. Defaults to `1`. */
   months?: 1 | 2;
-  /** The earliest date that can be picked. */
+  /** The earliest date that can be picked. In `week` mode a week that starts before it cannot be. */
   min?: CalendarDate | null;
-  /** The latest date that can be picked. */
+  /** The latest date that can be picked. In `week` mode a week that ends after it cannot be. */
   max?: CalendarDate | null;
   /** The first day of the week: `0` Sunday to `6` Saturday. Defaults to `1`, Monday. */
   weekStart?: number;
+  /**
+   * What the `weekStatus` slot shows, in words ("Published"): the slot's text alternative, to be
+   * given whenever the slot is, since a dot or a colour says nothing to a screen reader. In `week`
+   * mode it ends the week's accessible name ("18 to 24 January 2027, selected, Published"), with
+   * the slot or without; in the other modes it is read in the slot's cell.
+   */
+  weekStatus?: (first: CalendarDate, last: CalendarDate) => string | null | undefined;
+  /**
+   * Dates to mark, such as public holidays, in every mode: a map by ISO date (`YYYY-MM-DD`) or a
+   * function from one. A marked date is bold and in its tone, underlined where it is on the chosen
+   * fill, and its label is read with the date, or in `week` mode with the week it is in.
+   */
+  markedDates?: DateCalendarMarkedDates;
   /** The locale month and weekday names are written in. Defaults to `useEldraUiLocale()`. */
   locale?: string;
   /**
    * The day that holds the roving tab stop when the calendar opens, and whose month shows.
-   * Defaults to the chosen date, else the range's start, else today; always kept within
-   * `min`/`max`.
+   * Defaults to the chosen date, else the range's start (in `week` mode the chosen week's fourth
+   * day, so the month most of the week is in), else today; always kept within `min`/`max`.
    */
   focusDate?: CalendarDate;
   /** Overrides for the component's own text: the navigation buttons, the month and year grids. */

@@ -414,6 +414,55 @@ const fromDate = (d: Date): CalendarDate => ({
 const typed = parseDateText('13.12.2026', 'is-IS')?.date;
 ```
 
+With `mode="week"` it picks a whole week, by `weekStart`, from a press on any of its days. `v-model:range` holds the week as `[first day, last day]`. The `weekStatus` slot puts content of your own, such as a dot, at the end of each week's row, and the `weekStatus` prop says the same in words, since a dot tells a screen reader nothing:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { DateCalendar, type CalendarDate, type CalendarDateRange } from '@eldrajs/ui';
+
+const week = ref<CalendarDateRange>([
+  { year: 2027, month: 1, day: 18 },
+  { year: 2027, month: 1, day: 24 },
+]);
+const published = new Set(['2027-1-18']);
+const isPublished = (d: CalendarDate) => published.has(`${d.year}-${d.month}-${d.day}`);
+</script>
+
+<template>
+  <DateCalendar
+    v-model:range="week"
+    mode="week"
+    :months="2"
+    :week-status="(first) => (isPublished(first) ? 'Published' : 'Not published')"
+  >
+    <template #weekStatus="{ first, selected }">
+      <span class="dot" :class="{ on: isPublished(first), selected }" />
+    </template>
+  </DateCalendar>
+</template>
+```
+
+The week is read as "18 to 24 January 2027, selected, Published" (with "this week" for the one today is in). Up and Down move a week, Page Up and Page Down a month, Home and End to the month's first and last week. A week that starts before `min` or ends after `max` cannot be picked; to allow the week a date falls in, give that week's first day as `min`. The slot works in the other modes too. Keep buttons and links out of it.
+
+::: warning
+The slot is hidden from a screen reader, so its content needs a text alternative: give `weekStatus` whenever you fill it. Do not tell statuses apart by colour alone either; use a different shape, such as a filled and an open dot, or explain them in a key by the calendar.
+:::
+
+`markedDates` marks dates in every mode, such as public holidays. Give a map by ISO date, or a function from an ISO date:
+
+```vue
+<DateCalendar
+  v-model="date"
+  :marked-dates="{
+    '2027-03-26': { label: 'Good Friday' },
+    '2027-04-12': { label: 'Stocktaking', tone: 'neutral' },
+  }"
+/>
+```
+
+A marked date is bold and red (`--eldra-color-danger`), or bold in the text colour with `tone: 'neutral'`. On the chosen day or week it is underlined instead. The label shows when the pointer rests on the date, and a screen reader reads it with the date ("Friday, 26 March 2027, Good Friday") or, in `week` mode, with the week. The pointer's title does not reach touch or a sighted keyboard user, so list the labels near the calendar when people need them to choose. The package ships no dates of its own.
+
 ## QuantityStepper
 
 `QuantityStepper` sets how many of an item go in the cart, with minus and plus buttons.

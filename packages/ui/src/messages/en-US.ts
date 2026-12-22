@@ -632,6 +632,15 @@ export const enUS = {
   datePickerChooseMonth: 'Month',
   /** `DateCalendar`: the year button and the year grid's accessible name. */
   datePickerChooseYear: 'Year',
+  /**
+   * `DateCalendar` in `week` mode: a week's accessible name, from its first and last day already
+   * written in the locale ("18" and "24 January 2027"). `weekStatus` is added after a comma.
+   */
+  datePickerWeek: (first: string, last: string) => `${first} to ${last}`,
+  /** `DateCalendar` in `week` mode: added to the chosen week's name, after a comma. */
+  datePickerWeekSelected: 'selected',
+  /** `DateCalendar` in `week` mode: added to the name of the week today is in, after a comma. */
+  datePickerThisWeek: 'this week',
   /** `DateCalendar` and `DatePicker`: the button that closes a month, year or time view. */
   datePickerBackToCalendar: 'Back to calendar',
   /** `DatePicker` with `time`: the button under the calendar that shows the time. */

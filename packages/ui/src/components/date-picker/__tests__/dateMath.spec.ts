@@ -6,6 +6,7 @@ import {
   fromValue,
   isWithin,
   monthGrid,
+  startOfWeek,
   timeFromValue,
   toDate,
   toIso,
@@ -13,6 +14,15 @@ import {
 } from '../dateMath';
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
+
+describe('startOfWeek', () => {
+  it('is the day itself on the week start, else the one before it, across a year', () => {
+    expect(startOfWeek(d(2026, 12, 28), 1)).toEqual(d(2026, 12, 28));
+    expect(startOfWeek(d(2027, 1, 3), 1)).toEqual(d(2026, 12, 28));
+    expect(startOfWeek(d(2027, 1, 3), 0)).toEqual(d(2027, 1, 3));
+    expect(startOfWeek(d(2027, 1, 1), 6)).toEqual(d(2026, 12, 26));
+  });
+});
 
 describe('monthGrid', () => {
   it('starts on Monday 30 Nov for December 2026 with weekStart 1', () => {

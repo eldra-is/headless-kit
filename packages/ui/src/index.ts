@@ -145,8 +145,12 @@ export type {
 } from './components/button/types';
 export type {
   CalendarDateRange,
+  DateCalendarMark,
+  DateCalendarMarkTone,
+  DateCalendarMarkedDates,
   DateCalendarPart,
   DateCalendarProps,
+  DateCalendarWeekStatusSlotProps,
   DatePickerInvalidReason,
   DatePickerPart,
   DatePickerProps,

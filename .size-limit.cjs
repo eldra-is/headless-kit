@@ -285,11 +285,13 @@ module.exports = [
   // segmented field, the month, year and time grids, `parseDateText`/`formatDateText` and their
   // messages), with no date library: 182.96 kB before, 195.08 kB with it. Button alone moved
   // 4.59 kB -> 4.71 kB, the English messages it carries; Badge alone stayed at 2.84 kB.
+  // Raised 198 kB -> 199 kB for `DateCalendar`'s `week` mode, `weekStatus` column and marked dates
+  // (WS-2302): 197.29 kB before, 198.7 kB with them.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '198 kB',
+    limit: '199 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still
