@@ -33,6 +33,7 @@ import EldraRouterLink from './components/EldraRouterLink.vue';
 import { useStorefront } from './composables/useStorefront';
 import { useStorefrontFeedback } from './composables/useStorefrontFeedback';
 import { useAccountNotices } from './composables/useAccountNotices';
+import { useCartAfterCheckout } from './composables/useCartAfterCheckout';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import { CART_ADD_TOAST_ID } from './storefront/feedback';
@@ -101,6 +102,7 @@ watch(currency.failure, (failure) => {
 // What signing in could not do with the cart and the wishlist: said once, here, on any page.
 const activeLocale = useEldraLocale();
 useAccountNotices({ cartHref: () => activeLocale.path('/cart') });
+useCartAfterCheckout();
 
 /**
  * An `EldraBlockEntry` needs an id. This one is the theme's own, not a CMS entry id, and never

@@ -487,6 +487,35 @@ The platform decides where checkout lives, and it differs between staging and pr
 ask `checkout.url()`.
 :::
 
+### After payment
+
+Keep the cart id when the shopper comes back from the checkout, and read the cart again:
+
+- `CART_NOT_FOUND` (404): the order took the whole cart. Forget the id; the next `cart.addItem`
+  without `cartId` starts a new cart.
+- A cart with lines: the shopper changed it after the order was made, for example in another tab while
+  paying. The ordered quantities are gone and the rest was kept. Show it: it can be ordered with the
+  same id.
+
+This happens a few seconds after the payment, so a read straight after it may still hold what was
+bought. When a gift card paid for any of the order, every gift card leaves the cart that is kept;
+discount codes stay.
+
+```ts
+const cartId = cartSession.read();
+const cart = cartId
+  ? await eldra.cart.get(cartId).catch((error) => {
+      if (!isEldraError(error, 'CART_NOT_FOUND')) throw error;
+      cartSession.forget();
+      return null;
+    })
+  : null;
+```
+
+The client sends the cart's access token on this read by itself, as on every call that names the cart.
+A client built with `cartAccessTokens: false` has to send it as `X-Cart-Token`, or the read answers the
+same 404 as for a cart that is gone.
+
 ## Orders
 
 ### orders.get

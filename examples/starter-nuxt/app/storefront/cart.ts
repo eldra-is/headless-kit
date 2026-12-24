@@ -1,6 +1,7 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { safeHref } from '../utils/links';
 import { createCheckoutLauncher, type CheckoutHandoff } from './checkout';
+import { createCheckoutCart } from './checkoutCart';
 import { toStorefrontFailure, type StorefrontFailure } from './feedback';
 import type { AccountCartLeftOut } from './account';
 import type { StorefrontAck, StorefrontCartLine, StorefrontCartTotals } from './types';
@@ -80,13 +81,25 @@ export interface CartStore {
   loadState: Ref<CartLoadState>;
   /** Reads the cart again, as another tab may have changed it. */
   reload(): Promise<StorefrontFailure | null>;
+  /**
+   * Reads the cart again when it may have changed out of this tab's sight: it was taken to the
+   * checkout, where an order may have closed it or taken lines out, or another tab let it go. Does
+   * nothing otherwise (`app/composables/useCartAfterCheckout.ts` calls it).
+   */
+  recheck(): Promise<void>;
+  /**
+   * What the cart holds was added while its order was being paid for, and is not part of that
+   * order. Until the shopper changes the cart or goes to the checkout again.
+   */
+  addedWhilePaying: Ref<boolean>;
   /** Removes every line in `notSold`: "Remove and check out". */
   removeNotSold(): Promise<StorefrontFailure | null>;
   checkoutUrl: ComputedRef<string | null>;
   /**
-   * The shopper followed the Check out link. Does nothing here — the link itself does the
-   * navigating — and exists as the one hook `app/storefront/analytics.ts` listens on to record a
-   * `begin_checkout`, which a source-level wrapper cannot observe from a plain `href`.
+   * The shopper followed the Check out link. The link itself does the navigating; this notes what
+   * the cart holds, to know it again after the payment (`./checkoutCart.ts`), and is the one hook
+   * `app/storefront/analytics.ts` listens on to record a `begin_checkout`, which a source-level
+   * wrapper cannot observe from a plain `href`.
    */
   beginCheckout: () => void;
   /**
@@ -165,6 +178,8 @@ export interface CartOps {
   checkoutHandoff?: CheckoutHandoff;
   /** The id of the cart this browser keeps, `null` for none. Absent: the backend has no ids to swap. */
   cartId?(): string | null;
+  /** Whether another tab has let this tab's cart go since, or started one. */
+  replaced?(): boolean;
   /** Keeps `cartId` as this browser's cart, or forgets the kept one (id and token) for `null`. */
   keep?(cartId: string | null): void;
 }
@@ -216,6 +231,9 @@ export function createCartStore(ops: CartOps): CartStore {
   let writeEpoch = 0;
   let reading: Promise<unknown> = Promise.resolve();
   let latestRead = 0;
+  const checkoutCart = createCheckoutCart();
+  const addedWhilePaying = ref(false);
+  const keptId = (): string | null => ops.cartId?.() ?? null;
   const loadFailed = ref(false);
   const loadState = ref<CartLoadState>('unloaded');
   const notLoaded: StorefrontFailure = {
@@ -235,6 +253,19 @@ export function createCartStore(ops: CartOps): CartStore {
     loadFailed.value = false;
     loadState.value =
       snapshot.currency !== undefined || snapshot.lines.length > 0 ? 'loaded' : 'none';
+  }
+
+  /** A write's answer: the shopper changed the cart, so what is in it now is their own doing. */
+  function applyWrite(snapshot: CartSnapshot): void {
+    apply(snapshot);
+    checkoutCart.changed(keptId(), snapshot.lines);
+    addedWhilePaying.value = false;
+  }
+
+  function applyRead(snapshot: CartSnapshot, asked: string | null): void {
+    apply(snapshot);
+    if (keptId() !== asked) checkoutCart.forget(asked);
+    addedWhilePaying.value = checkoutCart.read(keptId(), snapshot.lines);
   }
 
   function serial<T>(task: () => Promise<T>, refused: () => T): Promise<T> {
@@ -273,7 +304,7 @@ export function createCartStore(ops: CartOps): CartStore {
   async function attempt(task: () => Promise<CartSnapshot>): Promise<StorefrontFailure | null> {
     clearFailure();
     try {
-      apply(await task());
+      applyWrite(await task());
       return null;
     } catch (caught) {
       return fail(caught);
@@ -289,6 +320,7 @@ export function createCartStore(ops: CartOps): CartStore {
   /** Only the newest read applies, and only when no write started or settled since it was sent. */
   function read(): Promise<StorefrontFailure | null> {
     const issuedAt = writeEpoch;
+    const asked = keptId();
     latestRead += 1;
     const mine = latestRead;
     reads += 1;
@@ -300,7 +332,7 @@ export function createCartStore(ops: CartOps): CartStore {
     });
     const answer = Promise.race([ops.init(), timedOut]).then(
       (snapshot) => {
-        if (mine === latestRead && writeEpoch === issuedAt) apply(snapshot);
+        if (mine === latestRead && writeEpoch === issuedAt) applyRead(snapshot, asked);
         return null;
       },
       (caught: unknown) => {
@@ -427,7 +459,10 @@ export function createCartStore(ops: CartOps): CartStore {
     drawerHosted,
     lastRemoved,
     checkoutUrl,
-    beginCheckout: () => undefined,
+    beginCheckout: () => {
+      checkoutCart.begin(keptId(), lines.value);
+      addedWhilePaying.value = false;
+    },
     goToCheckout: createCheckoutLauncher({
       url: () => safeHref(checkoutUrl.value),
       ...(ops.checkoutHandoff ? { handoff: ops.checkoutHandoff } : {}),
@@ -467,7 +502,7 @@ export function createCartStore(ops: CartOps): CartStore {
           clearFailure();
           try {
             const { ack, snapshot } = await ops.applyDiscount(code);
-            if (snapshot) apply(snapshot);
+            if (snapshot) applyWrite(snapshot);
             return ack;
           } catch (caught) {
             fail(caught);
@@ -485,6 +520,12 @@ export function createCartStore(ops: CartOps): CartStore {
     loadFailed,
     loadState,
     reload: read,
+    async recheck() {
+      // A read or a write on its way brings the cart as it is by itself.
+      if (pending.value) return;
+      if (checkoutCart.stands(keptId()) || ops.replaced?.() === true) await read();
+    },
+    addedWhilePaying,
     swapCart,
     dropCart: () => {
       ops.keep?.(null);

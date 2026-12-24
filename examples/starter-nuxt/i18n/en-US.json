@@ -524,6 +524,8 @@
     "drawerHintHosted": "The theme already opens one on every page, so this block adds nothing and can be removed.",
     "loadFailed": "We couldn't load your cart.",
     "tryAgain": "Try again",
+    "addedWhilePayingOne": "This item was added to your cart while you were paying. It is not part of your order.",
+    "addedWhilePayingMany": "These items were added to your cart while you were paying. They are not part of your order.",
     "leftOutTitle": "Some products from your account were not added to your cart",
     "leftOutUnavailable": "No longer for sale: {items}.",
     "leftOutStock": "Not enough in stock: {items}.",

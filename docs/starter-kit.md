@@ -1711,6 +1711,37 @@ takes over only a plain left click by a signed-in shopper, to add a single-use h
 checkout opens signed in ([My account](my-account.md#the-checkout-handoff)); a guest's click, a
 modified click and a visit without JavaScript follow the link as before.
 
+### The cart after payment
+
+The checkout is another site, so nothing there touches the cart id this browser keeps. When the
+order is paid, the platform closes its cart. If the cart was changed after the order was made (a
+product added in another tab while paying), the platform takes only the ordered quantities out and
+keeps the rest. So the storefront never drops the cart after an order; it reads it again:
+
+- **The cart is gone** (404 `CART_NOT_FOUND`): the browser forgets it and the next add starts a new
+  one. There is no other answer for a closed cart, and the cart has no status field.
+- **The cart still has lines**: they are shown, with a notice that they were added while the order was
+  being paid for and are not part of it (`blocks/cart/parts/AddedWhilePaying.vue`). The notice goes
+  when the shopper changes the cart or goes to the checkout again. Discount codes stay on such a cart;
+  gift cards leave it when one paid for any of the order, and have to be applied again.
+
+The cart is read on every page load. A tab that was already open reads it again when it is shown
+again, comes back from the back/forward cache, or opens the drawer, but only when this cart was taken
+to the checkout or another tab changed which cart the browser keeps (`cart.recheck`,
+`app/composables/useCartAfterCheckout.ts`). There is no polling. A product added in a tab whose cart
+has been closed goes into a new cart.
+
+The cart does not say that an order was paid. `app/storefront/checkoutCart.ts` works it out: Check out
+notes what the cart holds in `localStorage` (`eldra.storefront.checkoutCart`, variant ids and
+quantities), every change the shopper makes in this browser updates the note, and a cart that has lost
+everything it held at Check out, while holding something added since, is a paid one. When that cannot
+be told, the cart is shown without the notice. Two cases to know:
+
+- The platform closes the cart a few seconds after the payment. A shopper who is back before that sees
+  the ordered products until the cart is read again.
+- A shopper who takes every product out on the checkout's own page, after adding another one in the
+  shop, gets the notice without having paid.
+
 **Signing in and out changes which cart the browser keeps.** At sign-in the account's cart is merged
 into the cart on screen, or taken up when the browser keeps none, and the lines that could not be
 added are named once in a toast; at sign-out the browser forgets the cart, so the next add starts a

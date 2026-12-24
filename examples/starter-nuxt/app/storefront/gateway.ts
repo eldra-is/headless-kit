@@ -5,6 +5,7 @@ import {
   createCartSession,
   createCurrencyPreference,
   EldraHttpError,
+  isEldraError,
   type EldraClient,
   type EldraFormDefinition,
 } from '@eldrajs/sdk';
@@ -1454,47 +1455,75 @@ function createGatewayCartOps(
     resolveCheckoutUrl(id);
   }
 
-  return {
-    async init() {
-      if (!cartId)
-        return {
-          lines: [],
-          totals: { subtotal: 0, discount: null, shipping: null, tax: null, total: 0 },
-        };
-      const asked = cartId;
-      try {
-        const raw = (await client.cart.get(asked)) as unknown as RawCart | null;
-        if (raw !== null && typeof raw === 'object' && 'id' in raw) return mapCart(raw);
-      } catch (caught) {
-        // Only a cart the gateway says is gone is forgotten; a timeout or a 5xx keeps the basket.
-        if (!cartGone(caught)) throw caught;
-      }
-      // A newer cart may have taken this one's place meanwhile; only the cart asked about is forgotten.
-      if (cartId !== asked) throw new Error('The cart changed while it was being read.');
-      session.forget();
-      cartId = null;
-      askedFor = null;
-      checkoutUrl.value = null;
+  /**
+   * The platform has no cart `asked` any more (its order was paid, it ended). A cart another tab
+   * started since is this browser's cart now; without one, the next add starts a new cart.
+   */
+  function letGo(asked: string): void {
+    if (session.read() === asked) session.forget();
+    tokens.forget(asked);
+    cartId = null;
+    askedFor = null;
+    checkoutUrl.value = null;
+    followBrowser();
+  }
+
+  /** A tab without a cart takes up the one another tab started since. */
+  function followBrowser(): void {
+    const kept = session.read();
+    if (cartId === null && kept !== null) remember(kept);
+  }
+
+  async function init(): Promise<CartSnapshot> {
+    followBrowser();
+    if (!cartId)
       return {
         lines: [],
         totals: { subtotal: 0, discount: null, shipping: null, tax: null, total: 0 },
       };
-    },
+    const asked = cartId;
+    try {
+      const raw = (await client.cart.get(asked)) as unknown as RawCart | null;
+      if (raw !== null && typeof raw === 'object' && 'id' in raw) return mapCart(raw);
+    } catch (caught) {
+      // Only a cart the gateway says is gone is forgotten; a timeout or a 5xx keeps the basket.
+      if (!cartGone(caught)) throw caught;
+    }
+    // A newer cart may have taken this one's place meanwhile; only the cart asked about is forgotten.
+    if (cartId !== asked) throw new Error('The cart changed while it was being read.');
+    letGo(asked);
+    return init();
+  }
+
+  return {
+    init,
     // `productId` and `variantId` are two different ids and the gateway needs both: its cart
     // service reads the pair together (one lookup of "this variant, of this product") and answers
     // 500 for a pair that does not exist. Sending the variant id as both — which is what this did
     // while a list row's `variantId` was really a product id — made every add fail that way.
     async add({ productId, variantId, quantity }) {
-      const currency = cartId ? undefined : requestedCurrency();
-      const raw = (await client.cart.addItem({
-        cartId: cartId ?? undefined,
-        productId,
-        variantId,
-        quantity,
-        ...(currency === undefined ? {} : { currency }),
-      })) as unknown as RawCart;
-      remember(raw.id);
-      return mapCart(raw);
+      const send = async (): Promise<CartSnapshot> => {
+        const currency = cartId ? undefined : requestedCurrency();
+        const raw = (await client.cart.addItem({
+          cartId: cartId ?? undefined,
+          productId,
+          variantId,
+          quantity,
+          ...(currency === undefined ? {} : { currency }),
+        })) as unknown as RawCart;
+        remember(raw.id);
+        return mapCart(raw);
+      };
+      const asked = cartId;
+      try {
+        return await send();
+      } catch (caught) {
+        // The cart this tab held is gone, usually because its order was paid in another tab. Nothing
+        // was added, so the product goes into a new cart. By `errorId`: a product is a 404 too.
+        if (asked === null || !isEldraError(caught, 'CART_NOT_FOUND')) throw caught;
+        letGo(asked);
+        return send();
+      }
     },
     async setQuantity(lineId, quantity) {
       if (!cartId) throw new Error('No cart to update yet.');
@@ -1535,6 +1564,7 @@ function createGatewayCartOps(
     },
     checkoutUrl,
     cartId: () => cartId,
+    replaced: () => session.read() !== cartId,
     keep(id) {
       if (id !== null) {
         remember(id);
