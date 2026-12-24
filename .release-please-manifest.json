@@ -5,7 +5,7 @@
   "packages/theme-core": "0.4.7",
   "packages/theme-vue": "0.2.16",
   "packages/vite-plugin-theme": "0.4.11",
-  "packages/theme-cli": "0.2.37",
+  "packages/theme-cli": "0.2.38",
   "packages/theme-nuxt": "0.5.31",
   "packages/ui": "0.3.52",
   "packages/nuxt": "0.2.0"

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.38](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.37...theme-cli-v0.2.38) (2026-12-24)
+
+
+### Features
+
+* **theme-cli:** WS-2372 the starter's cart shows what was added while paying, and Add to cart works after the cart was paid ([#324](https://github.com/eldra-is/headless-kit/issues/324)) ([60f4325](https://github.com/eldra-is/headless-kit/commit/60f432577a26bc2ff12145a6838394bc5d7b8dab))
+
 ## [0.2.37](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.36...theme-cli-v0.2.37) (2026-12-19)
 
 
