@@ -524,6 +524,8 @@
     "drawerHintHosted": "Þemað opnar hana þegar á öllum síðum, svo þessi hluti gerir ekkert og má fjarlægja.",
     "loadFailed": "Ekki tókst að sækja körfuna.",
     "tryAgain": "Reyna aftur",
+    "addedWhilePayingOne": "Þessi vara bættist í körfuna á meðan þú varst að greiða. Hún er ekki hluti af pöntuninni þinni.",
+    "addedWhilePayingMany": "Þessar vörur bættust í körfuna á meðan þú varst að greiða. Þær eru ekki hluti af pöntuninni þinni.",
     "leftOutTitle": "Sumum vörum af aðganginum þínum var ekki bætt í körfuna",
     "leftOutUnavailable": "Ekki lengur til sölu: {items}.",
     "leftOutStock": "Ekki nóg til á lager: {items}.",

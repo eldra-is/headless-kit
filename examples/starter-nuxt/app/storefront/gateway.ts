@@ -1564,6 +1564,7 @@ function createGatewayCartOps(
     },
     checkoutUrl,
     cartId: () => cartId,
+    replaced: () => session.read() !== cartId,
     keep(id) {
       if (id !== null) {
         remember(id);
