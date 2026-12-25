@@ -30,6 +30,13 @@ before picking one up so the shape can be agreed first.
 - **Retire `data-eldra-slot`.** It marked where `scoped.css` stopped styling; with prefixed classes
   nothing reads it. Drop it once no consumer selects by it.
 
+### Starter
+
+- **Remove the cart comparison.** `app/storefront/cartComparison.ts` guesses what a paid order left in
+  the cart for a platform before web contract 6.60.0. Delete it once production is at 6.60.0 and the
+  live storefronts have been built since; [The cart after payment](starter-kit.md#the-cart-after-payment)
+  lists what goes with it.
+
 ### Documentation
 
 - **A build-a-storefront guide** that instructs rather than describes, written against the

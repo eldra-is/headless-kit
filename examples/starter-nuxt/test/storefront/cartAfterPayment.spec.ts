@@ -2,6 +2,7 @@
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { CartStore } from '../../app/storefront/cart';
+import { CART_COMPARISON_KEY, saysKeptAfterOrder } from '../../app/storefront/cartComparison';
 import { CHECKOUT_CART_KEY } from '../../app/storefront/checkoutCart';
 import { createGatewayStorefront } from '../../app/storefront/gateway';
 import type { StorefrontRoute } from '../../app/storefront/types';
@@ -24,10 +25,12 @@ const route: StorefrontRoute = {
 };
 
 let backend: ReturnType<typeof createCartBackend>;
+/** What the build knew of the platform. */
+let contractVersion: string | null;
 
 /** A page load: a new storefront over the browser's storage. */
 async function openTab(): Promise<CartStore> {
-  const { cart } = createGatewayStorefront(backend.client(), { route });
+  const { cart } = createGatewayStorefront(backend.client(), { route, contractVersion });
   await flushPromises();
   return cart;
 }
@@ -47,10 +50,22 @@ async function atCheckout(): Promise<CartStore> {
 
 beforeEach(() => {
   localStorage.clear();
-  backend = createCartBackend();
 });
 
-describe('the cart after payment', () => {
+/** The platform, and what the site's build knew of it. */
+const PLATFORMS = [
+  { name: 'a platform that says what was kept', saysKept: true, version: '6.60.0' },
+  { name: 'the same, on a site built before it said so', saysKept: true, version: '6.59.0' },
+  { name: 'the same, on a site that could not read the version', saysKept: true, version: null },
+  { name: 'an older platform', saysKept: false, version: '6.59.0' },
+];
+
+describe.each(PLATFORMS)('the cart after payment: $name', ({ saysKept, version }) => {
+  beforeEach(() => {
+    backend = createCartBackend({ saysKept });
+    contractVersion = version;
+  });
+
   it('starts fresh when nothing was added: the platform closed the cart', async () => {
     await atCheckout();
     backend.order('cart-1')();
@@ -63,6 +78,7 @@ describe('the cart after payment', () => {
     expect(localStorage.getItem('eldra.cartId')).toBeNull();
     expect(localStorage.getItem('eldra.cartAccessToken.cart-1')).toBeNull();
     expect(localStorage.getItem(CHECKOUT_CART_KEY)).toBeNull();
+    expect(localStorage.getItem(CART_COMPARISON_KEY)).toBeNull();
 
     await add(back, 'bowl');
     expect(localStorage.getItem('eldra.cartId')).toBe('cart-2');
@@ -142,14 +158,12 @@ describe('the cart after payment', () => {
     expect(back.addedWhilePaying.value).toBe(false);
   });
 
-  it('forgets the note when the shopper goes to the checkout with what was kept', async () => {
+  it('starts fresh once what was kept has been ordered too', async () => {
     await atCheckout();
     const pay = backend.order('cart-1');
     await add(await openTab(), 'bowl');
     pay();
-    const back = await openTab();
-    back.beginCheckout();
-    expect(back.addedWhilePaying.value).toBe(false);
+    (await openTab()).beginCheckout();
     backend.order('cart-1')();
     expect(held(await openTab())).toEqual([]);
   });
@@ -158,6 +172,7 @@ describe('the cart after payment', () => {
     const shop = await openTab();
     await add(shop, 'mug');
     for (const value of ['not json', '1', '{"cartId":"cart-1"}']) {
+      localStorage.setItem(CART_COMPARISON_KEY, value);
       localStorage.setItem(CHECKOUT_CART_KEY, value);
       const back = await openTab();
       expect(held(back)).toEqual([['mug', 1]]);
@@ -166,37 +181,96 @@ describe('the cart after payment', () => {
   });
 });
 
-describe('a tab that stayed open while another one paid', () => {
-  it('reads the cart again on recheck, and only then', async () => {
-    const shop = await atCheckout();
+describe.each(PLATFORMS)(
+  'a tab that stayed open while another one paid: $name',
+  ({ saysKept, version }) => {
+    beforeEach(() => {
+      backend = createCartBackend({ saysKept });
+      contractVersion = version;
+    });
+
+    it('reads the cart again on recheck, and only then', async () => {
+      const shop = await atCheckout();
+      const pay = backend.order('cart-1');
+      await add(await openTab(), 'bowl');
+      pay();
+      expect(held(shop)).toEqual([['mug', 2]]);
+      await shop.recheck();
+      expect(held(shop)).toEqual([['bowl', 1]]);
+      expect(shop.addedWhilePaying.value).toBe(true);
+    });
+
+    it('asks nothing for a shopper who never went to the checkout', async () => {
+      const shop = await openTab();
+      await add(shop, 'mug');
+      backend.calls.length = 0;
+      await shop.recheck();
+      expect(backend.calls).toEqual([]);
+    });
+
+    it('lets the closed cart go after another tab did, and follows that tab to its new cart', async () => {
+      const stale = await atCheckout();
+      const second = await openTab();
+      backend.order('cart-1')();
+      const back = await openTab();
+      await stale.recheck();
+      expect(held(stale)).toEqual([]);
+
+      await add(back, 'bowl');
+      await second.recheck();
+      expect(held(second)).toEqual([['bowl', 1]]);
+      expect(localStorage.getItem('eldra.cartId')).toBe('cart-2');
+    });
+  }
+);
+
+/** The shopper adds a bowl in the shop, then takes the mug out on the checkout's page, unpaid. */
+async function emptiedAtCheckout(): Promise<CartStore> {
+  await atCheckout();
+  await add(await openTab(), 'bowl');
+  backend.removeAtCheckout('cart-1', 'mug');
+  return openTab();
+}
+
+describe('a platform that says what was kept', () => {
+  beforeEach(() => {
+    backend = createCartBackend();
+    contractVersion = '6.60.0';
+  });
+
+  it('is taken at its word where the comparison would be wrong', async () => {
+    expect((await emptiedAtCheckout()).addedWhilePaying.value).toBe(false);
+    expect(localStorage.getItem(CART_COMPARISON_KEY)).toBeNull();
+  });
+
+  it('tells a browser that never saw the checkout', async () => {
+    await atCheckout();
     const pay = backend.order('cart-1');
     await add(await openTab(), 'bowl');
     pay();
-    expect(held(shop)).toEqual([['mug', 2]]);
-    await shop.recheck();
-    expect(held(shop)).toEqual([['bowl', 1]]);
-    expect(shop.addedWhilePaying.value).toBe(true);
+    localStorage.removeItem(CHECKOUT_CART_KEY);
+    expect((await openTab()).addedWhilePaying.value).toBe(true);
+  });
+});
+
+describe('the comparison for an older platform', () => {
+  it('mistakes a cart emptied of the rest at the checkout for a paid one', async () => {
+    backend = createCartBackend({ saysKept: false });
+    contractVersion = '6.59.0';
+    expect((await emptiedAtCheckout()).addedWhilePaying.value).toBe(true);
   });
 
-  it('asks nothing for a shopper who never went to the checkout', async () => {
-    const shop = await openTab();
-    await add(shop, 'mug');
-    backend.calls.length = 0;
-    await shop.recheck();
-    expect(backend.calls).toEqual([]);
-  });
-
-  it('lets the closed cart go after another tab did, and follows that tab to its new cart', async () => {
-    const stale = await atCheckout();
-    const second = await openTab();
-    backend.order('cart-1')();
-    const back = await openTab();
-    await stale.recheck();
-    expect(held(stale)).toEqual([]);
-
-    await add(back, 'bowl');
-    await second.recheck();
-    expect(held(second)).toEqual([['bowl', 1]]);
-    expect(localStorage.getItem('eldra.cartId')).toBe('cart-2');
+  it.each([
+    ['6.60.0', true],
+    ['6.61.3', true],
+    ['7.0.0', true],
+    ['6.59.9', false],
+    ['5.99.0', false],
+    ['6.60', false],
+    ['', false],
+    [null, false],
+    [undefined, false],
+  ])('is left out from the first version that says so: %s', (version, says) => {
+    expect(saysKeptAfterOrder(version)).toBe(says);
   });
 });

@@ -1,6 +1,7 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { safeHref } from '../utils/links';
 import { createCheckoutLauncher, type CheckoutHandoff } from './checkout';
+import { createCartComparison } from './cartComparison';
 import { createCheckoutCart } from './checkoutCart';
 import { toStorefrontFailure, type StorefrontFailure } from './feedback';
 import type { AccountCartLeftOut } from './account';
@@ -89,15 +90,15 @@ export interface CartStore {
   recheck(): Promise<void>;
   /**
    * What the cart holds was added while its order was being paid for, and is not part of that
-   * order. Until the shopper changes the cart or goes to the checkout again.
+   * order: the cart says so (`keptAfterOrder`) until the shopper changes it.
    */
   addedWhilePaying: Ref<boolean>;
   /** Removes every line in `notSold`: "Remove and check out". */
   removeNotSold(): Promise<StorefrontFailure | null>;
   checkoutUrl: ComputedRef<string | null>;
   /**
-   * The shopper followed the Check out link. The link itself does the navigating; this notes what
-   * the cart holds, to know it again after the payment (`./checkoutCart.ts`), and is the one hook
+   * The shopper followed the Check out link. The link itself does the navigating; this notes that
+   * the cart went to the checkout, to read it again after (`./checkoutCart.ts`), and is the one hook
    * `app/storefront/analytics.ts` listens on to record a `begin_checkout`, which a source-level
    * wrapper cannot observe from a plain `href`.
    */
@@ -154,6 +155,8 @@ export interface CartSnapshot {
   totals: StorefrontCartTotals;
   /** The cart's own currency; absent from a backend that does not say. */
   currency?: string;
+  /** An order was paid from this cart, and what it holds is not part of it. */
+  keptAfterOrder?: boolean;
 }
 
 /**
@@ -178,6 +181,11 @@ export interface CartOps {
   checkoutHandoff?: CheckoutHandoff;
   /** The id of the cart this browser keeps, `null` for none. Absent: the backend has no ids to swap. */
   cartId?(): string | null;
+  /**
+   * The backend says `keptAfterOrder` whenever it holds, so a cart without it is not one. Absent: a
+   * cart without it is compared with what it held at Check out (`./cartComparison.ts`).
+   */
+  saysKeptAfterOrder?: boolean;
   /** Whether another tab has let this tab's cart go since, or started one. */
   replaced?(): boolean;
   /** Keeps `cartId` as this browser's cart, or forgets the kept one (id and token) for `null`. */
@@ -232,6 +240,7 @@ export function createCartStore(ops: CartOps): CartStore {
   let reading: Promise<unknown> = Promise.resolve();
   let latestRead = 0;
   const checkoutCart = createCheckoutCart();
+  const comparison = ops.saysKeptAfterOrder ? null : createCartComparison();
   const addedWhilePaying = ref(false);
   const keptId = (): string | null => ops.cartId?.() ?? null;
   const loadFailed = ref(false);
@@ -255,17 +264,25 @@ export function createCartStore(ops: CartOps): CartStore {
       snapshot.currency !== undefined || snapshot.lines.length > 0 ? 'loaded' : 'none';
   }
 
-  /** A write's answer: the shopper changed the cart, so what is in it now is their own doing. */
+  /** A write's answer. One that changed nothing (the currency it is in) still says what was kept. */
   function applyWrite(snapshot: CartSnapshot): void {
     apply(snapshot);
-    checkoutCart.changed(keptId(), snapshot.lines);
-    addedWhilePaying.value = false;
+    comparison?.changed(keptId(), snapshot.lines);
+    addedWhilePaying.value = snapshot.keptAfterOrder === true;
   }
 
   function applyRead(snapshot: CartSnapshot, asked: string | null): void {
     apply(snapshot);
-    if (keptId() !== asked) checkoutCart.forget(asked);
-    addedWhilePaying.value = checkoutCart.read(keptId(), snapshot.lines);
+    if (keptId() !== asked) {
+      checkoutCart.forget(asked);
+      comparison?.forget(asked);
+    }
+    if (snapshot.keptAfterOrder === true) {
+      comparison?.forget(keptId());
+      addedWhilePaying.value = true;
+      return;
+    }
+    addedWhilePaying.value = comparison?.read(keptId(), snapshot.lines) ?? false;
   }
 
   function serial<T>(task: () => Promise<T>, refused: () => T): Promise<T> {
@@ -460,8 +477,8 @@ export function createCartStore(ops: CartOps): CartStore {
     lastRemoved,
     checkoutUrl,
     beginCheckout: () => {
-      checkoutCart.begin(keptId(), lines.value);
-      addedWhilePaying.value = false;
+      checkoutCart.begin(keptId());
+      comparison?.begin(keptId(), lines.value);
     },
     goToCheckout: createCheckoutLauncher({
       url: () => safeHref(checkoutUrl.value),

@@ -402,3 +402,22 @@ describe('createCartStore', () => {
     expect(store.checkoutUrl.value).toBe('/checkout/abc');
   });
 });
+
+describe('what a paid order left in the cart', () => {
+  it('is said by every answer that carries it, a write that changed nothing included', async () => {
+    const kept = { ...emptySnapshot(), lines: [line()], keptAfterOrder: true };
+    const store = createCartStore(
+      fakeOps({
+        init: async () => kept,
+        setQuantity: async () => kept,
+        add: async () => ({ ...emptySnapshot(), lines: [line({ quantity: 2 })] }),
+      })
+    );
+    await store.reload();
+    expect(store.addedWhilePaying.value).toBe(true);
+    await store.setQuantity('line-1', 1);
+    expect(store.addedWhilePaying.value).toBe(true);
+    await store.add({ productId: 'p', variantId: 'v', quantity: 1 });
+    expect(store.addedWhilePaying.value).toBe(false);
+  });
+});

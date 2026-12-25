@@ -12,6 +12,7 @@ import {
 import { liveListPath } from '@eldrajs/sdk/live';
 import { safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
+import { saysKeptAfterOrder } from './cartComparison';
 import type { CheckoutHandoff } from './checkout';
 import {
   createCurrencyStore,
@@ -378,6 +379,8 @@ interface RawCart {
   items?: RawCartItem[] | null;
   totals: RawCartTotals;
   discountCode?: string;
+  /** Contract 6.60.0; absent from every cart no paid order left lines in. */
+  keptAfterOrder?: { at: string };
 }
 
 interface RawOrderLine {
@@ -782,6 +785,7 @@ function mapCart(raw: RawCart): CartSnapshot {
     lines: (raw.items ?? []).map(mapCartLine),
     totals: mapCartTotals(raw.totals, raw.discountCode),
     ...(raw.currency ? { currency: raw.currency } : {}),
+    ...(raw.keptAfterOrder ? { keptAfterOrder: true } : {}),
   };
 }
 
@@ -1399,7 +1403,8 @@ function createGatewayCartOps(
   account?: Pick<
     StorefrontAccount,
     'available' | 'signInUnavailable' | 'session' | 'loadSession' | 'checkoutHandoff'
-  >
+  >,
+  contractVersion?: string | null
 ): CartOps {
   const session = createCartSession();
   const tokens = createCartAccessTokens();
@@ -1564,6 +1569,7 @@ function createGatewayCartOps(
     },
     checkoutUrl,
     cartId: () => cartId,
+    saysKeptAfterOrder: saysKeptAfterOrder(contractVersion),
     replaced: () => session.read() !== cartId,
     keep(id) {
       if (id !== null) {
@@ -2372,6 +2378,11 @@ export interface GatewayStorefrontOptions {
    */
   checkoutLocale?: () => string | undefined;
   /**
+   * The platform's web contract version as the build read it (`@eldrajs/theme-nuxt`). Omitted or
+   * `null`: the platform may be older than any version (`./cartComparison.ts`).
+   */
+  contractVersion?: string | null;
+  /**
    * The language a search runs in: the page's active content locale, the default locale included.
    * `locale` is `undefined` for the default locale because the catalog answers *that* language when
    * it is given none — but `GET /api/search/v1` without a `locale` searches **every** language, so
@@ -2580,7 +2591,15 @@ export function createGatewayStorefront(
   );
   const following = createCurrencyStore(
     options.commerce ?? null,
-    createCartStore(createGatewayCartOps(client, requestedNow, options.checkoutLocale, account)),
+    createCartStore(
+      createGatewayCartOps(
+        client,
+        requestedNow,
+        options.checkoutLocale,
+        account,
+        options.contractVersion
+      )
+    ),
     // The cookie too, so a site's router serves the next page in the visitor's currency.
     withCurrencyCookie(createCurrencyPreference()),
     options.currencyPages
