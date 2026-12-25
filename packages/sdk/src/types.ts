@@ -538,6 +538,13 @@ export type EldraCartGiftCardEntry = Item<Prop<EldraCart, 'giftCards'>>;
  * `discountCode` is the first of these whose `amount` is above 0.
  */
 export type EldraCartDiscountCodeEntry = Item<Prop<EldraCart, 'discountCodes'>>;
+/**
+ * Says that an order was paid from this cart and that the lines in it are not part of that order:
+ * the shopper changed the cart while paying (contract 6.60.0). `{at}`, the time as a UTC date-time;
+ * absent from every other cart, and from every cart before 6.60.0. The shopper's next change of the
+ * cart takes it away.
+ */
+export type EldraCartKeptAfterOrder = NonNullable<Prop<EldraCart, 'keptAfterOrder'>>;
 /** The cart after `cart.applyCode`, with `appliedAs` saying which kind the code was. */
 export type EldraCartAppliedCode = EldraContractResponse<
   '/shopping-cart/v1/cart/{cartID}/code',

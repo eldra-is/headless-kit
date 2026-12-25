@@ -1720,10 +1720,12 @@ keeps the rest. So the storefront never drops the cart after an order; it reads 
 
 - **The cart is gone** (404 `CART_NOT_FOUND`): the browser forgets it and the next add starts a new
   one. There is no other answer for a closed cart, and the cart has no status field.
-- **The cart still has lines**: they are shown, with a notice that they were added while the order was
-  being paid for and are not part of it (`blocks/cart/parts/AddedWhilePaying.vue`). The notice goes
-  when the shopper changes the cart or goes to the checkout again. Discount codes stay on such a cart;
-  gift cards leave it when one paid for any of the order, and have to be applied again.
+- **The cart still has lines** and says `keptAfterOrder` (web contract 6.60.0): they are shown, with a
+  notice that they were added while the order was being paid for and are not part of it
+  (`blocks/cart/parts/AddedWhilePaying.vue`). The platform stops saying it, and the notice goes, with
+  the shopper's next change of a line, the currency, a discount code or a gift card. Discount codes
+  stay on such a cart; gift cards leave it when one paid for any of the order, and have to be applied
+  again.
 
 The cart is read on every page load. A tab that was already open reads it again when it is shown
 again, comes back from the back/forward cache, or opens the drawer, but only when this cart was taken
@@ -1731,16 +1733,24 @@ to the checkout or another tab changed which cart the browser keeps (`cart.reche
 `app/composables/useCartAfterCheckout.ts`). There is no polling. A product added in a tab whose cart
 has been closed goes into a new cart.
 
-The cart does not say that an order was paid. `app/storefront/checkoutCart.ts` works it out: Check out
-notes what the cart holds in `localStorage` (`eldra.storefront.checkoutCart`, variant ids and
-quantities), every change the shopper makes in this browser updates the note, and a cart that has lost
-everything it held at Check out, while holding something added since, is a paid one. When that cannot
-be told, the cart is shown without the notice. Two cases to know:
+Check out notes the cart's id for that (`app/storefront/checkoutCart.ts`, `localStorage`
+`eldra.storefront.cartAtCheckout`). The platform closes the cart a few seconds after the payment, so a
+shopper who is back before that sees the ordered products until the cart is read again.
 
-- The platform closes the cart a few seconds after the payment. A shopper who is back before that sees
-  the ordered products until the cart is read again.
-- A shopper who takes every product out on the checkout's own page, after adding another one in the
-  shop, gets the notice without having paid.
+**A platform before 6.60.0** does not say `keptAfterOrder`, so for one the starter compares
+(`app/storefront/cartComparison.ts`): a cart that has lost everything it held at Check out, while
+holding something added since, is taken for a paid one. It can be wrong in one case: a shopper who
+adds a product in the shop and then takes every other one out on the checkout's own page gets the
+notice without having paid. The comparison is off when the site was built against 6.60.0 or later
+(`runtimeConfig.public.eldra.contractVersion`, read by `@eldrajs/theme-nuxt`), so a site built before
+its platform moved to 6.60.0 has to be built once more to drop it. Until then the platform's word
+still wins whenever it gives it.
+
+**Removing the comparison.** Once every platform the theme is built against is at 6.60.0, delete
+`cartComparison.ts`, what names it in `cart.ts` (`comparison`, `saysKeptAfterOrder`) and in
+`gateway.ts` (`saysKeptAfterOrder`, `contractVersion`), the `contractVersion` lines in
+`app/plugins/eldra-storefront.ts`, and the older platforms in
+`test/storefront/cartAfterPayment.spec.ts`. The [roadmap](roadmap.md) keeps the reminder.
 
 **Signing in and out changes which cart the browser keeps.** At sign-in the account's cart is merged
 into the cart on screen, or taken up when the browser keeps none, and the lines that could not be

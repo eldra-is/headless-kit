@@ -12,6 +12,8 @@ interface KeptCart {
   token: string;
   version: number;
   lines: Array<{ id: string; variantId: string; quantity: number }>;
+  /** When a paid order last left lines in it, until the shopper's next change. */
+  keptAt?: string;
 }
 
 const answer = (status: number, body: unknown): Response =>
@@ -24,12 +26,15 @@ const answer = (status: number, body: unknown): Response =>
  * The platform's cart as a storefront meets it, over the real SDK client: made by the first add,
  * opened only with its token, closed with a 404 `CART_NOT_FOUND`. `pay` is what a paid order does
  * to its cart (web contract, `ORDER_CART_PAID`): one unchanged since the order was made is deleted,
- * any other loses the ordered quantities and is deleted when nothing is left.
+ * any other loses the ordered quantities and is deleted when nothing is left. One that is kept says
+ * `keptAfterOrder` until the shopper's next change (contract 6.60.0), unless `saysKept` is false: a
+ * platform before that.
  */
-export function createCartBackend() {
+export function createCartBackend({ saysKept = true }: { saysKept?: boolean } = {}) {
   const carts = new Map<string, KeptCart>();
   const calls: CartCall[] = [];
   let made = 0;
+  let paid = 0;
 
   const bodyOf = (cart: KeptCart, accessToken?: string): Record<string, unknown> => ({
     id: cart.id,
@@ -42,6 +47,7 @@ export function createCartBackend() {
       price: 1000,
     })),
     totals: { subtotal: 0, discount: 0, taxAmount: 0, total: 0 },
+    ...(saysKept && cart.keptAt !== undefined ? { keptAfterOrder: { at: cart.keptAt } } : {}),
     ...(accessToken === undefined ? {} : { accessToken }),
   });
   const notFound = (): Response =>
@@ -61,6 +67,9 @@ export function createCartBackend() {
     if (named !== undefined && (cart === undefined || cart.token !== token)) return notFound();
 
     if (request.method === 'GET') return answer(200, bodyOf(cart!));
+    // The currency it is in already: a write that changes nothing.
+    if (request.method === 'PUT') return answer(200, bodyOf(cart!));
+    if (cart !== undefined) delete cart.keptAt;
     if (request.method === 'DELETE') {
       cart!.lines = cart!.lines.filter((line) => line.id !== lineId);
       cart!.version += 1;
@@ -107,7 +116,10 @@ export function createCartBackend() {
           }
           cart.lines = cart.lines.filter((line) => line.quantity > 0);
           cart.version += 1;
-          if (cart.lines.length > 0) return;
+          if (cart.lines.length > 0) {
+            cart.keptAt = `2026-12-24T14:03:1${(paid += 1)}.482913Z`;
+            return;
+          }
         }
         carts.delete(id);
       };

@@ -480,6 +480,8 @@ describe('theme-nuxt nuxi generate', () => {
     // warning (proven at the unit level, `test/designTokens.spec.ts`); the generated CSS is the
     // theme's own unmerged value.
     expect(gateway.requests).toContain('/site/v1/design-tokens');
+    // The web contract version reaches the browser's config (`./runtime/contractVersion.ts`).
+    expect(html).toContain('contractVersion:"6.60.0"');
     expect(html).toContain('--eldra-color-primary:#4f46e5;');
     expect(html).toContain('--eldra-container-content-max-width:64rem;');
     expect(html).toContain(

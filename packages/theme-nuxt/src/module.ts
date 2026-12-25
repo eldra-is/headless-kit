@@ -101,6 +101,7 @@ import { clearPrerenderMemo } from './runtime/prerenderMemoState';
 import { clearPrerenderReadCache, prerenderReadCacheStats } from './runtime/prerenderReadCache';
 import { readSeo } from './runtime/seo';
 import { readSiteIcons, resolveSiteIcons } from './runtime/siteIcons';
+import { readContractVersion } from './runtime/contractVersion';
 import {
   readSiteProfile,
   resolveSiteProfile,
@@ -383,6 +384,10 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // The `Organization` node's inputs (name, logo, social links, contact), filled in below once
       // the platform read settles. Written here first for the same reason `commerce` is.
       siteProfile: null as ResolvedSiteProfile | null,
+      // The platform's web contract version, filled in below once its read settles; `null` when it
+      // could not be read, which a theme takes for a platform older than whatever it asks about.
+      // Written here first for the same reason `commerce` is. See `./runtime/contractVersion.ts`.
+      contractVersion: null as string | null,
       // The form definitions the build baked (`./runtime/forms.ts`), filled in below once the
       // platform read settles. Written here first for the same reason `commerce` is.
       forms: {} as FormDefinitions,
@@ -951,6 +956,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       platformCrawl,
       platformForms,
       platformRedirects,
+      contractVersion,
     ] = await Promise.all([
       readStoreCommerce(platformClient),
       readStoreLocales(platformClient),
@@ -978,6 +984,9 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // The redirect rules are a tenth read on the same terms (build-only, fail-soft): they become
       // the platform block of the static output's `_redirects`.
       nuxt.options.dev ? Promise.resolve(null) : readRedirects(platformClient),
+      // The web contract version, a thirteenth read; it fails quietly, as the theme then does what it
+      // did for the platform before.
+      readContractVersion(platformClient),
     ]);
     crawlSetting = platformCrawl;
     redirectsSetting = platformRedirects;
@@ -995,7 +1004,9 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       designTokens: ThemeDesignTokens | null;
       siteProfile: ResolvedSiteProfile | null;
       forms: FormDefinitions;
+      contractVersion: string | null;
     };
+    runtimeEldra.contractVersion = contractVersion;
     runtimeEldra.commerce = commerce;
     runtimeEldra.locales = locales;
     runtimeEldra.region = region;

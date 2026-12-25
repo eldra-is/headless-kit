@@ -9,6 +9,7 @@ platform repository.
 
 ## Unreleased
 
+- **What a paid order left in the cart (WS-2395; contract 6.60.0).** The cart carries `keptAfterOrder`, `{ at }`, when an order was paid from it and the shopper had changed it while paying: the lines in it are not part of that order. It is on every answer that carries the cart (`cart.get`, the writes, `cart.applyCode`, `account.mergeCart`), absent otherwise, and gone with the shopper's next change. The type is `EldraCartKeptAfterOrder`; run the contract generation against a 6.60.0 gateway to have it. An older gateway never sends it.
 - **A listing's price range from the site router (WS-2046).** `@eldrajs/sdk/live` gains `LIVE_LIST_ATTRIBUTE` (`data-eldra-live-list`), `liveListPath(path, query)` and `liveListAttributes(list)`: a page marks a listing with its own catalog read, spelled exactly as the client sends it less the page, the facets switch and the currency, and Eldra's site router writes that read's price facet in the visitor's currency into the page's live data (`lists`), so a price filter needs no read from the browser. `collectLiveIds` names a page's listings too (`LiveIds.list`, with `collectLiveLists`), which `@eldrajs/theme-nuxt` writes into `.eldra/live-ids.json` for the router.
 
 ## 0.5.19 — 2026-12-14

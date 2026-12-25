@@ -194,6 +194,7 @@ export default defineNuxtPlugin({
         currencyPages?: unknown;
         retry?: EldraRetryOptions | null;
         forms?: Record<string, EldraFormDefinition> | '';
+        contractVersion?: string | null;
       };
       formsEndpoint?: string;
     };
@@ -451,6 +452,8 @@ export default defineNuxtPlugin({
       // The default locale included: a submission always says which language it was written in,
       // where `locale` above is `undefined` for it so catalogue reads keep their old keys.
       formLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
+      // From 6.60.0 the cart itself says that a paid order left lines in it.
+      contractVersion: publicConfig.eldra?.contractVersion,
       // The hosted checkout opens in the language of the page the shopper leaves.
       checkoutLocale: () => activeLocale.active ?? activeLocale.defaultLocale ?? undefined,
       // My account: sign-in exists only on a deployed site the router serves (`api.accounts`).

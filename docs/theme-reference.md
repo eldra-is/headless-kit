@@ -682,6 +682,15 @@ stays on the content locale, so every `Price`, `ContentCard` date and `useMoney(
 it, and `app/composables/useRegionalFormat.ts` (`useFormatDate`, `useFormatLocale`) carries it to
 the blocks' own dates. A word inside a sentence — a list's "and" — stays on the content locale.
 
+## The platform's contract version
+
+The web contract grows by optional fields, so a cart without one can mean "no" or "this platform is too
+old to say". `@eldrajs/theme-nuxt` reads the version once during the build (`info.version` of
+`GET /public/openapi.json`) and bakes it into `runtimeConfig.public.eldra.contractVersion`, such as
+`'6.60.0'`. It is `null`, with no line in the build log, when it could not be read; treat that as an
+older platform. The platform only moves forward, so on a built site it is at that version or past it.
+The starter uses it for [the cart after payment](starter-kit.md#the-cart-after-payment).
+
 ## Price tokens: prices inside any text field
 
 A merchant can put a price in **any** text field of any block — "Free shipping over $80", "$38 a

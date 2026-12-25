@@ -21,6 +21,7 @@ import type {
   EldraCart,
   EldraCartGiftCard,
   EldraCartDiscountCodeEntry,
+  EldraCartKeptAfterOrder,
   EldraCartGiftCardEntry,
   EldraCartTotals,
   EldraContractResponse,
@@ -131,6 +132,20 @@ describe('eldra sdk with generated contract types', () => {
     expectTypeOf(
       await client.cart.removeDiscountEntry('cart-1', 'SUMMER10')
     ).toEqualTypeOf<EldraCart>();
+  });
+
+  it('types what a paid order left in the cart (contract 6.60.0)', async () => {
+    const client = createEldraClient({ orgId: 'org-123', httpClient: stubHttpClient(() => ({})) });
+    type Kept = { at: string };
+
+    expectTypeOf<EldraCartKeptAfterOrder>().toEqualTypeOf<Kept>();
+    expectTypeOf<EldraCart['keptAfterOrder']>().toEqualTypeOf<Kept | undefined>();
+    const applied = await client.cart.applyCode('cart-1', 'GC');
+    expectTypeOf(applied.keptAfterOrder).toEqualTypeOf<Kept | undefined>();
+    const merge = await client.account.mergeCart();
+    expectTypeOf<NonNullable<typeof merge.cart>['keptAfterOrder']>().toEqualTypeOf<
+      Kept | undefined
+    >();
   });
 
   it('exposes request and response shapes for any path', () => {
