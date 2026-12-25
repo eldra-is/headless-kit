@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.39](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.38...theme-cli-v0.2.39) (2026-12-25)
+
+
+### Features
+
+* **sdk,theme-nuxt,theme-cli:** WS-2395 the starter takes the platform's word for what a paid order left in the cart ([#326](https://github.com/eldra-is/headless-kit/issues/326)) ([e627280](https://github.com/eldra-is/headless-kit/commit/e627280764744bc2d853de0826e6339bfca70af8))
+
 ## [0.2.38](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.37...theme-cli-v0.2.38) (2026-12-24)
 
 

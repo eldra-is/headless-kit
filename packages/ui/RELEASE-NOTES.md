@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.53](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.52...ui-v0.3.53) (2026-12-25)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.23
+
 ## [0.3.52](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.51...ui-v0.3.52) (2026-12-22)
 
 
