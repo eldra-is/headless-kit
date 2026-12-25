@@ -77,16 +77,17 @@ Name `attribution` yourself to send exactly that, or build the client with
 
 **Returns** the cart. These are the fields a storefront uses:
 
-| Field           | What it is                                                                                           |
-| --------------- | ---------------------------------------------------------------------------------------------------- |
-| `id`            | The cart id. Keep it with `createCartSession`.                                                       |
-| `currency`      | ISO 4217 code, such as `ISK`.                                                                        |
-| `items`         | The lines: `id`, `productId`, `variantId`, `title`, `quantity`, `price`, `thumbnail`, `productSlug`. |
-| `totals`        | `subtotal`, `discount`, `taxAmount` and `total`, worked out by the server.                           |
-| `amountDue`     | What is still to pay after the gift cards on the cart.                                               |
-| `discountCodes` | The codes on the cart, each `{ code, amount }`, in the order added.                                  |
-| `giftCards`     | The gift cards on the cart, each `{ entryId, last4, balance, applied, amountDue }`.                  |
-| `expiresAt`     | When the cart expires.                                                                               |
+| Field            | What it is                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `id`             | The cart id. Keep it with `createCartSession`.                                                       |
+| `currency`       | ISO 4217 code, such as `ISK`.                                                                        |
+| `items`          | The lines: `id`, `productId`, `variantId`, `title`, `quantity`, `price`, `thumbnail`, `productSlug`. |
+| `totals`         | `subtotal`, `discount`, `taxAmount` and `total`, worked out by the server.                           |
+| `amountDue`      | What is still to pay after the gift cards on the cart.                                               |
+| `discountCodes`  | The codes on the cart, each `{ code, amount }`, in the order added.                                  |
+| `giftCards`      | The gift cards on the cart, each `{ entryId, last4, balance, applied, amountDue }`.                  |
+| `keptAfterOrder` | `{ at }` when a paid order left these lines in the cart; see [After payment](#after-payment).        |
+| `expiresAt`      | When the cart expires.                                                                               |
 
 A line's `price` is the price of one unit.
 
@@ -493,9 +494,10 @@ Keep the cart id when the shopper comes back from the checkout, and read the car
 
 - `CART_NOT_FOUND` (404): the order took the whole cart. Forget the id; the next `cart.addItem`
   without `cartId` starts a new cart.
-- A cart with lines: the shopper changed it after the order was made, for example in another tab while
-  paying. The ordered quantities are gone and the rest was kept. Show it: it can be ordered with the
-  same id.
+- A cart with `keptAfterOrder`: the shopper changed it after the order was made, for example in another
+  tab while paying. The ordered quantities are gone and the rest was kept. Show it, and say that these
+  products are not part of the order: they can be ordered with the same id.
+- Any other cart: nothing has been taken out of it.
 
 This happens a few seconds after the payment, so a read straight after it may still hold what was
 bought. When a gift card paid for any of the order, every gift card leaves the cart that is kept;
@@ -510,7 +512,14 @@ const cart = cartId
       return null;
     })
   : null;
+if (cart?.keptAfterOrder) showMessage('These products are not part of your order.');
 ```
+
+`keptAfterOrder` is `{ at }`, the time as a UTC date-time (`EldraCartKeptAfterOrder`; contract 6.60.0).
+It is absent from every other cart, never `null`, and names no order. Every answer that carries the
+cart has it, writes and `account.mergeCart` included, until the shopper changes a line, the currency, a
+discount code or a gift card. A later order that leaves lines again sets a new `at`. A platform before
+6.60.0 never sends it, so there its absence says nothing.
 
 The client sends the cart's access token on this read by itself, as on every call that names the cart.
 A client built with `cartAccessTokens: false` has to send it as `X-Cart-Token`, or the read answers the

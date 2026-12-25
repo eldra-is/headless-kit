@@ -132,6 +132,7 @@ export type {
   EldraCartAppliedCode,
   EldraCartGiftCard,
   EldraCartDiscountCodeEntry,
+  EldraCartKeptAfterOrder,
   EldraCartGiftCardEntry,
   EldraCartItem,
   EldraCartTotals,
