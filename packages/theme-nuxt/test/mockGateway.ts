@@ -626,6 +626,8 @@ export function startMockGateway(
             },
           })
         );
+      } else if (url.pathname === '/public/openapi.json') {
+        res.end(JSON.stringify({ openapi: '3.1.0', info: { version: '6.60.0' }, paths: {} }));
       } else if (url.pathname === '/site/v1/design-tokens') {
         // Absent `options.designTokens` 404s, exactly like a site with no published overrides —
         // the build's own fail-soft fallback to the theme's own `tokens.json` is what every other
