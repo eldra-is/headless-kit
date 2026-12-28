@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.54](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.53...ui-v0.3.54) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ui:** WS-2498 DatePicker reads a typed date as it was typed ([#328](https://github.com/eldra-is/headless-kit/issues/328)) ([eef7f38](https://github.com/eldra-is/headless-kit/commit/eef7f38e20a8f1ffb3a5c2efd366fb96153fa711))
+
 ## [0.3.53](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.52...ui-v0.3.53) (2026-12-25)
 
 
