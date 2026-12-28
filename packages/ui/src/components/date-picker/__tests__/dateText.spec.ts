@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { dateOrder, formatText, parseText, segmentAt, separator, stepSegment } from '../dateText';
+import {
+  dateOrder,
+  fieldLayout,
+  formatText,
+  parseText,
+  readRun,
+  segmentAt,
+  separator,
+  stepSegment,
+  typeKey,
+  type FieldKind,
+  type TypingState,
+} from '../dateText';
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 
@@ -139,5 +151,71 @@ describe('stepSegment', () => {
 
   it('leaves the date alone for time segments', () => {
     expect(stepSegment(d(2026, 12, 13), 'hour', 1)).toEqual(d(2026, 12, 13));
+  });
+});
+
+const LETTERS = { day: 'd', month: 'm', year: 'y', hour: 'h', minute: 'm' };
+const layoutOf = (locale: string, kind: FieldKind = 'date') => fieldLayout(locale, kind, LETTERS);
+
+describe('typeKey', () => {
+  const typeAll = (keys: string, locale = 'is-IS', kind: FieldKind = 'date') => {
+    const layout = layoutOf(locale, kind);
+    let state: TypingState = {
+      digits: layout.segments.map(() => ''),
+      index: 0,
+      fresh: true,
+      gap: 'none',
+    };
+    for (const key of keys) state = typeKey(state, key, layout);
+    return state;
+  };
+
+  it('spends one separator, and the spaces after it, on a move already made', () => {
+    for (const keys of ['30.06.2027', '30062027', '30. 06. 2027'])
+      expect(typeAll(keys).digits).toEqual(['30', '06', '2027']);
+    expect(typeAll('30.06.2027, 10:15', 'is-IS', 'datetime').digits).toEqual([
+      '30',
+      '06',
+      '2027',
+      '10',
+      '15',
+    ]);
+  });
+
+  it('pads a short segment and moves on at a separator', () => {
+    expect(typeAll('3.6.2027').digits).toEqual(['03', '06', '2027']);
+    expect(typeAll('3. 6. 2027').digits).toEqual(['03', '06', '2027']);
+  });
+
+  it('stays in an empty segment and in the last one', () => {
+    expect(typeAll('.').index).toBe(0);
+    expect(typeAll('30.06.20.').index).toBe(2);
+  });
+});
+
+describe('readRun', () => {
+  const before = ['24', '12', '2026'];
+  const read = (keys: string, start: number, locale = 'is-IS') =>
+    readRun({ start, before, keys }, layoutOf(locale))?.digits ?? null;
+
+  it('reads a whole date typed on a later segment from the first', () => {
+    expect(read('30062027', 2)).toEqual(['30', '06', '2027']);
+    expect(read('30.06.2027', 2)).toEqual(['30', '06', '2027']);
+    expect(read('4.6.2027', 1)).toEqual(['04', '06', '2027']);
+    expect(read('06302027', 2, 'en-US')).toEqual(['06', '30', '2027']);
+  });
+
+  it('waits for the last key, and leaves what the segments could hold', () => {
+    expect(read('3006202', 2)).toBeNull();
+    expect(read('2027', 2)).toBeNull();
+    expect(read('062027', 1)).toBeNull();
+    expect(read('30062027', 0)).toBeNull();
+  });
+
+  it('needs the colon to read a whole time on the minutes', () => {
+    const time = (keys: string) =>
+      readRun({ start: 1, before: ['09', '45'], keys }, layoutOf('is-IS', 'time'))?.digits ?? null;
+    expect(time('10:15')).toEqual(['10', '15']);
+    expect(time('1530')).toBeNull();
   });
 });

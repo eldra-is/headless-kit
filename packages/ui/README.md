@@ -2310,7 +2310,10 @@ children?, layout?, groups? }`, one level of children. Children sharing a `group
   interactions of Eldra Studio's date picker. Each date is one `Input` split into segments in the
   order of `region` (a locale, defaulting to `locale`, which names the months and weekdays) (`dd.mm.áááá`, `mm/dd/yyyy hh:mm`, the letters from messages): focus selects a
   segment, Left and Right move between them, Up and Down step the one selected, digits fill it and
-  move on (a `4` in the day is `04`), a separator moves on, Backspace empties it. A value is written
+  move on (a `4` in the day is `04`), a separator moves on (after a segment that filled and moved on
+  by itself it does nothing, so `30.06.2027` and `30062027` read alike), Backspace empties it. A whole
+  date typed with a later segment selected is read from the first. Text being typed is never replaced
+  by a value that arrives meanwhile. A value is written
   once every segment is filled, or when the field is left or Enter is pressed; a paste, or text the
   browser fills in, is read whole (`13.12.2026`, `12/13/2026`, `.`, `/`, `-` or a space between, a
   two-digit year as 20xx, an ISO date in any locale). Text that is not a date, or is outside

@@ -5,16 +5,19 @@ import { compare, isWithin, today, type CalendarDate, type TimeOfDay } from './d
 import {
   fieldLayout,
   formatText,
-  needsNoSecondDigit,
   parseText,
+  readRun,
   readSegments,
   segmentAt,
   segmentIndexAt,
   stepSegment,
+  typeKey,
   writeSegments,
   type FieldKind,
   type SegmentLetters,
   type TextSegment,
+  type TypedRun,
+  type TypingState,
 } from './dateText';
 import type { DatePickerInvalidReason } from './types';
 import { isoOf, TIME_ONLY_DAY, type PickedDate } from './useDatePickerValue';
@@ -25,7 +28,8 @@ import { isoOf, TIME_ONLY_DAY, type PickedDate } from './useDatePickerValue';
  * Down step the one selected, digits fill it and move on, Backspace empties it. Text pasted or
  * filled in by the browser is read whole. A value is written once every segment is filled, or when
  * the field is left or Enter is pressed; text that is not a date, or is outside `min`/`max`, marks
- * the field invalid and changes nothing.
+ * the field invalid and changes nothing. Text being typed is never replaced: a value that arrives
+ * meanwhile waits for it.
  */
 
 defineOptions({ inheritAttrs: false });
@@ -59,7 +63,7 @@ const emit = defineEmits<{
   unreadable: [value: boolean];
   /** Enter, after a successful read. */
   enter: [event: KeyboardEvent];
-  /** The last segment was typed and the whole value read: the next field may take focus. */
+  /** The whole value was typed and read: the next field may take focus. */
   filled: [];
   /** Alt+Arrow Down. */
   openCalendar: [];
@@ -94,6 +98,16 @@ const focused = ref(false);
 /** The segment selected, and whether the next digit replaces it rather than adding to it. */
 const active = ref(-1);
 let fresh = true;
+let gap: TypingState['gap'] = 'none';
+let run: TypedRun | null = null;
+/** Whether the text holds keys not yet written to the value. */
+let typing = false;
+/** A segment was chosen, rather than typed into: the next digit replaces what it holds. */
+function startSegment(): void {
+  fresh = true;
+  gap = 'none';
+  run = null;
+}
 
 const text = ref(format(props.value));
 const typedInvalid = ref(false);
@@ -108,16 +122,17 @@ function setTypedInvalid(next: false | DatePickerInvalidReason): void {
 const valueText = (): string =>
   focused.value && !props.value && editable() ? layout.value.template : format(props.value);
 
-watch(
-  () => `${isoOf(props.value)}|${props.locale}|${props.kind}`,
-  () => {
-    text.value = valueText();
-    setTypedInvalid(false);
-    if (focused.value && active.value !== -1) select(active.value);
-  }
-);
+watch([() => isoOf(props.value), () => `${props.locale}|${props.kind}`], (_, [, layoutBefore]) => {
+  // An earlier write of this field's own can come back with the next segment half typed.
+  if (focused.value && typing && layoutBefore === `${props.locale}|${props.kind}`) return;
+  typing = false;
+  text.value = valueText();
+  setTypedInvalid(false);
+  if (focused.value && active.value !== -1) select(active.value);
+});
 /** Puts the value's own text back, dropping whatever was typed and the invalid mark with it. */
 function sync(): void {
+  typing = false;
   text.value = valueText();
   setTypedInvalid(false);
 }
@@ -153,6 +168,7 @@ function commit(): boolean {
   const current = text.value.trim();
   if (blank(current)) {
     setTypedInvalid(false);
+    typing = false;
     emit('commit', null);
     return true;
   }
@@ -162,6 +178,7 @@ function commit(): boolean {
     return false;
   }
   setTypedInvalid(false);
+  typing = false;
   text.value = format(next);
   emit('commit', next);
   return true;
@@ -228,7 +245,7 @@ function onFocus(): void {
   filledOnFocus = text.value === '';
   if (filledOnFocus) text.value = layout.value.template;
   if (!readSegments(text.value, layout.value)) return;
-  fresh = true;
+  startSegment();
   if (!byPointer) select(firstIncomplete(digitsNow()), !filledOnFocus);
 }
 
@@ -243,7 +260,7 @@ function onPointerUp(event: MouseEvent): void {
   const filled = filledOnFocus;
   filledOnFocus = false;
   if (!editable() || !readSegments(text.value, layout.value)) return;
-  fresh = true;
+  startSegment();
   // The letters just written moved the caret to their end; every segment is empty, so the first.
   if (filled) select(firstIncomplete(digitsNow()));
   else select(segmentIndexAt(layout.value, (event.target as HTMLInputElement).selectionStart ?? 0));
@@ -256,7 +273,7 @@ function activeIndex(el: HTMLInputElement): number {
   const at = segmentIndexAt(layout.value, el.selectionStart ?? 0);
   if (at !== active.value) {
     active.value = at;
-    fresh = true;
+    startSegment();
   }
   return at;
 }
@@ -266,37 +283,33 @@ function write(digits: string[], index: number): void {
   select(index);
 }
 
-function typeDigit(digit: string, el: HTMLInputElement): void {
+function type(key: string, el: HTMLInputElement): void {
   const digits = digitsNow();
   const index = activeIndex(el);
-  const segment = layout.value.segments[index]!;
-  const width = widthOf(index);
-  let typed = fresh || digits[index]!.length >= width ? digit : digits[index] + digit;
-  if (typed.length === 1 && needsNoSecondDigit(segment.key, Number(digit))) typed = `0${digit}`;
-  digits[index] = typed;
-  const full = typed.length === width;
-  const last = index === layout.value.segments.length - 1;
-  fresh = full;
-  write(digits, full && !last ? index + 1 : index);
-  if (full && digits.every((d, i) => d.length === widthOf(i)) && commit() && last) {
-    emit('filled');
+  const last = layout.value.segments.length - 1;
+  run ??= { start: index, before: digits, keys: '' };
+  run.keys += key;
+  // Only the last segment of a complete value: more keys may follow, and focus stays for them.
+  let retyped = run.start === last && run.before.every((d, i) => d.length === widthOf(i));
+  let next = typeKey({ digits, index, fresh, gap }, key, layout.value);
+  const whole = readRun(run, layout.value);
+  if (whole && read(writeSegments(whole.digits, layout.value))) {
+    next = { ...whole, filled: true };
+    retyped = false;
+    run = null;
   }
-}
-
-function typeSeparator(el: HTMLInputElement): void {
-  const digits = digitsNow();
-  const index = activeIndex(el);
-  const typed = digits[index]!;
-  if (typed === '' || index === layout.value.segments.length - 1) return;
-  if (typed.length === 1 && widthOf(index) === 2) digits[index] = `0${typed}`;
-  fresh = true;
-  write(digits, index + 1);
+  ({ fresh, gap } = next);
+  typing = true;
+  write(next.digits, next.index);
+  if (!next.filled || !next.digits.every((d, i) => d.length === widthOf(i))) return;
+  if (commit() && !retyped && next.index === last && next.gap === 'none') emit('filled');
 }
 
 function erase(el: HTMLInputElement): void {
   const digits = digitsNow();
   const index = activeIndex(el);
-  fresh = true;
+  startSegment();
+  typing = true;
   if (digits[index] === '' && index > 0) {
     write(digits, index - 1);
     return;
@@ -316,9 +329,14 @@ function onBeforeInput(event: InputEvent): void {
   if (event.inputType !== 'insertText' || event.data == null) return;
   event.preventDefault();
   for (const char of event.data) {
-    if (/\d/.test(char)) typeDigit(char, el);
-    else if (/[./\-:\s,]/.test(char)) typeSeparator(el);
+    if (/[\d./\-:\s,]/.test(char)) type(char, el);
   }
+}
+
+/** Text written by the browser itself (autofill, a drop), not by the segments. */
+function onInput(): void {
+  active.value = -1;
+  typing = true;
 }
 
 function onPaste(event: ClipboardEvent): void {
@@ -375,7 +393,7 @@ function onArrow(event: KeyboardEvent, delta: number): void {
   if (props.kind !== 'time') next = { ...next, date: withinBounds(next.date) };
   text.value = format(next);
   commit();
-  fresh = true;
+  startSegment();
   select(index);
 }
 
@@ -394,12 +412,12 @@ function onKeydown(event: KeyboardEvent): void {
   else if (event.key === 'ArrowDown') onArrow(event, -1);
   else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && segmented) {
     event.preventDefault();
-    fresh = true;
+    startSegment();
     const move = event.key === 'ArrowLeft' ? -1 : 1;
     select(Math.min(count - 1, Math.max(0, activeIndex(el) + move)));
   } else if ((event.key === 'Home' || event.key === 'End') && segmented) {
     event.preventDefault();
-    fresh = true;
+    startSegment();
     select(event.key === 'Home' ? 0 : count - 1);
   } else if ((event.key === 'Backspace' || event.key === 'Delete') && segmented) {
     event.preventDefault();
@@ -436,7 +454,7 @@ defineExpose({ focus: () => input.value?.focus(), commit, sync, syncUnreadable, 
     @keydown="onKeydown"
     @beforeinput="onBeforeInput"
     @paste="onPaste"
-    @input="active = -1"
+    @input="onInput"
     @mousedown="onPointerDown"
     @mouseup="onPointerUp"
     @focus="onFocus"
