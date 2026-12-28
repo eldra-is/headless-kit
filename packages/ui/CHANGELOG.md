@@ -14,6 +14,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
+- **`DatePicker` reads a typed date as it was typed (WS-2498).** Three ways of typing over a date gave another one. A separator typed after a full segment, which had already moved on by itself, skipped the next: `30.06.2027` over `24.12.2026` left `30.12.27yy`. It now does nothing there, and neither does the space in `3. 6. 2027`. A whole date typed with a later segment selected (a click on the empty end of the field, or coming back to a date left half typed) went into that segment twice, so `30062027` on the year gave 2027 with the old day and month; it is now read from the first segment, in every locale order, with a time, and in a range. And a value that came back late from the parent replaced what was being typed; it now waits. In a range with no end yet, typing only the year of a complete start keeps focus there, where it used to jump to the end; the keyboard is otherwise unchanged.
 - **A list in a dialog inside a focusable container picks the row you click (WS-2274).** A `Select` or `MultiSelect` whose dialog sat inside an element that can take focus (a tab panel with `tabindex="0"`) closed on a press on a row and picked nothing: the panel let the press move focus to that container. It now lets a press through only for its own controls (the search field, Clear, Done).
 
 ## 0.3.45 — 2026-12-14

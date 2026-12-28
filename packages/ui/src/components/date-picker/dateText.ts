@@ -195,3 +195,105 @@ export function needsNoSecondDigit(key: TextSegment, digit: number): boolean {
   const first = most[key];
   return first !== undefined && digit > first;
 }
+
+// --- typing into segments --------------------------------------------------------------------------
+
+export interface TypingState {
+  /** The digits typed in each segment. */
+  digits: string[];
+  /** The segment being typed in. */
+  index: number;
+  /** Whether the next digit replaces the segment's digits rather than adding to them. */
+  fresh: boolean;
+  /**
+   * What the last key left behind. `moved`: a digit filled its segment and moved on by itself, so
+   * the separator typed after it has nothing left to do. `separated`: a separator was just typed,
+   * so a space after it (`3. 6. 2027`) is part of it.
+   */
+  gap: 'none' | 'moved' | 'separated';
+}
+
+const widthOf = ({ start, end }: FieldSegment): number => end - start;
+
+/** The state after one digit or separator, and whether that digit filled its segment. */
+export function typeKey(
+  state: TypingState,
+  key: string,
+  { segments }: FieldLayout
+): TypingState & { filled: boolean } {
+  const { index } = state;
+  const digits = [...state.digits];
+  const segment = segments[index]!;
+  const width = widthOf(segment);
+  const current = digits[index] ?? '';
+  const last = index === segments.length - 1;
+
+  if (!/\d/.test(key)) {
+    const spent = state.gap === 'moved' || (state.gap === 'separated' && /\s/.test(key));
+    if (spent) return { ...state, gap: 'separated', filled: false };
+    if (current === '' || last) return { ...state, filled: false };
+    if (current.length === 1 && width === 2) digits[index] = `0${current}`;
+    return { digits, index: index + 1, fresh: true, gap: 'separated', filled: false };
+  }
+
+  let typed = state.fresh || current.length >= width ? key : current + key;
+  if (typed.length === 1 && needsNoSecondDigit(segment.key, Number(key))) typed = `0${key}`;
+  digits[index] = typed;
+  const filled = typed.length === width;
+  const moves = filled && !last;
+  return {
+    digits,
+    index: moves ? index + 1 : index,
+    fresh: filled,
+    gap: moves ? 'moved' : 'none',
+    filled,
+  };
+}
+
+/** The keys typed since a segment was chosen, and the field as it was before them. */
+export interface TypedRun {
+  start: number;
+  before: string[];
+  keys: string;
+}
+
+/**
+ * A whole value typed with a segment other than the first selected, read from the first segment
+ * instead: `30062027` typed on the year is 30 June 2027, not the year 3006 and then the year 2027.
+ * `null` until the last key completes the value, and for keys the segments they were typed in could
+ * hold. A date and time with date separators is complete with its year; the time typed after it
+ * follows on. Digits alone must be as many as the value has, so a year typed twice (`20272028`) stays
+ * a year. A time needs its colon: `1530` on the minutes is 15 minutes and then 30.
+ */
+export function readRun(run: TypedRun, layout: FieldLayout): TypingState | null {
+  const { segments } = layout;
+  const last = segments.length - 1;
+  if (run.start === 0) return null;
+  if (/^\d+$/.test(run.keys)) {
+    const width = segments.reduce((sum, segment) => sum + widthOf(segment), 0);
+    if (segments[0]!.key === 'hour' || run.keys.length !== width) return null;
+  }
+
+  let typed: TypingState = { digits: run.before, index: run.start, fresh: true, gap: 'none' };
+  let full = false;
+  let overflowed = false;
+  for (const key of run.keys) {
+    if (typed.index === last && (full || !/\d/.test(key))) overflowed = true;
+    const next = typeKey(typed, key, layout);
+    if (typed.index === last && next.filled) full = true;
+    typed = next;
+  }
+  if (!overflowed) return null;
+
+  const dateEnd = segments.findIndex((segment) => segment.key === 'hour') - 1;
+  const end = dateEnd >= 0 && /[./-]/.test(run.keys) ? dateEnd : last;
+  let whole: TypingState = { digits: run.before, index: 0, fresh: true, gap: 'none' };
+  let complete = false;
+  for (const key of run.keys) {
+    if (complete) return null;
+    const next = typeKey(whole, key, layout);
+    complete = whole.index === end && next.filled;
+    whole = next;
+  }
+  return complete ? whole : null;
+}
