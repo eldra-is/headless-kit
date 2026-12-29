@@ -265,8 +265,20 @@ describe('createGatewayStorefront', () => {
               breadcrumb: 'Journal',
             },
             { id: 'e2', kind: 'CMS_ENTRY', title: 'No link story' },
-            { id: 's1', kind: 'CMS_SCHEMA', title: 'Good page', targetUrl: '/pages/good' },
-            { id: 's2', kind: 'CMS_SCHEMA', title: 'Unsafe page', targetUrl: '//evil.example/x' },
+            {
+              id: 's1',
+              kind: 'CMS_ENTRY',
+              title: 'Good page',
+              targetUrl: '/pages/good',
+              metadata: { schemaApiId: 'page' },
+            },
+            {
+              id: 's2',
+              kind: 'CMS_ENTRY',
+              title: 'Unsafe page',
+              targetUrl: '//evil.example/x',
+              metadata: { schemaApiId: 'page' },
+            },
           ],
         }),
       },
@@ -296,6 +308,22 @@ describe('createGatewayStorefront', () => {
     expect(everyHref.every((href) => safeHref(href) === href)).toBe(true);
   });
 
+  it('search names the kinds the theme can show', async () => {
+    const search = vi.fn(async () => ({ total: 0, results: [] }));
+    const client = {
+      catalog: { listProducts: async () => ({ data: [], meta: {} }), search },
+    } as unknown as EldraClient;
+
+    createGatewayStorefront(client, { route: fakeRoute() }).search.run(ref('linen'));
+    await settle();
+
+    expect(search).toHaveBeenCalledWith(
+      'linen',
+      { types: ['PRODUCT', 'CMS_ENTRY'] },
+      expect.anything()
+    );
+  });
+
   /**
    * The search index is built over the platform's own documents, and a document with no public
    * route can only be named by its authoring URL — a `/cms/…` path. Those survive `safeHref` (they
@@ -314,9 +342,21 @@ describe('createGatewayStorefront', () => {
             { id: 'p2', kind: 'PRODUCT', title: 'Authored product', targetUrl: '/cms/products/p2' },
             { id: 'e1', kind: 'CMS_ENTRY', title: 'Routable story', targetUrl: '/journal/good' },
             { id: 'e2', kind: 'CMS_ENTRY', title: 'Authored story', targetUrl: '/cms/entries/e2' },
-            { id: 's1', kind: 'CMS_SCHEMA', title: 'Routable page', targetUrl: '/pages/good' },
+            {
+              id: 's1',
+              kind: 'CMS_ENTRY',
+              title: 'Routable page',
+              targetUrl: '/pages/good',
+              metadata: { schemaApiId: 'page' },
+            },
             // The prefix itself, with nothing under it: a path the theme cannot route either.
-            { id: 's2', kind: 'CMS_SCHEMA', title: 'Authoring root', targetUrl: '/cms' },
+            {
+              id: 's2',
+              kind: 'CMS_ENTRY',
+              title: 'Authoring root',
+              targetUrl: '/cms',
+              metadata: { schemaApiId: 'page' },
+            },
           ],
         }),
       },
@@ -608,7 +648,15 @@ describe('createGatewayStorefront', () => {
         },
         search: async () => ({
           total: 1,
-          results: [{ id: 's1', kind: 'CMS_SCHEMA', title: 'Shipping', targetUrl: '/pages/x' }],
+          results: [
+            {
+              id: 's1',
+              kind: 'CMS_ENTRY',
+              title: 'Shipping',
+              targetUrl: '/pages/x',
+              metadata: { schemaApiId: 'page' },
+            },
+          ],
         }),
       },
     } as unknown as EldraClient;

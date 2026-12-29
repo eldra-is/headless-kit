@@ -336,7 +336,7 @@ interface RawSearchResult {
    * somehow omits it degrades to an unpriced row rather than asking the catalogue about nothing.
    */
   sourceId?: string;
-  kind: 'PRODUCT' | 'CMS_ENTRY' | 'CMS_SCHEMA' | 'CATEGORY';
+  kind: 'PRODUCT' | 'CMS_ENTRY' | 'CATEGORY' | 'COLLECTION' | 'BRAND';
   title: string;
   targetUrl?: string;
   snippet?: string;
@@ -344,6 +344,13 @@ interface RawSearchResult {
   breadcrumb?: string;
   metadata?: Record<string, unknown>;
 }
+
+/** The kinds this theme has a place for. The gateway finds what a search names, and products alone otherwise. */
+const SEARCHED_KINDS = ['PRODUCT', 'CMS_ENTRY'] as const;
+
+/** A page of the site itself, rather than an entry a route template shows (a journal article). */
+const isSitePage = (result: RawSearchResult): boolean =>
+  result.kind === 'CMS_ENTRY' && result.metadata?.schemaApiId === 'page';
 
 interface RawSearchResponse {
   results: RawSearchResult[] | null;
@@ -930,7 +937,7 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       productId: result.sourceId ?? '',
     }));
   const articles = linkedResults
-    .filter(({ result }) => result.kind === 'CMS_ENTRY')
+    .filter(({ result }) => result.kind === 'CMS_ENTRY' && !isSitePage(result))
     .map(({ result, href }) => ({
       title: result.title,
       href,
@@ -939,7 +946,7 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       image: null,
     }));
   const pages = linkedResults
-    .filter(({ result }) => result.kind === 'CMS_SCHEMA')
+    .filter(({ result }) => isSitePage(result))
     .map(({ result, href }) => ({
       title: result.title,
       href,
@@ -2968,7 +2975,7 @@ export function createGatewayStorefront(
           const raw = (await client.catalog.search(
             query.value,
             // The language comes from `withContentLocale` (`searchLocale`, default included).
-            {},
+            { types: [...SEARCHED_KINDS] },
             { signal }
           )) as unknown as RawSearchResponse;
           // The search index carries neither prices nor images; `enrichedSearchResponse` reads

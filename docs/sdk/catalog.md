@@ -289,33 +289,37 @@ try {
 
 ## catalog.search
 
-Searches the shop's public content: products, CMS entries and categories. Use it for a search box or a search results page.
+Searches the shop's public content: products, categories, collections, brands and CMS entries. Use it for a search box or a search results page. The call alone decides what is found; nothing in Studio turns a kind on or off.
 
 ```ts
 eldra.catalog.search(query, options?, context?): Promise<EldraSearchResponse>
 ```
 
-| Name     | Type                                         | Default | What it does                                                                                                                  |
-| -------- | -------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `query`  | `string`                                     | —       | What the shopper typed.                                                                                                       |
-| `types`  | `('PRODUCT' \| 'CMS_ENTRY' \| 'CATEGORY')[]` | all     | Which kinds of result to return.                                                                                              |
-| `limit`  | `number`                                     | —       | Most results to return.                                                                                                       |
-| `locale` | `string`                                     | —       | Language to search in. Leave it out and every language is searched, so pass the shopper's language, the default one included. |
+| Name      | Type                                                                    | Default       | What it does                                                                                                                  |
+| --------- | ----------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `query`   | `string`                                                                | —             | What the shopper typed.                                                                                                       |
+| `types`   | `('PRODUCT' \| 'CATEGORY' \| 'COLLECTION' \| 'BRAND' \| 'CMS_ENTRY')[]` | `['PRODUCT']` | Which kinds of result to return. Name the kinds your page can show.                                                           |
+| `schemas` | `string[]`                                                              | all           | API ids of CMS schemas. `CMS_ENTRY` results are then only entries of these schemas. It does not add `CMS_ENTRY` to `types`.   |
+| `limit`   | `number`                                                                | —             | Most results to return.                                                                                                       |
+| `locale`  | `string`                                                                | —             | Language to search in. Leave it out and every language is searched, so pass the shopper's language, the default one included. |
+
+A CMS entry is found when it is published and has a page of its own on the site.
 
 **Returns** `{ results, total }`. `results` can be `null` when nothing matched.
 
-| Field                         | What it is                                          |
-| ----------------------------- | --------------------------------------------------- |
-| `kind`                        | `PRODUCT`, `CMS_ENTRY`, `CMS_SCHEMA` or `CATEGORY`. |
-| `title`, `summary`, `snippet` | Text to show for the result.                        |
-| `targetUrl`                   | Where the result links to, when known.              |
-| `sourceId`                    | The id of the product, entry or category found.     |
-| `breadcrumb`                  | Where the result sits, for display.                 |
-| `score`                       | How well it matched.                                |
+| Field                         | What it is                                                   |
+| ----------------------------- | ------------------------------------------------------------ |
+| `kind`                        | `PRODUCT`, `CATEGORY`, `COLLECTION`, `BRAND` or `CMS_ENTRY`. |
+| `title`, `summary`, `snippet` | Text to show for the result.                                 |
+| `targetUrl`                   | Where the result links to, when known.                       |
+| `sourceId`                    | The id of the product, entry or category found.              |
+| `breadcrumb`                  | Where the result sits, for display.                          |
+| `score`                       | How well it matched.                                         |
 
 ```ts
 const { results, total } = await eldra.catalog.search('lopapeysa', {
-  types: ['PRODUCT'],
+  types: ['PRODUCT', 'CMS_ENTRY'],
+  schemas: ['blog-post'],
   limit: 8,
   locale: 'is-IS',
 });
