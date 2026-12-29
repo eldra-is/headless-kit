@@ -30,8 +30,14 @@ overrides:
   # Patch releases inside the ranges asked for; set here because `pnpm update` would also move
   # vitest-axe's vitest peer to a second vitest. Remove once the lockfile has them anyway.
   fast-uri@3: ^3.1.9 # CVE-2026-110180, -110306, -110095, -110725
-  node-forge@1: ^1.4.4 # CVE-2026-125332 to -125335, CVE-2026-140099
+  node-forge@1: ^1.5.0 # GHSA-9qhm-wq3j-j774, GHSA-q5xr-2c22-5qfr and older ones
+  parse5@8: ^8.1.1 # GHSA-wp8c-jm64-5g84
   terser@5: ^5.51.3 # CVE-2026-140012
   # cross-spawn below 7.1.0 has GHSA-ghv9-86vm-4v8m; every dependent asks for ^7, and pnpm update
   # leaves some of them on 7.0.6. Drop this when the lockfile no longer holds a cross-spawn below 7.1.0.
   'cross-spawn@<7.1.0': ^7.1.2
+  # domutils below 4.1.0 has GHSA-67qx-9g9r-35qr and GHSA-42h4-gpjh-8xhf (high). css-select 6 (through
+  # svgo in cssnano, build time only) asks for ^3; it uses it only as its default adapter, and svgo
+  # always passes its own. domutils 4 is ESM only, which Node 22.12 and later can also require().
+  # Drop this when svgo asks for css-select 7, which depends on domutils 4 itself.
+  'css-select@6>domutils': ^4.1.0
