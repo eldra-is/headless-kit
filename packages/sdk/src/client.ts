@@ -597,7 +597,10 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: `/catalog/v1/brands/${encodeURIComponent(slug)}`,
           query: localeOptions,
         }),
-      /** Search results carry list prices, never customer prices. */
+      /**
+       * Finds the kinds named in `types`, products alone without it. Search results carry list
+       * prices, never customer prices.
+       */
       search: (query: string, searchOptions?: EldraSearchOptions, context?: EldraRequestContext) =>
         request<EldraSearchResponse>({
           ...context,

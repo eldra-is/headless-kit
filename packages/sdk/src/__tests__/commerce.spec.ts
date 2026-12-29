@@ -645,11 +645,13 @@ describe('eldra sdk inventory and catalog extras', () => {
     const { client, requests } = recording(null);
 
     const categories = await client.catalog.listCategories({ locale: 'en-US' });
-    await client.catalog.search('mat', { limit: 5 });
+    await client.catalog.search('mat', { limit: 5, types: ['PRODUCT', 'CMS_ENTRY'] });
     await client.catalog.listCollectionProducts('summer', { locale: 'en-US', pageSize: 12 });
 
     expect(categories).toEqual([]);
-    expect(requests[1].url).toBe('https://api.example.test/api/search/v1?limit=5&q=mat');
+    expect(requests[1].url).toBe(
+      'https://api.example.test/api/search/v1?limit=5&types=PRODUCT%2CCMS_ENTRY&q=mat'
+    );
     expect(requests[2].url).toBe(
       'https://api.example.test/api/catalog/v1/collections/summer/products?locale=en-US&pageSize=12'
     );
