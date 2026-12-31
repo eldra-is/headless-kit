@@ -1,0 +1,49 @@
+{
+  "name": "@eldrajs/template-northwind",
+  "version": "1.0.0",
+  "description": "Northwind, a site template Eldra offers when a website is made in Studio.",
+  "keywords": [
+    "eldra",
+    "site-template"
+  ],
+  "homepage": "https://github.com/eldra-is/headless-kit/tree/main/templates/northwind#readme",
+  "bugs": "https://github.com/eldra-is/headless-kit/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eldra-is/headless-kit.git",
+    "directory": "templates/northwind"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "eldra": {
+    "template": {
+      "formatVersion": 1,
+      "id": "northwind",
+      "themeId": "northwind",
+      "source": "../../examples/starter-nuxt",
+      "ready": false,
+      "name": {
+        "is-IS": "Northwind",
+        "en-US": "Northwind"
+      },
+      "description": {
+        "is-IS": "Vefverslun með rólegu og nútímalegu útliti. Forsíða, vörusíður, vöruflokkar, leit, karfa og Mínar síður eru tilbúnar. Þú setur inn þínar vörur og breytir litum, textum og myndum eins og þú vilt.",
+        "en-US": "A web shop with a calm, modern look. The front page, product pages, categories, search, cart and customer accounts are ready. Add your products and change the colours, texts and pictures as you like."
+      },
+      "languages": [
+        "en-US",
+        "is-IS"
+      ],
+      "features": [
+        "ECOMMERCE"
+      ],
+      "notes": {
+        "is-IS": "Fyrsta útgáfa.",
+        "en-US": "First version."
+      }
+    }
+  }
+}

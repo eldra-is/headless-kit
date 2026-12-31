@@ -12,7 +12,7 @@
     "test:slow": "vitest run examples/starter-nuxt/test/previewParity.browser.spec.ts packages/theme-nuxt/test/generate.spec.ts examples/starter-nuxt/test/manifestDryRun.spec.ts",
     "dev": "vitest",
     "lint": "oxlint --fix && node scripts/check-framework-free.mjs",
-    "lint:check": "oxlint && node scripts/check-framework-free.mjs && node scripts/check-docs.mjs && pnpm --filter @eldrajs/ui check:tokens && pnpm --filter @eldrajs/ui check:tabler-icons && pnpm --filter @eldrajs/ui check:phone-flags && pnpm --filter @eldrajs/sdk check:format-data",
+    "lint:check": "oxlint && node scripts/check-framework-free.mjs && node scripts/check-docs.mjs && node scripts/check-templates.mjs && pnpm --filter @eldrajs/ui check:tokens && pnpm --filter @eldrajs/ui check:tabler-icons && pnpm --filter @eldrajs/ui check:phone-flags && pnpm --filter @eldrajs/sdk check:format-data",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "publint": "pnpm -r --filter './packages/*' exec publint --strict",
@@ -20,8 +20,9 @@
     "size": "size-limit",
     "pack-smoke": "node scripts/pack-smoke.mjs",
     "scaffold-smoke": "node scripts/scaffold-smoke.mjs",
+    "template-smoke": "node scripts/template-smoke.mjs",
     "check:core": "pnpm lint:check && pnpm format:check && pnpm build && pnpm typecheck && pnpm test:fast && pnpm publint && pnpm attw && pnpm size && pnpm pack-smoke && pnpm --filter @eldrajs/ui build-storybook && pnpm --filter starter-nuxt build-storybook",
-    "check": "pnpm check:core && pnpm test:slow && pnpm scaffold-smoke"
+    "check": "pnpm check:core && pnpm test:slow && pnpm scaffold-smoke && pnpm template-smoke"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

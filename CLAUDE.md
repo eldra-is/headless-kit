@@ -45,6 +45,7 @@ pnpm --filter @eldrajs/sdk fixture   # regenerate the test fixture's contract.ts
 pnpm size               # size budgets against dist; build first
 pnpm pack-smoke         # pack, install into a fresh project, import at runtime and under tsc
 pnpm scaffold-smoke     # a theme from the packed CLI: install, validate, `nuxi dev` answers 200
+pnpm template-smoke     # every site template packed from this commit, unpacked elsewhere and built
 ```
 
 ## Releasing
@@ -68,6 +69,34 @@ Each package keeps a hand-maintained `CHANGELOG.md` for what a consumer can see;
 same change, under Unreleased, and rename that heading to the version in the release PR's wake.
 Release-please writes its generated notes to `RELEASE-NOTES.md` in each package (`changelog-path`),
 which is not shipped in the tarball; the GitHub release carries the same text.
+
+### Site templates
+
+`templates/<id>` is a site template Eldra offers when a website is made in Studio, published as
+`@eldrajs/template-<id>` (tag `template-<id>-v1.0.0`); `templates/index` is `@eldrajs/templates` (tag
+`templates-v1.0.0`), the list of them, released only when one is added or taken off. Core polls npm
+for both and builds shops from them, so a release here is a release to merchants.
+
+- `eldra.template` in its `package.json` is what Core and Studio read; `source` names the theme it is
+  made from (Northwind is `examples/starter-nuxt`) and is not published. `scripts/check-templates.mjs`
+  (in `lint:check`) holds it to the form; `scripts/lib/templateFormat.mjs` is that form, and it
+  mirrors web-studio-core `pkg/templatepkg` and site-deploy-worker `src/build/template.ts`: change
+  them together.
+- `scripts/pack-template.mjs` makes the package: `package.json` with the kit commit, `picture.webp`
+  (at most 60 KB), `manifest.json` and `theme.tar.gz`, the theme as a project of its own with a
+  lockfile. It builds what it packed before `publish.yml` publishes it. `--local` takes the kit
+  packages from this commit instead of npm, for trying one; never publish that file.
+- **A patch reaches every shop on the template by itself; a minor or major is offered to them.** So a
+  fix is typed `fix`, anything a merchant could see as a change `feat`, and a patch that adds, removes
+  or changes a block's stored fields is refused when it is packed.
+- **Nothing is released by accident.** A template has no dependencies, so a kit release never bumps
+  it, and a change to the starter or a package alone reaches no shop: the release is a commit that
+  touches `templates/<id>` (its `CHANGELOG.md`, and `notes` in both languages for merchants).
+- `ready: false` is offered on Eldra's staging only. `npm deprecate` on a version withdraws it.
+- The theme id is the template's own, never `starter`: a shop that deployed its own copy of the
+  starter would share block schemas with it.
+- A new template needs `scripts/bootstrap-npm-packages.mjs template-<id>` run once by a member of the
+  npm scope before its first release, as any new package does.
 
 ## Layout
 
