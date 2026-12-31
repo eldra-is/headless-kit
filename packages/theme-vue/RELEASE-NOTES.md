@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.17](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.16...theme-vue-v0.2.17) (2026-12-31)
+
+
+### Bug Fixes
+
+* **theme-core,theme-vue,starter:** WS-2597 an empty field no longer blanks a page, and entry pages, icons and menu marks are right ([#335](https://github.com/eldra-is/headless-kit/issues/335)) ([ff376a4](https://github.com/eldra-is/headless-kit/commit/ff376a48ea72b7dca7dee897ebc98628099a84f6))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.8
+
 ## [0.2.16](https://github.com/eldra-is/headless-kit/compare/theme-vue-v0.2.15...theme-vue-v0.2.16) (2026-12-16)
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.55](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.54...ui-v0.3.55) (2026-12-31)
+
+
+### Features
+
+* **ui:** WS-2565 SegmentedControl, Menu, ProgressBar, Expand, a closable Notice and a one-choice ChipGroup ([#337](https://github.com/eldra-is/headless-kit/issues/337)) ([c5e246d](https://github.com/eldra-is/headless-kit/commit/c5e246dc1ef96130208106a5cec545989ec40b6b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.24
+
 ## [0.3.54](https://github.com/eldra-is/headless-kit/compare/ui-v0.3.53...ui-v0.3.54) (2026-12-28)
 
 

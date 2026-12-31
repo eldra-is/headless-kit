@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.12](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.11...vite-plugin-theme-v0.4.12) (2026-12-31)
+
+
+### Features
+
+* **templates:** WS-2598 demo data for the Northwind template ([#336](https://github.com/eldra-is/headless-kit/issues/336)) ([95c3804](https://github.com/eldra-is/headless-kit/commit/95c3804af09029de1aea355760a563f6118bc93d))
+
+
+### Bug Fixes
+
+* **theme-cli,theme-nuxt,vite-plugin-theme:** WS-2594 a new theme installs, starts and has its own id ([#333](https://github.com/eldra-is/headless-kit/issues/333)) ([92dce01](https://github.com/eldra-is/headless-kit/commit/92dce01f799705bd305bc980904eeec76f14faaa))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.8
+
 ## [0.4.11](https://github.com/eldra-is/headless-kit/compare/vite-plugin-theme-v0.4.10...vite-plugin-theme-v0.4.11) (2026-12-13)
 
 

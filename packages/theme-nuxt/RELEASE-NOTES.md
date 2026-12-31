@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.33](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.32...theme-nuxt-v0.5.33) (2026-12-31)
+
+
+### Bug Fixes
+
+* **theme-cli,theme-nuxt,vite-plugin-theme:** WS-2594 a new theme installs, starts and has its own id ([#333](https://github.com/eldra-is/headless-kit/issues/333)) ([92dce01](https://github.com/eldra-is/headless-kit/commit/92dce01f799705bd305bc980904eeec76f14faaa))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/sdk bumped to 0.5.24
+    * @eldrajs/theme-core bumped to 0.4.8
+    * @eldrajs/theme-vue bumped to 0.2.17
+    * @eldrajs/vite-plugin-theme bumped to 0.4.12
+
 ## [0.5.32](https://github.com/eldra-is/headless-kit/compare/theme-nuxt-v0.5.31...theme-nuxt-v0.5.32) (2026-12-25)
 
 

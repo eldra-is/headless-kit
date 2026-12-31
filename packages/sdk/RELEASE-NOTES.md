@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.24](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.23...sdk-v0.5.24) (2026-12-31)
+
+
+### Features
+
+* WS-2537 search names the kinds it finds, and takes schemas ([#331](https://github.com/eldra-is/headless-kit/issues/331)) ([d1d6efa](https://github.com/eldra-is/headless-kit/commit/d1d6efa8265b2e741e5f60118180f382eb7c3022))
+
 ## [0.5.23](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.22...sdk-v0.5.23) (2026-12-25)
 
 
