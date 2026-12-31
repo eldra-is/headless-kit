@@ -1080,14 +1080,21 @@ describe('seeded templates and pages (app/templates.ts)', () => {
     ]);
   });
 
-  it('seeds each sample page’s blocks, in order, minus the two role blocks', () => {
+  it('seeds each sample page’s blocks, in order, minus the role blocks and those a new site has nothing for', () => {
     const templates = scanned.manifest!.templates!;
     const seeded = (index: number) =>
       templates[index]!.blocks.map((block) => `${block.apiId}#${block.id}`);
     expect(seeded(0)).toEqual(fixtureBlocks('product'));
-    expect(seeded(1)).toEqual(fixtureBlocks('collection'));
+    expect(seeded(1)).toEqual(
+      fixtureBlocks('collection').filter((block) => block !== 'cta#collection-cta')
+    );
     expect(seeded(2)).toEqual(fixtureBlocks('category'));
-    expect(seeded(3)).toEqual(fixtureBlocks('home'));
+    expect(seeded(3)).toEqual([
+      'hero#home-hero',
+      'trust-strip#home-trust-strip',
+      'product-carousel#home-product-carousel',
+      'newsletter#home-newsletter',
+    ]);
     // Guards the filter itself: the fixtures do carry a navigation and a footer block, so an
     // empty filter would still make the three assertions above pass.
     expect(seeded(0)).not.toContain('navigation#product-navigation');

@@ -694,9 +694,9 @@ describe('prerendered commerce data on the generated static site', () => {
     // The control's premise: `/` is served where it was prerendered, nothing to redirect.
     expect(visited.url).toBe(`${statics.origin}${HOME_PAGE_PATH}`);
     const instances = blockInstances(visited);
-    // The page's own nine, plus the `cart` block `app/app.vue` hosts as the site's one drawer — it
+    // The page's own six, plus the `cart` block `app/app.vue` hosts as the site's one drawer — it
     // is a block component like any other, so the probe counts it, and it must be built once too.
-    expect(Object.keys(instances.created).length).toBe(10);
+    expect(Object.keys(instances.created).length).toBe(7);
     expect(notExactlyOnce(instances.created)).toEqual([]);
     expect(notExactlyOnce(instances.mounted)).toEqual([]);
     expect(visited.warnings).toEqual([]);

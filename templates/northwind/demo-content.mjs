@@ -467,20 +467,14 @@ const withData = (block, data) => ({ ...block, data: { ...block.data, ...data } 
 
 function template(seed) {
   if (seed.schemaApiId === 'home') return { ...seed, blocks: home };
-  const blocks = seed.blocks
-    // The starter's call to action sells a gift card, which the demo does not have.
-    .filter(({ apiId }) => apiId !== 'cta')
-    .map((block) => {
-      if (block.apiId === 'product-detail') {
-        const { sizeGuideHref: _noSizeGuide, ...data } = block.data;
-        return withData({ ...block, data }, productDetail);
-      }
-      if (block.apiId === 'product-carousel') {
-        const { viewAllLabel: _oneCategory, ...data } = block.data;
-        return { ...block, data };
-      }
-      return block;
-    });
+  const blocks = seed.blocks.map((block) => {
+    if (block.apiId === 'product-detail') return withData(block, productDetail);
+    if (block.apiId === 'product-carousel') {
+      const { viewAllLabel: _oneCategory, ...data } = block.data;
+      return { ...block, data };
+    }
+    return block;
+  });
   return { ...seed, blocks };
 }
 
