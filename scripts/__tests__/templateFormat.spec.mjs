@@ -1,53 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import {
-  archiveErrors,
   buildDependenciesOnly,
   copiedIntoTemplate,
-  indexErrors,
   patchRefusals,
   pictureErrors,
-  publishedPackage,
+  publishedTemplate,
   templateErrors,
+  tooManyTemplates,
 } from '../lib/templateFormat.mjs';
 
-const pkg = () => ({
-  name: '@eldrajs/template-shop',
+const template = (change = {}) => ({
+  formatVersion: 1,
+  id: 'shop',
   version: '1.0.0',
-  scripts: { x: 'y' },
-  repository: { url: 'git+https://example.test' },
-  eldra: {
-    template: {
-      formatVersion: 1,
-      id: 'shop',
-      themeId: 'shop',
-      source: '../../examples/starter-nuxt',
-      ready: false,
-      name: { 'is-IS': 'Búð', 'en-US': 'Shop' },
-      description: { 'is-IS': 'Lýsing.', 'en-US': 'Text.' },
-      languages: ['is-IS', 'en-US'],
-      features: ['ECOMMERCE'],
-      notes: { 'is-IS': 'Fyrsta.', 'en-US': 'First.' },
-    },
-  },
+  themeId: 'shop',
+  source: '../../examples/starter-nuxt',
+  ready: false,
+  name: { 'is-IS': 'Búð', 'en-US': 'Shop' },
+  description: { 'is-IS': 'Lýsing.', 'en-US': 'Text.' },
+  languages: ['is-IS', 'en-US'],
+  features: ['ECOMMERCE'],
+  notes: { 'is-IS': 'Fyrsta.', 'en-US': 'First.' },
+  ...change,
 });
-const withTemplate = (change) => {
-  const value = pkg();
-  Object.assign(value.eldra.template, change);
-  return value;
-};
 
 describe('templateErrors', () => {
   it('accepts a template', () => {
-    expect(templateErrors(pkg())).toEqual([]);
-    expect(templateErrors(withTemplate({ demo: { products: 8, pages: 5 } }))).toEqual([]);
+    expect(templateErrors(template())).toEqual([]);
+    expect(templateErrors(template({ demo: { products: 8, pages: 5 } }))).toEqual([]);
+    expect(templateErrors(template({ id: 'a', withdrawn: ['0.9.0'] }))).toEqual([]);
+    expect(templateErrors(template({ id: 'a'.repeat(40) }))).toEqual([]);
   });
 
   it.each([
-    ['another id than the package', { id: 'other' }, /id/],
+    ['no id', { id: undefined }, /id/],
+    ['an id that ends with a hyphen', { id: 'shop-' }, /id/],
+    ['an id in capitals', { id: 'Shop' }, /id/],
+    ['a long id', { id: 'a'.repeat(41) }, /id/],
+    ['a version with more than three numbers', { version: '1.0.0-beta.1' }, /version/],
+    ['no version', { version: undefined }, /version/],
+    ['a commit written by hand', { commit: 'a'.repeat(40) }, /commit is written/],
     ['a theme id Core refuses', { themeId: 'My Shop' }, /themeId/],
     ['the starter id every init used to give', { themeId: 'starter' }, /themeId/],
     ['a reserved theme id', { themeId: 'catalog' }, /themeId/],
     ['another format', { formatVersion: 2 }, /formatVersion/],
+    ['a withdrawn range', { withdrawn: ['1.x'] }, /withdrawn/],
+    ['a version withdrawn twice', { withdrawn: ['1.0.0', '1.0.0'] }, /withdrawn/],
     ['no readiness', { ready: undefined }, /ready/],
     ['a name in one language only', { name: { 'en-US': 'Shop' } }, /name.*is-IS/],
     ['an empty text', { description: { 'is-IS': ' ', 'en-US': 'Text.' } }, /description.*is-IS/],
@@ -59,21 +57,7 @@ describe('templateErrors', () => {
     ['demo data it does not count', { demo: { products: 8 } }, /demo/],
     ['a demo with nothing in it', { demo: { products: 0, pages: 5 } }, /demo/],
   ])('refuses %s', (_name, change, message) => {
-    expect(templateErrors(withTemplate(change)).join('\n')).toMatch(message);
-  });
-
-  it('refuses a dependency, which would tie its releases to the kit packages', () => {
-    expect(
-      templateErrors({ ...pkg(), devDependencies: { '@eldrajs/ui': 'workspace:*' } }).join()
-    ).toMatch(/dependencies/);
-  });
-
-  it('refuses a version with anything but three numbers', () => {
-    expect(templateErrors({ ...pkg(), version: '1.0.0-beta.1' }).join()).toMatch(/version/);
-  });
-
-  it('refuses a package name Core does not read', () => {
-    expect(templateErrors({ ...pkg(), name: '@eldrajs/shop' }).join()).toMatch(/name/);
+    expect(templateErrors(template(change)).join('\n')).toMatch(message);
   });
 });
 
@@ -91,44 +75,27 @@ describe('pictureErrors', () => {
   });
 });
 
-describe('archiveErrors', () => {
-  const file = (path, size = 1) => ({ path, type: 'File', size });
-  const root = file('package.json');
-  it('accepts plain files and directories with package.json at the top', () => {
-    expect(archiveErrors([root, { path: 'app/', type: 'Directory', size: 0 }])).toEqual([]);
-  });
-  it.each([
-    ['a link', [root, { path: 'dist', type: 'SymbolicLink', size: 0 }], /dist is a SymbolicLink/],
-    ['a path outside', [root, file('../x')], /outside/],
-    ['a project in a folder', [file('project/package.json')], /package\.json at the top/],
-    ['too many files', [root, ...Array.from({ length: 10_000 }, (_, n) => file(`${n}`))], /10000/],
-    ['too much', [root, file('big', 200 * 1024 * 1024)], /200 MB/],
-  ])('refuses %s', (_name, entries, message) => {
-    expect(archiveErrors(entries).join()).toMatch(message);
+describe('tooManyTemplates', () => {
+  it('takes 50', () => {
+    expect(tooManyTemplates(50)).toEqual([]);
+    expect(tooManyTemplates(51).join()).toMatch(/50 templates/);
   });
 });
 
-describe('indexErrors', () => {
-  const index = (templates) => ({ eldra: { templates } });
-  it('wants the index to list exactly the templates there are', () => {
-    expect(indexErrors(index(['@eldrajs/template-shop']), ['@eldrajs/template-shop'])).toEqual([]);
-    expect(indexErrors(index([]), ['@eldrajs/template-shop']).join()).toMatch(/not list/);
-    expect(indexErrors(index(['@eldrajs/template-gone']), []).join()).toMatch(/no template/);
-    expect(indexErrors({}, []).join()).toMatch(/eldra\.templates/);
-  });
-});
-
-describe('publishedPackage', () => {
+describe('publishedTemplate', () => {
   it('names the commit and the breakpoints, and leaves out what only this repository knows', () => {
-    const published = publishedPackage(pkg(), 'a'.repeat(40), { tablet: 768, normal: 1024 });
-    expect(published.eldra.template).toMatchObject({
+    const published = publishedTemplate(template({ withdrawn: ['0.9.0'] }), 'a'.repeat(40), {
+      tablet: 768,
+      normal: 1024,
+    });
+    expect(published).toMatchObject({
       id: 'shop',
+      version: '1.0.0',
       commit: 'a'.repeat(40),
       breakpoints: { tablet: 768, normal: 1024 },
     });
-    expect(published.eldra.template).not.toHaveProperty('source');
-    expect(published).not.toHaveProperty('scripts');
-    expect(published.repository).toEqual({ url: 'git+https://example.test' });
+    expect(published).not.toHaveProperty('source');
+    expect(published).not.toHaveProperty('withdrawn');
   });
 });
 

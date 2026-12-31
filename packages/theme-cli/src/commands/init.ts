@@ -3,12 +3,8 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESERVED_THEME_IDS, THEME_ID_PATTERN } from '@eldrajs/theme-core';
 import { templateFilter } from '../templateExclude.mjs';
-import {
-  downloadTemplate,
-  openTemplate,
-  templateReleases,
-  writeFiles,
-} from '../templatePackage.mjs';
+import { isTemplateId, versionsOf } from '../siteTemplates.mjs';
+import { fetchList, fetchTemplate, writeFiles } from '../templateArchive.mjs';
 import { enclosingWorkspace, prepareTemplate, THEME_GITIGNORE } from '../templateSetup.mjs';
 
 export interface InitOptions {
@@ -34,7 +30,7 @@ export interface TemplateInitResult extends InitResult {
   /** The version of the template the theme was made from. */
   version: string;
   /** Eldra has withdrawn that version. */
-  deprecated: boolean;
+  withdrawn: boolean;
 }
 
 interface ThemePackage {
@@ -56,7 +52,7 @@ export function initTheme(targetDir: string, options: InitOptions = {}): InitRes
   return { themeId, locale, workspace: finishTheme(targetDir, themeId, locale) };
 }
 
-const TEMPLATE = /^([a-z0-9-]{1,40})(?:@(\d+\.\d+\.\d+))?$/;
+const TEMPLATE = /^([^@]+)(?:@(\d+\.\d+\.\d+))?$/;
 
 /**
  * A theme from one of Eldra's site templates (`northwind`, or a version of it: `northwind@1.2.0`),
@@ -70,28 +66,33 @@ export async function initThemeFromTemplate(
 ): Promise<TemplateInitResult> {
   assertEmpty(targetDir);
   const [, id, wanted] = TEMPLATE.exec(template) ?? [];
-  if (id === undefined) {
+  if (!isTemplateId(id)) {
     throw new Error(
       `init: "${template}" is not a template; write its id, or a version of it: northwind@1.0.0`
     );
   }
-  const name = `@eldrajs/template-${id}`;
-  const releases = await templateReleases(name, options.request);
-  const release =
-    wanted === undefined
-      ? releases?.find(({ deprecated }) => !deprecated)
-      : releases?.find(({ version }) => version === wanted);
-  if (release === undefined) {
-    const newest = releases?.[0]?.version;
+  const list = await fetchList(options.request);
+  if (list === null) throw new Error('init: Eldra has not published any site template yet');
+  const versions = versionsOf(list, id);
+  if (versions.length === 0) {
+    const known = list.templates.map((entry) => entry.id).sort();
     throw new Error(
-      newest === undefined
-        ? `init: there is no template "${id}"`
-        : `init: template "${id}" has no version ${wanted ?? 'to start from'}; the newest is ${newest}`
+      `init: there is no template "${id}"; ` +
+        (known.length === 0 ? 'none is published' : `there is ${known.join(', ')}`)
+    );
+  }
+  const taken =
+    wanted === undefined
+      ? versions.find(({ withdrawn }) => !withdrawn)
+      : versions.find(({ version }) => version === wanted);
+  if (taken === undefined) {
+    throw new Error(
+      `init: template "${id}" has no version ${wanted ?? 'to start from'}; ` +
+        `the newest is ${versions[0]!.version}`
     );
   }
 
-  const raw = await downloadTemplate(name, release, options.request);
-  const { template: about, theme } = openTemplate(raw, name, release.version);
+  const { template: about, theme } = await fetchTemplate(id, taken, options.request);
   const themeId = resolveThemeId(targetDir, options.themeId ?? about.themeId);
   const shipped = [...theme.keys()].flatMap(
     (path) => /^i18n\/([^/]+\.json)$/.exec(path)?.[1] ?? []
@@ -103,8 +104,8 @@ export async function initThemeFromTemplate(
     themeId,
     locale,
     workspace: finishTheme(targetDir, themeId, locale),
-    version: release.version,
-    deprecated: release.deprecated,
+    version: taken.version,
+    withdrawn: taken.withdrawn === true,
   };
 }
 

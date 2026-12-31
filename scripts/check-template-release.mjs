@@ -1,54 +1,74 @@
 #!/usr/bin/env node
-// Holds a site template's release against the published version before it. A patch reaches every shop
+// Holds every site template against its published versions (`checkTemplate`). A published version never
+// changes: what it says or shows is refused without a new `version`, and a change to the theme alone
+// gets a notice, because no site gets it until then. A new version that is a patch reaches every shop
 // on the template by itself, so it is refused when it changes what a shop's content is stored against
 // or starts (`patchRefusals`), or when one page of it is drawn with one other pixel. A minor or major
 // version is offered to shops, so it may change anything.
 //
-//   node scripts/check-template-release.mjs [--base <ref>] [--packed <dir>]
+//   node scripts/check-template-release.mjs [--base <ref>] [--packed <file>] [--remote <url>]
 //
-// `--base` looks only at the templates whose version is another than at that commit, which on a
-// release pull request are the ones it releases. `--packed` takes the packages `template-smoke --out`
-// left there instead of packing them again. Build first. Needs npm and Chromium, and fails when npm
-// cannot be read: only an answer from npm says that there is no earlier version.
+// `--base` is the commit the change is made from, for the notice. `--packed` takes what
+// `template-smoke --out` left there instead of packing again. Build first. Needs GitHub and Chromium,
+// and fails when GitHub cannot be read: only its own answer says that nothing was published.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { REPOSITORY_URL } from '../packages/theme-cli/src/siteTemplates.mjs';
 import { ROOT, run } from './lib/localPackages.mjs';
-import { checkRelease } from './lib/templateRelease.mjs';
-import { readTemplate, templateIds } from './lib/templates.mjs';
+import { checkTemplate } from './lib/templateRelease.mjs';
+import { openCommit, readBundle, readRemote, scratchRepository } from './lib/templatesGit.mjs';
+import { readTemplates } from './lib/templates.mjs';
 
 const { values: options } = parseArgs({
-  options: { base: { type: 'string' }, packed: { type: 'string' } },
+  options: {
+    base: { type: 'string' },
+    packed: { type: 'string' },
+    remote: { type: 'string', default: REPOSITORY_URL },
+  },
 });
 const work = mkdtempSync(join(tmpdir(), 'headless-kit-release-'));
 try {
-  for (const id of templateIds()) {
-    const { pkg, themeDir } = readTemplate(id);
-    if (options.base !== undefined && versionAt(options.base, id) === pkg.version) {
-      console.log(`${pkg.name}: ${pkg.version} is not released by this change`);
-      continue;
+  const git = scratchRepository(join(work, 'git'));
+  const published = readRemote(git, options.remote);
+  let commits;
+  const packedCommits = () => {
+    if (commits === undefined) {
+      const file = options.packed === undefined ? join(work, 'packed') : resolve(options.packed);
+      if (options.packed === undefined) {
+        const script = join(ROOT, 'scripts/publish-templates.mjs');
+        run(process.execPath, [script, 'pack', '--local', '--out', file], ROOT);
+      }
+      commits = readBundle(git, file);
     }
-    const tarball = () => {
-      const file = `eldrajs-template-${id}-${pkg.version}.tgz`;
-      if (options.packed !== undefined) return join(resolve(options.packed), file);
-      const pack = join(ROOT, 'scripts/pack-template.mjs');
-      run(process.execPath, [pack, id, '--local', '--out', work], ROOT);
-      return join(work, file);
-    };
-    const said = await checkRelease({ pkg, themeDir, tarball, work: join(work, id) });
-    console.log(`${pkg.name}: ${said}`);
+    return commits;
+  };
+  for (const entry of readTemplates().templates) {
+    const { id, template } = entry;
+    try {
+      const { said, notice } = await checkTemplate({
+        ...entry,
+        git,
+        published,
+        packed: () => openCommit(git, packedCommits().get(id), id, template.version),
+        base: options.base,
+        work: join(work, id),
+      });
+      console.log(`${id}: ${said}`);
+      if (notice !== undefined) console.log(`::notice title=Template ${id}::${notice}`);
+    } catch (error) {
+      console.error(
+        String(error.stdout ?? ''),
+        String(error.stderr ?? ''),
+        `${id}: ${error.message}`
+      );
+      process.exitCode = 1;
+    }
   }
 } catch (error) {
-  console.error(error.stdout ?? '', error.stderr ?? '', error.message);
+  console.error(String(error.stdout ?? ''), String(error.stderr ?? ''), error.message);
   process.exitCode = 1;
 } finally {
   rmSync(work, { recursive: true, force: true });
-}
-
-/** A template's version at a commit, or undefined when it was not there. */
-function versionAt(ref, id) {
-  const path = `templates/${id}/package.json`;
-  if (run('git', ['ls-tree', '--name-only', ref, '--', path], ROOT).trim() === '') return undefined;
-  return JSON.parse(run('git', ['show', `${ref}:${path}`], ROOT)).version;
 }

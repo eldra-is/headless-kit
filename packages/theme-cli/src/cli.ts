@@ -61,7 +61,7 @@ const main = defineCommand({
           const template = args.template as string | undefined;
           const { themeId, locale, workspace, ...from } =
             template === undefined
-              ? { ...initTheme(dir, options), version: undefined, deprecated: false }
+              ? { ...initTheme(dir, options), version: undefined, withdrawn: false }
               : await initThemeFromTemplate(dir, template, options);
           console.log(`Theme created in ${String(args.dir)}: id "${themeId}", language ${locale}.`);
           if (from.version !== undefined) {
@@ -70,7 +70,7 @@ const main = defineCommand({
                 'It is your own copy: Eldra does not update it.'
             );
           }
-          if (from.deprecated) console.log('Eldra has withdrawn that version; take a newer one.');
+          if (from.withdrawn) console.log('Eldra has withdrawn that version; take a newer one.');
           console.log(
             'Eldra files your content under the id, and it cannot change after the first deploy: ' +
               'to change it now, edit eldra.themeId in package.json.'

@@ -42,9 +42,10 @@ copy must keep it**; pass `--theme-id` only for a new site. The copy is yours: E
 template no longer reach it. See [the deploy
 loop](https://github.com/eldra-is/headless-kit/blob/main/docs/theme-deploy-loop.md#start-from-a-site-template).
 
-The package comes from npm (`@eldrajs/template-<id>` on `registry.npmjs.org`, whatever registry your
-own npm uses). It is unpacked only when its sha512 is the one npm lists, and refused when it holds a
-link, a path outside itself, a file twice, or more than a template may have.
+The templates come from the kit's repository on GitHub, where each published version is a commit. The
+archive is refused, and nothing is written, when it is another commit's or holds a link, a path outside
+itself, a file twice, or more than a template may have. An id that is not there is answered with the
+ids there are.
 
 `eldra-theme validate` prints a warning, and still passes, when blocks have no `preview.png`.
 

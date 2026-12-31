@@ -20,7 +20,7 @@
     "size": "size-limit",
     "pack-smoke": "node scripts/pack-smoke.mjs",
     "scaffold-smoke": "node scripts/scaffold-smoke.mjs",
-    "template-smoke": "node scripts/template-smoke.mjs",
+    "template-smoke": "node scripts/publish-templates.mjs pack --local",
     "check:core": "pnpm lint:check && pnpm format:check && pnpm build && pnpm typecheck && pnpm test:fast && pnpm publint && pnpm attw && pnpm size && pnpm pack-smoke && pnpm --filter @eldrajs/ui build-storybook && pnpm --filter starter-nuxt build-storybook",
     "check": "pnpm check:core && pnpm test:slow && pnpm scaffold-smoke && pnpm template-smoke"
   },
