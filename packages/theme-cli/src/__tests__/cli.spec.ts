@@ -193,7 +193,7 @@ describe('eldra-theme CLI', () => {
   });
 
   it('validate --help says what --remote does', async () => {
-    expect(await helpOf(['validate'])).toMatch(/--remote\s+check field types/);
+    expect(await helpOf(['validate'])).toMatch(/--remote`?\s+check field types/);
   });
 
   it('validate warns once about blocks without a preview picture, and passes', async () => {
