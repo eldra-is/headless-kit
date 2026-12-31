@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.40](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.39...theme-cli-v0.2.40) (2026-12-31)
+
+
+### Features
+
+* **templates:** WS-2598 demo data for the Northwind template ([#336](https://github.com/eldra-is/headless-kit/issues/336)) ([95c3804](https://github.com/eldra-is/headless-kit/commit/95c3804af09029de1aea355760a563f6118bc93d))
+
+
+### Bug Fixes
+
+* **theme-cli,theme-nuxt,vite-plugin-theme:** WS-2594 a new theme installs, starts and has its own id ([#333](https://github.com/eldra-is/headless-kit/issues/333)) ([92dce01](https://github.com/eldra-is/headless-kit/commit/92dce01f799705bd305bc980904eeec76f14faaa))
+* **theme-core,theme-vue,starter:** WS-2597 an empty field no longer blanks a page, and entry pages, icons and menu marks are right ([#335](https://github.com/eldra-is/headless-kit/issues/335)) ([ff376a4](https://github.com/eldra-is/headless-kit/commit/ff376a48ea72b7dca7dee897ebc98628099a84f6))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.8
+    * @eldrajs/vite-plugin-theme bumped to 0.4.12
+
 ## [0.2.39](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.38...theme-cli-v0.2.39) (2026-12-25)
 
 
