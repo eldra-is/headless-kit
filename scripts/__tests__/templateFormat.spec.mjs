@@ -119,9 +119,13 @@ describe('indexErrors', () => {
 });
 
 describe('publishedPackage', () => {
-  it('names the commit and leaves out what only this repository knows', () => {
-    const published = publishedPackage(pkg(), 'a'.repeat(40));
-    expect(published.eldra.template).toMatchObject({ id: 'shop', commit: 'a'.repeat(40) });
+  it('names the commit and the breakpoints, and leaves out what only this repository knows', () => {
+    const published = publishedPackage(pkg(), 'a'.repeat(40), { tablet: 768, normal: 1024 });
+    expect(published.eldra.template).toMatchObject({
+      id: 'shop',
+      commit: 'a'.repeat(40),
+      breakpoints: { tablet: 768, normal: 1024 },
+    });
     expect(published.eldra.template).not.toHaveProperty('source');
     expect(published).not.toHaveProperty('scripts');
     expect(published.repository).toEqual({ url: 'git+https://example.test' });
@@ -197,5 +201,57 @@ describe('patchRefusals', () => {
     expect(patchRefusals(before, manifest([{ ...title, type: 'text' }]))).toEqual(['hero changed']);
     expect(patchRefusals(before, { blocks: [] })).toEqual(['hero removed']);
     expect(patchRefusals({ blocks: [] }, before)).toEqual(['hero added']);
+  });
+
+  const theme = (change = {}) => ({
+    ...manifest([title], {
+      groups: [{ groupId: 'main', name: 'Main' }],
+      slots: [{ id: 'items', name: 'Items', maxItems: 3 }],
+      migrations: [{ version: 2, convertToLink: [{ from: 'href', to: 'link', label: 'text' }] }],
+    }),
+    tokens: { colors: { primary: { value: '#000' } }, containers: { wide: { value: '80rem' } } },
+    breakpoints: { tablet: 768, normal: 1024 },
+    templates: [{ routePattern: '/' }],
+    templateRoles: { header: { apiId: 'hero', data: {} } },
+    pageSeeds: [{ slug: 'cart' }],
+    formSeeds: [{ key: 'contact' }],
+    dataTypeSeeds: [{ key: 'pet' }],
+    ...change,
+  });
+  const block = (change) => ({ blocks: [{ ...theme().blocks[0], ...change }] });
+
+  it('takes the same release, whatever order its keys are in', () => {
+    const reversed = Object.fromEntries(Object.entries(theme()).reverse());
+    expect(patchRefusals(theme(), reversed)).toEqual([]);
+    const other = { containers: { wide: {} }, colors: { primary: { value: '#fff' } } };
+    expect(patchRefusals(theme(), theme({ tokens: other }))).toEqual([]);
+  });
+
+  it.each([
+    ['a block version', block({ version: 2 }), 'hero changed'],
+    ['a group', block({ groups: [{ groupId: 'other', name: 'Main' }] }), 'hero changed'],
+    ['a slot', block({ slots: [{ id: 'items', maxItems: 4 }] }), 'hero changed'],
+    [
+      "a migration's field, whose key is the name of a word elsewhere",
+      block({
+        migrations: [{ version: 2, convertToLink: [{ from: 'href', to: 'link', label: 'title' }] }],
+      }),
+      'hero changed',
+    ],
+    [
+      'a token added',
+      { tokens: { colors: { primary: {}, accent: {} }, containers: { wide: {} } } },
+      'token colors/accent added',
+    ],
+    ['a token removed', { tokens: { colors: { primary: {} } } }, 'token containers/wide removed'],
+    ['a breakpoint', { breakpoints: { tablet: 800, normal: 1024 } }, 'breakpoints changed'],
+    ['breakpoints it does not say', { breakpoints: undefined }, 'breakpoints changed'],
+    ['a template', { templates: [] }, 'templates changed'],
+    ['a role', { templateRoles: undefined }, 'templateRoles changed'],
+    ['a page seed', { pageSeeds: [{ slug: 'cart' }, { slug: 'help' }] }, 'pageSeeds changed'],
+    ['a form seed', { formSeeds: [{ key: 'contact', name: 'x' }] }, 'formSeeds changed'],
+    ['a data type', { dataTypeSeeds: undefined }, 'dataTypeSeeds changed'],
+  ])('refuses %s', (_name, change, refusal) => {
+    expect(patchRefusals(theme(), theme(change))).toEqual([refusal]);
   });
 });
