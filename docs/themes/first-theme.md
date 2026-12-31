@@ -46,16 +46,17 @@ The important folder is `blocks/`. Each block is three files:
 
 More: [Starter kit conventions](../starter-kit.md)
 
-## 2. Give your theme its id
+## 2. Check your theme's id
 
-Open `package.json` and find the `eldra` key:
+`init` made the id from the folder's name. Open `package.json` and find the `eldra` key:
 
 ```json
-"eldra": { "themeId": "starter", "defaultLocale": "en-US" }
+"eldra": { "themeId": "my-site", "defaultLocale": "en-US" }
 ```
 
-Change `starter` to a short name for your theme, such as `shop`. Use lower-case letters, digits and
-hyphens.
+Change it here if you want another, such as `shop`. Use lower-case letters, digits and hyphens. Or
+say it when you make the theme: `eldra-theme init my-site --theme-id shop`. The default language of
+the theme's own texts is English; `--locale is-IS` makes it Icelandic.
 
 ::: warning Choose the id once
 Studio files your blocks and their content under this id. Changing it later makes a new theme as
@@ -149,12 +150,15 @@ This runs the same block check a build runs, with no connection needed. A good r
 this:
 
 ```
-OK — 35 blocks valid
+OK — <number> blocks valid
 ```
 
 Otherwise it lists each problem, names the block and field, and exits with an error. Fix them
-before you deploy. Commit `.eldra/manifest.json`, and it also warns about a field change that
-would break content merchants already wrote.
+before you deploy. A warning does not stop you: one names the blocks without a `preview.png`, which
+Studio shows when someone adds a block. `pnpm previews` makes them.
+
+Commit `.eldra/manifest.json`. With it, `validate` also reports a field change that would break
+content merchants already wrote.
 
 More: [Validate](../theme-deploy-loop.md#2-validate)
 

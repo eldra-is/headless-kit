@@ -161,7 +161,7 @@ runtime config.
 
 ### The starter's own blocks
 
-`blocks/` ships 41 blocks, `block.json`'s `category` grouping them the same way Studio's insert
+`blocks/` ships the blocks, `block.json`'s `category` grouping them the same way Studio's insert
 palette does:
 
 - **structure** (4) — `navigation` (display name "Header"), `announcement-bar`, `breadcrumbs`,
@@ -588,9 +588,9 @@ it reads Sign in or Account by the shopper's session ([My account](my-account.md
 field, which is the point: a stale handle must not stand in for the collection an author picked, and
 a stale setting must not switch a control back on.
 
-**Sample pages (`pages/*.page.json`).** Five fixtures — `home.page.json`, `product.page.json`,
-`collection.page.json`, `category.page.json`, `article.page.json` — are this starter's channel for showing a realistic
-page rather than one block in isolation. Each is `{ template, title, blocks: [{ apiId, id, data }] }`,
+**Sample pages (`pages/*.page.json`).** They are this starter's channel for showing a
+realistic page rather than one block in isolation. Each is `{ template, title, blocks: [{ apiId, id, data }] }`
+(`page: { slug }` in place of `template` on one that seeds a static page),
 the same shape a real CMS page document has, hand-authored with the same Northwind content
 convention as `mock.json`. They feed three things: `stories/pages/*.stories.ts` (a Storybook page
 story rendering the fixture's blocks in the same three landmark regions the route does — see

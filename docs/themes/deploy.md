@@ -32,6 +32,15 @@ The repository is on another GitHub account? Use **Install on another GitHub acc
 The first build starts at once. When it finishes, the site is live and the page builder shows your
 blocks.
 
+### One theme, several websites
+
+Several websites of one organisation can use the same theme. Press **New website** once for each and
+choose the same repository and branch. Each site has its own pages, header and footer, colours, texts,
+forms and domain; they share the blocks, so a push to the branch builds all of them.
+
+Use the same `themeId` for all of them: it is one theme. To develop against one of the sites, set
+`ELDRA_SITE_ID` to its id.
+
 ### When Eldra builds
 
 - **Your code changes:** a push to the branch, or a new release, depending on what you chose.
@@ -198,12 +207,14 @@ on:
     types: [eldra.rebuild]
 jobs:
   build:
+    # Skipped until you set the variables below.
+    if: vars.ELDRA_API_URL != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec nuxi generate
         env:
@@ -224,7 +235,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - uses: actions/download-artifact@v4
         with:
           name: eldra-build
@@ -237,6 +248,9 @@ jobs:
           ELDRA_DEPLOY_TOKEN: ${{ secrets.ELDRA_DEPLOY_TOKEN }}
           ELDRA_TRIGGER_DEPLOYMENT_ID: ${{ github.event.client_payload.deploymentId }}
 ```
+
+`pnpm/action-setup` takes the pnpm version from `packageManager` in `package.json`, which
+`eldra-theme init` writes.
 
 Set these in your repository's settings:
 

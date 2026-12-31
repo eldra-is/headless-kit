@@ -877,7 +877,7 @@ loading `nuxt.config.ts`. The build is what writes them, so check `.eldra/manife
 the site's own tests) after changing a seed. The starter does all of this in
 `examples/starter-nuxt/app/templates.ts`; see
 [Seeded templates and pages](starter-kit.md#seeded-templates-and-pages) for how it builds its
-three template seeds and its three page seeds out of the sample page fixtures.
+template seeds and its page seeds out of the sample page fixtures.
 
 ## Pages only some visitors may see
 
