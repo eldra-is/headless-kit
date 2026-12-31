@@ -11,7 +11,7 @@ export interface SeoInputParts {
   notFoundTitle: string;
   /** Which catalog object the route shows, or `null` for an ordinary page. */
   catalog: { kind: 'product' | 'collection' | 'category'; slug: string } | null;
-  /** The resolved catalog object (a product, collection or category), or the page's own. */
+  /** What a route template's page shows: a catalog object (product, collection, category) or a CMS entry. */
   entry: Doc;
   page: Doc;
   template: Doc;
@@ -47,19 +47,19 @@ const SHORT_DESCRIPTION_MAX = 160;
  * (`page.title`, `product.name`, ... — the platform's registry names them), the route's own `seo`
  * field values and the content's own image.
  *
- * The page's title follows the rule the document title always had: a catalog route is named by
- * the object it shows (the shared route template's own title only names the template), anything
- * else by its own document. The not-found shell names itself and is never indexed.
+ * The page's title follows the rule the document title always had: a route template's page is named
+ * by what it shows, a catalog object or a CMS entry (the shared template's own title only names the
+ * template), anything else by its own document. The not-found shell names itself and is never indexed.
  */
 export function seoInput(parts: SeoInputParts): SeoInput {
   const entryData = parts.entry?.data ?? {};
   const own = parts.template?.data ?? parts.page?.data ?? {};
   const catalogKind = parts.catalog?.kind ?? null;
 
-  const title = text(catalogKind === null ? own.title : entryData.title) ?? text(own.title) ?? '';
+  const title = text(entryData.title) ?? text(own.title) ?? '';
   const data: SeoData = {
     'page.title': title,
-    'page.slug': text(own.slug) ?? text(entryData.slug) ?? lastSegment(parts.path),
+    'page.slug': text(entryData.slug) ?? text(own.slug) ?? lastSegment(parts.path),
   };
   let contentImage: string | null = null;
 
@@ -85,7 +85,8 @@ export function seoInput(parts: SeoInputParts): SeoInput {
   // A catalog object carries the merchant's own `seo` value in the same shape a CMS entry does
   // (contract 6.6.0: title, description, canonicalUrl, ogTitle, ogDescription, imageUrl, noindex),
   // so it is the route's entry value and wins over the shared route template's, field by field.
-  const entry = seoValue(catalogKind === null ? parts.page?.data?.seo : entryData.seo);
+  // A CMS entry shown through a route template (`/journal/:slug`) is the same; a page is its own.
+  const entry = seoValue(entryData.seo ?? parts.page?.data?.seo);
   const template = seoValue(parts.template?.data?.seo);
 
   if (parts.isNotFound) {

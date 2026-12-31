@@ -6,9 +6,10 @@
 // *component*, while a CMS field gives a block an icon *name* — and that bridge had been
 // copy-pasted into eight blocks, nine copies of one fragile regex over Tabler's own markup with no
 // shared home. These are the assertions for the single implementation they all use now.
-import { defineComponent, h } from 'vue';
+import { createSSRApp, defineComponent, h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   EMPTY_ICON,
   iconComponent,
@@ -69,6 +70,17 @@ describe('iconComponent', () => {
   it('caches per name, so a re-render never remounts (and re-fetches) the same icon', () => {
     expect(iconComponent('lock')).toBe(iconComponent('lock'));
     expect(iconComponent('lock')).not.toBe(iconComponent('heart'));
+  });
+
+  it('draws an icon the theme does not bundle, for the class the package prop gives it', async () => {
+    expect('parking' in THEME_ICONS).toBe(false);
+    const Parking = iconComponent('parking');
+    const wrapper = mount(
+      defineComponent({ setup: () => () => h(Parking, { class: 'eldra:size-6' }) })
+    );
+    await vi.waitFor(() => expect(wrapper.find('path').exists()).toBe(true));
+    expect(wrapper.get('svg').classes()).toContain('eldra:size-6');
+    expect(await renderToString(createSSRApp(Parking))).toContain('<path');
   });
 
   it('renders an empty icon for an unknown name rather than nothing at all', async () => {

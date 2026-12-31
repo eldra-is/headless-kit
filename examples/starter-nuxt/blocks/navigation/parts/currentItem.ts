@@ -24,8 +24,9 @@ export interface CurrentContext {
 export type CurrentMark = 'page' | 'true' | undefined;
 
 function normalise(href: string | null | undefined): string | null {
-  if (typeof href !== 'string' || href === '') return null;
-  const bare = href.split(/[?#]/)[0] ?? '';
+  // A link to a section is not a link to its page: "Contact" at `/en#contact` is not current on `/en`.
+  if (typeof href !== 'string' || href === '' || href.includes('#')) return null;
+  const bare = href.split('?')[0] ?? '';
   if (!bare.startsWith('/')) return null;
   return bare.length > 1 ? bare.replace(/\/+$/, '') : bare;
 }

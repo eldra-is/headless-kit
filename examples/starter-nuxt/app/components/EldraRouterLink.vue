@@ -50,6 +50,9 @@ const props = defineProps<{ to: string }>();
 const locale = useEldraLocale();
 const destination = computed(() => locale.path(props.to));
 
+/** The router ignores the hash, so `/en#contact` would be the current page on `/en`. */
+const currentValue = computed(() => (destination.value.includes('#') ? 'false' : undefined));
+
 const nuxtLink = ref<{ $el?: HTMLElement } | null>(null);
 
 defineExpose({
@@ -58,5 +61,5 @@ defineExpose({
 </script>
 
 <template>
-  <NuxtLink ref="nuxtLink" :to="destination"><slot /></NuxtLink>
+  <NuxtLink ref="nuxtLink" :to="destination" :aria-current-value="currentValue"><slot /></NuxtLink>
 </template>

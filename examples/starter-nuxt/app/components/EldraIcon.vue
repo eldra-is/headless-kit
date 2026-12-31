@@ -15,13 +15,14 @@
  * own, it is the theme's name→component bridge to one.
  */
 import { computed, defineComponent, type Component } from 'vue';
-import { Icon, type IconSize } from '@eldrajs/ui';
+import { Icon, TablerIcon, type IconSize } from '@eldrajs/ui';
+import { stripStega } from '@eldrajs/theme-core/stega';
 import { useEldraIcon } from '../composables/useEldraIcon';
 import { renderTablerSvg, tablerSvgBody } from '../composables/iconComponent';
 
 const props = withDefaults(
   defineProps<{
-    /** Tabler outline icon name, e.g. `bolt`. Unknown or missing renders nothing. */
+    /** Tabler icon name, e.g. `bolt`: one of `app/icons.ts`, or any other Tabler icon. Missing renders nothing. */
     name?: string;
     /** One of `Icon`'s four sizes. */
     size?: IconSize;
@@ -32,6 +33,9 @@ const props = withDefaults(
 );
 
 const svg = useEldraIcon(computed(() => props.name));
+/** An icon the theme does not bundle, for `TablerIcon`: it is in the prerendered page, and the
+ *  browser loads its drawing only when it was not. */
+const otherIcon = computed(() => stripStega(props.name ?? '').trim());
 
 /**
  * `tablerSvgBody` + `renderTablerSvg` (`app/composables/iconComponent.ts`) own the markup
@@ -41,9 +45,7 @@ const svg = useEldraIcon(computed(() => props.name));
  * of size, the spec's 1.75 stroke and `aria-hidden`/`role`/`aria-label`, which is the whole point
  * of routing through the primitive rather than inlining Tabler's own `<svg>`.
  *
- * `null` (an unknown or not-yet-resolved name) renders nothing at all here, rather than the empty
- * `<svg>` a required package `icon` prop needs — this is a template, so the caller's layout is not
- * holding a slot open for it.
+ * `null` is a name the theme does not bundle, which `TablerIcon` draws instead.
  *
  * The identity only changes when the markup does, so the icon is not remounted on every render. A
  * stateful component rather than a bare render function on purpose: a *functional* component that
@@ -63,4 +65,5 @@ const icon = computed<Component | null>(() => {
 
 <template>
   <Icon v-if="icon" :icon="icon" :size="size" :label="label" />
+  <TablerIcon v-else-if="otherIcon" :name="otherIcon" :size="size" :label="label" />
 </template>

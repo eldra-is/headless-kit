@@ -1,16 +1,13 @@
 /**
- * Every Tabler icon this theme can render, inlined into the bundle at build time.
+ * The Tabler icons this theme uses itself, inlined into the bundle at build time.
  *
- * An icon is a *name* in a CMS field (`feature-grid`'s per-item `icon`, `footer`'s social links),
- * so the theme cannot know at build time which file a future entry will ask for — but it can decide
- * which names it supports. That decision is this file: a name that is not a key here renders
- * nothing. That is deliberate, and it is what makes icons work on a static host: there is no server
- * route to ask, and a page rendered in the browser (a product page after its storefront load, or
- * Studio's preview after an editor types a new icon name) has nothing to fetch from.
+ * An icon is a *name* in a CMS field (`feature-grid`'s per-item `icon`, `footer`'s social links), and
+ * Studio offers an editor all of Tabler's. A name that is a key here is drawn at once, with no
+ * request; any other is drawn by `@eldrajs/ui`'s `TablerIcon` (`EldraIcon.vue`, `iconComponent.ts`).
  *
- * **To add an icon:** add one `?raw` import and one entry below, using the Tabler outline icon's
- * own name (https://tabler.io/icons). Nothing else — `useEldraIcon` resolves straight out of this
- * map, and `test/themeIcons.spec.ts` fails if a name used anywhere in the theme is missing from it.
+ * **To bundle an icon:** add one `?raw` import and one entry below, using the Tabler outline icon's
+ * own name (https://tabler.io/icons). `test/themeIcons.spec.ts` fails if a name the theme uses
+ * itself is missing.
  *
  * The import specifier goes through `@tabler/icons`'s own export map (`"./*": ["./icons/*"]`),
  * which is why it reads `@tabler/icons/outline/<name>.svg` rather than a path into the package.
