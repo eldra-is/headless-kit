@@ -1,0 +1,9 @@
+{
+  "variant": "drawer",
+  "showShippingBar": true,
+  "showDiscountField": true,
+  "showPaymentIcons": true,
+  "note": "Taxes and shipping calculated at checkout.",
+  "emptyText": "Winter knitwear is back in stock. Orders over ⟦store freeShippingThreshold⟧ ship free.",
+  "emptyLinkHref": "/collections/all"
+}

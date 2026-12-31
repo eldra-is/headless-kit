@@ -1,0 +1,28 @@
+{
+  "apiId": "account-data",
+  "name": "Account saved data",
+  "description": "The signed-in customer's saved details of the shop's data types kept on accounts, such as a glasses prescription: see, add, edit and remove them. Private details show only after a recent sign-in. A company's buyer sees the company's details but only its admins change them.",
+  "icon": "id-badge-2",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "The page heading. Empty shows \"Your saved details\" in the visitor's language.",
+      "validators": { "maxLength": 80 }
+    },
+    {
+      "fieldId": "types",
+      "name": "Data types",
+      "type": "list",
+      "helpText": "Leave empty to show every type",
+      "metadata": {
+        "item": { "fieldId": "value", "name": "Data type key", "type": "string" }
+      }
+    }
+  ]
+}

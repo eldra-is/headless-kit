@@ -1,0 +1,22 @@
+{
+  "variant": "sidebar",
+  "columns": "3",
+  "pageSize": "24",
+  "paginationStyle": "load-more",
+  "sortOptions": [
+    { "option": "featured" },
+    { "option": "best-selling" },
+    { "option": "price-asc" },
+    { "option": "price-desc" },
+    { "option": "newest" }
+  ],
+  "filters": [
+    { "source": "category" },
+    { "source": "options" },
+    { "source": "price" },
+    { "source": "availability" }
+  ],
+  "showColumnSelect": true,
+  "colourLayout": "list",
+  "emptyText": "Try removing a filter or widening the price range."
+}

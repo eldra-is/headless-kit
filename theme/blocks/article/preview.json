@@ -1,0 +1,16 @@
+{
+  "coverImage": {
+    "assetId": "demo-article-cover",
+    "url": "/images/reading.webp",
+    "altText": "Reading under a wool blanket",
+    "width": 1400,
+    "height": 933
+  },
+  "authorAvatar": {
+    "assetId": "demo-avatar-6",
+    "url": "/demo/avatar-6.svg",
+    "altText": "",
+    "width": 256,
+    "height": 256
+  }
+}

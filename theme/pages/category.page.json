@@ -1,0 +1,135 @@
+{
+  "template": "category",
+  "title": "Ceramics",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "category-navigation",
+      "data": {
+        "variant": "default",
+        "brandText": "Northwind Goods",
+        "links": [],
+        "drawerLayout": "accordion",
+        "account": {
+          "kind": "url",
+          "url": "/account",
+          "label": "Account"
+        },
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false
+      }
+    },
+    {
+      "apiId": "breadcrumbs",
+      "id": "category-breadcrumbs",
+      "data": {
+        "showHome": true,
+        "homeLabel": "Home",
+        "trail": [],
+        "fromProduct": false,
+        "fromCategory": true,
+        "currentTitle": "Ceramics",
+        "showCurrent": true,
+        "container": "wide"
+      }
+    },
+    {
+      "apiId": "collection-header",
+      "id": "category-header",
+      "data": {
+        "scope": "category",
+        "variant": "image",
+        "title": "Ceramics",
+        "showCount": false,
+        "showBreadcrumb": false,
+        "trail": [],
+        "subcollections": [],
+        "description": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Stoneware thrown and glazed by hand in small batches, then fired twice so it can go in the dishwasher and the oven. Colour and speckle vary from kiln to kiln, which is the point."
+                }
+              ]
+            }
+          ]
+        },
+        "image": {
+          "assetId": "demo-category-ceramics",
+          "url": "/images/terracotta.webp",
+          "altText": "Handmade terracotta pots and vases stacked together",
+          "width": 1400,
+          "height": 933
+        }
+      }
+    },
+    {
+      "apiId": "collection-grid",
+      "id": "category-grid",
+      "data": {
+        "scope": "category",
+        "variant": "filter-bar",
+        "columns": "4",
+        "pageSize": "12",
+        "paginationStyle": "load-more",
+        "sortOptions": [
+          {
+            "option": "featured"
+          },
+          {
+            "option": "price-asc"
+          },
+          {
+            "option": "price-desc"
+          },
+          {
+            "option": "newest"
+          }
+        ],
+        "filters": [
+          {
+            "source": "category"
+          },
+          {
+            "source": "collection"
+          },
+          {
+            "source": "options"
+          },
+          {
+            "source": "price"
+          },
+          {
+            "source": "availability"
+          }
+        ],
+        "showColumnSelect": false,
+        "emptyText": "Try removing a filter or widening the price range."
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "category-footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": "Northwind Goods",
+        "groups": [],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": "Letters from the workshop",
+        "newsletterText": "New pieces, maker stories and the occasional early sale. Once a month.",
+        "social": [],
+        "legalText": "© 2026 Northwind Goods",
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true
+      }
+    }
+  ]
+}

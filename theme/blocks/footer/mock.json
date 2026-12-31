@@ -1,0 +1,158 @@
+{
+  "variant": "default",
+  "background": "dark",
+  "brandText": "Northwind Goods",
+  "address": "14 Harbour Street, Northwind Bay",
+  "phone": "(555) 014-2290",
+  "email": "hello@northwind.example",
+  "hours": "Shop open Mon–Fri 10–18, Sat 10–16",
+  "groups": [
+    {
+      "kind": "none",
+      "label": "Shop",
+      "children": [
+        {
+          "kind": "collection",
+          "target": {
+            "_type": "collection",
+            "slug": "ceramics"
+          },
+          "label": "Ceramics"
+        },
+        {
+          "kind": "collection",
+          "target": {
+            "_type": "collection",
+            "slug": "knitwear"
+          },
+          "label": "Knitwear"
+        },
+        {
+          "kind": "collection",
+          "target": {
+            "_type": "collection",
+            "slug": "kitchen"
+          },
+          "label": "Kitchen"
+        },
+        {
+          "kind": "collection",
+          "target": {
+            "_type": "collection",
+            "slug": "home"
+          },
+          "label": "Home"
+        },
+        {
+          "kind": "product",
+          "target": {
+            "_type": "product",
+            "slug": "gift-card"
+          },
+          "label": "Gift cards"
+        }
+      ]
+    },
+    {
+      "kind": "none",
+      "label": "Help",
+      "children": [
+        {
+          "kind": "url",
+          "url": "/pages/delivery",
+          "label": "Delivery"
+        },
+        {
+          "kind": "url",
+          "url": "/pages/returns",
+          "label": "Returns and exchanges"
+        },
+        {
+          "kind": "url",
+          "url": "/pages/order-status",
+          "label": "Order status"
+        },
+        {
+          "kind": "url",
+          "url": "/pages/contact",
+          "label": "Contact us"
+        }
+      ]
+    },
+    {
+      "kind": "none",
+      "label": "About",
+      "children": [
+        {
+          "kind": "url",
+          "url": "/pages/about",
+          "label": "Our story"
+        },
+        {
+          "kind": "url",
+          "url": "/pages/makers",
+          "label": "The makers"
+        },
+        {
+          "kind": "url",
+          "url": "/journal",
+          "label": "Journal"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "url",
+      "url": "/pages/delivery",
+      "label": "Delivery"
+    },
+    {
+      "kind": "url",
+      "url": "/pages/returns",
+      "label": "Returns"
+    },
+    {
+      "kind": "url",
+      "url": "/pages/contact",
+      "label": "Contact us"
+    },
+    {
+      "kind": "url",
+      "url": "/pages/about",
+      "label": "Our story"
+    }
+  ],
+  "showNewsletter": false,
+  "newsletterTitle": "Letters from the workshop",
+  "newsletterText": "New pieces and small-batch restocks, once a month.",
+  "social": [
+    {
+      "network": "instagram",
+      "href": "https://instagram.com/northwindgoods"
+    },
+    {
+      "network": "pinterest",
+      "href": "https://pinterest.com/northwindgoods"
+    },
+    {
+      "network": "facebook",
+      "href": "https://facebook.com/northwindgoods"
+    }
+  ],
+  "legalText": "© 2026 Northwind Goods",
+  "legalLinks": [
+    {
+      "kind": "url",
+      "url": "/pages/privacy",
+      "label": "Privacy"
+    },
+    {
+      "kind": "url",
+      "url": "/pages/terms",
+      "label": "Terms of sale"
+    }
+  ],
+  "showLocale": true,
+  "showCurrency": true
+}
