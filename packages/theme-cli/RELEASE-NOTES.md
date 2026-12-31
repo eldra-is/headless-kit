@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.41](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.40...theme-cli-v0.2.41) (2026-12-31)
+
+
+### Features
+
+* **templates:** WS-2598 publish site templates on GitHub instead of npm ([#339](https://github.com/eldra-is/headless-kit/issues/339)) ([bd76b51](https://github.com/eldra-is/headless-kit/commit/bd76b5196f44fec99c7dfef494a8f0647dd7e7fe))
+
 ## [0.2.40](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.39...theme-cli-v0.2.40) (2026-12-31)
 
 
