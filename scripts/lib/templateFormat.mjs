@@ -54,7 +54,17 @@ export function templateErrors(pkg) {
   if (template.demoUrl !== undefined && !/^https:\/\/[^/@\s]+/.test(template.demoUrl)) {
     errors.push('demoUrl must be an https address');
   }
+  if (template.demo !== undefined && !isDemo(template.demo)) {
+    errors.push('demo must say how many products and pages the demo data has');
+  }
   return errors;
+}
+
+function isDemo(demo) {
+  return (
+    Object.keys(demo).sort().join() === 'pages,products' &&
+    Object.values(demo).every((count) => Number.isInteger(count) && count > 0)
+  );
 }
 
 function isListOf(value, pattern, mayBeEmpty = false) {

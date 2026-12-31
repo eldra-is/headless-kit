@@ -83,7 +83,7 @@ for both and builds shops from them, so a release here is a release to merchants
   mirrors web-studio-core `pkg/templatepkg` and site-deploy-worker `src/build/template.ts`: change
   them together.
 - `scripts/pack-template.mjs` makes the package: `package.json` with the kit commit, `picture.webp`
-  (at most 60 KB), `manifest.json` and `theme.tar.gz`, the theme as a project of its own with a
+  (at most 60 KB), `manifest.json`, `demo/` and `theme.tar.gz`, the theme as a project of its own with a
   lockfile. It builds what it packed before `publish.yml` publishes it. `--local` takes the kit
   packages from this commit instead of npm, for trying one; never publish that file.
 - **A patch reaches every shop on the template by itself; a minor or major is offered to them.** So a
@@ -92,6 +92,12 @@ for both and builds shops from them, so a release here is a release to merchants
 - **Nothing is released by accident.** A template has no dependencies, so a kit release never bumps
   it, and a change to the starter or a package alone reaches no shop: the release is a commit that
   touches `templates/<id>` (its `CHANGELOG.md`, and `notes` in both languages for merchants).
+- **Demo data** is `templates/<id>/demo`, in the form `templates/northwind/README.md` describes, which
+  Core's import reads: change that text, `scripts/lib/demoFormat.mjs` and Core together.
+  `catalog.json` is written by hand. `seeds.json` is generated, from the theme's own seeds,
+  `demo-content.mjs` and `demo/strings/<locale>.json`: run `node scripts/build-demo-seeds.mjs <id>`
+  after a change to any of them or to a block's fields (a `scripts` spec fails when it is old, and the
+  script when a text has no translation). A new photo needs its CC0 line in `CREDITS.md`.
 - `ready: false` is offered on Eldra's staging only. `npm deprecate` on a version withdraws it.
 - The theme id is the template's own, never `starter`: a shop that deployed its own copy of the
   starter would share block schemas with it.

@@ -1,0 +1,750 @@
+{
+  "formatVersion": 1,
+  "locales": ["en-US", "is-IS"],
+  "currencies": ["ISK", "EUR", "USD", "GBP", "DKK", "SEK", "NOK"],
+  "images": [
+    {
+      "key": "bowl",
+      "file": "images/bowl.webp",
+      "altText": {
+        "en-US": "White eggs in a dark wooden bowl",
+        "is-IS": "Hvít egg í dökkri tréskál"
+      }
+    },
+    {
+      "key": "clay-hands",
+      "file": "images/clay-hands.webp",
+      "altText": {
+        "en-US": "A potter's hands working wet clay",
+        "is-IS": "Hendur leirkerasmiðs að móta blautan leir"
+      }
+    },
+    {
+      "key": "coffee-table",
+      "file": "images/coffee-table.webp",
+      "altText": {
+        "en-US": "A dotted cup of coffee with biscuits and reading glasses",
+        "is-IS": "Doppóttur kaffibolli með kexi og lesgleraugum"
+      }
+    },
+    {
+      "key": "cup",
+      "file": "images/cup.webp",
+      "altText": {
+        "en-US": "A large green cup on a checked tablecloth",
+        "is-IS": "Stór grænn bolli á köflóttum dúk"
+      }
+    },
+    {
+      "key": "enamel-cups",
+      "file": "images/enamel-cups.webp",
+      "altText": {
+        "en-US": "Enamel cups on a wooden table",
+        "is-IS": "Emaleraðir bollar á tréborði"
+      }
+    },
+    {
+      "key": "hero",
+      "file": "images/hero.webp",
+      "altText": {
+        "en-US": "Rows of green and pale blue ceramic bottles",
+        "is-IS": "Raðir af grænum og ljósbláum keramíkflöskum"
+      }
+    },
+    {
+      "key": "kitchen",
+      "file": "images/kitchen.webp",
+      "altText": {
+        "en-US": "A laid kitchen table with bread, jars and plates",
+        "is-IS": "Eldhúsborð með brauði, krukkum og diskum"
+      }
+    },
+    {
+      "key": "mug",
+      "file": "images/mug.webp",
+      "altText": {
+        "en-US": "A patterned mug in front of a folded blanket",
+        "is-IS": "Mynstruð krús fyrir framan samanbrotið teppi"
+      }
+    },
+    {
+      "key": "planters",
+      "file": "images/planters.webp",
+      "altText": {
+        "en-US": "A stack of terracotta pots",
+        "is-IS": "Stafli af terrakottapottum"
+      }
+    },
+    {
+      "key": "plates",
+      "file": "images/plates.webp",
+      "altText": {
+        "en-US": "Grey stoneware plates stacked on a set table",
+        "is-IS": "Gráir steinleirsdiskar á dúkuðu borði"
+      }
+    },
+    {
+      "key": "reading",
+      "file": "images/reading.webp",
+      "altText": {
+        "en-US": "A reader under a knitted blanket",
+        "is-IS": "Lesandi undir prjónuðu teppi"
+      }
+    },
+    {
+      "key": "sweater",
+      "file": "images/sweater.webp",
+      "altText": {
+        "en-US": "A folded beige sweater on a wooden bench",
+        "is-IS": "Samanbrotin drapplituð peysa á trébekk"
+      }
+    },
+    {
+      "key": "terracotta",
+      "file": "images/terracotta.webp",
+      "altText": {
+        "en-US": "Handmade terracotta pots and jugs",
+        "is-IS": "Handgerðir pottar og könnur úr terrakotta"
+      }
+    },
+    {
+      "key": "throws",
+      "file": "images/throws.webp",
+      "altText": {
+        "en-US": "Folded wool throws in white, green and grey",
+        "is-IS": "Samanbrotin ullarteppi í hvítu, grænu og gráu"
+      }
+    },
+    {
+      "key": "vase",
+      "file": "images/vase.webp",
+      "altText": {
+        "en-US": "White flowers in a slim glass vase",
+        "is-IS": "Hvít blóm í grönnum glervasa"
+      }
+    },
+    {
+      "key": "wheel",
+      "file": "images/wheel.webp",
+      "altText": {
+        "en-US": "Hands shaping clay on a potter's wheel",
+        "is-IS": "Hendur að móta leir á rennibekk"
+      }
+    },
+    {
+      "key": "yarn",
+      "file": "images/yarn.webp",
+      "altText": {
+        "en-US": "A ball of orange yarn",
+        "is-IS": "Hnykill af appelsínugulu garni"
+      }
+    },
+    {
+      "key": "yarn-tools",
+      "file": "images/yarn-tools.webp",
+      "altText": {
+        "en-US": "Yarn and knitting tools on a table",
+        "is-IS": "Garn og prjónaáhöld á borði"
+      }
+    }
+  ],
+  "brands": [
+    {
+      "key": "harbour-pottery",
+      "slug": "demo-harbour-pottery",
+      "name": "Harbour Pottery",
+      "description": {
+        "en-US": "Stoneware, thrown and glazed by hand.",
+        "is-IS": "Steinleir, renndur og glerjaður í höndunum."
+      }
+    },
+    {
+      "key": "fell-and-fleece",
+      "slug": "demo-fell-and-fleece",
+      "name": "Fell & Fleece",
+      "description": {
+        "en-US": "Knitwear from their own flock.",
+        "is-IS": "Prjónavörur úr ull af eigin fé."
+      }
+    }
+  ],
+  "categories": [
+    {
+      "key": "ceramics",
+      "slug": "demo-ceramics",
+      "title": {
+        "en-US": "Ceramics",
+        "is-IS": "Keramík"
+      },
+      "description": {
+        "en-US": "Mugs, plates and pots made in small batches. The glaze varies a little, so no two pieces match exactly.",
+        "is-IS": "Krúsir, diskar og pottar í smáum upplögum. Glerungurinn er örlítið breytilegur, svo engir tveir munir eru nákvæmlega eins."
+      },
+      "image": "terracotta"
+    },
+    {
+      "key": "knitwear",
+      "slug": "demo-knitwear",
+      "title": {
+        "en-US": "Knitwear",
+        "is-IS": "Prjónavörur"
+      },
+      "description": {
+        "en-US": "Sweaters and throws in soft wool, made to last for years.",
+        "is-IS": "Peysur og teppi úr mjúkri ull sem endast í mörg ár."
+      },
+      "image": "yarn"
+    },
+    {
+      "key": "kitchen",
+      "slug": "demo-kitchen",
+      "title": {
+        "en-US": "Kitchen",
+        "is-IS": "Eldhús"
+      },
+      "description": {
+        "en-US": "Bowls, cups and plates for everyday meals.",
+        "is-IS": "Skálar, bollar og diskar fyrir hversdagsmatinn."
+      },
+      "image": "kitchen"
+    }
+  ],
+  "products": [
+    {
+      "key": "patterned-mug",
+      "slug": "demo-patterned-mug",
+      "title": {
+        "en-US": "Patterned stoneware mug",
+        "is-IS": "Mynstruð krús úr steinleir"
+      },
+      "description": {
+        "en-US": "A sturdy mug with a small blue pattern painted by hand. It holds 300 ml and goes in the dishwasher.",
+        "is-IS": "Sterkbyggð krús með litlu bláu mynstri, handmáluðu. Hún tekur 300 ml og þolir uppþvottavél."
+      },
+      "brand": "harbour-pottery",
+      "categories": ["ceramics", "kitchen"],
+      "weightGrams": 400,
+      "images": ["mug", "coffee-table"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-MUG",
+          "options": {},
+          "prices": {
+            "ISK": 3990,
+            "EUR": 2700,
+            "USD": 2900,
+            "GBP": 2300,
+            "DKK": 19900,
+            "SEK": 29900,
+            "NOK": 31900
+          },
+          "stock": 24
+        }
+      ]
+    },
+    {
+      "key": "breakfast-cup",
+      "slug": "demo-breakfast-cup",
+      "title": {
+        "en-US": "Large breakfast cup",
+        "is-IS": "Stór morgunbolli"
+      },
+      "description": {
+        "en-US": "A wide green cup for coffee with plenty of milk, or a small bowl of soup.",
+        "is-IS": "Víður grænn bolli fyrir kaffi með mikilli mjólk, eða litla súpuskál."
+      },
+      "brand": "harbour-pottery",
+      "categories": ["ceramics", "kitchen"],
+      "weightGrams": 450,
+      "images": ["cup"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-CUP",
+          "options": {},
+          "prices": {
+            "ISK": 3490,
+            "EUR": 2400,
+            "USD": 2600,
+            "GBP": 2000,
+            "DKK": 17900,
+            "SEK": 26900,
+            "NOK": 27900
+          },
+          "compareAtPrices": {
+            "ISK": 4490,
+            "EUR": 3100,
+            "USD": 3300,
+            "GBP": 2600,
+            "DKK": 22900,
+            "SEK": 34900,
+            "NOK": 35900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "dinner-plates",
+      "slug": "demo-dinner-plates",
+      "title": {
+        "en-US": "Stoneware dinner plates, set of 4",
+        "is-IS": "Matardiskar úr steinleir, 4 saman"
+      },
+      "description": {
+        "en-US": "Four plates in a matt grey glaze, 27 cm across. They stack well and go in the oven up to 200 °C.",
+        "is-IS": "Fjórir diskar með mattgráum glerungi, 27 cm í þvermál. Þeir staflast vel og þola allt að 200 °C í ofni."
+      },
+      "brand": "harbour-pottery",
+      "categories": ["ceramics", "kitchen"],
+      "weightGrams": 2800,
+      "images": ["plates", "kitchen"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-PLATES",
+          "options": {},
+          "prices": {
+            "ISK": 9990,
+            "EUR": 6900,
+            "USD": 7400,
+            "GBP": 5900,
+            "DKK": 50900,
+            "SEK": 76900,
+            "NOK": 79900
+          },
+          "stock": 8
+        }
+      ]
+    },
+    {
+      "key": "terracotta-pot",
+      "slug": "demo-terracotta-pot",
+      "title": {
+        "en-US": "Terracotta pot",
+        "is-IS": "Blómapottur úr terrakotta"
+      },
+      "description": {
+        "en-US": "An unglazed pot with a hole in the base, so the soil never stays too wet. The three sizes fit inside each other.",
+        "is-IS": "Óglerjaður pottur með gati í botninum, svo moldin verður aldrei of blaut. Stærðirnar þrjár passa hver inn í aðra."
+      },
+      "brand": "harbour-pottery",
+      "categories": ["ceramics"],
+      "weightGrams": 900,
+      "images": ["planters", "terracotta"],
+      "options": [
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "small",
+              "name": {
+                "en-US": "Small",
+                "is-IS": "Lítill"
+              }
+            },
+            {
+              "key": "medium",
+              "name": {
+                "en-US": "Medium",
+                "is-IS": "Miðlungs"
+              }
+            },
+            {
+              "key": "large",
+              "name": {
+                "en-US": "Large",
+                "is-IS": "Stór"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-POT-SMALL",
+          "options": {
+            "size": "small"
+          },
+          "prices": {
+            "ISK": 1990,
+            "EUR": 1400,
+            "USD": 1500,
+            "GBP": 1200,
+            "DKK": 9900,
+            "SEK": 14900,
+            "NOK": 15900
+          },
+          "stock": 20
+        },
+        {
+          "sku": "DEMO-POT-MEDIUM",
+          "options": {
+            "size": "medium"
+          },
+          "prices": {
+            "ISK": 2990,
+            "EUR": 2000,
+            "USD": 2200,
+            "GBP": 1700,
+            "DKK": 14900,
+            "SEK": 22900,
+            "NOK": 23900
+          },
+          "stock": 14
+        },
+        {
+          "sku": "DEMO-POT-LARGE",
+          "options": {
+            "size": "large"
+          },
+          "prices": {
+            "ISK": 4490,
+            "EUR": 3100,
+            "USD": 3300,
+            "GBP": 2600,
+            "DKK": 22900,
+            "SEK": 34900,
+            "NOK": 35900
+          },
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "key": "enamel-cups",
+      "slug": "demo-enamel-cups",
+      "title": {
+        "en-US": "Enamel cups, set of 6",
+        "is-IS": "Emaleraðir bollar, 6 saman"
+      },
+      "description": {
+        "en-US": "White cups with a dark rim. Light enough for a picnic and tough enough for every day.",
+        "is-IS": "Hvítir bollar með dökkri brún. Nógu léttir í lautarferðina og nógu sterkir fyrir hvern dag."
+      },
+      "categories": ["kitchen"],
+      "weightGrams": 950,
+      "images": ["enamel-cups"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-ENAMEL-CUPS",
+          "options": {},
+          "prices": {
+            "ISK": 6790,
+            "EUR": 4700,
+            "USD": 5000,
+            "GBP": 4000,
+            "DKK": 34900,
+            "SEK": 51900,
+            "NOK": 53900
+          },
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "key": "wooden-bowl",
+      "slug": "demo-wooden-bowl",
+      "title": {
+        "en-US": "Turned wooden bowl",
+        "is-IS": "Rennd tréskál"
+      },
+      "description": {
+        "en-US": "A dark bowl for fruit, eggs or bread, turned from one piece of wood and rubbed with oil.",
+        "is-IS": "Dökk skál fyrir ávexti, egg eða brauð, rennd úr einum viðarbút og olíuborin."
+      },
+      "categories": ["kitchen"],
+      "weightGrams": 700,
+      "images": ["bowl"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-BOWL",
+          "options": {},
+          "prices": {
+            "ISK": 8990,
+            "EUR": 6200,
+            "USD": 6600,
+            "GBP": 5300,
+            "DKK": 45900,
+            "SEK": 68900,
+            "NOK": 71900
+          },
+          "stock": 5
+        }
+      ]
+    },
+    {
+      "key": "merino-sweater",
+      "slug": "demo-merino-sweater",
+      "title": {
+        "en-US": "Merino sweater",
+        "is-IS": "Merínópeysa"
+      },
+      "description": {
+        "en-US": "A relaxed crew neck in fine Merino wool. Soft enough to wear next to the skin and warm without being heavy.",
+        "is-IS": "Rúm peysa með hálsmáli úr fínni merínóull. Nógu mjúk til að vera í beint á húðinni og hlý án þess að vera þung."
+      },
+      "brand": "fell-and-fleece",
+      "categories": ["knitwear"],
+      "weightGrams": 550,
+      "images": ["sweater", "yarn-tools"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "oat",
+              "name": {
+                "en-US": "Oat",
+                "is-IS": "Hafrar"
+              },
+              "swatch": "#d8cbb0"
+            },
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrár"
+              },
+              "swatch": "#3a3a3a"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SWEATER-OAT-S",
+          "options": {
+            "colour": "oat",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-SWEATER-OAT-M",
+          "options": {
+            "colour": "oat",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 8
+        },
+        {
+          "sku": "DEMO-SWEATER-OAT-L",
+          "options": {
+            "colour": "oat",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 6
+        },
+        {
+          "sku": "DEMO-SWEATER-CHARCOAL-S",
+          "options": {
+            "colour": "charcoal",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-SWEATER-CHARCOAL-M",
+          "options": {
+            "colour": "charcoal",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 8
+        },
+        {
+          "sku": "DEMO-SWEATER-CHARCOAL-L",
+          "options": {
+            "colour": "charcoal",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 18900,
+            "EUR": 12900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 95900,
+            "SEK": 144900,
+            "NOK": 149900
+          },
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "key": "wool-throw",
+      "slug": "demo-wool-throw",
+      "title": {
+        "en-US": "Lambswool throw",
+        "is-IS": "Teppi úr lambsull"
+      },
+      "description": {
+        "en-US": "A thick throw for the sofa or the end of the bed, 130 x 180 cm.",
+        "is-IS": "Þykkt teppi fyrir sófann eða rúmgaflinn, 130 x 180 cm."
+      },
+      "brand": "fell-and-fleece",
+      "categories": ["knitwear"],
+      "weightGrams": 1100,
+      "images": ["throws", "reading"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-THROW",
+          "options": {},
+          "prices": {
+            "ISK": 20900,
+            "EUR": 14400,
+            "USD": 15400,
+            "GBP": 12200,
+            "DKK": 106900,
+            "SEK": 160900,
+            "NOK": 167900
+          },
+          "stock": 7
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "key": "winter-edit",
+      "slug": "demo-winter-edit",
+      "title": {
+        "en-US": "The winter edit",
+        "is-IS": "Vetrarúrvalið"
+      },
+      "description": {
+        "en-US": "Warm wool, and stoneware for slow breakfasts.",
+        "is-IS": "Hlý ull og steinleir fyrir rólega morgna."
+      },
+      "image": "throws",
+      "products": [
+        "merino-sweater",
+        "patterned-mug",
+        "wool-throw",
+        "dinner-plates",
+        "breakfast-cup",
+        "wooden-bowl",
+        "terracotta-pot",
+        "enamel-cups"
+      ]
+    },
+    {
+      "key": "best-sellers",
+      "slug": "demo-best-sellers",
+      "title": {
+        "en-US": "Best sellers",
+        "is-IS": "Vinsælast"
+      },
+      "description": {
+        "en-US": "What our customers choose again and again.",
+        "is-IS": "Það sem viðskiptavinir okkar velja aftur og aftur."
+      },
+      "image": "mug",
+      "products": ["patterned-mug", "wool-throw", "dinner-plates", "wooden-bowl"]
+    },
+    {
+      "key": "gifts",
+      "slug": "demo-gifts",
+      "title": {
+        "en-US": "Gifts",
+        "is-IS": "Gjafir"
+      },
+      "description": {
+        "en-US": "Small things that are easy to give and easy to like.",
+        "is-IS": "Litlir hlutir sem gaman er að gefa og gott að eiga."
+      },
+      "image": "vase",
+      "products": ["breakfast-cup", "enamel-cups", "patterned-mug", "terracotta-pot"]
+    }
+  ]
+}

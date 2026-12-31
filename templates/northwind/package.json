@@ -40,6 +40,10 @@
       "features": [
         "ECOMMERCE"
       ],
+      "demo": {
+        "products": 8,
+        "pages": 5
+      },
       "notes": {
         "is-IS": "Fyrsta útgáfa.",
         "en-US": "First version."

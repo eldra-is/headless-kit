@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Packs a site template into the npm package Core offers it from: `package.json` (its description),
-// `picture.webp`, `manifest.json` and `theme.tar.gz`, the theme as a project of its own with a
-// lockfile. The project is an archive in the archive because npm leaves lockfiles and dotfiles out.
+// `picture.webp`, `manifest.json`, `demo/` when it has demo data, and `theme.tar.gz`, the theme as a
+// project of its own with a lockfile. The project is an archive in the archive because npm leaves
+// lockfiles and dotfiles out.
 //
 //   node scripts/pack-template.mjs <id> [--out <dir>] [--local]
 //
@@ -31,6 +32,8 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { prepareTemplate } from '../packages/theme-cli/src/templateSetup.mjs';
+import { fillPhotos } from './lib/demoFormat.mjs';
+import { buildDemoSeeds, photoIds, scanSeeds, serializeSeeds } from './lib/demoSeeds.mjs';
 import {
   packWorkspace,
   readJson,
@@ -128,6 +131,8 @@ async function main() {
   for (const file of ['picture.webp', 'README.md', 'CHANGELOG.md', 'LICENSE']) {
     copyFileSync(join(dir, file), join(staged, file));
   }
+  if (existsSync(join(dir, 'demo')))
+    await stageDemo(join(dir, 'demo'), join(staged, 'demo'), themeDir);
   await archive(project, join(staged, 'theme.tar.gz'), commit);
 
   const [{ filename }] = JSON.parse(
@@ -150,6 +155,24 @@ function kitCommit() {
     throw new Error('there are uncommitted changes, so no commit says what would be packed');
   }
   return commit;
+}
+
+/** The demo data as Core reads it, once its seeds pass the theme's own scan with and without photos. */
+async function stageDemo(from, to, themeDir) {
+  const catalog = readJson(join(from, 'catalog.json'));
+  const written = readFileSync(join(from, 'seeds.json'), 'utf8');
+  if (serializeSeeds(await buildDemoSeeds(id)) !== written) {
+    throw new Error(`demo/seeds.json is old: node scripts/build-demo-seeds.mjs ${id}`);
+  }
+  for (const ids of [photoIds(catalog), {}]) {
+    const errors = scanSeeds(themeDir, fillPhotos(JSON.parse(written), ids));
+    if (errors.length > 0) throw new Error(`demo/seeds.json: ${errors.join('\n')}`);
+  }
+  mkdirSync(to);
+  for (const name of ['catalog.json', 'seeds.json', 'CREDITS.md', 'images']) {
+    cpSync(join(from, name), join(to, name), { recursive: true });
+  }
+  console.log(`demo: ${catalog.products.length} products, seeds pass the theme's scan`);
 }
 
 /** Takes the starter out of a packed theme-cli: it is most of its size, and a build never runs `init`. */

@@ -39,6 +39,7 @@ const withTemplate = (change) => {
 describe('templateErrors', () => {
   it('accepts a template', () => {
     expect(templateErrors(pkg())).toEqual([]);
+    expect(templateErrors(withTemplate({ demo: { products: 8, pages: 5 } }))).toEqual([]);
   });
 
   it.each([
@@ -55,6 +56,8 @@ describe('templateErrors', () => {
     ['a language that is no locale', { languages: ['icelandic'] }, /languages/],
     ['a feature that is no feature', { features: ['shop'] }, /features/],
     ['a demo address that is not https', { demoUrl: 'http://x.test' }, /demoUrl/],
+    ['demo data it does not count', { demo: { products: 8 } }, /demo/],
+    ['a demo with nothing in it', { demo: { products: 0, pages: 5 } }, /demo/],
   ])('refuses %s', (_name, change, message) => {
     expect(templateErrors(withTemplate(change)).join('\n')).toMatch(message);
   });
