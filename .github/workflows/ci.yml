@@ -48,7 +48,8 @@ jobs:
 
   # `test:slow`: the draft preview parity gate (WS-1358, two real generates of the starter, about 8
   # minutes) and theme-nuxt's static generate spec (about 4), then `scaffold-smoke`: a theme made by
-  # the packed CLI, installed from npm and started with `nuxi dev`. Beside `check`, not after it, and on a
+  # the packed CLI, installed from npm and started with `nuxi dev`. Then `template-smoke`: every site template packed, unpacked and built.
+  # Beside `check`, not after it, and on a
   # pull request only when it changes something those specs render through: a theme package, the
   # ui, vue, rich-text or sdk packages, the starter, the lockfile, or this workflow. Otherwise the
   # job still runs and passes in seconds, so it can stay a required check. Every push to main runs
@@ -75,7 +76,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "$BASE...$HEAD")"
-          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|vite-plugin-theme|theme-cli|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|scripts/scaffold-smoke\.mjs$|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|vite-plugin-theme|theme-cli|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|templates/|scripts/(scaffold-smoke\.mjs$|pack-template\.mjs$|lib/)|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::no change to a package or file the preview parity and generate specs render through; skipped"
@@ -113,6 +114,10 @@ jobs:
       - name: A new theme installs, validates and starts
         if: steps.scope.outputs.run == 'true'
         run: pnpm scaffold-smoke
+
+      - name: Every site template packs and builds
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm template-smoke
 
       # The draft preview parity gate's pixel tests leave both screenshots and their difference
       # here when one fails (WS-1277): a difference only this runner draws is otherwise unseen.

@@ -5,41 +5,22 @@
 // versions, a refused install script or an import only a bundler can resolve goes unseen.
 // Runs against dist, so build first. Needs the npm registry.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  readdirSync,
   realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { packWorkspace, run, useLocalPackages } from './lib/localPackages.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEV_TIMEOUT_MS = 180_000;
-
-function run(command, args, cwd) {
-  return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
-}
-
-function packAll(outDir) {
-  const packed = new Map();
-  for (const directory of readdirSync(join(root, 'packages'))) {
-    const packageDir = join(root, 'packages', directory);
-    const pkg = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
-    if (pkg.private) continue;
-    run('pnpm', ['pack', '--pack-destination', outDir], packageDir);
-    const file = `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`;
-    packed.set(pkg.name, { version: pkg.version, tarball: join(outDir, file) });
-  }
-  return packed;
-}
 
 function freePort() {
   return new Promise((done, fail) => {
@@ -107,7 +88,7 @@ async function devAnswers(themeDir) {
 
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'headless-kit-scaffold-')));
 try {
-  const packed = packAll(work);
+  const packed = packWorkspace(work);
 
   const tool = join(work, 'tool');
   mkdirSync(tool);
@@ -137,16 +118,7 @@ try {
   assert(existsSync(join(themeDir, '.gitignore')), '.gitignore');
   console.log('init: ok');
 
-  // The versions are this commit's, which npm either lacks or has with other contents.
-  const workspacePath = join(themeDir, 'pnpm-workspace.yaml');
-  const overrides = [...packed].map(([name, { tarball }]) => `  '${name}': 'file:${tarball}'`);
-  writeFileSync(
-    workspacePath,
-    readFileSync(workspacePath, 'utf8').replace(
-      /^overrides:$/m,
-      `overrides:\n${overrides.join('\n')}`
-    )
-  );
+  useLocalPackages(themeDir, packed);
   run('pnpm', ['install', '--no-frozen-lockfile'], themeDir);
   const lockfile = readFileSync(join(themeDir, 'pnpm-lock.yaml'), 'utf8');
   assert.doesNotMatch(lockfile, /^ {2}(tar@7|minimatch@10|glob@13)\./m, 'overridden versions');

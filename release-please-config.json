@@ -56,6 +56,18 @@
       "component": "nuxt",
       "package-name": "@eldrajs/nuxt",
       "changelog-path": "RELEASE-NOTES.md"
+    },
+    "templates/index": {
+      "component": "templates",
+      "package-name": "@eldrajs/templates",
+      "initial-version": "1.0.0",
+      "changelog-path": "RELEASE-NOTES.md"
+    },
+    "templates/northwind": {
+      "component": "template-northwind",
+      "package-name": "@eldrajs/template-northwind",
+      "initial-version": "1.0.0",
+      "changelog-path": "RELEASE-NOTES.md"
     }
   },
   "plugins": ["node-workspace"]

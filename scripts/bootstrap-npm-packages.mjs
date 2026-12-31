@@ -6,10 +6,10 @@
 //
 // Usage (needs `npm login` as a member of the @eldrajs scope and `gh auth login`):
 //   node scripts/bootstrap-npm-packages.mjs --dry-run
-//   node scripts/bootstrap-npm-packages.mjs [--republish] [package-dir ...]
+//   node scripts/bootstrap-npm-packages.mjs [--republish] [release-component ...]
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -30,14 +30,15 @@ const republish = args.includes('--republish');
 const only = args.filter((arg) => !arg.startsWith('--'));
 const root = resolve(import.meta.dirname, '..');
 
+// Every package release-please releases: its directory, and the component its tags start with.
 function packages() {
-  return readdirSync(join(root, 'packages'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => ({ dir: entry.name, path: join(root, 'packages', entry.name, 'package.json') }))
+  const config = JSON.parse(readFileSync(join(root, 'release-please-config.json'), 'utf8'));
+  return Object.entries(config.packages)
+    .map(([dir, { component }]) => ({ dir, component, path: join(root, dir, 'package.json') }))
     .filter(({ path }) => existsSync(path))
-    .map(({ dir, path }) => ({ dir, manifest: JSON.parse(readFileSync(path, 'utf8')) }))
+    .map(({ path, ...rest }) => ({ ...rest, manifest: JSON.parse(readFileSync(path, 'utf8')) }))
     .filter(({ manifest }) => manifest.private !== true)
-    .filter(({ dir }) => only.length === 0 || only.includes(dir));
+    .filter(({ component }) => only.length === 0 || only.includes(component));
 }
 
 // null when the package does not exist; trusted is true once any version was published over
@@ -141,7 +142,7 @@ function publishPlaceholder({ dir, manifest }) {
           repository: manifest.repository ?? {
             type: 'git',
             url: `git+https://github.com/${REPO}.git`,
-            directory: `packages/${dir}`,
+            directory: dir,
           },
         },
         null,
@@ -167,8 +168,8 @@ function compareVersions(a, b) {
 }
 
 // Only the newest tag: dispatching older ones too would race them for the latest dist-tag.
-function newestReleaseTag(dir) {
-  const prefix = `${dir}-v`;
+function newestReleaseTag(component) {
+  const prefix = `${component}-v`;
   const tags = execFileSync('git', ['tag', '--list', `${prefix}*`], { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter(Boolean)
@@ -208,7 +209,7 @@ async function main() {
       }
 
       if (republish) {
-        const newest = newestReleaseTag(pkg.dir);
+        const newest = newestReleaseTag(pkg.component);
         if (newest !== null && !current.versions.includes(newest.version)) {
           console.log(`  ${newest.version} is tagged but not on npm: dispatching ${WORKFLOW}`);
           run('gh', ['workflow', 'run', WORKFLOW, '--repo', REPO, '-f', `tag=${newest.tag}`]);
