@@ -44,24 +44,6 @@ export const VariantList: Story = {
   },
 };
 
-export const SourceLatest: Story = {
-  args: {
-    entry: { id: "article-list", data: { ...base, "source": "latest" } },
-  },
-};
-
-export const SourceCategory: Story = {
-  args: {
-    entry: { id: "article-list", data: { ...base, "source": "category" } },
-  },
-};
-
-export const SourceManual: Story = {
-  args: {
-    entry: { id: "article-list", data: { ...base, "source": "manual" } },
-  },
-};
-
 export const PerPage3: Story = {
   args: {
     entry: { id: "article-list", data: { ...base, "perPage": "3" } },

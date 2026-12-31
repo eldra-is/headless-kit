@@ -1,33 +1,8 @@
 import { encodeStega } from './stega';
 import { isBlockFieldSelect } from './blockFields';
+import { looksLikeSelectValue } from './selectValue';
 
 const LOCALE_KEY = /^[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*$/;
-
-/**
- * A resolved `select` field's public-read shape: the CMS gateway replaces
- * the stored plain string with `{ value, label }` so a schema-blind consumer
- * can show a human label.
- * Themes only ever declare `select` fields as their plain value union
- * (generated from `block.json`), so `Block.vue` compares the field directly
- * against those literals — never against this wrapper. Left unprojected in
- * the live-editing draft, a `select`/`variant` field never matches and a
- * block silently keeps its default/no-variant markup while editing.
- *
- * This shape check alone is not enough to unwrap: a theme-authored composite
- * field can legitimately declare two string sub-fields literally named
- * `value`/`label`. `project` below additionally confirms, via
- * `isBlockFieldSelect`, that the *registered* field at the current path
- * really is `type: "select"` before unwrapping.
- */
-function looksLikeSelectValue(value: unknown): value is { value: string; label: string } {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const record = value as Record<string, unknown>;
-  return (
-    Object.keys(record).length === 2 &&
-    typeof record.value === 'string' &&
-    typeof record.label === 'string'
-  );
-}
 
 /**
  * Projects a complete localized CMS draft into the active-locale shape used

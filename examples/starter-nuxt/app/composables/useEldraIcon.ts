@@ -10,7 +10,7 @@ import { ICON_FETCHER_KEY, type IconFetcher } from './iconFetcher';
  * The default path is a plain lookup in `app/icons.ts`, which bundles the theme's own Tabler icons
  * at build time, so it is **synchronous and needs no server**: the same markup is there during
  * `nuxi generate`, on a static host, and in Studio's preview the moment an editor types a new icon
- * name. An icon the theme does not ship is simply absent from the map and renders nothing.
+ * name. `null` is an icon the theme does not bundle, which the caller hands to `TablerIcon`.
  *
  * `ICON_FETCHER_KEY` stays as an injection point for a spec that wants to drive resolution itself
  * (see `test/eldraIcon.spec.ts`); nothing in the app or in Storybook provides one.

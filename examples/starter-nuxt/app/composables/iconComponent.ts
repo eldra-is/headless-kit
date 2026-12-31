@@ -1,4 +1,6 @@
 import { defineComponent, h, type Component, type VNode } from 'vue';
+import { TablerIcon } from '@eldrajs/ui';
+import { stripStega } from '@eldrajs/theme-core/stega';
 import { useEldraIcon } from './useEldraIcon';
 
 /**
@@ -75,7 +77,12 @@ export function iconComponent(name: string): Component {
     name: 'EldraTablerIcon',
     setup() {
       const svg = useEldraIcon(name);
-      return () => renderTablerSvg(svg.value);
+      const other = stripStega(name).trim();
+      // `sm`, the first of the package's size classes, so the size the package prop gives wins.
+      return () =>
+        svg.value === null
+          ? h(TablerIcon, { name: other, size: 'sm' })
+          : renderTablerSvg(svg.value);
     },
   });
   cache.set(name, component);

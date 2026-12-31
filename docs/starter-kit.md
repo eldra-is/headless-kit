@@ -290,18 +290,18 @@ payment marks and delivery promises, `feature-grid`'s per-item icon, `faq`'s dis
 `product-detail`'s stock/perk rows, and more) render it through `EldraIcon`, never a hand-rolled
 `<svg>` or a direct `Icon` call with a hard-coded component.
 
-**The theme decides which Tabler icons exist.** `app/icons.ts` imports each one's SVG (`?raw`) and
-maps it by name; `useEldraIcon` is a synchronous lookup in that map, with no server route and no
-request. That is what makes an icon work everywhere the theme runs: a statically hosted page, a
-block that renders in the browser after its data arrives, and Studio's preview the moment an editor
-types a name — none of which can ask a server for a file. **To add an icon, add one import line and
-one entry to `app/icons.ts`**, using the Tabler outline icon's own name (<https://tabler.io/icons>).
-A name that is not in the map renders nothing — deliberately, because an icon name is a CMS field
-and an editor can type anything at all. `test/themeIcons.spec.ts` keeps the theme's own names
-honest: it scans `blocks/**`, `app/**` and every block's `mock.json`/`preview.json`/`block.json` for
-icon names and fails when one is missing from the map. A name a block _computes_ (a social network,
-a card brand) is beyond a scan, so type that lookup `ThemeIconName` — exported from the same module
-— and `pnpm typecheck` proves it instead.
+**Every Tabler icon works; `app/icons.ts` holds the ones the theme itself uses.** That file imports
+each one's SVG (`?raw`) and maps it by name, and `useEldraIcon` is a synchronous lookup in that map:
+no request, wherever the block renders. An editor picks from all of Tabler's icons in Studio, so a
+name that is not in the map is drawn by `@eldrajs/ui`'s `TablerIcon`: it is in the prerendered page,
+and the browser loads its drawing (one small file) only when the icon was not, such as in Studio's
+preview the moment an editor picks it. A name Tabler does not have is an empty box and a console
+warning. **To bundle an icon, add one import line and one entry to `app/icons.ts`**, using the Tabler
+outline icon's own name (<https://tabler.io/icons>). `test/themeIcons.spec.ts` keeps the theme's own
+names in the map: it scans `blocks/**`, `app/**` and every block's
+`mock.json`/`preview.json`/`block.json` for icon names and fails when one is missing. A name a block
+_computes_ (a social network, a card brand) is beyond a scan, so type that lookup `ThemeIconName`,
+exported from the same module, and `pnpm typecheck` proves it instead.
 
 Some `@eldrajs/ui` props take the icon _component_ rather than a name — `FeatureCard.icon`,
 `Badge.icon`, `EmptyState.icon`, `EditorPlaceholder.icon`, `Select.leadingIcon`, `Button.iconLeft` —

@@ -3,7 +3,12 @@ import { LayoutValidationError, layoutNodeClass, layoutRenderNodeId } from '../l
 import { createReusableLayoutRenderModel, type ReusableComponentProjection } from '../reusable';
 import { decodeStega, encodeStega } from '../stega';
 import { registerThemeId } from '../themeId';
-import { buildTemplateBlockRenames, createTemplateLayoutRenderModel } from '../templateLayout';
+import { registerBlockFields } from '../blockFields';
+import {
+  buildTemplateBlockRenames,
+  createTemplateLayoutRenderModel,
+  type InvalidTemplateBlock,
+} from '../templateLayout';
 
 const entry = {
   id: 'entry-1',
@@ -163,14 +168,6 @@ describe('template layout render model', () => {
     [{ id: 'bad', type: 'template-block', apiId: 'hero', slots: {} }, 'UNKNOWN_KEY'],
     [
       { id: 'bad', type: 'template-block', apiId: 'hero', bindings: { missing: 'title' } },
-      'INVALID_VALUE',
-    ],
-    [
-      { id: 'bad', type: 'template-block', apiId: 'hero', bindings: { heading: 'missing' } },
-      'INVALID_VALUE',
-    ],
-    [
-      { id: 'bad', type: 'template-block', apiId: 'hero', templates: { heading: '{{ missing }}' } },
       'INVALID_VALUE',
     ],
     [
@@ -358,42 +355,21 @@ describe('template-block binding sources with list indices', () => {
     expect(blockOf(render({ heading: 'title' })).entry.data.heading).toBe('Kettle');
   });
 
-  it.each([['images.2.url'], ['images.2'], ['variants.9.price']])(
-    'treats an out-of-range index (%s) as not found',
+  it.each([['images.2.url'], ['images.2'], ['variants.9.price'], ['images.x.url'], ['title.0']])(
+    'leaves the field unset when the entry has nothing at %s',
     (source) => {
-      expect(() => render({ heading: source })).toThrow(
-        expect.objectContaining({
-          issue: { path: '/root/children/0/bindings/heading', code: 'INVALID_VALUE' },
-        })
-      );
+      expect(blockOf(render({ heading: source })).entry.data).not.toHaveProperty('heading');
     }
   );
 
-  it('reports an out-of-range index exactly like a missing key', () => {
-    const issueOf = (source: string) => {
-      try {
-        render({ heading: source });
-      } catch (error) {
-        return (error as { issue: unknown }).issue;
-      }
-      throw new Error('expected a validation failure');
-    };
-    expect(issueOf('images.2.url')).toEqual(issueOf('images.0.missing'));
-  });
-
-  it.each([
-    ['images.-1.url'],
-    ['images.-1'],
-    ['images.01.url'],
-    ['images.01'],
-    ['images.1a.url'],
-    ['images.x.url'],
-    ['title.0'],
-  ])('rejects a non-canonical or unusable index segment (%s)', (source) => {
-    expect(() => render({ heading: source })).toThrow(
-      expect.objectContaining({ issue: expect.objectContaining({ code: 'INVALID_VALUE' }) })
-    );
-  });
+  it.each([['images.-1.url'], ['images.-1'], ['images.01.url'], ['images.01'], ['images.1a.url']])(
+    'rejects a non-canonical index segment (%s)',
+    (source) => {
+      expect(() => render({ heading: source })).toThrow(
+        expect.objectContaining({ issue: expect.objectContaining({ code: 'INVALID_VALUE' }) })
+      );
+    }
+  );
 
   it('keeps the text-template grammar identifier-only', () => {
     expect(() =>
@@ -411,6 +387,101 @@ describe('template-block binding sources with list indices', () => {
         issue: { path: '/root/children/0/templates/heading', code: 'INVALID_VALUE' },
       })
     );
+  });
+});
+
+describe('a route entry with an empty optional field', () => {
+  const article = {
+    id: 'article-1',
+    data: {
+      title: 'Hello',
+      readingTime: 6,
+      kind: { value: 'news', label: 'Fréttir' },
+      kinds: [
+        { value: 'news', label: 'Fréttir' },
+        { value: 'press', label: 'Fjölmiðlar' },
+      ],
+    },
+  };
+  const dataOf = (node: Record<string, unknown>) => {
+    const model = createTemplateLayoutRenderModel(
+      layout({ id: 'hero-placement', type: 'template-block', apiId: 'hero', ...node }),
+      { entry: article, blockEntries: [blockEntry], blockCatalog: catalog }
+    );
+    const block = model.root.children[0];
+    if (block?.type !== 'template-block') throw new Error('expected template block');
+    return block.entry.data;
+  };
+
+  it('keeps the block and leaves the bound field unset, never the placeholder of the template', () => {
+    const data = dataOf({
+      entryId: blockEntry.id,
+      bindings: { heading: 'title', byline: 'excerpt', eyebrow: 'author.name' },
+    });
+    expect(data).toEqual({ heading: 'Hello' });
+    expect(blockEntry.data.byline).toBe('Static byline');
+  });
+
+  it('writes nothing for a text variable with no value, and the text of one that has it', () => {
+    const data = dataOf({
+      templates: {
+        heading: '{{ title }}{{ excerpt }}',
+        byline: '{{ readingTime }} min, {{ kind }}',
+        eyebrow: '{{ kinds }}',
+      },
+    });
+    expect(data).toEqual({ heading: 'Hello', byline: '6 min, Fréttir', eyebrow: '' });
+  });
+
+  it('hands a select field the option, not the {value, label} the public read serves', () => {
+    registerBlockFields(
+      {
+        hero: [
+          { fieldId: 'heading', type: 'string' },
+          { fieldId: 'byline', type: 'select' },
+          { fieldId: 'eyebrow', type: 'select', metadata: { multiple: true } },
+        ],
+      },
+      'starter'
+    );
+    try {
+      expect(dataOf({ bindings: { byline: 'kind', eyebrow: 'kinds', heading: 'kind' } })).toEqual({
+        byline: 'news',
+        eyebrow: ['news', 'press'],
+        // Not a select in the manifest, so nothing is guessed.
+        heading: { value: 'news', label: 'Fréttir' },
+      });
+    } finally {
+      registerBlockFields({}, 'starter');
+      registerThemeId(undefined);
+    }
+  });
+
+  it('skips one malformed block and says which, when the caller asks to be told', () => {
+    const invalid: InvalidTemplateBlock[] = [];
+    const model = createTemplateLayoutRenderModel(
+      {
+        version: 1,
+        root: {
+          id: 'root',
+          type: 'flex',
+          layout: { direction: { normal: 'column' } },
+          children: [
+            { id: 'bad', type: 'template-block', apiId: 'hero', bindings: { ghost: 'title' } },
+            { id: 'good', type: 'template-block', apiId: 'hero', bindings: { heading: 'title' } },
+          ],
+        },
+      },
+      { entry: article, blockCatalog: catalog, onInvalidBlock: (block) => invalid.push(block) }
+    );
+    expect(model.root.children.map((child) => child.id)).toEqual(['good']);
+    expect(invalid).toEqual([
+      {
+        id: 'bad',
+        apiId: 'hero',
+        issue: { path: '/root/children/0/bindings/ghost', code: 'INVALID_VALUE' },
+      },
+    ]);
   });
 });
 

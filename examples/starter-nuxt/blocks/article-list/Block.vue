@@ -49,11 +49,8 @@
  * the *current* page as the featured one, not only the first story overall, so every page keeps a
  * split row rather than only page one.
  *
- * **Empty items.** With none to show: while editing, the "freshly inserted" hint (spec States,
- * "Showing your latest stories" / "Choose a source…") — this starter has no live journal query to
- * fall back to (`source` only documents intent; every mode renders `items` as given), so unlike
- * the spec's literal "the live site shows the latest stories straight away", an empty `items`
- * field live falls to `emptyTitle`'s `EmptyState` instead, and renders nothing further when that
+ * **Empty items.** The block shows the stories in `items` and reads no entries itself, so with none
+ * to show the editor gets a hint to add some, and an empty `items` field live falls to `emptyTitle`'s `EmptyState` instead, and renders nothing further when that
  * field is also empty (this project's "empty optional content renders nothing live" rule).
  */
 import { computed, defineComponent, h, type Component } from 'vue';

@@ -579,7 +579,6 @@
         "heading": "More from the journal",
         "viewAllLabel": "View all stories",
         "viewAllHref": "/journal",
-        "source": "manual",
         "perPage": "6",
         "showFilters": false,
         "filters": [

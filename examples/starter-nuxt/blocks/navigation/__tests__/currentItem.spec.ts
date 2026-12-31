@@ -30,6 +30,19 @@ describe('markCurrent', () => {
     expect(marks).toEqual([undefined, 'page', undefined, undefined]);
   });
 
+  it('never marks a link to a section, on the page the section is on or below it', () => {
+    const sections: CurrentEntry[] = [
+      { href: '/en#contact', menu: ['/en#hours'] },
+      { href: '#top', menu: [] },
+    ];
+    expect(markCurrent(sections, { path: '/en', trail: [] })).toEqual([undefined, undefined]);
+    expect(markCurrent(sections, { path: '/en/about', trail: [] })).toEqual([undefined, undefined]);
+    // A query still names the page itself.
+    expect(markCurrent([{ href: '/en?ref=menu', menu: [] }], { path: '/en', trail: [] })).toEqual([
+      'page',
+    ]);
+  });
+
   it('falls back to a menu that holds a category with no entry of its own', () => {
     const marks = markCurrent(MENU, {
       path: '/categories/home/knitwear',

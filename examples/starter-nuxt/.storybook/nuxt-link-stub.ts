@@ -11,6 +11,8 @@ export const NuxtLinkStub = defineComponent({
   name: 'NuxtLink',
   props: {
     to: { type: [String, Object], default: '' },
+    // Declared so it does not land on the `<a>`, as Nuxt's own link keeps it off.
+    ariaCurrentValue: { type: String, default: undefined },
   },
   setup(props, { slots }) {
     return () =>

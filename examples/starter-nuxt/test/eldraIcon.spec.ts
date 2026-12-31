@@ -7,8 +7,11 @@
 // the assertions below run against the genuine SVG a real page renders.
 import { flushPromises, mount } from '@vue/test-utils';
 import { axe } from './support/axe';
-import { describe, expect, it } from 'vitest';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import { describe, expect, it, vi } from 'vitest';
 import EldraIcon from '../app/components/EldraIcon.vue';
+import { THEME_ICONS } from '../app/icons';
 
 describe('EldraIcon', () => {
   it('renders the Tabler outline paths with currentColor for a known icon', async () => {
@@ -43,11 +46,43 @@ describe('EldraIcon', () => {
     expect(svg.attributes('aria-hidden')).toBeUndefined();
   });
 
-  it('renders nothing for an unknown icon name', async () => {
+  // Studio's picker offers every Tabler icon, not only the ones `app/icons.ts` bundles.
+  it('draws an icon the theme does not bundle, at the same size and with the same ARIA state', async () => {
+    expect('parking' in THEME_ICONS).toBe(false);
+    const wrapper = mount(EldraIcon, { props: { name: 'parking', size: 'lg', label: 'Parking' } });
+    await vi.waitFor(() => expect(wrapper.find('svg path').exists()).toBe(true));
+    const svg = wrapper.get('svg');
+    expect(svg.classes()).toContain('eldra:size-6');
+    expect(svg.attributes('stroke')).toBe('currentColor');
+    expect(svg.attributes('stroke-width')).toBe('1.75');
+    expect(svg.attributes('aria-label')).toBe('Parking');
+  });
+
+  it('is in the server-rendered HTML for an icon the theme does not bundle', async () => {
+    const html = await renderToString(createSSRApp(EldraIcon, { name: 'parking' }));
+    expect(html).toContain('<path');
+  });
+
+  it('renders nothing without a name', () => {
+    expect(
+      mount(EldraIcon, { props: { name: undefined } })
+        .find('svg')
+        .exists()
+    ).toBe(false);
+    expect(
+      mount(EldraIcon, { props: { name: ' ' } })
+        .find('svg')
+        .exists()
+    ).toBe(false);
+  });
+
+  it('says so in the console for a name Tabler does not have', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const wrapper = mount(EldraIcon, { props: { name: 'does-not-exist-xyz' } });
-    await flushPromises();
-    expect(wrapper.find('svg').exists()).toBe(false);
-    expect(wrapper.text()).toBe('');
+    await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(warn.mock.calls[0]![0]).toContain('no Tabler icon is named');
+    expect(wrapper.find('path').exists()).toBe(false);
+    warn.mockRestore();
   });
 
   it('has no axe violations', async () => {

@@ -101,6 +101,32 @@ describe('seoInput', () => {
     expect(input.data['product.price']).toBe('');
   });
 
+  it("names an entry's page by the entry and reads its own seo, not the route template's", () => {
+    const article = {
+      data: {
+        title: 'The new kiln',
+        slug: 'the-new-kiln',
+        seo: { title: 'Our new kiln', description: 'It fires at 1300 degrees' },
+      },
+    };
+    const template = { data: { title: 'Article', slug: 'article', seo: { noindex: true } } };
+    const input = seoInput({ ...base, path: '/journal/the-new-kiln', template, entry: article });
+    expect(input.context).toBe('page');
+    expect(input.data).toMatchObject({
+      'page.title': 'The new kiln',
+      'page.slug': 'the-new-kiln',
+    });
+    expect(input.options.entry).toEqual(article.data.seo);
+    expect(input.options.template).toEqual({ noindex: true });
+  });
+
+  it('names an ordinary page by its own document', () => {
+    const page = { data: { title: 'About', slug: 'about', seo: { title: 'About us' } } };
+    const input = seoInput({ ...base, path: '/about', page });
+    expect(input.data).toMatchObject({ 'page.title': 'About', 'page.slug': 'about' });
+    expect(input.options.entry).toEqual({ title: 'About us' });
+  });
+
   it('builds collection and category variables', () => {
     const collection = seoInput({
       ...base,

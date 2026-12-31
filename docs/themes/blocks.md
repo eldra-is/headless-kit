@@ -208,7 +208,7 @@ These are the field types a `block.json` can declare:
 | `bool`        | A yes/no toggle                                                  | `boolean`                                                               |
 | `select`      | A choice from `metadata.options`                                 | A union of the option strings                                           |
 | `datetime`    | A date and time                                                  | `string`                                                                |
-| `media`       | An image picker                                                  | `EldraMedia` (`url`, `altText`, `width`, `height`, `framing`)           |
+| `media`       | A picker for images and other files, such as a PDF               | `EldraMedia` (`url`, `altText`, `width`, `height`, `framing`)           |
 | `link`        | A destination: product, collection, category, entry, page or URL | `EldraLink`; resolve it with `useEldraLink()`                           |
 | `reference`   | A picker for products, collections or tagged entries             | `EldraCollectionReference` for collections only, else an untyped object |
 | `list`        | Repeatable rows of the field in `metadata.item`                  | An array of that field's type                                           |
@@ -216,7 +216,17 @@ These are the field types a `block.json` can declare:
 | `tabler-icon` | An icon from the Tabler set                                      | The icon name, a `string`                                               |
 | `lucide-icon` | An icon from the Lucide set                                      | The icon name, a `string`                                               |
 
-A media field with `"multiple": true` arrives as an `EldraMedia[]`. A `reference` field also needs a
+A block's own `select` arrives as the plain option. A `select` on an entry you read yourself
+(`client.getEntries`) arrives as `{ value, label }`, the label in the page's language: use `label` for
+text, and `selectValue(field)` from `@eldrajs/theme-core` for the option itself.
+
+A block placed on a route template can take its fields from the entry the page shows. An entry whose
+author left such a field empty leaves the block's field unset, so render a block with any of its
+fields missing. A block that cannot be built at all, for example because the theme no longer has it,
+is left out of the page, and the build log says which one and why.
+
+A media field with `"multiple": true` arrives as an `EldraMedia[]`. A file that is not an image has a
+`url` to link to. A `reference` field also needs a
 `relation` saying what may be picked: `allowCollections`, `allowProducts` or `allowedTagIds`.
 
 The platform also has `color`, `json`, `seo`, `slug`, `styling` and `uuid`. The starter uses none of
