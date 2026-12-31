@@ -7,13 +7,17 @@ on:
 jobs:
   # The build runs every npm dependency's code (install scripts, the Nuxt build), so it never gets
   # the deploy token. Only the build token, which is read-only.
+  #
+  # Not needed when Eldra builds the site from this repository: without the ELDRA_API_URL variable
+  # both jobs are skipped.
   build:
+    if: vars.ELDRA_API_URL != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec nuxi generate
         env:
@@ -41,13 +45,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - uses: actions/download-artifact@v4
         with:
           name: eldra-build
           path: .output/public
-      # Keep this version in step with @eldrajs/theme-cli in package.json.
-      - run: npx --yes @eldrajs/theme-cli@0.2.1 deploy
+      # `eldra-theme init` writes its own version here; keep it in step with @eldrajs/theme-cli in
+      # package.json.
+      - run: npx --yes @eldrajs/theme-cli@latest deploy
         env:
           npm_config_ignore_scripts: 'true'
           ELDRA_API_URL: ${{ vars.ELDRA_API_URL }}

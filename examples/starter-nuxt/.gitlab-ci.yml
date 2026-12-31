@@ -19,10 +19,10 @@ stages: [build, deploy]
 
 eldra-build:
   stage: build
-  image: node:20
+  image: node:24
   rules: *rules
   before_script:
-    - corepack enable && corepack prepare pnpm@9.15.0 --activate
+    - npm install -g pnpm@11
   script:
     - pnpm install --frozen-lockfile
     - pnpm exec nuxi generate
@@ -36,11 +36,11 @@ eldra-build:
 # disabled. Keep the version in step with @eldrajs/theme-cli in package.json.
 eldra-deploy:
   stage: deploy
-  image: node:20
+  image: node:24
   needs: [eldra-build]
   rules: *rules
   environment: production
   variables:
     npm_config_ignore_scripts: 'true'
   script:
-    - npx --yes @eldrajs/theme-cli@0.2.1 deploy
+    - npx --yes @eldrajs/theme-cli@latest deploy

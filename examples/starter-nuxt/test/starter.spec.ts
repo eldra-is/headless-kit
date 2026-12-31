@@ -664,7 +664,7 @@ describe('starter theme', () => {
         const packageJson = JSON.parse(readFileSync(join(themeDir, 'package.json'), 'utf8')) as {
           dependencies: Record<string, string>;
         };
-        expect(packageJson.dependencies['@eldrajs/theme-nuxt']).toBe('^0.1.0');
+        expect(packageJson.dependencies['@eldrajs/theme-nuxt']).toMatch(/^\^\d+\.\d+\.\d+$/);
 
         // Equivalent to the dependency-install boundary, but deterministic and offline in this monorepo test.
         symlinkSync(join(templateDir, 'node_modules'), join(themeDir, 'node_modules'), 'dir');

@@ -44,6 +44,7 @@ pnpm build              # every package, via tsdown / vite
 pnpm --filter @eldrajs/sdk fixture   # regenerate the test fixture's contract.ts after a build
 pnpm size               # size budgets against dist; build first
 pnpm pack-smoke         # pack, install into a fresh project, import at runtime and under tsc
+pnpm scaffold-smoke     # a theme from the packed CLI: install, validate, `nuxi dev` answers 200
 ```
 
 ## Releasing
@@ -184,7 +185,10 @@ which is not shipped in the tarball; the GitHub release carries the same text.
 - `packages/theme-cli` — `@eldrajs/theme-cli`. Node CLI (`eldra-theme`) over `theme-core` and
   `vite-plugin-theme`: init/scaffold/validate/manifest/types/deploy. `manifest` loads the theme's
   own Nuxt (`nuxt/kit` resolved from the theme directory, never a dependency of the CLI). Built by tsdown; `prepack` copies
-  `examples/starter-nuxt` into `template/` (git-ignored) so `eldra-theme init` has something to
+  `examples/starter-nuxt` into `template/` (git-ignored), with real versions in place of `workspace:`
+  and a `pnpm-workspace.yaml` taken from this repository's (`src/templateSetup.mjs`; never add either
+  file to the starter itself: npm drops a `.gitignore`, and a `pnpm-workspace.yaml` there would make
+  it its own workspace), so `eldra-theme init` has something to
   scaffold from. Framework-free — must never import a framework or `@eldra-is/*`.
 - `packages/theme-nuxt` — `@eldrajs/theme-nuxt`. Nuxt module wiring `vite-plugin-theme`,
   `theme-vue`, the gateway client and the Studio bridge into a Nuxt 4 site. Built by

@@ -32,22 +32,50 @@ const main = defineCommand({
   meta: { name: 'eldra-theme', description: 'Eldra theme CLI' },
   subCommands: {
     init: defineCommand({
-      meta: { description: 'Scaffold a new theme from the starter template' },
-      args: { dir: { type: 'positional', default: '.', description: 'target directory' } },
+      meta: { name: 'init', description: 'Scaffold a new theme from the starter template' },
+      args: {
+        dir: { type: 'positional', default: '.', description: 'target directory' },
+        'theme-id': {
+          type: 'string',
+          description:
+            "the theme's id, permanent after the first deploy (default: the directory's name)",
+        },
+        locale: {
+          type: 'string',
+          description: "language of the theme's own texts: en-US (default) or is-IS",
+        },
+      },
       run({ args }) {
         try {
-          initTheme(resolve(String(args.dir)));
-          console.log(`Theme created in ${String(args.dir)}. Next: pnpm install && pnpm dev`);
+          const { themeId, locale, workspace } = initTheme(resolve(String(args.dir)), {
+            themeId: args['theme-id'] as string | undefined,
+            locale: args.locale as string | undefined,
+          });
+          console.log(`Theme created in ${String(args.dir)}: id "${themeId}", language ${locale}.`);
+          console.log(
+            'Eldra files your content under the id, and it cannot change after the first deploy: ' +
+              'to change it now, edit eldra.themeId in package.json.'
+          );
+          if (workspace !== undefined) {
+            console.log(
+              `The theme is inside the pnpm workspace ${workspace}: allow the build scripts of ` +
+                'esbuild and vue-demi there (allowBuilds in pnpm-workspace.yaml).'
+            );
+          }
+          console.log('Next: pnpm install && pnpm dev');
         } catch (error) {
           reportError(error);
         }
       },
     }),
     scaffold: defineCommand({
-      meta: { description: 'Scaffold theme artifacts' },
+      meta: { name: 'scaffold', description: 'Scaffold theme artifacts' },
       subCommands: {
         block: defineCommand({
-          meta: { description: 'Create blocks/<apiId>/{block.json,Block.vue,mock.json}' },
+          meta: {
+            name: 'block',
+            description: 'Create blocks/<apiId>/{block.json,Block.vue,mock.json}',
+          },
           args: {
             apiId: { type: 'positional', required: true },
             name: { type: 'string' },
@@ -70,8 +98,16 @@ const main = defineCommand({
       },
     }),
     validate: defineCommand({
-      meta: { description: 'Validate blocks/ against the block.json schema' },
-      args: { remote: { type: 'boolean', default: false }, ...gatewayArgs },
+      meta: { name: 'validate', description: 'Validate blocks/ against the block.json schema' },
+      args: {
+        remote: {
+          type: 'boolean',
+          default: false,
+          description:
+            "check field types against your organisation's live list (needs the two options below)",
+        },
+        ...gatewayArgs,
+      },
       async run({ args }) {
         try {
           const { errors, warnings, blockCount } = await validateTheme({
@@ -93,6 +129,7 @@ const main = defineCommand({
     }),
     manifest: defineCommand({
       meta: {
+        name: 'manifest',
         description:
           "Write .eldra/manifest.json as a build would, without building (loads the theme's Nuxt config; no gateway reads)",
       },
@@ -115,7 +152,7 @@ const main = defineCommand({
       },
     }),
     types: defineCommand({
-      meta: { description: 'Fetch org TypeScript definitions from the gateway' },
+      meta: { name: 'types', description: 'Fetch org TypeScript definitions from the gateway' },
       args: {
         out: { type: 'string', default: 'eldra-types.d.ts' },
         schemas: { type: 'string', description: 'comma-separated schema apiIds' },
@@ -169,7 +206,7 @@ const main = defineCommand({
       },
     }),
     deploy: defineCommand({
-      meta: { description: 'Upload the built site and manifest to Eldra' },
+      meta: { name: 'deploy', description: 'Upload the built site and manifest to Eldra' },
       args: {
         dir: { type: 'string', description: 'build output directory' },
         token: { type: 'string', description: 'site deploy token' },

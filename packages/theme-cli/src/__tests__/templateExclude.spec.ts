@@ -29,6 +29,7 @@ describe('shouldCopyTemplatePath', () => {
       '/theme/.git/HEAD',
       '/theme/.nuxt/dist/client.js',
       '/theme/.output/public/index.html',
+      '/theme/dist',
       '/theme/storybook-static/iframe.html',
       '/theme/coverage/index.html',
       '/theme/test-results/results.json',

@@ -26,7 +26,7 @@ so your blocks stay small.
 
 ## What you need
 
-- Node 20 or newer, and pnpm.
+- Node 22 or newer, and pnpm.
 - An Eldra organisation with the page builder switched on.
 - Some Vue. The starter uses Nuxt, but blocks are plain Vue components.
 

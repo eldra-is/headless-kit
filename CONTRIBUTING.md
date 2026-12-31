@@ -6,9 +6,10 @@ Thanks for looking. Issues and pull requests are welcome.
 
 ```bash
 pnpm install
-pnpm check        # everything CI runs: check:core, then test:slow
+pnpm check        # everything CI runs: check:core, test:slow, then scaffold-smoke
 pnpm check:core   # all of it but the two slowest specs (CI's first job)
 pnpm test:slow    # the draft preview parity gate and theme-nuxt's generate spec (CI's second job)
+pnpm scaffold-smoke  # a theme from the packed CLI installs, validates and starts (also the second job)
 pnpm test:watch   # the unit tests, live
 ```
 

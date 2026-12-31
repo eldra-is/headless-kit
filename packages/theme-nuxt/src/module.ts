@@ -443,7 +443,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       write: true,
       getContents: () =>
         [
-          `import { installPrerenderReadCache } from ${JSON.stringify(resolver.resolve('./runtime/prerenderReadCache'))};`,
+          `import { installPrerenderReadCache } from ${JSON.stringify(resolver.resolve('./runtime/prerenderReadCache.js'))};`,
           'export default function eldraPrerenderReadCache() {',
           `  if (import.meta.prerender) installPrerenderReadCache(${JSON.stringify(options.gatewayUrl)});`,
           '}',

@@ -21,8 +21,9 @@ pnpm install
 ELDRA_GATEWAY_URL=https://web-gateway.example.com ELDRA_ORG_ID=<org-id> pnpm dev
 ```
 
-`init` copies the starter (`examples/starter-nuxt`) into the target directory and rewrites its
-`workspace:` dependency ranges to published versions — everything it copies is source you own from
+`init` copies the starter (`examples/starter-nuxt`) into the target directory with the package
+versions the CLI was released with, a `.gitignore`, and a `pnpm-workspace.yaml` (the install scripts
+pnpm may run, and fixed versions of a few build tools) — everything it copies is source you own from
 day one, apart from `@eldrajs/ui`, which stays an ordinary versioned dependency. `ELDRA_GATEWAY_URL`
 is your organisation's public web-gateway origin and `ELDRA_ORG_ID` its id; without them `pnpm dev`
 still runs, but every commerce block, and the build-time platform reads below, have nothing to read

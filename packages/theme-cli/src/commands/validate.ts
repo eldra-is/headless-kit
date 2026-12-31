@@ -66,6 +66,15 @@ export async function validateTheme(opts: ValidateOptions): Promise<ValidateResu
       'fields'
     );
   }
+  const unpictured = scan.manifest.blocks
+    .filter((block) => block.previewImage === null)
+    .map((block) => String(block.apiId));
+  if (unpictured.length > 0) {
+    warnings.push(
+      `no preview picture for ${unpictured.join(', ')}: Studio shows only a name when a block is ` +
+        "added. Put a picture in each block's preview.png (the starter's `pnpm previews` makes them)"
+    );
+  }
   return { errors, warnings, blockCount: scan.manifest.blocks.length };
 }
 

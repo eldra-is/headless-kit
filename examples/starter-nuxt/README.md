@@ -2,8 +2,8 @@
 
 This is the base every Eldra theme starts from: Tailwind v4 bound to the Eldra design tokens,
 `@eldrajs/ui` for the accessible core components (buttons, links, form controls), the one copied
-(not installed) primitive left under `app/components/ui/` (`UiImage`), 33 content and commerce
-blocks, four sample pages, a demo storefront, `en-US`/`is-IS` UI strings, Storybook with generated
+(not installed) primitive left under `app/components/ui/` (`UiImage`), content and commerce
+blocks, sample pages, a demo storefront, `en-US`/`is-IS` UI strings, Storybook with generated
 block previews, and an accessibility test harness. Running `eldra-theme init my-site` copies this
 directory — everything in it is source you own from day one, apart from `@eldrajs/ui`, which is an
 ordinary versioned dependency you restyle through tokens.
@@ -24,10 +24,11 @@ ELDRA_GATEWAY_URL=https://web-gateway.example.com ELDRA_ORG_ID=<org-id> pnpm dev
 An organisation with several websites also needs `ELDRA_SITE_ID=<site-id>`, the site this theme
 builds; with one site it can be left out.
 
-Set your theme's own id before the first deploy: `package.json` declares `"eldra": { "themeId":
-"starter" }`, and Core files the theme's schemas and entries under that id (`starter:hero`), so two
-themes in one organisation need different ids. Lower-case letters, digits and hyphens; it is the
-theme's identity, so choose it once. See [`docs/theme-reference.md`](../../docs/theme-reference.md).
+`init` makes the theme's id from the directory's name (`my-site`; `--theme-id` says another, and
+`--locale is-IS` makes Icelandic the default language of the theme's own texts). `package.json`
+declares it as `"eldra": { "themeId": "my-site" }`, and Core files the theme's schemas and entries
+under it (`my-site:hero`), so two themes in one organisation need different ids. Check it before the
+first deploy: after that it cannot change. See [`docs/theme-reference.md`](../../docs/theme-reference.md).
 
 ## Commands
 
@@ -99,7 +100,7 @@ the merged (mock + preview) data and the bare `mock.json`. Run `pnpm previews` o
 renders, and commit the generated `preview.png` / `.eldra/previews/*.png` / `.eldra/previews.json`
 alongside it.
 
-## The 33 blocks
+## The blocks
 
 `blocks/` groups by `block.json`'s `category`, the same grouping Studio's insert palette uses:
 
@@ -109,7 +110,8 @@ alongside it.
   ("Contact and map"), `video-embed`, `team`, `timeline`.
 - **content** — `article`, `article-list`, `rich-text`, `gallery`, `image`, `quote`, `tabs`.
 - **commerce** — `collection-header`, `product-carousel`, `collection-grid`, `product-detail`,
-  `cart`, `search`, `order-status`, `trust-strip`.
+  `cart`, `wishlist`, `search`, `order-status`, `trust-strip`, and My account's `account-sign-in`,
+  `account-profile`, `account-orders`, `account-order`, `account-addresses`, `account-data`.
 
 Commerce blocks read product, cart, search and order data through `useStorefront()`
 (`app/storefront/`), never `@eldrajs/sdk` directly — see [`docs/starter-kit.md`](../../docs/starter-kit.md)
@@ -118,9 +120,8 @@ changing a shipped block's schema.
 
 ## Sample pages
 
-`pages/home.page.json`, `pages/product.page.json`, `pages/collection.page.json` and
-`pages/article.page.json` are hand-authored fixtures — `{ template, title, blocks: [{ apiId, id,
-data }] }`, the same shape a real CMS page document has — showing a realistic page rather than one
+The files in `pages/` are hand-authored fixtures — `{ template, title, blocks: [{ apiId, id,
+data }] }` (`page: { slug }` in place of `template` on one that seeds a static page), the same shape a real CMS page document has — showing a realistic page rather than one
 block in isolation. Each renders as a Storybook story (`stories/pages/*.stories.ts`) and is proven
 by its own page-level test (`test/pages/*.spec.ts`): a whole-page axe pass, one `<h1>` with no
 skipped heading level, unique ids across every block instance on the page, and the rest of the
@@ -333,7 +334,7 @@ The deploy command uploads the generated static site and exact `.eldra/manifest.
 
 ## Wiring rebuilds
 
-The starter includes GitHub Actions, GitLab CI, and Bitbucket Pipelines examples. Each is split into a **build job** and a **deploy job**. The build job checks out the theme, installs with Node 20 and pnpm, runs `nuxi generate` (with `ELDRA_BUILD_TOKEN`, a read-only build token, so the build's gateway reads get their own rate-limit budget; it is sent only from the build in `X-Eldra-Build-Token`) and uploads `.output/public` as an artifact. The deploy job downloads the artifact and pushes it with `eldra-theme deploy` and `ELDRA_DEPLOY_TOKEN`, which can publish the site. The build job never receives the deploy token, because it runs every npm dependency's code. The deploy job installs none of the project's dependencies: it runs the pinned `@eldrajs/theme-cli` with install scripts disabled (keep its version in step with `package.json`).
+The starter includes GitHub Actions, GitLab CI, and Bitbucket Pipelines examples. Each is split into a **build job** and a **deploy job**. The build job checks out the theme, installs with Node 24 and pnpm, runs `nuxi generate` (with `ELDRA_BUILD_TOKEN`, a read-only build token, so the build's gateway reads get their own rate-limit budget; it is sent only from the build in `X-Eldra-Build-Token`) and uploads `.output/public` as an artifact. The deploy job downloads the artifact and pushes it with `eldra-theme deploy` and `ELDRA_DEPLOY_TOKEN`, which can publish the site. The build job never receives the deploy token, because it runs every npm dependency's code. The deploy job installs none of the project's dependencies: it runs the pinned `@eldrajs/theme-cli` with install scripts disabled (`init` writes its version; keep it in step with `package.json`). When Eldra builds the site from your GitHub repository you need none of these files: delete them, or leave the GitHub one, which is skipped until the repository has an `ELDRA_API_URL` variable.
 
 - GitHub: set repository variables `ELDRA_GATEWAY_URL`, `ELDRA_ORG_ID`, `ELDRA_SITE_ID` (the website this theme builds; needed once the organisation has several), `ELDRA_API_URL` and `ELDRA_SITE_URL` (the public origin, for canonical and `og:url`), plus repository secrets `ELDRA_BUILD_TOKEN` (used by the `build` job only) and `ELDRA_DEPLOY_TOKEN` (used by the `deploy` job only). Create the build token in Studio under Settings → Developers → Build tokens. In Studio choose the GitHub trigger and configure `https://api.github.com/repos/<owner>/<repo>/dispatches` with a token allowed to dispatch workflows.
 - GitLab: configure `ELDRA_GATEWAY_URL`, `ELDRA_ORG_ID`, `ELDRA_SITE_ID`, `ELDRA_API_URL` and `ELDRA_SITE_URL` as project CI/CD variables and `ELDRA_BUILD_TOKEN` as a masked variable. Create `ELDRA_DEPLOY_TOKEN` as a **masked, protected variable scoped to the `production` environment**; the deploy job declares `environment: production`, so the build job never receives it. In Studio use the project pipeline-trigger URL, trigger token, and branch/tag ref.
