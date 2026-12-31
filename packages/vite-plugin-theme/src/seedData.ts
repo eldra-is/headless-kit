@@ -29,6 +29,10 @@ const LINK_NONE_MESSAGE =
 const LINK_URL_MESSAGE =
   'a link with kind "url" needs a url the platform stores: a rooted /path that is not //, an #anchor with something after it, an absolute http(s):// url with a host, or a mailto:/tel: with an address — at most 2048 bytes, no backslash and no control characters';
 
+const LOCALE_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})+$/;
+const LINK_LOCALE_SLUG_MESSAGE =
+  'a link written per locale cannot name a product or a collection by slug, because Core resolves slugs only in a value that is the same in every locale — use kind "url" with its path';
+
 /** How one finding is worded, so the same walk serves both callers: a block's
  * `mock.json` (`<file>: <path>: <message>`) and a template seed's block data
  * (`templates[i].blocks[j].data — <path>: <message>`). */
@@ -72,7 +76,9 @@ export type SeedErrorFormat = (path: string, message: string) => string;
  * ever be a top-level item. A `kind: "url"` value goes through the same href
  * allowlist the platform's write side applies (`safeLinkHref`), not merely a
  * non-blank check, so a scan refuses what a deploy would refuse rather than
- * leaving an author to discover it there.
+ * leaving an author to discover it there. A localized link may also be written
+ * once per locale (`{"en-US": {…}, "is-IS": {…}}`), as Core takes any localized
+ * value; each locale's link is then checked on its own.
  */
 export function checkSeedData(
   format: SeedErrorFormat,
@@ -123,7 +129,7 @@ export function checkSeedData(
     }
 
     if (field.type === 'link') {
-      checkLinkValue(format, path, value, errors);
+      checkLinkField(format, path, field, value, errors);
       continue;
     }
 
@@ -149,7 +155,7 @@ export function checkSeedData(
         if (item.type === 'media') {
           checkMediaValue(format, `${path}[${index}]`, entry, errors);
         } else if (item.type === 'link') {
-          checkLinkValue(format, `${path}[${index}]`, entry, errors);
+          checkLinkField(format, `${path}[${index}]`, item, entry, errors);
         } else if (itemFields !== null && entry !== null && typeof entry === 'object') {
           checkSeedData(
             format,
@@ -223,6 +229,36 @@ function checkReferenceValue(
   if (bySlug && relation.allowCollections !== true) {
     errors.push(format(path, REFERENCE_RELATION_MESSAGE));
   }
+}
+
+/** A `link` field's value: one link, or one per locale when the field is localized. */
+function checkLinkField(
+  format: SeedErrorFormat,
+  path: string,
+  field: Record<string, unknown>,
+  value: unknown,
+  errors: string[]
+): void {
+  const keys = isRecord(value) ? Object.keys(value) : [];
+  if (field.localized !== true || keys.length === 0 || !keys.every((key) => LOCALE_TAG.test(key))) {
+    checkLinkValue(format, path, value, errors);
+    return;
+  }
+  for (const [locale, link] of Object.entries(value as Record<string, unknown>)) {
+    const at = `${path}.${locale}`;
+    checkLinkValue(format, at, link, errors);
+    if (namesSlug(link)) errors.push(format(at, LINK_LOCALE_SLUG_MESSAGE));
+  }
+}
+
+/** Whether a link names a catalog object by slug anywhere: its own target, a child's, a section's. */
+function namesSlug(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(namesSlug);
+  if (!isRecord(value)) return false;
+  return (
+    (isRecord(value.target) && value.target.slug !== undefined) ||
+    Object.values(value).some(namesSlug)
+  );
 }
 
 /**
