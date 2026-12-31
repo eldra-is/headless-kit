@@ -223,7 +223,7 @@ describe('block field migrations', () => {
     f.write([field('title')], 2, [step()]);
     expect(
       f.scan({ manifestVersion: 99, blocks: [] } as unknown as ThemeManifest).errors.join('\n')
-    ).toContain('previous manifest');
+    ).toMatch(/previous manifest: \.eldra\/manifest\.json .*\(got 99\); .*update.*delete the file/);
     const previous = f.scan().manifest!;
     const corrupted = {
       ...previous,

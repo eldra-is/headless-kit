@@ -1397,9 +1397,12 @@ function previousBlocks(
   const result = new Map<string, BlockDefinition>();
   if (manifest === undefined) return result;
   // The local history is the manifest a previous build wrote; only `blocks` is read.
-  // No v1 acceptance: delete a stale `.eldra/manifest.json` and rebuild.
   if (!isRecord(manifest) || manifest.manifestVersion !== 2 || !Array.isArray(manifest.blocks)) {
-    errors.push('previous manifest: expected manifestVersion 2 and a blocks array');
+    const found = isRecord(manifest) ? JSON.stringify(manifest.manifestVersion) : 'no object';
+    errors.push(
+      `previous manifest: .eldra/manifest.json — expected manifestVersion 2 and a blocks array (got ${found}); ` +
+        'if it is newer, update the @eldrajs packages, otherwise delete the file and rebuild'
+    );
     return result;
   }
   for (const [index, value] of manifest.blocks.entries()) {
