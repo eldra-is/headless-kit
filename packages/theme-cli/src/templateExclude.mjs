@@ -18,6 +18,8 @@ export const EXCLUDE_DIR_NAMES = [
   '.git',
   '.nuxt',
   '.output',
+  // The link `nuxi generate` leaves to `.output/public`, an absolute path on the machine that ran it.
+  'dist',
   // A Storybook build (`storybook build` / `pnpm --filter starter-nuxt previews`) — ~17 MB, and
   // the original defect: it shipped inside every `eldra-theme init` on a machine that had built
   // it before packing.
