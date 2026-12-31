@@ -16,8 +16,7 @@ permissions:
 jobs:
   pack:
     runs-on: ubuntu-latest
-    # A template waits up to 45 minutes for the kit versions of its own release to be on npm.
-    timeout-minutes: 75
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,11 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           component="${TAG%-v*}"
-          case "${component}" in
-            template-*) dir="templates/${component#template-}" ;;
-            templates) dir="templates/index" ;;
-            *) dir="packages/${component}" ;;
-          esac
+          dir="packages/${component}"
           test -f "${dir}/package.json" || { echo "no package for tag ${TAG}"; exit 1; }
           echo "dir=${dir}" >> "$GITHUB_OUTPUT"
 
@@ -57,11 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$OUT"
-          case "$DIR" in
-            templates/index) npm pack "./$DIR" --ignore-scripts --pack-destination "$OUT" ;;
-            templates/*) node scripts/pack-template.mjs "${DIR#templates/}" --out "$OUT" ;;
-            *) pnpm --filter "./$DIR" pack --pack-destination "$OUT" ;;
-          esac
+          pnpm --filter "./$DIR" pack --pack-destination "$OUT"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

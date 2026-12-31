@@ -1,17 +1,14 @@
-# @eldrajs/template-northwind
+# Northwind
 
-Northwind, a site template [Eldra](https://eldra.is) offers when a website is made in Studio. A shop
-that starts from it has nothing to install or deploy: Eldra builds the site from this package and
-keeps it up to date.
-
-It is the starter of the [headless kit](https://github.com/eldra-is/headless-kit) as a built release,
-so it is not something to install in a project. To make a theme of your own from the same starter, run
-`eldra-theme init` from [`@eldrajs/theme-cli`](https://www.npmjs.com/package/@eldrajs/theme-cli).
+A site template [Eldra](https://eldra.is) offers when a website is made in Studio: a web shop, made from
+the starter of the [headless kit](https://github.com/eldra-is/headless-kit)
+(`examples/starter-nuxt`). [The templates' README](https://github.com/eldra-is/headless-kit/tree/main/templates#readme)
+says how to change one.
 
 ## Demo data
 
 A new shop can take demo data with the template: eight products with photos, and the pages, menu and
-footer that go with them. It is in `demo/`, and `eldra.template.demo` in `package.json` counts it
+footer that go with them. It is in `demo/`, and `demo` in `template.json` counts it
 (`{ "products": 8, "pages": 5 }`). This is the form, version 1. A reader refuses a `formatVersion` it
 does not know; a member is added or taken away only with a new one.
 

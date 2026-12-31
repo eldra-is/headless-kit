@@ -1,31 +1,30 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
-import {
-  compareVersions,
-  downloadTemplate,
-  openTemplate,
-  templateReleases,
-  writeFiles,
-} from '../../packages/theme-cli/src/templatePackage.mjs';
+import { compareVersions, versionsOf } from '../../packages/theme-cli/src/siteTemplates.mjs';
+import { writeFiles } from '../../packages/theme-cli/src/templateArchive.mjs';
 import { ROOT, run } from './localPackages.mjs';
 import { starterSupport } from './starterGateway.mjs';
-import { patchRefusals, refusedPatch } from './templateFormat.mjs';
+import {
+  changedSincePublished,
+  copiedIntoTemplate,
+  notRaised,
+  patchRefusals,
+  refusedPatch,
+} from './templateFormat.mjs';
+import { openPublished, publishedCommit } from './templatesGit.mjs';
+import { writtenFiles } from './templates.mjs';
 
 /**
- * The published version a release is held against: the newest one before it with the same major and
- * minor, for a patch. `previous` is null when there is none, and `reason` says why. When npm cannot
- * be read this throws: not knowing is not the same as nothing to compare.
+ * The published version a template's new version is held against: the newest one before it with the
+ * same major and minor, for a patch. `previous` is null when there is none, and `reason` says why.
  */
-export async function previousRelease(name, version, request) {
+export function previousVersion(list, id, version) {
   const [major, minor, patch] = version.split('.');
-  const releases = await templateReleases(name, request);
-  if (releases === null || releases.length === 0) {
-    return {
-      previous: null,
-      reason: `${name} was never published, so there is nothing to compare`,
-    };
+  const versions = versionsOf(list, id);
+  if (versions.length === 0) {
+    return { previous: null, reason: 'it was never published, so there is nothing to compare' };
   }
   if (patch === '0') {
     return {
@@ -33,19 +32,14 @@ export async function previousRelease(name, version, request) {
       reason: `${version} is no patch: shops are offered it, so it may change anything`,
     };
   }
-  const previous = releases.find(
-    (release) =>
-      release.version.startsWith(`${major}.${minor}.`) &&
-      compareVersions(release.version, version) < 0
-  );
-  if (previous !== undefined) return { previous };
   const line = `${major}.${minor}`;
-  return { previous: null, reason: `${line} has no version before ${version} to compare with` };
-}
-
-/** A published version, downloaded and checked against its digest. */
-export async function downloadRelease(name, release, request) {
-  return openTemplate(await downloadTemplate(name, release, request), name, release.version);
+  const previous = versions.find(
+    (published) =>
+      published.version.startsWith(`${line}.`) && compareVersions(published.version, version) < 0
+  );
+  return previous === undefined
+    ? { previous: null, reason: `${line} has no version before ${version} to compare with` }
+    : { previous: previous.version };
 }
 
 /** What `patchRefusals` compares. */
@@ -53,6 +47,21 @@ export const shapeOf = ({ manifest, template }) => ({
   ...manifest,
   breakpoints: template.breakpoints,
 });
+
+/** Holds a packed patch against the version before it, and says in one line what it found. */
+export function assertPatchIsAFix(git, published, packed) {
+  const { id, version } = packed.template;
+  const { previous, reason } = previousVersion(published.list, id, version);
+  if (previous === null) return { previous, said: reason };
+  const before = openPublished(git, published, id, previous);
+  const refusals = patchRefusals(shapeOf(before), shapeOf(packed));
+  if (refusals.length > 0) throw new Error(refusedPatch(version, previous, refusals));
+  return { previous, before, said: `${version} changes no shape since ${previous}` };
+}
+
+/** The versions of `withdrawn` that were never published: a slip would withdraw nothing. */
+export const unknownWithdrawn = ({ id, withdrawn = [] }, list) =>
+  withdrawn.filter((version) => !versionsOf(list, id).some((entry) => entry.version === version));
 
 /** Builds a theme's project against a gateway, which may be in this process, and answers the site. */
 export async function generate(project, gateway, env = {}) {
@@ -77,19 +86,56 @@ export async function generate(project, gateway, env = {}) {
 const LOOK_FAILURES = join(ROOT, 'examples/starter-nuxt/test-results/template-look');
 
 /**
- * Holds a release against the version before it, and answers what it did in one line. Throws when the
- * release is refused, and when the comparison cannot be made. `tarball` answers the packed release's
- * file, and is asked only when there is something to compare it with.
+ * Holds one template of this commit against what is published, and answers what it found in one line,
+ * with a `notice` when it changed in a way no site gets. Throws when the change is refused, and when
+ * the comparison cannot be made.
+ *
+ * - A version that is published already may not say or show anything else than it does there.
+ * - A new version that is a patch has the shape and the look of the version before it.
+ *
+ * `packed` answers this commit's packed version, and is asked only when there is something to compare
+ * it with. `base` is the commit the change is made from.
  */
-export async function checkRelease({ pkg, tarball, themeDir, work, request, log = console.log }) {
-  const { name, version } = pkg;
-  const { previous, reason } = await previousRelease(name, version, request);
-  if (previous === null) return reason;
-  const before = await downloadRelease(name, previous, request);
-  const after = openTemplate(readFileSync(tarball()), name, version);
-  const refusals = patchRefusals(shapeOf(before), shapeOf(after));
-  if (refusals.length > 0) throw new Error(refusedPatch(version, previous.version, refusals));
-  log(`${name}: ${version} changes no shape since ${previous.version}; drawing both`);
+export async function checkTemplate({
+  id,
+  template,
+  dir,
+  themeDir,
+  git,
+  published,
+  packed,
+  base,
+  work,
+  log = console.log,
+}) {
+  const { version } = template;
+  const unknown = unknownWithdrawn(template, published.list);
+  if (unknown.length > 0) {
+    throw new Error(`withdrawn names ${unknown.join(', ')}, which was never published`);
+  }
+  if (publishedCommit(published, id, version) !== undefined) {
+    const changes = changedSincePublished(openPublished(git, published, id, version), {
+      template,
+      files: writtenFiles(dir),
+    });
+    if (changes.length > 0) throw new Error(notRaised(template, changes));
+    const said = `${version} is published, and nothing it says or shows has changed`;
+    if (base === undefined || !themeChanged(themeDir, base)) return { said };
+    return {
+      said,
+      notice:
+        `${relative(ROOT, themeDir)} changes, but no site on the template ${id} gets it: they ` +
+        `stay on ${version} as it was published until \`version\` in ` +
+        `templates/${id}/template.json is raised.`,
+    };
+  }
+
+  if (previousVersion(published.list, id, version).previous === null) {
+    return { said: previousVersion(published.list, id, version).reason };
+  }
+  const after = await packed();
+  const { previous, before, said } = assertPatchIsAFix(git, published, after);
+  log(`${id}: ${said}; drawing both`);
 
   const support = await starterSupport(themeDir);
   try {
@@ -105,9 +151,9 @@ export async function checkRelease({ pkg, tarball, themeDir, work, request, log 
         run('pnpm', ['install', '--frozen-lockfile'], project);
         gateway.serve(opened.manifest);
         sites.push(await generate(project, gateway, { ELDRA_BUILD_TARGET: 'production' }));
-        log(`${name}: ${side} built`);
+        log(`${id}: ${side} built`);
       }
-      const failures = join(LOOK_FAILURES, basename(name));
+      const failures = join(LOOK_FAILURES, id);
       rmSync(failures, { recursive: true, force: true });
       const { pages, differences } = await compareLook(...sites, failures);
       if (differences.length > 0) {
@@ -117,16 +163,25 @@ export async function checkRelease({ pkg, tarball, themeDir, work, request, log 
         );
         throw new Error(
           `${version} is a patch, which reaches every shop by itself, but it is not drawn as ` +
-            `${previous.version} is:\n${where.join('\n')}\nThe screenshots are in ` +
-            `${failures}. If the change is meant, release a minor version (type the commit ` +
-            '`feat`).'
+            `${previous} is:\n${where.join('\n')}\nThe screenshots are in ` +
+            `${failures}. If the change is meant, raise it to a minor version.`
         );
       }
-      return `${version} has the shape and the look of ${previous.version} (${pages} page views)`;
+      return {
+        said: `${version} has the shape and the look of ${previous} (${pages} page views)`,
+      };
     } finally {
       await gateway.close();
     }
   } finally {
     await support.close();
   }
+}
+
+/** Whether a change since `base` reaches the files a template is packed from. */
+function themeChanged(themeDir, base) {
+  const from = run('git', ['merge-base', base, 'HEAD'], themeDir).trim();
+  return run('git', ['diff', '--name-only', '--relative', from, '--', '.'], themeDir)
+    .split('\n')
+    .some((path) => path !== '' && copiedIntoTemplate(path));
 }

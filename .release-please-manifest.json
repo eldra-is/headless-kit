@@ -8,7 +8,5 @@
   "packages/theme-cli": "0.2.40",
   "packages/theme-nuxt": "0.5.33",
   "packages/ui": "0.3.55",
-  "packages/nuxt": "0.2.0",
-  "templates/northwind": "1.0.0",
-  "templates/index": "1.0.0"
+  "packages/nuxt": "0.2.0"
 }

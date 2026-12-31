@@ -1,8 +1,14 @@
-// The form of a site template package: what Core reads (web-studio-core `pkg/templatepkg`), and what
-// of the starter goes into one. Pure, so `scripts/check-templates.mjs` can hold every template to it
-// on a pull request and `scripts/pack-template.mjs` before one is published.
+import {
+  FORMAT_VERSION,
+  isTemplateId,
+  isVersion,
+  LIMITS,
+} from '../../packages/theme-cli/src/siteTemplates.mjs';
 
-const PACKAGE_NAME = /^@eldrajs\/template-([a-z0-9-]{1,40})$/;
+// The form of a site template: what Core reads (web-studio-core `pkg/templatepkg`), and what of the
+// starter goes into one. Pure, so `scripts/check-templates.mjs` can hold every template to it on a pull
+// request and `scripts/publish-templates.mjs` before one is published.
+
 const THEME_ID = /^[a-z][a-z0-9-]{1,48}$/;
 /** `catalog` is reserved by Core; `starter` is what a developer's own copy of the starter has. */
 const TAKEN_THEME_IDS = new Set(['catalog', 'starter']);
@@ -11,24 +17,21 @@ const TEXT_LOCALES = ['is-IS', 'en-US'];
 const TEXT_LIMITS = { name: 80, description: 500, notes: 500 };
 const MAX_PICTURE_BYTES = 60 * 1024;
 
-/** What is wrong with a template's package.json, one sentence each. */
-export function templateErrors(pkg) {
+/** What is wrong with `templates/<id>/template.json`, one sentence each. */
+export function templateErrors(template) {
   const errors = [];
-  const id = PACKAGE_NAME.exec(pkg.name ?? '')?.[1];
-  if (id === undefined) errors.push('name must be @eldrajs/template-<id>');
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(pkg.version ?? '')) {
-    errors.push('version must be a plain x.y.z');
+  if (template.formatVersion !== FORMAT_VERSION) errors.push('formatVersion must be 1');
+  if (!isTemplateId(template.id)) {
+    errors.push('id must be at most 40 lower-case letters, digits and inner hyphens');
   }
-  if (pkg.dependencies ?? pkg.devDependencies ?? pkg.peerDependencies) {
-    errors.push(
-      'a template has no dependencies: a workspace one would release it to every shop with each kit release'
-    );
+  if (!isVersion(template.version)) errors.push('version must be a plain x.y.z');
+  for (const key of ['commit', 'breakpoints']) {
+    if (template[key] !== undefined)
+      errors.push(`${key} is written when the template is published`);
   }
-  const template = pkg.eldra?.template;
-  if (template === undefined) return [...errors, 'eldra.template is missing'];
-
-  if (template.formatVersion !== 1) errors.push('formatVersion must be 1');
-  if (template.id !== id) errors.push(`id must be the package's, "${id}"`);
+  if (template.withdrawn !== undefined && !isVersionList(template.withdrawn)) {
+    errors.push('withdrawn must list versions as x.y.z, each once');
+  }
   if (!THEME_ID.test(template.themeId ?? '') || TAKEN_THEME_IDS.has(template.themeId)) {
     errors.push(`themeId "${template.themeId}" is not one a template may have`);
   }
@@ -60,6 +63,9 @@ export function templateErrors(pkg) {
   return errors;
 }
 
+const isVersionList = (value) =>
+  Array.isArray(value) && value.every(isVersion) && new Set(value).size === value.length;
+
 function isDemo(demo) {
   return (
     Object.keys(demo).sort().join() === 'pages,products' &&
@@ -82,62 +88,38 @@ export function pictureErrors(bytes) {
   return bytes.length > MAX_PICTURE_BYTES ? ['picture.webp is larger than 60 KB'] : [];
 }
 
-const MAX_THEME_FILES = 10_000;
-const MAX_THEME_BYTES = 200 * 1024 * 1024;
+export const tooManyTemplates = (count) =>
+  count > LIMITS.templates ? [`there may be at most ${LIMITS.templates} templates`] : [];
 
-/** What the build servers refuse in a `theme.tar.gz`, from its entries (`{ path, type, size }`). */
-export function archiveErrors(entries) {
-  const files = entries.filter(({ type }) => type === 'File');
-  const errors = entries
-    .filter(({ type }) => type !== 'File' && type !== 'Directory')
-    .map(({ path, type }) => `${path} is a ${type}, not a file`);
-  errors.push(
-    ...entries
-      .filter(({ path }) => path.startsWith('/') || path.split('/').includes('..'))
-      .map(({ path }) => `${path} is outside the project`)
-  );
-  if (!files.some(({ path }) => path === 'package.json')) errors.push('no package.json at the top');
-  if (files.length > MAX_THEME_FILES) errors.push(`more than ${MAX_THEME_FILES} files`);
-  // Every entry has a header of 512 bytes, and content fills whole blocks.
-  const bytes = entries.reduce((sum, { size }) => sum + 512 + Math.ceil(size / 512) * 512, 0);
-  if (bytes > MAX_THEME_BYTES) errors.push('more than 200 MB unpacked');
-  return errors;
-}
-
-/** The index lists every template of the repository, and nothing else. */
-export function indexErrors(index, templateNames) {
-  const listed = index.eldra?.templates;
-  if (!Array.isArray(listed)) return ['the index has no eldra.templates'];
-  return [
-    ...templateNames
-      .filter((name) => !listed.includes(name))
-      .map((name) => `the index does not list ${name}`),
-    ...listed
-      .filter((name) => !templateNames.includes(name))
-      .map((name) => `the index lists ${name}, which is no template here`),
-  ];
+/** The template.json a template is published with, which also names what it was packed from. */
+export function publishedTemplate(template, commit, breakpoints) {
+  const { source: _source, withdrawn: _withdrawn, ...rest } = template;
+  return { ...rest, commit, breakpoints };
 }
 
 /**
- * The package.json a template is published with: `eldra.template` also names the kit commit and the
- * theme's breakpoints.
+ * What a template says or shows otherwise than its published version, by file: a version never
+ * changes once it is published. Both have `template` and the files by path.
  */
-export function publishedPackage(pkg, commit, breakpoints) {
-  const { source: _source, ...template } = pkg.eldra.template;
-  const { name, version, description, keywords, homepage, bugs, license, repository } = pkg;
-  return {
-    name,
-    version,
-    description,
-    keywords,
-    homepage,
-    bugs,
-    license,
-    repository,
-    publishConfig: pkg.publishConfig,
-    eldra: { template: { ...template, commit, breakpoints } },
-  };
+export function changedSincePublished(published, source) {
+  const { commit: _commit, breakpoints: _breakpoints, ...before } = published.template;
+  const { source: _source, withdrawn: _withdrawn, ...after } = source.template;
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((key) => canonical(before[key]) !== canonical(after[key]))
+    .sort();
+  const paths = [...new Set([...published.files.keys(), ...source.files.keys()])]
+    .filter((path) => path === 'picture.webp' || path.startsWith('demo/'))
+    .filter((path) => !same(published.files.get(path)?.content, source.files.get(path)))
+    .sort();
+  return [...(keys.length > 0 ? [`template.json (${keys.join(', ')})`] : []), ...paths];
 }
+
+const same = (a, b) => a !== undefined && b !== undefined && a.equals(b);
+
+export const notRaised = ({ id, version }, changes) =>
+  `${version} is published already and a published version never changes, but these did: ` +
+  `${changes.join(', ')}. Raise \`version\` in templates/${id}/template.json and write \`notes\` ` +
+  'for the merchants on it.';
 
 const LEFT_OUT_DIRS = new Set([
   '__tests__',
@@ -175,7 +157,7 @@ export function copiedIntoTemplate(path) {
 
 const BUILD_SCRIPTS = ['dev', 'generate', 'validate'];
 /** The starter's development packages a build or `eldra-theme` needs; the rest are for its tests. */
-const BUILD_DEV_DEPENDENCIES = [
+export const BUILD_DEV_DEPENDENCIES = [
   '@eldrajs/theme-cli',
   '@eldrajs/vite-plugin-theme',
   '@tailwindcss/vite',
@@ -208,10 +190,10 @@ const WORDS = new Set(['name', 'helpText', 'description', 'placeholder', 'label'
 const SEEDS = ['templates', 'templateRoles', 'pageSeeds', 'formSeeds', 'dataTypeSeeds'];
 
 /**
- * What a patch release may not do: it reaches every shop by itself, so it changes nothing a shop's
+ * What a patch of a template may not do: it reaches every shop by itself, so it changes nothing a shop's
  * content or design is stored against, and starts no page or form. Words an editor reads, a block's
  * example content and its picture may change. Both are a manifest with the theme's `breakpoints`,
- * which are in the package's `eldra.template` because a manifest may not have them.
+ * which are in `template.json` because a manifest may not have them.
  */
 export function patchRefusals(previous, next) {
   return [
@@ -273,4 +255,4 @@ const canonical = (value) =>
 
 export const refusedPatch = (version, previous, refusals) =>
   `${version} is a patch, which reaches every shop by itself, but since ${previous}: ` +
-  `${refusals.join(', ')}. Release a minor version (type the commit \`feat\`).`;
+  `${refusals.join(', ')}. Raise it to a minor version.`;
