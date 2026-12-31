@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "templates": [
+    {
+      "id": "northwind",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "cf41aedc15ca0347f2c682b9d05c69b8f29587b4",
+          "releasedAt": "2026-12-31T15:20:14Z"
+        }
+      ]
+    }
+  ]
+}
