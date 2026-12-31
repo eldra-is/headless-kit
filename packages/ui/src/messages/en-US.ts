@@ -27,7 +27,7 @@ function reviewsWord(n: number): string {
 export const enUS = {
   /** Empties a field or a selection. */
   clear: 'Clear',
-  /** Dismisses a dialog, a drawer or a toast. */
+  /** Dismisses a dialog, a notice, or a drawer with no name (see `closeDrawer`). */
   close: 'Close',
   /**
    * A `Drawer`'s close button, when the drawer has a name to put in it (spec "Drawer" →

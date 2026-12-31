@@ -19,6 +19,7 @@ import {
   Radio,
   RadioGroup,
   RangeSlider,
+  SegmentedControl,
   Switch,
   TablerIcon,
   Textarea,
@@ -64,6 +65,13 @@ const shippingOptions = [
   { value: 'home', label: 'Home delivery', hint: '2–3 working days', meta: '1.490 kr.' },
 ];
 const wrap = ref<string | number>('none');
+
+// SegmentedControl
+const handover = ref('delivery');
+const handoverOptions = [
+  { value: 'delivery', label: 'Delivery' },
+  { value: 'pickup', label: 'Pickup' },
+];
 
 // Switch
 const inStockOnly = ref(true);
@@ -593,6 +601,52 @@ const wrap = ref<string | number>('none');
 
 ::: tip
 Keep a group to about six options. With more, use a `Select`.
+:::
+
+## SegmentedControl
+
+`SegmentedControl` picks one of two to four short choices, drawn as joined buttons, such as delivery or pickup.
+
+<div class="eldra-demo">
+  <SegmentedControl v-model="handover" ariaLabel="How to get your order" :options="handoverOptions" />
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { SegmentedControl } from '@eldrajs/ui';
+
+const handover = ref('delivery');
+const handoverOptions = [
+  { value: 'delivery', label: 'Delivery' },
+  { value: 'pickup', label: 'Pickup' },
+];
+</script>
+
+<template>
+  <SegmentedControl
+    v-model="handover"
+    ariaLabel="How to get your order"
+    :options="handoverOptions"
+  />
+</template>
+```
+
+| Prop        | Default   | What it does                                                           |
+| ----------- | --------- | ---------------------------------------------------------------------- |
+| `v-model`   | none      | The chosen value.                                                      |
+| `options`   | required  | Each option's `value` and `label`, and optional `icon` and `disabled`. |
+| `ariaLabel` | required  | The control's name for screen readers. It is never shown.              |
+| `size`      | `md`      | `md` or `sm`.                                                          |
+| `fill`      | `false`   | Fills the container, with every option the same width.                 |
+| `icon-only` | `false`   | Shows only the icons. An option without an icon still shows its label. |
+| `name`      | generated | The field name when the control is part of a posted form.              |
+| `disabled`  | `false`   | No option can be chosen.                                               |
+
+For a visible label, help text or an error, put it in a `FieldWrapper` with `group`.
+
+::: tip
+For more choices, or longer ones, use a `RadioGroup` or a `Select`.
 :::
 
 ## Switch

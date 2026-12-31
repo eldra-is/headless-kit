@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IconStar } from '@tabler/icons-vue';
 import { axe } from '../../../test/axe';
 import { mountNarrow, mountWith } from '../../../test/mount';
+import { SELECTED_FORCED_COLORS } from '../../../utils/forcedColors';
 import Chip from '../Chip.vue';
 import ChipGroup from '../ChipGroup.vue';
 
@@ -181,6 +182,18 @@ describe('Chip — selectable', () => {
     expect(wrapper.classes()).toContain('eldra:bg-surface-strong');
     expect(wrapper.classes()).toContain('eldra:text-text');
     wrapper.unmount();
+  });
+
+  it.each([false, true])('marks a selected chip in forced colours (disabled: %s)', (disabled) => {
+    const MARK = [...SELECTED_FORCED_COLORS.split(' '), 'eldra:forced-colors:hover:bg-[Highlight]'];
+    const props = { label: 'Wool', selectable: true, disabled };
+    const selected = mountWith(Chip, { props: { ...props, selected: true } });
+    expect(selected.classes()).toEqual(expect.arrayContaining(MARK));
+    selected.unmount();
+
+    const unselected = mountWith(Chip, { props });
+    expect(unselected.classes().filter((name) => MARK.includes(name))).toEqual([]);
+    unselected.unmount();
   });
 
   it('manages its own state with no v-model bound', async () => {
@@ -474,5 +487,248 @@ describe('ChipGroup — element and toggling', () => {
     });
     expect(await axe(wrapper.element)).toHaveNoViolations();
     wrapper.unmount();
+  });
+});
+
+describe('ChipGroup one choice', () => {
+  type GroupProps = Partial<InstanceType<typeof ChipGroup>['$props']>;
+
+  const CHIPS = `
+    <Chip value="new" selectable label="Newest" />
+    <Chip value="price" selectable label="Price" />
+    <Chip value="name" selectable label="Name" />
+  `;
+
+  /** A group bound like `v-model`, so each activation starts from the previous one's result. */
+  function mountOneChoice(props: GroupProps = {}, chips = CHIPS) {
+    const wrapper = mountWith(ChipGroup, {
+      props: {
+        modelValue: [],
+        ariaLabel: 'Sort by',
+        multiple: false,
+        'onUpdate:modelValue': (modelValue: string[]) => wrapper.setProps({ modelValue }),
+        ...props,
+      },
+      slots: { default: chips },
+      global: { components: { Chip } },
+    });
+    return wrapper;
+  }
+
+  type Wrapper = ReturnType<typeof mountOneChoice>;
+
+  const chip = (wrapper: Wrapper, label: string) =>
+    wrapper.findAll('button').find((button) => button.text() === label)!;
+  const attribute = (wrapper: Wrapper, name: string) =>
+    wrapper.findAll('button').map((button) => button.attributes(name));
+
+  async function keydown(el: HTMLElement, key: string, init: KeyboardEventInit = {}) {
+    // Vue drops a bubbled event sent in the same millisecond its listener was attached.
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    el.focus();
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+    el.dispatchEvent(event);
+    await nextTick();
+    return event;
+  }
+
+  const press = (wrapper: Wrapper, label: string, key: string, init?: KeyboardEventInit) =>
+    keydown(chip(wrapper, label).element, key, init);
+
+  it('is a radiogroup of radios with aria-checked and no aria-pressed', () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'] });
+    expect(wrapper.attributes('role')).toBe('radiogroup');
+    expect(attribute(wrapper, 'role')).toEqual(['radio', 'radio', 'radio']);
+    expect(attribute(wrapper, 'aria-checked')).toEqual(['false', 'true', 'false']);
+    expect(attribute(wrapper, 'aria-pressed')).toEqual([undefined, undefined, undefined]);
+    wrapper.unmount();
+  });
+
+  it('keeps toggle buttons with no radio semantics when multiple, whatever required says', async () => {
+    const wrapper = mountOneChoice({ multiple: true, required: true, modelValue: ['new'] });
+    expect(wrapper.attributes('role')).toBe('group');
+    expect(wrapper.attributes('aria-required')).toBeUndefined();
+    for (const name of ['role', 'aria-checked', 'tabindex']) {
+      expect(attribute(wrapper, name)).toEqual([undefined, undefined, undefined]);
+    }
+    expect((await press(wrapper, 'Newest', 'ArrowRight')).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(chip(wrapper, 'Newest').element);
+    await chip(wrapper, 'Newest').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[[]]]);
+    wrapper.unmount();
+  });
+
+  it('replaces the selected value', async () => {
+    const wrapper = mountOneChoice();
+    await chip(wrapper, 'Newest').trigger('click');
+    await chip(wrapper, 'Price').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[['new']], [['price']]]);
+    expect(attribute(wrapper, 'aria-checked')).toEqual(['false', 'true', 'false']);
+    wrapper.unmount();
+  });
+
+  it('clears the selected chip when it is activated again', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'] });
+    expect(wrapper.attributes('aria-required')).toBeUndefined();
+    await chip(wrapper, 'Price').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[[]]]);
+    expect(attribute(wrapper, 'aria-checked')).toEqual(['false', 'false', 'false']);
+    wrapper.unmount();
+  });
+
+  it('keeps the selected chip when required, and emits nothing for it', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'], required: true });
+    expect(wrapper.attributes('aria-required')).toBe('true');
+    await chip(wrapper, 'Price').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(wrapper.findAllComponents(Chip)[1]!.emitted('select')).toBeUndefined();
+    await chip(wrapper, 'Name').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[['name']]]);
+    wrapper.unmount();
+  });
+
+  it('has one tab stop: the selected chip, or the first when none is', async () => {
+    const wrapper = mountOneChoice();
+    await nextTick();
+    expect(attribute(wrapper, 'tabindex')).toEqual(['0', '-1', '-1']);
+    await wrapper.setProps({ modelValue: ['name'] });
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '-1', '0']);
+    wrapper.unmount();
+  });
+
+  it('keeps the tab stop on the chip that was just cleared', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'] });
+    await chip(wrapper, 'Price').trigger('click');
+    expect(attribute(wrapper, 'aria-checked')).toEqual(['false', 'false', 'false']);
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '0', '-1']);
+    wrapper.unmount();
+  });
+
+  it('stays reachable when the selected or first chip is disabled, or the value is unknown', async () => {
+    const wrapper = mountOneChoice(
+      { modelValue: ['new'] },
+      CHIPS.replace('value="new"', 'value="new" disabled')
+    );
+    await nextTick();
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '0', '-1']);
+    await wrapper.setProps({ modelValue: ['gone'] });
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '0', '-1']);
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['ArrowRight', 'Newest', 'Price', 'price'],
+    ['ArrowDown', 'Newest', 'Price', 'price'],
+    ['ArrowLeft', 'Name', 'Price', 'price'],
+    ['ArrowUp', 'Name', 'Price', 'price'],
+    ['ArrowRight', 'Name', 'Newest', 'new'],
+    ['ArrowLeft', 'Newest', 'Name', 'name'],
+  ])('%s on %s focuses and selects %s', async (key, from, to, value) => {
+    const wrapper = mountOneChoice();
+    const event = await press(wrapper, from, key);
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(chip(wrapper, to).element);
+    expect(wrapper.emitted('update:modelValue')).toEqual([[[value]]]);
+    expect(chip(wrapper, to).attributes('tabindex')).toBe('0');
+    wrapper.unmount();
+  });
+
+  it('emits the chip events of a press for the chip an arrow key selects', async () => {
+    const wrapper = mountOneChoice();
+    await press(wrapper, 'Newest', 'ArrowRight');
+    const [from, target] = wrapper.findAllComponents(Chip);
+    expect(target!.emitted('select')).toEqual([[true]]);
+    expect(from!.emitted('select')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('skips a disabled chip', async () => {
+    const wrapper = mountOneChoice({}, CHIPS.replace('value="price"', 'value="price" disabled'));
+    await press(wrapper, 'Newest', 'ArrowRight');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[['name']]]);
+    wrapper.unmount();
+  });
+
+  it('leaves an arrow key alone outside its own chips', async () => {
+    const wrapper = mountOneChoice({}, `${CHIPS}<input />`);
+    const event = await keydown(wrapper.get('input').element, 'ArrowRight');
+    expect(event.defaultPrevented).toBe(false);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('never clears the choice when an arrow key lands on the selected chip', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'] });
+    await press(wrapper, 'Newest', 'ArrowRight');
+    expect(document.activeElement).toBe(chip(wrapper, 'Price').element);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('leaves arrow keys with a modifier to the browser', async () => {
+    const wrapper = mountOneChoice();
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const event = await press(wrapper, 'Newest', 'ArrowLeft', { [modifier]: true });
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('follows the order on the page when a chip is inserted or removed', async () => {
+    const wrapper = mountWith(
+      {
+        components: { Chip, ChipGroup },
+        props: { values: { type: Array, required: true } },
+        template: `
+          <ChipGroup :modelValue="[]" ariaLabel="Sort by" :multiple="false">
+            <Chip v-for="value in values" :key="value" :value="value" :label="value" selectable />
+          </ChipGroup>
+        `,
+      },
+      { props: { values: ['a', 'c'] } }
+    );
+    const buttons = () => wrapper.findAll('button');
+    const right = (index: number) => keydown(buttons()[index]!.element, 'ArrowRight');
+
+    await wrapper.setProps({ values: ['a', 'b', 'c'] });
+    await right(0);
+    expect(document.activeElement).toBe(buttons()[1]!.element);
+
+    await wrapper.setProps({ values: ['b', 'c'] });
+    expect(buttons().map((button) => button.attributes('tabindex'))).toEqual(['0', '-1']);
+    await right(1);
+    expect(document.activeElement).toBe(buttons()[0]!.element);
+    wrapper.unmount();
+  });
+
+  it('disables every chip with the group, and restores the tab stop with it', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'], disabled: true });
+    expect(wrapper.attributes('aria-disabled')).toBe('true');
+    expect(wrapper.findAll('button').every((button) => button.element.disabled)).toBe(true);
+    await chip(wrapper, 'Newest').trigger('click');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    await wrapper.setProps({ disabled: false });
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '0', '-1']);
+    wrapper.unmount();
+  });
+
+  it('switches between the modes', async () => {
+    const wrapper = mountOneChoice({ modelValue: ['price'], multiple: true });
+    await wrapper.setProps({ multiple: false });
+    expect(attribute(wrapper, 'role')).toEqual(['radio', 'radio', 'radio']);
+    expect(attribute(wrapper, 'tabindex')).toEqual(['-1', '0', '-1']);
+    await wrapper.setProps({ multiple: true });
+    expect(attribute(wrapper, 'aria-pressed')).toEqual(['false', 'true', 'false']);
+    expect(attribute(wrapper, 'tabindex')).toEqual([undefined, undefined, undefined]);
+    wrapper.unmount();
+  });
+
+  it('has no axe violations, clearable or required', async () => {
+    for (const required of [false, true]) {
+      const wrapper = mountOneChoice({ modelValue: required ? ['price'] : [], required });
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+      wrapper.unmount();
+    }
   });
 });

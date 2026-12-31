@@ -289,11 +289,13 @@ module.exports = [
   // (WS-2302): 197.29 kB before, 198.7 kB with them.
   // Raised 199 kB -> 200 kB for `DatePicker` reading a whole date typed on any segment (WS-2498):
   // 198.7 kB before, 199.49 kB with it.
+  // Raised 200 kB -> 202 kB for `Menu`, `SegmentedControl`, `ProgressBar`, `Expand`, `ChipGroup`'s one
+  // choice and `Notice`'s close button (WS-2565): 199.49 kB before, 201.22 kB with them.
   {
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '200 kB',
+    limit: '202 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still

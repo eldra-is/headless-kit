@@ -3,7 +3,7 @@ import { computed, inject, onMounted, ref } from 'vue';
 import { useControllableModel } from '../../composables/useControllableModel';
 import { ACCORDION_KEY } from './context';
 import { supportsExclusiveDetailsGroups } from './detailsExclusivity';
-import { createPanelHeightAnimator, type PanelHeightAnimator } from './heightTransition';
+import { createPanelHeightAnimator, type PanelHeightAnimator } from '../../utils/heightTransition';
 import type { AccordionItemProps } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
 import { mergeClass } from '../../utils/mergeClass';
@@ -164,8 +164,7 @@ function onToggle(event: Event): void {
  * completely unchanged.
  *
  * Three cases, all reached through the same `details.open`/`closing` pair (fix, from an early review,
- * 2026-09-26 — "one animation owner per item", see `heightTransition.ts`'s own comment for the bug
- * this replaced):
+ * 2026-09-26 — "one animation owner per item"):
  *
  * - **Opening** (`details.open` is `false`): intercepted too. This handler sets `open` and starts
  *   the animation in the same task, so no frame is painted with the panel fully open first (the

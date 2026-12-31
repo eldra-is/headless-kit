@@ -35,7 +35,8 @@ export interface ChipProps {
    * unless `removable` is also `true` (see `Chip.vue`'s comment). Ignored inside a `ChipGroup`
    * that already derives `selected` for this chip (a `value` set and a group above it): the group
    * still needs `selectable` on the child chip to render it as a button in the first place, but the
-   * *value* toggled is the group's `modelValue`, not this chip's own `selected`.
+   * *value* toggled is the group's `modelValue`, not this chip's own `selected`. With the group's
+   * `multiple: false` the button is a `radio` with `aria-checked` instead.
    */
   selectable?: boolean;
   /**
@@ -75,14 +76,18 @@ export interface ChipProps {
 export type ChipGroupPart = never;
 
 export interface ChipGroupProps {
-  /** The selected chips' values (two-way, `update:modelValue`). */
+  /** The selected chips' values (two-way, `update:modelValue`). Zero or one with `multiple: false`. */
   modelValue: string[];
   /**
-   * The group's accessible name (`aria-label` on the `role="group"` root). Named `ariaLabel`, not
+   * The group's accessible name (`aria-label` on the root). Named `ariaLabel`, not
    * `label`: it is never visible text, unlike `label` on `Badge`/`Chip`/`Checkbox`/`Select` and the
    * rest of the package — see the README's "`ariaLabel` is always an accessible name" rule.
    */
   ariaLabel: string;
+  /** Whether several chips can be selected. Defaults to `true`; `false` makes a `radiogroup`. */
+  multiple?: boolean;
+  /** With `multiple: false`: activating the selected chip again no longer clears it. */
+  required?: boolean;
   /** Disables every member `Chip`, in addition to whatever each one says on its own. */
   disabled?: boolean;
 }
