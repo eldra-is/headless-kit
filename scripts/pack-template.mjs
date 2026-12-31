@@ -14,7 +14,6 @@
 // workspace's dist (build first), carries them inside the project and does not wait: for trying a
 // template, never for publishing.
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import {
   copyFileSync,
   cpSync,
@@ -30,7 +29,8 @@ import {
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
-import { parseArgs, promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { prepareTemplate } from '../packages/theme-cli/src/templateSetup.mjs';
 import { fillPhotos } from './lib/demoFormat.mjs';
 import { buildDemoSeeds, photoIds, scanSeeds, serializeSeeds } from './lib/demoSeeds.mjs';
@@ -49,7 +49,9 @@ import {
   copiedIntoTemplate,
   patchRefusals,
   publishedPackage,
+  refusedPatch,
 } from './lib/templateFormat.mjs';
+import { downloadRelease, generate, previousRelease, shapeOf } from './lib/templateRelease.mjs';
 import { readTemplate } from './lib/templates.mjs';
 
 const REGISTRY = 'https://registry.npmjs.org';
@@ -122,11 +124,12 @@ async function main() {
   const manifest = readFileSync(join(project, '.eldra', 'manifest.json'));
   assert(manifest.length <= MAX_MANIFEST_BYTES, 'the manifest is larger than 2 MB');
   assert.equal(JSON.parse(manifest).theme.id, themeId);
-  await assertPatchIsAFix(pkg, JSON.parse(manifest));
+  const breakpoints = breakpointsOf(project);
+  await assertPatchIsAFix(pkg, { ...JSON.parse(manifest), breakpoints });
 
   const staged = join(work, 'package');
   mkdirSync(staged);
-  writeJson(join(staged, 'package.json'), publishedPackage(pkg, commit));
+  writeJson(join(staged, 'package.json'), publishedPackage(pkg, commit, breakpoints));
   writeFileSync(join(staged, 'manifest.json'), manifest);
   for (const file of ['picture.webp', 'README.md', 'CHANGELOG.md', 'LICENSE']) {
     copyFileSync(join(dir, file), join(staged, file));
@@ -198,33 +201,41 @@ async function published(name, version) {
 }
 
 /** A patch release rolls out by itself, so it is held against the version before it. */
-async function assertPatchIsAFix(pkg, manifest) {
-  const [major, minor, patch] = pkg.version.split('.').map(Number);
-  if (options.local || patch === 0) return;
-  const response = await fetch(`${REGISTRY}/${pkg.name}`);
-  if (!response.ok) throw new Error(`${pkg.name}: npm answered ${response.status}`);
-  const before = Object.keys((await response.json()).versions)
-    .filter((version) => version.startsWith(`${major}.${minor}.`))
-    .map((version) => Number(version.split('.')[2]))
-    .filter((candidate) => candidate < patch);
-  if (before.length === 0) return;
-  const previous = `${major}.${minor}.${Math.max(...before)}`;
-  const target = join(work, 'previous');
-  mkdirSync(target);
-  run(
-    'npm',
-    ['pack', `${pkg.name}@${previous}`, '--ignore-scripts', '--pack-destination', target],
-    work
-  );
-  const file = `${pkg.name.replace('@', '').replace('/', '-')}-${previous}.tgz`;
-  await tar.extract({ file: join(target, file), cwd: target });
-  const refusals = patchRefusals(readJson(join(target, 'package', 'manifest.json')), manifest);
-  if (refusals.length > 0) {
-    throw new Error(
-      `${pkg.version} is a patch, which reaches every shop by itself, but since ${previous}: ` +
-        `${refusals.join(', ')}. Release a minor version.`
-    );
+async function assertPatchIsAFix(pkg, shape) {
+  if (options.local) return;
+  const { previous, reason } = await previousRelease(pkg.name, pkg.version);
+  if (previous === null) {
+    console.log(`release: ${reason}`);
+    return;
   }
+  const refusals = patchRefusals(shapeOf(await downloadRelease(pkg.name, previous)), shape);
+  if (refusals.length > 0) throw new Error(refusedPatch(pkg.version, previous.version, refusals));
+  console.log(`release: a patch that changes no shape since ${previous.version}`);
+}
+
+/**
+ * The layout breakpoints of the packed theme, which its manifest may not have. Read by this commit's
+ * CLI in a process of its own, because it runs the theme's Nuxt.
+ */
+function breakpointsOf(project) {
+  const cli = pathToFileURL(join(ROOT, 'packages/theme-cli/dist/index.js')).href;
+  const out = join(work, 'breakpoints.json');
+  run(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `import { writeFileSync } from 'node:fs';
+       import { writeThemeManifest } from ${JSON.stringify(cli)};
+       const { breakpoints } = await writeThemeManifest({
+         themeDir: ${JSON.stringify(project)}, out: ${JSON.stringify(join(work, 'manifest.json'))},
+       });
+       writeFileSync(${JSON.stringify(out)}, JSON.stringify(breakpoints));
+       process.exit(0);`,
+    ],
+    project
+  );
+  return readJson(out);
 }
 
 /** The project at the archive's root, with the commit's date so a second packing is the same file. */
@@ -276,21 +287,7 @@ async function prove(tarball, manifest) {
   const { source } = readTemplate(id).pkg.eldra.template;
   const gateway = await startStarterGateway(resolve(ROOT, 'templates', id, source));
   try {
-    // The gateway answers in this process, so the build may not block it.
-    await promisify(execFile)('pnpm', ['run', 'generate'], {
-      cwd: project,
-      maxBuffer: 64 * 1024 * 1024,
-      env: {
-        ...process.env,
-        CI: 'true',
-        ELDRA_GATEWAY_URL: gateway.url,
-        ELDRA_ORG_ID: gateway.orgId,
-        ELDRA_SITE_ID: '7d3f1c52-0000-4000-8000-000000000001',
-        ELDRA_SITE_URL: 'https://shop.example.com',
-        ELDRA_STUDIO_ORIGIN: 'https://eldra.app',
-        ELDRA_SAME_ORIGIN_API: 'on',
-      },
-    });
+    await generate(project, gateway, { ELDRA_SAME_ORIGIN_API: 'on' });
   } finally {
     await gateway.close();
   }

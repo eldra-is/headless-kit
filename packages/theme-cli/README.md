@@ -13,6 +13,7 @@ pnpm add -D @eldrajs/theme-cli
 
 ```bash
 pnpm exec eldra-theme init my-site   # --theme-id <id>, --locale is-IS
+pnpm exec eldra-theme init my-site --template northwind   # one of Eldra's site templates
 pnpm exec eldra-theme scaffold block hero
 pnpm exec eldra-theme validate
 pnpm exec eldra-theme manifest
@@ -27,6 +28,23 @@ texts, `en-US` or `is-IS`. It also writes a `.gitignore`, a `packageManager`, it
 deploy pipelines, and a `pnpm-workspace.yaml` with the install scripts pnpm may run and fixed versions
 of build tools with known advisories. Inside an existing pnpm workspace that file is left out, since
 pnpm reads the workspace's own.
+
+### `eldra-theme init --template`
+
+Starts from one of [Eldra's site templates](https://github.com/eldra-is/headless-kit/tree/main/templates)
+instead of the starter: the newest version that is not withdrawn, or the one you name
+(`northwind@1.0.0`). It is the project Eldra itself builds for the shops on that template, with its
+lockfile and without the starter's tests, stories and deploy pipelines.
+
+The theme keeps the template's own theme id (`northwind`), not one made from the directory's name.
+A shop's content is filed under that id, so **a shop that is on the template and goes on from its own
+copy must keep it**; pass `--theme-id` only for a new site. The copy is yours: Eldra's fixes to the
+template no longer reach it. See [the deploy
+loop](https://github.com/eldra-is/headless-kit/blob/main/docs/theme-deploy-loop.md#start-from-a-site-template).
+
+The package comes from npm (`@eldrajs/template-<id>` on `registry.npmjs.org`, whatever registry your
+own npm uses). It is unpacked only when its sha512 is the one npm lists, and refused when it holds a
+link, a path outside itself, a file twice, or more than a template may have.
 
 `eldra-theme validate` prints a warning, and still passes, when blocks have no `preview.png`.
 

@@ -2,7 +2,7 @@
 import { defineCommand, runMain } from 'citty';
 import { resolve } from 'node:path';
 import { DeployError, deployTheme } from './commands/deploy';
-import { initTheme } from './commands/init';
+import { initTheme, initThemeFromTemplate } from './commands/init';
 import { writeThemeManifest } from './commands/manifest';
 import { scaffoldBlock } from './commands/scaffold';
 import { generateBlockTypesFile, generateTypes } from './commands/types';
@@ -44,14 +44,33 @@ const main = defineCommand({
           type: 'string',
           description: "language of the theme's own texts: en-US (default) or is-IS",
         },
+        template: {
+          type: 'string',
+          description:
+            "start from one of Eldra's site templates, as northwind or northwind@1.0.0; " +
+            "keeps the template's theme id",
+        },
       },
-      run({ args }) {
+      async run({ args }) {
         try {
-          const { themeId, locale, workspace } = initTheme(resolve(String(args.dir)), {
+          const dir = resolve(String(args.dir));
+          const options = {
             themeId: args['theme-id'] as string | undefined,
             locale: args.locale as string | undefined,
-          });
+          };
+          const template = args.template as string | undefined;
+          const { themeId, locale, workspace, ...from } =
+            template === undefined
+              ? { ...initTheme(dir, options), version: undefined, deprecated: false }
+              : await initThemeFromTemplate(dir, template, options);
           console.log(`Theme created in ${String(args.dir)}: id "${themeId}", language ${locale}.`);
+          if (from.version !== undefined) {
+            console.log(
+              `Made from version ${from.version} of the template. ` +
+                'It is your own copy: Eldra does not update it.'
+            );
+          }
+          if (from.deprecated) console.log('Eldra has withdrawn that version; take a newer one.');
           console.log(
             'Eldra files your content under the id, and it cannot change after the first deploy: ' +
               'to change it now, edit eldra.themeId in package.json.'

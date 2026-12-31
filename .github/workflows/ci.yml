@@ -48,16 +48,18 @@ jobs:
 
   # `test:slow`: the draft preview parity gate (WS-1358, two real generates of the starter, about 8
   # minutes) and theme-nuxt's static generate spec (about 4), then `scaffold-smoke`: a theme made by
-  # the packed CLI, installed from npm and started with `nuxi dev`. Then `template-smoke`: every site template packed, unpacked and built.
-  # Beside `check`, not after it, and on a
-  # pull request only when it changes something those specs render through: a theme package, the
+  # the packed CLI, installed from npm and started with `nuxi dev`. Then `template-smoke`: every site
+  # template packed, unpacked and built. On a pull request that raises a template's version (the
+  # release pull request) `check-template-release` then holds a patch against the published version
+  # before it, shape and pixels (WS-2598). Beside `check`, not after it, and on a pull request only when it changes something those specs render through: a theme package, the
   # ui, vue, rich-text or sdk packages, the starter, the lockfile, or this workflow. Otherwise the
   # job still runs and passes in seconds, so it can stay a required check. Every push to main runs
   # it, and publish.yml runs the parity gate again on the tag before anything is published.
   slow:
     name: Preview parity and generate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A template's release adds two more builds of the starter and the drawing of both.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,7 +78,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "$BASE...$HEAD")"
-          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|vite-plugin-theme|theme-cli|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|templates/|scripts/(scaffold-smoke\.mjs$|pack-template\.mjs$|lib/)|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$changed" | grep -qE '^(packages/(theme-core|theme-nuxt|theme-vue|vite-plugin-theme|theme-cli|ui|vue|rich-text|sdk)/|examples/starter-nuxt/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|templates/|scripts/((scaffold-smoke|template-smoke|pack-template|check-template-release)\.mjs$|lib/)|vitest\.config\.ts$|\.github/workflows/ci\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::no change to a package or file the preview parity and generate specs render through; skipped"
@@ -117,7 +119,23 @@ jobs:
 
       - name: Every site template packs and builds
         if: steps.scope.outputs.run == 'true'
-        run: pnpm template-smoke
+        run: pnpm template-smoke --out "$RUNNER_TEMP/templates"
+
+      # Only npm's own answer says there is no earlier version: when npm cannot be read, this fails.
+      - name: A template's patch release changes no shape and no pixel
+        if: github.event_name == 'pull_request' && steps.scope.outputs.run == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-template-release.mjs --base "$BASE" --packed "$RUNNER_TEMP/templates"
+
+      - name: Screenshots of the template pages that changed
+        if: failure() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: template-look-screenshots
+          path: examples/starter-nuxt/test-results/template-look/
+          if-no-files-found: ignore
+          retention-days: 14
 
       # The draft preview parity gate's pixel tests leave both screenshots and their difference
       # here when one fails (WS-1277): a difference only this runner draws is otherwise unseen.

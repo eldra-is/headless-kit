@@ -3,6 +3,12 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESERVED_THEME_IDS, THEME_ID_PATTERN } from '@eldrajs/theme-core';
 import { templateFilter } from '../templateExclude.mjs';
+import {
+  downloadTemplate,
+  openTemplate,
+  templateReleases,
+  writeFiles,
+} from '../templatePackage.mjs';
 import { enclosingWorkspace, prepareTemplate, THEME_GITIGNORE } from '../templateSetup.mjs';
 
 export interface InitOptions {
@@ -19,6 +25,18 @@ export interface InitResult {
   workspace?: string;
 }
 
+export interface TemplateInitOptions extends InitOptions {
+  /** For tests: stands in for `fetch`. */
+  request?: typeof fetch;
+}
+
+export interface TemplateInitResult extends InitResult {
+  /** The version of the template the theme was made from. */
+  version: string;
+  /** Eldra has withdrawn that version. */
+  deprecated: boolean;
+}
+
 interface ThemePackage {
   name: string;
   dependencies?: Record<string, string>;
@@ -27,15 +45,77 @@ interface ThemePackage {
 }
 
 export function initTheme(targetDir: string, options: InitOptions = {}): InitResult {
-  if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
-    throw new Error(`init: target directory ${targetDir} is not empty`);
-  }
+  assertEmpty(targetDir);
   const themeId = resolveThemeId(targetDir, options.themeId);
   const { source, kitDir } = templateSource();
-  const locale = resolveLocale(source, options.locale);
+  const shipped = readdirSync(join(source, 'i18n'));
+  const locale = resolveLocale(readFileSync(join(source, 'package.json')), shipped, options.locale);
 
   cpSync(source, targetDir, { recursive: true, filter: templateFilter(source) });
   if (kitDir !== undefined) prepareTemplate(targetDir, kitDir);
+  return { themeId, locale, workspace: finishTheme(targetDir, themeId, locale) };
+}
+
+const TEMPLATE = /^([a-z0-9-]{1,40})(?:@(\d+\.\d+\.\d+))?$/;
+
+/**
+ * A theme from one of Eldra's site templates (`northwind`, or a version of it: `northwind@1.2.0`),
+ * as Eldra builds it for the shops on that template. It keeps the template's own theme id, which is
+ * what a shop's content is filed under, so a shop can go on from its own copy.
+ */
+export async function initThemeFromTemplate(
+  targetDir: string,
+  template: string,
+  options: TemplateInitOptions = {}
+): Promise<TemplateInitResult> {
+  assertEmpty(targetDir);
+  const [, id, wanted] = TEMPLATE.exec(template) ?? [];
+  if (id === undefined) {
+    throw new Error(
+      `init: "${template}" is not a template; write its id, or a version of it: northwind@1.0.0`
+    );
+  }
+  const name = `@eldrajs/template-${id}`;
+  const releases = await templateReleases(name, options.request);
+  const release =
+    wanted === undefined
+      ? releases?.find(({ deprecated }) => !deprecated)
+      : releases?.find(({ version }) => version === wanted);
+  if (release === undefined) {
+    const newest = releases?.[0]?.version;
+    throw new Error(
+      newest === undefined
+        ? `init: there is no template "${id}"`
+        : `init: template "${id}" has no version ${wanted ?? 'to start from'}; the newest is ${newest}`
+    );
+  }
+
+  const raw = await downloadTemplate(name, release, options.request);
+  const { template: about, theme } = openTemplate(raw, name, release.version);
+  const themeId = resolveThemeId(targetDir, options.themeId ?? about.themeId);
+  const shipped = [...theme.keys()].flatMap(
+    (path) => /^i18n\/([^/]+\.json)$/.exec(path)?.[1] ?? []
+  );
+  const locale = resolveLocale(theme.get('package.json')!.content, shipped, options.locale);
+
+  writeFiles(theme, targetDir);
+  return {
+    themeId,
+    locale,
+    workspace: finishTheme(targetDir, themeId, locale),
+    version: release.version,
+    deprecated: release.deprecated,
+  };
+}
+
+function assertEmpty(targetDir: string): void {
+  if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
+    throw new Error(`init: target directory ${targetDir} is not empty`);
+  }
+}
+
+/** Makes the copied files a theme of their own, and answers the pnpm workspace it is in, if any. */
+function finishTheme(targetDir: string, themeId: string, locale: string): string | undefined {
   writeFileSync(join(targetDir, '.gitignore'), THEME_GITIGNORE);
 
   const workspace = enclosingWorkspace(targetDir);
@@ -53,7 +133,7 @@ export function initTheme(targetDir: string, options: InitOptions = {}): InitRes
       manifest.messages.defaultLocale = locale;
     }
   );
-  return { themeId, locale, workspace };
+  return workspace;
 }
 
 function resolveThemeId(targetDir: string, given: string | undefined): string {
@@ -83,13 +163,13 @@ function slugify(name: string): string {
     .replace(/-+$/, '');
 }
 
-function resolveLocale(source: string, given: string | undefined): string {
-  const { eldra } = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')) as ThemePackage;
+function resolveLocale(pkg: Buffer, files: string[], given: string | undefined): string {
+  const { eldra } = JSON.parse(pkg.toString('utf8')) as ThemePackage;
   if (given === undefined) return eldra.defaultLocale;
-  const shipped = readdirSync(join(source, 'i18n')).map((file) => file.replace(/\.json$/, ''));
+  const shipped = files.map((file) => file.replace(/\.json$/, ''));
   if (shipped.includes(given)) return given;
   throw new Error(
-    `init: the starter has no texts in "${given}"; --locale takes ${shipped.join(' or ')}`
+    `init: the theme has no texts in "${given}"; --locale takes ${shipped.join(' or ')}`
   );
 }
 
