@@ -240,7 +240,6 @@
         "heading": "From the journal",
         "viewAllLabel": "All articles",
         "viewAllHref": "/journal",
-        "source": "manual",
         "perPage": "3",
         "showFilters": false,
         "showPagination": false,

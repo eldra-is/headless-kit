@@ -344,8 +344,8 @@
     "pages": "Journal pages",
     "headingHintLabel": "Add a heading",
     "headingHintHelp": "Optional",
-    "itemsHintLabel": "Showing your latest stories",
-    "itemsHintHelp": "Choose a source: all stories, one category or a hand-picked list."
+    "itemsHintLabel": "Add your stories",
+    "itemsHintHelp": "The list shows the stories you add under Items."
   },
   "collection": {
     "readMore": "Read more",

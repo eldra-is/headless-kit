@@ -16,11 +16,10 @@ import { STOREFRONT_KEY } from '../../../app/storefront/types';
  *  `preview.json` uses). */
 const withImages = { ...mock, ...preview };
 
-/** Only the fields the block actually requires (`variant`, `source`) plus one story — the
+/** Only the fields the block actually requires (`variant`) plus one story — the
  *  "genuinely minimal" fixture every rebuilt block spec covers alongside the full `mock.json`. */
 const bare = {
   variant: 'grid',
-  source: 'manual',
   items: [{ title: 'Bare story', href: '/journal/bare-story' }],
 };
 
@@ -277,7 +276,7 @@ describe('article-list block', () => {
   it('shows the freshly inserted items hint while editing instead of the empty state', async () => {
     const wrapper = mountBlock({ ...mock, items: [] }, { editing: true });
     await flushPromises();
-    expect(wrapper.text()).toContain('Showing your latest stories');
+    expect(wrapper.text()).toContain('Add your stories');
     expect(wrapper.text()).not.toContain(mock.emptyTitle);
   });
 

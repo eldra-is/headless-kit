@@ -344,8 +344,8 @@
     "pages": "Síður tímaritsins",
     "headingHintLabel": "Bættu við fyrirsögn",
     "headingHintHelp": "Valfrjálst",
-    "itemsHintLabel": "Sýnir nýjustu sögurnar",
-    "itemsHintHelp": "Veldu heimild: allar sögur, einn flokk eða handvalinn lista."
+    "itemsHintLabel": "Bættu við sögum",
+    "itemsHintHelp": "Listinn sýnir sögurnar sem þú bætir við undir Items."
   },
   "collection": {
     "readMore": "Sjá meira",

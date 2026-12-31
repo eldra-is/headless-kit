@@ -380,7 +380,6 @@ describe('starter theme', () => {
         'heading',
         'viewAllLabel',
         'viewAllHref',
-        'source',
         'categoryHref',
         'items',
         'perPage',

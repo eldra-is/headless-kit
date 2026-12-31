@@ -4,7 +4,8 @@
   "description": "A list of journal stories as a card grid, a featured-first layout or thumbnail rows, with optional category chips and pagination.",
   "icon": "news",
   "category": "content",
-  "version": 1,
+  "version": 2,
+  "migrations": [{ "version": 2, "renames": [] }],
   "fields": [
     {
       "fieldId": "variant",
@@ -37,25 +38,17 @@
       "helpText": "The journal index."
     },
     {
-      "fieldId": "source",
-      "name": "Source",
-      "type": "select",
-      "helpText": "The starter has no journal query of its own, so every mode renders the items below; this only documents intent for a later data source.",
-      "metadata": { "options": ["latest", "category", "manual"] },
-      "validators": { "required": true }
-    },
-    {
       "fieldId": "categoryHref",
       "name": "Category URL",
       "type": "string",
       "allowPrices": false,
-      "helpText": "Used when source is category. Also matched against each chip to mark the active one."
+      "helpText": "The page this list is on, for example \"/journal/ceramics\": marks its category chip and starts the page links."
     },
     {
       "fieldId": "items",
       "name": "Items",
       "type": "list",
-      "helpText": "1-12 stories. Used when source is manual.",
+      "helpText": "1-12 stories, shown in this order. The block does not read entries itself: a story appears here once you add it.",
       "metadata": {
         "item": {
           "fieldId": "item",
