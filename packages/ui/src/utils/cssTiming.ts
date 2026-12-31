@@ -1,13 +1,11 @@
 /**
  * Reading the package's motion tokens off a real element, for the two places that animate in
- * JavaScript rather than in CSS (`AccordionItem`'s panel height, a refreshed value's fade-in).
+ * JavaScript rather than in CSS (`heightTransition.ts`, a refreshed value's fade-in).
  *
  * Both need the same three things — "may I animate at all", "how long", "with what easing" — and
  * both must read them from the element's own computed style rather than from a literal, so a
  * consumer who overrides `--eldra-duration-base` or `--eldra-ease-out` changes the JavaScript
- * animation exactly as it changes every CSS one. These lived in
- * `src/components/accordion/heightTransition.ts` first; they moved here when the second caller
- * arrived rather than being copied into it.
+ * animation exactly as it changes every CSS one.
  */
 
 /**

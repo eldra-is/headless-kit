@@ -31,6 +31,7 @@ export { default as Dialog } from './components/dialog/Dialog.vue';
 export { default as Drawer } from './components/drawer/Drawer.vue';
 export { default as EditorPlaceholder } from './components/empty-state/EditorPlaceholder.vue';
 export { default as EmptyState } from './components/empty-state/EmptyState.vue';
+export { default as Expand } from './components/expand/Expand.vue';
 export { default as FeatureCard } from './components/card/FeatureCard.vue';
 export { default as FieldWrapper } from './components/field-wrapper/FieldWrapper.vue';
 export { default as FilterPanel } from './components/filter-panel/FilterPanel.vue';
@@ -42,6 +43,8 @@ export { default as Lightbox } from './components/lightbox/Lightbox.vue';
 export { default as Link } from './components/link/Link.vue';
 export { default as LoadMore } from './components/load-more/LoadMore.vue';
 export { default as LogoItem } from './components/logo-item/LogoItem.vue';
+export { default as Menu } from './components/menu/Menu.vue';
+export { default as MenuItem } from './components/menu/MenuItem.vue';
 export { default as MultiSelect } from './components/select/MultiSelect.vue';
 export { default as NavMenu } from './components/nav-menu/NavMenu.vue';
 export { default as Notice } from './components/notice/Notice.vue';
@@ -49,6 +52,7 @@ export { default as Pagination } from './components/pagination/Pagination.vue';
 export { default as Popover } from './components/popover/Popover.vue';
 export { default as Price } from './components/price/Price.vue';
 export { default as ProductCard } from './components/product-card/ProductCard.vue';
+export { default as ProgressBar } from './components/progress-bar/ProgressBar.vue';
 export { default as QuantityStepper } from './components/quantity-stepper/QuantityStepper.vue';
 export { default as Radio } from './components/radio/Radio.vue';
 export { default as RadioGroup } from './components/radio/RadioGroup.vue';
@@ -57,6 +61,7 @@ export { default as Rating } from './components/rating/Rating.vue';
 export { default as SearchBar } from './components/search-bar/SearchBar.vue';
 export { default as SearchModal } from './components/search-modal/SearchModal.vue';
 export { default as Section } from './components/section/Section.vue';
+export { default as SegmentedControl } from './components/segmented-control/SegmentedControl.vue';
 export { default as Select } from './components/select/Select.vue';
 export { default as SiteForm } from './components/site-form/SiteForm.vue';
 export { default as Skeleton } from './components/skeleton/Skeleton.vue';
@@ -227,6 +232,13 @@ export type { LinkPart, LinkProps, LinkTone, LinkVariant } from './components/li
 export type { LoadMorePart, LoadMoreProps } from './components/load-more/types';
 export type { LogoItemPart, LogoItemProps } from './components/logo-item/types';
 export type {
+  MenuItemPart,
+  MenuItemProps,
+  MenuItemTone,
+  MenuPart,
+  MenuProps,
+} from './components/menu/types';
+export type {
   MultiSelectPart,
   MultiSelectProps,
   SelectOption,
@@ -265,6 +277,11 @@ export type {
   ProductCardRatio,
 } from './components/product-card/types';
 export type {
+  ProgressBarPart,
+  ProgressBarProps,
+  ProgressBarTone,
+} from './components/progress-bar/types';
+export type {
   QuantityStepperPart,
   QuantityStepperProps,
   QuantityStepperSize,
@@ -302,6 +319,12 @@ export type {
 } from './components/search-bar/types';
 export type { SearchModalPart, SearchModalProps } from './components/search-modal/types';
 export type { SectionBackground, SectionProps, SectionSpacing } from './components/section/types';
+export type {
+  SegmentedControlOption,
+  SegmentedControlPart,
+  SegmentedControlProps,
+  SegmentedControlSize,
+} from './components/segmented-control/types';
 export type {
   SiteFormClient,
   SiteFormDefinition,
@@ -582,7 +605,11 @@ export { FIELD_KEY, type FieldContext } from './components/field-wrapper/context
 export { SECTION_KEY } from './components/section/context';
 // Chip group context. A `ChipGroup` provides it; a member `Chip` with both a `value` and a group
 // above it reads its selected state and toggles it here instead of through its own `selected` prop.
-export { CHIP_GROUP_KEY, type ChipGroupContext } from './components/chip/context';
+export {
+  CHIP_GROUP_KEY,
+  type ChipGroupContext,
+  type ChipGroupEntry,
+} from './components/chip/context';
 // Accordion context. An `Accordion` provides it; a member `AccordionItem` reads whether the group
 // is single-open and, if so, the shared native `name` every item in it takes.
 export { ACCORDION_KEY, type AccordionContext } from './components/accordion/context';

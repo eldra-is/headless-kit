@@ -55,12 +55,16 @@ const meta = {
           "double-toggle. `Backspace`/`Delete` on a focused removable chip's root, or on its remove",
           'button, emits `remove`.',
           '',
-          '**`ChipGroup`** (`modelValue: string[]`, `ariaLabel`, `disabled`) renders `role="group"` with',
-          'that `aria-label` and provides context a member `Chip` with both `selectable` and a',
-          '`value` reads: its `selected` prop is ignored in favour of whether `value` is in',
-          "`modelValue`, and a click toggles the group's `modelValue` instead of the chip's own",
-          '`selected`. It does not render its children — put `<Chip>`s in its default slot, the',
-          'same shape `ButtonGroup` uses.',
+          '**`ChipGroup`** (`modelValue: string[]`, `ariaLabel`, `multiple`, `required`, `disabled`)',
+          'renders `role="group"` with that `aria-label` and provides context a member `Chip` with',
+          'both `selectable` and a `value` reads: its `selected` prop is ignored in favour of whether',
+          "`value` is in `modelValue`, and a click toggles the group's `modelValue` instead of the",
+          "chip's own `selected`. It does not render its children — put `<Chip>`s in its default",
+          'slot, the same shape `ButtonGroup` uses.',
+          '',
+          'With `:multiple="false"` the group holds one choice: a `radiogroup` of `radio` chips with',
+          'one tab stop, where the arrow keys move and select. Activating the selected chip again',
+          'clears it, unless `required`.',
         ].join('\n'),
       },
     },
@@ -100,6 +104,28 @@ export const Group: Story = {
         <Chip value="cotton" label="Cotton" selectable />
         <Chip value="linen" label="Washed linen" selectable />
       </ChipGroup>
+    `,
+  }),
+};
+
+/** One choice: a filter that activating the selected chip again clears, and a `required` one that always keeps its choice. */
+export const OneChoice: Story = {
+  render: () => ({
+    components: { Chip, ChipGroup },
+    data: () => ({ availability: [], sort: ['newest'] }),
+    template: `
+      <div class="flex flex-col gap-4">
+        <ChipGroup v-model="availability" ariaLabel="Availability" :multiple="false">
+          <Chip value="in-stock" label="In stock" selectable />
+          <Chip value="made-to-order" label="Made to order" selectable />
+          <Chip value="sold-out" label="Sold out" selectable />
+        </ChipGroup>
+        <ChipGroup v-model="sort" ariaLabel="Sort by" :multiple="false" required>
+          <Chip value="newest" label="Newest" selectable />
+          <Chip value="price" label="Price" selectable />
+          <Chip value="name" label="Name" selectable />
+        </ChipGroup>
+      </div>
     `,
   }),
 };
@@ -194,11 +220,7 @@ export const Narrow: Story = {
   }),
 };
 
-/**
- * Forced colours. The selected fill is still `primary`/`primary-contrast` (both remapped by the
- * system palette), and the remove button keeps its own focus ring and hit target — nothing here
- * relies on a background hue alone to say "selected" versus "not".
- */
+/** The selected chip takes the system's highlight colours, since every other fill is repainted alike. */
 export const ForcedColors: Story = {
   parameters: { eldra: { forcedColors: true } },
   render: () => ({

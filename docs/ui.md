@@ -56,6 +56,8 @@ table and Storybook for the full contract of each).
 - `Checkbox` / `CheckboxGroup` — a labelled checkbox, and a `role="group"` of related ones sharing
   one label and error.
 - `RadioGroup` — a `role="radiogroup"` of plain or card-styled radio options.
+- `SegmentedControl`: one choice out of a few, drawn as joined buttons over native radios, with
+  optional icons.
 - `Switch` — a labelled on/off toggle.
 - `RangeSlider` — two thumbs on one track for a span of numbers, with an optional row of typed
   fields that set the same value by another route.
@@ -101,14 +103,18 @@ table and Storybook for the full contract of each).
 - `Skeleton` — a neutral, shimmering loading placeholder shape.
 - `Spinner` — the turning circle `Button` draws while loading, for a wait outside a button;
   decorative unless `label` names it.
+- `ProgressBar`: a horizontal bar for how much of something is used or done, in four tones. It draws
+  no text; `ariaLabel` names it for screen readers.
 - `Notice` — an inline message that stays in the page flow (information, success, warning or
-  danger), with an optional icon, title and actions; a polite status, or an alert for danger.
+  danger), with an optional icon, title, actions and close button (`closable`, which emits
+  `close`); a polite status, or an alert for danger.
 - `StepIndicator` — a non-interactive ordered list of done, current and upcoming steps,
   horizontal or vertical, each with an optional secondary line.
 - `EmptyState` — the shared "nothing here / no results / error" panel shown inside a block.
 - `EditorPlaceholder` — Studio's own hint for an unfilled block field; never rendered on the live
   storefront.
-- `Chip` / `ChipGroup` — a removable tag or selectable filter pill, and a `role="group"` of them
+- `Chip` / `ChipGroup` — a removable tag or selectable filter pill, and a `role="group"` of them,
+  or a `radiogroup` holding one choice with `:multiple="false"`
   (an operator addition beyond the design spec — see the README).
 - `ContentCard` / `FeatureCard` — an editorial/journal card (media, eyebrow, title, excerpt, meta),
   and an icon tile plus title and body, optionally linked.
@@ -132,14 +138,18 @@ table and Storybook for the full contract of each).
   place, `underline` or `pills`, data-driven (`items`) or built from `Tab`/`TabPanel` children.
 - `Accordion` / `AccordionItem` — a stack of native `<details>`/`<summary>` disclosure rows, single-
   or multiple-open, with an optional link row for a menu entry without children.
+- `Expand`: animates the height of one element shown with `v-if` or `v-show`, such as a block a
+  switch reveals.
 - `Drawer` — a modal side sheet for long content (the cart, filters, quick view from the right;
   the mobile menu from the left), built on the same `useDialog` contract as `Dialog` and sharing
   its modal stack (a `Dialog` may open on top of it — Esc/a backdrop click act only on the topmost).
 - `Tooltip` — a short, non-modal text label naming or describing an icon-only trigger on hover and
   keyboard focus (WCAG 1.4.13: dismissible, hoverable, persistent).
-- `Popover` — a generic non-modal trigger + floating panel for menus, filters and dropdowns (an
-  operator addition beyond the design spec — see the README), built on the same `usePopover`
-  machinery as `Select`'s own popup.
+- `Popover` — a generic non-modal trigger + floating panel for filters, a small form or help text (an operator
+  addition beyond the design spec — see the README), built on the same `usePopover` machinery as
+  `Select`'s own popup. For a list of actions use `Menu`.
+- `Menu` / `MenuItem`: a list of actions on your own button, built on `Popover`, with the arrow
+  keys, `Home` and `End`, and focus back on the button once an item is selected.
 - `Pagination` — numbered page links with previous/next, collapsing to a compact "Page 2 of 12"
   form below 48rem of its own width (a `@container` query, not the viewport); real links with
   `hrefForPage`, or buttons emitting `update:page` without it.

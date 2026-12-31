@@ -1,6 +1,16 @@
 <script setup lang="ts">
-import { computed, inject, ref, useSlots, watch, watchEffect } from 'vue';
+import {
+  computed,
+  inject,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useSlots,
+  watch,
+  watchEffect,
+} from 'vue';
 import { useMessages } from '../../composables/useMessages';
+import { SELECTED_FORCED_COLORS } from '../../utils/forcedColors';
 import { TAG_FILL, TAG_SHAPE, tagPadding } from '../../utils/tagRecipe';
 import Avatar from '../avatar/Avatar.vue';
 import { CHIP_GROUP_KEY } from './context';
@@ -105,14 +115,38 @@ const isFocusableRoot = computed(() => props.removable && !effectiveDisabled.val
 
 const rootTag = computed(() => (isInteractiveRoot.value ? 'button' : 'span'));
 
+/** Set when this chip is a radio: a selectable member of a one-choice group. */
+const radio = computed(() =>
+  isInteractiveRoot.value && inGroup.value ? group?.value.radio : undefined
+);
+
 /** Only a real button's toggle state takes `aria-pressed` — `<a>` has none, and neither does a
  *  plain `<span>`; see `Button.vue`'s own `ariaPressed` for the same rule on the link form. */
 const ariaPressed = computed(() =>
-  isInteractiveRoot.value ? String(effectiveSelected.value) : undefined
+  isInteractiveRoot.value && !radio.value ? String(effectiveSelected.value) : undefined
 );
+
+const tabindex = computed(() => {
+  if (isFocusableRoot.value) return '0';
+  const tabStop = radio.value?.tabStop();
+  if (tabStop === undefined) return undefined;
+  return tabStop === props.value ? '0' : '-1';
+});
+
+const el = ref<HTMLElement | null>(null);
+let unregister: (() => void) | undefined;
+onMounted(() => {
+  unregister = group?.value.register?.({
+    value: () => props.value as string,
+    el: () => el.value as HTMLElement,
+    enabled: () => radio.value !== undefined && !effectiveDisabled.value,
+  });
+});
+onBeforeUnmount(() => unregister?.());
 
 function toggle(): void {
   if (effectiveDisabled.value) return;
+  if (radio.value?.required && effectiveSelected.value) return;
   const next = !effectiveSelected.value;
   if (inGroup.value) {
     group?.value.toggle(props.value as string);
@@ -225,6 +259,9 @@ const HOVER_SELECTED =
 const HOVER_BASE =
   'eldra:hover:bg-[color-mix(in_oklab,var(--eldra-color-surface-strong),var(--eldra-color-text)_6%)]';
 
+/** With a hover of its own, or `HOVER_SELECTED` would show through. */
+const FORCED_COLORS_SELECTED = [SELECTED_FORCED_COLORS, 'eldra:forced-colors:hover:bg-[Highlight]'];
+
 const fillClass = computed(() => {
   if (effectiveDisabled.value) return FILL_DISABLED;
   const base = effectiveSelected.value ? FILL_SELECTED : TAG_FILL;
@@ -247,6 +284,7 @@ const rootClass = computed(() => [
   SHAPE[props.size],
   padding(props.size, props.removable),
   fillClass.value,
+  isInteractiveRoot.value && effectiveSelected.value && FORCED_COLORS_SELECTED,
   interactionClass.value,
   'eldra:whitespace-nowrap eldra:max-w-full',
 ]);
@@ -306,14 +344,17 @@ const removeButtonClass = computed(() => [
 <template>
   <component
     :is="rootTag"
+    ref="el"
     data-eldra-ui
     :data-eldra-scope="eldra.scope"
     data-part="root"
     :class="rootClass"
     :type="isInteractiveRoot ? 'button' : undefined"
     :disabled="isInteractiveRoot ? effectiveDisabled || undefined : undefined"
-    :tabindex="isFocusableRoot ? '0' : undefined"
+    :role="radio ? 'radio' : undefined"
+    :tabindex="tabindex"
     :aria-pressed="ariaPressed"
+    :aria-checked="radio ? effectiveSelected : undefined"
     :aria-disabled="!isInteractiveRoot && effectiveDisabled ? 'true' : undefined"
     @click="onRootClick"
     @keydown="onRemoveKey"

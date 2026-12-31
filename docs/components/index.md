@@ -49,15 +49,16 @@ ones you want to change:
 
 ## All components
 
-- [Actions and forms](actions-and-forms.md): buttons, links, text fields, checkboxes, switches,
-  sliders and form layout.
+- [Actions and forms](actions-and-forms.md): buttons, links, text fields, checkboxes, segmented
+  controls, switches, sliders and form layout.
 - [Selection and search](selection-and-search.md): selects, autocomplete, search, chips, variant
   and currency pickers, filters.
 - [Display and commerce](display-and-commerce.md): badges, prices, ratings, product and content
-  cards, images, avatars, icons, loading states.
-- [Navigation](navigation.md): breadcrumbs, menus, tabs, accordions, pagination, steps, carousels.
-- [Overlays and feedback](overlays-and-feedback.md): dialogs, drawers, popovers, tooltips, toasts,
-  notices, lightboxes and layout helpers.
+  cards, images, avatars, icons, loading states, progress bars.
+- [Navigation](navigation.md): breadcrumbs, menus, tabs, accordions, expanding areas,
+  pagination, steps, carousels.
+- [Overlays and feedback](overlays-and-feedback.md): dialogs, drawers, popovers, action menus,
+  tooltips, toasts, notices, lightboxes and layout helpers.
 
 For every prop, slot and style hook, see the [UI reference](../ui.md) and the package's
 [README](../../packages/ui/README.md).
