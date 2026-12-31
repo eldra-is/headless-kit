@@ -1,0 +1,2974 @@
+{
+  "formatVersion": 1,
+  "templates": [
+    {
+      "routePattern": "/products/:slug",
+      "schemaApiId": "catalog:product",
+      "title": "Product",
+      "blocks": [
+        {
+          "id": "product-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "fromProduct": true,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "product-detail",
+          "apiId": "product-detail",
+          "data": {
+            "variant": "gallery-left",
+            "showRating": false,
+            "showQuantity": true,
+            "showWishlist": true,
+            "lowStockThreshold": "3",
+            "perks": [
+              {
+                "icon": "truck",
+                "title": {
+                  "en-US": "Quick delivery",
+                  "is-IS": "Stuttur afhendingartími"
+                },
+                "text": {
+                  "en-US": "sent in 1 to 3 days",
+                  "is-IS": "sent innan 1 til 3 daga"
+                }
+              },
+              {
+                "icon": "building-store",
+                "title": {
+                  "en-US": "Collect for free",
+                  "is-IS": "Sæktu frítt"
+                },
+                "text": {
+                  "en-US": "from 14 Harbour Street, Northwind Bay",
+                  "is-IS": "á 14 Harbour Street, Northwind Bay"
+                }
+              },
+              {
+                "icon": "arrow-back-up",
+                "title": {
+                  "en-US": "30 days to return",
+                  "is-IS": "30 daga skilaréttur"
+                },
+                "text": {
+                  "en-US": "on unused items",
+                  "is-IS": "á ónotuðum vörum"
+                }
+              }
+            ],
+            "tabs": [
+              {
+                "label": {
+                  "en-US": "Care",
+                  "is-IS": "Umhirða"
+                },
+                "body": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "bulletList",
+                        "content": [
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Stoneware: goes in the dishwasher and the microwave"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Wool: wash cool or by hand, and dry flat"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Wood: wipe with a damp cloth and rub with oil now and then"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "bulletList",
+                        "content": [
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Steinleir: þolir uppþvottavél og örbylgjuofn"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Ull: þvoið á lágum hita eða í höndunum og þurrkið liggjandi"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Viður: strjúkið af með rökum klút og berið olíu á af og til"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Delivery and returns",
+                  "is-IS": "Afhending og skil"
+                },
+                "body": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "bulletList",
+                        "content": [
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "The delivery cost is shown before you pay"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Send unused items back within 30 days for a full refund"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "bulletList",
+                        "content": [
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Sendingarkostnaður birtist áður en þú greiðir"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "listItem",
+                            "content": [
+                              {
+                                "type": "paragraph",
+                                "content": [
+                                  {
+                                    "type": "text",
+                                    "text": "Skilaðu ónotuðum vörum innan 30 daga og fáðu fulla endurgreiðslu"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "stickyBar": true,
+            "showCategory": false
+          }
+        },
+        {
+          "id": "product-related",
+          "apiId": "product-carousel",
+          "data": {
+            "heading": {
+              "en-US": "Goes well with",
+              "is-IS": "Passar vel með"
+            },
+            "variant": "related",
+            "limit": "4",
+            "showSwatches": true,
+            "background": "surface",
+            "layout": "grid",
+            "quickAdd": true
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "product-breadcrumbs",
+              "type": "block",
+              "entryId": "product-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "product-detail",
+              "type": "block",
+              "entryId": "product-detail"
+            },
+            {
+              "id": "product-related",
+              "type": "block",
+              "entryId": "product-related"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "variant": "image",
+            "showCount": true,
+            "showBreadcrumb": false,
+            "trail": [],
+            "subcollections": []
+          }
+        },
+        {
+          "id": "collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "variant": "filter-bar",
+            "columns": "4",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "featured"
+              },
+              {
+                "option": "best-selling"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              },
+              {
+                "option": "newest"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ],
+            "showColumnSelect": false,
+            "emptyText": {
+              "en-US": "Try removing a filter or widening the price range.",
+              "is-IS": "Prófaðu að fjarlægja síu eða víkka verðbilið."
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-breadcrumbs",
+              "type": "block",
+              "entryId": "collection-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "collection-header",
+              "type": "block",
+              "entryId": "collection-header",
+              "templates": {
+                "title": "{{ title }}"
+              }
+            },
+            {
+              "id": "collection-grid",
+              "type": "block",
+              "entryId": "collection-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Category",
+      "blocks": [
+        {
+          "id": "category-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "fromProduct": false,
+            "fromCategory": true,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "category-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "category",
+            "variant": "image",
+            "showCount": false,
+            "showBreadcrumb": false,
+            "trail": [],
+            "subcollections": []
+          }
+        },
+        {
+          "id": "category-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "category",
+            "variant": "filter-bar",
+            "columns": "4",
+            "pageSize": "12",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "featured"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              },
+              {
+                "option": "newest"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "collection"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ],
+            "showColumnSelect": false,
+            "emptyText": {
+              "en-US": "Try removing a filter or widening the price range.",
+              "is-IS": "Prófaðu að fjarlægja síu eða víkka verðbilið."
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-breadcrumbs",
+              "type": "block",
+              "entryId": "category-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "category-header",
+              "type": "block",
+              "entryId": "category-header",
+              "templates": {
+                "title": "{{ title }}"
+              }
+            },
+            {
+              "id": "category-grid",
+              "type": "block",
+              "entryId": "category-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Home",
+      "blocks": [
+        {
+          "id": "home-hero",
+          "apiId": "hero",
+          "data": {
+            "variant": "card",
+            "eyebrow": {
+              "en-US": "New this season",
+              "is-IS": "Nýtt á þessu tímabili"
+            },
+            "heading": {
+              "en-US": "Made slowly, used daily",
+              "is-IS": "Gert í rólegheitum, notað daglega"
+            },
+            "subheading": {
+              "en-US": "Stoneware, knitwear and kitchen goods from small workshops, chosen to be used every day and kept for years.",
+              "is-IS": "Steinleir, prjónavörur og eldhúsvörur frá litlum verkstæðum, valdar til daglegrar notkunar og til að endast í mörg ár."
+            },
+            "primaryCtaLabel": {
+              "en-US": "Shop new arrivals",
+              "is-IS": "Skoða nýjar vörur"
+            },
+            "primaryCtaHref": "/collections/demo-winter-edit",
+            "secondaryCtaLabel": {
+              "en-US": "Our story",
+              "is-IS": "Sagan okkar"
+            },
+            "secondaryCtaHref": "/about",
+            "spacing": "md",
+            "image": {
+              "assetId": "demo-photo:hero"
+            }
+          }
+        },
+        {
+          "id": "home-trust-strip",
+          "apiId": "trust-strip",
+          "data": {
+            "variant": "numbered",
+            "items": [
+              {
+                "icon": "needle-thread",
+                "title": {
+                  "en-US": "Made by people we know",
+                  "is-IS": "Gert af fólki sem við þekkjum"
+                },
+                "text": {
+                  "en-US": "Every piece comes from a small workshop.",
+                  "is-IS": "Hver munur kemur frá litlu verkstæði."
+                }
+              },
+              {
+                "icon": "truck",
+                "title": {
+                  "en-US": "Quick delivery",
+                  "is-IS": "Stuttur afhendingartími"
+                },
+                "text": {
+                  "en-US": "Sent in 1 to 3 days, or collect from the shop.",
+                  "is-IS": "Sent innan 1 til 3 daga, eða sótt í verslunina."
+                }
+              },
+              {
+                "icon": "arrow-back-up",
+                "title": {
+                  "en-US": "30 days to change your mind",
+                  "is-IS": "30 dagar til að skipta um skoðun"
+                },
+                "text": {
+                  "en-US": "Unused items back for a full refund.",
+                  "is-IS": "Ónotaðar vörur fást endurgreiddar að fullu."
+                }
+              }
+            ],
+            "mobileLayout": "grid",
+            "showPayments": false,
+            "background": "none"
+          }
+        },
+        {
+          "id": "home-categories",
+          "apiId": "feature-grid",
+          "data": {
+            "variant": "arched",
+            "heading": {
+              "en-US": "Shop by category",
+              "is-IS": "Verslaðu eftir flokkum"
+            },
+            "headLinkLabel": {
+              "en-US": "All products",
+              "is-IS": "Allar vörur"
+            },
+            "headLinkHref": "/products",
+            "columns": "3",
+            "mediaType": "image",
+            "items": [
+              {
+                "image": {
+                  "assetId": "demo-photo:terracotta"
+                },
+                "title": {
+                  "en-US": "Ceramics",
+                  "is-IS": "Keramík"
+                },
+                "text": {
+                  "en-US": "Mugs, plates and pots",
+                  "is-IS": "Krúsir, diskar og pottar"
+                },
+                "href": "/categories/demo-ceramics"
+              },
+              {
+                "image": {
+                  "assetId": "demo-photo:yarn"
+                },
+                "title": {
+                  "en-US": "Knitwear",
+                  "is-IS": "Prjónavörur"
+                },
+                "text": {
+                  "en-US": "Sweaters and throws",
+                  "is-IS": "Peysur og teppi"
+                },
+                "href": "/categories/demo-knitwear"
+              },
+              {
+                "image": {
+                  "assetId": "demo-photo:kitchen"
+                },
+                "title": {
+                  "en-US": "Kitchen",
+                  "is-IS": "Eldhús"
+                },
+                "text": {
+                  "en-US": "Bowls, cups and plates",
+                  "is-IS": "Skálar, bollar og diskar"
+                },
+                "href": "/categories/demo-kitchen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-product-carousel",
+          "apiId": "product-carousel",
+          "data": {
+            "eyebrow": {
+              "en-US": "Just in",
+              "is-IS": "Nýkomið"
+            },
+            "heading": {
+              "en-US": "New arrivals",
+              "is-IS": "Nýjar vörur"
+            },
+            "variant": "collection",
+            "sourceCollection": {
+              "_type": "collection",
+              "slug": "demo-winter-edit"
+            },
+            "layout": "grid",
+            "limit": "8",
+            "quickAdd": true,
+            "filters": [
+              {
+                "label": {
+                  "en-US": "Ceramics",
+                  "is-IS": "Keramík"
+                },
+                "category": "demo-ceramics"
+              },
+              {
+                "label": {
+                  "en-US": "Knitwear",
+                  "is-IS": "Prjónavörur"
+                },
+                "category": "demo-knitwear"
+              },
+              {
+                "label": {
+                  "en-US": "Kitchen",
+                  "is-IS": "Eldhús"
+                },
+                "category": "demo-kitchen"
+              }
+            ],
+            "showSwatches": true,
+            "background": "none"
+          }
+        },
+        {
+          "id": "home-split-content",
+          "apiId": "split-content",
+          "data": {
+            "startWith": "image-left",
+            "background": "surface",
+            "rows": [
+              {
+                "image": {
+                  "assetId": "demo-photo:wheel"
+                },
+                "eyebrow": {
+                  "en-US": "The makers",
+                  "is-IS": "Handverksfólkið"
+                },
+                "heading": {
+                  "en-US": "We know who made it",
+                  "is-IS": "Við vitum hver bjó það til"
+                },
+                "text": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "We visit every workshop we buy from, and we keep the pieces that are a pleasure to use."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Við heimsækjum öll verkstæði sem við kaupum af og veljum það sem er gott að nota."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "linkLabel": {
+                  "en-US": "Read our story",
+                  "is-IS": "Lestu söguna okkar"
+                },
+                "href": "/about"
+              },
+              {
+                "image": {
+                  "assetId": "demo-photo:coffee-table"
+                },
+                "eyebrow": {
+                  "en-US": "From the journal",
+                  "is-IS": "Úr dagbókinni"
+                },
+                "heading": {
+                  "en-US": "Five small rituals for a slower morning coffee",
+                  "is-IS": "Fimm litlar venjur fyrir rólegri morgunkaffibolla"
+                },
+                "text": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Small habits that make the first ten minutes of the day your own."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Litlar venjur sem gera fyrstu tíu mínútur dagsins að þínum."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "linkLabel": {
+                  "en-US": "Read the article",
+                  "is-IS": "Lesa greinina"
+                },
+                "href": "/slower-morning-coffee"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-newsletter",
+          "apiId": "newsletter",
+          "data": {
+            "variant": "split",
+            "heading": {
+              "en-US": "Letters from the shop",
+              "is-IS": "Bréf frá versluninni"
+            },
+            "text": {
+              "en-US": "New pieces and restocks, once a month.",
+              "is-IS": "Nýjar vörur og það sem er komið aftur, einu sinni í mánuði."
+            },
+            "consent": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Unsubscribe at any time."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú getur afskráð þig hvenær sem er."
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "requireConsentCheckbox": false,
+            "helpHeading": {
+              "en-US": "Questions before you buy?",
+              "is-IS": "Spurningar áður en þú kaupir?"
+            },
+            "helpText": {
+              "en-US": "Sizes, glazes, gift ideas: we know every piece in the shop.",
+              "is-IS": "Stærðir, glerungar, gjafahugmyndir: við þekkjum hvern hlut í versluninni."
+            },
+            "contacts": [
+              {
+                "icon": "phone",
+                "label": {
+                  "en-US": "555 0142",
+                  "is-IS": "555 0142"
+                },
+                "href": "tel:5550142"
+              },
+              {
+                "icon": "mail",
+                "label": {
+                  "en-US": "hello@northwind.example",
+                  "is-IS": "hello@northwind.example"
+                },
+                "href": "mailto:hello@northwind.example"
+              },
+              {
+                "icon": "map-pin",
+                "label": {
+                  "en-US": "14 Harbour Street, Northwind Bay",
+                  "is-IS": "14 Harbour Street, Northwind Bay"
+                }
+              }
+            ],
+            "sectionBackground": "none"
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-hero",
+              "type": "block",
+              "entryId": "home-hero"
+            },
+            {
+              "id": "home-trust-strip",
+              "type": "block",
+              "entryId": "home-trust-strip"
+            },
+            {
+              "id": "home-categories",
+              "type": "block",
+              "entryId": "home-categories"
+            },
+            {
+              "id": "home-product-carousel",
+              "type": "block",
+              "entryId": "home-product-carousel"
+            },
+            {
+              "id": "home-split-content",
+              "type": "block",
+              "entryId": "home-split-content"
+            },
+            {
+              "id": "home-newsletter",
+              "type": "block",
+              "entryId": "home-newsletter"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "variant": "default",
+        "brandText": {
+          "en-US": "Northwind Goods",
+          "is-IS": "Northwind Goods"
+        },
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/products",
+              "label": "Shop",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/products",
+                  "label": "All products"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-winter-edit",
+                  "label": "The winter edit"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-best-sellers",
+                  "label": "Best sellers"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-gifts",
+                  "label": "Gifts"
+                }
+              ]
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/products",
+              "label": "Verslun",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/products",
+                  "label": "Allar vörur"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-winter-edit",
+                  "label": "Vetrarúrvalið"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-best-sellers",
+                  "label": "Vinsælast"
+                },
+                {
+                  "kind": "url",
+                  "url": "/collections/demo-gifts",
+                  "label": "Gjafir"
+                }
+              ]
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-ceramics",
+              "label": "Ceramics"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-ceramics",
+              "label": "Keramík"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-knitwear",
+              "label": "Knitwear"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-knitwear",
+              "label": "Prjónavörur"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-kitchen",
+              "label": "Kitchen"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-kitchen",
+              "label": "Eldhús"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/about",
+              "label": "About us"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/about",
+              "label": "Um okkur"
+            }
+          }
+        ],
+        "drawerLayout": "accordion",
+        "account": {
+          "en-US": {
+            "kind": "url",
+            "url": "/account",
+            "label": "Account"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/account",
+            "label": "Mínar síður"
+          }
+        },
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false,
+        "infoItems": [
+          {
+            "text": {
+              "en-US": "Delivered in 1 to 3 days",
+              "is-IS": "Afhent innan 1 til 3 daga"
+            },
+            "icon": "truck",
+            "placement": "start"
+          },
+          {
+            "text": {
+              "en-US": "30 days to return",
+              "is-IS": "30 daga skilaréttur"
+            },
+            "icon": "arrow-back-up",
+            "placement": "start"
+          },
+          {
+            "text": {
+              "en-US": "Help",
+              "is-IS": "Hjálp"
+            },
+            "href": "/help",
+            "placement": "end"
+          },
+          {
+            "text": {
+              "en-US": "Contact us",
+              "is-IS": "Hafðu samband"
+            },
+            "href": "/contact",
+            "placement": "end"
+          }
+        ]
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": {
+          "en-US": "Northwind Goods",
+          "is-IS": "Northwind Goods"
+        },
+        "groups": [
+          {
+            "en-US": {
+              "kind": "none",
+              "label": "Shop",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/products",
+                  "label": "All products"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-ceramics",
+                  "label": "Ceramics"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-knitwear",
+                  "label": "Knitwear"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-kitchen",
+                  "label": "Kitchen"
+                }
+              ]
+            },
+            "is-IS": {
+              "kind": "none",
+              "label": "Verslun",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/products",
+                  "label": "Allar vörur"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-ceramics",
+                  "label": "Keramík"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-knitwear",
+                  "label": "Prjónavörur"
+                },
+                {
+                  "kind": "url",
+                  "url": "/categories/demo-kitchen",
+                  "label": "Eldhús"
+                }
+              ]
+            }
+          },
+          {
+            "en-US": {
+              "kind": "none",
+              "label": "Help",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/help",
+                  "label": "Questions and answers"
+                },
+                {
+                  "kind": "url",
+                  "url": "/delivery-and-returns",
+                  "label": "Delivery and returns"
+                },
+                {
+                  "kind": "url",
+                  "url": "/contact",
+                  "label": "Contact us"
+                }
+              ]
+            },
+            "is-IS": {
+              "kind": "none",
+              "label": "Hjálp",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/help",
+                  "label": "Spurningar og svör"
+                },
+                {
+                  "kind": "url",
+                  "url": "/delivery-and-returns",
+                  "label": "Afhending og skil"
+                },
+                {
+                  "kind": "url",
+                  "url": "/contact",
+                  "label": "Hafðu samband"
+                }
+              ]
+            }
+          },
+          {
+            "en-US": {
+              "kind": "none",
+              "label": "About us",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/about",
+                  "label": "Our story"
+                },
+                {
+                  "kind": "url",
+                  "url": "/slower-morning-coffee",
+                  "label": "Five small coffee rituals"
+                }
+              ]
+            },
+            "is-IS": {
+              "kind": "none",
+              "label": "Um okkur",
+              "children": [
+                {
+                  "kind": "url",
+                  "url": "/about",
+                  "label": "Sagan okkar"
+                },
+                {
+                  "kind": "url",
+                  "url": "/slower-morning-coffee",
+                  "label": "Fimm litlar kaffivenjur"
+                }
+              ]
+            }
+          }
+        ],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": {
+          "en-US": "Letters from the workshop",
+          "is-IS": "Bréf frá verkstæðinu"
+        },
+        "newsletterText": {
+          "en-US": "New pieces, maker stories and the occasional early sale. Once a month.",
+          "is-IS": "Nýjar vörur, sögur af handverksfólki og stöku útsala á undan öðrum. Einu sinni í mánuði."
+        },
+        "social": [],
+        "legalText": {
+          "en-US": "© 2026 Northwind Goods",
+          "is-IS": "© 2026 Northwind Goods"
+        },
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true,
+        "description": "",
+        "address": {
+          "en-US": "14 Harbour Street, Northwind Bay",
+          "is-IS": "14 Harbour Street, Northwind Bay"
+        },
+        "phone": "555 0142",
+        "email": "hello@northwind.example",
+        "hours": {
+          "en-US": "Open Mon to Fri 10:00 - 18:00, Sat 10:00 - 16:00",
+          "is-IS": "Opið mán. til fös. 10:00 - 18:00, lau. 10:00 - 16:00"
+        }
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "cart",
+      "title": "Your cart",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Your cart",
+              "is-IS": "Karfan þín"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "cart",
+          "data": {
+            "variant": "page",
+            "emptyLinkHref": "/"
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "heading": {
+              "en-US": "Recently viewed",
+              "is-IS": "Nýlega skoðað"
+            },
+            "variant": "recently-viewed",
+            "limit": "8",
+            "showSwatches": true,
+            "background": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "wishlist",
+      "title": "Your wishlist",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Your wishlist",
+              "is-IS": "Óskalistinn þinn"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "wishlist",
+          "data": {
+            "emptyLink": {
+              "kind": "url",
+              "url": "/"
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "heading": {
+              "en-US": "Recently viewed",
+              "is-IS": "Nýlega skoðað"
+            },
+            "variant": "recently-viewed",
+            "limit": "8",
+            "showSwatches": true,
+            "background": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Search",
+              "is-IS": "Leit"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "search",
+          "data": {
+            "variant": "results-page"
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "heading": {
+              "en-US": "Recently viewed",
+              "is-IS": "Nýlega skoðað"
+            },
+            "variant": "recently-viewed",
+            "limit": "8",
+            "showSwatches": true,
+            "background": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "products",
+      "title": "All products",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "All products",
+              "is-IS": "Allar vörur"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "collection-header",
+          "data": {
+            "variant": "text-only",
+            "title": {
+              "en-US": "All products",
+              "is-IS": "Allar vörur"
+            },
+            "showCount": false,
+            "showBreadcrumb": false,
+            "trail": [],
+            "subcollections": []
+          }
+        },
+        {
+          "type": "collection-grid",
+          "data": {
+            "scope": "catalogue",
+            "variant": "sidebar",
+            "columns": "3",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "best-selling"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "collection"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ],
+            "showColumnSelect": true,
+            "emptyText": {
+              "en-US": "Try removing a filter or widening the price range.",
+              "is-IS": "Prófaðu að fjarlægja síu eða víkka verðbilið."
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "heading": {
+              "en-US": "Recently viewed",
+              "is-IS": "Nýlega skoðað"
+            },
+            "variant": "recently-viewed",
+            "limit": "8",
+            "showSwatches": true,
+            "background": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "returnTo": "/account",
+            "showCreateAccountNote": false
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "Your account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-orders",
+      "title": "Your orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-order",
+      "title": "Order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Your addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-data",
+      "title": "Your saved details",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "about",
+      "title": "About us",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "About us",
+              "is-IS": "Um okkur"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "hero",
+          "data": {
+            "variant": "centered",
+            "heading": {
+              "en-US": "About us",
+              "is-IS": "Um okkur"
+            },
+            "spacing": "sm"
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "heading": {
+              "en-US": "Made slowly, used daily",
+              "is-IS": "Gert í rólegheitum, notað daglega"
+            },
+            "alignment": "left",
+            "container": "content",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Northwind Goods is a small shop for stoneware, knitwear and kitchen goods. We started with one shelf of mugs, and we still choose every piece ourselves."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We buy in small runs, pay the makers up front and sell only what is easy to look after and easy to mend."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Northwind Goods er lítil verslun með steinleir, prjónavörur og eldhúsvörur. Við byrjuðum með eina hillu af krúsum og veljum enn hvern hlut sjálf."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við kaupum í smáum upplögum, greiðum handverksfólkinu fyrir fram og seljum aðeins það sem er auðvelt að hirða um og gera við."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "split-content",
+          "data": {
+            "startWith": "image-right",
+            "background": "surface",
+            "rows": [
+              {
+                "image": {
+                  "assetId": "demo-photo:clay-hands"
+                },
+                "eyebrow": {
+                  "en-US": "Harbour Pottery",
+                  "is-IS": "Harbour Pottery"
+                },
+                "heading": {
+                  "en-US": "Stoneware, thrown and glazed by hand",
+                  "is-IS": "Steinleir, renndur og glerjaður í höndunum"
+                },
+                "text": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "The clay is mixed in the morning and thrown before noon. Each piece is fired twice, so it stands up to years of daily use."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Leirinn er blandaður að morgni og renndur fyrir hádegi. Hver munur er brenndur tvisvar og þolir því daglega notkun árum saman."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "linkLabel": {
+                  "en-US": "See the ceramics",
+                  "is-IS": "Skoða keramík"
+                },
+                "href": "/categories/demo-ceramics"
+              },
+              {
+                "image": {
+                  "assetId": "demo-photo:yarn-tools"
+                },
+                "eyebrow": {
+                  "en-US": "Fell & Fleece",
+                  "is-IS": "Fell & Fleece"
+                },
+                "heading": {
+                  "en-US": "Knitwear from their own flock",
+                  "is-IS": "Prjónavörur úr ull af eigin fé"
+                },
+                "text": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "The wool is shorn, spun and knitted within the same valley, in colours that suit most things you already own."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Rúningur, spuni og prjón fer allt fram í sama dalnum, í litum sem passa við flest sem þú átt nú þegar."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "linkLabel": {
+                  "en-US": "See the knitwear",
+                  "is-IS": "Skoða prjónavörur"
+                },
+                "href": "/categories/demo-knitwear"
+              }
+            ]
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "help",
+      "title": "Help",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Help",
+              "is-IS": "Hjálp"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "hero",
+          "data": {
+            "variant": "centered",
+            "heading": {
+              "en-US": "Help",
+              "is-IS": "Hjálp"
+            },
+            "spacing": "sm"
+          }
+        },
+        {
+          "type": "faq",
+          "data": {
+            "variant": "one-column",
+            "heading": {
+              "en-US": "Questions and answers",
+              "is-IS": "Spurningar og svör"
+            },
+            "intro": {
+              "en-US": "Delivery, returns and looking after the things you buy from us.",
+              "is-IS": "Afhending, skil og umhirða þess sem þú kaupir hjá okkur."
+            },
+            "exclusive": true,
+            "items": [
+              {
+                "question": {
+                  "en-US": "How long does delivery take?",
+                  "is-IS": "Hvað tekur afhending langan tíma?"
+                },
+                "answer": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "We send most orders within 1 to 3 working days, and we email you as soon as yours is on its way."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Við sendum flestar pantanir innan 1 til 3 virkra daga og látum þig vita í tölvupósti um leið og þín er lögð af stað."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "open": true
+              },
+              {
+                "question": {
+                  "en-US": "Can I return something?",
+                  "is-IS": "Get ég skilað vöru?"
+                },
+                "answer": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Yes. You have 30 days to send back anything unused, and we refund it in full."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Já. Þú hefur 30 daga til að skila því sem er ónotað og við endurgreiðum það að fullu."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "question": {
+                  "en-US": "Why does my mug look different from the photo?",
+                  "is-IS": "Af hverju er krúsin mín ekki alveg eins og á myndinni?"
+                },
+                "answer": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Every piece is glazed by hand and fired in small batches, so the colour varies a little from one to the next."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Hver munur er glerjaður í höndunum og brenndur í smáum upplögum, svo liturinn er örlítið breytilegur á milli muna."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "question": {
+                  "en-US": "How should I wash wool?",
+                  "is-IS": "Hvernig á ég að þvo ull?"
+                },
+                "answer": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Air it more and wash it less. When it needs a wash, use cool water and a wool detergent, press the water out in a towel and dry it flat."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Viðraðu meira og þvoðu minna. Þegar þarf að þvo skaltu nota kalt vatn og ullarsápu, þrýsta vatninu úr í handklæði og þurrka flíkina liggjandi."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "question": {
+                  "en-US": "Do the ceramics go in the dishwasher?",
+                  "is-IS": "Má setja keramíkina í uppþvottavél?"
+                },
+                "answer": {
+                  "en-US": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Yes, all our stoneware goes in the dishwasher and the microwave. Terracotta pots do not."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "is-IS": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Já, allur steinleirinn okkar þolir uppþvottavél og örbylgjuofn. Terrakottapottarnir gera það ekki."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "contactText": {
+              "en-US": "Still wondering about something?",
+              "is-IS": "Ertu enn að velta einhverju fyrir þér?"
+            },
+            "contactLinkLabel": {
+              "en-US": "Contact us",
+              "is-IS": "Hafðu samband"
+            },
+            "contactLinkHref": "/contact",
+            "sectionBackground": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-and-returns",
+      "title": "Delivery and returns",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Delivery and returns",
+              "is-IS": "Afhending og skil"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "hero",
+          "data": {
+            "variant": "centered",
+            "heading": {
+              "en-US": "Delivery and returns",
+              "is-IS": "Afhending og skil"
+            },
+            "spacing": "sm"
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "heading": {
+              "en-US": "How it works",
+              "is-IS": "Svona gengur þetta fyrir sig"
+            },
+            "alignment": "left",
+            "container": "content",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Delivery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We send orders within 1 to 3 working days. You see what delivery costs before you pay, and you can collect your order from the shop for free."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Returns"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Changed your mind? You have 30 days from the day your order arrives."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "The item is unused and in its packaging"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Send it back to us or bring it to the shop"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "We refund you when we have received it"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Something broken?"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Send us a photo within a week, and we send you a new one or refund you, whichever you prefer."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Afhending"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við sendum pantanir innan 1 til 3 virkra daga. Þú sérð hvað sendingin kostar áður en þú greiðir og getur líka sótt pöntunina frítt í verslunina."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Skil"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Skiptirðu um skoðun? Þú hefur 30 daga frá því að pöntunin berst þér."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Varan er ónotuð og í umbúðunum"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Sendu hana til okkar eða komdu með hana í verslunina"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Við endurgreiðum þér þegar varan er komin til okkar"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Er eitthvað brotið?"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Sendu okkur mynd innan viku og við sendum þér nýja vöru eða endurgreiðum, hvort sem þú vilt heldur."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "title": "Contact us",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Contact us",
+              "is-IS": "Hafðu samband"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "hero",
+          "data": {
+            "variant": "centered",
+            "heading": {
+              "en-US": "Contact us",
+              "is-IS": "Hafðu samband"
+            },
+            "spacing": "sm"
+          }
+        },
+        {
+          "type": "contact",
+          "data": {
+            "variant": "split",
+            "heading": {
+              "en-US": "How to reach us",
+              "is-IS": "Svona nærðu í okkur"
+            },
+            "hideHeading": false,
+            "intro": {
+              "en-US": "Ask about an order, a size or which glaze to choose. We are happy to help.",
+              "is-IS": "Spurðu um pöntun, stærð eða hvaða glerung þú átt að velja. Við hjálpum með ánægju."
+            },
+            "address": {
+              "en-US": "14 Harbour Street\nNorthwind Bay",
+              "is-IS": "14 Harbour Street\nNorthwind Bay"
+            },
+            "hours": [
+              {
+                "days": {
+                  "en-US": "Mon to Fri",
+                  "is-IS": "Mán. til fös."
+                },
+                "time": {
+                  "en-US": "10:00 - 18:00",
+                  "is-IS": "10:00 - 18:00"
+                }
+              },
+              {
+                "days": {
+                  "en-US": "Saturday",
+                  "is-IS": "Laugardagur"
+                },
+                "time": {
+                  "en-US": "10:00 - 16:00",
+                  "is-IS": "10:00 - 16:00"
+                }
+              },
+              {
+                "days": {
+                  "en-US": "Sunday",
+                  "is-IS": "Sunnudagur"
+                },
+                "time": {
+                  "en-US": "Closed",
+                  "is-IS": "Lokað"
+                }
+              }
+            ],
+            "phone": "555 0142",
+            "email": "hello@northwind.example",
+            "topics": [
+              {
+                "label": {
+                  "en-US": "My order",
+                  "is-IS": "Pöntunin mín"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Returns",
+                  "is-IS": "Skil"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "A product",
+                  "is-IS": "Vara"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Something else",
+                  "is-IS": "Annað"
+                }
+              }
+            ],
+            "showOrderNumber": true,
+            "successText": {
+              "en-US": "We answer within one working day, usually sooner.",
+              "is-IS": "Við svörum innan eins virks dags, oftast fyrr."
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "slower-morning-coffee",
+      "title": "Five small rituals for a slower morning coffee",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "homeLabel": {
+              "en-US": "Home",
+              "is-IS": "Heim"
+            },
+            "trail": [],
+            "currentTitle": {
+              "en-US": "Five small rituals for a slower morning coffee",
+              "is-IS": "Fimm litlar venjur fyrir rólegri morgunkaffibolla"
+            },
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "type": "article",
+          "data": {
+            "title": {
+              "en-US": "Five small rituals for a slower morning coffee",
+              "is-IS": "Fimm litlar venjur fyrir rólegri morgunkaffibolla"
+            },
+            "dek": {
+              "en-US": "Small habits that make the first ten minutes of the day your own.",
+              "is-IS": "Litlar venjur sem gera fyrstu tíu mínútur dagsins að þínum."
+            },
+            "categoryLabel": {
+              "en-US": "At home",
+              "is-IS": "Heima"
+            },
+            "publishedAt": "2026-11-02T09:00:00Z",
+            "readingTime": {
+              "en-US": "2 min read",
+              "is-IS": "2 mín. lestur"
+            },
+            "coverImage": {
+              "assetId": "demo-photo:coffee-table"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A good morning does not need an early alarm. It needs ten minutes that nobody else has asked for."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Before you brew"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Warm the cup with hot water, so the coffee stays warm for longer"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Grind the beans by hand and enjoy the smell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Leave the phone in another room"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "While you drink"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Sit down, even if it is only for five minutes"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Use the cup you like best"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Wash the cup by hand when you are done. Then the day may begin."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Góður morgunn þarf ekki að byrja eldsnemma. Hann þarf tíu mínútur sem enginn annar hefur beðið um."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Áður en þú hellir upp á"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Hitaðu bollann með heitu vatni, þá helst kaffið lengur heitt"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Malaðu baunirnar í höndunum og njóttu ilmsins"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Skildu símann eftir í öðru herbergi"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Á meðan þú drekkur"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Sestu niður, þó það sé ekki nema í fimm mínútur"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Notaðu bollann sem þér þykir vænst um"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þvoðu bollann í höndunum að lokum. Þá má dagurinn byrja."
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "showByline": false
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    }
+  ],
+  "contentPages": [
+    "about",
+    "help",
+    "delivery-and-returns",
+    "contact",
+    "slower-morning-coffee"
+  ],
+  "pageTitles": {
+    "cart": {
+      "en-US": "Your cart",
+      "is-IS": "Karfan þín"
+    },
+    "wishlist": {
+      "en-US": "Your wishlist",
+      "is-IS": "Óskalistinn þinn"
+    },
+    "search": {
+      "en-US": "Search",
+      "is-IS": "Leit"
+    },
+    "products": {
+      "en-US": "All products",
+      "is-IS": "Allar vörur"
+    },
+    "sign-in": {
+      "en-US": "Sign in",
+      "is-IS": "Innskráning"
+    },
+    "account": {
+      "en-US": "Your account",
+      "is-IS": "Mínar síður"
+    },
+    "account-orders": {
+      "en-US": "Your orders",
+      "is-IS": "Pantanirnar þínar"
+    },
+    "account-order": {
+      "en-US": "Order",
+      "is-IS": "Pöntun"
+    },
+    "account-addresses": {
+      "en-US": "Your addresses",
+      "is-IS": "Heimilisföngin þín"
+    },
+    "account-data": {
+      "en-US": "Your saved details",
+      "is-IS": "Skráðar upplýsingar"
+    },
+    "about": {
+      "en-US": "About us",
+      "is-IS": "Um okkur"
+    },
+    "help": {
+      "en-US": "Help",
+      "is-IS": "Hjálp"
+    },
+    "delivery-and-returns": {
+      "en-US": "Delivery and returns",
+      "is-IS": "Afhending og skil"
+    },
+    "contact": {
+      "en-US": "Contact us",
+      "is-IS": "Hafðu samband"
+    },
+    "slower-morning-coffee": {
+      "en-US": "Five small rituals for a slower morning coffee",
+      "is-IS": "Fimm litlar venjur fyrir rólegri morgunkaffibolla"
+    }
+  }
+}

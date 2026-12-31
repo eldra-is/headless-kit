@@ -411,3 +411,43 @@ describe('checkSeedData — link values', () => {
     ).toEqual([`links[0].children[0]: ${LINK_URL_MESSAGE}`]);
   });
 });
+
+describe('checkSeedData — values keyed by locale', () => {
+  const shop = { kind: 'url', url: '/products', label: 'Shop' };
+  const verslun = { ...shop, label: 'Verslun' };
+  const menu = {
+    fieldId: 'links',
+    type: 'list',
+    metadata: { item: { fieldId: 'link', type: 'link', localized: true } },
+  };
+  const account = { fieldId: 'account', type: 'link', localized: true };
+
+  it('takes one link per locale in a localized field and in a localized list item', () => {
+    const value = { 'en-US': shop, 'is-IS': verslun };
+    expect(errorsFor([menu, account], { links: [value, shop], account: value })).toEqual([]);
+  });
+
+  it('checks each locale and names the one that is wrong', () => {
+    const bad = { 'en-US': shop, 'is-IS': { ...verslun, url: 'javascript:alert(1)' } };
+    expect(errorsFor([menu, account], { links: [bad], account: bad })).toEqual([
+      expect.stringMatching(/^links\[0\]\.is-IS: a link with kind "url"/),
+      expect.stringMatching(/^account\.is-IS: a link with kind "url"/),
+    ]);
+  });
+
+  it('refuses a catalog slug there: Core looks slugs up only outside a locale', () => {
+    const target = { _type: 'collection', slug: 'gifts' };
+    const value = { 'en-US': { kind: 'collection', target }, 'is-IS': verslun };
+    const nested = { 'en-US': { ...shop, children: [{ kind: 'collection', target }] } };
+    expect(errorsFor([menu, account], { links: [value], account: nested })).toEqual([
+      expect.stringMatching(/^links\[0\]\.en-US: .*slug/),
+      expect.stringMatching(/^account\.en-US: .*slug/),
+    ]);
+  });
+
+  it('keeps refusing it in a field that is not localized', () => {
+    expect(errorsFor([{ ...account, localized: false }], { account: { 'en-US': shop } })).toEqual([
+      expect.stringMatching(/^account: link values must be/),
+    ]);
+  });
+});

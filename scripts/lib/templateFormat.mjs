@@ -54,7 +54,17 @@ export function templateErrors(pkg) {
   if (template.demoUrl !== undefined && !/^https:\/\/[^/@\s]+/.test(template.demoUrl)) {
     errors.push('demoUrl must be an https address');
   }
+  if (template.demo !== undefined && !isDemo(template.demo)) {
+    errors.push('demo must say how many products and pages the demo data has');
+  }
   return errors;
+}
+
+function isDemo(demo) {
+  return (
+    Object.keys(demo).sort().join() === 'pages,products' &&
+    Object.values(demo).every((count) => Number.isInteger(count) && count > 0)
+  );
 }
 
 function isListOf(value, pattern, mayBeEmpty = false) {
@@ -108,8 +118,11 @@ export function indexErrors(index, templateNames) {
   ];
 }
 
-/** The package.json a template is published with. */
-export function publishedPackage(pkg, commit) {
+/**
+ * The package.json a template is published with: `eldra.template` also names the kit commit and the
+ * theme's breakpoints.
+ */
+export function publishedPackage(pkg, commit, breakpoints) {
   const { source: _source, ...template } = pkg.eldra.template;
   const { name, version, description, keywords, homepage, bugs, license, repository } = pkg;
   return {
@@ -122,7 +135,7 @@ export function publishedPackage(pkg, commit) {
     license,
     repository,
     publishConfig: pkg.publishConfig,
-    eldra: { template: { ...template, commit } },
+    eldra: { template: { ...template, commit, breakpoints } },
   };
 }
 
@@ -191,20 +204,26 @@ export function buildDependenciesOnly(pkg) {
 }
 
 const WORDS = new Set(['name', 'helpText', 'description', 'placeholder', 'label']);
+/** What a theme starts a site with. A site already running on it gets a new one on its next build. */
+const SEEDS = ['templates', 'templateRoles', 'pageSeeds', 'formSeeds', 'dataTypeSeeds'];
 
 /**
- * What a patch release may not do: it reaches every shop by itself, so no block may come, go or store
- * something else. Words, pictures and starting content may change.
+ * What a patch release may not do: it reaches every shop by itself, so it changes nothing a shop's
+ * content or design is stored against, and starts no page or form. Words an editor reads, a block's
+ * example content and its picture may change. Both are a manifest with the theme's `breakpoints`,
+ * which are in the package's `eldra.template` because a manifest may not have them.
  */
 export function patchRefusals(previous, next) {
-  const shapes = (manifest) =>
-    new Map(
-      manifest.blocks.map(({ apiId, version, fields }) => [
-        apiId,
-        JSON.stringify({ version, fields }, (key, value) => (WORDS.has(key) ? undefined : value)),
-      ])
-    );
-  const [before, after] = [shapes(previous), shapes(next)];
+  return [
+    ...differences(blockShapes(previous), blockShapes(next)),
+    ...differences(tokenIds(previous), tokenIds(next)),
+    ...['breakpoints', ...SEEDS]
+      .filter((part) => canonical(previous[part]) !== canonical(next[part]))
+      .map((part) => `${part} changed`),
+  ];
+}
+
+function differences(before, after) {
   return [
     ...[...before.keys()].filter((id) => !after.has(id)).map((id) => `${id} removed`),
     ...[...after]
@@ -212,3 +231,46 @@ export function patchRefusals(previous, next) {
       .map(([id]) => `${id} ${before.has(id) ? 'changed' : 'added'}`),
   ];
 }
+
+function blockShapes({ blocks }) {
+  return new Map(
+    blocks.map(({ apiId, version, fields, groups, slots, migrations }) => [
+      apiId,
+      canonical({
+        version,
+        fields: withoutWords(fields),
+        groups: withoutWords(groups),
+        slots: withoutWords(slots),
+        // In a migration a `label` is the name of a field.
+        migrations,
+      }),
+    ])
+  );
+}
+
+function tokenIds({ tokens = {} }) {
+  return new Map(
+    Object.entries(tokens).flatMap(([kind, set]) =>
+      typeof set === 'object' && set !== null
+        ? Object.keys(set).map((id) => [`token ${kind}/${id}`, ''])
+        : []
+    )
+  );
+}
+
+const withoutWords = (value) =>
+  value === undefined
+    ? undefined
+    : JSON.parse(JSON.stringify(value, (key, member) => (WORDS.has(key) ? undefined : member)));
+
+/** One text for one value, whatever order its keys were written in. */
+const canonical = (value) =>
+  JSON.stringify(value, (_key, member) =>
+    typeof member === 'object' && member !== null && !Array.isArray(member)
+      ? Object.fromEntries(Object.entries(member).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : member
+  );
+
+export const refusedPatch = (version, previous, refusals) =>
+  `${version} is a patch, which reaches every shop by itself, but since ${previous}: ` +
+  `${refusals.join(', ')}. Release a minor version (type the commit \`feat\`).`;

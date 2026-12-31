@@ -81,17 +81,32 @@ for both and builds shops from them, so a release here is a release to merchants
   made from (Northwind is `examples/starter-nuxt`) and is not published. `scripts/check-templates.mjs`
   (in `lint:check`) holds it to the form; `scripts/lib/templateFormat.mjs` is that form, and it
   mirrors web-studio-core `pkg/templatepkg` and site-deploy-worker `src/build/template.ts`: change
-  them together.
+  them together. Packages are read from npm by `packages/theme-cli/src/templatePackage.mjs`, for the
+  release check and for `eldra-theme init --template`.
 - `scripts/pack-template.mjs` makes the package: `package.json` with the kit commit, `picture.webp`
-  (at most 60 KB), `manifest.json` and `theme.tar.gz`, the theme as a project of its own with a
+  (at most 60 KB), `manifest.json`, `demo/` and `theme.tar.gz`, the theme as a project of its own with a
   lockfile. It builds what it packed before `publish.yml` publishes it. `--local` takes the kit
   packages from this commit instead of npm, for trying one; never publish that file.
 - **A patch reaches every shop on the template by itself; a minor or major is offered to them.** So a
-  fix is typed `fix`, anything a merchant could see as a change `feat`, and a patch that adds, removes
-  or changes a block's stored fields is refused when it is packed.
+  fix is typed `fix`, anything a merchant could see as a change `feat`. `check-template-release.mjs`
+  holds a patch against the published version before it (same major and minor) on the release pull
+  request, in CI's slow job: it is refused when the shape changes (`patchRefusals` in
+  `scripts/lib/templateFormat.mjs`: a block's id, version, fields, groups, slots or migrations, the
+  token ids, the breakpoints, or a page, template or form a site starts with) or when one page is
+  drawn with one other pixel, in three draws out of three (`test/support/templateLook.ts`, on the
+  parity gate's content). There is
+  no way round it: release a minor version. Packing checks the shape again before publishing. No
+  earlier version is nothing to compare, and it says so; an npm that cannot be read fails. A manifest
+  may not have the breakpoints, so the package names them in `eldra.template.breakpoints`.
 - **Nothing is released by accident.** A template has no dependencies, so a kit release never bumps
   it, and a change to the starter or a package alone reaches no shop: the release is a commit that
   touches `templates/<id>` (its `CHANGELOG.md`, and `notes` in both languages for merchants).
+- **Demo data** is `templates/<id>/demo`, in the form `templates/northwind/README.md` describes, which
+  Core's import reads: change that text, `scripts/lib/demoFormat.mjs` and Core together.
+  `catalog.json` is written by hand. `seeds.json` is generated, from the theme's own seeds,
+  `demo-content.mjs` and `demo/strings/<locale>.json`: run `node scripts/build-demo-seeds.mjs <id>`
+  after a change to any of them or to a block's fields (a `scripts` spec fails when it is old, and the
+  script when a text has no translation). A new photo needs its CC0 line in `CREDITS.md`.
 - `ready: false` is offered on Eldra's staging only. `npm deprecate` on a version withdraws it.
 - The theme id is the template's own, never `starter`: a shop that deployed its own copy of the
   starter would share block schemas with it.

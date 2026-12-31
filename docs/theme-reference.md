@@ -866,6 +866,10 @@ eldra: {
   always been, which Core maps to the site's root Page itself, so the home seed on the wire is
   byte-identical to the one every theme has emitted. A page seed may not claim the slug `home`
   while that template seed exists.
+- A localized field takes a plain value, which every language of the shop then gets, or one per locale
+  (`{ 'en-US': 'Shop', 'is-IS': 'Verslun' }`): each language gets its own, and one that is not there
+  gets the text of the shop's main language. A `link` written per locale names no product or
+  collection by slug; give it a `url`.
 - A page seed is created **published**, like a template's entries, and a page whose slug the
   organization already has is skipped — so a theme that adds a page seed gets it on the next deploy
   of an existing site without touching the pages that are there.

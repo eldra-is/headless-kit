@@ -36,6 +36,27 @@ be left out.
 `mock.json`, `tokens.json`, `i18n/*.json` or `package.json` triggers `handleHotUpdate` and the
 affected `virtual:eldra/*` modules reload without a full restart.
 
+### Start from a site template
+
+```sh
+eldra-theme init my-site --template northwind          # its newest version
+eldra-theme init my-site --template northwind@1.0.0    # the version a site is on
+```
+
+A website made in Studio from one of Eldra's templates has no code of its own: Eldra builds it and
+keeps it up to date. This is how such a shop goes on with its own code. You get the project Eldra
+builds, of the version you name.
+
+- **Keep the theme id.** The theme has the template's id (`northwind`), and the shop's blocks and
+  their content are filed under it. With another id the site is a different theme, and the content is
+  not found. `--theme-id` is for a new site that only starts from the template's look.
+- **Take the version the site is on**, so the first deploy of your own copy changes nothing. The
+  project has the template's `.eldra/manifest.json`; commit it, as `validate` and the next build read
+  it to see what you changed in a block (see [Block field migrations](theme-field-migrations.md)).
+- **Eldra's fixes stop.** From then on you update the `@eldrajs/*` packages and the blocks yourself.
+- The starter's tests, Storybook and deploy pipelines are not in it. Take those you want from
+  `examples/starter-nuxt`.
+
 ## 2. Validate
 
 ```sh

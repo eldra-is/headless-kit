@@ -30,8 +30,8 @@
         "en-US": "Northwind"
       },
       "description": {
-        "is-IS": "Vefverslun með rólegu og nútímalegu útliti. Forsíða, vörusíður, vöruflokkar, leit, karfa og Mínar síður eru tilbúnar. Þú setur inn þínar vörur og breytir litum, textum og myndum eins og þú vilt.",
-        "en-US": "A web shop with a calm, modern look. The front page, product pages, categories, search, cart and customer accounts are ready. Add your products and change the colours, texts and pictures as you like."
+        "is-IS": "Vefverslun með rólegu og nútímalegu útliti. Vörusíður, leit, karfa og Mínar síður eru tilbúnar.",
+        "en-US": "A web shop with a calm, modern look. Product pages, search, cart and customer accounts are ready."
       },
       "languages": [
         "en-US",
@@ -40,6 +40,10 @@
       "features": [
         "ECOMMERCE"
       ],
+      "demo": {
+        "products": 8,
+        "pages": 5
+      },
       "notes": {
         "is-IS": "Fyrsta útgáfa.",
         "en-US": "First version."
