@@ -111,7 +111,8 @@ async function main() {
 
   run('pnpm', ['install', '--no-frozen-lockfile'], project);
   const lockfile = readFileSync(join(project, 'pnpm-lock.yaml'), 'utf8');
-  if (!options.local) assert.doesNotMatch(lockfile, /\b(file|link):[./]/, 'the lockfile names a local file');
+  if (!options.local)
+    assert.doesNotMatch(lockfile, /\b(file|link):[./]/, 'the lockfile names a local file');
   console.log(`project: ${kit.length} kit packages, lockfile resolved`);
 
   run('pnpm', ['exec', 'eldra-theme', 'manifest'], project);
