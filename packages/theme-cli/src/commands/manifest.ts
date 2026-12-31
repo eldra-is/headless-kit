@@ -34,6 +34,8 @@ export interface ManifestOptions {
 export interface ManifestResult {
   path: string;
   blockCount: number;
+  /** The theme's layout breakpoints, which its manifest does not have. */
+  breakpoints: { tablet: number; normal: number };
 }
 
 export class ManifestError extends Error {
@@ -80,7 +82,11 @@ export async function writeThemeManifest(opts: ManifestOptions): Promise<Manifes
   }
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, serializeManifest(scan.manifest));
-  return { path: out, blockCount: scan.manifest.blocks.length };
+  return {
+    path: out,
+    blockCount: scan.manifest.blocks.length,
+    breakpoints: scan.breakpoints,
+  };
 }
 
 /** `loadNuxt` from the theme's own Nuxt, which is what `nuxi generate` there would run. */

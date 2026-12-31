@@ -7,7 +7,7 @@ export type {
   FieldMigrationReport,
   RetiredFieldMigration,
 } from './deployReport';
-export { initTheme } from './commands/init';
+export { initTheme, initThemeFromTemplate } from './commands/init';
 export { ManifestError, writeThemeManifest } from './commands/manifest';
 export type {
   ManifestLoadNuxt,
