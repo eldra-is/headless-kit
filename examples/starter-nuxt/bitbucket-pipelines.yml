@@ -1,4 +1,4 @@
-image: node:20
+image: node:24
 
 definitions:
   steps:
@@ -15,7 +15,7 @@ definitions:
     - step: &eldra-build
         name: Build the theme
         script:
-          - corepack enable && corepack prepare pnpm@9.15.0 --activate
+          - npm install -g pnpm@11
           - pnpm install --frozen-lockfile
           - pnpm exec nuxi generate
         artifacts:
@@ -29,7 +29,7 @@ definitions:
         deployment: production
         script:
           - export npm_config_ignore_scripts=true
-          - npx --yes @eldrajs/theme-cli@0.2.1 deploy
+          - npx --yes @eldrajs/theme-cli@latest deploy
 
 pipelines:
   branches:

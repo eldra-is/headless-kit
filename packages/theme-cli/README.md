@@ -12,13 +12,23 @@ pnpm add -D @eldrajs/theme-cli
 ## Usage
 
 ```bash
-pnpm exec eldra-theme init my-site
+pnpm exec eldra-theme init my-site   # --theme-id <id>, --locale is-IS
 pnpm exec eldra-theme scaffold block hero
 pnpm exec eldra-theme validate
 pnpm exec eldra-theme manifest
 pnpm exec eldra-theme types --schemas page,hero --out generated/eldra.d.ts
 pnpm exec eldra-theme deploy
 ```
+
+`eldra-theme init` copies the starter with the `@eldrajs/*` versions this CLI was released with and
+names the theme after its directory: the package name and `eldra.themeId`, which is permanent after
+the first deploy (`--theme-id` says another). `--locale` is the default language of the theme's own
+texts, `en-US` or `is-IS`. It also writes a `.gitignore`, a `packageManager`, its own version into the
+deploy pipelines, and a `pnpm-workspace.yaml` with the install scripts pnpm may run and fixed versions
+of build tools with known advisories. Inside an existing pnpm workspace that file is left out, since
+pnpm reads the workspace's own.
+
+`eldra-theme validate` prints a warning, and still passes, when blocks have no `preview.png`.
 
 `eldra-theme types` writes the org's CMS schema types, including a `declare module '@eldrajs/sdk'`
 block that fills the SDK's `EldraProductExtensions` registry, so `product.extensions` is typed. Pass

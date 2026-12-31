@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,9 +31,27 @@ const MANIFEST = JSON.stringify({
   tokens: { colors: {}, fonts: {}, spacing: {} },
 });
 
+interface ThemePackage {
+  name: string;
+  packageManager: string;
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+  eldra: { themeId: string; defaultLocale: string };
+}
+
 const CLI = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
+const KIT = fileURLToPath(new URL('../../../..', import.meta.url));
+const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+const kitVersion = (directory: string): string =>
+  readJson<{ version: string }>(join(KIT, 'packages', directory, 'package.json')).version;
 const run = (args: string[], cwd: string, env: Record<string, string> = {}) =>
   execa('node', [CLI, ...args], { cwd, env, reject: false });
+
+/** citty's help goes through a logger that says nothing when it believes it runs in a test. */
+const helpOf = async (command: string[]): Promise<string> => {
+  const { stdout } = await run([...command, '--help'], KIT, { NODE_ENV: '', TEST: '', VITEST: '' });
+  return stdout;
+};
 
 describe('eldra-theme CLI', () => {
   let dir: string;
@@ -49,19 +75,139 @@ describe('eldra-theme CLI', () => {
     const initialized = await run(['init', target], dir);
     expect(initialized.exitCode).toBe(0);
     expect(existsSync(join(target, 'package.json'))).toBe(true);
-    const packageJson = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')) as {
-      dependencies: Record<string, string>;
-      devDependencies: Record<string, string>;
-    };
-    expect(packageJson.dependencies['@eldrajs/theme-nuxt']).toBe('^0.1.0');
-    expect(packageJson.dependencies['@eldrajs/theme-vue']).toBe('^0.1.0');
-    expect(packageJson.devDependencies['@eldrajs/theme-cli']).toBe('^0.1.0');
-    // The scaffold declares the theme's id; a new theme changes it to its own.
-    expect((packageJson as { eldra?: { themeId?: string } }).eldra?.themeId).toBe('starter');
-
     const repeated = await run(['init', target], dir);
     expect(repeated.exitCode).toBe(1);
     expect(repeated.stderr).toContain('is not empty');
+  });
+
+  it('init writes the versions of the packages beside it, never a workspace: range', async () => {
+    const target = join(dir, 'theme');
+    expect((await run(['init', target], dir)).exitCode).toBe(0);
+    const pkg = readJson<ThemePackage>(join(target, 'package.json'));
+    const eldra = Object.entries({ ...pkg.dependencies, ...pkg.devDependencies }).filter(([name]) =>
+      name.startsWith('@eldrajs/')
+    );
+    expect(eldra.length).toBeGreaterThan(5);
+    for (const [name, range] of eldra) {
+      expect(range, name).toBe(`^${kitVersion(name.replace('@eldrajs/', ''))}`);
+    }
+    expect(pkg.packageManager).toBe(
+      readJson<ThemePackage>(join(KIT, 'package.json')).packageManager
+    );
+  });
+
+  it('init pins its own version in every deploy pipeline', async () => {
+    const target = join(dir, 'theme');
+    await run(['init', target], dir);
+    for (const file of [
+      '.github/workflows/eldra-deploy.yml',
+      '.gitlab-ci.yml',
+      'bitbucket-pipelines.yml',
+    ]) {
+      const text = readFileSync(join(target, file), 'utf8');
+      expect(text, file).toContain(
+        `npx --yes @eldrajs/theme-cli@${kitVersion('theme-cli')} deploy`
+      );
+      expect(text, file).not.toContain('theme-cli@latest');
+    }
+  });
+
+  it('init names the theme after its directory, or as told', async () => {
+    const named = join(dir, 'Blómabúð Þóru 2');
+    expect((await run(['init', named], dir)).exitCode).toBe(0);
+    const pkg = readJson<ThemePackage>(join(named, 'package.json'));
+    expect(pkg.name).toBe('blomabud-thoru-2');
+    expect(pkg.eldra).toEqual({ themeId: 'blomabud-thoru-2', defaultLocale: 'en-US' });
+    expect(readJson<{ theme: object }>(join(named, '.eldra/manifest.json')).theme).toMatchObject({
+      id: 'blomabud-thoru-2',
+      name: 'blomabud-thoru-2',
+    });
+
+    const told = join(dir, 'web');
+    const result = await run(['init', told, '--theme-id', 'flowers', '--locale', 'is-IS'], dir);
+    expect(result.stdout).toContain('id "flowers"');
+    expect(readJson<ThemePackage>(join(told, 'package.json')).eldra).toEqual({
+      themeId: 'flowers',
+      defaultLocale: 'is-IS',
+    });
+    expect((await run(['validate'], told)).exitCode).toBe(0);
+  });
+
+  it.each([
+    ['catalog', [], 'pass --theme-id'],
+    ['123', [], 'pass --theme-id'],
+    ['theme', ['--theme-id', 'My Theme'], 'not a valid theme id'],
+    ['theme', ['--locale', 'de-DE'], 'en-US or is-IS'],
+  ])('init %s %j is refused before anything is written', async (name, args, message) => {
+    const result = await run(['init', join(dir, name), ...args], dir);
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(message);
+    expect(existsSync(join(dir, name))).toBe(false);
+  });
+
+  it('init keeps build output and secrets out of a first commit, and .eldra in it', async () => {
+    const target = join(dir, 'theme');
+    await run(['init', target], dir);
+    await execa('git', ['init', '--quiet'], { cwd: target });
+    writeFileSync(join(target, '.env'), 'ELDRA_BUILD_TOKEN=secret');
+    for (const output of ['node_modules/a', '.nuxt', '.output/public']) {
+      mkdirSync(join(target, output), { recursive: true });
+      writeFileSync(join(target, output, 'x.js'), '');
+    }
+    // What `nuxi generate` leaves: a link, which `dist/` would not match.
+    symlinkSync(join(target, '.output/public'), join(target, 'dist'));
+    await execa('git', ['add', '.'], { cwd: target });
+    const { stdout } = await execa('git', ['ls-files'], { cwd: target });
+    const files = stdout.split('\n');
+    expect(files.filter((file) => /^(node_modules|\.nuxt|\.output|dist|\.env)/.test(file))).toEqual(
+      []
+    );
+    expect(files).toEqual(
+      expect.arrayContaining(['.gitignore', '.eldra/manifest.json', '.eldra/block-types.d.ts'])
+    );
+  });
+
+  it("init inside a pnpm workspace leaves pnpm-workspace.yaml to the workspace's root", async () => {
+    const alone = join(dir, 'alone');
+    await run(['init', alone], dir);
+    expect(existsSync(join(alone, 'pnpm-workspace.yaml'))).toBe(true);
+
+    writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'packages: [apps/*]\n');
+    const target = join(dir, 'apps', 'web');
+    const result = await run(['init', target], dir);
+    expect(result.stdout).toContain('inside the pnpm workspace');
+    expect(existsSync(join(target, 'pnpm-workspace.yaml'))).toBe(false);
+  });
+
+  it.each([
+    [['init']],
+    [['validate']],
+    [['manifest']],
+    [['types']],
+    [['deploy']],
+    [['scaffold', 'block']],
+  ])('%j --help names the command, not the path of the script', async (command) => {
+    const help = await helpOf(command);
+    expect(help).toContain(`${command.join(' ')} [OPTIONS]`);
+    expect(help).not.toContain('cli.js');
+  });
+
+  it('validate --help says what --remote does', async () => {
+    expect(await helpOf(['validate'])).toMatch(/--remote\s+check field types/);
+  });
+
+  it('validate warns once about blocks without a preview picture, and passes', async () => {
+    writeThemePackage(dir);
+    await run(['scaffold', 'block', 'promo'], dir);
+    await run(['scaffold', 'block', 'banner'], dir);
+    const missing = await run(['validate'], dir);
+    expect(missing.exitCode).toBe(0);
+    expect(missing.stderr.match(/no preview picture/g)).toHaveLength(1);
+    expect(missing.stderr).toMatch(/for (promo, banner|banner, promo):/);
+
+    for (const block of ['promo', 'banner'])
+      writeFileSync(join(dir, 'blocks', block, 'preview.png'), 'png');
+    expect((await run(['validate'], dir)).stderr).not.toContain('preview picture');
   });
 
   it('scaffold block writes a valid block and validate accepts it', async () => {

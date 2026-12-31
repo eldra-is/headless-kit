@@ -5,5 +5,7 @@ export default defineConfig({
     name: 'theme-cli',
     environment: 'node',
     include: ['src/**/*.spec.ts'],
+    // Most specs start the built CLI, several more than once.
+    testTimeout: 30_000,
   },
 });
