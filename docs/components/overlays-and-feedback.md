@@ -6,11 +6,14 @@ These components open on top of the page or tell the shopper what just happened.
 import { h, ref } from 'vue';
 import {
   Button,
+  CheckboxGroup,
   Container,
   Dialog,
   Drawer,
   EditorPlaceholder,
   Lightbox,
+  Menu,
+  MenuItem,
   Notice,
   Popover,
   Section,
@@ -30,9 +33,22 @@ const confirmOpen = ref(false);
 const cartOpen = ref(false);
 const menuOpen = ref(false);
 
-// Popover and Tooltip: Button takes an icon component, so wrap TablerIcon in one.
+// Popover, Menu and Tooltip: Button takes an icon component, so wrap TablerIcon in one.
 const HeartIcon = () => h(TablerIcon, { name: 'heart' });
 const ShareIcon = () => h(TablerIcon, { name: 'share' });
+const FilterIcon = () => h(TablerIcon, { name: 'filter' });
+const availability = ref<string[]>([]);
+const availabilityOptions = [
+  { value: 'in-stock', label: 'In stock' },
+  { value: 'on-sale', label: 'On sale' },
+];
+const DotsIcon = () => h(TablerIcon, { name: 'dots' });
+const PencilIcon = () => h(TablerIcon, { name: 'pencil' });
+const TrashIcon = () => h(TablerIcon, { name: 'trash' });
+const menuChoice = ref('');
+
+// Notice
+const noticeOpen = ref(true);
 
 // Toast
 const toast = useToast();
@@ -212,17 +228,22 @@ Give every drawer a `title` or an `aria-label`. Without one, screen reader users
 
 ## Popover
 
-A small panel that opens under a button, for a short menu or a quick filter.
+A small panel that opens under a button, for a quick filter, a small form or a help text. For a list of actions use [`Menu`](#menu-and-menuitem), and to pick a value use `Select`.
 
 <div class="eldra-demo">
-  <Popover aria-label="Share this product">
+  <Popover role="dialog" aria-label="Filters" haspopup="dialog">
     <template #trigger="{ attrs }">
-      <Button variant="outline" :icon-left="ShareIcon" v-bind="attrs">Share</Button>
+      <Button variant="outline" :icon-left="FilterIcon" v-bind="attrs">Filters</Button>
     </template>
     <template #default="{ close }">
-      <div style="display: flex; flex-direction: column; padding: 0.5rem; gap: 0.25rem;">
-        <a href="#popover" @click="close()">Copy link</a>
-        <a href="#popover" @click="close()">Send by email</a>
+      <div style="display: flex; flex-direction: column; padding: 1rem; gap: 1rem;">
+        <CheckboxGroup
+          v-model="availability"
+          legend="Availability"
+          name="availability"
+          :options="availabilityOptions"
+        />
+        <Button variant="primary" size="sm" @click="close()">Apply</Button>
       </div>
     </template>
   </Popover>
@@ -230,21 +251,31 @@ A small panel that opens under a button, for a short menu or a quick filter.
 
 ```vue
 <script setup lang="ts">
-import { h } from 'vue';
-import { Button, Popover, TablerIcon } from '@eldrajs/ui';
+import { h, ref } from 'vue';
+import { Button, CheckboxGroup, Popover, TablerIcon } from '@eldrajs/ui';
 
-const ShareIcon = () => h(TablerIcon, { name: 'share' });
+const FilterIcon = () => h(TablerIcon, { name: 'filter' });
+const availability = ref<string[]>([]);
+const availabilityOptions = [
+  { value: 'in-stock', label: 'In stock' },
+  { value: 'on-sale', label: 'On sale' },
+];
 </script>
 
 <template>
-  <Popover aria-label="Share this product">
+  <Popover role="dialog" aria-label="Filters" haspopup="dialog">
     <template #trigger="{ attrs }">
-      <Button variant="outline" :icon-left="ShareIcon" v-bind="attrs">Share</Button>
+      <Button variant="outline" :icon-left="FilterIcon" v-bind="attrs">Filters</Button>
     </template>
     <template #default="{ close }">
-      <div style="display: flex; flex-direction: column; padding: 0.5rem; gap: 0.25rem;">
-        <a href="#popover" @click="close()">Copy link</a>
-        <a href="#popover" @click="close()">Send by email</a>
+      <div style="display: flex; flex-direction: column; padding: 1rem; gap: 1rem;">
+        <CheckboxGroup
+          v-model="availability"
+          legend="Availability"
+          name="availability"
+          :options="availabilityOptions"
+        />
+        <Button variant="primary" size="sm" @click="close()">Apply</Button>
       </div>
     </template>
   </Popover>
@@ -263,6 +294,73 @@ The button goes in the `trigger` slot. The panel content goes in the default slo
 
 ::: tip
 Spread the trigger slot's `attrs` onto your button with `v-bind="attrs"`. That wires up the click, the keyboard and the screen reader state.
+:::
+
+## Menu and MenuItem
+
+A list of actions that opens from a button, such as an account menu or "more actions" on a saved address.
+
+<div class="eldra-demo">
+  <Menu>
+    <template #trigger="{ attrs }">
+      <Button variant="ghost" icon-only :icon="DotsIcon" label="Actions for home address" v-bind="attrs" />
+    </template>
+    <MenuItem label="Edit" :icon="PencilIcon" @select="menuChoice = 'Edit'" />
+    <MenuItem label="Delete" :icon="TrashIcon" tone="danger" @select="menuChoice = 'Delete'" />
+  </Menu>
+  <span v-if="menuChoice" role="status">You chose: {{ menuChoice }}</span>
+</div>
+
+```vue
+<script setup lang="ts">
+import { h, ref } from 'vue';
+import { Button, Menu, MenuItem, TablerIcon } from '@eldrajs/ui';
+
+const DotsIcon = () => h(TablerIcon, { name: 'dots' });
+const PencilIcon = () => h(TablerIcon, { name: 'pencil' });
+const TrashIcon = () => h(TablerIcon, { name: 'trash' });
+const menuChoice = ref('');
+</script>
+
+<template>
+  <Menu>
+    <template #trigger="{ attrs }">
+      <Button
+        variant="ghost"
+        icon-only
+        :icon="DotsIcon"
+        label="Actions for home address"
+        v-bind="attrs"
+      />
+    </template>
+    <MenuItem label="Edit" :icon="PencilIcon" @select="menuChoice = 'Edit'" />
+    <MenuItem label="Delete" :icon="TrashIcon" tone="danger" @select="menuChoice = 'Delete'" />
+  </Menu>
+  <span v-if="menuChoice" role="status">You chose: {{ menuChoice }}</span>
+</template>
+```
+
+| `Menu` prop | Default          | What it does                                                               |
+| ----------- | ---------------- | -------------------------------------------------------------------------- |
+| `v-model`   | `false`          | Opens and closes the menu. Optional: the menu manages itself when unbound. |
+| `placement` | `"bottom-start"` | Where the menu opens. Use `"bottom-end"` for a button near the right edge. |
+| `ariaLabel` | none             | A name for the menu. Without it, the menu takes the button's name.         |
+
+| `MenuItem` prop | Default     | What it does                                     |
+| --------------- | ----------- | ------------------------------------------------ |
+| `label`         | required    | The item's text.                                 |
+| `icon`          | none        | An icon component before the text.               |
+| `tone`          | `"default"` | `"danger"` for an action that deletes something. |
+| `disabled`      | `false`     | The item can be reached but not selected.        |
+
+The button goes in the `trigger` slot, with `v-bind="attrs"`; the slot also gives `open`, true while the menu is open. A disabled or loading button does not open the menu. The `MenuItem`s go in the default slot. Listen to `@select` on each item. Selecting an item closes the menu and puts focus back on the button.
+
+The arrow keys move through the items, `Home` and `End` jump to the first and last, and `Esc` closes the menu. Inside a popover or a dialog, `Esc` closes only the menu.
+
+A long menu scrolls inside itself once it is taller than `--eldra-select-panel-max-height` (`20rem` by default).
+
+::: tip
+Use a menu for actions only. To pick a value use `Select`, and for the shop's links use `NavMenu`.
 :::
 
 ## Tooltip
@@ -386,11 +484,15 @@ A message that sits in the page, such as a delivery note or an order confirmatio
   <Notice title="Free delivery" text="Orders over 15.000 kr. ship free within Iceland." :announce="false" />
   <Notice tone="success" title="Thank you for your order" text="We have sent a receipt to your email." :announce="false" />
   <Notice tone="warning" text="Only 2 left in stock in size M." :announce="false" />
+  <Notice v-if="noticeOpen" closable text="We are closed on 1 January." :announce="false" @close="noticeOpen = false" />
 </div>
 
 ```vue
 <script setup lang="ts">
+import { ref } from 'vue';
 import { Notice } from '@eldrajs/ui';
+
+const noticeOpen = ref(true);
 </script>
 
 <template>
@@ -406,6 +508,13 @@ import { Notice } from '@eldrajs/ui';
     :announce="false"
   />
   <Notice tone="warning" text="Only 2 left in stock in size M." :announce="false" />
+  <Notice
+    v-if="noticeOpen"
+    closable
+    text="We are closed on 1 January."
+    :announce="false"
+    @close="noticeOpen = false"
+  />
 </template>
 ```
 
@@ -416,8 +525,12 @@ import { Notice } from '@eldrajs/ui';
 | `text`          | none     | The message. Use the default slot instead for links or several paragraphs.                     |
 | `heading-level` | none     | Makes the title a real heading, such as `2` for a confirmation page.                           |
 | `announce`      | `true`   | Reads the notice aloud when it appears. Set `false` for a notice that is there from page load. |
+| `closable`      | `false`  | Adds a close button. Listen to `@close` and remove the notice yourself.                        |
+| `messages`      | none     | `{ close: '…' }` gives the close button a more specific name than "Close".                     |
 
 Buttons or links for the notice go in the `actions` slot.
+
+When you remove the notice after `@close`, keyboard focus is lost with its button. Where that would cost shoppers their place, such as in a long form, move focus to a sensible element.
 
 ::: tip
 Keep the icon on success, warning and danger notices. Colour alone is not enough for shoppers who cannot see it.

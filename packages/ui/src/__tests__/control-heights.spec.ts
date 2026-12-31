@@ -5,6 +5,7 @@ import CurrencyInput from '../components/currency-input/CurrencyInput.vue';
 import Input from '../components/input/Input.vue';
 import QuantityStepper from '../components/quantity-stepper/QuantityStepper.vue';
 import SearchBar from '../components/search-bar/SearchBar.vue';
+import SegmentedControl from '../components/segmented-control/SegmentedControl.vue';
 import MultiSelect from '../components/select/MultiSelect.vue';
 import Select from '../components/select/Select.vue';
 import type { SelectOption } from '../components/select/types';
@@ -132,6 +133,16 @@ describe('control heights match across every sized component', () => {
     const wrapper = mountWith(QuantityStepper, { props: { size } });
     const decrease = wrapper.get('[data-part="decrease"]');
     expect(decrease.classes()).toContain(HEIGHT_UTILITY[size]);
+    expectNoTargetTouch(wrapper.element);
+    wrapper.unmount();
+  });
+
+  // No lg: the control has only `md` (the default) and `sm`.
+  it.each(['sm', 'md'] as const)('SegmentedControl %s', (size) => {
+    const wrapper = mountWith(SegmentedControl, {
+      props: { ariaLabel: 'Topic', options: [{ value: 'order', label: 'Order' }], size },
+    });
+    expect(wrapper.classes()).toContain(HEIGHT_UTILITY[size]);
     expectNoTargetTouch(wrapper.element);
     wrapper.unmount();
   });

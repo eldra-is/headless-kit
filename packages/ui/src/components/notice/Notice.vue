@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * An inline notice: a bordered box in the page flow holding guidance or the outcome of something
- * the visitor did, with an optional icon, title and actions. It stays where it is put and has no
- * close button — a message that comes and goes on its own is a `Toast`, and an empty or failed
- * page region is an `EmptyState`.
+ * the visitor did, with an optional icon, title, actions and close button. A message that comes and
+ * goes on its own is a `Toast`, and an empty or failed page region is an `EmptyState`.
  *
  * Not in design spec 1 (README, "Additions beyond the spec"); its visual language is the Toast
  * section's: the same four tones, the same icons at the same 1.25rem / 1.75 stroke, the same
@@ -11,12 +10,14 @@
  */
 import { computed, useSlots } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { useMessages } from '../../composables/useMessages';
 import { useSlotPresence } from '../../composables/useSlotPresence';
 import {
   ALERT_CIRCLE_PATHS,
   ALERT_TRIANGLE_PATHS,
   CIRCLE_CHECK_PATHS,
   INFO_CIRCLE_PATHS,
+  X_PATHS,
 } from '../../icons/paths';
 import type { NoticeProps, NoticeTone } from './types';
 
@@ -29,8 +30,17 @@ const props = withDefaults(defineProps<NoticeProps>(), {
   icon: undefined,
   headingLevel: undefined,
   announce: true,
+  closable: false,
+  messages: undefined,
   classes: undefined,
 });
+
+const emit = defineEmits<{
+  /** Fires when the close button is activated. */
+  close: [];
+}>();
+
+const m = useMessages(() => props.messages);
 
 const present = useSlotPresence(useSlots(), ['default', 'title', 'actions']);
 
@@ -116,6 +126,15 @@ const actionsClass = computed(() => [
   'eldra:mt-2 eldra:flex eldra:flex-wrap eldra:items-center eldra:gap-3',
   props.classes?.actions,
 ]);
+
+/** `Toast`'s close button. The block margins keep its 2rem from making a one-line notice taller. */
+const closeClass = computed(() => [
+  'eldra:-my-1.5 eldra:-me-1.5 eldra:inline-flex eldra:size-8 eldra:shrink-0 eldra:cursor-pointer eldra:items-center eldra:justify-center eldra:rounded-sm',
+  'eldra:text-text eldra:eldra-focus',
+  'eldra:hover:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_94%)]',
+  'eldra:active:scale-[0.98] eldra:active:bg-[color-mix(in_oklab,var(--eldra-color-text),transparent_89%)]',
+  props.classes?.close,
+]);
 </script>
 
 <template>
@@ -178,5 +197,27 @@ const actionsClass = computed(() => [
         <slot name="actions" />
       </div>
     </div>
+    <button
+      v-if="closable"
+      type="button"
+      data-part="close"
+      :class="closeClass"
+      :aria-label="m.close"
+      @click="emit('close')"
+    >
+      <svg
+        class="eldra:size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        :stroke-width="ICON_STROKE_WIDTH"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path v-for="d in X_PATHS" :key="d" :d="d" />
+      </svg>
+    </button>
   </div>
 </template>

@@ -1,3 +1,4 @@
+import { IconUser } from '@tabler/icons-vue';
 import { defineComponent, h, onMounted, type VNode } from 'vue';
 import { useToast } from '../../composables/useToast';
 import * as ui from '../../index';
@@ -115,6 +116,21 @@ export const OVERLAY_SAMPLES: OverlaySample[] = [
             }),
         }
       ),
+    open: { action: 'click', selector: 'button' },
+    overlay: { selector: '[data-part="panel"]', placement: 'teleported' },
+  },
+  {
+    name: 'Menu',
+    render: () =>
+      h(ui.Menu, null, {
+        trigger: ({ attrs }: { attrs: Record<string, unknown> }) =>
+          h(ui.Button, { ...attrs, variant: 'outline' }, () => 'Account'),
+        default: () => [
+          h(ui.MenuItem, { label: 'Profile', icon: IconUser }),
+          h(ui.MenuItem, { label: 'Settings', disabled: true }),
+          h(ui.MenuItem, { label: 'Sign out', tone: 'danger' }),
+        ],
+      }),
     open: { action: 'click', selector: 'button' },
     overlay: { selector: '[data-part="panel"]', placement: 'teleported' },
   },

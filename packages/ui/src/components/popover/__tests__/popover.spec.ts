@@ -172,7 +172,30 @@ describe('open and close', () => {
     await wrapper.setProps({ modelValue: false });
     await flush();
     expect(panelOf(trigger).exists()).toBe(false);
-    // An external close does not fight for focus the way Esc/outside-click do.
+  });
+
+  it('returns focus to the trigger on an outside v-model close only from inside the panel', async () => {
+    const field = document.createElement('input');
+    document.body.append(field);
+    const wrapper = mountPopover({ modelValue: true, closeOnFocusOutside: false });
+    const trigger = triggerOf(wrapper);
+    const focusItem = () =>
+      (panelOf(trigger).find('[data-testid="item-one"]').element as HTMLElement).focus();
+
+    focusItem();
+    await wrapper.setProps({ modelValue: false });
+    expect(document.activeElement).toBe(trigger);
+
+    await wrapper.setProps({ modelValue: true });
+    focusItem();
+    field.focus();
+    await wrapper.setProps({ modelValue: false });
+    expect(document.activeElement).toBe(field);
+
+    await wrapper.setProps({ modelValue: true, returnFocus: false });
+    focusItem();
+    await wrapper.setProps({ modelValue: false });
+    expect(document.activeElement).not.toBe(trigger);
   });
 });
 

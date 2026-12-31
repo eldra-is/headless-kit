@@ -5,6 +5,7 @@ import { useEldraScope } from '../../composables/useEldraScope';
 import { useEldraUiLocale } from '../../composables/useLocale';
 import { useMessages } from '../../composables/useMessages';
 import { CALENDAR_UP_PATHS, CHEVRON_LEFT_PATHS, CHEVRON_RIGHT_PATHS } from '../../icons/paths';
+import { SELECTED_FORCED_COLORS } from '../../utils/forcedColors';
 import { useUiId } from '../../utils/id';
 import {
   addDays,
@@ -604,7 +605,7 @@ const WEEK_BASE =
   'eldra:flex eldra:h-10 eldra:w-full eldra:items-center eldra:rounded-md eldra:text-body eldra:tabular-nums eldra:eldra-focus eldra:focus-visible:relative eldra:focus-visible:z-1';
 const WEEK_SELECTED = [
   'eldra:bg-primary eldra:text-primary-contrast eldra:cursor-pointer',
-  'eldra:forced-colors:forced-color-adjust-none eldra:forced-colors:bg-[Highlight] eldra:forced-colors:text-[HighlightText]',
+  SELECTED_FORCED_COLORS,
 ];
 
 type WeekState = ReturnType<typeof weekState>;

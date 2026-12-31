@@ -165,6 +165,51 @@ describe('Notice — live region', () => {
   });
 });
 
+describe('Notice close button', () => {
+  const CLOSE = '[data-part="close"]';
+
+  it('is absent by default', () => {
+    const wrapper = mountWith(Notice, { props: { text: 'Message' } });
+    expect(wrapper.find('button').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('is a button named "Close" with `closable`', () => {
+    const wrapper = mountWith(Notice, { props: { text: 'Message', closable: true } });
+    const button = wrapper.get(CLOSE);
+    expect(button.element.tagName).toBe('BUTTON');
+    expect(button.attributes('type')).toBe('button');
+    expect(button.attributes('aria-label')).toBe('Close');
+    expect(button.get('svg').attributes('aria-hidden')).toBe('true');
+    wrapper.unmount();
+  });
+
+  it('takes its name from the `messages` prop', () => {
+    const wrapper = mountWith(Notice, {
+      props: { text: 'Message', closable: true, messages: { close: 'Hide this message' } },
+    });
+    expect(wrapper.get(CLOSE).attributes('aria-label')).toBe('Hide this message');
+    wrapper.unmount();
+  });
+
+  it('emits `close` once on click and stays rendered', async () => {
+    const wrapper = mountWith(Notice, { props: { text: 'Message', closable: true } });
+    await wrapper.get(CLOSE).trigger('click');
+    expect(wrapper.emitted('close')).toEqual([[]]);
+    expect(wrapper.get('[data-part="text"]').text()).toBe('Message');
+    expect(wrapper.find(CLOSE).exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('appends `classes.close`', () => {
+    const wrapper = mountWith(Notice, {
+      props: { text: 'Message', closable: true, classes: { close: 'x-close' } },
+    });
+    expect(wrapper.get(CLOSE).classes()).toContain('x-close');
+    wrapper.unmount();
+  });
+});
+
 describe('Notice — keyboard', () => {
   it('adds no tab stop and no key handling of its own', () => {
     const wrapper = mountWith(Notice, { props: { title: 'Saved', text: 'All done.' } });
@@ -209,6 +254,14 @@ describe('Notice — accessibility', () => {
     const wrapper = mountWith(Notice, {
       props: { tone: 'success', title: 'Thank you', headingLevel: 2, text: 'We reply soon.' },
       slots: { actions: () => h('button', { type: 'button' }, 'Back') },
+    });
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('with a close button: no axe violations', async () => {
+    const wrapper = mountWith(Notice, {
+      props: { title: 'Title', text: 'Message', closable: true },
     });
     expect(await axe(wrapper.element)).toHaveNoViolations();
     wrapper.unmount();

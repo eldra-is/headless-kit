@@ -1,4 +1,5 @@
 import type { HeadingLevel } from '../../composables/useHeadingTag';
+import type { UiMessages } from '../../messages/en-US';
 import type { IconComponent } from '../icon/types';
 
 /**
@@ -9,7 +10,7 @@ import type { IconComponent } from '../icon/types';
 export type NoticeTone = 'info' | 'success' | 'warning' | 'danger';
 
 /** The parts a consumer can restyle through `classes`. The root is styled with `class`. */
-export type NoticePart = 'icon' | 'content' | 'title' | 'text' | 'actions';
+export type NoticePart = 'icon' | 'content' | 'title' | 'text' | 'actions' | 'close';
 
 export interface NoticeProps {
   /** Colour, default icon and live-region role. Also on the root as `data-tone`. */
@@ -36,6 +37,13 @@ export interface NoticeProps {
    * element that is already a live region, or one that is plain page content from the start.
    */
   announce?: boolean;
+  /**
+   * Shows a close button that emits `close`. `false` by default. The notice never hides itself:
+   * the parent listens for `close` and stops rendering it.
+   */
+  closable?: boolean;
+  /** Message overrides (only `close`, the close button's name, applies here). See `useMessages`. */
+  messages?: Partial<UiMessages>;
   /** Per-part classes, appended to the part's own (they win by cascade layer). */
   classes?: Partial<Record<NoticePart, string>>;
 }

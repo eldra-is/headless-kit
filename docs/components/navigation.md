@@ -8,7 +8,9 @@ import {
   Accordion,
   AccordionItem,
   Breadcrumb,
+  Button,
   Carousel,
+  Expand,
   LoadMore,
   NavMenu,
   Pagination,
@@ -56,6 +58,7 @@ const sizeTabs = [
 ];
 
 const careOpen = ref(true);
+const detailsOpen = ref(false);
 
 const page = ref(3);
 
@@ -289,6 +292,52 @@ const careOpen = ref(true);
 
 ::: tip
 The content stays in the page while closed, so search engines and in-page search still find it.
+:::
+
+## Expand
+
+`Expand` animates the height of one element as it opens and closes, such as a short details area under a button.
+
+<div class="eldra-demo">
+  <Button variant="outline" :aria-expanded="detailsOpen" aria-controls="delivery-details" @click="detailsOpen = !detailsOpen">Delivery details</Button>
+  <Expand>
+    <div v-show="detailsOpen" id="delivery-details">
+      <p style="margin: 0; padding-top: 1rem">Orders placed before noon are sent the same day.</p>
+    </div>
+  </Expand>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Button, Expand } from '@eldrajs/ui';
+
+const detailsOpen = ref(false);
+</script>
+
+<template>
+  <Button
+    variant="outline"
+    :aria-expanded="detailsOpen"
+    aria-controls="delivery-details"
+    @click="detailsOpen = !detailsOpen"
+  >
+    Delivery details
+  </Button>
+  <Expand>
+    <div v-show="detailsOpen" id="delivery-details">
+      <p style="margin: 0; padding-top: 1rem">Orders placed before noon are sent the same day.</p>
+    </div>
+  </Expand>
+</template>
+```
+
+`Expand` has no props. Put one element in it and open or close that element with `v-if` or `v-show`. Shoppers who ask for reduced motion see it open and close at once.
+
+Set `aria-expanded` on the button that opens it. With `v-show`, set `aria-controls` too.
+
+::: tip
+Put padding, margin and borders on an element inside the one you show and hide, as in the example. On the element itself they make the animation jump.
 :::
 
 ## Pagination

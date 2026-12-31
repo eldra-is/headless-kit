@@ -19,6 +19,7 @@ import {
   LogoItem,
   Price,
   ProductCard,
+  ProgressBar,
   Rating,
   Skeleton,
   Spinner,
@@ -800,4 +801,45 @@ import { Spinner } from '@eldrajs/ui';
 
 ::: tip
 A button that is busy already has its own spinner: use `Button`'s `loading` prop instead of placing a `Spinner` in it.
+:::
+
+## ProgressBar
+
+`ProgressBar` is a horizontal bar for how much of something is used or done, such as how close a cart is to free delivery.
+
+<div class="eldra-demo">
+  <div style="width: 100%; max-width: 22rem">
+    <p style="margin: 0 0 0.5rem">10.000 of 15.000 kr. towards free delivery</p>
+    <ProgressBar :value="10000" :max="15000" ariaLabel="Free delivery" value-text="10.000 of 15.000 kr." />
+  </div>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ProgressBar } from '@eldrajs/ui';
+</script>
+
+<template>
+  <div style="width: 100%; max-width: 22rem">
+    <p style="margin: 0 0 0.5rem">10.000 of 15.000 kr. towards free delivery</p>
+    <ProgressBar
+      :value="10000"
+      :max="15000"
+      ariaLabel="Free delivery"
+      value-text="10.000 of 15.000 kr."
+    />
+  </div>
+</template>
+```
+
+| Prop        | Default     | What it does                                                          |
+| ----------- | ----------- | --------------------------------------------------------------------- |
+| `value`     | required    | How much is used or done. The bar never goes past either end.         |
+| `max`       | `100`       | The value that fills the bar.                                         |
+| `ariaLabel` | required    | Names the bar for screen readers. It is never shown.                  |
+| `valueText` | none        | Read aloud instead of a percentage.                                   |
+| `tone`      | `'primary'` | The fill colour: `'primary'`, `'success'`, `'warning'` or `'danger'`. |
+
+::: tip
+The bar draws no text. Write the amount next to it, and say it there when something is wrong: colour alone is not enough.
 :::

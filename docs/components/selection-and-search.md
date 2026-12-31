@@ -96,6 +96,7 @@ function removeFilter(label: string) {
   appliedFilters.value = appliedFilters.value.filter((f) => f !== label);
 }
 const fits = ref<string[]>(['regular']);
+const sortBy = ref<string[]>(['newest']);
 
 // VariantPicker
 const sweaterColour = ref('oatmeal');
@@ -456,10 +457,14 @@ A small labelled pill. Use removable chips for applied filters, and a `ChipGroup
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
     <Chip v-for="filter in appliedFilters" :key="filter" :label="filter" removable @remove="removeFilter(filter)" />
   </div>
-  <ChipGroup v-model="fits" aria-label="Fit">
+  <ChipGroup v-model="fits" ariaLabel="Fit">
     <Chip value="slim" label="Slim" selectable />
     <Chip value="regular" label="Regular" selectable />
     <Chip value="relaxed" label="Relaxed" selectable />
+  </ChipGroup>
+  <ChipGroup v-model="sortBy" ariaLabel="Sort by" :multiple="false" required>
+    <Chip value="newest" label="Newest" selectable />
+    <Chip value="price" label="Lowest price" selectable />
   </ChipGroup>
 </div>
 
@@ -473,6 +478,7 @@ function removeFilter(label: string) {
   appliedFilters.value = appliedFilters.value.filter((f) => f !== label);
 }
 const fits = ref<string[]>(['regular']);
+const sortBy = ref<string[]>(['newest']);
 </script>
 
 <template>
@@ -485,10 +491,14 @@ const fits = ref<string[]>(['regular']);
       @remove="removeFilter(filter)"
     />
   </div>
-  <ChipGroup v-model="fits" aria-label="Fit">
+  <ChipGroup v-model="fits" ariaLabel="Fit">
     <Chip value="slim" label="Slim" selectable />
     <Chip value="regular" label="Regular" selectable />
     <Chip value="relaxed" label="Relaxed" selectable />
+  </ChipGroup>
+  <ChipGroup v-model="sortBy" ariaLabel="Sort by" :multiple="false" required>
+    <Chip value="newest" label="Newest" selectable />
+    <Chip value="price" label="Lowest price" selectable />
   </ChipGroup>
 </template>
 ```
@@ -501,6 +511,11 @@ const fits = ref<string[]>(['regular']);
 | `value`                             | —        | The chip's value inside a `ChipGroup`.                             |
 | `size`                              | `'md'`   | `sm` or `md`.                                                      |
 | `ChipGroup` `v-model` / `ariaLabel` | required | The selected values, and the group's name for screen readers.      |
+| `ChipGroup` `multiple`              | `true`   | Several chips can be selected. Set `false` for one choice.         |
+| `ChipGroup` `required`              | `false`  | With one choice, keeps a chip selected when it is pressed again.   |
+| `ChipGroup` `disabled`              | `false`  | Disables every chip in the group.                                  |
+
+With `:multiple="false"` the value is still a list, holding no value or one. The chips then work as radio buttons: `Tab` reaches the group once and the arrow keys move and select.
 
 ::: tip
 A chip is either removable or selectable, not both. If you set both, the chip only removes.

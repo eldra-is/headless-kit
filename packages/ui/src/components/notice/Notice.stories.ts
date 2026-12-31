@@ -1,5 +1,6 @@
 import { IconMapPin } from '@tabler/icons-vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import Button from '../button/Button.vue';
 import Link from '../link/Link.vue';
 import Notice from './Notice.vue';
@@ -18,21 +19,23 @@ const meta = {
     title: { control: 'text' },
     text: { control: 'text' },
     announce: { control: 'boolean' },
+    closable: { control: 'boolean' },
     headingLevel: { control: 'inline-radio', options: [undefined, 2, 3, 4, 5, 6] },
     icon: { table: { disable: true } },
     classes: { table: { disable: true } },
+    messages: { table: { disable: true } },
   },
   parameters: {
     docs: {
       description: {
         component: [
           'A message that stays in the page flow: guidance beside a form, or the outcome of',
-          'something the visitor did. It has no close button and never moves focus. For a message',
-          'that comes and goes on its own use `Toast`; for an empty or failed page region use',
-          '`EmptyState`; for an error on one field use `FieldWrapper`.',
+          'something the visitor did. It never moves focus. For a message that comes and goes on its',
+          'own use `Toast`; for an empty or failed page region use `EmptyState`; for an error on one',
+          'field use `FieldWrapper`.',
           '',
           '**Parts** (`data-part`; every one but `root` is a `classes` key): `root`, `icon`,',
-          '`content`, `title`, `text`, `actions`.',
+          '`content`, `title`, `text`, `actions`, `close`.',
           '',
           '**Slots**: `default` (the body, overrides `text`), `title` (overrides `title`),',
           '`actions` (a row of buttons or links under the body).',
@@ -47,6 +50,9 @@ const meta = {
           'content from the first render.',
           '',
           '**`headingLevel`** renders the title as a heading; without it the title is a `<p>`.',
+          '',
+          '**`closable`** (off by default) adds a close button that emits `close`. The notice does',
+          'not hide itself: the parent stops rendering it.',
         ].join('\n'),
       },
     },
@@ -131,6 +137,15 @@ export const WithActions: Story = {
         </template>
       </Notice>
     `,
+  }),
+};
+
+export const Closable: Story = {
+  args: { closable: true, title: 'Same-day dispatch' },
+  render: (args) => ({
+    components: { Notice },
+    setup: () => ({ args, open: ref(true) }),
+    template: `<Notice v-if="open" v-bind="args" @close="open = false" />`,
   }),
 };
 
