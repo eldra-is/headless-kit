@@ -22,6 +22,7 @@ export {
   type PreviewMessageRouter,
   type PreviewRouterMessageType,
 } from './previewRouter';
+export { selectValue } from './selectValue';
 export { layoutIdentityOf } from './layoutIdentity';
 export * from './layout';
 export * from './templateLayout';

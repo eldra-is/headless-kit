@@ -1,6 +1,7 @@
 import { isBlockFieldSelect } from './blockFields';
 import { fetchWithRetry, resolveRetryPolicy } from './retry';
 import { asPublicRead } from './reusable';
+import { looksLikeSelectValue } from './selectValue';
 import { encodeEntryDataStega } from './stegaWalk';
 import type {
   CatalogDoc,
@@ -393,31 +394,6 @@ function toCatalogList(value: unknown): CatalogList {
 }
 
 const localeKey = /^[a-z]{2}(?:-[A-Za-z0-9]{2,8})*$/;
-
-/**
- * A resolved `select` field's public-read shape: the CMS gateway replaces
- * the stored plain string with `{ value, label }` so a schema-blind consumer
- * can show a human label.
- * Themes only ever declare `select` fields as their plain value union
- * (`variant?: 'primary' | 'subtle' | 'split'`, generated from `block.json`),
- * so every `Block.vue` compares `data.variant` against those literals
- * directly — never against this wrapper. Left unprojected, every variant
- * (and any other select-typed) field always fails that comparison and a
- * block silently renders its default/no-variant markup forever, in preview
- * and in production alike.
- *
- * This shape check alone is not enough to unwrap: a theme-authored composite
- * field can legitimately declare two string sub-fields literally named
- * `value`/`label` (a stat/metric field, a generic chip). Every call site
- * must additionally confirm, via `isBlockFieldSelect`, that the *registered*
- * field at this path really is `type: "select"` before unwrapping.
- */
-function looksLikeSelectValue(value: unknown): value is { value: string; label: string } {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const record = value as Record<string, unknown>;
-  const keys = Object.keys(record);
-  return keys.length === 2 && typeof record.value === 'string' && typeof record.label === 'string';
-}
 
 /**
  * Public CMS reads normally resolve localized fields server-side. Older content

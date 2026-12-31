@@ -1,3 +1,4 @@
+import { isBlockFieldSelect } from './blockFields';
 import type { EntryDoc } from './clientTypes';
 import {
   generateLayoutCss,
@@ -10,6 +11,7 @@ import {
   type LayoutRenderNode,
   type LayoutStyle,
 } from './layout';
+import { looksLikeSelectValue, selectValue } from './selectValue';
 import { registeredBlockApiId } from './themeId';
 import {
   decorateReusableIdentity,
@@ -151,6 +153,19 @@ export interface TemplateLayoutContext {
   // Absent is an empty projection, so a placement fails closed the same way a
   // page's does when its component is missing.
   reusableComponentProjection?: ReusableComponentProjection;
+  /**
+   * Told about each `template-block` that cannot be built (an unknown block, an undeclared target, a
+   * malformed path), which is then left out and the rest of the page rendered. Without it such a
+   * block fails the whole layout.
+   */
+  onInvalidBlock?: (block: InvalidTemplateBlock) => void;
+}
+
+/** A `template-block` left out of the page, and why. */
+export interface InvalidTemplateBlock {
+  id: string;
+  apiId: string;
+  issue: LayoutValidationError['issue'];
 }
 
 const API_ID = /^[a-z][a-z0-9-]{1,48}$/;
@@ -183,7 +198,7 @@ export function createTemplateLayoutRenderModel(
     sequence += 1;
     return `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`;
   });
-  if (transformed.type === 'block') fail('/root/type', 'INVALID_VALUE');
+  if (transformed === null || transformed.type === 'block') fail('/root/type', 'INVALID_VALUE');
   // The placements left by `transformNode` are expanded against the projection
   // by the same implementation page layouts use, so a component renders — and
   // fails — identically wherever it is placed. The component's own blocks
@@ -221,72 +236,22 @@ function transformNode(
   context: TemplateLayoutContext,
   placements: Map<string, TemplatePlacement>,
   nextEntryId: () => string
-): LayoutNode | ReusableComponentPlacement {
+): LayoutNode | ReusableComponentPlacement | null {
   if (!isRecord(value)) fail(path, 'INVALID_TYPE');
   if (value.type === 'template-block') {
-    exactKeys(value, ['id', 'type', 'apiId', 'entryId', 'bindings', 'templates'], path);
-    if (typeof value.id !== 'string') fail(`${path}/id`, 'INVALID_TYPE');
-    if (typeof value.apiId !== 'string' || !API_ID.test(value.apiId))
-      fail(`${path}/apiId`, 'INVALID_VALUE');
-    const definition = context.blockCatalog[value.apiId];
-    if (definition === undefined) fail(`${path}/apiId`, 'BLOCK_NOT_FOUND');
-    const declared = new Set(definition.fields.map((field) => field.fieldId));
-    const renames = definition.renames ?? {};
-    const bindings = normalizeBindings(
-      resolveRenamedKeys(value.bindings, path, 'bindings', declared, renames),
-      path,
-      definition,
-      context.entry
-    );
-    const templates = normalizeTemplates(
-      resolveRenamedKeys(value.templates, path, 'templates', declared, renames),
-      path,
-      definition,
-      context.entry,
-      bindings
-    );
-    const entryId = value.entryId;
-    if (entryId !== undefined && typeof entryId !== 'string')
-      fail(`${path}/entryId`, 'INVALID_TYPE');
-    const baseEntry =
-      entryId === undefined
-        ? undefined
-        : context.blockEntries?.find((candidate) => candidate.id === entryId);
-    if (entryId !== undefined && baseEntry === undefined)
-      fail(`${path}/entryId`, 'BLOCK_NOT_FOUND');
-    const schemaApiId = baseEntry?.schemaApiId;
-    if (typeof schemaApiId === 'string' && registeredBlockApiId(schemaApiId) !== value.apiId) {
-      fail(`${path}/entryId`, 'BLOCK_NOT_FOUND');
-    }
-    const data = baseEntry === undefined ? {} : cloneContentRecord(baseEntry.data);
-    for (const field of definition.fields) {
-      if (baseEntry === undefined && Object.hasOwn(field, 'default')) {
-        data[field.fieldId] = cloneContent(field.default);
+    try {
+      return transformTemplateBlock(value, path, context, placements, nextEntryId);
+    } catch (error) {
+      if (context.onInvalidBlock === undefined || !(error instanceof LayoutValidationError)) {
+        throw error;
       }
+      context.onInvalidBlock({
+        id: typeof value.id === 'string' ? value.id : '',
+        apiId: typeof value.apiId === 'string' ? value.apiId : '',
+        issue: error.issue,
+      });
+      return null;
     }
-    for (const [targetPath, binding] of Object.entries(bindings)) {
-      const resolved = readBindingPath(context.entry.data, binding);
-      const issuePath = `${path}/bindings/${pointerToken(targetPath)}`;
-      if (!resolved.found || !writeTargetPath(data, targetPath, resolved.value)) {
-        fail(issuePath, 'INVALID_VALUE');
-      }
-    }
-    for (const [targetPath, template] of Object.entries(templates)) {
-      const issuePath = `${path}/templates/${pointerToken(targetPath)}`;
-      const rendered = renderTextTemplate(template, context.entry, issuePath);
-      if (!writeTargetPath(data, targetPath, rendered)) fail(issuePath, 'INVALID_VALUE');
-    }
-    placements.set(value.id, {
-      apiId: value.apiId,
-      ...(entryId === undefined ? {} : { entryId }),
-      bindings,
-      templates,
-      entry:
-        baseEntry === undefined
-          ? { ...context.entry, schemaApiId: value.apiId, data }
-          : { ...baseEntry, schemaApiId: value.apiId, data },
-    });
-    return { id: value.id, type: 'block', entryId: nextEntryId() };
   }
   if (value.type === 'reusable') {
     // Never the root, and closed to anything but the three keys a placement
@@ -314,9 +279,11 @@ function transformNode(
   if (!Array.isArray(value.children)) return value as unknown as LayoutNode;
   return {
     ...value,
-    children: value.children.map((child, index) =>
-      transformNode(child, `${path}/children/${index}`, context, placements, nextEntryId)
-    ),
+    children: value.children
+      .map((child, index) =>
+        transformNode(child, `${path}/children/${index}`, context, placements, nextEntryId)
+      )
+      .filter((child) => child !== null),
   } as LayoutContainerNode;
 }
 
@@ -359,11 +326,81 @@ function resolveRenamedKeys(
   return rewritten;
 }
 
+function transformTemplateBlock(
+  value: Record<string, unknown>,
+  path: string,
+  context: TemplateLayoutContext,
+  placements: Map<string, TemplatePlacement>,
+  nextEntryId: () => string
+): LayoutNode {
+  exactKeys(value, ['id', 'type', 'apiId', 'entryId', 'bindings', 'templates'], path);
+  if (typeof value.id !== 'string') fail(`${path}/id`, 'INVALID_TYPE');
+  if (typeof value.apiId !== 'string' || !API_ID.test(value.apiId))
+    fail(`${path}/apiId`, 'INVALID_VALUE');
+  const definition = context.blockCatalog[value.apiId];
+  if (definition === undefined) fail(`${path}/apiId`, 'BLOCK_NOT_FOUND');
+  const declared = new Set(definition.fields.map((field) => field.fieldId));
+  const renames = definition.renames ?? {};
+  const bindings = normalizeBindings(
+    resolveRenamedKeys(value.bindings, path, 'bindings', declared, renames),
+    path,
+    definition
+  );
+  const templates = normalizeTemplates(
+    resolveRenamedKeys(value.templates, path, 'templates', declared, renames),
+    path,
+    definition,
+    bindings
+  );
+  const entryId = value.entryId;
+  if (entryId !== undefined && typeof entryId !== 'string') fail(`${path}/entryId`, 'INVALID_TYPE');
+  const baseEntry =
+    entryId === undefined
+      ? undefined
+      : context.blockEntries?.find((candidate) => candidate.id === entryId);
+  if (entryId !== undefined && baseEntry === undefined) fail(`${path}/entryId`, 'BLOCK_NOT_FOUND');
+  const schemaApiId = baseEntry?.schemaApiId;
+  if (typeof schemaApiId === 'string' && registeredBlockApiId(schemaApiId) !== value.apiId) {
+    fail(`${path}/entryId`, 'BLOCK_NOT_FOUND');
+  }
+  const data = baseEntry === undefined ? {} : cloneContentRecord(baseEntry.data);
+  for (const field of definition.fields) {
+    if (baseEntry === undefined && Object.hasOwn(field, 'default')) {
+      data[field.fieldId] = cloneContent(field.default);
+    }
+  }
+  for (const [targetPath, binding] of Object.entries(bindings)) {
+    const bound = unwrapSelects(
+      readBindingPath(context.entry.data, binding),
+      value.apiId,
+      targetPath
+    );
+    if (!writeTargetPath(data, targetPath, bound)) {
+      fail(`${path}/bindings/${pointerToken(targetPath)}`, 'INVALID_VALUE');
+    }
+  }
+  for (const [targetPath, template] of Object.entries(templates)) {
+    const issuePath = `${path}/templates/${pointerToken(targetPath)}`;
+    const rendered = renderTextTemplate(template, context.entry);
+    if (!writeTargetPath(data, targetPath, rendered)) fail(issuePath, 'INVALID_VALUE');
+  }
+  placements.set(value.id, {
+    apiId: value.apiId,
+    ...(entryId === undefined ? {} : { entryId }),
+    bindings,
+    templates,
+    entry:
+      baseEntry === undefined
+        ? { ...context.entry, schemaApiId: value.apiId, data }
+        : { ...baseEntry, schemaApiId: value.apiId, data },
+  });
+  return { id: value.id, type: 'block', entryId: nextEntryId() };
+}
+
 function normalizeTemplates(
   value: unknown,
   path: string,
   definition: TemplateBlockDefinition,
-  entry: EntryDoc,
   bindings: Readonly<Record<string, string>>
 ): Record<string, string> {
   if (value === undefined) return {};
@@ -380,36 +417,55 @@ function normalizeTemplates(
     if (!validTargetPath(key, declared) || Object.hasOwn(bindings, key))
       fail(issuePath, 'INVALID_VALUE');
     if (typeof template !== 'string') fail(issuePath, 'INVALID_TYPE');
-    const paths = templatePaths(template);
-    if (paths === null || paths.some((binding) => !readBindingPath(entry.data, binding).found)) {
-      fail(issuePath, 'INVALID_VALUE');
-    }
+    if (!validTextTemplate(template)) fail(issuePath, 'INVALID_VALUE');
     templates[key] = template;
   }
   return templates;
 }
 
-function templatePaths(value: string): string[] | null {
-  if (value === '' || new TextEncoder().encode(value).byteLength > MAX_TEMPLATE_BYTES) return null;
-  const paths = [...value.matchAll(TEMPLATE_TOKEN)].map((match) => match[1]!);
-  if (paths.length === 0 || paths.length > MAX_TEMPLATE_TOKENS) return null;
+function validTextTemplate(value: string): boolean {
+  if (value === '' || new TextEncoder().encode(value).byteLength > MAX_TEMPLATE_BYTES) return false;
+  const tokens = [...value.matchAll(TEMPLATE_TOKEN)].length;
+  if (tokens === 0 || tokens > MAX_TEMPLATE_TOKENS) return false;
   const remainder = value.replace(TEMPLATE_TOKEN, '');
-  return remainder.includes('{{') || remainder.includes('}}') ? null : paths;
+  return !remainder.includes('{{') && !remainder.includes('}}');
 }
 
-function renderTextTemplate(value: string, entry: EntryDoc, path: string): string {
-  return value.replace(TEMPLATE_TOKEN, (_token, binding: string) => {
-    const resolved = readBindingPath(entry.data, binding);
-    if (!resolved.found || typeof resolved.value !== 'string') fail(path, 'INVALID_VALUE');
-    return resolved.value;
-  });
+function renderTextTemplate(value: string, entry: EntryDoc): string {
+  return value.replace(TEMPLATE_TOKEN, (_token, binding: string) =>
+    textOf(readBindingPath(entry.data, binding))
+  );
+}
+
+/** A value as a variable in running text: a select by its label, and nothing for what has no text. */
+function textOf(value: unknown): string {
+  if (looksLikeSelectValue(value)) return value.label;
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+/**
+ * A select on the bound entry arrives as `{value, label}`: the client unwraps a block's own select
+ * fields only (`isBlockFieldSelect`), and the entry's schema is not a block. So it is unwrapped here,
+ * where the value enters a block field the manifest declares as a select, at any depth.
+ */
+function unwrapSelects(value: unknown, apiId: string, path: string): unknown {
+  if (looksLikeSelectValue(value) && isBlockFieldSelect(apiId, path)) return selectValue(value);
+  if (Array.isArray(value)) {
+    return value.map((item, index) => unwrapSelects(item, apiId, `${path}.${index}`));
+  }
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [
+      key,
+      unwrapSelects(child, apiId, `${path}.${key}`),
+    ])
+  );
 }
 
 function normalizeBindings(
   value: unknown,
   path: string,
-  definition: TemplateBlockDefinition,
-  entry: EntryDoc
+  definition: TemplateBlockDefinition
 ): Record<string, string> {
   if (value === undefined) return {};
   if (!isRecord(value)) fail(`${path}/bindings`, 'INVALID_TYPE');
@@ -429,8 +485,6 @@ function normalizeBindings(
         typeof binding === 'string' ? 'INVALID_VALUE' : 'INVALID_TYPE'
       );
     }
-    if (!readBindingPath(entry.data, binding).found)
-      fail(`${path}/bindings/${pointerToken(key)}`, 'INVALID_VALUE');
     bindings[key] = binding;
   }
   return bindings;
@@ -494,30 +548,25 @@ function collectEntryIds(node: LayoutNode): string[] {
 
 // Resolves a binding source path against the route entry's data. A segment is
 // either a field name or a list index: `images.0.url` reads the first item of
-// an `images` list, the same way the target side already writes into one. An
-// index against a non-array, a field name against an array, and an index past
-// the end of an array are all "not found" — indistinguishable from a missing
-// key, so a binding written against data this entry does not have fails closed
-// in exactly one way.
-function readBindingPath(
-  root: Record<string, unknown>,
-  path: string
-): { found: boolean; value?: unknown } {
+// an `images` list, the same way the target side already writes into one.
+// Nothing there is `undefined`, never an error: the public read leaves an empty
+// optional field out of `data`, so a missing key is an ordinary entry whose
+// author left the field empty. Core checks the path against the entry's schema
+// when the template is saved.
+function readBindingPath(root: Record<string, unknown>, path: string): unknown {
   let current: unknown = root;
   for (const segment of path.split('.')) {
     if (LIST_INDEX.test(segment)) {
-      if (!Array.isArray(current)) return { found: false };
-      const index = Number(segment);
-      if (index >= current.length) return { found: false };
-      current = current[index];
+      if (!Array.isArray(current)) return undefined;
+      current = current[Number(segment)];
       continue;
     }
-    if (!isRecord(current)) return { found: false };
+    if (!isRecord(current)) return undefined;
     if (!Object.hasOwn(current, segment) && isRecord(current.data)) current = current.data;
-    if (!isRecord(current) || !Object.hasOwn(current, segment)) return { found: false };
+    if (!isRecord(current) || !Object.hasOwn(current, segment)) return undefined;
     current = current[segment];
   }
-  return { found: true, value: current };
+  return current;
 }
 
 function validBindingPath(path: string): boolean {
@@ -556,7 +605,9 @@ function writeTargetPath(root: Record<string, unknown>, path: string, value: unk
     return true;
   }
   if (!isRecord(current) || !FIELD_ID.test(finalSegment)) return false;
-  current[finalSegment] = value;
+  // A bound value the entry does not have leaves the field unset, as an empty field is read.
+  if (value === undefined) delete current[finalSegment];
+  else current[finalSegment] = value;
   return true;
 }
 

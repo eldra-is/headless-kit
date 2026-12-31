@@ -348,6 +348,12 @@ export const EldraLayout = defineComponent({
       props.designTokens !== undefined
         ? normalizeThemeDesignTokens(props.designTokens)
         : (context?.designTokens ?? normalizeThemeDesignTokens({ colors: {} }));
+    const warned = new Set<string>();
+    const warnOnce = (message: string): void => {
+      if (warned.has(message)) return;
+      warned.add(message);
+      console.warn(`[eldra] ${message}`);
+    };
     const state = computed<LayoutState>(() => {
       // The Nuxt page adapter normally projects preview drafts before passing
       // blocks here. Keep the renderer authoritative as well: an already
@@ -382,6 +388,10 @@ export const EldraLayout = defineComponent({
                 bindings: [],
                 revisions: [],
               },
+              onInvalidBlock: ({ id, apiId, issue }) =>
+                warnOnce(
+                  `left out block "${apiId}" (${id}) on entry ${entry.id}: ${issue.code} at ${issue.path}`
+                ),
             }),
             // The component's content expands into ordinary `block` nodes that
             // resolve through this map. A template's own `template-block` nodes
@@ -428,7 +438,9 @@ export const EldraLayout = defineComponent({
                 }),
           entries,
         };
-      } catch {
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        warnOnce(`the page is empty, its layout cannot be drawn: ${reason}`);
         return { model: null, entries };
       }
     });

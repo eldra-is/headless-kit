@@ -8,7 +8,7 @@ import {
   type ReusableComponentRevision,
 } from '@eldrajs/theme-core';
 import { reactive } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ELDRA_KEY, type EldraContext } from '../context';
 import { EldraLayout } from '../EldraLayout';
 
@@ -144,7 +144,8 @@ describe('EldraLayout', () => {
     expect(block.get('h1').element.textContent).toBe(heading);
   });
 
-  it('fails an invalid template layout closed before mounting any block', async () => {
+  it('leaves out a template block it cannot build, draws the rest and names the block', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const wrapper = mount(EldraLayout, {
       props: {
         layout: {
@@ -153,7 +154,10 @@ describe('EldraLayout', () => {
             id: 'TemplateRoot',
             type: 'flex',
             layout: { direction: { normal: 'column' } },
-            children: [{ id: 'Bad', type: 'template-block', apiId: 'missing' }],
+            children: [
+              { id: 'Bad', type: 'template-block', apiId: 'missing' },
+              { id: 'Good', type: 'template-block', apiId: 'hero', bindings: { heading: 'title' } },
+            ],
           },
         },
         blocks: [],
@@ -162,8 +166,35 @@ describe('EldraLayout', () => {
     });
     await flushPromises();
 
+    expect(wrapper.find('[data-eldra-invalid-layout]').exists()).toBe(false);
+    expect(wrapper.find('[data-eldra-template-block="Bad"]').exists()).toBe(false);
+    expect(wrapper.get('[data-eldra-template-block="Good"]').text()).toContain('Title');
+    expect(warn.mock.calls).toEqual([
+      [
+        '[eldra] left out block "missing" (Bad) on entry article-1: BLOCK_NOT_FOUND at /root/children/0/apiId',
+      ],
+    ]);
+    warn.mockRestore();
+  });
+
+  it('says why when the layout itself cannot be drawn', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mount(EldraLayout, {
+      props: {
+        layout: { version: 1, root: { id: 'TemplateRoot', type: 'flex', children: [] } },
+        blocks: [],
+        templateEntry: { id: 'article-1', data: { title: 'Title' } },
+      },
+    });
+    await flushPromises();
+
     expect(wrapper.find('[data-eldra-invalid-layout]').exists()).toBe(true);
-    expect(wrapper.find('[data-eldra-template-block]').exists()).toBe(false);
+    expect(warn.mock.calls).toEqual([
+      [
+        '[eldra] the page is empty, its layout cannot be drawn: invalid layout at "/root/layout": REQUIRED',
+      ],
+    ]);
+    warn.mockRestore();
   });
 
   it('resolves a template-block binding keyed by a renamed field through the manifest catalog', async () => {
