@@ -1628,6 +1628,15 @@ Seven rules the file exists to keep:
   and Core resolves it against the organisation's own catalog on deploy. `test/starter.spec.ts` checks the per-field rules and, bluntly, that the fixture's
   product and collection are named nowhere in a catalog seed.
 
+- **A seed links only to pages a new site has.** The sample home page shows a shop with categories,
+  collections, a journal and a makers page; a new site has none of them, and each link would open
+  "Page not found". So the home seed leaves out "Shop by category", the makers section and the
+  journal (`SEED_DROPPED_BLOCKS`), its hero leads to `/products` and `/search`, and its newsletter
+  names no privacy page (`HOME_SEED_DATA`). The collection seed leaves out the gift card section and
+  the product seed the size guide link. The merchant adds each once there is something to show, and
+  a site template's demo data brings its own front page (`templates/northwind/demo-content.mjs`).
+  `test/seedLinks.spec.ts` follows every link in every seed, the header and the footer.
+
 Editing a sample page fixture therefore edits the seeded template too — one copy of the starter's
 product page backs the Storybook story, the page-level test and the merchant's first deploy. The
 manifest the build writes (`.eldra/manifest.json`) is where they land; `eldra-theme validate` does

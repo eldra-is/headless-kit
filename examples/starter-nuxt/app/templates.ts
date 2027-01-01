@@ -27,7 +27,8 @@ import type {
  * Three shapes leave this file:
  *
  * - `starterTemplates()` — one seed per template. Its `blocks` are the
- *   fixture's blocks **minus** `navigation` and `footer`: those two travel
+ *   fixture's blocks **minus** the ones about things a new site does not have
+ *   (`SEED_DROPPED_BLOCKS`) and minus `navigation` and `footer`: those two travel
  *   separately as roles (below) and the scanner's `header`/`footer` switches
  *   (default true) place them around every seed, so Core resolves them to the
  *   site's own reusable components rather than seeding a second copy per page.
@@ -72,7 +73,8 @@ const ROLE_BLOCKS = { header: 'navigation', footer: 'footer' } as const;
  * seed drops it and, where the routed object carries the same thing, binds the
  * field to it instead:
  *
- * - `strip` — dropped outright. The commerce blocks read the route when their
+ * - `strip` — dropped outright, as is a link to a page a new site does not have
+ *   (`product-detail`'s `sizeGuideHref`). The commerce blocks read the route when their
  *   own field is empty (`storefront.route.productHandle` /
  *   `collectionHandle`, the "field wins, route is the fallback" contract each
  *   block's own `helpText` describes), and the editorial fields fall back to the
@@ -122,7 +124,7 @@ const CATALOG_SEED_SHAPE: Readonly<
     emptyLists: ['trail'],
     templates: { currentTitle: '{{ title }}' },
   },
-  'product-detail': { strip: ['productHandle'] },
+  'product-detail': { strip: ['productHandle', 'sizeGuideHref'] },
   'product-carousel': { strip: ['viewAllHref'] },
   'collection-header': {
     strip: ['collection', 'title', 'description'],
@@ -147,6 +149,42 @@ const CATALOG_SEED_DROPPED_ITEMS: Readonly<
   Record<string, { list: string; itemField: string; values: readonly string[] }>
 > = {
   'product-detail': { list: 'tabs', itemField: 'label', values: ['Details'] },
+};
+
+/**
+ * Blocks a sample page shows and its seed leaves out, by the fixture block's `id`: each is about
+ * categories, collections, articles, pages or a product a new site does not have, so every link in
+ * it would lead to "Page not found". A merchant adds the block once there is something to show.
+ * `test/seedLinks.spec.ts` follows every link the seeds carry.
+ */
+const SEED_DROPPED_BLOCKS: ReadonlySet<string> = new Set([
+  'home-categories',
+  'home-split-content',
+  'home-article-list',
+  'collection-cta',
+]);
+
+/**
+ * What a home seed's blocks say instead of the sample page's own words, by the fixture block's
+ * `id`: the same block, leading only to pages the theme seeds. The carousel keeps its collection,
+ * which Core leaves empty where the shop has none by that slug, and an empty carousel draws nothing.
+ */
+const HOME_SEED_DATA: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  'home-hero': {
+    primaryCtaLabel: 'Shop all products',
+    primaryCtaHref: '/products',
+    secondaryCtaLabel: 'Search the shop',
+    secondaryCtaHref: '/search',
+  },
+  'home-product-carousel': { filters: [] },
+  'home-newsletter': {
+    consent: {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Unsubscribe at any time.' }] },
+      ],
+    },
+  },
 };
 
 /**
@@ -291,7 +329,7 @@ export function starterTemplates(): DeclaredTemplateSeed[] {
     // layout is one column: header role, the blocks below in fixture order,
     // footer role.
     blocks: pageFixture(seed.fixture)
-      .blocks.filter((block) => !isRoleBlock(block.apiId))
+      .blocks.filter((block) => !isRoleBlock(block.apiId) && !SEED_DROPPED_BLOCKS.has(block.id))
       .map((block) => seedBlock(block, seed.schemaApiId !== 'home')),
   }));
 }
@@ -303,7 +341,7 @@ export function starterTemplates(): DeclaredTemplateSeed[] {
  * every seed goes through, plus the template bindings its layout node carries.
  */
 function seedBlock(block: PageFixtureBlock, catalogRoute: boolean): DeclaredTemplateSeedBlock {
-  const data = { ...block.data };
+  const data = { ...block.data, ...(catalogRoute ? {} : HOME_SEED_DATA[block.id]) };
   const shape = catalogRoute ? CATALOG_SEED_SHAPE[block.apiId] : undefined;
   for (const fieldId of shape?.strip ?? []) delete data[fieldId];
   for (const fieldId of shape?.emptyLists ?? []) {

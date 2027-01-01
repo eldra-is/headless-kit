@@ -8192,7 +8192,6 @@
                 }
               }
             ],
-            "sizeGuideHref": "/pages/size-guide",
             "stickyBar": true,
             "showCategory": false
           }
@@ -8324,17 +8323,6 @@
             "showColumnSelect": false,
             "emptyText": "Try removing a filter or widening the price range."
           }
-        },
-        {
-          "id": "collection-cta",
-          "apiId": "cta",
-          "data": {
-            "variant": "subtle",
-            "heading": "Not sure what to give?",
-            "text": "A Northwind gift card never expires and arrives by email in minutes.",
-            "primaryCtaLabel": "Send a gift card",
-            "primaryCtaHref": "/products/gift-card"
-          }
         }
       ],
       "layout": {
@@ -8373,11 +8361,6 @@
               "id": "collection-grid",
               "type": "block",
               "entryId": "collection-grid"
-            },
-            {
-              "id": "collection-cta",
-              "type": "block",
-              "entryId": "collection-cta"
             },
             {
               "id": "role-footer",
@@ -8522,10 +8505,10 @@
             "eyebrow": "New this season",
             "heading": "Made slowly, used daily",
             "subheading": "Stoneware, knitwear and kitchen goods from small workshops, chosen to be used every day and kept for years.",
-            "primaryCtaLabel": "Shop new arrivals",
-            "primaryCtaHref": "/collections/the-winter-edit",
-            "secondaryCtaLabel": "Meet the makers",
-            "secondaryCtaHref": "/pages/makers",
+            "primaryCtaLabel": "Shop all products",
+            "primaryCtaHref": "/products",
+            "secondaryCtaLabel": "Search the shop",
+            "secondaryCtaHref": "/search",
             "spacing": "md"
           }
         },
@@ -8557,45 +8540,6 @@
           }
         },
         {
-          "id": "home-categories",
-          "apiId": "feature-grid",
-          "data": {
-            "variant": "arched",
-            "heading": "Shop by category",
-            "headLinkLabel": "All categories",
-            "headLinkHref": "/products",
-            "columns": "4",
-            "mediaType": "image",
-            "items": [
-              {
-                "title": "Ceramics",
-                "text": "Mugs from ⟦price#mugs EUR=2600 ISK=3990 USD=2800⟧, bowls, vases",
-                "href": "/categories/home/ceramics"
-              },
-              {
-                "title": "Knitwear",
-                "text": "Sweaters, throws and yarn",
-                "href": "/categories/knitwear"
-              },
-              {
-                "title": "Tableware",
-                "text": "Cups, plates and platters",
-                "href": "/collections/the-winter-edit"
-              },
-              {
-                "title": "Home",
-                "text": "Throws and cushions",
-                "href": "/categories/home"
-              },
-              {
-                "title": "Kitchen",
-                "text": "Boards, jars and linen",
-                "href": "/categories/home/kitchen"
-              }
-            ]
-          }
-        },
-        {
           "id": "home-product-carousel",
           "apiId": "product-carousel",
           "data": {
@@ -8605,116 +8549,13 @@
             "layout": "grid",
             "limit": "8",
             "quickAdd": true,
-            "filters": [
-              {
-                "label": "Ceramics",
-                "category": "ceramics"
-              },
-              {
-                "label": "Knitwear",
-                "category": "knitwear"
-              },
-              {
-                "label": "Kitchen",
-                "category": "kitchen"
-              }
-            ],
+            "filters": [],
             "showSwatches": true,
             "background": "none",
             "sourceCollection": {
               "_type": "collection",
               "slug": "the-winter-edit"
             }
-          }
-        },
-        {
-          "id": "home-split-content",
-          "apiId": "split-content",
-          "data": {
-            "startWith": "image-left",
-            "background": "surface",
-            "rows": [
-              {
-                "eyebrow": "The makers",
-                "heading": "Nine workshops, all within a day's drive",
-                "text": {
-                  "type": "doc",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "We visit every workshop we sell from. Here are three of them."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "linkLabel": "Read their stories",
-                "href": "/pages/makers"
-              }
-            ],
-            "list": [
-              {
-                "title": "Harbour Pottery",
-                "text": "Stoneware, thrown and glazed by hand",
-                "linkLabel": "Shop",
-                "href": "/collections/the-winter-edit"
-              },
-              {
-                "title": "Fell & Fleece",
-                "text": "Knitwear from their own flock",
-                "linkLabel": "Shop",
-                "href": "/collections/winter-knitwear"
-              },
-              {
-                "title": "Kiln Lane",
-                "text": "Small-batch vases and jugs",
-                "linkLabel": "Shop",
-                "href": "/collections/best-sellers"
-              }
-            ]
-          }
-        },
-        {
-          "id": "home-article-list",
-          "apiId": "article-list",
-          "data": {
-            "variant": "grid",
-            "heading": "From the journal",
-            "viewAllLabel": "All articles",
-            "viewAllHref": "/journal",
-            "perPage": "3",
-            "showFilters": false,
-            "showPagination": false,
-            "showExcerpt": false,
-            "items": [
-              {
-                "title": "Five small rituals for a slower morning coffee",
-                "dek": "Warm the cup, grind by hand, sit down to drink it. Small habits that make the first ten minutes of the day your own.",
-                "href": "/journal/slower-morning-coffee",
-                "categoryLabel": "At home",
-                "categoryHref": "/journal/home",
-                "readingTime": "4 min read"
-              },
-              {
-                "title": "A morning at the wheel with Harbour Pottery",
-                "dek": "Six pairs of hands, two firings and a kiln that always has the last word. We spent a morning in the studio.",
-                "href": "/journal/harbour-pottery",
-                "categoryLabel": "Workshop visit",
-                "categoryHref": "/journal/makers",
-                "readingTime": "6 min read"
-              },
-              {
-                "title": "Layering throws for a colder season",
-                "dek": "Wool over linen, heavy over light: how to build a sofa corner that keeps you warm from October to April.",
-                "href": "/journal/layering-throws",
-                "categoryLabel": "Knitting",
-                "categoryHref": "/journal/care",
-                "readingTime": "3 min read"
-              }
-            ]
           }
         },
         {
@@ -8733,23 +8574,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Unsubscribe at any time. Read our "
-                    },
-                    {
-                      "type": "text",
-                      "marks": [
-                        {
-                          "type": "link",
-                          "attrs": {
-                            "href": "/pages/privacy"
-                          }
-                        }
-                      ],
-                      "text": "privacy policy"
-                    },
-                    {
-                      "type": "text",
-                      "text": "."
+                      "text": "Unsubscribe at any time."
                     }
                   ]
                 }
@@ -8807,24 +8632,9 @@
               "entryId": "home-trust-strip"
             },
             {
-              "id": "home-categories",
-              "type": "block",
-              "entryId": "home-categories"
-            },
-            {
               "id": "home-product-carousel",
               "type": "block",
               "entryId": "home-product-carousel"
-            },
-            {
-              "id": "home-split-content",
-              "type": "block",
-              "entryId": "home-split-content"
-            },
-            {
-              "id": "home-article-list",
-              "type": "block",
-              "entryId": "home-article-list"
             },
             {
               "id": "home-newsletter",

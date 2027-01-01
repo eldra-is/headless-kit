@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "northwind",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "themeId": "northwind",
   "source": "../../examples/starter-nuxt",
   "ready": false,
@@ -20,7 +20,7 @@
     "pages": 5
   },
   "notes": {
-    "is-IS": "Fyrsta útgáfa.",
-    "en-US": "First version."
+    "is-IS": "Forsíða nýs vefs vísar aðeins á síður sem eru til. Kaflar um flokka, vörusöfn og greinar eru ekki lengur á henni nema sýnigögnin séu sett inn.",
+    "en-US": "A new site's front page links only to pages that exist. The sections about categories, collections and articles are on it only with the demo data."
   }
 }
