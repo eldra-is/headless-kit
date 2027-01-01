@@ -123,7 +123,14 @@ describe('seedErrors', () => {
   it('accepts links to the demo itself and photos of the catalogue', () => {
     const data = {
       image: { assetId: 'demo-photo:mug' },
-      hrefs: ['/', '/about', '/products/demo-mug', '/categories/demo-cups', 'https://eldra.is'],
+      hrefs: [
+        '/',
+        '/about',
+        '/about#team',
+        '/products/demo-mug',
+        '/categories/demo-cups',
+        'https://eldra.is',
+      ],
       sourceCollection: { _type: 'collection', slug: 'demo-all' },
     };
     expect(seedErrors(seeds(data), catalog())).toEqual([]);

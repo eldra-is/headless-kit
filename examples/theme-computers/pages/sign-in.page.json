@@ -1,0 +1,278 @@
+{
+  "page": {
+    "slug": "sign-in"
+  },
+  "title": "Sign in",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "sign-in-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "menuItems": [
+          {
+            "label": "Laptops",
+            "link": {
+              "kind": "url",
+              "url": "/categories/laptops"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/laptop-small.webp",
+              "altText": ""
+            },
+            "allLabel": "All laptops",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/laptops/for-school",
+                "label": "For school"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/laptops/for-work",
+                "label": "For work"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/laptops/bags-and-charging",
+                "label": "Bags and charging"
+              }
+            ]
+          },
+          {
+            "label": "Phones",
+            "link": {
+              "kind": "url",
+              "url": "/categories/phones"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/phone.webp",
+              "altText": ""
+            },
+            "allLabel": "All phones",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/phones/cases",
+                "label": "Cases"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/phones/chargers",
+                "label": "Chargers"
+              }
+            ]
+          },
+          {
+            "label": "Games",
+            "link": {
+              "kind": "url",
+              "url": "/categories/games"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/controller.webp",
+              "altText": ""
+            },
+            "allLabel": "All games",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/games/controllers",
+                "label": "Controllers"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/games/keyboards-and-mice",
+                "label": "Keyboards and mice"
+              }
+            ]
+          },
+          {
+            "label": "Sound",
+            "link": {
+              "kind": "url",
+              "url": "/categories/sound"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/headphones-tan.webp",
+              "altText": ""
+            },
+            "allLabel": "All sound",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/sound/speakers",
+                "label": "Speakers"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/sound/headphones",
+                "label": "Headphones"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/sound/microphones",
+                "label": "Microphones"
+              }
+            ]
+          },
+          {
+            "label": "Parts",
+            "link": {
+              "kind": "url",
+              "url": "/categories/parts"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/graphics.webp",
+              "altText": ""
+            },
+            "allLabel": "All parts",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/parts/graphics-cards",
+                "label": "Graphics cards"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/parts/memory",
+                "label": "Memory"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/parts/drives",
+                "label": "Drives"
+              }
+            ]
+          },
+          {
+            "label": "Cables",
+            "link": {
+              "kind": "url",
+              "url": "/categories/cables"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/cable.webp",
+              "altText": ""
+            },
+            "allLabel": "All cables",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/cables/usb",
+                "label": "USB"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/cables/network",
+                "label": "Network"
+              }
+            ]
+          }
+        ],
+        "menuLinks": [
+          {
+            "kind": "url",
+            "url": "/collections/offers",
+            "label": "Offers"
+          },
+          {
+            "kind": "url",
+            "url": "/collections/new-in",
+            "label": "New products"
+          },
+          {
+            "kind": "url",
+            "url": "/compare"
+          },
+          {
+            "kind": "url",
+            "url": "/shops"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "account-sign-in",
+      "id": "sign-in-account-sign-in",
+      "data": {
+        "returnTo": "/account"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "sign-in-footer",
+      "data": {
+        "brandText": "Gagnavík",
+        "columns": [
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/collections/offers",
+                "label": "Offers"
+              },
+              {
+                "kind": "url",
+                "url": "/collections/new-in",
+                "label": "New products"
+              },
+              {
+                "kind": "url",
+                "url": "/wishlist"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/help#delivery"
+              },
+              {
+                "kind": "url",
+                "url": "/help#returns"
+              },
+              {
+                "kind": "url",
+                "url": "/help#warranty"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "tel:5550142",
+                "label": "555 0142"
+              },
+              {
+                "kind": "url",
+                "url": "mailto:hallo@gagnavik.example",
+                "label": "hallo@gagnavik.example"
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "kind": "url",
+            "url": "/terms"
+          },
+          {
+            "kind": "url",
+            "url": "/privacy"
+          }
+        ],
+        "note": "Gagnavík ehf., Straumgata 8, 105 Reykjavík",
+        "background": "none"
+      }
+    }
+  ]
+}

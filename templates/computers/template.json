@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "id": "computers",
+  "version": "1.0.0",
+  "themeId": "computers",
+  "source": "../../examples/theme-computers",
+  "ready": false,
+  "name": {
+    "is-IS": "Gagnavík",
+    "en-US": "Gagnavík"
+  },
+  "description": {
+    "is-IS": "Tölvuverslun þar sem raðað er á borðið. Samanburður, síur, tæknilýsingar, leit, karfa og Mínar síður eru tilbúin.",
+    "en-US": "A computer store that starts at a desk. Comparison, filters, specifications, search, cart and accounts are ready."
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": ["ECOMMERCE"],
+  "demo": {
+    "products": 15,
+    "pages": 0
+  },
+  "notes": {
+    "is-IS": "Fyrsta útgáfa.",
+    "en-US": "The first version."
+  }
+}

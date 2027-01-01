@@ -1,0 +1,53 @@
+{
+  "apiId": "rich-text",
+  "name": "Text",
+  "description": "A heading and the text under it.",
+  "icon": "text-caption",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "topic",
+      "name": "What it is about",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "help, terms and privacy are the title of a page. delivery, returns and warranty are a part of the help page with a link of their own. none: a heading and text of your own.",
+      "metadata": {
+        "options": ["none", "help", "delivery", "returns", "warranty", "terms", "privacy"]
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 80
+      },
+      "helpText": "Empty: the name of the subject, in the visitor's language.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "body",
+      "name": "Text",
+      "type": "rich-text",
+      "localized": true,
+      "metadata": {
+        "toolbar": [
+          "heading",
+          "bold",
+          "italic",
+          "link",
+          "bulletList",
+          "orderedList",
+          "blockquote",
+          "horizontalRule",
+          "undo",
+          "redo"
+        ]
+      }
+    }
+  ]
+}

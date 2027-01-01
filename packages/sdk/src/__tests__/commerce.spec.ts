@@ -591,7 +591,10 @@ describe('eldra sdk inventory and catalog extras', () => {
       availability: 'in_stock',
       facets: true,
     });
-    await client.catalog.listProducts({ collectionId: ['col-winter', 'col-summer'] });
+    await client.catalog.listProducts({
+      collectionId: ['col-winter', 'col-summer'],
+      brandId: ['brand-oak', 'brand-ash'],
+    });
 
     const collection = new URL(requests[0].url);
     expect(collection.searchParams.getAll('categoryId')).toEqual(['cat-ceramics', 'cat-textiles']);
@@ -603,6 +606,10 @@ describe('eldra sdk inventory and catalog extras', () => {
     expect(new URL(requests[1].url).searchParams.getAll('collectionId')).toEqual([
       'col-winter',
       'col-summer',
+    ]);
+    expect(new URL(requests[1].url).searchParams.getAll('brandId')).toEqual([
+      'brand-oak',
+      'brand-ash',
     ]);
   });
 

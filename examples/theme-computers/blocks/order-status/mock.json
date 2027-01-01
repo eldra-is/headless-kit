@@ -1,0 +1,26 @@
+{
+  "variant": "default",
+  "processingTitle": "We're packing your order",
+  "processingText": "We send you a link as soon as it is on its way.",
+  "shippedTitle": "On its way",
+  "deliveredTitle": "Delivered on {date}",
+  "deliveredText": "Is something wrong with it? Write to us and we will put it right.",
+  "delayedTitle": "Running a little late",
+  "cancelledTitle": "This order was cancelled",
+  "returnLinkLabel": "Start a return",
+  "returnLinkHref": "/help#returns",
+  "shopAgainLinkLabel": "Shop again",
+  "shopAgainLinkHref": "/products",
+  "helpLinks": [
+    {
+      "label": "Help",
+      "href": "/help",
+      "icon": "info-circle"
+    },
+    {
+      "label": "Contact",
+      "href": "/shops",
+      "icon": "mail"
+    }
+  ]
+}

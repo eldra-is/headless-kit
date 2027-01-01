@@ -1,0 +1,27 @@
+{
+  "topic": "delivery",
+  "heading": "",
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Orders placed before 2 o'clock on a weekday leave the same day. You can also have everything sent to a pick-up point near you."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Or come and fetch it: what is in stock in a shop is ready within the hour."
+          }
+        ]
+      }
+    ]
+  }
+}

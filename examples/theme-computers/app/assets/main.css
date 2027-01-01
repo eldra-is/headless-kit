@@ -1,0 +1,282 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+/* Gabarito and Onest, SIL Open Font License 1.1 (`CREDITS.md`). */
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/onest-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/onest-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The widths the design changes at. */
+@custom-variant mid (@media (width >= 40rem));
+@custom-variant wide (@media (width > 68.75rem));
+@custom-variant tiny (@media (width <= 21.25rem));
+
+/* A lighter piece of the blue, for what lies on it. */
+@theme {
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 82%, var(--color-primary-contrast));
+}
+
+/* The large heading on blue. */
+@utility text-poster {
+  font-family: var(--eldra-font-heading);
+  font-size: 3.375rem;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  @media (width >= 40rem) {
+    font-size: 4.5rem;
+  }
+  @media (width <= 21.25rem) {
+    font-size: 2.875rem;
+  }
+}
+@utility text-amount {
+  font-family: var(--eldra-font-heading);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+/* Nothing lifts or changes colour under the pointer: what can be pressed is underlined. */
+@utility underline-hover {
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+}
+@utility link-strong {
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-weight: 600;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  &[aria-current] {
+    background: var(--color-text);
+    color: var(--color-background);
+  }
+}
+
+/* A drawer's cross is as large as the icons of the header. */
+dialog [data-part='close'] svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+::highlight(found) {
+  color: var(--color-primary);
+}
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  color-scheme: light;
+  --eldra-font-heading: Gabarito, system-ui, sans-serif;
+  --eldra-font-body: Onest, system-ui, sans-serif;
+  --eldra-text-display-size: 2.75rem;
+  --eldra-text-display-line: 1;
+  --eldra-text-display-weight: 800;
+  --eldra-text-display-tracking: -0.025em;
+  --eldra-text-h1-size: 2.75rem;
+  --eldra-text-h1-line: 1;
+  --eldra-text-h1-weight: 800;
+  --eldra-text-h1-tracking: -0.025em;
+  --eldra-text-h2-size: 2rem;
+  --eldra-text-h2-line: 1.05;
+  --eldra-text-h3-line: 1.2;
+  --eldra-text-h3-weight: 700;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-h4-weight: 700;
+  --eldra-text-body-lg-size: 1.25rem;
+  --eldra-text-body-lg-line: 1.5;
+  --eldra-text-body-line: 1.5;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-caption-size: 0.875rem;
+  --eldra-text-label-size: 1rem;
+  --eldra-text-label-line: 1.5;
+  --eldra-drawer-title-size: 1.75rem;
+  --eldra-drawer-title-line: 1.05;
+  --eldra-radius-sm: 7px;
+  --eldra-radius-md: 16px;
+  --eldra-radius-lg: 24px;
+  --eldra-radius-xl: 24px;
+  --eldra-button-radius: 999px;
+  --eldra-button-font-size-lg: 1rem;
+  --eldra-input-radius: 16px;
+  --eldra-field-radius: 16px;
+  --eldra-textarea-radius: 16px;
+  --eldra-variant-pill-radius: 999px;
+  --eldra-stepper-radius: 999px;
+  --eldra-checkbox-radius: 7px;
+  --eldra-drawer-width: 30rem;
+  --eldra-control-height-sm: 2.75rem;
+  --eldra-control-height: 3.25rem;
+  --eldra-control-height-lg: 3.25rem;
+  --eldra-control-font-size: 1rem;
+  --eldra-focus-width: 3px;
+  --eldra-focus-offset: 3px;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  --eldra-section-sm: 1.25rem;
+  /* The package leaves out the top half between two blocks on the same ground. */
+  --eldra-section-md: 4.5rem;
+  --eldra-section-lg: 4.5rem;
+  --eldra-gutter-mobile: 1rem;
+  /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  @media (width >= 40rem) {
+    --eldra-text-display-size: 3.5rem;
+    --eldra-text-h1-size: 3.5rem;
+    --eldra-text-h2-size: 2.5rem;
+    --eldra-radius-xl: 32px;
+    --eldra-section-md: 6.5rem;
+    --eldra-section-lg: 6.5rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-balance;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  .prose-eldra {
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    font-weight: 700;
+    line-height: 1.2;
+    scroll-margin-top: 6rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.75rem;
+  }
+  .prose-eldra :where(h3) {
+    font-size: 1.25rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 2em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.625rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-4;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(blockquote) {
+    @apply border-border-strong border-l-2;
+    padding-left: 1.25rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface border-border overflow-x-auto rounded-md border p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}
+
+/* The package lets two sections on the same ground share the gap between them. A site draws each block
+   in a box of its own, where that rule does not reach. A block with nothing to show leaves an empty box:
+   up to two of them are passed over. */
+[data-eldra-block]:is(
+    [data-eldra-block]:has(> [data-section-bg='none']) + *,
+    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + *,
+    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + :not(:has(> *)) + *
+  )
+  > [data-section-bg='none']:not(footer),
+[data-eldra-block]:is(
+    [data-eldra-block]:has(> [data-section-bg='surface']) + *,
+    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + *,
+    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + :not(:has(> *)) + *
+  )
+  > [data-section-bg='surface']:not(footer) {
+  padding-top: 0;
+}

@@ -1,0 +1,48 @@
+{
+  "brandText": "Gagnavík",
+  "columns": [
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/products"
+        },
+        {
+          "kind": "url",
+          "url": "/shops"
+        },
+        {
+          "kind": "url",
+          "url": "/wishlist"
+        }
+      ]
+    },
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/help#delivery"
+        },
+        {
+          "kind": "url",
+          "url": "/help#returns"
+        },
+        {
+          "kind": "url",
+          "url": "/help#warranty"
+        }
+      ]
+    }
+  ],
+  "legalLinks": [
+    {
+      "kind": "url",
+      "url": "/terms"
+    },
+    {
+      "kind": "url",
+      "url": "/privacy"
+    }
+  ],
+  "background": "none"
+}

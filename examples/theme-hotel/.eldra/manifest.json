@@ -3663,7 +3663,7 @@
         "form.unavailable": "Ekki tókst að senda þetta núna. Reyndu aftur eftir smá stund.",
         "form.unsupported": "Þetta eyðublað er ekki tengt ennþá.",
         "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
-        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhladdu síðuna og reyndu aftur.",
         "form.successTitle": "Takk fyrir",
         "form.successTitlePending": "Kíktu í pósthólfið",
         "form.sendAnother": "Senda aðra fyrirspurn",

@@ -1,0 +1,123 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The name of the shop, the category menu, the search field and the way to the shops, the wishlist, the account and the cart.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name of the shop",
+      "type": "string",
+      "validators": {
+        "maxLength": 24,
+        "required": true
+      },
+      "helpText": "Shown when there is no logo.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "A wide logo on a transparent ground. Empty: the name.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "menuItems",
+      "name": "Categories in the menu",
+      "type": "list",
+      "helpText": "Up to 6.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Category",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 20
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "A cut-out product photo looks best.",
+                "metadata": {
+                  "multiple": false
+                }
+              },
+              {
+                "fieldId": "allLabel",
+                "name": "First line on a phone",
+                "type": "string",
+                "validators": {
+                  "maxLength": 24
+                },
+                "helpText": "For example “All sound”. Empty: “See all”.",
+                "localized": true
+              },
+              {
+                "fieldId": "links",
+                "name": "Links under it",
+                "type": "list",
+                "helpText": "Up to 5.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "metadata": {
+                      "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                    },
+                    "localized": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "menuLinks",
+      "name": "Links at the foot of the menu",
+      "type": "list",
+      "helpText": "Up to 4. A link to one of the theme's own pages names itself in every language.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
+          },
+          "localized": true
+        }
+      }
+    }
+  ]
+}
