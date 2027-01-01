@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "computers",
+  "version": "1.0.0",
+  "themeId": "computers",
+  "source": "../../examples/theme-computers",
+  "ready": false,
+  "name": {
+    "is-IS": "Gagnavík",
+    "en-US": "Gagnavík"
+  },
+  "description": {
+    "is-IS": "Gagnavík",
+    "en-US": "Gagnavík"
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": ["ECOMMERCE"],
+  "notes": {
+    "is-IS": "Gagnavík",
+    "en-US": "Gagnavík"
+  }
+}

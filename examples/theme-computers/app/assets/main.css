@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  color-scheme: light;
+  --eldra-font-heading:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --eldra-font-body:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 1rem);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading leading-tight text-balance;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  .prose-eldra {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    font-weight: 600;
+    scroll-margin-top: 6rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.375rem;
+  }
+  .prose-eldra :where(h3) {
+    font-size: 1.1875rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 2em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.625rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-4;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(blockquote) {
+    @apply border-border-strong border-l-2;
+    padding-left: 1.25rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface border-border overflow-x-auto rounded-md border p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "template": "home",
+  "title": "Gagnavík",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "home-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "text",
+      "id": "home-text",
+      "data": {
+        "heading": "Gagnavík",
+        "level": "page-title",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write what a visitor should know here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "home-footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  ]
+}

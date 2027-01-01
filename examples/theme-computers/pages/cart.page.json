@@ -1,0 +1,38 @@
+{
+  "page": {
+    "slug": "cart"
+  },
+  "title": "Your cart",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "cart-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "cart",
+      "id": "cart-cart",
+      "data": {
+        "variant": "page",
+        "emptyLinkHref": "/products"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "cart-footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "template": "collection",
+  "title": "Collection",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "collection-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "products",
+      "id": "collection-products",
+      "data": {
+        "title": "Collection"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "collection-footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "page": {
+    "slug": "search"
+  },
+  "title": "Search",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "search-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "search",
+      "id": "search-search",
+      "data": {
+        "variant": "results-page"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "search-footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  ]
+}

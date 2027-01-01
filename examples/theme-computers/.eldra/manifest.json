@@ -1,0 +1,2090 @@
+{
+  "manifestVersion": 2,
+  "theme": {
+    "id": "computers",
+    "name": "computers-theme",
+    "version": "0.1.0",
+    "framework": "nuxt",
+    "sdk": {
+      "core": "0.0.0",
+      "vitePlugin": "0.0.0"
+    }
+  },
+  "blocks": [
+    {
+      "apiId": "account-addresses",
+      "name": "Account addresses",
+      "description": "The signed-in customer's saved delivery addresses: add, edit, remove and choose the default. A company's buyer sees its addresses but only its admins change them.",
+      "icon": "map-pin",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Your addresses\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/account-addresses.png"
+    },
+    {
+      "apiId": "account-data",
+      "name": "Account saved data",
+      "description": "The signed-in customer's saved details of the shop's data types kept on accounts, such as a glasses prescription: see, add, edit and remove them. Private details show only after a recent sign-in. A company's buyer sees the company's details but only its admins change them.",
+      "icon": "id-badge-2",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Your saved details\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "types",
+          "name": "Data types",
+          "type": "list",
+          "helpText": "Leave empty to show every type",
+          "metadata": {
+            "item": {
+              "fieldId": "value",
+              "name": "Data type key",
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/account-data.png"
+    },
+    {
+      "apiId": "account-order",
+      "name": "Account order",
+      "description": "One of the signed-in customer's orders, chosen by the link from their list: number, date and status, the items, the totals and where it went. Works for web orders, purchases in the shop and orders on account.",
+      "icon": "package",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "backLabel",
+          "name": "Back link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "The link back to the list of orders. Empty shows \"All orders\" in the visitor's language."
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/account-order.png"
+    },
+    {
+      "apiId": "account-orders",
+      "name": "Account orders",
+      "description": "The signed-in customer's orders, newest first: web orders and purchases in the shop, and a business customer's orders on account in a second tab. Each links to the order's own page.",
+      "icon": "receipt",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Your orders\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "shopLink",
+          "name": "Start shopping",
+          "type": "link",
+          "helpText": "Where the button goes when there are no orders yet. Empty goes to the home page.",
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "entry",
+              "page",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/account-orders.png"
+    },
+    {
+      "apiId": "account-profile",
+      "name": "Account details",
+      "description": "The signed-in customer's own page: their name, email and phone with an edit form, their saved cards to remove, a link by mail to set a new password, sign out here or everywhere, and deleting the account. Asks a signed-out visitor to sign in.",
+      "icon": "user",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Your account\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "showDelete",
+          "name": "Show delete account",
+          "type": "bool",
+          "default": true,
+          "helpText": "A consumer may delete their own account. A business login is removed by the shop."
+        }
+      ],
+      "mock": {
+        "showDelete": true
+      },
+      "previewImage": ".eldra/previews/account-profile.png"
+    },
+    {
+      "apiId": "account-sign-in",
+      "name": "Sign in",
+      "description": "The way into a customer's account: a sign-in button that takes the visitor to the shop's sign-in and back, an optional line saying that signing in creates an account, and, once signed in, who they are with a link to their account.",
+      "icon": "lock",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "The page heading. Empty shows \"Sign in\" in the visitor's language.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "One or two sentences on what an account is for. Empty shows the theme's own sentence in the visitor's language."
+        },
+        {
+          "fieldId": "returnTo",
+          "name": "After signing in",
+          "type": "string",
+          "allowPrices": false,
+          "default": "/account",
+          "helpText": "The page on this site a visitor lands on after signing in, such as /account. A link that brought them here with ?returnTo= wins."
+        },
+        {
+          "fieldId": "showCreateAccountNote",
+          "name": "Say that signing in creates an account",
+          "type": "bool",
+          "default": false,
+          "helpText": "Turn on when anyone may make an account with the shop: a first sign-in with an email address creates one. Leave off when the shop only invites its customers."
+        }
+      ],
+      "mock": {
+        "returnTo": "/account",
+        "showCreateAccountNote": false
+      },
+      "previewImage": ".eldra/previews/account-sign-in.png"
+    },
+    {
+      "apiId": "cart",
+      "name": "Cart",
+      "description": "The shopper's cart as a slide-in drawer or a full page: editable line items, a free-shipping progress note, discount codes, totals and checkout.",
+      "icon": "shopping-bag",
+      "category": "commerce",
+      "version": 2,
+      "migrations": [
+        {
+          "version": 2,
+          "renames": []
+        }
+      ],
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "drawer opens from the header bag; page is the full cart page.",
+          "metadata": {
+            "options": [
+              "drawer",
+              "page"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "showShippingBar",
+          "name": "Show free-shipping progress",
+          "type": "bool",
+          "default": true,
+          "helpText": "How far the cart is from free shipping. The threshold is your delivery settings' own, in the shopper's currency; a currency with none shows no bar."
+        },
+        {
+          "fieldId": "showDiscountField",
+          "name": "Show discount field",
+          "type": "bool",
+          "default": true,
+          "helpText": "page variant only."
+        },
+        {
+          "fieldId": "showPaymentIcons",
+          "name": "Show payment icons",
+          "type": "bool",
+          "default": true,
+          "helpText": "page variant only."
+        },
+        {
+          "fieldId": "note",
+          "name": "Note",
+          "type": "text",
+          "localized": true,
+          "helpText": "Sits under the totals, e.g. what checkout still adds."
+        },
+        {
+          "fieldId": "emptyTitle",
+          "name": "Empty title",
+          "type": "string",
+          "localized": true,
+          "helpText": "Shown with a shopping-bag icon when the cart has no items. Empty shows \"Your cart is empty\" in the visitor's language."
+        },
+        {
+          "fieldId": "emptyText",
+          "name": "Empty text",
+          "type": "text",
+          "localized": true,
+          "helpText": "One or two sentences with the next step."
+        },
+        {
+          "fieldId": "emptyLinkLabel",
+          "name": "Empty link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "The empty state's primary button. Empty shows \"Continue shopping\" in the visitor's language."
+        },
+        {
+          "fieldId": "emptyLinkHref",
+          "name": "Empty link",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Where the empty state's button goes, e.g. /collections/all. Leave empty to hide the button."
+        }
+      ],
+      "mock": {
+        "variant": "drawer",
+        "showShippingBar": true,
+        "showDiscountField": true,
+        "showPaymentIcons": true,
+        "emptyLinkHref": "/products"
+      },
+      "previewImage": ".eldra/previews/cart.png"
+    },
+    {
+      "apiId": "footer",
+      "name": "Footer",
+      "description": "The end of every page: links and the legal line.",
+      "icon": "layout-bottombar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "legalText",
+          "name": "Legal line",
+          "type": "string",
+          "isTitle": true,
+          "localized": true
+        }
+      ],
+      "mock": {
+        "links": [],
+        "legalText": "Gagnavík"
+      },
+      "previewImage": ".eldra/previews/footer.png"
+    },
+    {
+      "apiId": "navigation",
+      "name": "Header",
+      "description": "The top of every page: the name and the main links.",
+      "icon": "layout-navbar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "product",
+                  "collection",
+                  "category",
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Gagnavík",
+        "links": []
+      },
+      "previewImage": ".eldra/previews/navigation.png"
+    },
+    {
+      "apiId": "product",
+      "name": "Product",
+      "description": "The product this page is about: its picture, price and text, and a button to buy it.",
+      "icon": "shopping-bag",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "productHandle",
+          "name": "Product",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Empty on a product page: the page's own product is shown."
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/product.png"
+    },
+    {
+      "apiId": "products",
+      "name": "Products",
+      "description": "A list of products: the collection or category of the page, or everything the shop sells.",
+      "icon": "layout-grid",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "title",
+          "name": "Title",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Empty on a collection or category page: its own name is shown."
+        }
+      ],
+      "mock": {
+        "title": "All products"
+      },
+      "previewImage": ".eldra/previews/products.png"
+    },
+    {
+      "apiId": "search",
+      "name": "Search",
+      "description": "The search results page: a field with live suggestions, a results page mixing products and content, and a helpful no-results state.",
+      "icon": "search",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "results-page is the full page. field-only is just the field and its panel, for the header search overlay and the 404 page.",
+          "metadata": {
+            "options": [
+              "results-page",
+              "field-only"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Use {query} for the shopper's search text. Empty shows \"Results for {query}\" in the visitor's language, or \"What are you looking for?\" before they search. Hidden in field-only."
+        },
+        {
+          "fieldId": "placeholder",
+          "name": "Placeholder",
+          "type": "string",
+          "localized": true,
+          "helpText": "The field's placeholder text."
+        },
+        {
+          "fieldId": "types",
+          "name": "Result types",
+          "type": "list",
+          "helpText": "Which result groups show, in what order. Products, Journal and Pages by default.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Type",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "type",
+                    "name": "Type",
+                    "type": "select",
+                    "metadata": {
+                      "options": [
+                        "products",
+                        "journal",
+                        "pages"
+                      ]
+                    },
+                    "validators": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "fieldId": "label",
+                    "name": "Label",
+                    "type": "string",
+                    "localized": true,
+                    "helpText": "Overrides the group name, which is shown in the visitor's language when empty."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "suggestionsPerGroup",
+          "name": "Suggestions per group",
+          "type": "select",
+          "helpText": "3 is the default.",
+          "metadata": {
+            "options": [
+              "2",
+              "3",
+              "4"
+            ]
+          }
+        },
+        {
+          "fieldId": "popularSearches",
+          "name": "Popular searches",
+          "type": "list",
+          "helpText": "Chips shown when the field is focused but empty, and on the no-results page.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Popular search",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Label",
+                    "type": "string",
+                    "localized": true,
+                    "helpText": "e.g. \"Merino\".",
+                    "validators": {
+                      "required": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "noResultsCollection",
+          "name": "No-results collection",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Collection handle shown under \"Customers love these\"."
+        }
+      ],
+      "mock": {
+        "variant": "results-page",
+        "types": [
+          {
+            "type": "products"
+          },
+          {
+            "type": "pages"
+          }
+        ],
+        "suggestionsPerGroup": "3",
+        "popularSearches": []
+      },
+      "previewImage": ".eldra/previews/search.png"
+    },
+    {
+      "apiId": "text",
+      "name": "Text",
+      "description": "A heading, a formatted text and a link.",
+      "icon": "text-caption",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "level",
+          "name": "Heading is",
+          "type": "select",
+          "helpText": "Each page has one page title.",
+          "metadata": {
+            "options": [
+              "section",
+              "page-title"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "body",
+          "name": "Text",
+          "type": "rich-text",
+          "localized": true,
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "A heading for this section",
+        "level": "section",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write what a visitor should know here."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "previewImage": ".eldra/previews/text.png"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "/:path(.*)*",
+      "kind": "page"
+    }
+  ],
+  "customPages": [],
+  "templates": [
+    {
+      "routePattern": "/products/:slug",
+      "schemaApiId": "catalog:product",
+      "title": "Product",
+      "blocks": [
+        {
+          "id": "product-product",
+          "apiId": "product",
+          "data": {}
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "product-product",
+              "type": "block",
+              "entryId": "product-product"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-products",
+          "apiId": "products",
+          "data": {}
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-products",
+              "type": "block",
+              "entryId": "collection-products"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Category",
+      "blocks": [
+        {
+          "id": "category-products",
+          "apiId": "products",
+          "data": {}
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-products",
+              "type": "block",
+              "entryId": "category-products"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Home",
+      "blocks": [
+        {
+          "id": "home-text",
+          "apiId": "text",
+          "data": {
+            "heading": "Gagnavík",
+            "level": "page-title",
+            "body": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Write what a visitor should know here."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-text",
+              "type": "block",
+              "entryId": "home-text"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "products",
+      "title": "All products",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "products",
+          "data": {
+            "title": "All products"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "cart",
+      "title": "Your cart",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "cart",
+          "data": {
+            "variant": "page",
+            "emptyLinkHref": "/products"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "search",
+          "data": {
+            "variant": "results-page"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "returnTo": "/account"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "Your account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-orders",
+      "title": "Your orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-order",
+      "title": "Your order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Your addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-data",
+      "title": "Your information",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "accent": {
+        "label": "Accent",
+        "value": "#3f3f46",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "accent-contrast": {
+        "label": "Accent contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "background": {
+        "label": "Background",
+        "value": "#ffffff",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border": {
+        "label": "Border",
+        "value": "#d4d4d8",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border-strong": {
+        "label": "Border strong",
+        "value": "#71717a",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "danger": {
+        "label": "Danger",
+        "value": "#b91c1c",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "focus": {
+        "label": "Focus ring",
+        "value": "#18181b",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "focus-inner": {
+        "label": "Focus ring infill",
+        "value": "#ffffff",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "muted": {
+        "label": "Muted",
+        "value": "#52525b",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "overlay": {
+        "label": "Overlay",
+        "value": "#18181bb3",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "primary": {
+        "label": "Primary",
+        "value": "#27272a",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "primary-contrast": {
+        "label": "Primary contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "success": {
+        "label": "Success",
+        "value": "#166534",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "surface": {
+        "label": "Surface",
+        "value": "#f4f4f5",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "surface-strong": {
+        "label": "Surface strong",
+        "value": "#e4e4e7",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "text": {
+        "label": "Text",
+        "value": "#18181b",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "warning": {
+        "label": "Warning",
+        "value": "#854d0e",
+        "group": "State",
+        "allowSiteOverride": true
+      }
+    },
+    "containers": {
+      "content": {
+        "label": "Content",
+        "maxWidth": "64rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "full": {
+        "label": "Full",
+        "maxWidth": "none",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "narrow": {
+        "label": "Narrow",
+        "maxWidth": "40rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "wide": {
+        "label": "Wide",
+        "maxWidth": "78rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      }
+    },
+    "allowCustomColors": true
+  },
+  "messages": {
+    "defaultLocale": "en-US",
+    "locales": {
+      "en-US": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Page not found",
+        "notFound.body": "The page you're looking for doesn't exist or has moved.",
+        "notFound.back": "Back to home",
+        "loading": "Loading…",
+        "error": "Something went wrong",
+        "nav.skipToContent": "Skip to content",
+        "breadcrumbs.home": "Home",
+        "footer.nav": "Footer",
+        "storefront.mutationFailed": "Something went wrong. Please try again.",
+        "storefront.outOfStock": "This item is out of stock.",
+        "storefront.unavailable": "This item is no longer available.",
+        "storefront.cartOutOfDate": "Your cart is out of date. Reload the page and try again.",
+        "storefront.businessOwnCurrency": "Business customers shop in ISK.",
+        "header.primary": "Primary navigation",
+        "header.search": "Search",
+        "header.cart": "Cart",
+        "header.account": "Account",
+        "header.language": "Language",
+        "form.turnstileRequired": "Please complete the spam check before sending.",
+        "form.turnstileFailed": "The spam check could not load. Reload the page and try again.",
+        "richTextBlock.headingHintLabel": "Add a heading",
+        "richTextBlock.headingHintHelp": "Optional",
+        "richTextBlock.richTextTableLabel": "Table",
+        "productCard.add": "Add",
+        "productCard.addName": "Add {title} to cart",
+        "productCard.sale": "Sale",
+        "grid.products": "Products",
+        "product.soldOut": "Sold out",
+        "product.hintLabel": "Choose a product",
+        "product.hintHelp": "On a product template this binds automatically. Title, price, images, variants and stock come from the store.",
+        "search.searchLabel": "Search the shop",
+        "search.idleTitle": "What are you looking for?",
+        "search.resultsHeading": "Results for “{query}”",
+        "search.typeProducts": "Products",
+        "search.typeJournal": "Journal",
+        "search.typePages": "Pages",
+        "search.all": "All",
+        "search.resultTabs": "Search result types",
+        "search.searching": "Searching…",
+        "search.resultOne": "1 result",
+        "search.resultMany": "{count} results",
+        "search.productOne": "1 product",
+        "search.productMany": "{count} products",
+        "search.storyOne": "1 journal story",
+        "search.storyMany": "{count} journal stories",
+        "search.pageOne": "1 page",
+        "search.pageMany": "{count} pages",
+        "search.viewAllProducts": "View all {count} products",
+        "search.viewAllJournal": "View all {count} journal stories",
+        "search.viewAllPages": "View all {count} pages",
+        "search.noResultsTitle": "No results for “{query}”",
+        "search.noResultsAdvice": "Check the spelling, or try a broader word.",
+        "search.didYouMean": "Did you mean {suggestion}?",
+        "search.popularSearches": "Popular searches",
+        "search.customersLove": "Customers love these",
+        "search.popularHintLabel": "Add popular searches",
+        "search.popularHintHelp": "Shown under the field and on the no-results page.",
+        "cart.title": "Your cart",
+        "cart.itemCountOne": "1 item",
+        "cart.itemCountMany": "{count} items",
+        "cart.items": "Items in your cart",
+        "cart.viewCart": "View cart",
+        "cart.continueShopping": "Continue shopping",
+        "cart.summary": "Order summary",
+        "cart.columnProduct": "Product",
+        "cart.columnQuantity": "Quantity",
+        "cart.columnTotal": "Total",
+        "cart.lineTotal": "Line total",
+        "cart.each": "each",
+        "cart.quantityFor": "Quantity, {title}",
+        "cart.removeItem": "Remove {title}",
+        "cart.removeItemVariant": "Remove {title}, {variant}",
+        "cart.removed": "{title} removed",
+        "cart.undo": "Undo",
+        "cart.added": "Added to cart",
+        "cart.awayFromFree": "You're {amount} away from free shipping",
+        "cart.freeUnlocked": "Free shipping unlocked",
+        "cart.discountCode": "Discount code",
+        "cart.discountPlaceholder": "Enter code",
+        "cart.apply": "Apply",
+        "cart.applied": "Applied:",
+        "cart.removeCode": "Remove discount code {code}",
+        "cart.invalidCode": "{code} isn't a valid code. Check the spelling and try again.",
+        "cart.applyFailed": "We couldn't reach the store to check that code. Try again in a moment.",
+        "cart.applyUnsupported": "Discount codes are not available in this store.",
+        "cart.codeNotWithYourPrices": "Discount codes can't be used with your prices.",
+        "cart.subtotal": "Subtotal",
+        "cart.discount": "Discount ({code})",
+        "cart.shipping": "Shipping",
+        "cart.shippingFree": "Free",
+        "cart.shippingPending": "Calculated at checkout",
+        "cart.total": "Estimated total",
+        "cart.checkout": "Check out",
+        "cart.paymentsAccepted": "We accept Visa, Mastercard, PayPal and Apple Pay",
+        "cart.emptyFallbackTitle": "Your cart is empty",
+        "cart.drawerHintLabel": "The cart drawer opens from the header",
+        "cart.drawerHintHelp": "Shoppers open it with the bag button; nothing shows here until they do.",
+        "cart.drawerHintHosted": "The theme already opens one on every page, so this block adds nothing and can be removed.",
+        "cart.loadFailed": "We couldn't load your cart.",
+        "cart.tryAgain": "Try again",
+        "cart.addedWhilePayingOne": "This item was added to your cart while you were paying. It is not part of your order.",
+        "cart.addedWhilePayingMany": "These items were added to your cart while you were paying. They are not part of your order.",
+        "cart.leftOutTitle": "Some products from your account were not added to your cart",
+        "cart.leftOutUnavailable": "No longer for sale: {items}.",
+        "cart.leftOutStock": "Not enough in stock: {items}.",
+        "cart.leftOutCurrency": "Not sold in this cart's currency: {items}.",
+        "cart.leftOutOther": "Could not be added: {items}.",
+        "wishlist.fullAtSignIn": "Your wishlist is full, so some products saved on this device were not added.",
+        "wishlist.full": "Your wishlist is full. Remove a product to save this one.",
+        "wishlist.changeFailed": "Your wishlist could not be changed. Try again.",
+        "currency.notSoldIn": "Not available in {currency}",
+        "currency.shopIn": "Shop in {currency}",
+        "currency.cartNotSold": "{items} can't be bought in {currency}.",
+        "currency.checkoutWithout": "Remove and check out",
+        "currency.notIncludedOne": "1 item not included",
+        "currency.notIncludedMany": "{count} items not included",
+        "currency.movedTo": "Prices are now in {currency}.",
+        "ui.clear": "Clear",
+        "ui.close": "Close",
+        "ui.closeSearch": "Close search",
+        "ui.cancel": "Cancel",
+        "ui.clearSearch": "Clear search",
+        "ui.dismissNotification": "Dismiss notification",
+        "ui.notifications": "Notifications",
+        "ui.loading": "Loading",
+        "ui.optional": "optional",
+        "ui.required": "Required",
+        "ui.search": "Search",
+        "ui.selectPlaceholder": "Select",
+        "ui.multiSelectPlaceholder": "Any",
+        "ui.noResults": "No results",
+        "ui.selected": "Selected",
+        "ui.noneSelected": "None selected",
+        "ui.done": "Done",
+        "ui.decrease": "Decrease",
+        "ui.increase": "Increase",
+        "ui.quantity": "Quantity",
+        "ui.minimum": "Minimum",
+        "ui.maximum": "Maximum",
+        "ui.to": "to",
+        "ui.opensInNewTab": "(opens in a new tab)",
+        "ui.previous": "Previous slide",
+        "ui.next": "Next slide",
+        "ui.pause": "Pause",
+        "ui.play": "Play",
+        "ui.slides": "Slides",
+        "ui.slideInstructions": "Use the left and right arrow keys to move between slides. Press Tab to move within the current slide.",
+        "ui.closeLightbox": "Close image viewer",
+        "ui.previousImage": "Previous image",
+        "ui.nextImage": "Next image",
+        "ui.lightboxImages": "Images",
+        "ui.soldOut": "Sold out",
+        "ui.newBadge": "New",
+        "ui.quickAddLabel": "Quick add",
+        "ui.loadingProduct": "Loading product",
+        "ui.noImage": "No image",
+        "ui.noImageAvailable": "No image available",
+        "ui.stockistSite": " (stockist site)",
+        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.salePrice": "Sale price",
+        "ui.regularPrice": "Regular price",
+        "ui.from": "From",
+        "ui.yourPrice": "Your price",
+        "ui.listPrice": "List price",
+        "ui.updatingPrice": "Updating price",
+        "ui.updatingStock": "Updating stock",
+        "ui.noReviews": "No reviews yet",
+        "ui.searchTheShop": "Search the shop",
+        "ui.searchSuggestions": "Search suggestions",
+        "ui.searchProducts": "Products",
+        "ui.searchCollections": "Collections",
+        "ui.searchJournal": "Journal and help",
+        "ui.searchAdvice": "Check the spelling, or try one of these.",
+        "ui.recentSearches": "Recent searches",
+        "ui.popularSearches": "Popular searches",
+        "ui.clearRecent": "Clear recent searches",
+        "ui.searchLoading": "Searching…",
+        "ui.shortcutHint": "Press / to search",
+        "ui.searchMoveHint": "to move",
+        "ui.searchOpenHint": "to open",
+        "ui.searchEscHint": "to clear or close",
+        "ui.error": "Error",
+        "ui.tryAgain": "Try again",
+        "ui.learnMore": "Learn more",
+        "ui.breadcrumbLabel": "Breadcrumb",
+        "ui.pagination": "Pagination",
+        "ui.previousPage": "Previous page",
+        "ui.nextPage": "Next page",
+        "ui.loadMore": "Show more",
+        "ui.filterPanelTitle": "Filters",
+        "ui.filterPanelLabel": "Product filters",
+        "ui.filterPanelClearAll": "Clear all",
+        "ui.filterPanelApplied": "Active filters",
+        "ui.filterPanelShowFewer": "Show fewer",
+        "ui.filterPanelNoneAvailable": ", none available",
+        "ui.filterPanelSizeGuide": "Size guide",
+        "ui.filterPanelMin": "Min",
+        "ui.filterPanelMax": "Max",
+        "ui.filterPanelOrMore": " or more",
+        "ui.filterPanelShowProducts": "Show products",
+        "ui.currencyPickerLabel": "Currency",
+        "account.loading": "Loading your account…",
+        "account.unavailableTitle": "Accounts are not available on this shop",
+        "account.unavailableText": "You can still shop and check out without an account.",
+        "account.signedOutTitle": "Sign in to see your account",
+        "account.signedOutText": "Your orders, addresses and details are kept with your account.",
+        "account.signIn": "Sign in",
+        "account.errorTitle": "We couldn't load your account",
+        "account.retry": "Try again",
+        "account.editorHintLabel": "The signed-in customer's account appears here",
+        "account.editorHintHelp": "Each customer sees their own on the live site. Nobody is signed in in the editor.",
+        "account.nav.label": "Your account",
+        "account.nav.profile": "Details",
+        "account.nav.orders": "Orders",
+        "account.nav.addresses": "Addresses",
+        "account.nav.data": "Saved details",
+        "account.status.pendingPayment": "Awaiting payment",
+        "account.status.paymentProcessing": "Payment processing",
+        "account.status.paid": "Paid",
+        "account.status.processing": "Processing",
+        "account.status.shipped": "Shipped",
+        "account.status.delivered": "Delivered",
+        "account.status.completed": "Completed",
+        "account.status.cancelled": "Cancelled",
+        "account.status.refunded": "Refunded",
+        "account.status.partiallyRefunded": "Partly refunded",
+        "account.status.open": "Open",
+        "account.status.onHold": "On hold",
+        "account.status.partDelivered": "Partly delivered",
+        "account.signInBlock.title": "Sign in",
+        "account.signInBlock.text": "Sign in to see your orders and keep your addresses.",
+        "account.signInBlock.createAccountNote": "No account yet? Sign in with your email and we'll create one for you.",
+        "account.signInBlock.signedInAs": "Signed in as {name}.",
+        "account.signInBlock.goToAccount": "Go to your account",
+        "account.signInBlock.signOut": "Sign out",
+        "account.signInBlock.signOutFailed": "We couldn't sign you out. Try again.",
+        "account.profile.title": "Your account",
+        "account.profile.details": "Your details",
+        "account.profile.name": "Name",
+        "account.profile.email": "Email",
+        "account.profile.phone": "Phone",
+        "account.profile.noPhone": "Not given",
+        "account.profile.buyingFor": "Buying for {name}",
+        "account.profile.edit": "Edit details",
+        "account.profile.save": "Save",
+        "account.profile.cancel": "Cancel",
+        "account.profile.firstName": "First name",
+        "account.profile.lastName": "Last name",
+        "account.profile.saved": "Your details are saved.",
+        "account.profile.saveFailed": "We couldn't save your details. Try again.",
+        "account.profile.invalid": "Check your details and try again.",
+        "account.profile.phoneNotEditable": "The shop keeps your phone number.",
+        "account.profile.phoneInvalid": "Enter the whole phone number, or leave it empty.",
+        "account.profile.passwordTitle": "Password",
+        "account.profile.passwordText": "We'll email you a link to set a new password.",
+        "account.profile.passwordButton": "Email me a link",
+        "account.profile.passwordSent": "A link is on its way to {email}.",
+        "account.profile.passwordTooSoon": "We sent a link a few minutes ago. Check your inbox.",
+        "account.profile.passwordFailed": "We couldn't send the link. Try again.",
+        "account.profile.sessionsTitle": "Signing out",
+        "account.profile.sessionsText": "Sign out on this device, or on every device where you're signed in.",
+        "account.profile.signOut": "Sign out",
+        "account.profile.signOutEverywhere": "Sign out everywhere",
+        "account.profile.signOutFailed": "We couldn't sign you out. Try again.",
+        "account.profile.deleteTitle": "Delete account",
+        "account.profile.deleteText": "Deletes your login, your saved addresses and cards and your customer details, and signs you out everywhere. Orders and receipts stay with the shop for as long as bookkeeping law requires (seven years). A newsletter subscription and messages you sent through the shop's forms are not removed here: unsubscribe with the link in the shop's mail, or ask the shop to erase everything it holds about you.",
+        "account.profile.deleteButton": "Delete account",
+        "account.profile.deleteConfirmTitle": "Delete your account?",
+        "account.profile.deleteConfirmText": "This can't be undone. You'll be signed out on every device.",
+        "account.profile.deleteConfirm": "Delete my account",
+        "account.profile.deleteBusiness": "This login buys for a company, so the shop removes it. Contact the shop.",
+        "account.profile.deleteShared": "Someone else also signs in for this customer. Contact the shop to remove your login.",
+        "account.profile.deleteBlocked": "The shop still invoices you, so your account can't be deleted yet. Contact the shop.",
+        "account.profile.deleteFailed": "We couldn't delete your account. Try again.",
+        "account.profile.firstNameRequired": "Enter your first name.",
+        "account.profile.lastNameRequired": "Enter your last name.",
+        "account.orders.title": "Your orders",
+        "account.orders.tabsLabel": "Kind of order",
+        "account.orders.ordersTab": "Orders",
+        "account.orders.salesOrdersTab": "Orders on account",
+        "account.orders.emptyTitle": "No orders yet",
+        "account.orders.emptyText": "Orders you place online or in the shop appear here.",
+        "account.orders.emptySalesTitle": "No orders on account yet",
+        "account.orders.emptySalesText": "Orders your company places on account appear here.",
+        "account.orders.shopNow": "Start shopping",
+        "account.orders.number": "Order {number}",
+        "account.orders.placed": "Placed {date}",
+        "account.orders.total": "Total",
+        "account.orders.channel.onlineStore": "Online",
+        "account.orders.channel.pos": "In the shop",
+        "account.orders.channel.onAccount": "On account",
+        "account.orders.pagination": "Order pages",
+        "account.orders.loadFailed": "We couldn't load your orders.",
+        "account.order.back": "All orders",
+        "account.order.title": "Order {number}",
+        "account.order.placed": "Placed {date}",
+        "account.order.items": "Items",
+        "account.order.qty": "Qty {count}",
+        "account.order.summary": "Summary",
+        "account.order.subtotal": "Subtotal",
+        "account.order.discount": "Discount",
+        "account.order.shipping": "Shipping",
+        "account.order.free": "Free",
+        "account.order.tax": "Tax",
+        "account.order.taxIncluded": "Including {amount} tax",
+        "account.order.giftCard": "Gift card",
+        "account.order.total": "Total",
+        "account.order.address": "Delivery address",
+        "account.order.delivery": "Delivery",
+        "account.order.deliveryKind.home": "Home delivery",
+        "account.order.deliveryKind.pickupPoint": "Pickup point",
+        "account.order.deliveryKind.postOffice": "Post office",
+        "account.order.deliveryKind.store": "Collect in the shop",
+        "account.order.reference": "Your reference",
+        "account.order.notFoundTitle": "We couldn't find that order",
+        "account.order.notFoundText": "It may belong to another account.",
+        "account.order.missingTitle": "No order chosen",
+        "account.order.missingText": "Choose an order from your list of orders.",
+        "account.order.loadFailed": "We couldn't load this order.",
+        "account.addresses.title": "Your addresses",
+        "account.addresses.listLabel": "Saved addresses",
+        "account.addresses.add": "Add address",
+        "account.addresses.edit": "Edit {name}",
+        "account.addresses.editShort": "Edit",
+        "account.addresses.remove": "Remove {name}",
+        "account.addresses.makeDefault": "Make default: {name}",
+        "account.addresses.makeDefaultShort": "Make default",
+        "account.addresses.default": "Default",
+        "account.addresses.emptyTitle": "No saved addresses",
+        "account.addresses.emptyText": "Save the addresses you send orders to.",
+        "account.addresses.readOnly": "Your company's addresses are kept by its account admins.",
+        "account.addresses.formAdd": "New address",
+        "account.addresses.formEdit": "Edit address",
+        "account.addresses.name": "Name",
+        "account.addresses.nameHelp": "The recipient, or what you call the address, such as Home.",
+        "account.addresses.addressLine1": "Address",
+        "account.addresses.addressLine2": "Apartment, floor or similar",
+        "account.addresses.postalCode": "Postcode",
+        "account.addresses.city": "Town",
+        "account.addresses.country": "Country",
+        "account.addresses.phone": "Phone",
+        "account.addresses.setDefault": "Use as my default address",
+        "account.addresses.save": "Save address",
+        "account.addresses.cancel": "Cancel",
+        "account.addresses.removeTitle": "Remove {name}?",
+        "account.addresses.removeText": "The address is removed from your account.",
+        "account.addresses.removeConfirm": "Remove",
+        "account.addresses.saved": "Address saved.",
+        "account.addresses.removed": "Removed {name}.",
+        "account.addresses.nameRequired": "Enter a name for the address.",
+        "account.addresses.phoneInvalid": "Enter the whole phone number, or leave it empty.",
+        "account.addresses.tooLong": "Use at most {max} characters.",
+        "account.addresses.limit": "You've saved as many addresses as you can. Remove one to add another.",
+        "account.addresses.managed": "The shop keeps this address in its accounting system, so it can't be changed here.",
+        "account.addresses.invalid": "Check the address and try again.",
+        "account.addresses.failed": "We couldn't save the address. Try again.",
+        "account.addresses.removeFailed": "We couldn't remove the address. Try again.",
+        "account.addresses.loadFailed": "We couldn't load your addresses.",
+        "account.cards.title": "Saved cards",
+        "account.cards.text": "Cards you saved when paying while signed in. The payment page offers them next time.",
+        "account.cards.card": "Card",
+        "account.cards.ending": "{brand} ending in {last4}",
+        "account.cards.expires": "Expires {date}",
+        "account.cards.empty": "You have no saved cards. When you pay while signed in, the payment page offers to save your card for next time.",
+        "account.cards.remove": "Remove {card}",
+        "account.cards.removeShort": "Remove",
+        "account.cards.removeTitle": "Remove {card}?",
+        "account.cards.removeText": "The card is removed from your account and is no longer offered when you pay.",
+        "account.cards.cancel": "Cancel",
+        "account.cards.removed": "Removed {card}.",
+        "account.cards.gone": "That card had already been removed.",
+        "account.cards.providerUnavailable": "We couldn't remove the card right now, so it's still saved. Try again in a moment.",
+        "account.cards.removeFailed": "We couldn't remove the card. Try again.",
+        "account.cards.loadFailed": "We couldn't load your saved cards.",
+        "account.reauth.note": "To keep your account safe, we asked you to sign in again to confirm it's you.",
+        "account.reauth.failed": "We couldn't confirm it's you, so nothing changed. Reload the page and try again.",
+        "account.data.title": "Your saved details",
+        "account.data.nothing": "This shop doesn't keep any details on your account.",
+        "account.data.loadFailed": "Your saved details could not be loaded.",
+        "account.data.empty": "Nothing saved yet.",
+        "account.data.add": "Add",
+        "account.data.addNeedsSignIn": "Sign in again to add one.",
+        "account.data.addTo": "Add {name}",
+        "account.data.edit": "Edit {name}",
+        "account.data.editShort": "Edit",
+        "account.data.remove": "Remove {name}",
+        "account.data.removeShort": "Remove",
+        "account.data.formAdd": "Add {name}",
+        "account.data.formEdit": "Edit {name}",
+        "account.data.removeTitle": "Remove {name}?",
+        "account.data.removeText": "These details are removed from your account, private ones included.",
+        "account.data.removeConfirm": "Remove",
+        "account.data.saved": "Saved.",
+        "account.data.removed": "Removed {name}.",
+        "account.data.signInAgain": "Sign in again to see or change private details.",
+        "account.data.signInAgainButton": "Sign in again",
+        "account.data.adminOnly": "Your company's account admins keep these details.",
+        "account.data.limit": "You have saved as many as you can. Remove one to add another.",
+        "account.data.changed": "These details changed since the page loaded. Check them and try again.",
+        "account.data.consentChanged": "The wording you agree to has changed. Read it again and save.",
+        "account.data.failed": "The details could not be saved. Try again.",
+        "account.data.removeFailed": "The details could not be removed. Try again.",
+        "account.data.private": "Private",
+        "account.data.hiddenValue": "Hidden",
+        "account.data.lockedValue": "Sign in again to add this.",
+        "account.data.yes": "Yes",
+        "account.data.no": "No",
+        "account.data.label": "Name",
+        "account.data.labelHelp": "A name to tell it apart from the others.",
+        "account.data.choose": "Choose",
+        "account.data.save": "Save",
+        "account.data.cancel": "Cancel",
+        "account.data.consentRequired": "Tick the box to save private details.",
+        "account.data.consentUnavailable": "Private details can't be saved right now. Try again later.",
+        "account.data.otherErrors": "Some details could not be saved. Check them and try again.",
+        "account.data.errors.required": "Fill this in.",
+        "account.data.errors.unknownField": "The shop no longer asks for this.",
+        "account.data.errors.retired": "The shop no longer keeps this.",
+        "account.data.errors.wrongType": "This doesn't fit here.",
+        "account.data.errors.notANumber": "Enter a number.",
+        "account.data.errors.notAWholeNumber": "Enter a whole number.",
+        "account.data.errors.tooShort": "Use at least {min} characters.",
+        "account.data.errors.tooLong": "Use at most {max} characters.",
+        "account.data.errors.patternMismatch": "This isn't in the format asked for.",
+        "account.data.errors.belowMin": "Enter {min} or more.",
+        "account.data.errors.aboveMax": "Enter {max} or less.",
+        "account.data.errors.unknownOption": "Choose one of the options.",
+        "account.data.errors.duplicateOption": "Choose each option only once.",
+        "account.data.errors.tooFew": "Choose at least {min}.",
+        "account.data.errors.tooMany": "Choose at most {max}.",
+        "account.data.errors.invalidDate": "Enter a real date.",
+        "account.data.errors.other": "Check this and try again.",
+        "account.data.labelErrors.required": "Give it a name.",
+        "account.data.labelErrors.length": "Use at most {max} characters.",
+        "products.empty": "There are no products here yet."
+      },
+      "is-IS": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Síða fannst ekki",
+        "notFound.body": "Síðan sem þú leitar að er ekki til eða hefur verið færð.",
+        "notFound.back": "Til baka á forsíðu",
+        "loading": "Hleð…",
+        "error": "Eitthvað fór úrskeiðis",
+        "nav.skipToContent": "Fara í efni",
+        "breadcrumbs.home": "Heim",
+        "footer.nav": "Fótur",
+        "storefront.mutationFailed": "Eitthvað fór úrskeiðis. Prófaðu aftur.",
+        "storefront.outOfStock": "Þessi vara er ekki til á lager.",
+        "storefront.unavailable": "Þessi vara er ekki lengur í boði.",
+        "storefront.cartOutOfDate": "Karfan þín er ekki uppfærð. Endurnýjaðu síðuna og prófaðu aftur.",
+        "storefront.businessOwnCurrency": "Fyrirtæki versla í krónum.",
+        "header.primary": "Aðalvalmynd",
+        "header.search": "Leita",
+        "header.cart": "Karfa",
+        "header.account": "Aðgangur",
+        "header.language": "Tungumál",
+        "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "richTextBlock.headingHintLabel": "Bættu við fyrirsögn",
+        "richTextBlock.headingHintHelp": "Valfrjálst",
+        "richTextBlock.richTextTableLabel": "Tafla",
+        "productCard.add": "Bæta við",
+        "productCard.addName": "Setja {title} í körfu",
+        "productCard.sale": "Tilboð",
+        "grid.products": "Vörur",
+        "product.soldOut": "Uppselt",
+        "product.hintLabel": "Veldu vöru",
+        "product.hintHelp": "Á vörusniðmáti tengist þetta sjálfkrafa. Heiti, verð, myndir, valmöguleikar og lagerstaða koma úr versluninni.",
+        "search.searchLabel": "Leita í versluninni",
+        "search.idleTitle": "Hvað ertu að leita að?",
+        "search.resultsHeading": "Niðurstöður fyrir „{query}“",
+        "search.typeProducts": "Vörur",
+        "search.typeJournal": "Tímarit",
+        "search.typePages": "Síður",
+        "search.all": "Allt",
+        "search.resultTabs": "Tegundir leitarniðurstaðna",
+        "search.searching": "Leita…",
+        "search.resultOne": "1 niðurstaða",
+        "search.resultMany": "{count} niðurstöður",
+        "search.productOne": "1 vara",
+        "search.productMany": "{count} vörur",
+        "search.storyOne": "1 grein úr tímaritinu",
+        "search.storyMany": "{count} greinar úr tímaritinu",
+        "search.pageOne": "1 síða",
+        "search.pageMany": "{count} síður",
+        "search.viewAllProducts": "Sjá allar {count} vörur",
+        "search.viewAllJournal": "Sjá allar {count} greinar úr tímaritinu",
+        "search.viewAllPages": "Sjá allar {count} síður",
+        "search.noResultsTitle": "Engar niðurstöður fyrir „{query}“",
+        "search.noResultsAdvice": "Athugaðu stafsetninguna eða prófaðu almennara orð.",
+        "search.didYouMean": "Áttir þú við {suggestion}?",
+        "search.popularSearches": "Vinsælar leitir",
+        "search.customersLove": "Viðskiptavinir elska þetta",
+        "search.popularHintLabel": "Bættu við vinsælum leitum",
+        "search.popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
+        "cart.title": "Karfan þín",
+        "cart.itemCountOne": "1 vara",
+        "cart.itemCountMany": "{count} vörur",
+        "cart.items": "Vörur í körfunni",
+        "cart.viewCart": "Skoða körfu",
+        "cart.continueShopping": "Halda áfram að versla",
+        "cart.summary": "Yfirlit pöntunar",
+        "cart.columnProduct": "Vara",
+        "cart.columnQuantity": "Fjöldi",
+        "cart.columnTotal": "Samtals",
+        "cart.lineTotal": "Samtals fyrir vöruna",
+        "cart.each": "stykkið",
+        "cart.quantityFor": "Fjöldi, {title}",
+        "cart.removeItem": "Fjarlægja {title}",
+        "cart.removeItemVariant": "Fjarlægja {title}, {variant}",
+        "cart.removed": "{title} fjarlægt úr körfunni",
+        "cart.undo": "Afturkalla",
+        "cart.added": "Sett í körfu",
+        "cart.awayFromFree": "Þú ert {amount} frá fríri sendingu",
+        "cart.freeUnlocked": "Frí sending tryggð",
+        "cart.discountCode": "Afsláttarkóði",
+        "cart.discountPlaceholder": "Sláðu inn kóða",
+        "cart.apply": "Virkja",
+        "cart.applied": "Virkjað:",
+        "cart.removeCode": "Fjarlægja afsláttarkóðann {code}",
+        "cart.invalidCode": "{code} er ekki gildur kóði. Athugaðu stafsetninguna og prófaðu aftur.",
+        "cart.applyFailed": "Ekki náðist samband við verslunina til að athuga kóðann. Reyndu aftur eftir augnablik.",
+        "cart.applyUnsupported": "Afsláttarkóðar eru ekki í boði í þessari verslun.",
+        "cart.codeNotWithYourPrices": "Ekki er hægt að nota afsláttarkóða með verðunum þínum.",
+        "cart.subtotal": "Vörur samtals",
+        "cart.discount": "Afsláttur ({code})",
+        "cart.shipping": "Sending",
+        "cart.shippingFree": "Frí",
+        "cart.shippingPending": "Reiknað við greiðslu",
+        "cart.total": "Áætlað samtals",
+        "cart.checkout": "Ganga frá kaupum",
+        "cart.paymentsAccepted": "Við tökum við Visa, Mastercard, PayPal og Apple Pay",
+        "cart.emptyFallbackTitle": "Karfan þín er tóm",
+        "cart.drawerHintLabel": "Karfan opnast úr hausnum",
+        "cart.drawerHintHelp": "Kaupendur opna hana með töskuhnappnum; hér sést ekkert fyrr en þeir gera það.",
+        "cart.drawerHintHosted": "Þemað opnar hana þegar á öllum síðum, svo þessi hluti gerir ekkert og má fjarlægja.",
+        "cart.loadFailed": "Ekki tókst að sækja körfuna.",
+        "cart.tryAgain": "Reyna aftur",
+        "cart.addedWhilePayingOne": "Þessi vara bættist í körfuna á meðan þú varst að greiða. Hún er ekki hluti af pöntuninni þinni.",
+        "cart.addedWhilePayingMany": "Þessar vörur bættust í körfuna á meðan þú varst að greiða. Þær eru ekki hluti af pöntuninni þinni.",
+        "cart.leftOutTitle": "Sumum vörum af aðganginum þínum var ekki bætt í körfuna",
+        "cart.leftOutUnavailable": "Ekki lengur til sölu: {items}.",
+        "cart.leftOutStock": "Ekki nóg til á lager: {items}.",
+        "cart.leftOutCurrency": "Ekki til sölu í gjaldmiðli körfunnar: {items}.",
+        "cart.leftOutOther": "Ekki hægt að bæta við: {items}.",
+        "wishlist.fullAtSignIn": "Óskalistinn þinn er fullur, svo sumum vörum sem voru vistaðar í þessu tæki var ekki bætt við.",
+        "wishlist.full": "Óskalistinn þinn er fullur. Fjarlægðu vöru til að vista þessa.",
+        "wishlist.changeFailed": "Ekki tókst að breyta óskalistanum. Reyndu aftur.",
+        "currency.notSoldIn": "Ekki til sölu í {currency}",
+        "currency.shopIn": "Skipta yfir í {currency}",
+        "currency.cartNotSold": "Þetta fæst ekki keypt í {currency}: {items}.",
+        "currency.checkoutWithout": "Fjarlægja og ganga frá kaupum",
+        "currency.notIncludedOne": "1 vara ekki talin með",
+        "currency.notIncludedMany": "{count} vörur ekki taldar með",
+        "currency.movedTo": "Verð eru nú í {currency}.",
+        "ui.clear": "Hreinsa",
+        "ui.close": "Loka",
+        "ui.closeSearch": "Loka leit",
+        "ui.cancel": "Hætta við",
+        "ui.clearSearch": "Hreinsa leit",
+        "ui.dismissNotification": "Loka tilkynningu",
+        "ui.notifications": "Tilkynningar",
+        "ui.loading": "Hleð",
+        "ui.optional": "valfrjálst",
+        "ui.required": "Nauðsynlegt",
+        "ui.search": "Leita",
+        "ui.selectPlaceholder": "Velja",
+        "ui.multiSelectPlaceholder": "Allt",
+        "ui.noResults": "Engar niðurstöður",
+        "ui.selected": "Valið",
+        "ui.noneSelected": "Ekkert valið",
+        "ui.done": "Lokið",
+        "ui.decrease": "Minnka",
+        "ui.increase": "Auka",
+        "ui.quantity": "Magn",
+        "ui.minimum": "Lágmark",
+        "ui.maximum": "Hámark",
+        "ui.to": "til",
+        "ui.opensInNewTab": "(opnast í nýjum flipa)",
+        "ui.previous": "Fyrri skyggna",
+        "ui.next": "Næsta skyggna",
+        "ui.pause": "Hlé",
+        "ui.play": "Spila",
+        "ui.slides": "Skyggnur",
+        "ui.slideInstructions": "Notaðu vinstri og hægri örvatakka til að fara á milli skyggna. Ýttu á Tab til að fara innan núverandi skyggnu.",
+        "ui.closeLightbox": "Loka myndaskoðara",
+        "ui.previousImage": "Fyrri mynd",
+        "ui.nextImage": "Næsta mynd",
+        "ui.lightboxImages": "Myndir",
+        "ui.soldOut": "Uppselt",
+        "ui.newBadge": "Nýtt",
+        "ui.quickAddLabel": "Setja í körfu",
+        "ui.loadingProduct": "Hleð vöru",
+        "ui.noImage": "Engin mynd",
+        "ui.noImageAvailable": "Engin mynd í boði",
+        "ui.stockistSite": " (síða söluaðila)",
+        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.salePrice": "Tilboðsverð",
+        "ui.regularPrice": "Fullt verð",
+        "ui.from": "Frá",
+        "ui.yourPrice": "Þitt verð",
+        "ui.listPrice": "Listaverð",
+        "ui.updatingPrice": "Uppfæri verð",
+        "ui.updatingStock": "Uppfæri lagerstöðu",
+        "ui.noReviews": "Engar umsagnir enn",
+        "ui.searchTheShop": "Leitaðu í búðinni",
+        "ui.searchSuggestions": "Leitartillögur",
+        "ui.searchProducts": "Vörur",
+        "ui.searchCollections": "Vöruflokkar",
+        "ui.searchJournal": "Greinar og hjálp",
+        "ui.searchAdvice": "Athugaðu stafsetninguna eða prófaðu eitt af þessu.",
+        "ui.recentSearches": "Nýlegar leitir",
+        "ui.popularSearches": "Vinsælar leitir",
+        "ui.clearRecent": "Hreinsa nýlegar leitir",
+        "ui.searchLoading": "Leita…",
+        "ui.shortcutHint": "Ýttu á / til að leita",
+        "ui.searchMoveHint": "til að fara á milli",
+        "ui.searchOpenHint": "til að opna",
+        "ui.searchEscHint": "til að hreinsa eða loka",
+        "ui.error": "Villa",
+        "ui.tryAgain": "Reyna aftur",
+        "ui.learnMore": "Skoða nánar",
+        "ui.breadcrumbLabel": "Leiðarslóð",
+        "ui.pagination": "Síðuskipting",
+        "ui.previousPage": "Fyrri síða",
+        "ui.nextPage": "Næsta síða",
+        "ui.loadMore": "Hlaða meira",
+        "ui.filterPanelTitle": "Síur",
+        "ui.filterPanelLabel": "Vörusíur",
+        "ui.filterPanelClearAll": "Hreinsa allt",
+        "ui.filterPanelApplied": "Valdar síur",
+        "ui.filterPanelShowFewer": "Sýna færri",
+        "ui.filterPanelNoneAvailable": ", ekkert til",
+        "ui.filterPanelSizeGuide": "Stærðartafla",
+        "ui.filterPanelMin": "Lágm.",
+        "ui.filterPanelMax": "Hám.",
+        "ui.filterPanelOrMore": " eða meira",
+        "ui.filterPanelShowProducts": "Sýna vörur",
+        "ui.currencyPickerLabel": "Gjaldmiðill",
+        "account.loading": "Sæki aðganginn þinn…",
+        "account.unavailableTitle": "Aðgangar eru ekki í boði í þessari verslun",
+        "account.unavailableText": "Þú getur samt verslað og gengið frá pöntun án aðgangs.",
+        "account.signedOutTitle": "Skráðu þig inn til að sjá aðganginn þinn",
+        "account.signedOutText": "Pantanir, heimilisföng og upplýsingar þínar eru geymdar í aðganginum.",
+        "account.signIn": "Skrá inn",
+        "account.errorTitle": "Ekki tókst að sækja aðganginn þinn",
+        "account.retry": "Reyna aftur",
+        "account.editorHintLabel": "Aðgangur innskráðs viðskiptavinar birtist hér",
+        "account.editorHintHelp": "Hver viðskiptavinur sér sinn eigin á vefnum. Enginn er skráður inn í ritlinum.",
+        "account.nav.label": "Aðgangurinn þinn",
+        "account.nav.profile": "Upplýsingar",
+        "account.nav.orders": "Pantanir",
+        "account.nav.addresses": "Heimilisföng",
+        "account.nav.data": "Vistaðar upplýsingar",
+        "account.status.pendingPayment": "Bíður greiðslu",
+        "account.status.paymentProcessing": "Greiðsla í vinnslu",
+        "account.status.paid": "Greidd",
+        "account.status.processing": "Í vinnslu",
+        "account.status.shipped": "Send",
+        "account.status.delivered": "Afhent",
+        "account.status.completed": "Lokið",
+        "account.status.cancelled": "Hætt við",
+        "account.status.refunded": "Endurgreidd",
+        "account.status.partiallyRefunded": "Endurgreidd að hluta",
+        "account.status.open": "Opin",
+        "account.status.onHold": "Í bið",
+        "account.status.partDelivered": "Afhent að hluta",
+        "account.signInBlock.title": "Innskráning",
+        "account.signInBlock.text": "Skráðu þig inn til að sjá pantanirnar þínar og geyma heimilisföng.",
+        "account.signInBlock.createAccountNote": "Ertu ekki með aðgang? Skráðu þig inn með netfanginu þínu og við stofnum aðgang fyrir þig.",
+        "account.signInBlock.signedInAs": "Innskráning: {name}.",
+        "account.signInBlock.goToAccount": "Fara á aðganginn",
+        "account.signInBlock.signOut": "Skrá út",
+        "account.signInBlock.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
+        "account.profile.title": "Aðgangurinn þinn",
+        "account.profile.details": "Upplýsingar",
+        "account.profile.name": "Nafn",
+        "account.profile.email": "Netfang",
+        "account.profile.phone": "Sími",
+        "account.profile.noPhone": "Ekki skráður",
+        "account.profile.buyingFor": "Kaupir fyrir {name}",
+        "account.profile.edit": "Breyta upplýsingum",
+        "account.profile.save": "Vista",
+        "account.profile.cancel": "Hætta við",
+        "account.profile.firstName": "Fornafn",
+        "account.profile.lastName": "Eftirnafn",
+        "account.profile.saved": "Upplýsingarnar eru vistaðar.",
+        "account.profile.saveFailed": "Ekki tókst að vista upplýsingarnar. Reyndu aftur.",
+        "account.profile.invalid": "Athugaðu upplýsingarnar og reyndu aftur.",
+        "account.profile.phoneNotEditable": "Verslunin heldur utan um símanúmerið þitt.",
+        "account.profile.phoneInvalid": "Sláðu inn allt símanúmerið eða hafðu reitinn auðan.",
+        "account.profile.passwordTitle": "Lykilorð",
+        "account.profile.passwordText": "Við sendum þér hlekk í tölvupósti til að velja nýtt lykilorð.",
+        "account.profile.passwordButton": "Senda mér hlekk",
+        "account.profile.passwordSent": "Hlekkur er á leiðinni á {email}.",
+        "account.profile.passwordTooSoon": "Við sendum hlekk fyrir nokkrum mínútum. Athugaðu pósthólfið.",
+        "account.profile.passwordFailed": "Ekki tókst að senda hlekkinn. Reyndu aftur.",
+        "account.profile.sessionsTitle": "Útskráning",
+        "account.profile.sessionsText": "Skráðu þig út í þessu tæki, eða í öllum tækjum þar sem þú ert með innskráningu.",
+        "account.profile.signOut": "Skrá út",
+        "account.profile.signOutEverywhere": "Skrá út alls staðar",
+        "account.profile.signOutFailed": "Ekki tókst að skrá þig út. Reyndu aftur.",
+        "account.profile.deleteTitle": "Eyða aðgangi",
+        "account.profile.deleteText": "Eyðir innskráningunni, vistuðum heimilisföngum og kortum og upplýsingum um þig sem viðskiptavin, og skráir þig út alls staðar. Pantanir og kvittanir eru áfram hjá versluninni eins lengi og lög um bókhald krefjast (sjö ár). Áskrift að fréttabréfi og skilaboð sem þú sendir í gegnum form verslunarinnar eru ekki fjarlægð hér: afskráðu þig með hlekknum í pósti frá versluninni, eða biddu hana að eyða öllu sem hún geymir um þig.",
+        "account.profile.deleteButton": "Eyða aðgangi",
+        "account.profile.deleteConfirmTitle": "Eyða aðganginum?",
+        "account.profile.deleteConfirmText": "Ekki er hægt að afturkalla þetta. Innskráningum í öllum tækjum verður lokið.",
+        "account.profile.deleteConfirm": "Eyða aðganginum mínum",
+        "account.profile.deleteBusiness": "Þessi innskráning kaupir fyrir fyrirtæki og því fjarlægir verslunin hana. Hafðu samband við verslunina.",
+        "account.profile.deleteShared": "Annar aðili skráir sig líka inn fyrir þennan viðskiptavin. Hafðu samband við verslunina til að fjarlægja innskráninguna þína.",
+        "account.profile.deleteBlocked": "Verslunin er enn með reikninga á þig og því er ekki hægt að eyða aðganginum strax. Hafðu samband við verslunina.",
+        "account.profile.deleteFailed": "Ekki tókst að eyða aðganginum. Reyndu aftur.",
+        "account.profile.firstNameRequired": "Sláðu inn fornafn.",
+        "account.profile.lastNameRequired": "Sláðu inn eftirnafn.",
+        "account.orders.title": "Pantanirnar þínar",
+        "account.orders.tabsLabel": "Tegund pantana",
+        "account.orders.ordersTab": "Pantanir",
+        "account.orders.salesOrdersTab": "Pantanir í reikning",
+        "account.orders.emptyTitle": "Engar pantanir enn",
+        "account.orders.emptyText": "Pantanir sem þú gerir á vefnum eða í versluninni birtast hér.",
+        "account.orders.emptySalesTitle": "Engar pantanir í reikning enn",
+        "account.orders.emptySalesText": "Pantanir sem fyrirtækið þitt gerir í reikning birtast hér.",
+        "account.orders.shopNow": "Byrja að versla",
+        "account.orders.number": "Pöntun {number}",
+        "account.orders.placed": "Gerð {date}",
+        "account.orders.total": "Samtals",
+        "account.orders.channel.onlineStore": "Á vefnum",
+        "account.orders.channel.pos": "Í versluninni",
+        "account.orders.channel.onAccount": "Í reikning",
+        "account.orders.pagination": "Síður pantana",
+        "account.orders.loadFailed": "Ekki tókst að sækja pantanirnar.",
+        "account.order.back": "Allar pantanir",
+        "account.order.title": "Pöntun {number}",
+        "account.order.placed": "Gerð {date}",
+        "account.order.items": "Vörur",
+        "account.order.qty": "Magn {count}",
+        "account.order.summary": "Yfirlit",
+        "account.order.subtotal": "Millisamtala",
+        "account.order.discount": "Afsláttur",
+        "account.order.shipping": "Sending",
+        "account.order.free": "Frítt",
+        "account.order.tax": "VSK",
+        "account.order.taxIncluded": "Þar af VSK {amount}",
+        "account.order.giftCard": "Gjafabréf",
+        "account.order.total": "Samtals",
+        "account.order.address": "Afhendingarstaður",
+        "account.order.delivery": "Afhending",
+        "account.order.deliveryKind.home": "Heimsending",
+        "account.order.deliveryKind.pickupPoint": "Afhendingarstaður",
+        "account.order.deliveryKind.postOffice": "Pósthús",
+        "account.order.deliveryKind.store": "Sótt í verslun",
+        "account.order.reference": "Tilvísun",
+        "account.order.notFoundTitle": "Pöntunin fannst ekki",
+        "account.order.notFoundText": "Hún gæti tilheyrt öðrum aðgangi.",
+        "account.order.missingTitle": "Engin pöntun valin",
+        "account.order.missingText": "Veldu pöntun af listanum yfir pantanir.",
+        "account.order.loadFailed": "Ekki tókst að sækja pöntunina.",
+        "account.addresses.title": "Heimilisföngin þín",
+        "account.addresses.listLabel": "Vistuð heimilisföng",
+        "account.addresses.add": "Bæta við heimilisfangi",
+        "account.addresses.edit": "Breyta {name}",
+        "account.addresses.editShort": "Breyta",
+        "account.addresses.remove": "Fjarlægja {name}",
+        "account.addresses.makeDefault": "Gera að aðal: {name}",
+        "account.addresses.makeDefaultShort": "Gera að aðal",
+        "account.addresses.default": "Aðal",
+        "account.addresses.emptyTitle": "Engin vistuð heimilisföng",
+        "account.addresses.emptyText": "Vistaðu heimilisföngin sem þú sendir pantanir á.",
+        "account.addresses.readOnly": "Stjórnendur aðgangs fyrirtækisins sjá um heimilisföng þess.",
+        "account.addresses.formAdd": "Nýtt heimilisfang",
+        "account.addresses.formEdit": "Breyta heimilisfangi",
+        "account.addresses.name": "Nafn",
+        "account.addresses.nameHelp": "Viðtakandi, eða heiti heimilisfangsins, til dæmis Heima.",
+        "account.addresses.addressLine1": "Heimilisfang",
+        "account.addresses.addressLine2": "Íbúð, hæð eða annað",
+        "account.addresses.postalCode": "Póstnúmer",
+        "account.addresses.city": "Staður",
+        "account.addresses.country": "Land",
+        "account.addresses.phone": "Sími",
+        "account.addresses.setDefault": "Nota sem aðalheimilisfang",
+        "account.addresses.save": "Vista heimilisfang",
+        "account.addresses.cancel": "Hætta við",
+        "account.addresses.removeTitle": "Fjarlægja {name}?",
+        "account.addresses.removeText": "Heimilisfangið er fjarlægt af aðganginum.",
+        "account.addresses.removeConfirm": "Fjarlægja",
+        "account.addresses.saved": "Heimilisfang vistað.",
+        "account.addresses.removed": "{name} fjarlægt.",
+        "account.addresses.nameRequired": "Sláðu inn nafn á heimilisfangið.",
+        "account.addresses.phoneInvalid": "Sláðu inn allt símanúmerið eða hafðu reitinn auðan.",
+        "account.addresses.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "account.addresses.limit": "Þú hefur vistað eins mörg heimilisföng og hægt er. Fjarlægðu eitt til að bæta öðru við.",
+        "account.addresses.managed": "Verslunin geymir þetta heimilisfang í bókhaldskerfinu sínu og því er ekki hægt að breyta því hér.",
+        "account.addresses.invalid": "Athugaðu heimilisfangið og reyndu aftur.",
+        "account.addresses.failed": "Ekki tókst að vista heimilisfangið. Reyndu aftur.",
+        "account.addresses.removeFailed": "Ekki tókst að fjarlægja heimilisfangið. Reyndu aftur.",
+        "account.addresses.loadFailed": "Ekki tókst að sækja heimilisföngin.",
+        "account.cards.title": "Vistuð kort",
+        "account.cards.text": "Kort sem þú vistaðir þegar þú greiddir með innskráningu. Greiðslusíðan býður þau aftur næst.",
+        "account.cards.card": "Kort",
+        "account.cards.ending": "{brand} sem endar á {last4}",
+        "account.cards.expires": "Gildir til {date}",
+        "account.cards.empty": "Engin kort eru vistuð. Þegar þú greiðir með innskráningu býður greiðslusíðan þér að vista kortið fyrir næstu kaup.",
+        "account.cards.remove": "Fjarlægja {card}",
+        "account.cards.removeShort": "Fjarlægja",
+        "account.cards.removeTitle": "Fjarlægja {card}?",
+        "account.cards.removeText": "Kortið er fjarlægt af aðganginum og verður ekki lengur í boði þegar þú greiðir.",
+        "account.cards.cancel": "Hætta við",
+        "account.cards.removed": "Búið er að fjarlægja {card}.",
+        "account.cards.gone": "Búið var að fjarlægja kortið.",
+        "account.cards.providerUnavailable": "Ekki tókst að fjarlægja kortið núna og það er því enn vistað. Reyndu aftur eftir smástund.",
+        "account.cards.removeFailed": "Ekki tókst að fjarlægja kortið. Reyndu aftur.",
+        "account.cards.loadFailed": "Ekki tókst að sækja vistuðu kortin.",
+        "account.reauth.note": "Til öryggis báðum við þig að skrá þig inn aftur og staðfesta að þetta sért þú.",
+        "account.reauth.failed": "Ekki tókst að staðfesta að þetta sért þú og engu var breytt. Hladdu síðunni aftur og reyndu á ný.",
+        "account.data.title": "Vistaðar upplýsingar",
+        "account.data.nothing": "Þessi verslun geymir engar upplýsingar á aðganginum þínum.",
+        "account.data.loadFailed": "Ekki tókst að sækja vistuðu upplýsingarnar.",
+        "account.data.empty": "Ekkert vistað enn.",
+        "account.data.add": "Bæta við",
+        "account.data.addNeedsSignIn": "Skráðu þig inn aftur til að bæta við.",
+        "account.data.addTo": "Bæta við: {name}",
+        "account.data.edit": "Breyta: {name}",
+        "account.data.editShort": "Breyta",
+        "account.data.remove": "Fjarlægja {name}",
+        "account.data.removeShort": "Fjarlægja",
+        "account.data.formAdd": "Bæta við: {name}",
+        "account.data.formEdit": "Breyta: {name}",
+        "account.data.removeTitle": "Fjarlægja {name}?",
+        "account.data.removeText": "Upplýsingarnar eru fjarlægðar af aðganginum, trúnaðarupplýsingar líka.",
+        "account.data.removeConfirm": "Fjarlægja",
+        "account.data.saved": "Vistað.",
+        "account.data.removed": "Færslan „{name}“ var fjarlægð.",
+        "account.data.signInAgain": "Skráðu þig inn aftur til að sjá eða breyta trúnaðarupplýsingum.",
+        "account.data.signInAgainButton": "Skrá inn aftur",
+        "account.data.adminOnly": "Stjórnendur aðgangs fyrirtækisins sjá um þessar upplýsingar.",
+        "account.data.limit": "Þú hefur vistað eins mikið og hægt er. Fjarlægðu eitt til að bæta öðru við.",
+        "account.data.changed": "Þetta hefur breyst frá því síðan var opnuð. Athugaðu upplýsingarnar og reyndu aftur.",
+        "account.data.consentChanged": "Orðalaginu sem þú samþykkir var breytt. Lestu það aftur og vistaðu.",
+        "account.data.failed": "Ekki tókst að vista upplýsingarnar. Reyndu aftur.",
+        "account.data.removeFailed": "Ekki tókst að fjarlægja upplýsingarnar. Reyndu aftur.",
+        "account.data.private": "Trúnaðarmál",
+        "account.data.hiddenValue": "Falið",
+        "account.data.lockedValue": "Skráðu þig inn aftur til að bæta þessu við.",
+        "account.data.yes": "Já",
+        "account.data.no": "Nei",
+        "account.data.label": "Heiti",
+        "account.data.labelHelp": "Heiti svo þú þekkir þetta frá hinu.",
+        "account.data.choose": "Veldu",
+        "account.data.save": "Vista",
+        "account.data.cancel": "Hætta við",
+        "account.data.consentRequired": "Hakaðu í reitinn til að vista trúnaðarupplýsingar.",
+        "account.data.consentUnavailable": "Ekki er hægt að vista trúnaðarupplýsingar núna. Reyndu aftur síðar.",
+        "account.data.otherErrors": "Ekki tókst að vista allar upplýsingarnar. Athugaðu þær og reyndu aftur.",
+        "account.data.errors.required": "Fylltu þetta út.",
+        "account.data.errors.unknownField": "Verslunin biður ekki lengur um þetta.",
+        "account.data.errors.retired": "Verslunin geymir þetta ekki lengur.",
+        "account.data.errors.wrongType": "Þetta passar ekki hér.",
+        "account.data.errors.notANumber": "Sláðu inn tölu.",
+        "account.data.errors.notAWholeNumber": "Sláðu inn heila tölu.",
+        "account.data.errors.tooShort": "Notaðu að minnsta kosti {min} stafi.",
+        "account.data.errors.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "account.data.errors.patternMismatch": "Þetta er ekki á því sniði sem beðið er um.",
+        "account.data.errors.belowMin": "Sláðu inn {min} eða meira.",
+        "account.data.errors.aboveMax": "Sláðu inn {max} eða minna.",
+        "account.data.errors.unknownOption": "Veldu einn af valkostunum.",
+        "account.data.errors.duplicateOption": "Veldu hvern valkost aðeins einu sinni.",
+        "account.data.errors.tooFew": "Veldu að minnsta kosti {min}.",
+        "account.data.errors.tooMany": "Veldu í mesta lagi {max}.",
+        "account.data.errors.invalidDate": "Sláðu inn gilda dagsetningu.",
+        "account.data.errors.other": "Athugaðu þetta og reyndu aftur.",
+        "account.data.labelErrors.required": "Gefðu þessu heiti.",
+        "account.data.labelErrors.length": "Notaðu í mesta lagi {max} stafi.",
+        "products.empty": "Hér eru engar vörur enn."
+      }
+    }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
+  }
+}

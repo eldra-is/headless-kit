@@ -1,0 +1,35 @@
+{
+  "page": {
+    "slug": "account-data"
+  },
+  "title": "Your information",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-data-navigation",
+      "data": {
+        "brandText": "Gagnavík",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "account-data",
+      "id": "account-data-account-data",
+      "data": {}
+    },
+    {
+      "apiId": "footer",
+      "id": "account-data-footer",
+      "data": {
+        "links": [],
+        "legalText": "Gagnavík"
+      }
+    }
+  ]
+}
