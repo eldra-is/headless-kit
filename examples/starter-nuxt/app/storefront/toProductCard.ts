@@ -2,7 +2,11 @@ import type { ProductCardProduct } from '@eldrajs/ui';
 import { isInternalHref, safeHref } from '../utils/links';
 import { toMinorUnits } from '@eldrajs/ui';
 import { liveMarker } from '@eldrajs/sdk/live';
-import type { StorefrontProductListItem, StorefrontSearchProduct } from './types';
+import type {
+  StorefrontProductFact,
+  StorefrontProductListItem,
+  StorefrontSearchProduct,
+} from './types';
 
 /**
  * The product shapes a card can be built from: a catalogue list row, which always has a price, or a
@@ -24,9 +28,8 @@ export type ProductCardSource = StorefrontProductListItem | StorefrontSearchProd
  * every currency instead (`cardBadge`, WS-1943).
  *
  * `vendor` (the brand) rides along for the maker line under the title. `stock` does not: the
- * theme's card draws no stock line (the design shows none, and a list row's stock is only the
- * published status anyway — see `gateway.ts`'s `mapProductListItem`); a sold-out product still
- * reads as one through `available`.
+ * theme's card draws no stock line (the design shows none); a sold-out product reads as one through
+ * `available`.
  *
  * **Units.** Storefront money is major units (`types.ts`) and `ProductCardProduct.price` is minor
  * units, like every other `@eldrajs/ui` money input, so the two prices are converted on the way in.
@@ -90,6 +93,7 @@ export function toProductCard(
     },
     ...(notSoldIn === null ? {} : { notSoldIn }),
     ...(item.vendor ? { vendor: item.vendor } : {}),
+    ...(item.facts?.length ? { facts: item.facts.map(opts?.fact ?? plainFact) } : {}),
     rating: item.rating,
     colours: item.colours,
     badge: cardBadge(
@@ -120,6 +124,9 @@ function cardBadge(
   return isSale ? { variant: 'sale' } : isNew ? { variant: 'new' } : null;
 }
 
+const plainFact = ({ text, unit }: StorefrontProductFact): string =>
+  unit ? `${text} ${unit}` : text;
+
 /** What a block can tell the card builder beyond the item itself. */
 export interface ToProductCardOptions {
   ratio?: '4x5' | '1x1' | '3x4';
@@ -127,6 +134,8 @@ export interface ToProductCardOptions {
   minorUnits?: (amount: number, currency?: string) => number;
   /** The currency the shopper picked, named on a card with no price in it. */
   shopperCurrency?: string;
+  /** How a fact is written (`useFactText()`). Defaults to the platform's own text and unit. */
+  fact?: (fact: StorefrontProductFact) => string;
   /**
    * The card's price and stock line are on screen but fresher ones are on their way — the
    * prerendered page's volatile refresh (`StorefrontResult.revalidating`), or a reload of the list

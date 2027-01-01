@@ -7,6 +7,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Added
 
+- `ProductCard`: `product.facts`, short ready-to-print facts drawn as a quiet list after the price (parts `facts` and `fact`).
 - **One gap between sections on a site, as in the editor (WS-2673).** The utilities' section spacing now also applies between the `[data-eldra-block]` wrappers a site draws: two sections on the same background share one gap, past a block that drew nothing, and blocks side by side in a layout keep their own.
 - **`SiteForm` draws dates, help texts and limits, and fills in a first answer (WS-2670).** A `date` field is a `DatePicker` bounded by the merchant's earliest day and by the date field it follows; a number is held to its `min` and `max`; `helpText` is shown under its field (part `help`); a field marked for it starts on the address's query, or on the page's title through the new `pageTitle` prop. New messages `formDateTooEarly` and `formDateBefore`, in English and Icelandic. `useSiteForm` takes `pageTitle` and answers `setReadable`.
 - **`DatePicker` takes `region` (WS-2047)**: the locale dates are typed and shown in (the order of day, month and year and the separator), apart from `locale`, which now names only the calendar's months and weekdays. It defaults to `locale`, so a picker that sets neither, or only `locale`, is unchanged. `locale="en-US" region="is-IS"` shows `14.12.2026` with December in the calendar. `FieldDatePicker` takes it too.

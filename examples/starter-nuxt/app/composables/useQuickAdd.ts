@@ -7,9 +7,12 @@ import { useStorefrontFeedback } from './useStorefrontFeedback';
 import { CART_ADD_TOAST_ID } from '../storefront/feedback';
 import type { StorefrontProduct } from '../storefront/types';
 
+type QuickAddItem = Pick<StorefrontProduct, 'handle'> &
+  Partial<Pick<StorefrontProduct, 'variantIds' | 'productId'>>;
+
 /**
- * A product card's "+ Add": reads the product the card names (its list item carries no variant),
- * adds one of its default variant to the cart, and says so in the shared cart toast — "Added to
+ * A product card's "+ Add": puts one of the card's only variant in the cart, or, when the card does
+ * not know it, reads the product and adds its default variant, and says so in the shared cart toast — "Added to
  * cart", with "View cart" opening the cart drawer when the page has one, else linking to `/cart`.
  * A product with nothing to add, or an add the cart refuses, reports through the same toast.
  *
@@ -19,7 +22,7 @@ import type { StorefrontProduct } from '../storefront/types';
  */
 export function useQuickAdd(): {
   busy: Ref<boolean>;
-  add: (item: { handle: string }) => Promise<void>;
+  add: (item: QuickAddItem) => Promise<void>;
 } {
   const { t } = useI18n();
   const storefront = useStorefront();
@@ -55,11 +58,15 @@ export function useQuickAdd(): {
     return product !== null && product.handle === wanted ? product : null;
   }
 
-  async function add(item: { handle: string }): Promise<void> {
+  async function add(item: QuickAddItem): Promise<void> {
     if (busy.value) return;
     busy.value = true;
     try {
-      const product = await readProduct(item.handle);
+      const only = item.variantIds?.length === 1 ? item.variantIds[0] : undefined;
+      const product =
+        only !== undefined && item.productId
+          ? { productId: item.productId, variantId: only }
+          : await readProduct(item.handle);
       if (product === null || product.variantId === '') {
         feedback.report(null, { id: CART_ADD_TOAST_ID });
         return;

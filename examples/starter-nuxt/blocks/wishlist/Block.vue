@@ -58,6 +58,7 @@ import { useWishlist } from '../../app/composables/useWishlist';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import type { StorefrontProductListItem } from '../../app/storefront/types';
 import { isInternalHref, safeHref } from '../../app/utils/links';
@@ -70,6 +71,7 @@ const storefront = useStorefront();
 /** Hydrated in `onMounted`, never before — see the module comment. */
 const wishlist = useWishlist();
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 const resolveLink = useEldraLink();
 
@@ -179,6 +181,7 @@ const cards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
     revalidating: cardsRevalidating.value,
   })
 );

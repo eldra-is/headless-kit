@@ -45,6 +45,7 @@ import {
   isInSubtree,
   pathOf,
   placeCategory,
+  placedCategories,
 } from './categories';
 import { categoryHref } from '../utils/links';
 import type {
@@ -64,6 +65,8 @@ import type {
   StorefrontRoute,
   StorefrontSearch,
   StorefrontSearchResponse,
+  StorefrontShop,
+  StorefrontShopStock,
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
@@ -783,6 +786,9 @@ export interface DemoStorefrontOptions {
    *  no currency at all. */
   commerce?: StorefrontCommerce | null;
   recentlyViewed?: string[];
+  /** The shop's places, and what each has of any variant. None by default. */
+  shops?: StorefrontShop[];
+  shopStock?: StorefrontShopStock[];
   query?: string;
   collectionHandle?: string;
   productHandle?: string;
@@ -878,6 +884,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
       createDemoResult([path], () =>
         path.value ? placeCategory(CATEGORY_INDEX, path.value) : null
       ),
+    categories: () => createDemoResult([], () => placedCategories(CATEGORY_INDEX)),
     /**
      * Honours `sort` and `filters`, not just `page`/`pageSize`. It used to destructure only the
      * paging pair, so in the scaffolded site and the collection sample page — both demo-backed —
@@ -1006,6 +1013,10 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     catalog,
     cart,
     currency,
+    shops: {
+      list: () => createDemoResult([], () => options.shops ?? []),
+      stock: async () => options.shopStock ?? [],
+    },
     search,
     orders,
     forms,

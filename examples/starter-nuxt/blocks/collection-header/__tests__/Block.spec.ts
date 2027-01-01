@@ -393,6 +393,20 @@ describe('collection-header block', () => {
       expect(wrapper.text()).toContain('Sale');
     });
 
+    it("falls back to the category's own image on a category page", async () => {
+      const source = createDemoStorefront({ categoryPath: 'knitwear' });
+      const category = { id: 'c', slug: 'knitwear', title: 'Knitwear', path: 'knitwear' };
+      const image = { src: '/category.jpg', alt: 'Folded knitwear' };
+      source.catalog.category = () =>
+        ({
+          data: ref({ ...category, image, ancestors: [], children: [] }),
+          pending: ref(false),
+          error: ref(null),
+        }) as unknown as StorefrontResult<never>;
+      const wrapper = await mountHeader({ variant: 'image', scope: 'category' }, source);
+      expect(wrapper.get('img').attributes('alt')).toBe('Folded knitwear');
+    });
+
     it("falls back to the collection's own image when the field is empty", async () => {
       const wrapper = await mountHeader(mock);
       expect(wrapper.find('img').exists()).toBe(true);

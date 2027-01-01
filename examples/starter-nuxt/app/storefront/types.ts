@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from 'vue';
-import type { EldraClient } from '@eldrajs/sdk';
+import type { EldraClient, EldraLocation } from '@eldrajs/sdk';
 // Type-only, so nothing of the Nuxt module (a build-time entry that reaches for `@nuxt/kit` and
 // `node:fs`) can reach an app bundle or a Storybook story through this import.
 import type { StoreCommerce } from '@eldrajs/theme-nuxt/commerce';
@@ -74,6 +74,16 @@ export interface StorefrontPrice {
   soldInCurrency?: boolean;
 }
 
+/** One short fact about a product: `text` is ready to print, `number` is there to be formatted. */
+export interface StorefrontProductFact {
+  /** `<schema>.<field>`. */
+  key: string;
+  label: string;
+  text: string;
+  number?: number;
+  unit?: string;
+}
+
 export interface StorefrontProductListItem {
   handle: string;
   title: string;
@@ -106,6 +116,13 @@ export interface StorefrontProductListItem {
   /** The names of every option's values by the option's key, for a card that names them ("16 GB"). */
   optionValues?: Record<string, string[]>;
   /**
+   * Every variant a shopper can choose, in the product page's order. With one, a card can add it to
+   * the cart without reading the product. Absent from a platform older than web contract 6.65.0.
+   */
+  variantIds?: string[];
+  /** The short facts the merchant marked for a card, at most six (`./facts.ts` writes one). */
+  facts?: StorefrontProductFact[];
+  /**
    * **Who made it** — the product's brand as the catalogue names it (the maker line above a product
    * page's title, and under a card's). Absent when the product has no brand; never the shop's own
    * name standing in for one.
@@ -115,10 +132,8 @@ export interface StorefrontProductListItem {
    * The **catalog product's** id — what a volatile refresh addresses this row by
    * (`app/storefront/volatile.ts`) and what a cart add has to send as its `productId`.
    *
-   * A list row deliberately carries no variant id: the products list read answers none, and a
-   * product's buyable variants are only in the detail read. So nothing can be put in the cart from
-   * a card alone — a quick-add on a card has to read the product first (`catalog.product`) and take
-   * the `variantId` off that, which is why no card in this theme offers one.
+   * A cart add names a variant as well: the one in `variantIds` when there is exactly one, else one
+   * read from the product (`catalog.product`).
    */
   productId: string;
 }
@@ -274,6 +289,8 @@ export interface StorefrontCategoryRef {
   slug: string;
   title: string;
   path: string;
+  /** The merchant's picture of the category, where the platform has one. */
+  image?: StorefrontMedia;
 }
 
 /**
@@ -472,6 +489,21 @@ export interface CatalogFacets {
    * 3.12.0 (`on_sale` today); a source that leaves them out offers only availability.
    */
   toggles?: CatalogFacetToggle[];
+  /**
+   * The store's own number fields (a weight, a length), with the bounds over the whole catalogue.
+   * Its select and yes/no fields are entries of `options` and `toggles`, keyed `<schema>.<field>`.
+   */
+  ranges?: CatalogFacetRange[];
+}
+
+/** One number field a shopper can filter between two bounds on: see `CatalogFacets.ranges`. */
+export interface CatalogFacetRange {
+  /** `<schema>.<field>`. */
+  key: string;
+  label: string;
+  unit?: string;
+  min: number;
+  max: number;
 }
 
 /** One yes/no facet beyond availability — see `CatalogFacets.toggles`. */
@@ -678,8 +710,9 @@ export type VolatileKey = 'price' | 'stock';
 export interface VolatileSnapshot {
   id: string;
   price: StorefrontPrice;
-  available: boolean;
-  stock: StorefrontProductListItem['stock'];
+  /** `available` and `stock` are absent when the refresh could not say: what the page shows stays. */
+  available?: boolean;
+  stock?: StorefrontProductListItem['stock'];
   inventory?: number | null;
 }
 
@@ -861,6 +894,11 @@ export interface StorefrontCatalog {
    * nothing.
    */
   category(path: Ref<string | null>): StorefrontResult<StorefrontCategory>;
+  /**
+   * Every category that has a page, placed in the tree, in the platform's order: what a menu or a
+   * row of category pictures is drawn from. The roots are those with no `ancestors`.
+   */
+  categories(): StorefrontResult<StorefrontCategory[]>;
   collectionProducts(
     collection: Ref<StorefrontCollectionSelector | null>,
     opts: Ref<{
@@ -1001,6 +1039,24 @@ export interface HistoryStore {
   dismissAnnouncement(message: string): void;
 }
 
+/** One of the shop's places, as the merchant shows it on the website. */
+export type StorefrontShop = EldraLocation;
+
+/** What one place has of a variant. */
+export interface StorefrontShopStock {
+  /** The `id` of the `StorefrontShop`; absent for stock kept somewhere the website does not show. */
+  shopId?: string;
+  name: string;
+  quantity: number;
+}
+
+export interface StorefrontShops {
+  /** The places shown on the website, by name; `[]` when there are none, or the platform is too old. */
+  list(): StorefrontResult<StorefrontShop[]>;
+  /** What each place has of a variant now: one read, for the browser (`useShopStock`). */
+  stock(variantId: string): Promise<StorefrontShopStock[]>;
+}
+
 export interface StorefrontSource {
   ready: Ref<boolean>;
   /** See `StorefrontCommerce`: what the store sells in, or `null` when the platform publishes
@@ -1011,6 +1067,8 @@ export interface StorefrontSource {
   cart: CartStore;
   currency: CurrencyStore;
   search: StorefrontSearch;
+  /** The shops: where they are, when they are open (`@eldrajs/sdk`'s `openingOn`) and what they have. */
+  shops: StorefrontShops;
   orders: StorefrontOrders;
   forms: StorefrontForms;
   wishlist: WishlistStore;

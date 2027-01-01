@@ -184,8 +184,8 @@ function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem
 
   if (
     price === item.price &&
-    item.available === snapshot.available &&
-    item.stock === snapshot.stock &&
+    (snapshot.available ?? item.available) === item.available &&
+    (snapshot.stock ?? item.stock) === item.stock &&
     !inventoryApplies
   ) {
     return item;
@@ -194,8 +194,8 @@ function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem
   const next: VolatileItem = {
     ...item,
     price,
-    available: snapshot.available,
-    stock: snapshot.stock,
+    available: snapshot.available ?? item.available,
+    stock: snapshot.stock ?? item.stock,
   };
   if (inventoryApplies) next.inventory = snapshot.inventory ?? null;
   return next;

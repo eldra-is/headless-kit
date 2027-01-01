@@ -123,3 +123,12 @@ export function failureMessageKey(failure: StorefrontFailure | null): MessageKey
 export function isOutOfStock(failure: StorefrontFailure | null): boolean {
   return failure !== null && failureMessageKey(failure) === 'storefront.outOfStock';
 }
+
+/** An address the platform does not know, which its own refusals (`CART_…`) never are. */
+export function isMissingRoute(caught: unknown): boolean {
+  return (
+    caught instanceof EldraHttpError &&
+    (caught.status === 404 || caught.status === 405) &&
+    !(caught.errorId ?? '').startsWith('CART_')
+  );
+}

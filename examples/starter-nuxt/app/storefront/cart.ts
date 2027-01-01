@@ -3,9 +3,20 @@ import { safeHref } from '../utils/links';
 import { createCheckoutLauncher, type CheckoutHandoff } from './checkout';
 import { createCartComparison } from './cartComparison';
 import { createCheckoutCart } from './checkoutCart';
-import { toStorefrontFailure, type StorefrontFailure } from './feedback';
+import { cartItemRefusals } from '@eldrajs/sdk';
+import { isMissingRoute, toStorefrontFailure, type StorefrontFailure } from './feedback';
 import type { AccountCartLeftOut } from './account';
 import type { StorefrontAck, StorefrontCartLine, StorefrontCartTotals } from './types';
+
+/** What `addMany` did. */
+export interface CartAddManyResult {
+  /** How many of the lines are in the cart now. */
+  added: number;
+  /** The lines that are not, by their place in what was asked, each with its own reason. */
+  refused: Array<{ index: number; failure: StorefrontFailure; limit?: number }>;
+  /** `null` when every line was added, else the first reason, for one sentence about the whole. */
+  failure: StorefrontFailure | null;
+}
 
 export interface CartStore {
   lines: Ref<StorefrontCartLine[]>;
@@ -65,6 +76,12 @@ export interface CartStore {
    * whose call it describes, and says nothing at all about a call that returned early.
    */
   add(i: CartAddInput): Promise<StorefrontFailure | null>;
+  /**
+   * Adds up to 50 lines at once: a bundle, an order list, a compared pair. All of them or, when one
+   * is refused, none, and `refused` names every line that stands in the way. A platform older than
+   * web contract 6.65.0 takes them one by one, so what could be added then stays in the cart.
+   */
+  addMany(items: readonly CartAddInput[]): Promise<CartAddManyResult>;
   setQuantity(lineId: string, quantity: number): Promise<StorefrontFailure | null>;
   remove(lineId: string): Promise<StorefrontFailure | null>;
   undoRemove(): Promise<StorefrontFailure | null>;
@@ -171,6 +188,8 @@ export interface CartOps {
   /** The cart as it exists when the store is created (e.g. a previously remembered cart id). */
   init(): Promise<CartSnapshot>;
   add(input: CartAddInput): Promise<CartSnapshot>;
+  /** All or none. Absent, or a route the platform does not have: the store adds one by one. */
+  addMany?(inputs: readonly CartAddInput[]): Promise<CartSnapshot>;
   setQuantity(lineId: string, quantity: number): Promise<CartSnapshot>;
   remove(lineId: string): Promise<CartSnapshot>;
   applyDiscount(code: string): Promise<{ ack: StorefrontAck; snapshot?: CartSnapshot }>;
@@ -336,6 +355,46 @@ export function createCartStore(ops: CartOps): CartStore {
       () => notLoaded
     );
 
+  async function addMany(inputs: readonly CartAddInput[]): Promise<CartAddManyResult> {
+    clearFailure();
+    if (inputs.length === 0) return { added: 0, refused: [], failure: null };
+    if (ops.addMany !== undefined) {
+      try {
+        applyWrite(await ops.addMany(inputs));
+        return { added: inputs.length, refused: [], failure: null };
+      } catch (caught) {
+        if (!isMissingRoute(caught)) {
+          const whole = fail(caught);
+          const refused = cartItemRefusals(caught).map(({ index, errorId, limit }) => ({
+            index,
+            failure: { ...whole, errorId },
+            ...(limit === undefined ? {} : { limit }),
+          }));
+          const failure = refused[0]?.failure ?? whole;
+          lastFailure.value = failure;
+          return { added: 0, refused, failure };
+        }
+      }
+    }
+    const refused: CartAddManyResult['refused'] = [];
+    for (const [index, input] of inputs.entries()) {
+      const failure = await attempt(() => ops.add(input));
+      if (failure === null) continue;
+      refused.push({ index, failure });
+      // Nothing answered: the lines after this one would fail the same way.
+      if (failure.status === null) {
+        for (let rest = index + 1; rest < inputs.length; rest += 1) {
+          refused.push({ index: rest, failure });
+        }
+        break;
+      }
+    }
+    const failure = refused[0]?.failure ?? null;
+    lastFailure.value = failure;
+    error.value = failure?.message ?? null;
+    return { added: inputs.length - refused.length, refused, failure };
+  }
+
   /** Only the newest read applies, and only when no write started or settled since it was sent. */
   function read(): Promise<StorefrontFailure | null> {
     const issuedAt = writeEpoch;
@@ -487,6 +546,11 @@ export function createCartStore(ops: CartOps): CartStore {
       ...(ops.checkoutHandoff ? { handoff: ops.checkoutHandoff } : {}),
     }),
     add: (input) => run(() => ops.add(input)),
+    addMany: (items) =>
+      serial(
+        () => addMany(items),
+        () => ({ added: 0, refused: [], failure: notLoaded })
+      ),
     setQuantity: (lineId, quantity) => run(() => ops.setQuantity(lineId, quantity)),
     async remove(lineId) {
       const index = lines.value.findIndex((line) => line.id === lineId);

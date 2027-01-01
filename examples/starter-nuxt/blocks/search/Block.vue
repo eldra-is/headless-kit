@@ -84,6 +84,7 @@ import { isInternalHref, searchQueryHref, SEARCH_PATH } from '../../app/utils/li
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import type { StorefrontCollectionSelector } from '../../app/storefront/types';
 import { toSearchBarResults } from './results';
 import PopularChips from './PopularChips.vue';
@@ -284,6 +285,7 @@ const isLoading = computed(() => response.value === null && searchResult.loading
 /** The store's currency and the page's locale, for the suggestion prices below and the
  *  `<ProductCard>`s the no-results state renders (`money.minor`). */
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
 const cardCurrencies = useProductCardCurrencies();
@@ -305,6 +307,7 @@ const productCards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 
@@ -407,6 +410,7 @@ const noResultsProducts = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 const hasNoResultsProducts = computed(() => noResultsProducts.value.length > 0);

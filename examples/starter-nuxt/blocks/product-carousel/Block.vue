@@ -91,6 +91,7 @@ import {
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 
 const props = defineProps<{ entry: EldraBlockEntry<'product-carousel'> }>();
 const { data } = useBlockData(props, 'product-carousel');
@@ -271,6 +272,7 @@ const cappedProducts = computed(() => products.value.slice(0, limit.value));
  * "fewer than 2 products" floor or leave the carousel controls claiming a slide that isn't there.
  */
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
 const cardCurrencies = useProductCardCurrencies();
@@ -279,6 +281,7 @@ const cards = computed(() =>
     ratio: cardRatio.value,
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
     revalidating: cardsRevalidating.value,
   })
 );

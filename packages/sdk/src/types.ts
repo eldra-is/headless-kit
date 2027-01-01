@@ -191,10 +191,89 @@ export interface EldraCmsResolveEntryListOptions {
   deep?: number;
 }
 
+/**
+ * What a product list takes since contract 6.65.0, beside what the generated contract names; an older
+ * platform ignores both.
+ */
+export interface EldraProductRowOptions {
+  /** `true`: every row says `inStock`, `false` for sold out. Absent from a row, nothing is known. */
+  stock?: boolean;
+  /** A number field's bounds, `<schema>.<field>:<min>..<max>`, either side left empty for no bound. */
+  extRange?: string | string[];
+}
 export type EldraCatalogListProductsOptions = EldraContractQuery<
   '/catalog/v1/products/list',
   'get'
->;
+> &
+  EldraProductRowOptions;
+
+/**
+ * A short fact of a product list row (`facts`, contract 6.65.0), from a custom field the merchant shows
+ * on cards: print `label` and `text`, or for a number `number` in the page's own format and `unit`.
+ */
+export interface EldraProductFact {
+  key: string;
+  label: string;
+  text: string;
+  number?: number;
+  unit?: string;
+}
+
+/** A custom field products can be filtered by (`catalog.listFilterFields`, contract 6.65.0). */
+export interface EldraFilterField {
+  /** `<schema>.<field>`, the `key` of its values in a list's `facets.extensions`. */
+  key: string;
+  schemaApiId: string;
+  fieldId: string;
+  label: string;
+  type: 'select' | 'bool' | 'number';
+  unit?: string;
+  options?: Array<{ value: string; label: string }>;
+  /** A number field's lowest and highest value in the catalogue. */
+  min?: number;
+  max?: number;
+}
+
+/** From when to when a place is open, `HH:MM`. `closes` may be `24:00`, and is the next day's when it
+ *  is before `opens`. */
+export interface EldraLocationOpening {
+  opens: string;
+  closes: string;
+}
+
+export interface EldraOpeningHours {
+  /** A day not listed is closed; a day is listed once for each time it opens. */
+  weekly: Array<
+    EldraLocationOpening & {
+      day: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    }
+  >;
+  /** Dates with other hours than their weekday's, or closed. */
+  exceptions?: Array<{
+    date: string;
+    closed?: boolean;
+    opens?: string;
+    closes?: string;
+    note?: Record<string, string>;
+  }>;
+}
+
+/** A place the organisation shows on its website (`features.getLocations`, contract 6.65.0). */
+export interface EldraLocation {
+  id: string;
+  name: string;
+  kind: string;
+  addressLine1: string;
+  addressLine2: string;
+  postalCode: string;
+  city: string;
+  countryCode: string;
+  phone: string;
+  timeZone: string;
+  latitude?: number;
+  longitude?: number;
+  openingHours?: EldraOpeningHours;
+}
 
 export interface EldraCatalogGetProductOptions {
   locale?: string;
@@ -391,6 +470,14 @@ export interface EldraCatalogClient {
     options?: EldraCollectionProductsOptions,
     context?: EldraRequestContext
   ): Promise<EldraProductList>;
+  /**
+   * The custom fields products can be filtered by, with their labels and, for a number, its bounds
+   * (contract 6.65.0). An older platform answers 404.
+   */
+  listFilterFields(
+    options?: EldraLocaleOptions,
+    context?: EldraRequestContext
+  ): Promise<EldraFilterField[]>;
   /** The shop's active brands, ordered by name; `[]` for none (contract 6.4.0). */
   listBrands(options?: EldraLocaleOptions, context?: EldraRequestContext): Promise<EldraBrand[]>;
   /** One active brand; 404 `CATALOG_BRAND_NOT_FOUND` for a slug that is missing or not active. */
@@ -463,6 +550,14 @@ export interface EldraFeatureClient {
     context?: EldraRequestContext
   ): Promise<EldraOrganizationRegion | null>;
   /**
+   * The places the organisation shows on its website, with their opening hours, by name; `[]` for none
+   * (contract 6.65.0; an older platform answers 404). `openingOn` and `openingNow` read the hours.
+   */
+  getLocations(
+    options?: EldraOrganizationOptions,
+    context?: EldraRequestContext
+  ): Promise<EldraLocation[]>;
+  /**
    * The store's amounts for `⟦store …⟧` price tokens (WS-1473), in minor units per currency:
    * `freeShippingThreshold` is the lowest free-shipping threshold among the active delivery
    * methods selling in each currency (`storeAmountsFromDelivery`). Read it once at build time.
@@ -506,7 +601,8 @@ export type EldraCollectionListOptions = EldraContractQuery<'/catalog/v1/collect
 export type EldraCollectionProductsOptions = EldraContractQuery<
   '/catalog/v1/collections/{slug}/products',
   'get'
->;
+> &
+  EldraProductRowOptions;
 export type EldraBrand = EldraContractResponse<'/catalog/v1/brands/{slug}', 'get'>;
 export type EldraSearchOptions = Omit<EldraContractQuery<'/search/v1', 'get'>, 'q'>;
 export type EldraSearchResponse = EldraContractResponse<'/search/v1', 'get'>;
@@ -551,6 +647,30 @@ export type EldraCartAppliedCode = EldraContractResponse<
   'put'
 >;
 export type EldraAddCartItemInput = EldraContractBody<'/shopping-cart/v1/cart/items', 'post'>;
+
+/** What `cart.addItems` takes: 1 to 50 lines; the same variant twice is added up. */
+export interface EldraAddCartItemsInput {
+  cartId?: string;
+  items: Array<{
+    productId: string;
+    variantId: string;
+    quantity: number;
+    attributes?: Record<string, unknown>;
+  }>;
+  attribution?: unknown;
+  currency?: string;
+}
+
+/** A line `cart.addItems` was refused for: `errors.items` of a 409 `CART_ITEMS_NOT_ADDED`. */
+export interface EldraCartItemRefusal {
+  /** Its place in the request, from 0. */
+  index: number;
+  productId: string;
+  variantId: string;
+  /** The `errorId` `cart.addItem` gives the same line. */
+  errorId: string;
+  limit?: number;
+}
 
 export interface EldraDiscountResult {
   cart: EldraCart;
@@ -634,6 +754,12 @@ export interface EldraPlatformReadOptions {
 
 export interface EldraCartClient {
   addItem(input: EldraAddCartItemInput, context?: EldraRequestContext): Promise<EldraCart>;
+  /**
+   * Adds several lines at once, all or none (contract 6.65.0). When one cannot be added the answer is a
+   * 409 `CART_ITEMS_NOT_ADDED`, read with `cartItemRefusals(error)`, and the cart is as it was. An older
+   * platform answers 404 without an `errorId`: add the lines one by one with `addItem` then.
+   */
+  addItems(input: EldraAddCartItemsInput, context?: EldraRequestContext): Promise<EldraCart>;
   get(
     cartId: string,
     options?: EldraLocaleOptions,
@@ -1179,7 +1305,10 @@ export interface EldraAccountClient {
 export interface EldraInventoryClient {
   availability(
     items: EldraStockAvailabilityInput[],
-    context?: EldraRequestContext
+    context?: EldraRequestContext,
+    /** `includeAllLocations`: what every place has of each variant, in `allLocations`; its
+     * `organizationLocationId` is the `id` of `features.getLocations` (contract 6.65.0). */
+    options?: { includeAllLocations?: boolean }
   ): Promise<EldraStockAvailability>;
 }
 

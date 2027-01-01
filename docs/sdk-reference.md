@@ -169,18 +169,18 @@ the script and the event endpoint are proxied through the storefront's own domai
 
 ## What the client covers
 
-| Group       | Methods                                                                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `search`                                                                    |
-| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList` — typed by the generator below                                                                                                                           |
-| `cart`      | `addItem` (creates the cart when there is none), `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry` |
-| `checkout`  | `url({ cartId, locale })` — the platform-hosted checkout takes it from there                                                                                                                                        |
-| `orders`    | `get(orderId, { accessToken })`, `recover(token)`                                                                                                                                                                   |
-| `inventory` | `availability`                                                                                                                                                                                                      |
-| `features`  | the organisation's enabled features                                                                                                                                                                                 |
-| `platform`  | `config()` — the platform's public settings, cached per client; today the checkout URL                                                                                                                              |
-| `forms`     | `get(key)`, `submit(key, { values, locale, pagePath })` (a 422 resolves as field errors), `confirm(token)`, `unsubscribe(token)`                                                                                    |
-| `account`   | the signed-in shopper's details, addresses and orders, through the same-origin `/_eldra/api` ([My account](my-account.md))                                                                                          |
+| Group       | Methods                                                                                                                                                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`   | `listProducts`, `getProduct`, `listCategories`, `listCollections`, `getCollection`, `listCollectionProducts`, `listBrands`, `getBrand`, `listFilterFields`, `search`                                                              |
+| `cms`       | `list`, `get`, `getEntryByUniqueField`, `resolveEntryList` — typed by the generator below                                                                                                                                         |
+| `cart`      | `addItem` and `addItems` (create the cart when there is none), `get`, `updateItem`, `removeItem`, `applyDiscount`, `removeDiscount`, `removeDiscountEntry`, `applyCode`, `applyGiftCard`, `removeGiftCard`, `removeGiftCardEntry` |
+| `checkout`  | `url({ cartId, locale })` — the platform-hosted checkout takes it from there                                                                                                                                                      |
+| `orders`    | `get(orderId, { accessToken })`, `recover(token)`                                                                                                                                                                                 |
+| `inventory` | `availability(items, context, { includeAllLocations })`                                                                                                                                                                           |
+| `features`  | the organisation's enabled features; `getLocations()`, its shops and their opening hours                                                                                                                                          |
+| `platform`  | `config()` — the platform's public settings, cached per client; today the checkout URL                                                                                                                                            |
+| `forms`     | `get(key)`, `submit(key, { values, locale, pagePath })` (a 422 resolves as field errors), `confirm(token)`, `unsubscribe(token)`                                                                                                  |
+| `account`   | the signed-in shopper's details, addresses and orders, through the same-origin `/_eldra/api` ([My account](my-account.md))                                                                                                        |
 
 Totals come from the server. The cart's `totals` are the truth; never sum lines in the storefront.
 
@@ -345,6 +345,19 @@ says more carries it in `errors`, the problem's `errors` object: a discount code
 `CART_DISCOUNT_NOT_COMBINABLE` names the code on the cart that blocks it in `errors.blockingCode`
 ("cannot be combined with SUMMER10"), and `CART_DISCOUNT_CODES_LIMIT_REACHED` the limit in
 `errors.limit`.
+
+`cart.addItems({ cartId, items })` (contract 6.65.0) adds 1 to 50 lines, all or none. When a line
+cannot be added it answers 409 `CART_ITEMS_NOT_ADDED`, and `cartItemRefusals(error)` lists every such
+line with its `index`, its own `errorId` and, for stock, the `limit`. An older platform answers 404:
+add the lines one by one with `addItem` there.
+
+`features.getLocations()` answers the places the organisation shows on its website, each with its
+address, `timeZone` and `openingHours`. `openingOn(hours, '2027-06-17')` answers that date's hours
+(special days first, `[]` when closed), and `openingNow(place)` whether it is open now where it is.
+`catalog.listFilterFields()` answers the custom fields a product list can be filtered by, with their
+labels, options and number bounds: filter with `ext: ['specs.material:oak']` and
+`extRange: ['specs.weight:..500']`. `stock: true` on a product list adds `inStock` to each row; its
+absence then means the stock could not be read.
 
 Applying a discount code adds it to the cart's codes (contract 6.9.0): the cart's `discountCodes`
 lists each as `{code, amount}`, `removeDiscountEntry(cartId, code)` takes one off and

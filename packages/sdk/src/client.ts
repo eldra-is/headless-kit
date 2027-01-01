@@ -53,6 +53,10 @@ import type {
   EldraProductDetails,
   EldraProductList,
   EldraAddCartItemInput,
+  EldraAddCartItemsInput,
+  EldraCartItemRefusal,
+  EldraFilterField,
+  EldraLocation,
   EldraBrand,
   EldraCart,
   EldraCartAppliedCode,
@@ -237,6 +241,18 @@ function problemErrors(body: unknown): Readonly<Record<string, unknown>> | undef
   return undefined;
 }
 
+/** The lines a refused `cart.addItems` names, each with its reason; `[]` for any other error. */
+export function cartItemRefusals(error: unknown): EldraCartItemRefusal[] {
+  if (!(error instanceof EldraHttpError) || error.errorId !== 'CART_ITEMS_NOT_ADDED') return [];
+  const items = error.errors?.items;
+  return Array.isArray(items)
+    ? (items as Array<Partial<EldraCartItemRefusal> | null>).filter(
+        (item): item is EldraCartItemRefusal =>
+          typeof item?.index === 'number' && typeof item.errorId === 'string'
+      )
+    : [];
+}
+
 /**
  * Whether the cart answered to an apply holds the code: in `discountCodes` (contract 6.9.0, any
  * case), else, from an older gateway that answers only `discountCode`, when that is the code.
@@ -303,6 +319,15 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
     const { id, accessToken } = (cart ?? {}) as { id?: string; accessToken?: string };
     if (id && accessToken) cartTokens?.remember(id, accessToken);
     return cart;
+  };
+
+  /** A cart add with the landing the shopper came from, unless the caller names its own. */
+  const withAttribution = <Input extends object>(input: Input): Input => {
+    const attribution =
+      options.campaignAttribution === false || 'attribution' in input
+        ? null
+        : readCampaignAttribution(options.campaignAttribution);
+    return attribution === null ? input : { ...input, attribution };
   };
 
   const getOrganization = (
@@ -510,6 +535,18 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
         // formatting in its own locale rather than one nobody chose.
         return toOrganizationRegion(organization.region);
       },
+      getLocations: async (
+        organizationOptions?: EldraOrganizationOptions,
+        context?: EldraRequestContext
+      ) => {
+        const orgId = resolveRequestOrgId(options, organizationOptions, context);
+        const answer = await request<{ locations?: EldraLocation[] | null } | null>({
+          ...context,
+          orgId,
+          path: `/organization/v1/${encodeURIComponent(orgId)}/locations`,
+        });
+        return answer?.locations ?? [];
+      },
       getStoreAmounts: async (context?: EldraRequestContext) =>
         storeAmountsFromDelivery(
           await request<unknown>({
@@ -585,6 +622,14 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
           path: `/catalog/v1/collections/${encodeURIComponent(slug)}/products`,
           query: listOptions,
         }),
+      listFilterFields: async (localeOptions?: EldraLocaleOptions, context?: EldraRequestContext) =>
+        (
+          await request<{ data?: EldraFilterField[] | null } | null>({
+            ...context,
+            path: '/catalog/v1/filter-fields',
+            query: localeOptions,
+          })
+        )?.data ?? [],
       listBrands: async (localeOptions?: EldraLocaleOptions, context?: EldraRequestContext) =>
         (await request<EldraBrand[] | null>({
           ...context,
@@ -614,18 +659,24 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
        * prices its lines for them. Errors: 409 CART_CUSTOMER_MISMATCH, CART_SIGN_IN_REQUIRED;
        * 503 CART_PRICES_UNAVAILABLE. See docs/customer-prices.md.
        */
-      addItem: (input: EldraAddCartItemInput, context?: EldraRequestContext) => {
-        const attribution =
-          options.campaignAttribution === false || 'attribution' in input
-            ? null
-            : readCampaignAttribution(options.campaignAttribution);
-        return request<EldraCart>({
+      addItem: (input: EldraAddCartItemInput, context?: EldraRequestContext) =>
+        request<EldraCart>({
           ...context,
           method: 'POST',
           path: '/shopping-cart/v1/cart/items',
-          body: attribution === null ? input : { ...input, attribution },
-        }).then(rememberCartToken);
-      },
+          body: withAttribution(input),
+        }).then(rememberCartToken),
+      /**
+       * Adds several lines at once, all or none. Errors as `addItem`, and 409 CART_ITEMS_NOT_ADDED
+       * (`cartItemRefusals`). 404 without an errorId: a platform older than contract 6.65.0.
+       */
+      addItems: (input: EldraAddCartItemsInput, context?: EldraRequestContext) =>
+        request<EldraCart>({
+          ...context,
+          method: 'POST',
+          path: '/shopping-cart/v1/cart/items/batch',
+          body: withAttribution(input),
+        }).then(rememberCartToken),
       /**
        * Reads a cart by id. Reads stay open for a cart bound to a customer (hosted checkout).
        */
@@ -1072,12 +1123,16 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
       },
     },
     inventory: {
-      availability: (items: EldraStockAvailabilityInput[], context?: EldraRequestContext) =>
+      availability: (
+        items: EldraStockAvailabilityInput[],
+        context?: EldraRequestContext,
+        { includeAllLocations }: { includeAllLocations?: boolean } = {}
+      ) =>
         request<EldraStockAvailability>({
           ...context,
           method: 'POST',
           path: '/inventory/v1/stock/availability',
-          body: { items },
+          body: includeAllLocations === undefined ? { items } : { items, includeAllLocations },
         }),
     },
   };

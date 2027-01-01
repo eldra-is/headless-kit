@@ -259,7 +259,7 @@ const countText = computed(() =>
 );
 
 // ---------------------------------------------------------------------------------------------
-// Image — field, then the collection's own image, then none (never an empty frame).
+// Image — field, then the collection's or the category's own image, then none (never an empty frame).
 // ---------------------------------------------------------------------------------------------
 
 interface ResolvedImage {
@@ -279,9 +279,9 @@ const resolvedImage = computed<ResolvedImage | null>(() => {
       fromField: true,
     };
   }
-  const collectionImage = collectionInfo.value?.image;
-  if (collectionImage) {
-    return { src: collectionImage.src, alt: collectionImage.alt, framing: null, fromField: false };
+  const own = categoryMode.value ? categoryInfo.value?.image : collectionInfo.value?.image;
+  if (own) {
+    return { src: own.src, alt: own.alt, framing: null, fromField: false };
   }
   return null;
 });

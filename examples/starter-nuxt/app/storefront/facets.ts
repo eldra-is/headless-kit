@@ -31,6 +31,9 @@ import type {
 
 /** The `filters` key a variant option is named with: `option:colour`, `option:size`. */
 export const OPTION_SOURCE_PREFIX = 'option:';
+
+/** The `filters` key of a number field's `<min>..<max>`, either end empty for no bound. */
+export const RANGE_SOURCE_PREFIX = 'range:';
 /** The one option key whose values a product *card* already carries (`item.colours`). */
 export const COLOUR_OPTION_KEY = 'colour';
 

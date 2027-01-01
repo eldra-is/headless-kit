@@ -17,6 +17,7 @@ import { isInternalHref, safeHref } from '../../app/utils/links';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import { useStorefront } from '../../app/composables/useStorefront';
 import type { StorefrontSearchProduct, StorefrontSearchResponse } from '../../app/storefront/types';
 
@@ -59,6 +60,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const quickAdd = useQuickAdd();
 const money = useMoney();
+const factText = useFactText();
 const formatDate = useFormatDate();
 const shopperCurrency = useStorefront().currency.active;
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
@@ -68,6 +70,7 @@ const productCards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 
