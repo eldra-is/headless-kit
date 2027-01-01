@@ -692,12 +692,17 @@ const EDIT_EXPECTATIONS: Record<
   // An item added inside a list block: its ids are the block's own, numbered by index.
   'edit-faq-item': { renumbers: false, blocks: [], ids: {}, lateChunks: 0, staleChunks: 0 },
   'edit-tab-item': { renumbers: false, blocks: [], ids: {}, lateChunks: 0, staleChunks: 0 },
-  // A page only the draft has: the session hydrates the not-found document, then builds the whole
-  // page in the browser — in the order a prerender would, so nothing is renumbered.
+  // A page only the draft has: the session hydrates the not-found document, whose header and footer
+  // take the first two numbers, then builds the whole page in the browser.
   'draft-only': {
-    renumbers: false,
-    blocks: [],
-    ids: {},
+    renumbers: true,
+    blocks: ['hero', 'tabs', 'faq'],
+    ids: {
+      'v-0-0-0': 'v-0-2-0',
+      'v-0-1-0': 'v-0-3-0',
+      'v-0-1-1': 'v-0-3-1',
+      'v-0-2-0': 'v-0-4-0',
+    },
     lateChunks: 4,
     staleChunks: 0,
     notFoundDocument: true,
