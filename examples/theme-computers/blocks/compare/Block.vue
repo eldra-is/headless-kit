@@ -35,6 +35,7 @@ import { useMoney } from '../../app/storefront/money';
 import { plainText } from '../../app/utils/plainText';
 import { authorText } from '../../app/utils/authorText';
 import { useCompared, type Compared } from './useCompared';
+import { longWord } from '../../app/utils/longWord';
 
 const PHONE = '(width < 40rem)';
 const ON_A_PHONE = 2;
@@ -230,8 +231,9 @@ watch(
                     <Link
                       :href="compared.product.url"
                       :as="EldraRouterLink"
-                      class="font-heading underline-hover mid:text-xl block text-[1.0625rem] leading-[1.2] font-bold"
-                      >{{ compared.product.title }}</Link
+                      class="font-heading word-room underline-hover mid:text-xl block text-[1.0625rem] leading-[1.2] font-bold"
+                      :style="longWord(compared.product.title)"
+                      ><span>{{ compared.product.title }}</span></Link
                     >
                     <p v-if="!isSold(compared)" class="text-muted mt-2 mb-3.5 text-[0.9375rem]">
                       {{ t('currency.notSoldIn', { currency: money.currency.value ?? '' }) }}

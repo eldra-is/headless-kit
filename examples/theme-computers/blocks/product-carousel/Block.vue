@@ -13,6 +13,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { collectionSelector, selectorSlug } from '../../app/storefront/collectionSelector';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 /** A row beside a product has this many, filled from the collection when its category has fewer. */
 const RELATED = 6;
@@ -88,7 +89,7 @@ const MORE = 'link-strong min-h-9 items-center';
         :per-view="{ base: 1.8, md: 2.6, lg: 4.3 }"
         class="product-row mid:gap-7 gap-5"
         :classes="{
-          header: 'gap-4',
+          header: 'flex-wrap gap-4',
           track:
             '[--eldra-carousel-bleed:var(--eldra-gutter-mobile)] ' +
             '@tablet:[--eldra-carousel-bleed:var(--eldra-gutter-tablet)] ' +
@@ -97,8 +98,13 @@ const MORE = 'link-strong min-h-9 items-center';
         }"
       >
         <template #header>
-          <div class="min-w-0 grow">
-            <h2 :id="headingId" class="text-h2">{{ heading }}</h2>
+          <div
+            class="min-w-0 grow basis-[min(100%,calc(var(--letters)*0.56*var(--eldra-text-h2-size)))]"
+            :style="longWord(heading)"
+          >
+            <h2 :id="headingId" class="text-h2 word-room">
+              <span>{{ heading }}</span>
+            </h2>
             <Link
               v-if="more"
               :href="more.href"

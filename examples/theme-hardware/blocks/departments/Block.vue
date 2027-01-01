@@ -11,6 +11,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_ITEMS = 6;
 const TALL = 'mid:h-[400px]';
@@ -43,12 +44,17 @@ const items = computed(() =>
     return link === null || link.label === '' ? [] : [{ ...item, link, index }];
   })
 );
+/** A name this long has no room on half a phone. */
+const LONG = 19;
+const isLong = computed(() =>
+  items.value.some(({ link }) => longWord(link.label)['--letters'] > LONG)
+);
 const pictured = computed(() => items.value.some(({ picture }) => picture));
 function tileClass(at: number): string {
   // On a phone the first is as wide as the page and the others two by two, the last one wide if alone.
   const alone = at === 0 || (at === items.value.length - 1 && items.value.length % 2 === 0);
   return [
-    alone ? 'col-span-12' : 'col-span-6 tiny:col-span-12',
+    alone || isLong.value ? 'col-span-12' : 'col-span-6 tiny:col-span-12',
     at === 0 ? 'h-[230px]' : 'h-[190px]',
     WIDE[items.value.length]![at]!,
   ].join(' ');
@@ -58,19 +64,31 @@ function tileClass(at: number): string {
 <template>
   <Section v-if="items.length > 0" as="section" :labelled-by="headingId">
     <Container width="wide">
-      <div class="tiny:flex-wrap mb-7 flex items-end justify-between gap-6">
-        <h2 :id="headingId" class="text-h2">{{ data.heading || t('departments.heading') }}</h2>
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-6">
+        <h2
+          :id="headingId"
+          class="text-h2 word-room min-w-0 grow basis-[min(100%,calc(var(--letters)*0.56em))]"
+          :style="longWord(data.heading || t('departments.heading'))"
+        >
+          <span>{{ data.heading || t('departments.heading') }}</span>
+        </h2>
         <Link
           v-if="more && more.label"
           :href="more.href"
           :as="more.as"
-          class="inline-flex min-h-11 items-center font-semibold decoration-current underline-offset-4"
+          class="inline-flex min-h-11 max-w-full items-center font-semibold decoration-current underline-offset-4"
           :classes="{ label: 'inline-flex items-center gap-2' }"
           >{{ more.label }}<EldraIcon name="arrow-right" size="lg"
         /></Link>
       </div>
       <ul v-if="pictured" class="departments grid grid-cols-12 gap-2">
-        <li v-for="(item, at) in items" :key="item.link.href" :class="tileClass(at)">
+        <li
+          v-for="(item, at) in items"
+          :key="item.link.href"
+          class="@container"
+          :class="tileClass(at)"
+          :style="longWord(item.link.label)"
+        >
           <component
             :is="item.link.as ?? 'a'"
             v-bind="item.link.as ? { to: item.link.href } : { href: item.link.href }"
@@ -88,10 +106,10 @@ function tileClass(at: number): string {
               sizes="(min-width: 801px) 50vw, 100vw"
             />
             <span
-              class="department-name bg-background text-text mid:bottom-4 mid:left-4 mid:min-h-12 mid:px-5 mid:text-lg absolute bottom-2 left-2 flex min-h-11 max-w-[calc(100%-1rem)] items-center gap-2.5 rounded-full px-3.5 font-bold"
-              ><span class="decoration-2 underline-offset-4 group-hover:underline">{{
-                item.link.label
-              }}</span
+              class="department-name bg-background text-text mid:bottom-4 mid:left-4 mid:min-h-12 mid:px-5 mid:text-lg absolute bottom-2 left-2 flex min-h-11 max-w-[calc(100%-1rem)] items-center gap-2.5 rounded-full px-3.5 py-1 leading-tight font-bold"
+              ><span
+                class="word-fit mid:[--word-line:calc(100cqi-7rem)] min-w-0 break-words decoration-2 underline-offset-4 [--word-line:calc(100cqi-2.75rem)] group-hover:underline"
+                >{{ item.link.label }}</span
               ><EldraIcon name="arrow-right" size="lg" class="mid:block hidden"
             /></span>
           </component>
@@ -102,15 +120,21 @@ function tileClass(at: number): string {
         class="tiny:grid-cols-1 mid:grid-cols-[repeat(var(--tiles),minmax(0,1fr))] grid grid-cols-2 gap-2"
         :style="{ '--tiles': items.length > 4 ? 3 : items.length }"
       >
-        <li v-for="item in items" :key="item.link.href" class="mid:even:[&>a]:bg-surface">
+        <li
+          v-for="item in items"
+          :key="item.link.href"
+          class="mid:even:[&>a]:bg-surface @container"
+          :style="longWord(item.link.label)"
+        >
           <component
             :is="item.link.as ?? 'a'"
             v-bind="item.link.as ? { to: item.link.href } : { href: item.link.href }"
             class="department-plain bg-surface-strong eldra-focus group font-heading mid:min-h-[150px] mid:px-5 mid:pt-4 mid:pb-[18px] mid:text-2xl flex h-full min-h-[110px] items-end justify-between gap-2 rounded-lg px-4 py-3.5 text-xl leading-[1.1] font-bold"
           >
-            <span class="min-w-0 decoration-2 underline-offset-4 group-hover:underline">{{
-              item.link.label
-            }}</span>
+            <span
+              class="word-fit min-w-0 break-words decoration-2 underline-offset-4 [--word-line:calc(100cqi-4rem)] group-hover:underline"
+              >{{ item.link.label }}</span
+            >
             <EldraIcon name="arrow-right" size="lg" class="shrink-0" />
           </component>
         </li>

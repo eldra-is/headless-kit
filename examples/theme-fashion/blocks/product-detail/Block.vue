@@ -24,6 +24,7 @@ import Gallery from './parts/Gallery.vue';
 import SizeGuide from './parts/SizeGuide.vue';
 import VersionPicker from './parts/VersionPicker.vue';
 import { usePurchase } from './usePurchase';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_ROWS = 12;
 const MAX_COLUMNS = 5;
@@ -174,9 +175,10 @@ const SIZE = {
         >
           <h1
             :id="titleId"
-            class="mid:text-[2.5rem] text-[2.25rem] leading-[1.05] font-normal tracking-[-0.035em] [overflow-wrap:anywhere]"
+            class="word-room mid:text-[2.5rem] text-[2.25rem] leading-[1.05] font-normal tracking-[-0.035em] [overflow-wrap:anywhere]"
+            :style="longWord(product.title)"
           >
-            {{ product.title }}
+            <span>{{ product.title }}</span>
           </h1>
           <p
             v-if="marked || notSold"

@@ -10,6 +10,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { collectionSelector, selectorSlug } from '../../app/storefront/collectionSelector';
 import { categoryHref } from '../../app/utils/links';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'collection-header'> }>();
 const { data } = useBlockData(props, 'collection-header');
@@ -43,7 +44,14 @@ const children = computed(() => category.value?.children ?? []);
   <Section v-if="title || editing" as="header" spacing="none" :labelled-by="headingId">
     <Container width="wide" class="mid:pb-7 pt-3 pb-5">
       <div class="flex flex-wrap items-end justify-between gap-5">
-        <h1 v-if="title" :id="headingId" class="text-h1 max-w-full break-words">{{ title }}</h1>
+        <h1
+          v-if="title"
+          :id="headingId"
+          class="text-h1 word-room max-w-full min-w-0 grow basis-[min(100%,calc(var(--letters)*0.56em))] break-words"
+          :style="longWord(title)"
+        >
+          <span>{{ title }}</span>
+        </h1>
         <EditorPlaceholder
           v-else
           :id="headingId"

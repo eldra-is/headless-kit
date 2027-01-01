@@ -17,6 +17,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { useMoney } from '../../app/storefront/money';
 import { authorText } from '../../app/utils/authorText';
 import { usePieces, type Piece } from './usePieces';
+import { longWord } from '../../app/utils/longWord';
 
 const MIN_PIECES = 2;
 
@@ -167,7 +168,9 @@ const PRICE = {
         data-section="accent"
         class="outfit-list panel @container flex flex-col p-[var(--panel-pad)]"
       >
-        <h2 :id="headingId" class="text-panel mb-4">{{ data.heading }}</h2>
+        <h2 :id="headingId" class="text-panel word-room mb-4" :style="longWord(data.heading)">
+          <span>{{ data.heading }}</span>
+        </h2>
         <ul class="mt-auto" @focusout="active = null">
           <li
             v-for="(piece, index) in pieces"
@@ -186,7 +189,7 @@ const PRICE = {
               />
             </span>
             <div class="min-w-0">
-              <h3 class="font-medium">
+              <h3 class="word-room font-medium" :style="longWord(piece.product.title)">
                 <Link
                   :href="piece.product.url"
                   :as="EldraRouterLink"

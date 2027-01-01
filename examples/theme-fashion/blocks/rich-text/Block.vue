@@ -9,6 +9,7 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useUiId } from '../../app/composables/useUiId';
 import { plainText } from '../../app/utils/plainText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'rich-text'> }>();
 const { data, entryId } = useBlockData(props, 'rich-text');
@@ -29,7 +30,14 @@ useRichTextScrollRegions(body, (caption) => caption ?? t('text.table'));
     class="text-part"
   >
     <div class="text-body-lg mid:mr-[16.6%] mr-0 ml-auto max-w-152">
-      <h2 v-if="data.heading" :id="headingId" class="text-h2 mb-3">{{ data.heading }}</h2>
+      <h2
+        v-if="data.heading"
+        :id="headingId"
+        class="text-h2 word-room mb-3"
+        :style="longWord(data.heading)"
+      >
+        <span>{{ data.heading }}</span>
+      </h2>
       <div ref="body">
         <EldraRichText
           v-if="data.body"

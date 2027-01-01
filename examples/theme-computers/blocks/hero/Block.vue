@@ -6,7 +6,6 @@
 import { computed } from 'vue';
 import { Button, Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import { selectValue } from '@eldrajs/theme-core';
-import { stripStega } from '@eldrajs/theme-core/stega';
 import { useI18n } from 'vue-i18n';
 import UiImage from '../../app/components/ui/UiImage.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
@@ -14,6 +13,7 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_BUTTONS = 2;
 const MAX_SIDES = 2;
@@ -26,14 +26,6 @@ const headingId = `hero-${useUiId()}`;
 const { themeLink } = useThemeLinks();
 
 const heading = computed(() => authorText(data.value.heading) || t('hero.heading'));
-/** The length of the longest word: the heading shrinks until it has room for it. */
-const letters = computed(() =>
-  Math.max(
-    ...stripStega(heading.value)
-      .split(/\s+/)
-      .map((word) => word.length)
-  )
-);
 const buttons = computed(() =>
   (data.value.buttons ?? [])
     .flatMap(({ link, label }) => {
@@ -82,7 +74,7 @@ const picture = computed(() => {
           >
             <div class="hero-words">
               <div class="hero-heading-room">
-                <h1 :id="headingId" class="hero-heading" :style="{ '--letters': letters }">
+                <h1 :id="headingId" class="hero-heading" :style="longWord(heading)">
                   {{ heading }}
                 </h1>
               </div>
@@ -116,7 +108,12 @@ const picture = computed(() => {
               />
             </div>
           </div>
-          <ul v-if="sides.length > 0" class="hero-sides" :aria-label="t('hero.sides')">
+          <ul
+            v-if="sides.length > 0"
+            class="hero-sides"
+            :style="longWord(sides.map(({ link, small }) => `${small} ${link.label}`).join(' '))"
+            :aria-label="t('hero.sides')"
+          >
             <li v-for="({ link, small, picture: cutOut }, index) in sides" :key="index">
               <Link
                 :href="link.href"
@@ -126,8 +123,8 @@ const picture = computed(() => {
                 :classes="{ label: 'contents' }"
               >
                 <span class="hero-side-name">
-                  <small v-if="small">{{ small }}</small>
-                  <b>{{ link.label }}</b>
+                  <small v-if="small" :style="longWord(small)">{{ small }}</small>
+                  <b :style="longWord(link.label)">{{ link.label }}</b>
                 </span>
                 <span v-if="cutOut" class="hero-side-picture">
                   <UiImage
@@ -223,8 +220,17 @@ const picture = computed(() => {
   padding-inline: 1.125rem;
   background: var(--hero-button);
   color: var(--hero-button-ink);
+  height: auto;
+  min-height: var(--eldra-control-height-lg);
+  padding-block: 0.375rem;
   font-weight: 700;
+  line-height: 1.2;
   white-space: normal;
+  text-align: center;
+  & :deep([data-part='label']) {
+    min-width: 0;
+    white-space: normal;
+  }
   &:hover {
     text-decoration: underline 2px;
     text-underline-offset: 3px;
@@ -238,7 +244,10 @@ const picture = computed(() => {
 
 .hero-sides {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(9rem, var(--letters) * 0.45rem + 2rem)), 1fr)
+  );
   gap: var(--hero-gap);
 }
 .hero-side {
@@ -257,6 +266,8 @@ const picture = computed(() => {
   align-content: end;
 }
 .hero-side-name {
+  --word: 100cqi / (var(--letters) * 0.56);
+  container-type: inline-size;
   order: 2;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -264,11 +275,12 @@ const picture = computed(() => {
     display: block;
     margin-bottom: 0.375rem;
     color: var(--hero-side-muted);
-    font-size: 1rem;
+    font-size: max(0.8125rem, min(var(--side-small, 1rem), var(--word)));
     line-height: 1.3;
   }
   & b {
     font: 700 1.1875rem/1.15 var(--eldra-font-heading);
+    font-size: max(0.8125rem, min(var(--side-name, 1.1875rem), var(--word)));
   }
 }
 .hero-side:hover b {
@@ -349,7 +361,7 @@ const picture = computed(() => {
     order: 0;
     align-self: end;
     & b {
-      font-size: 1.5rem;
+      --side-name: var(--side-name-wide, 1.5rem);
     }
   }
 }

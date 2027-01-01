@@ -73,11 +73,12 @@
   align-items: center;
   border-radius: 999px;
   background-color: var(--eldra-color-surface);
-  padding-inline: 1.25rem;
+  padding: 0.25rem 1.25rem;
+  line-height: 1.2;
   color: var(--eldra-color-text);
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
+  max-width: 100%;
 
   &:hover {
     text-decoration: underline 2px;
@@ -291,5 +292,99 @@
   }
   .prose-eldra :where(hr) {
     @apply border-border border-t;
+  }
+}
+
+/* A long word is set smaller rather than cut in two: `longWord()` counts its letters, and what holds it
+   says how much room there is. */
+.word-room {
+  container-type: inline-size;
+}
+.word-room > *,
+.word-fit {
+  font-size: max(
+    0.8125rem,
+    min(1em, var(--word-line, 100cqi) / (var(--letters, 1) * var(--word-letter, 0.56)))
+  );
+}
+.word-room > span {
+  display: block;
+}
+
+/* A button whose words are wider than its row has them on two lines. */
+.word-button {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--word-button, var(--eldra-control-height-md));
+  padding-block: 0.375rem;
+  line-height: 1.2;
+  text-align: center;
+  & [data-part='label'] {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+/* On a phone the price of an ordered product is under its name, which needs the room. */
+@media (width < 40rem) {
+  #main [data-account-order] li > .flex-1 {
+    min-width: calc(100% - 5.1rem);
+  }
+}
+@media (width <= 340px) {
+  #main [data-account-order] li > .flex-1 > :first-child {
+    font-size: 0.875rem;
+  }
+}
+
+/* Large text on a phone: what stands side by side goes one under the other and a long word is broken, so
+   that no page scrolls sideways. The width is in rem, which a phone at the usual size never goes under. */
+.site-header,
+[data-section-bg] {
+  container-name: part;
+}
+@container part (width < 16rem) {
+  :is(h1, h2, h3, h4, p, dt, dd, li, td, th, label, legend) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .text-h1 {
+    font-size: 1.875rem;
+  }
+  .text-h2 {
+    font-size: 1.5rem;
+  }
+  .grid:not([class*='grid-cols-']),
+  :is(.product-grid, .footer-columns, dl.grid, dl .grid, form .grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  th[scope='row'] {
+    width: 52%;
+    padding-right: 0.25rem;
+  }
+  .departments > li {
+    grid-column: 1 / -1;
+  }
+  .product-row [data-part='track'] {
+    --eldra-carousel-per-view: 1.15 !important;
+  }
+  .footer-columns > * {
+    grid-column: auto;
+  }
+  .flex:not(:is(a, button), :is(a, button) *) {
+    flex-wrap: wrap;
+    & > * {
+      max-width: 100%;
+    }
+  }
+  [data-section-bg] :is(a, button)[data-part='container'] {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--eldra-control-height-sm);
+    padding: 0.25rem 0.5rem;
+    white-space: normal;
+    & > [data-part='label'] {
+      white-space: normal;
+    }
   }
 }

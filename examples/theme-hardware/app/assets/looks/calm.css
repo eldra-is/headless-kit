@@ -115,8 +115,8 @@ html[data-eldra-look='calm'] .hero {
   & .hero-sides {
     gap: 1px;
   }
-  & .hero-side-name b {
-    font-size: 1.1875rem;
+  & .hero-side-name {
+    --side-name-wide: 1.1875rem;
   }
 }
 

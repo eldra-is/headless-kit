@@ -68,6 +68,15 @@ const placed = computed(() =>
   --photo: 100cqw;
   grid-column: span 2;
 }
+@media (width <= 340px) {
+  .product-grid {
+    --photo: 100cqw;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-grid > :is(.two, .tile) {
+    grid-column: auto;
+  }
+}
 @media (width > 800px) {
   .product-grid {
     row-gap: 2.75rem;

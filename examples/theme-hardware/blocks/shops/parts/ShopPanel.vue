@@ -14,6 +14,7 @@ import {
   type Weekday,
 } from '../../../app/utils/openingHours';
 import { telHref, type Shop } from './shop';
+import { longWord } from '../../../app/utils/longWord';
 
 const props = defineProps<{ shop: Shop; index: number; entryId: string; special: SpecialDay[] }>();
 const { t } = useI18n();
@@ -47,15 +48,16 @@ const LABEL = { label: 'inline-flex items-center gap-2' };
       />
       <h2
         v-if="shop.picture"
-        class="bg-background relative flex min-h-12 items-center rounded-(--eldra-button-radius) px-5 text-lg font-bold"
+        class="bg-background relative flex min-h-12 max-w-full items-center rounded-(--eldra-button-radius) px-5 py-1 text-lg leading-tight font-bold"
       >
         {{ shop.name }}
       </h2>
       <h2
         v-else
-        class="shop-name mid:text-[2.75rem] min-w-0 text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.02em] break-words"
+        class="shop-name word-room mid:text-[2.75rem] w-full min-w-0 text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.02em] break-words"
+        :style="longWord(shop.name)"
       >
-        {{ shop.name }}
+        <span>{{ shop.name }}</span>
       </h2>
     </div>
     <div class="mid:px-7 mid:pb-7 flex grow flex-col px-6 pt-5 pb-6">

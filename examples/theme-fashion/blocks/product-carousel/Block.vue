@@ -13,6 +13,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { collectionSelector, selectorSlug } from '../../app/storefront/collectionSelector';
 import { authorText } from '../../app/utils/authorText';
 import { wideInRow } from '../../app/utils/wideTiles';
+import { longWord } from '../../app/utils/longWord';
 
 /** A row beside a product has this many, filled from the collection when its category has fewer. */
 const RELATED = 8;
@@ -85,7 +86,12 @@ const more = computed(() => {
       }"
     >
       <template #header>
-        <h2 class="text-h2 min-w-0 grow">{{ heading }}</h2>
+        <h2
+          class="text-h2 word-room min-w-0 grow basis-[min(100%,calc(var(--letters)*0.56em))]"
+          :style="longWord(heading)"
+        >
+          <span>{{ heading }}</span>
+        </h2>
         <Link
           v-if="more"
           :href="more.href"

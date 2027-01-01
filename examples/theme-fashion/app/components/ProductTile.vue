@@ -9,6 +9,7 @@ import type { ProductCardEntry } from '../storefront/toProductCard';
 import EldraIcon from './EldraIcon.vue';
 import EldraRouterLink from './EldraRouterLink.vue';
 import UiImageSlot from './UiImageSlot.vue';
+import { longWord } from '../utils/longWord';
 
 /** An empty photo shows a quarter of the shop's name. */
 const SHARE = 4;
@@ -32,6 +33,14 @@ const locale = inject(LOCALE_KEY, undefined);
 const item = computed(() => props.entry.item);
 const heart = useHeart(() => item.value);
 
+/** Beside the price on a phone there is room for a word of this many letters, and beside two prices for none. */
+const BESIDE = 13;
+const isStacked = computed(
+  () =>
+    props.compact ||
+    Boolean(props.entry.product.price.compareAt) ||
+    longWord(item.value.title)['--letters'] > BESIDE
+);
 const soldOut = computed(() => !item.value.available);
 const product = computed(() => {
   const { vendor: _vendor, featuredImage, ...card } = props.entry.product;
@@ -50,8 +59,8 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
     'h-[var(--photo)] overflow-hidden bg-surface [&>:has([data-part=frame])]:h-full ' +
     '**:data-[part=frame]:aspect-auto! **:data-[part=frame]:h-full **:data-[part=frame]:bg-transparent **:data-[part=placeholder]:hidden',
   badges: 'hidden',
-  body: props.compact ? `${BODY} max-mid:grid-cols-1` : BODY,
-  title: 'text-body font-medium line-clamp-none [overflow-wrap:anywhere]',
+  body: isStacked.value ? `${BODY} max-mid:grid-cols-1` : BODY,
+  title: 'word-room text-body font-medium line-clamp-none [overflow-wrap:anywhere]',
   link: 'no-underline group-hover:underline group-hover:underline-offset-[0.35em] after:z-[1]',
   vendor: 'text-body text-text',
   price: [
@@ -65,7 +74,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
 </script>
 
 <template>
-  <div class="grows group relative h-full">
+  <div class="grows group relative h-full" :style="longWord(item.title)">
     <ProductCard
       :product="product"
       class="h-auto min-w-0"

@@ -12,6 +12,7 @@ import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
 import { languageName } from '../../app/utils/languageName';
 import NewsletterLine from './parts/NewsletterLine.vue';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
@@ -46,7 +47,7 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
     class="site-footer panel mid:pt-16 overflow-hidden px-[var(--gut)] pt-12"
   >
     <div
-      class="mid:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-8"
+      class="mid:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] tiny:grid-cols-1 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-8"
     >
       <NewsletterLine
         v-if="data.showNewsletter !== false"
@@ -57,8 +58,8 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
       <span v-else class="max-mid:hidden" />
       <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
         <h2 class="mb-2 text-base leading-[1.45] font-medium">{{ column.heading }}</h2>
-        <ul>
-          <li v-for="link in column.links" :key="link.href + link.label">
+        <ul :style="longWord(column.links.map(({ label }) => label).join(' '))">
+          <li v-for="link in column.links" :key="link.href + link.label" class="word-room">
             <Link :href="link.href" :as="link.as" :external="link.external" :class="LINK">{{
               link.label
             }}</Link>

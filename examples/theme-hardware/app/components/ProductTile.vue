@@ -13,6 +13,7 @@ import EldraIcon from './EldraIcon.vue';
 import { TOOL_SHAPES, type ToolShapeName } from '../toolShapes';
 import EldraRouterLink from './EldraRouterLink.vue';
 import ToolShape from './ToolShape.vue';
+import { longWord } from '../utils/longWord';
 
 const MAX_FACTS = 3;
 
@@ -63,7 +64,7 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
   newBadge: 'hidden',
   soldOutBadge: 'rounded-full border-transparent bg-background text-text',
   body: 'mt-3 pb-[3.25rem] pl-1 gap-0 mid:mt-[18px] mid:@[12rem]/tile:pr-16 mid:@[12rem]/tile:pb-0 mid:pl-1.5',
-  title: 'font-body text-base leading-tight font-bold mid:text-lg mid:leading-tight',
+  title: 'word-room font-body text-base leading-tight font-bold mid:text-lg mid:leading-tight',
   link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4',
   vendor: 'order-1 mt-[3px] text-[0.9375rem] tracking-normal',
   price:
@@ -78,7 +79,7 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
 </script>
 
 <template>
-  <div class="product-tile @container/tile relative h-full">
+  <div class="product-tile @container/tile relative h-full" :style="longWord(entry.item.title)">
     <span
       v-if="outline"
       class="pegboard absolute inset-x-0 top-0 flex aspect-square items-center justify-center rounded-lg p-[14%]"

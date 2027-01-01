@@ -28,7 +28,7 @@ const shown = computed(() =>
       variant="primary"
       :href="button.href"
       :as="button.as"
-      class="underline-hover px-7"
+      class="word-button underline-hover px-7"
       >{{ button.label }}</Button
     >
   </div>

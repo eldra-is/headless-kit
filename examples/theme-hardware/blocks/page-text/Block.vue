@@ -8,6 +8,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useUiId } from '../../app/composables/useUiId';
+import { longWord } from '../../app/utils/longWord';
 
 const PAGES = {
   contact: { name: 'pages.contact', text: 'pageText.contact', href: null },
@@ -42,7 +43,13 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
     :class="isForm ? 'pb-8' : 'pb-[var(--eldra-section-md)]'"
   >
     <Container :width="isForm ? 'narrow' : 'wide'" :class="isForm && 'mid:px-0'">
-      <h1 :id="headingId" class="text-h1 break-words">{{ data.heading || t(page.name) }}</h1>
+      <h1
+        :id="headingId"
+        class="text-h1 word-room break-words"
+        :style="longWord(data.heading || t(page.name))"
+      >
+        <span>{{ data.heading || t(page.name) }}</span>
+      </h1>
       <div ref="root" class="mt-6 max-w-[40rem] text-lg">
         <EldraRichText
           v-if="hasBody"

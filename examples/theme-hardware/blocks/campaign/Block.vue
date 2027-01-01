@@ -14,6 +14,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { productSlugOf } from '../../app/utils/productSlug';
 import PriceTag from './parts/PriceTag.vue';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'campaign'> }>();
 const { data, entryId } = useBlockData(props, 'campaign');
@@ -45,9 +46,10 @@ const product = computed(() => (data.value.picture ? tags.value[0] : undefined))
         >
           <h2
             :id="headingId"
-            class="campaign-heading mid:text-[4rem] tiny:text-[2.75rem] max-w-[min(5em,100%)] text-[3rem] leading-[0.98] font-extrabold tracking-[-0.02em] break-words"
+            class="campaign-heading word-room mid:text-[4rem] tiny:text-[2.75rem] w-full max-w-[max(5em,calc(var(--letters)*0.56em))] text-[3rem] leading-[0.98] font-extrabold tracking-[-0.02em] break-words"
+            :style="longWord(data.heading || t('campaign.heading'))"
           >
-            {{ data.heading || t('campaign.heading') }}
+            <span>{{ data.heading || t('campaign.heading') }}</span>
           </h2>
           <Button
             v-if="button"
@@ -55,7 +57,7 @@ const product = computed(() => (data.value.picture ? tags.value[0] : undefined))
             size="lg"
             :href="button.href"
             :as="button.as"
-            class="bg-signal text-signal-contrast hover:bg-signal max-w-full px-[26px] font-bold"
+            class="bg-signal text-signal-contrast hover:bg-signal word-button px-[26px] font-bold [--word-button:var(--eldra-control-height-lg)]"
             >{{ data.buttonLabel || t('campaign.button') }}</Button
           >
         </div>

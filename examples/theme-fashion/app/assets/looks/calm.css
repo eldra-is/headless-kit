@@ -217,6 +217,9 @@ html[data-eldra-look='calm'] .tiles-on {
 html[data-eldra-look='calm'] .product-row,
 html[data-eldra-look='calm'] .product-row > .wide-slide {
   --eldra-carousel-per-view: 2.2;
+  @media (width <= 340px) {
+    --eldra-carousel-per-view: 1.38;
+  }
   @media (width > 800px) {
     --eldra-carousel-per-view: 3;
   }

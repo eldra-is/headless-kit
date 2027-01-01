@@ -9,6 +9,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { pageName } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_PICTURES = 3;
 
@@ -45,7 +46,13 @@ const pictures = computed(() =>
             : 'mid:min-h-[180px] min-h-[140px]'
         "
       >
-        <h1 :id="headingId" class="text-poster mid:p-11 px-5 py-7 break-words">{{ heading }}</h1>
+        <h1
+          :id="headingId"
+          class="text-poster word-room mid:p-11 min-w-0 px-5 py-7 break-words"
+          :style="longWord(heading)"
+        >
+          <span>{{ heading }}</span>
+        </h1>
         <div v-if="pictures.length > 0" class="things">
           <img v-for="picture in pictures" :key="picture" :src="picture" alt="" />
         </div>

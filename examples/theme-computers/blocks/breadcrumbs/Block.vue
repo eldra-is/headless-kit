@@ -50,7 +50,8 @@ const items = computed<BreadcrumbItem[]>(() => [
 const CLASSES = {
   separator: "ms-1.5 me-0.5 text-muted [&>svg]:hidden before:content-['/'] before:opacity-70",
   link: 'text-muted underline underline-offset-[3px]',
-  current: 'text-muted font-normal truncate max-w-[40ch]',
+  current:
+    'text-muted font-normal truncate max-w-[min(40ch,calc(100vw-2*var(--eldra-gutter-mobile)-2rem))]',
 };
 </script>
 

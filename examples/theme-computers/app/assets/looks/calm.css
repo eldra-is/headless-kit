@@ -100,11 +100,9 @@ html[data-eldra-look='calm'] .search-go {
 }
 
 html[data-eldra-look='calm'] .hero-side-name {
-  & small {
-    font-size: 0.9375rem;
-  }
+  --side-small: 0.9375rem;
+  --side-name-wide: 1.1875rem;
   & b {
-    font-size: 1.1875rem;
     font-weight: 600;
   }
 }
@@ -292,6 +290,11 @@ html[data-eldra-look='calm'] .shelf-mark {
 html[data-eldra-look='calm'] .category-tiles {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  @media (width < 40rem) {
+    &.names-long {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   @media (width >= 40rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

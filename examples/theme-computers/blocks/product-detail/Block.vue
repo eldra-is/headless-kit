@@ -24,6 +24,7 @@ import Gallery from './parts/Gallery.vue';
 import PlacesStock from './parts/PlacesStock.vue';
 import StickyBuyBar from './parts/StickyBuyBar.vue';
 import { usePurchase } from './usePurchase';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'product-detail'> }>();
 const { data } = useBlockData(props, 'product-detail');
@@ -153,9 +154,10 @@ const OPTION = {
               </p>
               <h1
                 :id="titleId"
-                class="product-name mid:text-[3rem] text-[2.25rem] leading-none font-extrabold tracking-[-0.025em] break-words"
+                class="product-name word-room mid:text-[3rem] text-[2.25rem] leading-none font-extrabold tracking-[-0.025em] break-words"
+                :style="longWord(name)"
               >
-                {{ name }}
+                <span>{{ name }}</span>
               </h1>
             </div>
             <p v-if="marked || notSold" data-eldra-not-sold v-bind="notSoldLive" :hidden="!notSold">

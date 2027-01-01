@@ -15,6 +15,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { collectionSelector, selectorSlug } from '../../app/storefront/collectionSelector';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 /** With fewer products of the same department than this, the row shows the collection instead. */
 const ENOUGH = 4;
@@ -71,7 +72,7 @@ const moreHref = computed(() =>
     : `/collections/${collectionSlug.value}`
 );
 const MORE =
-  'min-h-11 items-center font-semibold decoration-current underline-offset-4 whitespace-nowrap';
+  'min-h-11 items-center font-semibold decoration-current underline-offset-4 mid:whitespace-nowrap max-w-full';
 </script>
 
 <template>
@@ -85,14 +86,20 @@ const MORE =
         :per-view="{ base: 1.6, md: 3.3, lg: 4.5 }"
         class="product-row gap-7 [--eldra-carousel-gap:0.5rem]"
         :classes="{
-          header: 'tiny:flex-wrap gap-4',
+          header: 'flex-wrap gap-4',
           track:
             'gap-2 [--eldra-carousel-bleed:var(--eldra-gutter-mobile)] mid:[--eldra-carousel-bleed:0px] ' +
             'tiny:[--eldra-carousel-per-view-base:1.15]!',
         }"
       >
         <template #header>
-          <h2 :id="headingId" class="text-h2 min-w-0 grow break-words">{{ heading }}</h2>
+          <h2
+            :id="headingId"
+            class="text-h2 word-room min-w-0 grow basis-[min(100%,calc(var(--letters)*0.56em))] break-words"
+            :style="longWord(heading)"
+          >
+            <span>{{ heading }}</span>
+          </h2>
           <Link
             v-if="moreHref"
             :href="moreHref"

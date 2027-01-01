@@ -14,6 +14,7 @@ import ShopPanel from './parts/ShopPanel.vue';
 import ShopStripItem from './parts/ShopStripItem.vue';
 import SpecialDays from './parts/SpecialDays.vue';
 import { shopsJsonLd, type Shop } from './parts/shop';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_SHOPS = 12;
 
@@ -56,7 +57,9 @@ const JsonLd = () =>
   >
     <Container width="wide">
       <template v-if="isPage">
-        <h1 :id="headingId" class="text-h1">{{ heading }}</h1>
+        <h1 :id="headingId" class="text-h1 word-room" :style="longWord(heading)">
+          <span>{{ heading }}</span>
+        </h1>
         <p v-if="editing" class="text-muted mt-4">{{ t('hours.specialHint') }}</p>
         <SpecialDays :days="special" class="bg-surface-strong mt-9 -mb-7 rounded-lg px-6 py-5" />
         <ul class="mid:grid-cols-2 wide:grid-cols-3 mt-9 grid gap-2">
@@ -85,10 +88,10 @@ const JsonLd = () =>
           :class="
             shops.length > 1 && 'mid:col-span-full wide:col-span-1 wide:[grid-row:span_var(--rows)]'
           "
-          :style="{ '--rows': Math.ceil(shops.length / 3) }"
-          class="text-h2"
+          :style="[longWord(heading), { '--rows': Math.ceil(shops.length / 3) }]"
+          class="text-h2 word-room"
         >
-          {{ heading }}
+          <span>{{ heading }}</span>
         </h2>
         <ShopStripItem v-for="(shop, index) in shops" :key="index" :shop="shop" />
         <SpecialDays

@@ -94,7 +94,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: 1.25rem;
+  padding: 0.25rem 1.25rem;
+  line-height: 1.2;
   border-radius: 999px;
   background: var(--color-surface);
   font-weight: 600;
@@ -379,5 +380,33 @@ dialog [data-part='close'] svg {
     & :is(a, button)[data-part='container'] {
       padding-inline: 0.25rem;
     }
+  }
+}
+
+/* A long word is set smaller rather than cut in two: `longWord()` counts its letters, and what holds it
+   says how much room there is. */
+.word-room {
+  container-type: inline-size;
+}
+.word-room > *,
+.word-fit {
+  font-size: max(
+    0.8125rem,
+    min(1em, var(--word-line, 100cqi) / (var(--letters, 1) * var(--word-letter, 0.56)))
+  );
+}
+.word-room > span {
+  display: block;
+}
+
+/* On a phone the price of an ordered product is under its name, which needs the room. */
+@media (width < 40rem) {
+  #main [data-account-order] li > .flex-1 {
+    min-width: calc(100% - 5.1rem);
+  }
+}
+@media (width <= 340px) {
+  #main [data-account-order] li > .flex-1 > :first-child {
+    font-size: 0.875rem;
   }
 }

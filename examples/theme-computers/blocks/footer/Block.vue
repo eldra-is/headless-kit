@@ -10,6 +10,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
 import { languageName } from '../../app/utils/languageName';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
@@ -51,7 +52,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
   >
     <Container width="wide">
       <div
-        class="footer-columns mid:grid-cols-[minmax(0,1fr)_repeat(3,auto)] wide:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-8"
+        class="footer-columns mid:grid-cols-[minmax(0,1fr)_repeat(3,auto)] wide:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-2 gap-x-4 gap-y-8"
       >
         <SiteLogo
           :name="data.brandText"
@@ -61,12 +62,12 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
         />
         <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
           <h2 class="mb-2.5 text-[1.1875rem] leading-[1.05] font-bold">{{ column.heading }}</h2>
-          <ul>
-            <li v-for="link in column.links" :key="link.href">
+          <ul :style="longWord(column.links.map(({ label }) => label).join(' '))">
+            <li v-for="link in column.links" :key="link.href" class="word-room">
               <Link
                 :href="link.href"
                 :as="link.as"
-                class="underline-hover inline-flex min-h-[34px] items-center [overflow-wrap:anywhere]"
+                class="underline-hover inline-flex min-h-[34px] items-center break-words"
                 >{{ link.label }}</Link
               >
             </li>

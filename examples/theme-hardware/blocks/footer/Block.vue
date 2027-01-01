@@ -10,6 +10,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
 import { languageName } from '../../app/utils/languageName';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
@@ -44,14 +45,16 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
     class="site-footer pt-14 pb-7 [--eldra-color-focus-inner:var(--color-primary)] [--eldra-color-focus:var(--color-primary-contrast)]"
   >
     <Container width="wide">
-      <div class="mid:grid-cols-[1.6fr_repeat(3,1fr)] grid grid-cols-2 gap-8">
-        <div class="mid:col-span-1 col-span-2">
+      <div
+        class="footer-columns mid:grid-cols-[1.6fr_repeat(3,1fr)] tiny:grid-cols-1 grid grid-cols-2 gap-8"
+      >
+        <div class="mid:col-span-1 tiny:col-span-1 col-span-2">
           <SiteLogo :name="data.brandText" :logo-url="data.brandLogo?.url" />
         </div>
         <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
           <h2 class="text-lg leading-[1.05] font-bold">{{ column.heading }}</h2>
-          <ul class="mt-2">
-            <li v-for="link in column.links" :key="link.href">
+          <ul class="mt-2" :style="longWord(column.links.map(({ label }) => label).join(' '))">
+            <li v-for="link in column.links" :key="link.href" class="word-room">
               <Link
                 :href="link.href"
                 :as="link.as"

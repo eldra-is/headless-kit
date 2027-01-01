@@ -10,6 +10,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useUiId } from '../../app/composables/useUiId';
+import { longWord } from '../../app/utils/longWord';
 
 /** The subjects that are the title of a page, and those that are a part of one. */
 const TITLES: Partial<Record<string, MessageKey>> = {
@@ -59,9 +60,10 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
         :is="isTitle ? 'h1' : 'h2'"
         v-if="heading"
         :id="headingId"
-        class="break-words"
+        class="word-room break-words"
         :class="isTitle ? 'text-h1' : 'text-[1.75rem] leading-[1.1] font-bold'"
-        >{{ heading }}</component
+        :style="longWord(heading)"
+        ><span>{{ heading }}</span></component
       >
       <div ref="root" :class="isTitle ? 'mt-7' : 'mt-3'">
         <EldraRichText

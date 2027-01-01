@@ -72,6 +72,7 @@ import {
   type PriceRange,
   type PriceSpan,
 } from './parts/groups';
+import { longWord } from '../../app/utils/longWord';
 const BoxIcon = iconComponent('box');
 /** Values this short are sizes: they stand as squares in a row and not as a list. */
 const SHORT = 4;
@@ -970,8 +971,9 @@ function hrefForPage(page: number): string {
               sizes="(min-width: 1001px) 50vw, 100vw"
             />
             <span
-              class="photo-word text-panel text-primary-contrast group-hover:underlined absolute right-4 bottom-5 left-4 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
-              >{{ tile.link.label }}</span
+              class="photo-word word-room text-panel text-primary-contrast group-hover:underlined absolute right-4 bottom-5 left-4 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              :style="longWord(tile.link.label)"
+              ><span>{{ tile.link.label }}</span></span
             >
           </Link>
         </template>

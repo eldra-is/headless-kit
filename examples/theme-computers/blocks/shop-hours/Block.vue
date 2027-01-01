@@ -8,6 +8,7 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { safeHref } from '../../app/utils/links';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_SHOPS = 6;
 const MAX_ROWS = 7;
@@ -17,6 +18,7 @@ const { data } = useBlockData(props, 'shop-hours');
 const { t } = useI18n();
 const editing = useEditing();
 const headingId = `shops-${useUiId()}`;
+const heading = computed(() => authorText(data.value.heading) || t('hours.heading'));
 
 /** What the rows of a week are called when the merchant leaves their names out. */
 const DAYS: MessageKey[] = ['hours.weekdays', 'hours.saturdays', 'hours.sundays'];
@@ -63,7 +65,9 @@ const shops = computed(() =>
           class="bg-surface mid:px-11 mid:py-10 grid grid-cols-1 content-start gap-[18px] rounded-xl px-6 py-7"
         >
           <div>
-            <h2 class="text-h2">{{ shop.name }}</h2>
+            <h2 class="text-h2 word-room" :style="longWord(shop.name)">
+              <span>{{ shop.name }}</span>
+            </h2>
             <p v-if="shop.address">{{ shop.address }}</p>
           </div>
           <dl v-if="shop.hours.length > 0" class="grid gap-2.5 text-lg">
@@ -99,16 +103,18 @@ const shops = computed(() =>
       >
         <h2
           :id="headingId"
-          class="text-h2"
+          class="text-h2 word-room"
           :class="
             shops.length > 1 && 'mid:col-span-full wide:col-span-1 wide:row-[span_var(--rows)]'
           "
-          :style="{ '--rows': Math.ceil(shops.length / 2) }"
+          :style="[longWord(heading), { '--rows': Math.ceil(shops.length / 2) }]"
         >
-          {{ authorText(data.heading) || t('hours.heading') }}
+          <span>{{ heading }}</span>
         </h2>
         <div v-for="(shop, index) in shops" :key="index">
-          <h3 class="text-h3 mb-1.5">{{ shop.name }}</h3>
+          <h3 class="text-h3 word-room mb-1.5" :style="longWord(shop.name)">
+            <span>{{ shop.name }}</span>
+          </h3>
           <p v-if="shop.address">{{ shop.address }}</p>
           <template v-for="row in shop.hours" :key="row.days">
             <p v-if="row.isOpen">{{ row.days }} {{ row.time }}</p>

@@ -8,6 +8,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX = 3;
 
@@ -36,20 +37,25 @@ const isThree = computed(() => tiles.value.length === MAX);
     :labelled-by="data.heading ? headingId : undefined"
     :class="data.heading || !isOn ? 'part' : 'picture-part'"
   >
-    <h2 v-if="data.heading" :id="headingId" class="text-h2 px-[var(--gut)] pb-5">
-      {{ data.heading }}
+    <h2
+      v-if="data.heading"
+      :id="headingId"
+      class="text-h2 word-room px-[var(--gut)] pb-5"
+      :style="longWord(data.heading)"
+    >
+      <span>{{ data.heading }}</span>
     </h2>
     <ul
       class="tiles mid:auto-cols-fr mid:grid-flow-col grid gap-[var(--seam)]"
       :class="[
-        isOn ? 'tiles-on' : 'max-mid:grid-cols-2',
+        isOn ? 'tiles-on' : 'max-mid:grid-cols-2 tiny:grid-cols-1',
         (data.heading || !isOn) && 'mx-[var(--edge)]',
       ]"
     >
       <li
         v-for="({ link, picture }, index) in tiles"
         :key="index"
-        :class="!isOn && isThree && index === 0 && 'max-mid:col-span-2'"
+        :class="!isOn && isThree && index === 0 && 'max-mid:col-span-2 tiny:col-span-1'"
       >
         <Link
           :href="link.href"
@@ -80,15 +86,17 @@ const isThree = computed(() => tiles.value.length === MAX);
             />
             <span
               v-if="isOn"
-              class="photo-word text-panel text-primary-contrast group-hover:underlined absolute right-[var(--gut)] bottom-6 left-[var(--gut)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
-              >{{ link.label }}</span
+              class="photo-word word-room text-panel text-primary-contrast group-hover:underlined absolute right-[var(--gut)] bottom-6 left-[var(--gut)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              :style="longWord(link.label)"
+              ><span>{{ link.label }}</span></span
             >
           </span>
           <span
             v-if="!isOn"
-            class="group-hover:underlined block px-[var(--under)] pt-3.5 font-medium"
+            class="word-room group-hover:underlined block px-[var(--under)] pt-3.5 font-medium"
             :class="isThree && index === 0 && 'max-mid:pb-4'"
-            >{{ link.label }}</span
+            :style="longWord(link.label)"
+            ><span>{{ link.label }}</span></span
           >
         </Link>
       </li>

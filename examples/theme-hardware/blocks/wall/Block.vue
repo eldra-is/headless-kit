@@ -122,7 +122,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
             size="lg"
             :href="button.href"
             :as="button.as"
-            class="max-w-full px-[26px] font-bold"
+            class="word-button px-[26px] font-bold [--word-button:var(--eldra-control-height-lg)]"
             >{{ data.buttonLabel || t('wall.button') }}</Button
           >
         </div>

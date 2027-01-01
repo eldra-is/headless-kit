@@ -9,6 +9,7 @@ import { optionLine } from '../utils/optionLine';
 import CompareBox from './CompareBox.vue';
 import EldraIcon from './EldraIcon.vue';
 import EldraRouterLink from './EldraRouterLink.vue';
+import { longWord } from '../utils/longWord';
 
 const props = withDefaults(
   defineProps<{
@@ -54,7 +55,8 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
   newBadge: 'hidden',
   soldOutBadge: 'rounded-full border-transparent bg-text text-background',
   body: 'mt-3 mid:mt-4 flex-none gap-0',
-  title: 'font-heading text-[1.0625rem] leading-[1.2] font-bold mid:text-xl mid:leading-[1.2]',
+  title:
+    'word-room font-heading text-[1.0625rem] leading-[1.2] font-bold mid:text-xl mid:leading-[1.2]',
   link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4 after:rounded-lg',
   vendor: 'order-1 mt-1 text-sm leading-normal tracking-normal mid:text-[0.9375rem]',
   price:
@@ -66,7 +68,11 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
 </script>
 
 <template>
-  <div class="relative flex h-full flex-col items-start" :class="onSurface && 'on-band'">
+  <div
+    class="relative flex h-full flex-col items-start"
+    :style="longWord(item.title)"
+    :class="onSurface && 'on-band'"
+  >
     <ProductCard
       :product="product"
       ratio="1x1"

@@ -8,6 +8,7 @@ import UiImageSlot from '../../app/components/UiImageSlot.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const MAX_LINES = 3;
 
@@ -15,6 +16,7 @@ const props = defineProps<{ entry: EldraBlockEntry<'shop-banner'> }>();
 const { data } = useBlockData(props, 'shop-banner');
 const { t } = useI18n();
 const headingId = `shop-${useUiId()}`;
+const heading = computed(() => authorText(data.value.heading) || t('shop.visit'));
 const lines = computed(() =>
   [data.value.address, ...(data.value.hours ?? []).slice(0, MAX_LINES)].filter((line) =>
     authorText(line)
@@ -43,8 +45,8 @@ const button = computed(() => {
     <div
       class="shop-words mid:grid-cols-[minmax(0,1fr)_auto_auto] mid:gap-12 mid:pb-8 relative z-[1] grid items-end gap-5 px-[var(--gut)] pt-16 pb-4"
     >
-      <h2 :id="headingId" class="text-panel">
-        {{ authorText(data.heading) ? data.heading : t('shop.visit') }}
+      <h2 :id="headingId" class="text-panel word-room w-full" :style="longWord(heading)">
+        <span>{{ heading }}</span>
       </h2>
       <p v-if="lines.length > 0" class="max-w-80">
         <span v-for="(line, index) in lines" :key="index" class="block">{{ line }}</span>
