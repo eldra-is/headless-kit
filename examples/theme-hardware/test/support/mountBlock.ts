@@ -36,6 +36,7 @@ import { REGION_KEY, regionalFormatLocale } from '../../app/composables/useRegio
 import { demoPages } from '../../stories/support/demoPages';
 import { demoProvides, type DemoCommerce } from '../../stories/support/demoProvides';
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
+import { lookState } from './looks';
 import enUSMessages from '../../i18n/en-US.json';
 import isISMessages from '../../i18n/is-IS.json';
 
@@ -96,6 +97,8 @@ export function mountOptions(
     /** The store's amounts for `⟦store …⟧` price tokens; the demo store's by default, `null` for a
      * store whose thresholds could not be read. */
     storeAmounts?: StoreAmounts | null;
+    /** The look (`looks.json`) the block is drawn in; the theme's default by default. */
+    look?: string | null;
   } = {}
 ): {
   props: { entry: { id: string; data: Record<string, unknown> } };
@@ -107,7 +110,7 @@ export function mountOptions(
   };
 } {
   const locale = options.locale ?? STARTER_DEFAULT_LOCALE;
-  const context = createTestEldraContext(locale, options.links, options.locales);
+  const context = createTestEldraContext(locale, options.links, options.locales, options.look);
   // The same priority `app/plugins/eldra-i18n.ts` reads: a page's
   // own `locales.active` — the locale its URL prefix names, or the one Studio is driving — wins
   // over the plain `locale` this mount was given, so a spec that overrides `options.locales.active`
@@ -152,7 +155,8 @@ export function mountOptions(
 function createTestEldraContext(
   locale = 'en-US',
   links: Partial<EldraLinkState> = {},
-  locales: Partial<EldraLocaleState> = {}
+  locales: Partial<EldraLocaleState> = {},
+  look?: string | null
 ): EldraContext {
   const context: EldraContext = {
     client: createTestEldraClient(),
@@ -177,6 +181,7 @@ function createTestEldraContext(
     // way `@eldrajs/theme-nuxt` fills them from the resolved route.
     links: Object.assign(createEldraLinkState(), links),
     locales: Object.assign(createEldraLocaleState(), locales),
+    look: lookState(look),
     preview: createEldraPreviewState(),
   };
   context.preview.locale = locale;

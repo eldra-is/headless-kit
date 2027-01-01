@@ -25,9 +25,10 @@ import { renderPageFixtureRegions, type PageFixture } from '../../stories/suppor
 
 function applyProvides(
   app: ReturnType<typeof createSSRApp>,
-  overrides: Record<symbol, unknown> = {}
+  overrides: Record<symbol, unknown> = {},
+  look?: string | null
 ): void {
-  const { global } = mountOptions({ entry: { id: '', data: {} } });
+  const { global } = mountOptions({ entry: { id: '', data: {} } }, { look });
   // `global.plugins` (`vue-i18n`) belongs to the `@vue/test-utils` mount this was copied from, not
   // to this hand-built `App` — a block's own `useI18n()` throws "Need to install with `app.use`
   // function" without it, since `createSSRApp` starts with none.
@@ -87,11 +88,12 @@ export async function renderShellToString(
  */
 export async function renderPageToString(
   fixture: PageFixture,
-  provides: Record<symbol, unknown> = {}
+  provides: Record<symbol, unknown> = {},
+  look?: string | null
 ): Promise<string> {
   const app = createSSRApp(
     defineComponent({ setup: () => () => renderPageFixtureRegions(fixture, 'renderPageToString') })
   );
-  applyProvides(app, provides);
+  applyProvides(app, provides, look);
   return renderToString(app);
 }

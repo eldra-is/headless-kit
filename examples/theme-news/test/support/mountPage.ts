@@ -43,11 +43,17 @@ import type { PageFixture } from '../../stories/support/pageBlocks';
  * block through `storefront.route`/`storefront.catalog`, etc.: a shopper-selected filter is the
  * block's own state, so a spec that needs an applied filter drives the real control instead.
  *
- * `options.locale` is the content locale the blocks render in, as `mountOptions()` takes it.
+ * `options.locale` is the content locale the blocks render in, and `options.look` the look, as
+ * `mountOptions()` takes them.
  */
 export async function mountPage(
   fixture: PageFixture,
-  options: { attachTo?: Element; storefront?: DemoSource; locale?: string } = {}
+  options: {
+    attachTo?: Element;
+    storefront?: DemoSource;
+    locale?: string;
+    look?: string | null;
+  } = {}
 ): Promise<VueWrapper> {
   const Page = defineComponent({
     name: 'MountPageHarness',
@@ -56,7 +62,10 @@ export async function mountPage(
     },
   });
 
-  const { global } = mountOptions({ entry: { id: '', data: {} } }, { locale: options.locale });
+  const { global } = mountOptions(
+    { entry: { id: '', data: {} } },
+    { locale: options.locale, look: options.look }
+  );
   if (options.storefront !== undefined) {
     global.provide[DEMO_SOURCE_KEY] = options.storefront;
   }
@@ -80,7 +89,7 @@ export async function mountPage(
  */
 export async function mountPageWithSkipLink(
   fixture: PageFixture,
-  options: { storefront?: DemoSource } = {}
+  options: { storefront?: DemoSource; look?: string | null } = {}
 ): Promise<VueWrapper> {
   const Page = defineComponent({
     name: 'MountPageWithSkipLinkHarness',
@@ -103,7 +112,7 @@ export async function mountPageWithSkipLink(
     },
   });
 
-  const { global } = mountOptions({ entry: { id: '', data: {} } });
+  const { global } = mountOptions({ entry: { id: '', data: {} } }, { look: options.look });
   if (options.storefront !== undefined) {
     global.provide[DEMO_SOURCE_KEY] = options.storefront;
   }

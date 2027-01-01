@@ -3,11 +3,12 @@ import { mount } from '@vue/test-utils';
 import type { Component } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { axe } from '../support/axe';
+import { inLook, themeLooks } from '../support/looks';
 import { mountOptions } from '../support/mountBlock';
 
 /**
  * Every block of this theme, as an author has just inserted it, as its preview shows it and in every
- * option it offers, in each language: it draws, and axe finds nothing. What a block does, above all
+ * option it offers, in each language and look: it draws, and axe finds nothing. What a block does, above all
  * its keyboard, is its own spec's to say (`blocks/<apiId>/__tests__/`).
  */
 interface Field {
@@ -54,11 +55,15 @@ const blocks = Object.entries(components).map(([path, component]) => {
   };
 });
 
+const cases = themeLooks.flatMap((look) =>
+  ['en-US', 'is-IS'].map((locale) => [`${locale}${inLook(look)}`, locale, look] as const)
+);
+
 describe.each(blocks)('$apiId', ({ apiId, component, shapes }) => {
   describe.each(shapes)('%s', (_name, data) => {
-    it.each(['en-US', 'is-IS'])('has no axe violation in %s', async (locale) => {
+    it.each(cases)('has no axe violation in %s', async (_case, locale, look) => {
       const wrapper = mount(component, {
-        ...mountOptions({ entry: { id: apiId, data } }, { locale }),
+        ...mountOptions({ entry: { id: apiId, data } }, { locale, look }),
         attachTo: document.body,
       });
       try {

@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 import { describe, expect, it } from 'vitest';
 import type { PageFixture } from '../../stories/support/pageBlocks';
+import { inLook, themeLooks } from '../support/looks';
 import { renderBlockToString, renderPageToString } from '../support/renderSsr';
 
 // The site is built on a server, where there is no window and no document: this spec runs in Node, so a
@@ -32,7 +33,10 @@ describe('in the build', () => {
     await renderBlockToString(component, { id: apiId, data: {} });
   });
 
-  it.each(Object.entries(pages))('%s draws whole', async (_path, page) => {
-    expect(await renderPageToString(page)).toContain('<main id="main"');
+  const pagesInLooks = themeLooks.flatMap((look) =>
+    Object.entries(pages).map(([path, page]) => [`${path}${inLook(look)}`, page, look] as const)
+  );
+  it.each(pagesInLooks)('%s draws whole', async (_path, page, look) => {
+    expect(await renderPageToString(page, {}, look)).toContain('<main id="main"');
   });
 });

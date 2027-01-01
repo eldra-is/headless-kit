@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { inLook, lookColors, themeLooks } from './support/looks';
 
 const tokensPath = fileURLToPath(new URL('../tokens.json', import.meta.url));
 
@@ -68,10 +69,10 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function tokenValue(id: string): string {
+function tokenValue(id: string, look: string | null): string {
   const token = tokens.colors[id];
   if (!token) throw new Error(`missing token ${id}`);
-  return token.value;
+  return lookColors(look)[id] ?? token.value;
 }
 
 describe('design tokens', () => {
@@ -79,24 +80,29 @@ describe('design tokens', () => {
     expect(Object.keys(tokens.colors).sort()).toEqual([...expectedIds].sort());
   });
 
-  it.each([
-    ['text', 'background', 7],
-    ['muted', 'background', 4.5],
-    ['primary-contrast', 'primary', 4.5],
-    ['accent-contrast', 'accent', 4.5],
-    ['text', 'surface', 7],
-    ['text', 'surface-strong', 4.5],
-    // WCAG 1.4.11: a control's boundary is a non-text contrast pair, which is
-    // exactly why `border-strong` exists beside the decorative `border`.
-    ['border-strong', 'background', 3],
-    ['border-strong', 'surface-strong', 3],
-    // The focus indicator: the ring against the grounds it is drawn on, and
-    // against its own infill.
-    ['focus', 'background', 3],
-    ['focus', 'focus-inner', 3],
-    ['focus-inner', 'primary', 3],
-  ] as const)('%s on %s has contrast >= %s', (foreground, background, min) => {
-    const ratio = contrastRatio(tokenValue(foreground), tokenValue(background));
-    expect(ratio).toBeGreaterThanOrEqual(min);
-  });
+  describe.each(themeLooks.map((look) => [inLook(look), look] as const))(
+    'as a page is drawn%s',
+    (_in, look) => {
+      it.each([
+        ['text', 'background', 7],
+        ['muted', 'background', 4.5],
+        ['primary-contrast', 'primary', 4.5],
+        ['accent-contrast', 'accent', 4.5],
+        ['text', 'surface', 7],
+        ['text', 'surface-strong', 4.5],
+        // WCAG 1.4.11: a control's boundary is a non-text contrast pair, which is
+        // exactly why `border-strong` exists beside the decorative `border`.
+        ['border-strong', 'background', 3],
+        ['border-strong', 'surface-strong', 3],
+        // The focus indicator: the ring against the grounds it is drawn on, and
+        // against its own infill.
+        ['focus', 'background', 3],
+        ['focus', 'focus-inner', 3],
+        ['focus-inner', 'primary', 3],
+      ] as const)('%s on %s has contrast >= %s', (foreground, background, min) => {
+        const ratio = contrastRatio(tokenValue(foreground, look), tokenValue(background, look));
+        expect(ratio).toBeGreaterThanOrEqual(min);
+      });
+    }
+  );
 });
