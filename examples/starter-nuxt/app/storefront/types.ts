@@ -99,6 +99,12 @@ export interface StorefrontProductListItem {
   colours?: Array<{ name: string; swatch: string }>;
   stock: 'in' | 'low' | 'out' | 'preorder';
   available: boolean;
+  /** How many variants the product has; above 1 the shopper chooses on its page. */
+  variantCount?: number;
+  /** The names of its first option's values ("180 mm"). Absent when the list read carries no options. */
+  firstOptionValues?: string[];
+  /** The names of every option's values by the option's key, for a card that names them ("16 GB"). */
+  optionValues?: Record<string, string[]>;
   /**
    * **Who made it** — the product's brand as the catalogue names it (the maker line above a product
    * page's title, and under a card's). Absent when the product has no brand; never the shop's own
@@ -197,6 +203,8 @@ export interface StorefrontProduct extends StorefrontProductListItem {
   options: StorefrontProductOption[];
   categoryTrail: Array<{ label: string; href: string }>;
   description: string;
+  /** The description as the rich text it is stored as; absent from a source that has only plain text. */
+  descriptionDoc?: { type: string; content?: unknown[] };
   /**
    * Real units of the variant this page would sell — `variantId` above — or `null`. `null` covers two
    * different stores and one honest refusal: a store that tracks no units at all, a read that could
@@ -446,6 +454,8 @@ export interface CatalogFacets {
    */
   categoryCounts?: 'direct' | 'rolled-up';
   collections: CatalogFacetTerm[];
+  /** The brands of the scope; a filter on one (`brand`) names its `id`. Absent when the source has none. */
+  brands?: CatalogFacetTerm[];
   /**
    * **Absent when the source could not read stock at all** — which is a different answer from
    * "nothing is in stock", and the reason this one field is optional while the rest are not. The

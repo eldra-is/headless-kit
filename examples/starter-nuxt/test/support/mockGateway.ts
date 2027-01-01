@@ -421,6 +421,17 @@ export const PREFIXED_LOCALE = 'is-IS';
 /** The paths the theme's own page seeds serve, which the generate must emit a file for. */
 export const SEEDED_PAGE_PATHS = starterPages().map((seed) => `/${seed.page.slug}`);
 
+/** What Core answers for a field a seed wrote in both languages: the text of the one that was asked for. */
+function inLocale<T>(value: T, locale: string): T {
+  if (Array.isArray(value)) return value.map((member) => inLocale(member, locale)) as T;
+  if (typeof value !== 'object' || value === null) return value;
+  const byLocale = value as Record<string, unknown>;
+  if (DEFAULT_LOCALE in byLocale) return (byLocale[locale] ?? byLocale[DEFAULT_LOCALE]) as T;
+  return Object.fromEntries(
+    Object.entries(byLocale).map(([key, member]) => [key, inLocale(member, locale)])
+  ) as T;
+}
+
 /** One page document: a v2 envelope of ordinary `block` nodes over the blocks given. A node with
  *  `locked` is one Core created from a seed's `required` block — stored on the node, and the reason
  *  `@eldrajs/theme-core`'s layout validator has to admit the key. */
@@ -860,6 +871,7 @@ export function startMockGateway(
         return;
       }
 
+      const locale = url.searchParams.get('locale') ?? DEFAULT_LOCALE;
       const filters = url.searchParams.getAll('filter');
       const segments = url.pathname.split('/').filter(Boolean);
 
@@ -887,11 +899,11 @@ export function startMockGateway(
           ...(region === null ? {} : { region }),
         });
       } else if (url.pathname === '/cms/v1/schema/page/entry') {
-        answer(listResponse(pages));
+        answer(listResponse(pages.map((page) => inLocale(page, locale))));
       } else if (url.pathname.startsWith('/cms/v1/schema/page/entry/')) {
         const id = segments[segments.length - 1];
         const page = pages.find((entry) => entry.id === id);
-        answer(page ?? {}, page === undefined ? 404 : 200);
+        answer(page === undefined ? {} : inLocale(page, locale), page === undefined ? 404 : 200);
       } else if (url.pathname === '/cms/v1/schema/route-template/entry') {
         answer(listResponse(templates));
       } else if (url.pathname.startsWith('/cms/v1/schema/route-template/entry/')) {

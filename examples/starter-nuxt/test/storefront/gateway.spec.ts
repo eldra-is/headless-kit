@@ -415,6 +415,15 @@ describe('createGatewayStorefront', () => {
                 // A price *range*: `mapProductListItem` marks it `from: true` ("From $24.00").
                 maxPrice: 3600,
                 totalVariants: 3,
+                options: [
+                  {
+                    id: 'opt-1',
+                    key: 'size',
+                    name: 'Size',
+                    kind: 'none',
+                    values: [{ id: 'ov-s', key: 's', name: 'Small' }],
+                  },
+                ],
               },
             ],
             meta: {},
@@ -458,6 +467,10 @@ describe('createGatewayStorefront', () => {
     // Availability rides along, which is what lets the suggestion list rank sold-out items last.
     expect(products.map((product) => product.available)).toEqual([true, false]);
     expect(products.map((product) => product.stock)).toEqual(['in', 'out']);
+
+    // A card that knows there is a choice sends the shopper to it, instead of adding the first variant.
+    expect(products.map((product) => product.variantCount)).toEqual([1, 3]);
+    expect(products.map((product) => product.firstOptionValues)).toEqual([undefined, ['Small']]);
 
     // And the thumbnail, which a search result carries no more of than it carries a price: without
     // it every product suggestion drew the "no image" placeholder beside its title.
@@ -529,6 +542,36 @@ describe('createGatewayStorefront', () => {
       '43e660a0-4d43-4af1-8a31-591d7aaa1253',
       '',
     ]);
+  });
+
+  it('says of a product it found how many versions it has, as a list does', async () => {
+    const row = {
+      id: 'p1',
+      slug: 'mug',
+      title: 'Mug',
+      status: 'ACTIVE',
+      totalVariants: 3,
+      options: [{ key: 'size', values: [{ name: 'Small' }, { name: 'Large' }] }],
+    };
+    const client = {
+      catalog: {
+        listProducts: async () => ({ data: [row], meta: {} }),
+        search: async () => ({
+          total: 1,
+          results: [
+            { id: 'r1', sourceId: 'p1', kind: 'PRODUCT', title: 'Mug', targetUrl: '/products/mug' },
+          ],
+        }),
+      },
+    } as unknown as EldraClient;
+    const storefront = createGatewayStorefront(client, { route: fakeRoute() });
+    const result = storefront.search.run(ref('mug'));
+    await settle();
+    expect(result.data.value!.products[0]).toMatchObject({
+      variantCount: 3,
+      firstOptionValues: ['Small', 'Large'],
+      optionValues: { size: ['Small', 'Large'] },
+    });
   });
 
   /** A gateway refusal, in the shape `@eldrajs/sdk` raises it. */
@@ -924,6 +967,18 @@ describe('createGatewayStorefront', () => {
     expect(calls.collectionProductQueries[0]).not.toHaveProperty('filter');
   });
 
+  it('sorts by name by the field each of the two lists knows it by', async () => {
+    const calls = recordingClient([], {});
+    const storefront = createGatewayStorefront(calls.client, { route: fakeRoute() });
+    const collection = ref<StorefrontCollectionSelector | null>({ slug: 'winter-knitwear' });
+    const opts = ref({ page: 1, pageSize: 24, sort: 'name' });
+    storefront.catalog.collectionProducts(collection, opts);
+    storefront.catalog.products(opts);
+    await settle();
+    expect(calls.collectionProductQueries[0]!.sort).toEqual(['title']);
+    expect(calls.productListQueries[0]!.sort).toEqual(['translations.title']);
+  });
+
   it('collectionProducts sends no sort for the collection’s own order, or one it cannot express', async () => {
     for (const sort of ['featured', 'best-selling']) {
       const calls = recordingClient();
@@ -1105,6 +1160,11 @@ describe('createGatewayStorefront', () => {
       expect((await paramsFor({ 'toggle:on_sale': ['1'] })).get('onSale')).toBe('true');
       expect((await paramsFor({ 'toggle:pre_order': ['1'] })).has('onSale')).toBe(false);
       expect((await paramsFor({ 'toggle:on_sale': [] })).has('onSale')).toBe(false);
+    });
+
+    it('sends the ids of the brands a shopper ticked', async () => {
+      const query = await paramsFor({ brand: ['brand-1', 'brand-2'] });
+      expect(query.getAll('brandId')).toEqual(['brand-1', 'brand-2']);
     });
 
     it('sends one availability value, never both, and never an unknown one', async () => {
@@ -1345,6 +1405,14 @@ describe('createGatewayStorefront', () => {
       // Counts are counts: no unit conversion, no reordering, one entry per bucket.
       expect(facets?.price?.histogram).toEqual(histogram);
       expect(facets?.toggles).toEqual([{ key: 'on_sale', label: 'On sale', count: 3 }]);
+    });
+
+    it('offers the brands of the scope, and no brands at all when the platform names none', async () => {
+      const facets = await facetsFor({
+        brands: [{ id: 'brand-1', slug: 'oak', title: 'Oak', count: 2 }],
+      });
+      expect(facets?.brands).toEqual([{ id: 'brand-1', slug: 'oak', title: 'Oak', count: 2 }]);
+      expect(await facetsFor({ brands: [] })).not.toHaveProperty('brands');
     });
 
     it('offers no histogram and no toggles for a platform that sends none', async () => {
@@ -2172,6 +2240,11 @@ describe('createGatewayStorefront', () => {
         ],
       });
       expect(card?.colours).toEqual([]);
+      expect(card).toMatchObject({
+        variantCount: 4,
+        firstOptionValues: ['M'],
+        optionValues: { size: ['M'] },
+      });
     });
 
     it('ignores an option named for a colour that the merchant left on none', async () => {

@@ -207,6 +207,7 @@ interface RawProductFacets {
   price?: { min?: number; max?: number; histogram?: number[] | null } | null;
   categories?: RawFacetTerm[] | null;
   collections?: RawFacetTerm[] | null;
+  brands?: RawFacetTerm[] | null;
   availability?: { in_stock?: number; out_of_stock?: number } | null;
   options?: RawFacetOption[] | null;
   toggles?: Array<{ key?: string; label?: string; count?: number }> | null;
@@ -510,6 +511,15 @@ function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem 
     // is where the honest number belongs, and it is the only page whose button spends it.
     stock: raw.status === 'ACTIVE' ? 'in' : 'out',
     available: raw.status === 'ACTIVE',
+    variantCount: raw.totalVariants,
+    ...(raw.options?.[0]
+      ? {
+          firstOptionValues: (raw.options[0].values ?? []).map(({ name }) => name),
+          optionValues: Object.fromEntries(
+            raw.options.map(({ key, values }) => [key, (values ?? []).map(({ name }) => name)])
+          ),
+        }
+      : {}),
     productId: raw.id,
   };
 }
@@ -707,6 +717,9 @@ function mapProductDetails(
       const text = raw.description?.text;
       return typeof text === 'string' ? text : '';
     })(),
+    ...(raw.description?.type === 'doc'
+      ? { descriptionDoc: raw.description as StorefrontProduct['descriptionDoc'] }
+      : {}),
     // Real units — but only when they cannot be mis-attributed. `StorefrontProduct.inventory` is
     // *the selected variant's* count (see its own declaration), and the one variant this mapping can
     // speak for is `firstAvailable`: the variant an add sends, which is not necessarily the one the
@@ -1816,6 +1829,7 @@ interface CatalogFilterQuery {
   maxPrice?: number;
   categoryId?: string[];
   collectionId?: string[];
+  brandId?: string[];
   availability?: string;
   option?: string[];
   /** `onSale=true`, the one boolean parameter the platform has today (`facets.toggles[]`'s `on_sale`). */
@@ -1980,6 +1994,11 @@ async function catalogFilterQuery(
       if (matched.length > 0) query.categoryId = matched;
       continue;
     }
+    // A brand is filtered on by its id, which its facet term carries: there is no list to look a slug up in.
+    if (source === 'brand') {
+      query.brandId = [...selected];
+      continue;
+    }
     if (source.startsWith(OPTION_SOURCE_PREFIX)) {
       const key = source.slice(OPTION_SOURCE_PREFIX.length);
       if (key === '') continue;
@@ -2060,6 +2079,7 @@ function mapFacets(
     categories: mapFacetTerms(raw.categories, placed),
     ...(placed ? { categoryCounts: 'rolled-up' as const } : {}),
     collections: mapFacetTerms(raw.collections),
+    ...(raw.brands?.length ? { brands: mapFacetTerms(raw.brands) } : {}),
     ...(availability === null || availability === undefined
       ? {}
       : {
@@ -2283,7 +2303,7 @@ async function productRowsByIds(
  * time — which is exactly what shipped, and why every suggestion and every search result card went
  * out with no price and no thumbnail while the request itself looked perfectly healthy.
  *
- * Four fields are taken from the catalogue row and the rest of the search result is kept: the title
+ * The price, the picture, the stock and the versions are taken from the catalogue row and the rest of the search result is kept: the title
  * is the index's (it is what the query matched, and what the panel highlights) and the destination
  * is the index's `targetUrl`, already sanitised.
  *
@@ -2335,6 +2355,10 @@ async function enrichedSearchResponse(
         featuredImage: row.featuredImage ?? null,
         available: row.available,
         stock: row.stock,
+        // What a card says of its versions, and whether it may add one without asking.
+        variantCount: row.variantCount,
+        firstOptionValues: row.firstOptionValues,
+        optionValues: row.optionValues,
       };
     }),
   };
@@ -2798,7 +2822,10 @@ export function createGatewayStorefront(
         const slug = await scope.slug(signal);
         if (slug === null) return null;
         const { page, pageSize, sort, filters, categoryPath, facets: withFacets } = asked;
-        const gatewaySort = sort === undefined ? undefined : GATEWAY_SORT[sort];
+        // The two lists name the title by their own fields.
+        const byName = slug === false ? 'translations.title' : 'title';
+        const gatewaySort =
+          sort === undefined ? undefined : sort === 'name' ? byName : GATEWAY_SORT[sort];
         // The shopper's facets are the endpoint's own query parameters (contract 3.7.0, see
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
         // and — with `facets=true` — the counts the panel draws its groups from, over the whole
