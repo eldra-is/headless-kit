@@ -24,7 +24,7 @@ import type {
   StorefrontFormField,
   StorefrontFormSubmitResult,
 } from '../../../app/storefront/formTypes';
-import { isInternalHref } from '../../../app/utils/links';
+import { isInternalHref, safeHref } from '../../../app/utils/links';
 import { fieldInput, fieldMessages, fieldRules, fieldTodo, isBox } from '../fields';
 import TipErrors from './TipErrors.vue';
 import TipSent from './TipSent.vue';
@@ -89,7 +89,9 @@ async function onSubmit(typed: FormValues): Promise<void> {
   const result = await forms.submit(props.formKey, { values, ...spam.signals() });
   sending.value = false;
   if (result.ok) {
-    sent.value = true;
+    const next = safeHref(definition.value?.successRedirect ?? '');
+    if (next) window.location.assign(next);
+    else sent.value = true;
     return;
   }
   spam.reset();
@@ -136,8 +138,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
           :name="field.id"
           :rules="fieldRules(field)"
           :rule-messages="fieldMessages(field, t)"
-          :validate-on-blur="false"
-          :validate-on-value-update="attempted"
+          validate-on-value-update
           size="lg"
           class="min-h-11 items-center"
           :classes="{ label: 'text-body' }"
@@ -162,8 +163,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
             :name="field.id"
             :rules="fieldRules(field)"
             :rule-messages="fieldMessages(field, t)"
-            :validate-on-blur="false"
-            :validate-on-value-update="attempted"
+            validate-on-value-update
             min-height="10.625rem"
             :classes="{ control: 'px-4 py-3' }"
           />
@@ -173,8 +173,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
             :rules="fieldRules(field)"
             :rule-messages="fieldMessages(field, t)"
             :options="field.options ?? []"
-            :validate-on-blur="false"
-            :validate-on-value-update="attempted"
+            validate-on-value-update
           />
           <FieldInput
             v-else
@@ -182,8 +181,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
             :name="field.id"
             :rules="fieldRules(field)"
             :rule-messages="fieldMessages(field, t)"
-            :validate-on-blur="false"
-            :validate-on-value-update="attempted"
+            validate-on-value-update
             :classes="{ control: 'px-4' }"
           />
         </FieldWrapper>
@@ -191,10 +189,13 @@ async function onSubmit(typed: FormValues): Promise<void> {
       <FormHoneypot v-model="honeypot" :name="honeypotField" />
       <div v-if="siteKey" ref="turnstileRoot" />
       <div>
+        <!-- The press leaves the focus in the field: a message that comes or goes when a field is left
+             would move the button from under the pointer. -->
         <Button
           type="submit"
           variant="primary"
           class="w-full px-7 min-[50.0625rem]:w-auto"
+          @mousedown.prevent
           :label="t('form.submitting')"
           >{{ t('form.submit') }}</Button
         >

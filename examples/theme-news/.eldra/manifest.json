@@ -65,7 +65,7 @@
           ]
         }
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/about.png"
     },
     {
       "apiId": "article",
@@ -328,7 +328,7 @@
         },
         "facts": []
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/article.png"
     },
     {
       "apiId": "contact-panel",
@@ -415,7 +415,7 @@
         "email": "name@example.com",
         "text": "Say when somebody answers, and where you are."
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/contact-panel.png"
     },
     {
       "apiId": "footer",
@@ -531,7 +531,7 @@
         "showPeople": true,
         "showOpinion": true
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/front-page.png"
     },
     {
       "apiId": "image",
@@ -637,7 +637,7 @@
         "captionAlign": "start",
         "decorative": false
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/image.png"
     },
     {
       "apiId": "navigation",
@@ -855,7 +855,7 @@
         "sourceLinkHref": "",
         "sectionBackground": "none"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/quote.png"
     },
     {
       "apiId": "rich-text",
@@ -935,7 +935,7 @@
           ]
         }
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/rich-text.png"
     },
     {
       "apiId": "search",
@@ -958,7 +958,7 @@
         }
       ],
       "mock": {},
-      "previewImage": null
+      "previewImage": ".eldra/previews/search.png"
     },
     {
       "apiId": "story-list",
@@ -1070,7 +1070,7 @@
       "mock": {
         "variant": "by-day"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/story-list.png"
     },
     {
       "apiId": "team",
@@ -1156,7 +1156,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/team.png"
     },
     {
       "apiId": "tip-form",
@@ -1244,7 +1244,7 @@
         "heading": "Send us a tip",
         "text": "Seen something, heard something, or know better than we do?"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/tip-form.png"
     }
   ],
   "routes": [

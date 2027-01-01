@@ -10,13 +10,13 @@
     "en-US": "Steinsnar"
   },
   "description": {
-    "is-IS": "Steinsnar",
-    "en-US": "Steinsnar"
+    "is-IS": "Róleg fréttasíða með stórum myndum. Forsíðan velur sjálf úr nýjustu fréttunum og lesendur geta sent ábendingar.",
+    "en-US": "A calm news site with large pictures. The front page chooses from the newest stories itself, and readers can send tips."
   },
   "languages": ["en-US", "is-IS"],
   "features": [],
   "notes": {
-    "is-IS": "Steinsnar",
-    "en-US": "Steinsnar"
+    "is-IS": "Fyrsta útgáfa: forsíða, flokkar, fréttir, viðtöl, skoðun, leit og ábendingar.",
+    "en-US": "First version: front page, sections, stories, interviews, opinion, search and tips."
   }
 }
