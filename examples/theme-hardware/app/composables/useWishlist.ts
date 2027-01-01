@@ -20,9 +20,8 @@ import type { WishlistStore } from '../storefront/types';
  * calling this from all three costs one read.
  *
  * **`release()` on unmount is the other half of that call**, not tidiness: hydration subscribes the
- * store to the `storage` event for cross-tab saves, and `useStorefront()` builds a *fallback*
- * storefront per calling component whenever nothing is provided — which is every Storybook story
- * and every block mount. Without the release each of those would leave a subscription behind
+ * store to the `storage` event for cross-tab saves, and every Storybook story and every
+ * block mount is given a storefront of its own. Without the release each of those would leave a subscription behind
  * holding a dead `items` ref. The store counts consumers, so the last component to leave is the one
  * that drops the listener, and a component mounting later re-subscribes.
  *

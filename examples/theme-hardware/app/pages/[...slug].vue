@@ -4,7 +4,11 @@ import { EldraBlockZone, EldraLayout, getBlockSchemaApiId } from '@eldrajs/theme
 import { Button, Container, Section } from '@eldrajs/ui';
 import EldraRouterLink from '../components/EldraRouterLink.vue';
 import { useI18n } from 'vue-i18n';
-import { partitionPageBlocks } from '../utils/pageStructure';
+import {
+  LEADING_STRUCTURE_API_IDS,
+  partitionPageBlocks,
+  TRAILING_STRUCTURE_API_ID,
+} from '../utils/pageStructure';
 import { usePageSeo } from '../composables/usePageSeo';
 
 const {
@@ -56,68 +60,73 @@ usePageSeo({ page, template, entry, catalog, isNotFound });
  * than through a zone container. So editing, selection and live block updates behave exactly as
  * they did with a single zone, whichever region a block ends up in.
  *
- * `EldraLayout` is the exception and stays wholly inside `<main>`: there the arrangement is an
- * authored layout tree whose nodes reference block ids, so the flat list cannot be partitioned
- * without breaking the layout. A layout-driven page therefore has its header/footer blocks inside
- * `<main>` and no `banner`/`contentinfo` — documented in `docs/starter-kit.md` under "Page
- * structure and landmarks"; closing it needs a layout-level region concept in the SDK, not a
- * change here.
+ * `EldraLayout` cuts an authored layout the same way itself (its `landmarks`): only it knows which
+ * nodes of the tree start and end the page. So it draws the page's `<main>` too, and this template
+ * draws one around everything else.
  */
 const structure = computed(() =>
   layout.value === null
     ? partitionPageBlocks(blocks.value, getBlockSchemaApiId)
-    : // `EldraLayout` already renders every block in `blocks`; splitting any of them out here too
-      // would render the header and footer twice.
-      { header: [], main: blocks.value, footer: [] }
+    : { header: [], main: [], footer: [] }
 );
+const landmarks = {
+  main: 'main',
+  header: LEADING_STRUCTURE_API_IDS,
+  footer: [TRAILING_STRUCTURE_API_ID],
+};
+/** An authored layout is drawn: nothing is being read, has failed or is missing. */
+const showsLayout = computed(() => !pending.value && !error.value && !isNotFound.value);
 </script>
 
 <template>
-  <EldraBlockZone v-if="structure.header.length > 0" :blocks="structure.header" />
-  <main id="main">
-    <Section v-if="pending" spacing="lg">
-      <Container width="content">
-        <p aria-busy="true">{{ t('loading') }}</p>
-      </Container>
-    </Section>
-    <Section v-else-if="error && !isNotFoundRoute" spacing="lg">
-      <Container width="content">
-        <p role="alert">{{ error }}</p>
-      </Container>
-    </Section>
-    <Section
-      v-else-if="isNotFound"
-      spacing="lg"
-      labelled-by="not-found-title"
-      data-eldra-not-found
-      class="text-center"
-    >
-      <Container width="narrow">
-        <p class="text-muted text-sm font-semibold tracking-widest uppercase">
-          {{ t('notFound.eyebrow') }}
-        </p>
-        <h1
-          id="not-found-title"
-          class="font-heading mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
-          {{ t('notFound.title') }}
-        </h1>
-        <p class="text-muted mt-4 text-lg">{{ t('notFound.body') }}</p>
-        <!-- `/` is always same-site, so it always routes: `Button`'s `as` hands the href to
-             `EldraRouterLink` as `to`, exactly as a `Link` does. -->
-        <Button variant="primary" class="mt-8" href="/" :as="EldraRouterLink">{{
-          t('notFound.back')
-        }}</Button>
-      </Container>
-    </Section>
-    <EldraLayout
-      v-else-if="layout !== null"
-      :layout="layout"
-      :blocks="blocks"
-      :reusable-component-projection="reusableComponentProjection"
-      :template-entry="entry ?? undefined"
-    />
-    <EldraBlockZone v-else :blocks="structure.main" />
-  </main>
-  <EldraBlockZone v-if="structure.footer.length > 0" :blocks="structure.footer" />
+  <EldraLayout
+    v-if="showsLayout && layout !== null"
+    :layout="layout"
+    :blocks="blocks"
+    :reusable-component-projection="reusableComponentProjection"
+    :template-entry="entry ?? undefined"
+    :landmarks="landmarks"
+  />
+  <template v-else>
+    <EldraBlockZone v-if="structure.header.length > 0" :blocks="structure.header" />
+    <main id="main">
+      <Section v-if="pending" spacing="lg">
+        <Container width="content">
+          <p aria-busy="true">{{ t('loading') }}</p>
+        </Container>
+      </Section>
+      <Section v-else-if="error && !isNotFoundRoute" spacing="lg">
+        <Container width="content">
+          <p role="alert">{{ error }}</p>
+        </Container>
+      </Section>
+      <Section
+        v-else-if="isNotFound"
+        spacing="lg"
+        labelled-by="not-found-title"
+        data-eldra-not-found
+        class="text-center"
+      >
+        <Container width="narrow">
+          <p class="text-muted text-sm font-semibold tracking-widest uppercase">
+            {{ t('notFound.eyebrow') }}
+          </p>
+          <h1
+            id="not-found-title"
+            class="font-heading mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
+            {{ t('notFound.title') }}
+          </h1>
+          <p class="text-muted mt-4 text-lg">{{ t('notFound.body') }}</p>
+          <!-- `/` is always same-site, so it always routes: `Button`'s `as` hands the href to
+               `EldraRouterLink` as `to`, exactly as a `Link` does. -->
+          <Button variant="primary" class="mt-8" href="/" :as="EldraRouterLink">{{
+            t('notFound.back')
+          }}</Button>
+        </Container>
+      </Section>
+      <EldraBlockZone v-else :blocks="structure.main" />
+    </main>
+    <EldraBlockZone v-if="structure.footer.length > 0" :blocks="structure.footer" />
+  </template>
 </template>

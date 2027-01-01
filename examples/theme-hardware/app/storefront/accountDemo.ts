@@ -43,6 +43,8 @@ export interface DemoAccountOptions {
   favourites?: string[];
   /** The demo's own order lines, reused for the past orders. */
   lines: StorefrontCartLine[];
+  /** What the demo shop sells in, and so what the past orders were paid in; `USD` by default. */
+  currency?: string;
   /**
    * The shop's data types kept on accounts, `DEMO_DATA_TYPES` by default; `'disabled'` for a shop
    * without saved data (`FEATURE_DISABLED`).
@@ -172,6 +174,7 @@ export { DEMO_DATA_TYPES } from './accountDemoData';
 export function createDemoAccount(options: DemoAccountOptions): StorefrontAccount {
   const mode = options.mode ?? 'consumer';
   const available = mode !== 'unavailable';
+  const currency = options.currency ?? 'USD';
   const session = shallowRef<AccountSession | null>(null);
   const signInUnavailable = shallowRef(false);
   let profile: AccountProfile = {
@@ -225,7 +228,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       number: '10482',
       channel: 'ONLINE_STORE',
       placedAt: '2026-09-18T10:12:00Z',
-      currency: 'USD',
+      currency,
       total: 244,
       status: 'SHIPPED',
     },
@@ -235,7 +238,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       number: '10391',
       channel: 'POS',
       placedAt: '2026-08-02T15:40:00Z',
-      currency: 'USD',
+      currency,
       total: 64,
       status: 'PAID',
     },
@@ -245,7 +248,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
       number: '10207',
       channel: 'ONLINE_STORE',
       placedAt: '2026-05-21T08:03:00Z',
-      currency: 'USD',
+      currency,
       total: 180,
       status: 'DELIVERED',
     },
@@ -259,7 +262,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
             number: '5521',
             channel: 'ON_ACCOUNT',
             placedAt: '2026-10-04T09:30:00Z',
-            currency: 'USD',
+            currency,
             total: 2440,
             status: 'OPEN',
           },
@@ -269,7 +272,7 @@ export function createDemoAccount(options: DemoAccountOptions): StorefrontAccoun
             number: '5408',
             channel: 'ON_ACCOUNT',
             placedAt: '2026-09-12T13:05:00Z',
-            currency: 'USD',
+            currency,
             total: 1480,
             status: 'DELIVERED',
           },

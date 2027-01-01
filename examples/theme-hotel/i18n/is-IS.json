@@ -46,7 +46,7 @@
     "unavailable": "Ekki tókst að senda þetta núna. Reyndu aftur eftir smá stund.",
     "unsupported": "Þetta eyðublað er ekki tengt ennþá.",
     "turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
-    "turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+    "turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhladdu síðuna og reyndu aftur.",
     "successTitle": "Takk fyrir",
     "successTitlePending": "Kíktu í pósthólfið",
     "sendAnother": "Senda aðra fyrirspurn",
