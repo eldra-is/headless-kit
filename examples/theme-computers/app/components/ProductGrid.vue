@@ -20,7 +20,7 @@ withDefaults(
   <ul
     :aria-label="label"
     :class="[
-      'mid:grid-cols-3 mid:gap-x-4 mid:gap-y-10 tiny:grid-cols-1 grid grid-cols-2 gap-x-3 gap-y-8 [--photo:176px]',
+      'product-grid mid:grid-cols-3 mid:gap-x-4 mid:gap-y-10 tiny:grid-cols-1 grid grid-cols-2 gap-x-3 gap-y-8 [--photo:176px]',
       columns === 4 ? 'wide:grid-cols-4' : '',
     ]"
   >

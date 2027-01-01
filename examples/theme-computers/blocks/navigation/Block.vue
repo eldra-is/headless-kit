@@ -97,13 +97,13 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
 <template>
   <header
     ref="root"
-    class="bg-background @container relative z-20"
+    class="site-header bg-background @container relative z-20"
     @keydown.esc="closePanel"
     @focusout="onFocusOut"
   >
     <Container
       width="wide"
-      class="mid:gap-5 mid:py-[18px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 pt-3 pb-3.5"
+      class="header-rows mid:gap-5 mid:py-[18px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 pt-3 pb-3.5"
       :class="
         searching
           ? 'wide:grid-cols-[auto_minmax(0,1fr)]'

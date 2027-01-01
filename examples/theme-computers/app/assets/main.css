@@ -291,3 +291,93 @@ dialog [data-part='close'] svg {
     @apply border-border border-t;
   }
 }
+
+/* Large text on a phone: what stands side by side goes one under the other, headings and prices are
+   smaller and a long word is broken, so that no page scrolls sideways. The width is in rem, which a phone
+   at the usual size never goes under. */
+.site-header,
+[data-section-bg] {
+  container-name: part;
+}
+@container part (width < 16rem) {
+  :is(h1, h2, h3, h4, p, dt, dd, li, td, th, label, legend) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(.text-h1, .text-poster, .product-name) {
+    font-size: 1.875rem;
+  }
+  .text-h2 {
+    font-size: 1.5rem;
+  }
+  nav [data-part='current'] {
+    white-space: normal;
+  }
+  :is(.product-price, .cart-total, .desk-sum strong) {
+    font-size: 1.375rem;
+  }
+  .grid:not([class*='grid-cols-']),
+  :is(.header-rows, .footer-columns, .product-grid, dl .grid, form .grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.category-tiles, .shelves) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .header-rows > * {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .flex:not(:is(a, button), :is(a, button) *) {
+    flex-wrap: wrap;
+    & > * {
+      max-width: 100%;
+    }
+  }
+  .header-rows > nav {
+    flex-wrap: nowrap !important;
+    justify-content: space-between;
+    & :is(a, button) {
+      min-width: 0;
+      padding-inline: 0;
+    }
+  }
+  [data-section-bg] :is(a, button)[data-part='container'] {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--eldra-control-height-sm);
+    padding: 0.25rem 0.5rem;
+    white-space: normal;
+    & > [data-part='label'] {
+      white-space: normal;
+    }
+  }
+  .product-row {
+    & [data-part='track'] {
+      --eldra-carousel-per-view: 1.15 !important;
+    }
+    & [data-part='header'] {
+      flex-wrap: wrap;
+      & > :first-child {
+        flex-basis: 100%;
+      }
+    }
+  }
+  #main .big > .line {
+    grid-template-columns: minmax(0, 1fr);
+    & > * {
+      grid-row: auto;
+      grid-column: 1;
+      justify-self: start;
+      text-align: left;
+    }
+  }
+  .cmp {
+    & [data-part='current'] {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    & :is(a, button)[data-part='container'] {
+      padding-inline: 0.25rem;
+    }
+  }
+}

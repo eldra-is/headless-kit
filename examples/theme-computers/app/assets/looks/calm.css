@@ -308,6 +308,11 @@ html[data-eldra-look='calm'] .category-tiles {
     gap: 0.75rem;
   }
 }
+@container part (width < 16rem) {
+  html[data-eldra-look='calm'] .category-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 html[data-eldra-look='calm'] .category-photo {
   flex: none;
   width: 4.5rem;
@@ -387,6 +392,11 @@ html[data-eldra-look='calm'] .product-price {
 }
 html[data-eldra-look='calm'] .cart-total {
   font-size: 1.5rem;
+}
+@container part (width < 16rem) {
+  html[data-eldra-look='calm'] .cart-total {
+    font-size: 1.25rem;
+  }
 }
 /* What is chosen has a blue edge, as the photo that is shown has. */
 html[data-eldra-look='calm'] .group:has(:checked) {
