@@ -86,7 +86,6 @@ describe('toSearchBarResults', () => {
         href: '/products/linen-napkins',
         price: '$40.00',
         image: '/demo/product-1.svg',
-        imageAlt: 'Linen napkins',
       },
     ]);
     expect(result.articles).toEqual([
@@ -95,7 +94,6 @@ describe('toSearchBarResults', () => {
         title: 'How to wash and store linen',
         href: '/journal/how-to-wash-and-store-linen',
         image: '/demo/product-1.svg',
-        imageAlt: 'Linen',
       },
     ]);
     expect(result.pages).toEqual([{ id: 'page-0', title: 'Materials', href: '/pages/materials' }]);

@@ -509,14 +509,12 @@ function toSearchResults(response: StorefrontSearchResponse | null): SearchResul
         ? undefined
         : money.format(product.price.amount, product.price.currency),
     image: product.featuredImage?.src,
-    imageAlt: product.featuredImage?.alt,
   }));
   const articles: SearchResultItem[] = response.articles.map((article, index) => ({
     id: `article-${index}`,
     title: article.title,
     href: activeLocale.path(article.href),
     image: article.image?.src,
-    imageAlt: article.image?.alt,
   }));
   const pages: SearchResultItem[] = response.pages.map((page, index) => ({
     id: `page-${index}`,

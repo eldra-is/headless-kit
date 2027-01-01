@@ -6,6 +6,7 @@ Release-please writes the generated notes from commit messages and does not repl
 ## Unreleased
 
 - The scaffolded starter's "Page not found" has the theme's header and footer, a way to the front page and one to search, and is built in every language (WS-2675). It had neither, and was in the first language whatever the address asked for. On a site whose organisation sells nothing, that header leaves out the account, the saved items and the cart. `app/notFound.json` is what the two blocks say there. Text `notFound.search` is new.
+- The pictures in the scaffolded starter's search suggestions are decoration beside their titles (WS-2675): a screen reader read each title twice.
 - The scaffolded starter's newsletter band can be read on a `primary` or `accent` section (WS-2675): its left half is a light card, and took the section's light text. The play button's name holds the duration it shows, and `test/paragraphs.spec.ts` refuses block markup, such as a price, inside a paragraph.
 - **Looks (WS-2675).** `eldra-theme validate` checks a theme's `looks.json`, and `eldra-theme manifest` writes it. The scaffolded starter's Storybook has a switch for the looks of a theme that has them.
 - The scaffolded starter's header and footer are landmarks beside `<main>` on every page (WS-2669), and "Skip to content" passes the header. On a page with a layout, which every page made in Studio has, both were inside `<main>`. Nothing on the page moves.
