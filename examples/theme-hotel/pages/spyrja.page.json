@@ -1,0 +1,86 @@
+{
+  "page": {
+    "slug": "spyrja"
+  },
+  "title": "Spyrja um lausar nætur",
+  "publishedAt": "2026-12-01T10:06:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "spyrja-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "page-intro",
+      "id": "spyrja-page-intro",
+      "data": {
+        "heading": "Ask about free nights",
+        "text": "We answer by email. Nothing is booked until you have confirmed our answer."
+      }
+    },
+    {
+      "apiId": "form",
+      "id": "spyrja-form",
+      "data": {
+        "preset": "default",
+        "formKey": "gisting",
+        "heading": "When would you like to come?",
+        "buttonLabel": "Send enquiry",
+        "successTitle": "Thank you, we have your enquiry",
+        "sectionBackground": "none"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "spyrja-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

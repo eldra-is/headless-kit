@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "name": "The glacier lagoon",
+      "distance": "35 min drive",
+      "text": "The icebergs drift slowly out to sea. It is calmest early in the morning."
+    },
+    {
+      "name": "The waterfall in the gorge",
+      "distance": "50 min walk",
+      "text": "A marked path starts at the house. Wear good shoes."
+    },
+    {
+      "name": "The warm river",
+      "distance": "25 min drive",
+      "text": "Bring swimwear, we lend towels."
+    },
+    {
+      "name": "The horses next door",
+      "distance": "5 min drive",
+      "text": "Short and long rides from May into September."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "source": "own",
+  "items": [
+    {
+      "label": "Check-in",
+      "value": "15:00 - 22:00"
+    },
+    {
+      "label": "Check-out",
+      "value": "by 11:00"
+    },
+    {
+      "label": "Breakfast, included",
+      "value": "7:30 - 10:00"
+    },
+    {
+      "label": "Hot tub",
+      "value": "7:00 - 23:00"
+    }
+  ]
+}

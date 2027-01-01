@@ -1,0 +1,195 @@
+{
+  "apiId": "room",
+  "name": "Room",
+  "description": "One room, on a page of its own. The front page and the list of rooms read it from here.",
+  "icon": "bed",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "name",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "position",
+      "name": "Place in the list",
+      "type": "int",
+      "helpText": "1 is first. Every list of rooms is in this order.",
+      "validators": {
+        "min": 1,
+        "max": 99,
+        "required": true
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "guests",
+      "name": "Guests",
+      "type": "string",
+      "localized": true,
+      "helpText": "For example \"Sleeps 2\".",
+      "validators": {
+        "required": true,
+        "maxLength": 24
+      }
+    },
+    {
+      "fieldId": "size",
+      "name": "Size",
+      "type": "string",
+      "localized": true,
+      "helpText": "For example \"26 m²\".",
+      "validators": {
+        "required": true,
+        "maxLength": 16
+      }
+    },
+    {
+      "fieldId": "bed",
+      "name": "Bed",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "viewLabel",
+      "name": "View",
+      "type": "string",
+      "localized": true,
+      "helpText": "Under the window, for example \"Faces the mountain\".",
+      "validators": {
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "price",
+      "name": "Price",
+      "type": "string",
+      "localized": true,
+      "allowPrices": false,
+      "helpText": "As it should be read, for example \"ISK 34,900\". Empty: no price is shown anywhere.",
+      "validators": {
+        "maxLength": 24
+      }
+    },
+    {
+      "fieldId": "priceNote",
+      "name": "Under the price",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "facts",
+      "name": "Facts",
+      "type": "list",
+      "helpText": "Four at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "fact",
+          "name": "Fact",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "What",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 28
+                }
+              },
+              {
+                "fieldId": "value",
+                "name": "Value",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 24
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture of the room",
+      "type": "media",
+      "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "view",
+      "name": "View from the window",
+      "type": "media",
+      "helpText": "An upright picture, at least 720 pixels wide. The description from the asset library is read out to those who cannot see it.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "morePictures",
+      "name": "More pictures",
+      "type": "list",
+      "helpText": "Six at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "button",
+      "name": "Button link",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    }
+  ]
+}

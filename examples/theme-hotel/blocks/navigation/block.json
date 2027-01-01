@@ -1,0 +1,74 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: the name, the main links and the other languages.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Shown in place of the name.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "links",
+      "name": "Links",
+      "type": "list",
+      "helpText": "Six at most. On a phone they are in the menu.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "ctaLabel",
+      "name": "Button text in the phone menu",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "cta",
+      "name": "Button link in the phone menu",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    },
+    {
+      "fieldId": "phone",
+      "name": "Telephone in the phone menu",
+      "type": "string",
+      "allowPrices": false,
+      "validators": {
+        "maxLength": 40
+      }
+    }
+  ]
+}

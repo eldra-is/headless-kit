@@ -1,0 +1,49 @@
+{
+  "apiId": "rooms",
+  "name": "Rooms on the front page",
+  "description": "Up to three rooms with the view from each. They are read from the rooms' own pages.",
+  "icon": "window",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "linkLabel",
+      "name": "Link text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "link",
+      "name": "Link",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    },
+    {
+      "fieldId": "limit",
+      "name": "How many rooms",
+      "type": "int",
+      "helpText": "Three when empty.",
+      "validators": {
+        "min": 1,
+        "max": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "apiId": "nearby",
+  "name": "Nearby on the front page",
+  "description": "The first three places to see. They are read from the page that has the Places block.",
+  "icon": "map-pin",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "Empty: the picture of the first place.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    }
+  ]
+}

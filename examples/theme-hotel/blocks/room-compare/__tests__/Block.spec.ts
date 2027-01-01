@@ -1,0 +1,28 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import type { VueWrapper } from '@vue/test-utils';
+import { mountHotel, room } from '../../../test/support/mountHotel';
+import Block from '../Block.vue';
+
+let wrapper: VueWrapper;
+afterEach(() => wrapper.unmount());
+
+describe('room-compare', () => {
+  it.each([1, 2, 3, 4])('compares %i published rooms, each with one link: its name', (count) => {
+    const pages = Array.from({ length: count }, (_, at) => room(`r${at}`, `Room ${at}`, at + 1));
+    wrapper = mountHotel(Block, {}, { pages });
+    expect(wrapper.findAll('article')).toHaveLength(count);
+    expect(wrapper.findAll('a').map((a) => a.text())).toEqual(pages.map((_, at) => `Room ${at}`));
+    expect(wrapper.get('article .text-link').attributes('aria-hidden')).toBe('true');
+  });
+
+  it('orders rooms at the same place by name', () => {
+    wrapper = mountHotel(Block, {}, { pages: [room('b', 'Ösp'), room('a', 'Álfhóll')] });
+    expect(wrapper.findAll('h2').map((h) => h.text())).toEqual(['Álfhóll', 'Ösp']);
+  });
+
+  it('is not on the site while no room is published', () => {
+    wrapper = mountHotel(Block, {}, { pages: [] });
+    expect(wrapper.find('section').exists()).toBe(false);
+  });
+});

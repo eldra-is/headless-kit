@@ -1,0 +1,3782 @@
+{
+  "manifestVersion": 2,
+  "theme": {
+    "id": "hotel",
+    "name": "hotel-theme",
+    "version": "0.1.0",
+    "framework": "nuxt",
+    "sdk": {
+      "core": "0.0.0",
+      "vitePlugin": "0.0.0"
+    }
+  },
+  "blocks": [
+    {
+      "apiId": "ask",
+      "name": "Question at the end",
+      "description": "Asks when the guest would like to come, and links to the form or to a booking page.",
+      "icon": "message-question",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 90
+          }
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "button",
+          "name": "Button link",
+          "type": "link",
+          "localized": true,
+          "helpText": "A booking page elsewhere can go here too.",
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights"
+      },
+      "previewImage": ".eldra/previews/ask.png"
+    },
+    {
+      "apiId": "checklist",
+      "name": "List in two columns",
+      "description": "A heading beside a plain list, for example what every room has.",
+      "icon": "list-check",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "items",
+          "name": "Lines",
+          "type": "list",
+          "helpText": "Twelve at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Line",
+              "type": "string",
+              "localized": true,
+              "validators": {
+                "required": true,
+                "maxLength": 48
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "heading": "In every room",
+        "items": [
+          "Private bathroom with shower",
+          "Duvets and wool blankets",
+          "Coffee and tea",
+          "Hairdryer and towels",
+          "Wi-Fi",
+          "Use of the hot tub"
+        ]
+      },
+      "previewImage": ".eldra/previews/checklist.png"
+    },
+    {
+      "apiId": "find-us",
+      "name": "Contact and the way here",
+      "description": "Telephone, email and how to get to the hotel.",
+      "icon": "route",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "phone",
+          "name": "Telephone",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The footer has its own: change both.",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "email",
+          "name": "Email",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The footer has its own: change both.",
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "mapLabel",
+          "name": "Map link text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 24
+          }
+        },
+        {
+          "fieldId": "mapHref",
+          "name": "Map link",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The address of the hotel in a map service, copied from there.",
+          "validators": {
+            "maxLength": 300
+          }
+        },
+        {
+          "fieldId": "routes",
+          "name": "Ways here",
+          "type": "list",
+          "helpText": "Four at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "route",
+              "name": "Way",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "name",
+                    "name": "From",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 32
+                    }
+                  },
+                  {
+                    "fieldId": "time",
+                    "name": "How long",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 32
+                    }
+                  },
+                  {
+                    "fieldId": "text",
+                    "name": "Text",
+                    "type": "text",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 140
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "heading": "How to find us",
+        "mapLabel": "Open map",
+        "routes": [
+          {
+            "name": "From Reykjavík",
+            "time": "4 h 15 min",
+            "text": "Drive east on the ring road. The turn-off is marked Nónfell."
+          },
+          {
+            "name": "From Hornafjörður airport",
+            "time": "1 h 20 min",
+            "text": "Drive west on the ring road. You can rent a car at the airport."
+          },
+          {
+            "name": "By bus",
+            "time": "Stops at the turn-off",
+            "text": "Call ahead and we will pick you up by the road."
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/find-us.png"
+    },
+    {
+      "apiId": "food-teaser",
+      "name": "Food on the front page",
+      "description": "Two pictures and a sentence, with a link to the menu.",
+      "icon": "tools-kitchen-2",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        },
+        {
+          "fieldId": "smallPicture",
+          "name": "Upright picture",
+          "type": "media",
+          "helpText": "At least 1200 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "largePicture",
+          "name": "Wide picture",
+          "type": "media",
+          "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Dinner by the window",
+        "text": "Fish from Höfn, lamb and root vegetables from nearby farms.",
+        "linkLabel": "See the menu"
+      },
+      "previewImage": ".eldra/previews/food-teaser.png"
+    },
+    {
+      "apiId": "footer",
+      "name": "Footer",
+      "description": "The end of every page: the name, the address and the last links.",
+      "icon": "layout-bottombar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "address",
+          "name": "Address",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "phone",
+          "name": "Telephone",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The contact page has its own: change both.",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "email",
+          "name": "Email",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The contact page has its own: change both.",
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "helpText": "Four at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": []
+      },
+      "previewImage": ".eldra/previews/footer.png"
+    },
+    {
+      "apiId": "form",
+      "name": "Form",
+      "description": "A form from the Forms page: contact, newsletter or any form you build, with the fields, spam protection and emails managed in Studio.",
+      "icon": "mail",
+      "category": "marketing",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "preset",
+          "name": "Layout",
+          "type": "select",
+          "helpText": "default stacks the fields. inline puts a single field and the button on one row, for a sign-up.",
+          "metadata": {
+            "options": [
+              "default",
+              "inline"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "formKey",
+          "name": "Form",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The key of the form on the Forms page, for example \"contact\" or \"newsletter\".",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "What the visitor gets, or what happens next."
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Defaults to \"Send\" when unset."
+        },
+        {
+          "fieldId": "consent",
+          "name": "Consent",
+          "type": "rich-text",
+          "localized": true,
+          "helpText": "One line with a privacy link, shown under the button. Inline links only.",
+          "metadata": {
+            "toolbar": [
+              "bold",
+              "italic",
+              "link",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "successTitle",
+          "name": "Success title",
+          "type": "string",
+          "localized": true,
+          "helpText": "Shown above the form's own confirmation text. Defaults to \"Thank you\"."
+        },
+        {
+          "fieldId": "sectionBackground",
+          "name": "Section background",
+          "type": "select",
+          "helpText": "Defaults to \"none\" when unset.",
+          "metadata": {
+            "options": [
+              "none",
+              "surface",
+              "surface-strong",
+              "primary",
+              "accent"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "preset": "default",
+        "formKey": "gisting",
+        "heading": "When would you like to come?",
+        "buttonLabel": "Send enquiry",
+        "successTitle": "Thank you, we have your enquiry",
+        "sectionBackground": "none"
+      },
+      "previewImage": ".eldra/previews/form.png"
+    },
+    {
+      "apiId": "menu",
+      "name": "Menu",
+      "description": "What is served, in courses, with prices.",
+      "icon": "notes",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "hours",
+          "name": "Hours",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"18:00 - 21:00\".",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "items",
+          "name": "Dishes",
+          "type": "list",
+          "helpText": "Forty at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "dish",
+              "name": "Dish",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "course",
+                    "name": "Course",
+                    "type": "string",
+                    "localized": true,
+                    "helpText": "Dishes next to each other with the same course share one heading.",
+                    "validators": {
+                      "required": true,
+                      "maxLength": 24
+                    }
+                  },
+                  {
+                    "fieldId": "name",
+                    "name": "Name",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 48
+                    }
+                  },
+                  {
+                    "fieldId": "text",
+                    "name": "With",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 80
+                    }
+                  },
+                  {
+                    "fieldId": "price",
+                    "name": "Price",
+                    "type": "string",
+                    "localized": true,
+                    "allowPrices": false,
+                    "validators": {
+                      "maxLength": 16
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "note",
+          "name": "Note under the menu",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "Shown upright, at least 1200 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Dinner",
+        "hours": "18:00 - 21:00",
+        "items": [
+          {
+            "course": "Starters",
+            "name": "Smoked char",
+            "text": "rye bread and horseradish",
+            "price": "ISK 2,900"
+          },
+          {
+            "course": "Starters",
+            "name": "Langoustine soup",
+            "text": "cream and tarragon",
+            "price": "ISK 3,400"
+          },
+          {
+            "course": "Main courses",
+            "name": "Cod from Höfn",
+            "text": "butter, potatoes and dulse",
+            "price": "ISK 5,900"
+          },
+          {
+            "course": "Main courses",
+            "name": "Lamb from a nearby farm",
+            "text": "blueberry sauce and swede",
+            "price": "ISK 7,900"
+          },
+          {
+            "course": "Main courses",
+            "name": "Baked root vegetables",
+            "text": "barley and garden herbs",
+            "price": "ISK 4,600"
+          },
+          {
+            "course": "Desserts",
+            "name": "Skyr cake",
+            "text": "bilberries",
+            "price": "ISK 2,400"
+          },
+          {
+            "course": "Desserts",
+            "name": "Rhubarb and oat tart",
+            "text": "whipped cream",
+            "price": "ISK 1,900"
+          }
+        ],
+        "note": "Tell us about allergies when you order."
+      },
+      "previewImage": ".eldra/previews/menu.png"
+    },
+    {
+      "apiId": "navigation",
+      "name": "Header",
+      "description": "The top of every page: the name, the main links and the other languages.",
+      "icon": "layout-navbar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 20
+          }
+        },
+        {
+          "fieldId": "brandLogo",
+          "name": "Logo",
+          "type": "media",
+          "helpText": "Shown in place of the name.",
+          "metadata": {
+            "multiple": false
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "helpText": "Six at most. On a phone they are in the menu.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "ctaLabel",
+          "name": "Button text in the phone menu",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "cta",
+          "name": "Button link in the phone menu",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        },
+        {
+          "fieldId": "phone",
+          "name": "Telephone in the phone menu",
+          "type": "string",
+          "allowPrices": false,
+          "validators": {
+            "maxLength": 40
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Nónfell",
+        "links": [],
+        "ctaLabel": "Ask about free nights",
+        "phone": "000 0000"
+      },
+      "previewImage": ".eldra/previews/navigation.png"
+    },
+    {
+      "apiId": "nearby",
+      "name": "Nearby on the front page",
+      "description": "The first three places to see. They are read from the page that has the Places block.",
+      "icon": "map-pin",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "Empty: the picture of the first place.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Nearby"
+      },
+      "previewImage": ".eldra/previews/nearby.png"
+    },
+    {
+      "apiId": "opening",
+      "name": "Opening",
+      "description": "A picture over the whole width and, under it, the name of the hotel or the page.",
+      "icon": "photo",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "size",
+          "name": "Picture height",
+          "type": "select",
+          "helpText": "large on the front page, low on the others.",
+          "metadata": {
+            "options": [
+              "large",
+              "low"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 110
+          }
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "button",
+          "name": "Button link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "At least 2400 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "phonePicture",
+          "name": "Picture on a phone",
+          "type": "media",
+          "helpText": "A square one, at least 1200 pixels wide. Empty: the picture above.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      ],
+      "mock": {
+        "size": "large",
+        "heading": "Hótel Nónfell",
+        "text": "A country hotel between mountain and shore, with fourteen rooms and dinner in the house.",
+        "buttonLabel": "Ask about free nights"
+      },
+      "previewImage": ".eldra/previews/opening.png"
+    },
+    {
+      "apiId": "other-rooms",
+      "name": "The other rooms",
+      "description": "For a room's page: the rooms beside it, read from their own pages.",
+      "icon": "layout-grid",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 28
+          }
+        }
+      ],
+      "mock": {
+        "heading": "The other rooms"
+      },
+      "previewImage": ".eldra/previews/other-rooms.png"
+    },
+    {
+      "apiId": "page-intro",
+      "name": "Page title",
+      "description": "The title of a page without a large picture, and a sentence.",
+      "icon": "heading",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 140
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Rooms",
+        "text": "Fourteen rooms in three sizes. Breakfast is always included."
+      },
+      "previewImage": ".eldra/previews/page-intro.png"
+    },
+    {
+      "apiId": "picture-panel",
+      "name": "Picture with a panel",
+      "description": "A large picture with a few words beside it.",
+      "icon": "layout-sidebar-right",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "strong",
+          "name": "Line in bold",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"7:30 - 10:00\".",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 160
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Breakfast",
+        "strong": "7:30 - 10:00",
+        "text": "Fresh bread, skyr, cheese and eggs. Included with every room."
+      },
+      "previewImage": ".eldra/previews/picture-panel.png"
+    },
+    {
+      "apiId": "places",
+      "name": "Places",
+      "description": "Places to see, each with a picture and how far it is.",
+      "icon": "map-2",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "items",
+          "name": "Places",
+          "type": "list",
+          "helpText": "Eight at most. The front page shows the first three.",
+          "metadata": {
+            "item": {
+              "fieldId": "place",
+              "name": "Place",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "name",
+                    "name": "Name",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 32
+                    }
+                  },
+                  {
+                    "fieldId": "distance",
+                    "name": "How far",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 32
+                    }
+                  },
+                  {
+                    "fieldId": "text",
+                    "name": "Text",
+                    "type": "text",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 140
+                    }
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Picture",
+                    "type": "media",
+                    "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+                    "metadata": {
+                      "multiple": false,
+                      "framing": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "items": [
+          {
+            "name": "The glacier lagoon",
+            "distance": "35 min drive",
+            "text": "The icebergs drift slowly out to sea. It is calmest early in the morning."
+          },
+          {
+            "name": "The waterfall in the gorge",
+            "distance": "50 min walk",
+            "text": "A marked path starts at the house. Wear good shoes."
+          },
+          {
+            "name": "The warm river",
+            "distance": "25 min drive",
+            "text": "Bring swimwear, we lend towels."
+          },
+          {
+            "name": "The horses next door",
+            "distance": "5 min drive",
+            "text": "Short and long rides from May into September."
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/places.png"
+    },
+    {
+      "apiId": "rich-text",
+      "name": "Rich text",
+      "description": "A standalone block of formatted text with an optional heading, for brand stories, policies and care notes. For dated stories with a byline, use Article.",
+      "icon": "text-caption",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Rendered as the h2. Without one the block has no landmark."
+        },
+        {
+          "fieldId": "body",
+          "name": "Body",
+          "type": "rich-text",
+          "localized": true,
+          "helpText": "Paragraphs, headings, lists, a quote, inline code and links. No tables, images or embeds — use Article for those.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "blockquote",
+              "code",
+              "horizontalRule",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "alignment",
+          "name": "Alignment",
+          "type": "select",
+          "helpText": "left is the default. content + left becomes a split from 64rem.",
+          "metadata": {
+            "options": [
+              "left",
+              "center"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "container",
+          "name": "Container",
+          "type": "select",
+          "helpText": "narrow is the default.",
+          "metadata": {
+            "options": [
+              "narrow",
+              "content"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "What you tell us",
+        "alignment": "left",
+        "container": "narrow",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What we keep"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "When you send us an enquiry we keep your name, your email address, the dates and what you write, so that we can answer you."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "How long"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We delete an enquiry when it is no longer needed. A booking is kept as long as the law on accounts requires."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Who sees it"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Only the people who work at the hotel. We do not sell your details or use them for anything else."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Your rights"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "You can ask to see what we have about you, have it corrected or have it deleted. Write to us or call us."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "previewImage": ".eldra/previews/rich-text.png"
+    },
+    {
+      "apiId": "room",
+      "name": "Room",
+      "description": "One room, on a page of its own. The front page and the list of rooms read it from here.",
+      "icon": "bed",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "name",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "position",
+          "name": "Place in the list",
+          "type": "int",
+          "helpText": "1 is first. Every list of rooms is in this order.",
+          "validators": {
+            "min": 1,
+            "max": 99,
+            "required": true
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "guests",
+          "name": "Guests",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"Sleeps 2\".",
+          "validators": {
+            "required": true,
+            "maxLength": 24
+          }
+        },
+        {
+          "fieldId": "size",
+          "name": "Size",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"26 m²\".",
+          "validators": {
+            "required": true,
+            "maxLength": 16
+          }
+        },
+        {
+          "fieldId": "bed",
+          "name": "Bed",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "viewLabel",
+          "name": "View",
+          "type": "string",
+          "localized": true,
+          "helpText": "Under the window, for example \"Faces the mountain\".",
+          "validators": {
+            "maxLength": 32
+          }
+        },
+        {
+          "fieldId": "price",
+          "name": "Price",
+          "type": "string",
+          "localized": true,
+          "allowPrices": false,
+          "helpText": "As it should be read, for example \"ISK 34,900\". Empty: no price is shown anywhere.",
+          "validators": {
+            "maxLength": 24
+          }
+        },
+        {
+          "fieldId": "priceNote",
+          "name": "Under the price",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "facts",
+          "name": "Facts",
+          "type": "list",
+          "helpText": "Four at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "fact",
+              "name": "Fact",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "What",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 28
+                    }
+                  },
+                  {
+                    "fieldId": "value",
+                    "name": "Value",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 24
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture of the room",
+          "type": "media",
+          "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "view",
+          "name": "View from the window",
+          "type": "media",
+          "helpText": "An upright picture, at least 720 pixels wide. The description from the asset library is read out to those who cannot see it.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "morePictures",
+          "name": "More pictures",
+          "type": "list",
+          "helpText": "Six at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "picture",
+              "name": "Picture",
+              "type": "media",
+              "metadata": {
+                "multiple": false,
+                "framing": true
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "button",
+          "name": "Button link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "name": "Large room",
+        "position": 2,
+        "text": "A double room upstairs. You see the mountain from the bed, and there is plenty of space for your bags.",
+        "guests": "Sleeps 2",
+        "size": "26 m²",
+        "bed": "Double bed",
+        "viewLabel": "Faces the mountain",
+        "price": "ISK 34,900",
+        "priceNote": "Breakfast included",
+        "facts": [
+          {
+            "label": "Guests",
+            "value": "2"
+          },
+          {
+            "label": "Size",
+            "value": "26 m²"
+          },
+          {
+            "label": "Bed",
+            "value": "Double bed"
+          },
+          {
+            "label": "Floor",
+            "value": "Upstairs"
+          }
+        ],
+        "buttonLabel": "Ask about free nights"
+      },
+      "previewImage": ".eldra/previews/room.png"
+    },
+    {
+      "apiId": "room-compare",
+      "name": "All rooms side by side",
+      "description": "Every room with its facts on the same lines. They are read from the rooms' own pages.",
+      "icon": "columns-3",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "linkLabel",
+          "name": "Link text",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "\"See the room\" when empty.",
+          "validators": {
+            "maxLength": 28
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/room-compare.png"
+    },
+    {
+      "apiId": "rooms",
+      "name": "Rooms on the front page",
+      "description": "Up to three rooms with the view from each. They are read from the rooms' own pages.",
+      "icon": "window",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 28
+          }
+        },
+        {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        },
+        {
+          "fieldId": "limit",
+          "name": "How many rooms",
+          "type": "int",
+          "helpText": "Three when empty.",
+          "validators": {
+            "min": 1,
+            "max": 3
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Rooms",
+        "linkLabel": "See all rooms",
+        "limit": 3
+      },
+      "previewImage": ".eldra/previews/rooms.png"
+    },
+    {
+      "apiId": "stay-facts",
+      "name": "Hours",
+      "description": "When guests arrive and leave, and other hours. Write them once and show them on more pages.",
+      "icon": "clock",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "source",
+          "name": "Hours from",
+          "type": "select",
+          "helpText": "own: written here. contact-page: read from the page where they are written.",
+          "metadata": {
+            "options": [
+              "own",
+              "contact-page"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "items",
+          "name": "Hours",
+          "type": "list",
+          "helpText": "Four at most.",
+          "metadata": {
+            "item": {
+              "fieldId": "fact",
+              "name": "Line",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "What",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 32
+                    }
+                  },
+                  {
+                    "fieldId": "value",
+                    "name": "When",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 20
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "showWhen": {
+            "field": "source",
+            "in": [
+              "own"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "source": "own",
+        "items": [
+          {
+            "label": "Check-in",
+            "value": "15:00 - 22:00"
+          },
+          {
+            "label": "Check-out",
+            "value": "by 11:00"
+          },
+          {
+            "label": "Breakfast, included",
+            "value": "7:30 - 10:00"
+          },
+          {
+            "label": "Hot tub",
+            "value": "7:00 - 23:00"
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/stay-facts.png"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "/:path(.*)*",
+      "kind": "page"
+    }
+  ],
+  "customPages": [],
+  "templates": [
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Forsíða",
+      "blocks": [
+        {
+          "id": "home-opening",
+          "apiId": "opening",
+          "data": {
+            "size": "large",
+            "heading": {
+              "en-US": "Name of the hotel",
+              "is-IS": "Nafn hótelsins"
+            },
+            "text": {
+              "en-US": "One sentence about the place, for example where the house is and how many rooms it has.",
+              "is-IS": "Ein setning um staðinn, til dæmis hvar húsið stendur og hvað herbergin eru mörg."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "id": "home-rooms",
+          "apiId": "rooms",
+          "data": {
+            "heading": {
+              "en-US": "Rooms",
+              "is-IS": "Herbergin"
+            },
+            "linkLabel": {
+              "en-US": "See all rooms",
+              "is-IS": "Skoða öll herbergin"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/herbergi"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/herbergi"
+              }
+            },
+            "limit": 3
+          }
+        },
+        {
+          "id": "home-food-teaser",
+          "apiId": "food-teaser",
+          "data": {
+            "heading": {
+              "en-US": "Dinner",
+              "is-IS": "Kvöldmatur"
+            },
+            "text": {
+              "en-US": "One sentence about the food and where it comes from.",
+              "is-IS": "Ein setning um matinn og hvaðan hann kemur."
+            },
+            "linkLabel": {
+              "en-US": "See the menu",
+              "is-IS": "Skoða matseðilinn"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/matur"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/matur"
+              }
+            }
+          }
+        },
+        {
+          "id": "home-nearby",
+          "apiId": "nearby",
+          "data": {
+            "heading": {
+              "en-US": "Nearby",
+              "is-IS": "Í nágrenninu"
+            }
+          }
+        },
+        {
+          "id": "home-stay-facts",
+          "apiId": "stay-facts",
+          "data": {
+            "source": "contact-page"
+          }
+        },
+        {
+          "id": "home-ask",
+          "apiId": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-opening",
+              "type": "block",
+              "entryId": "home-opening"
+            },
+            {
+              "id": "home-rooms",
+              "type": "block",
+              "entryId": "home-rooms"
+            },
+            {
+              "id": "home-food-teaser",
+              "type": "block",
+              "entryId": "home-food-teaser"
+            },
+            {
+              "id": "home-nearby",
+              "type": "block",
+              "entryId": "home-nearby"
+            },
+            {
+              "id": "home-stay-facts",
+              "type": "block",
+              "entryId": "home-stay-facts"
+            },
+            {
+              "id": "home-ask",
+              "type": "block",
+              "entryId": "home-ask"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": {
+          "en-US": "Your name",
+          "is-IS": "Nafnið þitt"
+        },
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/herbergi",
+              "label": "Rooms"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/herbergi",
+              "label": "Herbergin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/matur",
+              "label": "Food"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/matur",
+              "label": "Matur"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/nagrennid",
+              "label": "Nearby"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/nagrennid",
+              "label": "Nágrennið"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/hafa-samband",
+              "label": "Contact"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/hafa-samband",
+              "label": "Hafa samband"
+            }
+          }
+        ],
+        "ctaLabel": {
+          "en-US": "Ask about free nights",
+          "is-IS": "Spyrja um lausar nætur"
+        },
+        "cta": {
+          "en-US": {
+            "kind": "url",
+            "url": "/spyrja"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/spyrja"
+          }
+        },
+        "phone": "000 0000"
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "brandText": {
+          "en-US": "Name of the hotel",
+          "is-IS": "Nafn hótelsins"
+        },
+        "address": {
+          "en-US": "Street, postcode and town",
+          "is-IS": "Heimilisfang, póstnúmer og staður"
+        },
+        "phone": "000 0000",
+        "email": "email@hotel.example",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/hafa-samband#leidir",
+              "label": "How to find us"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/hafa-samband#leidir",
+              "label": "Að rata til okkar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/personuvernd",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/personuvernd",
+              "label": "Persónuvernd"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "herbergi",
+      "title": "Herbergin",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-intro",
+          "data": {
+            "heading": {
+              "en-US": "Rooms",
+              "is-IS": "Herbergin"
+            },
+            "text": {
+              "en-US": "One sentence about the rooms, for example how many they are.",
+              "is-IS": "Ein setning um herbergin, til dæmis hvað þau eru mörg."
+            }
+          }
+        },
+        {
+          "type": "room-compare",
+          "data": {}
+        },
+        {
+          "type": "checklist",
+          "data": {
+            "heading": {
+              "en-US": "In every room",
+              "is-IS": "Í öllum herbergjum"
+            },
+            "items": [
+              {
+                "en-US": "Private bathroom with shower",
+                "is-IS": "Sérbaðherbergi með sturtu"
+              },
+              {
+                "en-US": "Duvets and wool blankets",
+                "is-IS": "Sængur og ullarteppi"
+              },
+              {
+                "en-US": "Coffee and tea",
+                "is-IS": "Kaffi og te"
+              },
+              {
+                "en-US": "Hairdryer and towels",
+                "is-IS": "Hárþurrka og handklæði"
+              },
+              {
+                "en-US": "Wi-Fi",
+                "is-IS": "Þráðlaust net"
+              },
+              {
+                "en-US": "Use of the hot tub",
+                "is-IS": "Aðgangur að heita pottinum"
+              }
+            ]
+          }
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "litid-herbergi",
+      "title": "Lítið herbergi",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "room",
+          "data": {
+            "name": {
+              "en-US": "Small room",
+              "is-IS": "Lítið herbergi"
+            },
+            "position": 1,
+            "text": {
+              "en-US": "One or two sentences about the room and the view from it.",
+              "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
+            },
+            "guests": {
+              "en-US": "Sleeps 1",
+              "is-IS": "Fyrir 1"
+            },
+            "size": {
+              "en-US": "12 m²",
+              "is-IS": "12 m²"
+            },
+            "bed": {
+              "en-US": "Single bed",
+              "is-IS": "Einbreitt rúm"
+            },
+            "viewLabel": {
+              "en-US": "Faces the glacier",
+              "is-IS": "Snýr að jöklinum"
+            },
+            "price": {
+              "en-US": "ISK 19,900",
+              "is-IS": "19.900 kr."
+            },
+            "priceNote": {
+              "en-US": "Breakfast included",
+              "is-IS": "Morgunmatur innifalinn"
+            },
+            "facts": [
+              {
+                "label": {
+                  "en-US": "Guests",
+                  "is-IS": "Gestir"
+                },
+                "value": {
+                  "en-US": "1",
+                  "is-IS": "1"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Size",
+                  "is-IS": "Stærð"
+                },
+                "value": {
+                  "en-US": "12 m²",
+                  "is-IS": "12 m²"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Bed",
+                  "is-IS": "Rúm"
+                },
+                "value": {
+                  "en-US": "Single bed",
+                  "is-IS": "Einbreitt rúm"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Floor",
+                  "is-IS": "Hæð"
+                },
+                "value": {
+                  "en-US": "Downstairs",
+                  "is-IS": "Neðri hæð"
+                }
+              }
+            ],
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "other-rooms",
+          "data": {
+            "heading": {
+              "en-US": "The other rooms",
+              "is-IS": "Hin herbergin"
+            }
+          }
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "stort-herbergi",
+      "title": "Stórt herbergi",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "room",
+          "data": {
+            "name": {
+              "en-US": "Large room",
+              "is-IS": "Stórt herbergi"
+            },
+            "position": 2,
+            "text": {
+              "en-US": "One or two sentences about the room and the view from it.",
+              "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
+            },
+            "guests": {
+              "en-US": "Sleeps 2",
+              "is-IS": "Fyrir 2"
+            },
+            "size": {
+              "en-US": "26 m²",
+              "is-IS": "26 m²"
+            },
+            "bed": {
+              "en-US": "Double bed",
+              "is-IS": "Hjónarúm"
+            },
+            "viewLabel": {
+              "en-US": "Faces the mountain",
+              "is-IS": "Snýr að fjallinu"
+            },
+            "price": {
+              "en-US": "ISK 34,900",
+              "is-IS": "34.900 kr."
+            },
+            "priceNote": {
+              "en-US": "Breakfast included",
+              "is-IS": "Morgunmatur innifalinn"
+            },
+            "facts": [
+              {
+                "label": {
+                  "en-US": "Guests",
+                  "is-IS": "Gestir"
+                },
+                "value": {
+                  "en-US": "2",
+                  "is-IS": "2"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Size",
+                  "is-IS": "Stærð"
+                },
+                "value": {
+                  "en-US": "26 m²",
+                  "is-IS": "26 m²"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Bed",
+                  "is-IS": "Rúm"
+                },
+                "value": {
+                  "en-US": "Double bed",
+                  "is-IS": "Hjónarúm"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Floor",
+                  "is-IS": "Hæð"
+                },
+                "value": {
+                  "en-US": "Upstairs",
+                  "is-IS": "Efri hæð"
+                }
+              }
+            ],
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "other-rooms",
+          "data": {
+            "heading": {
+              "en-US": "The other rooms",
+              "is-IS": "Hin herbergin"
+            }
+          }
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "svita",
+      "title": "Svíta",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "room",
+          "data": {
+            "name": {
+              "en-US": "Suite",
+              "is-IS": "Svíta"
+            },
+            "position": 3,
+            "text": {
+              "en-US": "One or two sentences about the room and the view from it.",
+              "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
+            },
+            "guests": {
+              "en-US": "Sleeps 4",
+              "is-IS": "Fyrir 4"
+            },
+            "size": {
+              "en-US": "42 m²",
+              "is-IS": "42 m²"
+            },
+            "bed": {
+              "en-US": "Double bed and sofa bed",
+              "is-IS": "Hjónarúm og svefnsófi"
+            },
+            "viewLabel": {
+              "en-US": "Faces the sea",
+              "is-IS": "Snýr að sjónum"
+            },
+            "price": {
+              "en-US": "ISK 52,900",
+              "is-IS": "52.900 kr."
+            },
+            "priceNote": {
+              "en-US": "Breakfast included",
+              "is-IS": "Morgunmatur innifalinn"
+            },
+            "facts": [
+              {
+                "label": {
+                  "en-US": "Guests",
+                  "is-IS": "Gestir"
+                },
+                "value": {
+                  "en-US": "4",
+                  "is-IS": "4"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Size",
+                  "is-IS": "Stærð"
+                },
+                "value": {
+                  "en-US": "42 m²",
+                  "is-IS": "42 m²"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Bed",
+                  "is-IS": "Rúm"
+                },
+                "value": {
+                  "en-US": "Double bed and sofa bed",
+                  "is-IS": "Hjónarúm og svefnsófi"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Floor",
+                  "is-IS": "Hæð"
+                },
+                "value": {
+                  "en-US": "Upstairs",
+                  "is-IS": "Efri hæð"
+                }
+              }
+            ],
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "other-rooms",
+          "data": {
+            "heading": {
+              "en-US": "The other rooms",
+              "is-IS": "Hin herbergin"
+            }
+          }
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "matur",
+      "title": "Matur",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "opening",
+          "data": {
+            "size": "low",
+            "heading": {
+              "en-US": "Food",
+              "is-IS": "Matur"
+            },
+            "text": {
+              "en-US": "One sentence about the food and who is welcome.",
+              "is-IS": "Ein setning um matinn og hverjir eru velkomnir."
+            }
+          }
+        },
+        {
+          "type": "menu",
+          "data": {
+            "heading": {
+              "en-US": "Dinner",
+              "is-IS": "Kvöldmatur"
+            },
+            "hours": {
+              "en-US": "18:00 - 21:00",
+              "is-IS": "18:00 - 21:00"
+            },
+            "items": [
+              {
+                "course": {
+                  "en-US": "Starters",
+                  "is-IS": "Forréttir"
+                },
+                "name": {
+                  "en-US": "The first starter",
+                  "is-IS": "Fyrsti forrétturinn"
+                },
+                "text": {
+                  "en-US": "what is in it",
+                  "is-IS": "hvað er í honum"
+                }
+              },
+              {
+                "course": {
+                  "en-US": "Starters",
+                  "is-IS": "Forréttir"
+                },
+                "name": {
+                  "en-US": "The second starter",
+                  "is-IS": "Annar forrétturinn"
+                },
+                "text": {
+                  "en-US": "what is in it",
+                  "is-IS": "hvað er í honum"
+                }
+              },
+              {
+                "course": {
+                  "en-US": "Main courses",
+                  "is-IS": "Aðalréttir"
+                },
+                "name": {
+                  "en-US": "The first main course",
+                  "is-IS": "Fyrsti aðalrétturinn"
+                },
+                "text": {
+                  "en-US": "what is in it",
+                  "is-IS": "hvað er í honum"
+                }
+              },
+              {
+                "course": {
+                  "en-US": "Main courses",
+                  "is-IS": "Aðalréttir"
+                },
+                "name": {
+                  "en-US": "The second main course",
+                  "is-IS": "Annar aðalrétturinn"
+                },
+                "text": {
+                  "en-US": "what is in it",
+                  "is-IS": "hvað er í honum"
+                }
+              },
+              {
+                "course": {
+                  "en-US": "Desserts",
+                  "is-IS": "Eftirréttir"
+                },
+                "name": {
+                  "en-US": "The first dessert",
+                  "is-IS": "Fyrsti eftirrétturinn"
+                },
+                "text": {
+                  "en-US": "what is in it",
+                  "is-IS": "hvað er í honum"
+                }
+              }
+            ],
+            "note": {
+              "en-US": "Tell us about allergies when you order.",
+              "is-IS": "Láttu okkur vita af ofnæmi þegar þú pantar."
+            }
+          }
+        },
+        {
+          "type": "picture-panel",
+          "data": {
+            "heading": {
+              "en-US": "Breakfast",
+              "is-IS": "Morgunmatur"
+            },
+            "strong": {
+              "en-US": "7:30 - 10:00",
+              "is-IS": "7:30 - 10:00"
+            },
+            "text": {
+              "en-US": "One sentence about breakfast.",
+              "is-IS": "Ein setning um morgunmatinn."
+            }
+          }
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "nagrennid",
+      "title": "Nágrennið",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-intro",
+          "data": {
+            "heading": {
+              "en-US": "Nearby",
+              "is-IS": "Nágrennið"
+            },
+            "text": {
+              "en-US": "Places we recommend to our guests.",
+              "is-IS": "Staðir sem við mælum með við gestina okkar."
+            }
+          }
+        },
+        {
+          "type": "places",
+          "data": {
+            "items": [
+              {
+                "name": {
+                  "en-US": "The first place",
+                  "is-IS": "Fyrsti staðurinn"
+                },
+                "distance": {
+                  "en-US": "how far",
+                  "is-IS": "hversu langt"
+                },
+                "text": {
+                  "en-US": "One sentence about the place.",
+                  "is-IS": "Ein setning um staðinn."
+                }
+              },
+              {
+                "name": {
+                  "en-US": "The second place",
+                  "is-IS": "Annar staðurinn"
+                },
+                "distance": {
+                  "en-US": "how far",
+                  "is-IS": "hversu langt"
+                },
+                "text": {
+                  "en-US": "One sentence about the place.",
+                  "is-IS": "Ein setning um staðinn."
+                }
+              },
+              {
+                "name": {
+                  "en-US": "The third place",
+                  "is-IS": "Þriðji staðurinn"
+                },
+                "distance": {
+                  "en-US": "how far",
+                  "is-IS": "hversu langt"
+                },
+                "text": {
+                  "en-US": "One sentence about the place.",
+                  "is-IS": "Ein setning um staðinn."
+                }
+              },
+              {
+                "name": {
+                  "en-US": "The fourth place",
+                  "is-IS": "Fjórði staðurinn"
+                },
+                "distance": {
+                  "en-US": "how far",
+                  "is-IS": "hversu langt"
+                },
+                "text": {
+                  "en-US": "One sentence about the place.",
+                  "is-IS": "Ein setning um staðinn."
+                }
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "spyrja",
+      "title": "Spyrja um lausar nætur",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-intro",
+          "data": {
+            "heading": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "text": {
+              "en-US": "We answer by email. Nothing is booked until you have confirmed our answer.",
+              "is-IS": "Við svörum í tölvupósti. Ekkert er bókað fyrr en þú hefur staðfest svarið."
+            }
+          }
+        },
+        {
+          "type": "form",
+          "data": {
+            "preset": "default",
+            "formKey": "gisting",
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "buttonLabel": {
+              "en-US": "Send enquiry",
+              "is-IS": "Senda fyrirspurn"
+            },
+            "successTitle": {
+              "en-US": "Thank you, we have your enquiry",
+              "is-IS": "Takk, fyrirspurnin er komin til okkar"
+            },
+            "sectionBackground": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "hafa-samband",
+      "title": "Hafa samband",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "opening",
+          "data": {
+            "size": "low",
+            "heading": {
+              "en-US": "Contact",
+              "is-IS": "Hafa samband"
+            },
+            "text": {
+              "en-US": "Street, postcode and town. When reception is open.",
+              "is-IS": "Heimilisfang, póstnúmer og staður. Hvenær móttakan er opin."
+            }
+          }
+        },
+        {
+          "type": "find-us",
+          "data": {
+            "phone": "000 0000",
+            "email": "email@hotel.example",
+            "heading": {
+              "en-US": "How to find us",
+              "is-IS": "Að rata til okkar"
+            },
+            "mapLabel": {
+              "en-US": "Open map",
+              "is-IS": "Opna kort"
+            },
+            "routes": [
+              {
+                "name": {
+                  "en-US": "By car",
+                  "is-IS": "Á bíl"
+                },
+                "time": {
+                  "en-US": "how long",
+                  "is-IS": "hversu lengi"
+                },
+                "text": {
+                  "en-US": "One sentence about the way.",
+                  "is-IS": "Ein setning um leiðina."
+                }
+              },
+              {
+                "name": {
+                  "en-US": "By air",
+                  "is-IS": "Með flugi"
+                },
+                "time": {
+                  "en-US": "how long",
+                  "is-IS": "hversu lengi"
+                },
+                "text": {
+                  "en-US": "One sentence about the way.",
+                  "is-IS": "Ein setning um leiðina."
+                }
+              },
+              {
+                "name": {
+                  "en-US": "By bus",
+                  "is-IS": "Með rútu"
+                },
+                "time": {
+                  "en-US": "how long",
+                  "is-IS": "hversu lengi"
+                },
+                "text": {
+                  "en-US": "One sentence about the way.",
+                  "is-IS": "Ein setning um leiðina."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "stay-facts",
+          "data": {
+            "source": "own",
+            "items": [
+              {
+                "label": {
+                  "en-US": "Check-in",
+                  "is-IS": "Innritun"
+                },
+                "value": {
+                  "en-US": "15:00 - 22:00",
+                  "is-IS": "15:00 - 22:00"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Check-out",
+                  "is-IS": "Brottför"
+                },
+                "value": {
+                  "en-US": "by 11:00",
+                  "is-IS": "til 11:00"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Breakfast, included",
+                  "is-IS": "Morgunmatur, innifalinn"
+                },
+                "value": {
+                  "en-US": "7:30 - 10:00",
+                  "is-IS": "7:30 - 10:00"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Hot tub",
+                  "is-IS": "Heiti potturinn"
+                },
+                "value": {
+                  "en-US": "7:00 - 23:00",
+                  "is-IS": "7:00 - 23:00"
+                }
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "ask",
+          "data": {
+            "heading": {
+              "en-US": "When would you like to come?",
+              "is-IS": "Hvenær viltu koma?"
+            },
+            "text": {
+              "en-US": "Send us your dates and we will answer by email.",
+              "is-IS": "Sendu okkur dagana og við svörum í tölvupósti."
+            },
+            "buttonLabel": {
+              "en-US": "Ask about free nights",
+              "is-IS": "Spyrja um lausar nætur"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/spyrja"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/spyrja"
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "personuvernd",
+      "title": "Persónuvernd",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-intro",
+          "data": {
+            "heading": {
+              "en-US": "Privacy",
+              "is-IS": "Persónuvernd"
+            },
+            "text": {
+              "en-US": "Read this through and make it yours before the site goes live.",
+              "is-IS": "Farðu yfir textann og lagaðu hann að þér áður en vefurinn fer í loftið."
+            }
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "heading": {
+              "en-US": "What you tell us",
+              "is-IS": "Það sem þú segir okkur"
+            },
+            "alignment": "left",
+            "container": "narrow",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "What we keep"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "When you send us an enquiry we keep your name, your email address, the dates and what you write, so that we can answer you."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "How long"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We delete an enquiry when it is no longer needed. A booking is kept as long as the law on accounts requires."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Who sees it"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Only the people who work at the hotel. We do not sell your details or use them for anything else."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Your rights"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "You can ask to see what we have about you, have it corrected or have it deleted. Write to us or call us."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hvað við geymum"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þegar þú sendir okkur fyrirspurn geymum við nafnið þitt, netfangið, dagana og það sem þú skrifar, til að geta svarað þér."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hversu lengi"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við eyðum fyrirspurn þegar hennar er ekki lengur þörf. Bókun er geymd eins lengi og lög um bókhald krefjast."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hverjir sjá þetta"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Aðeins þau sem vinna á hótelinu. Við seljum ekki upplýsingarnar þínar og notum þær ekki í neitt annað."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 3
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Réttur þinn"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú getur beðið um að sjá það sem við eigum um þig, fá það leiðrétt eða láta eyða því. Skrifaðu okkur eða hringdu."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    }
+  ],
+  "formSeeds": [
+    {
+      "key": "gisting",
+      "name": "Fyrirspurn um gistingu",
+      "fields": [
+        {
+          "id": "name",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en-US": "Name",
+            "is-IS": "Nafn"
+          },
+          "validation": {
+            "maxLength": 120
+          }
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "required": true,
+          "label": {
+            "en-US": "Email address",
+            "is-IS": "Netfang"
+          }
+        },
+        {
+          "id": "arrival",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en-US": "Arrival",
+            "is-IS": "Komudagur"
+          },
+          "placeholder": {
+            "en-US": "e.g. 12 June",
+            "is-IS": "t.d. 12. júní"
+          },
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "id": "departure",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en-US": "Departure",
+            "is-IS": "Brottfarardagur"
+          },
+          "placeholder": {
+            "en-US": "e.g. 14 June",
+            "is-IS": "t.d. 14. júní"
+          },
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "id": "guests",
+          "type": "number",
+          "required": true,
+          "label": {
+            "en-US": "Number of guests",
+            "is-IS": "Fjöldi gesta"
+          }
+        },
+        {
+          "id": "room",
+          "type": "select",
+          "required": false,
+          "label": {
+            "en-US": "Room",
+            "is-IS": "Herbergi"
+          },
+          "placeholder": {
+            "en-US": "Not decided",
+            "is-IS": "Ekki ákveðið"
+          },
+          "options": [
+            {
+              "value": "small",
+              "label": {
+                "en-US": "Small room",
+                "is-IS": "Lítið herbergi"
+              }
+            },
+            {
+              "value": "large",
+              "label": {
+                "en-US": "Large room",
+                "is-IS": "Stórt herbergi"
+              }
+            },
+            {
+              "value": "suite",
+              "label": {
+                "en-US": "Suite",
+                "is-IS": "Svíta"
+              }
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "type": "textarea",
+          "required": false,
+          "label": {
+            "en-US": "Message",
+            "is-IS": "Skilaboð"
+          },
+          "validation": {
+            "maxLength": 2000
+          }
+        }
+      ],
+      "actions": {
+        "notify": true,
+        "confirm": true
+      },
+      "success": {
+        "message": {
+          "en-US": "We will look at your dates and answer by email. If you do not hear from us, check your spam folder or call us.",
+          "is-IS": "Við skoðum dagana og svörum á netfangið þitt. Ef svarið berst ekki skaltu kíkja í ruslpóstinn eða hringja í okkur."
+        }
+      }
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "accent": {
+        "label": "Accent",
+        "value": "#74502c",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "accent-contrast": {
+        "label": "Accent contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "background": {
+        "label": "Background",
+        "value": "#ffffff",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border": {
+        "label": "Border",
+        "value": "#bcc8cf",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border-strong": {
+        "label": "Border strong",
+        "value": "#66757e",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "danger": {
+        "label": "Danger",
+        "value": "#a3271d",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "focus": {
+        "label": "Focus ring",
+        "value": "#1f4a5c",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "focus-inner": {
+        "label": "Focus ring infill",
+        "value": "#ffffff",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "muted": {
+        "label": "Muted",
+        "value": "#4b5a63",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "overlay": {
+        "label": "Overlay",
+        "value": "#16242cb3",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "primary": {
+        "label": "Primary",
+        "value": "#1f4a5c",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "primary-contrast": {
+        "label": "Primary contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "success": {
+        "label": "Success",
+        "value": "#1d6450",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "surface": {
+        "label": "Surface",
+        "value": "#dfe7ec",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "surface-strong": {
+        "label": "Surface strong",
+        "value": "#cbd7de",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "text": {
+        "label": "Text",
+        "value": "#16242c",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "warning": {
+        "label": "Warning",
+        "value": "#7a5000",
+        "group": "State",
+        "allowSiteOverride": true
+      }
+    },
+    "containers": {
+      "content": {
+        "label": "Content",
+        "maxWidth": "64rem",
+        "gutter": {
+          "normal": "3rem",
+          "tablet": "1.5rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "full": {
+        "label": "Full",
+        "maxWidth": "none",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "narrow": {
+        "label": "Narrow",
+        "maxWidth": "40rem",
+        "gutter": {
+          "normal": "3rem",
+          "tablet": "1.5rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "wide": {
+        "label": "Wide",
+        "maxWidth": "84rem",
+        "gutter": {
+          "normal": "3rem",
+          "tablet": "1.5rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      }
+    },
+    "allowCustomColors": true
+  },
+  "messages": {
+    "defaultLocale": "en-US",
+    "locales": {
+      "en-US": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Page not found",
+        "notFound.body": "The page you're looking for doesn't exist or has moved.",
+        "notFound.back": "Back to home",
+        "loading": "Loading…",
+        "error": "Something went wrong",
+        "nav.skipToContent": "Skip to content",
+        "nav.open": "Menu",
+        "nav.close": "Close",
+        "breadcrumbs.home": "Home",
+        "footer.nav": "Footer",
+        "header.primary": "Main menu",
+        "header.language": "Language",
+        "header.ownName": "English",
+        "form.headingHintLabel": "Add a heading",
+        "form.formHintLabel": "Choose a form",
+        "form.formHintHelp": "Set the form key to a form from the Forms page, for example \"contact\".",
+        "form.submit": "Send",
+        "form.submitting": "Sending…",
+        "form.selectPlaceholder": "Choose an option",
+        "form.loading": "Loading the form…",
+        "form.loadFailed": "This form can't be shown right now.",
+        "form.required": "Fill in \"{field}\"",
+        "form.requiredCheckbox": "Tick the box: {field}",
+        "form.invalidEmail": "Enter a full email address, like name{'@'}example.com",
+        "form.invalidNumber": "Enter a number, like 12 or 3.5",
+        "form.invalidUrl": "Enter a full web address, like https://example.com",
+        "form.tooShort": "Use at least {min} characters.",
+        "form.tooLong": "Use at most {max} characters.",
+        "form.invalidFormat": "Check the format of this answer.",
+        "form.invalidForm": "Please check your answers and try again.",
+        "form.rateLimited": "Too many attempts. Please wait a minute and try again.",
+        "form.tooLarge": "That is more than we can accept. Please shorten your answers.",
+        "form.unavailable": "We couldn't send that just now. Please try again in a minute.",
+        "form.unsupported": "This form isn't connected yet.",
+        "form.turnstileRequired": "Please complete the spam check before sending.",
+        "form.turnstileFailed": "The spam check could not load. Reload the page and try again.",
+        "form.successTitle": "Thank you",
+        "form.successTitlePending": "Check your inbox",
+        "form.sendAnother": "Send another enquiry",
+        "form.richTextTableLabel": "Table",
+        "richTextBlock.headingHintLabel": "Add a heading",
+        "richTextBlock.headingHintHelp": "Optional",
+        "richTextBlock.bodyHintLabel": "Start writing",
+        "richTextBlock.bodyHintHelp": "Type / for headings, lists, quotes and links.",
+        "richTextBlock.richTextTableLabel": "Table",
+        "ui.clear": "Clear",
+        "ui.close": "Close",
+        "ui.closeSearch": "Close search",
+        "ui.cancel": "Cancel",
+        "ui.clearSearch": "Clear search",
+        "ui.dismissNotification": "Dismiss notification",
+        "ui.notifications": "Notifications",
+        "ui.loading": "Loading",
+        "ui.optional": "optional",
+        "ui.required": "Required",
+        "ui.search": "Search",
+        "ui.selectPlaceholder": "Select",
+        "ui.multiSelectPlaceholder": "Any",
+        "ui.noResults": "No results",
+        "ui.selected": "Selected",
+        "ui.noneSelected": "None selected",
+        "ui.done": "Done",
+        "ui.decrease": "Decrease",
+        "ui.increase": "Increase",
+        "ui.quantity": "Quantity",
+        "ui.minimum": "Minimum",
+        "ui.maximum": "Maximum",
+        "ui.to": "to",
+        "ui.opensInNewTab": "(opens in a new tab)",
+        "ui.previous": "Previous slide",
+        "ui.next": "Next slide",
+        "ui.pause": "Pause",
+        "ui.play": "Play",
+        "ui.slides": "Slides",
+        "ui.slideInstructions": "Use the left and right arrow keys to move between slides. Press Tab to move within the current slide.",
+        "ui.closeLightbox": "Close image viewer",
+        "ui.previousImage": "Previous image",
+        "ui.nextImage": "Next image",
+        "ui.lightboxImages": "Images",
+        "ui.soldOut": "Sold out",
+        "ui.newBadge": "New",
+        "ui.quickAddLabel": "Quick add",
+        "ui.loadingProduct": "Loading product",
+        "ui.noImage": "No image",
+        "ui.noImageAvailable": "No image available",
+        "ui.stockistSite": " (stockist site)",
+        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.salePrice": "Sale price",
+        "ui.regularPrice": "Regular price",
+        "ui.from": "From",
+        "ui.yourPrice": "Your price",
+        "ui.listPrice": "List price",
+        "ui.updatingPrice": "Updating price",
+        "ui.updatingStock": "Updating stock",
+        "ui.noReviews": "No reviews yet",
+        "ui.searchTheShop": "Search the shop",
+        "ui.searchSuggestions": "Search suggestions",
+        "ui.searchProducts": "Products",
+        "ui.searchCollections": "Collections",
+        "ui.searchJournal": "Journal and help",
+        "ui.searchAdvice": "Check the spelling, or try one of these.",
+        "ui.recentSearches": "Recent searches",
+        "ui.popularSearches": "Popular searches",
+        "ui.clearRecent": "Clear recent searches",
+        "ui.searchLoading": "Searching…",
+        "ui.shortcutHint": "Press / to search",
+        "ui.searchMoveHint": "to move",
+        "ui.searchOpenHint": "to open",
+        "ui.searchEscHint": "to clear or close",
+        "ui.error": "Error",
+        "ui.tryAgain": "Try again",
+        "ui.learnMore": "Learn more",
+        "ui.breadcrumbLabel": "Breadcrumb",
+        "ui.pagination": "Pagination",
+        "ui.previousPage": "Previous page",
+        "ui.nextPage": "Next page",
+        "ui.loadMore": "Show more",
+        "ui.filterPanelTitle": "Filters",
+        "ui.filterPanelLabel": "Product filters",
+        "ui.filterPanelClearAll": "Clear all",
+        "ui.filterPanelApplied": "Active filters",
+        "ui.filterPanelShowFewer": "Show fewer",
+        "ui.filterPanelNoneAvailable": ", none available",
+        "ui.filterPanelSizeGuide": "Size guide",
+        "ui.filterPanelMin": "Min",
+        "ui.filterPanelMax": "Max",
+        "ui.filterPanelOrMore": " or more",
+        "ui.filterPanelShowProducts": "Show products",
+        "ui.currencyPickerLabel": "Currency",
+        "room.from": "From",
+        "room.night": "per night",
+        "room.open": "See the room",
+        "room.about": "About the room",
+        "facts.heading": "Good to know",
+        "contact.heading": "Phone and email",
+        "editor.picture": "Choose a picture",
+        "editor.heading": "Write a heading",
+        "editor.rooms": "No rooms yet",
+        "editor.roomsHelp": "Make a page for a room and put the Room block on it.",
+        "editor.places": "No places yet",
+        "editor.placesHelp": "Make a page about the area and put the Places block on it.",
+        "editor.hours": "No hours yet",
+        "editor.hoursHelp": "Put the Hours block on a page and write the hours there.",
+        "editor.items": "Add a line"
+      },
+      "is-IS": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Síða fannst ekki",
+        "notFound.body": "Síðan sem þú leitar að er ekki til eða hefur verið færð.",
+        "notFound.back": "Til baka á forsíðu",
+        "loading": "Hleð…",
+        "error": "Eitthvað fór úrskeiðis",
+        "nav.skipToContent": "Beint í efni",
+        "nav.open": "Valmynd",
+        "nav.close": "Loka",
+        "breadcrumbs.home": "Heim",
+        "footer.nav": "Fótur",
+        "header.primary": "Aðalvalmynd",
+        "header.language": "Tungumál",
+        "header.ownName": "Íslenska",
+        "form.headingHintLabel": "Bættu við fyrirsögn",
+        "form.formHintLabel": "Veldu eyðublað",
+        "form.formHintHelp": "Settu lykil eyðublaðsins af eyðublaðasíðunni, til dæmis \"contact\".",
+        "form.submit": "Senda",
+        "form.submitting": "Sendi…",
+        "form.selectPlaceholder": "Veldu valkost",
+        "form.loading": "Hleð eyðublaðinu…",
+        "form.loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
+        "form.required": "Fylltu út reitinn „{field}“",
+        "form.requiredCheckbox": "Hakaðu í reitinn: {field}",
+        "form.invalidEmail": "Sláðu inn fullt netfang, eins og nafn{'@'}example.is",
+        "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
+        "form.invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
+        "form.tooShort": "Notaðu að minnsta kosti {min} stafi.",
+        "form.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "form.invalidFormat": "Athugaðu snið svarsins.",
+        "form.invalidForm": "Athugaðu svörin og reyndu aftur.",
+        "form.rateLimited": "Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.",
+        "form.tooLarge": "Þetta er meira en við getum tekið við. Styttu svörin.",
+        "form.unavailable": "Ekki tókst að senda þetta núna. Reyndu aftur eftir smá stund.",
+        "form.unsupported": "Þetta eyðublað er ekki tengt ennþá.",
+        "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "form.successTitle": "Takk fyrir",
+        "form.successTitlePending": "Kíktu í pósthólfið",
+        "form.sendAnother": "Senda aðra fyrirspurn",
+        "form.richTextTableLabel": "Tafla",
+        "richTextBlock.headingHintLabel": "Bættu við fyrirsögn",
+        "richTextBlock.headingHintHelp": "Valfrjálst",
+        "richTextBlock.bodyHintLabel": "Byrjaðu að skrifa",
+        "richTextBlock.bodyHintHelp": "Sláðu inn skástrik (/) til að fá fyrirsagnir, lista, tilvitnanir og tengla.",
+        "richTextBlock.richTextTableLabel": "Tafla",
+        "ui.clear": "Hreinsa",
+        "ui.close": "Loka",
+        "ui.closeSearch": "Loka leit",
+        "ui.cancel": "Hætta við",
+        "ui.clearSearch": "Hreinsa leit",
+        "ui.dismissNotification": "Loka tilkynningu",
+        "ui.notifications": "Tilkynningar",
+        "ui.loading": "Hleð",
+        "ui.optional": "valfrjálst",
+        "ui.required": "Nauðsynlegt",
+        "ui.search": "Leita",
+        "ui.selectPlaceholder": "Velja",
+        "ui.multiSelectPlaceholder": "Allt",
+        "ui.noResults": "Engar niðurstöður",
+        "ui.selected": "Valið",
+        "ui.noneSelected": "Ekkert valið",
+        "ui.done": "Lokið",
+        "ui.decrease": "Minnka",
+        "ui.increase": "Auka",
+        "ui.quantity": "Magn",
+        "ui.minimum": "Lágmark",
+        "ui.maximum": "Hámark",
+        "ui.to": "til",
+        "ui.opensInNewTab": "(opnast í nýjum flipa)",
+        "ui.previous": "Fyrri skyggna",
+        "ui.next": "Næsta skyggna",
+        "ui.pause": "Hlé",
+        "ui.play": "Spila",
+        "ui.slides": "Skyggnur",
+        "ui.slideInstructions": "Notaðu vinstri og hægri örvatakka til að fara á milli skyggna. Ýttu á Tab til að fara innan núverandi skyggnu.",
+        "ui.closeLightbox": "Loka myndaskoðara",
+        "ui.previousImage": "Fyrri mynd",
+        "ui.nextImage": "Næsta mynd",
+        "ui.lightboxImages": "Myndir",
+        "ui.soldOut": "Uppselt",
+        "ui.newBadge": "Nýtt",
+        "ui.quickAddLabel": "Setja í körfu",
+        "ui.loadingProduct": "Hleð vöru",
+        "ui.noImage": "Engin mynd",
+        "ui.noImageAvailable": "Engin mynd í boði",
+        "ui.stockistSite": " (síða söluaðila)",
+        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.salePrice": "Tilboðsverð",
+        "ui.regularPrice": "Fullt verð",
+        "ui.from": "Frá",
+        "ui.yourPrice": "Þitt verð",
+        "ui.listPrice": "Listaverð",
+        "ui.updatingPrice": "Uppfæri verð",
+        "ui.updatingStock": "Uppfæri lagerstöðu",
+        "ui.noReviews": "Engar umsagnir enn",
+        "ui.searchTheShop": "Leitaðu í búðinni",
+        "ui.searchSuggestions": "Leitartillögur",
+        "ui.searchProducts": "Vörur",
+        "ui.searchCollections": "Vöruflokkar",
+        "ui.searchJournal": "Greinar og hjálp",
+        "ui.searchAdvice": "Athugaðu stafsetninguna eða prófaðu eitt af þessu.",
+        "ui.recentSearches": "Nýlegar leitir",
+        "ui.popularSearches": "Vinsælar leitir",
+        "ui.clearRecent": "Hreinsa nýlegar leitir",
+        "ui.searchLoading": "Leita…",
+        "ui.shortcutHint": "Ýttu á / til að leita",
+        "ui.searchMoveHint": "til að fara á milli",
+        "ui.searchOpenHint": "til að opna",
+        "ui.searchEscHint": "til að hreinsa eða loka",
+        "ui.error": "Villa",
+        "ui.tryAgain": "Reyna aftur",
+        "ui.learnMore": "Skoða nánar",
+        "ui.breadcrumbLabel": "Leiðarslóð",
+        "ui.pagination": "Síðuskipting",
+        "ui.previousPage": "Fyrri síða",
+        "ui.nextPage": "Næsta síða",
+        "ui.loadMore": "Hlaða meira",
+        "ui.filterPanelTitle": "Síur",
+        "ui.filterPanelLabel": "Vörusíur",
+        "ui.filterPanelClearAll": "Hreinsa allt",
+        "ui.filterPanelApplied": "Valdar síur",
+        "ui.filterPanelShowFewer": "Sýna færri",
+        "ui.filterPanelNoneAvailable": ", ekkert til",
+        "ui.filterPanelSizeGuide": "Stærðartafla",
+        "ui.filterPanelMin": "Lágm.",
+        "ui.filterPanelMax": "Hám.",
+        "ui.filterPanelOrMore": " eða meira",
+        "ui.filterPanelShowProducts": "Sýna vörur",
+        "ui.currencyPickerLabel": "Gjaldmiðill",
+        "room.from": "Frá",
+        "room.night": "nóttin",
+        "room.open": "Skoða herbergið",
+        "room.about": "Um herbergið",
+        "facts.heading": "Gott að vita",
+        "contact.heading": "Sími og netfang",
+        "editor.picture": "Veldu mynd",
+        "editor.heading": "Skrifaðu fyrirsögn",
+        "editor.rooms": "Engin herbergi enn",
+        "editor.roomsHelp": "Búðu til síðu fyrir herbergi og settu blokkina „Room“ á hana.",
+        "editor.places": "Engir staðir enn",
+        "editor.placesHelp": "Búðu til síðu um nágrennið og settu blokkina „Places“ á hana.",
+        "editor.hours": "Engir tímar enn",
+        "editor.hoursHelp": "Settu blokkina „Hours“ á síðu og skráðu tímana þar.",
+        "editor.items": "Bættu við línu"
+      }
+    }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
+  }
+}

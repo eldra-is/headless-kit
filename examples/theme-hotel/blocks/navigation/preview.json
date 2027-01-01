@@ -1,0 +1,28 @@
+{
+  "links": [
+    {
+      "kind": "url",
+      "url": "/herbergi",
+      "label": "Rooms"
+    },
+    {
+      "kind": "url",
+      "url": "/matur",
+      "label": "Food"
+    },
+    {
+      "kind": "url",
+      "url": "/nagrennid",
+      "label": "Nearby"
+    },
+    {
+      "kind": "url",
+      "url": "/hafa-samband",
+      "label": "Contact"
+    }
+  ],
+  "cta": {
+    "kind": "url",
+    "url": "/spyrja"
+  }
+}

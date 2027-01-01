@@ -1,0 +1,65 @@
+{
+  "apiId": "places",
+  "name": "Places",
+  "description": "Places to see, each with a picture and how far it is.",
+  "icon": "map-2",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "items",
+      "name": "Places",
+      "type": "list",
+      "helpText": "Eight at most. The front page shows the first three.",
+      "metadata": {
+        "item": {
+          "fieldId": "place",
+          "name": "Place",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 32
+                }
+              },
+              {
+                "fieldId": "distance",
+                "name": "How far",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 32
+                }
+              },
+              {
+                "fieldId": "text",
+                "name": "Text",
+                "type": "text",
+                "localized": true,
+                "validators": {
+                  "maxLength": 140
+                }
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "page": {
+    "slug": "nagrennid"
+  },
+  "title": "Nágrennið",
+  "publishedAt": "2026-12-01T10:05:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "nagrennid-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "page-intro",
+      "id": "nagrennid-page-intro",
+      "data": {
+        "heading": "Nearby",
+        "text": "Four places we recommend to our guests."
+      }
+    },
+    {
+      "apiId": "places",
+      "id": "nagrennid-places",
+      "data": {
+        "items": [
+          {
+            "name": "The glacier lagoon",
+            "distance": "35 min drive",
+            "text": "The icebergs drift slowly out to sea. It is calmest early in the morning.",
+            "picture": {
+              "assetId": "demo-lagoon",
+              "url": "/images/lagoon.webp",
+              "altText": "Icebergs on a calm glacier lagoon under a cloudy sky"
+            }
+          },
+          {
+            "name": "The waterfall in the gorge",
+            "distance": "50 min walk",
+            "text": "A marked path starts at the house. Wear good shoes.",
+            "picture": {
+              "assetId": "demo-waterfall",
+              "url": "/images/waterfall.webp",
+              "altText": "A waterfall in three streams and a stony river below"
+            }
+          },
+          {
+            "name": "The warm river",
+            "distance": "25 min drive",
+            "text": "Bring swimwear, we lend towels.",
+            "picture": {
+              "assetId": "demo-spring",
+              "url": "/images/spring.webp",
+              "altText": "Steam rises from a warm river in a grassy valley"
+            }
+          },
+          {
+            "name": "The horses next door",
+            "distance": "5 min drive",
+            "text": "Short and long rides from May into September.",
+            "picture": {
+              "assetId": "demo-horses",
+              "url": "/images/horses.webp",
+              "altText": "Horses grazing by a river, snowy mountains in the evening sun"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "nagrennid-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "nagrennid-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}
