@@ -77,7 +77,8 @@ The default look needs no stylesheet: it is what `main.css` and `tokens.json` al
 
 - **A colour or a container width** goes in `looks.json`, under `tokens`. The order is the theme's value,
   then the look's, then the merchant's own. So a colour the merchant chose stays when they change the
-  look. A colour written in the stylesheet instead would win over theirs.
+  look. A colour written in the stylesheet instead would win over theirs, so use
+  variables there, `var(--eldra-color-surface)`, and no colour as a fallback either.
 - **Everything else** goes in the stylesheet: type sizes, spacing, columns, the header's place, which of the
   theme's colours a panel uses.
 
@@ -121,7 +122,8 @@ change of look reaches the live site with the next rebuild, like a change of col
 
 Contrast, narrow screens and large text break in one look at a time. Test each of them in every look. For the
 themes in the kit's own repository `pnpm check-themes <id>` does it: see
-[Starter kit](../starter-kit.md#a-theme-with-two-looks).
+[Starter kit](../starter-kit.md#a-theme-with-two-looks). No tool measures the contrast of text over a picture:
+look at it yourself, in each look.
 
 ## More
 

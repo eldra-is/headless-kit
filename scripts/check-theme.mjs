@@ -101,6 +101,7 @@ for (const id of ids) {
     results.push({ id, gate, passed: status === 0 });
     console.log(`${status === 0 ? 'ok    ' : 'FAILED'} ${id}: ${gate} (${seconds} s)`);
     if (status !== 0) console.log(`${stdout}\n${stderr}`);
+    else for (const note of stdout.match(/^note: .*$/gm) ?? []) console.log(`  ${note}`);
   }
   rmSync(work, { recursive: true, force: true });
 }

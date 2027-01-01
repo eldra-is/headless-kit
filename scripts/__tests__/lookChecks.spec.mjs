@@ -5,11 +5,42 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkLooks } from '../lib/lookChecks.mjs';
 import { STARTER } from '../lib/themes.mjs';
 
+const LONG = 'A sentence that is longer than its box';
+/** What some stories have beside the words of them all. */
+const MORE = {
+  child: `<div class="card"><p>${LONG}<br>second line</p></div>`,
+  narrow:
+    '<div style="overflow:hidden;width:100%"><p style="white-space:nowrap">Words on one line that is longer than a phone is wide</p></div>',
+  lost: `<p class="short">${LONG} 1</p><p class="clamp">${LONG} 2</p>`,
+  meant: [
+    `<a href="/a" class="short" style="display:block">${LONG} 1</a>`,
+    `<article><p class="clamp">${LONG} 2</p><a href="/b">Read it</a></article>`,
+    `<p class="short" title="${LONG} 3">${LONG} 3</p>`,
+    `<p class="short">${LONG} 4</p><p>${LONG} 4</p>`,
+    `<button aria-expanded="false" aria-controls="more">More</button><p class="clamp" id="more">${LONG} 5</p>`,
+    `<span class="unseen">${LONG} 6</span>`,
+    `<div style="overflow:hidden;width:90px"><div class="scroller" tabindex="0"><p>${LONG} 7<br>2<br>3<br>${LONG} 9</p></div></div>`,
+    '<div class="track"><div role="group" aria-roledescription="slide">One</div><div role="group" aria-roledescription="slide"><p>Words of the second slide</p></div></div>',
+    '<p class="tight">Agjy</p>',
+    `<div role="combobox" aria-expanded="false" aria-controls="none" aria-label="Sort" tabindex="0"><p class="short">${LONG} 8</p></div>`,
+    `<a href="/c" class="unseen" style="padding:12px;clip-path:inset(50%)">Skip it</a>`,
+  ].join(''),
+  gradient: '<p class="picture">Words over a picture</p>',
+};
+
 /** A built Storybook of one file, whose stories are drawn in the look the address asks for. */
 const PAGE = `<!doctype html><html lang="en"><head><title>Story</title><style>
 body { margin: 0; background: #fff; color: #222; font-family: sans-serif }
 .label { overflow: hidden; height: 1.5em; width: 12em }
-.clamped { overflow: hidden; height: 20px; font-size: 1rem }
+.card { overflow: hidden; height: 24px }
+.short { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; width: 60px }
+.clamp { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; width: 200px }
+.unseen { position: absolute; overflow: hidden; width: 1px; height: 1px; white-space: nowrap }
+.track { overflow: hidden; display: flex; width: 200px }
+.track > * { flex: 0 0 150px }
+.scroller { overflow: auto; height: 30px; width: 90px; white-space: nowrap }
+.tight { overflow: hidden; font-size: 40px; line-height: .8 }
+.picture { background: linear-gradient(#000, #fff); color: #777 }
 [data-eldra-look='calm'] .faint p { color: #ccc }
 [data-eldra-look='calm'] .wide p { width: 400px }
 [data-eldra-look='calm'] .fixed .label { height: 24px }
@@ -18,7 +49,7 @@ const query = new URLSearchParams(location.search);
 document.documentElement.dataset.eldraLook = query.get('globals').replace('look:', '');
 document.querySelector('#storybook-root').innerHTML =
   '<main class="' + query.get('id') + '"><h1>Title</h1><p>Some words</p>' +
-  '<div class="label">A label</div><div class="clamped">Words that<br>are cut always</div></main>';
+  '<div class="label">A label</div>' + (${JSON.stringify(MORE)}[query.get('id')] ?? '') + '</main>';
 </script></body></html>`;
 
 let theme;
@@ -40,18 +71,52 @@ const looks = (value) => writeFileSync(join(theme, 'looks.json'), JSON.stringify
 
 describe('checkLooks', () => {
   it('has nothing to check in a theme without looks', async () => {
-    expect(await checkLooks(theme)).toEqual({ looks: [], stories: 0, wrong: [] });
+    expect(await checkLooks(theme)).toEqual({ looks: [], stories: 0, wrong: [], notes: [] });
   });
 
   it('finds what one look alone breaks: contrast, a page too wide, text that is cut', async () => {
     looks({ default: 'bold', looks: [{ id: 'bold' }, { id: 'calm' }] });
     stories('good', 'faint', 'wide', 'fixed');
     const { wrong, ...checked } = await checkLooks(theme);
-    expect(checked).toEqual({ looks: ['bold', 'calm'], stories: 4 });
+    expect(checked).toEqual({ looks: ['bold', 'calm'], stories: 4, notes: [] });
     expect(wrong).toEqual([
       expect.stringMatching(/^faint in calm: axe color-contrast/),
       expect.stringMatching(/^fixed in calm: 200% text cuts “A label”/),
       expect.stringMatching(/^wide in calm: 320 px: the page scrolls sideways, 400 px in 320/),
     ]);
   }, 60_000);
+
+  it('finds a text that an element around it cuts, as it is and at 320 px', async () => {
+    stories('child', 'narrow');
+    const { wrong } = await checkLooks(theme);
+    expect(wrong.filter((line) => line.includes('in calm'))).toEqual([
+      `child in calm: cuts “${LONG}”`,
+      'child in calm: cuts “second line”',
+      'narrow in calm: 320 px cuts “Words on one line that is longer than a phone is wide”',
+    ]);
+  }, 60_000);
+
+  it('lets a text be shortened only where the whole of it can be reached', async () => {
+    stories('lost', 'meant');
+    const { wrong } = await checkLooks(theme);
+    expect(wrong.filter((line) => line.includes('in calm'))).toEqual([
+      `lost in calm: cuts “${LONG} 1”`,
+      `lost in calm: cuts “${LONG} 2”`,
+    ]);
+  }, 60_000);
+
+  it('notes the contrast nothing can measure, per look', async () => {
+    stories('gradient');
+    const { wrong, notes } = await checkLooks(theme);
+    expect(wrong).toEqual([]);
+    expect(notes).toEqual([
+      'bold: over a gradient: “Words over a picture”, in gradient',
+      'calm: over a gradient: “Words over a picture”, in gradient',
+    ]);
+  }, 60_000);
+
+  it('refuses a theme with looks whose Storybook is empty', async () => {
+    stories();
+    await expect(checkLooks(theme)).rejects.toThrow('has no stories');
+  });
 });
