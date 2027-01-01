@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.25](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.24...sdk-v0.5.25) (2027-01-01)
+
+
+### Features
+
+* date fields, sold out on cards, gift cards in the cart and the other gaps the site designs found (WS-2673) ([#350](https://github.com/eldra-is/headless-kit/issues/350)) ([e273e16](https://github.com/eldra-is/headless-kit/commit/e273e16c73e08e08e706a2fbe5b54a8122f53ed5))
+
+
+### Bug Fixes
+
+* the first press on a form's button is never lost, and nine starter bugs (WS-2669) ([#348](https://github.com/eldra-is/headless-kit/issues/348)) ([811c7d4](https://github.com/eldra-is/headless-kit/commit/811c7d48b6fae11247f53478c9e8782eea548383))
+
 ## [0.5.24](https://github.com/eldra-is/headless-kit/compare/sdk-v0.5.23...sdk-v0.5.24) (2026-12-31)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.9](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.8...theme-core-v0.4.9) (2027-01-01)
+
+
+### Features
+
+* date fields, sold out on cards, gift cards in the cart and the other gaps the site designs found (WS-2673) ([#350](https://github.com/eldra-is/headless-kit/issues/350)) ([e273e16](https://github.com/eldra-is/headless-kit/commit/e273e16c73e08e08e706a2fbe5b54a8122f53ed5))
+* lists of published pages, sites without a shop, and room for more site templates (WS-2665) ([#344](https://github.com/eldra-is/headless-kit/issues/344)) ([2bd434b](https://github.com/eldra-is/headless-kit/commit/2bd434bf3775c18b4d4768de46b57c6fcc887f24))
+* **theme-core,theme-vue,vite-plugin-theme,theme-nuxt,theme-cli,ui:** WS-2675 a theme can have looks, and forms can be read on coloured sections ([#351](https://github.com/eldra-is/headless-kit/issues/351)) ([9ebd862](https://github.com/eldra-is/headless-kit/commit/9ebd8629bf7f2a62004f598e8d20034e289bc8dd))
+
 ## [0.4.8](https://github.com/eldra-is/headless-kit/compare/theme-core-v0.4.7...theme-core-v0.4.8) (2026-12-31)
 
 

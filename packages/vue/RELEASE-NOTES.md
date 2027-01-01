@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.37](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.36...vue-v0.1.37) (2027-01-01)
+
+
+### Features
+
+* date fields, sold out on cards, gift cards in the cart and the other gaps the site designs found (WS-2673) ([#350](https://github.com/eldra-is/headless-kit/issues/350)) ([e273e16](https://github.com/eldra-is/headless-kit/commit/e273e16c73e08e08e706a2fbe5b54a8122f53ed5))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/rich-text bumped to 0.1.4
+    * @eldrajs/sdk bumped to 0.5.25
+
 ## [0.1.36](https://github.com/eldra-is/headless-kit/compare/vue-v0.1.35...vue-v0.1.36) (2026-12-31)
 
 
