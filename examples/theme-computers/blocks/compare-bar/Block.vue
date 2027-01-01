@@ -111,7 +111,7 @@ function beginAgain(event: MouseEvent): void {
             <Button
               type="button"
               variant="link"
-              class="text-background mid:mr-1 min-h-11 px-2"
+              class="bar-clear text-background mid:mr-1 min-h-11 px-2"
               @click="isOther ? dismiss() : clearAll($event)"
               >{{ isOther ? t('compare.cancel') : t('compare.clear') }}</Button
             >
@@ -119,7 +119,7 @@ function beginAgain(event: MouseEvent): void {
               v-if="isOther"
               type="button"
               variant="primary"
-              class="mid:w-auto underline-hover w-full px-7 font-bold"
+              class="go mid:w-auto underline-hover w-full px-7 font-bold"
               @click="beginAgain"
               >{{ t('compare.startOver') }}</Button
             >
@@ -130,7 +130,7 @@ function beginAgain(event: MouseEvent): void {
               :href="canCompare ? compareHref(handles) : undefined"
               :as="canCompare ? EldraRouterLink : undefined"
               :aria-disabled="canCompare ? undefined : 'true'"
-              class="mid:w-auto underline-hover w-full px-7 font-bold"
+              class="go mid:w-auto underline-hover w-full px-7 font-bold"
               >{{ authorText(data.buttonLabel) || t('compare.add') }}</Button
             >
           </section>

@@ -137,7 +137,7 @@ const ROW_PRICE = { current: 'font-body text-base font-semibold text-text' };
       <span>{{ withVat ? t('cart.withVat') : t('cart.total') }}</span>
       <Price
         :amount="money.minor(totals.total)"
-        :classes="{ current: 'text-amount text-text text-[2rem]' }"
+        :classes="{ current: 'cart-total text-amount text-text text-[2rem]' }"
       />
     </div>
     <dl v-if="totals && giftCards.length > 0" class="border-border grid gap-2.5 border-t pt-[18px]">

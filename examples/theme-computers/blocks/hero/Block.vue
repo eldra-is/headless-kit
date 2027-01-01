@@ -188,6 +188,7 @@ const picture = computed(() => {
   order: 2;
   max-width: 24rem;
   margin-top: 0.75rem;
+  color: var(--hero-muted);
   padding-inline: var(--hero-pad-small);
   font-size: 1.1875rem;
   line-height: 1.45;
@@ -231,8 +232,8 @@ const picture = computed(() => {
 }
 .hero-button-second {
   background: transparent;
-  box-shadow: inset 0 0 0 2px currentcolor;
-  color: inherit;
+  box-shadow: inset 0 0 0 var(--hero-second-line);
+  color: var(--hero-second-ink);
 }
 
 .hero-sides {

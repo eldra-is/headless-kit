@@ -6,6 +6,8 @@
 @import '@eldrajs/ui/components.css';
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
+/* The second look: every rule in it is under `html[data-eldra-look='calm']`. */
+@import './looks/calm.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
@@ -176,11 +178,15 @@ dialog [data-part='close'] svg {
   /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  --price-ink: var(--color-text);
   /* The opening banner (`blocks/hero`). */
   --hero-ground: var(--color-primary);
   --hero-ink: var(--color-primary-contrast);
   --hero-button: var(--color-primary-contrast);
   --hero-button-ink: var(--color-primary);
+  --hero-muted: inherit;
+  --hero-second-ink: inherit;
+  --hero-second-line: 2px currentcolor;
   --hero-side-ground: var(--color-surface);
   --hero-side-muted: var(--color-muted);
   --hero-side-filter: none;

@@ -77,7 +77,7 @@ const MORE = 'link-strong min-h-9 items-center';
     v-if="tiles.length > 0 && heading"
     :background="isBand ? 'surface' : 'none'"
     :spacing="isBand ? 'none' : 'md'"
-    :class="isBand && 'mid:-mb-4 mid:py-18 -mb-2 py-12'"
+    :class="isBand && 'band mid:-mb-4 mid:py-18 -mb-2 py-12'"
   >
     <Container width="wide">
       <VisuallyHidden as="p" role="status">{{
@@ -86,12 +86,13 @@ const MORE = 'link-strong min-h-9 items-center';
       <Carousel
         :ariaLabel="heading"
         :per-view="{ base: 1.8, md: 2.6, lg: 4.3 }"
-        class="mid:gap-7 gap-5"
+        class="product-row mid:gap-7 gap-5"
         :classes="{
           header: 'gap-4',
           track:
             '[--eldra-carousel-bleed:var(--eldra-gutter-mobile)] ' +
-            'mid:[--eldra-carousel-bleed:var(--eldra-gutter-desktop)] ' +
+            '@tablet:[--eldra-carousel-bleed:var(--eldra-gutter-tablet)] ' +
+            '@content:[--eldra-carousel-bleed:var(--eldra-gutter-desktop)] ' +
             'tiny:[--eldra-carousel-per-view-base:1.35]!',
         }"
       >

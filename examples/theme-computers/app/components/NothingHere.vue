@@ -10,7 +10,7 @@ const menu = useShopMenu();
 </script>
 
 <template>
-  <div class="grid justify-items-start gap-[22px]">
+  <div class="grid grid-cols-1 justify-items-start gap-[22px]">
     <p class="mid:text-xl max-w-[30em] text-lg">{{ text }}</p>
     <slot />
     <nav v-if="menu.length > 0" :aria-label="t('nav.categories')" class="mt-8 w-full">

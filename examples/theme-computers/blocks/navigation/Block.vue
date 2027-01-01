@@ -120,7 +120,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         variant="primary"
         data-menu
         :aria-expanded="panelOpen ? 'true' : 'false'"
-        class="bg-text text-background hover:bg-text mid:inline-flex underline-hover hidden justify-self-start px-[22px] font-semibold"
+        class="menu-button bg-text text-background hover:bg-text mid:inline-flex underline-hover hidden justify-self-start px-[22px] font-semibold"
         :class="searching && 'hidden!'"
         @click="toggleMenu"
       >

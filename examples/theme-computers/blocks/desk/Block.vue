@@ -131,7 +131,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
     :labelled-by="headingId"
     class="pb-[var(--eldra-section-md)]"
   >
-    <Container width="wide">
+    <Container width="wide" class="desk-room">
       <EditorPlaceholder
         v-if="editing && !isSetUp && !pending"
         class="mb-4"
@@ -146,11 +146,11 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
       />
       <div
         data-section="primary"
-        class="bg-primary text-primary-contrast mid:mx-0 wide:grid wide:grid-cols-[332px_minmax(0,1fr)] wide:grid-rows-[auto_1fr_auto] -mx-1 flex flex-col overflow-hidden rounded-xl"
+        class="desk bg-primary text-primary-contrast mid:mx-0 wide:grid wide:grid-cols-[332px_minmax(0,1fr)] wide:grid-rows-[auto_1fr_auto] -mx-1 flex flex-col overflow-hidden rounded-xl"
       >
         <h1
           :id="headingId"
-          class="text-poster wide:-mr-10 wide:max-w-none wide:pt-10 wide:pl-11 mid:px-7 mid:pt-8 wide:pr-0 max-w-full px-5 pt-7 break-words"
+          class="desk-heading text-poster wide:-mr-10 wide:max-w-none wide:pt-10 wide:pl-11 mid:px-7 mid:pt-8 wide:pr-0 max-w-full px-5 pt-7 break-words"
         >
           {{ authorText(data.heading) || t('desk.heading') }}
         </h1>
@@ -158,7 +158,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
         <template v-if="isSetUp">
           <ul
             :aria-label="t('desk.shelf')"
-            class="mid:gap-2 mid:p-5 wide:grid-cols-8 tiny:grid-cols-2 wide:col-span-2 wide:row-start-3 order-2 grid w-full grid-cols-4 gap-1.5 px-2.5 pt-3.5"
+            class="shelves mid:gap-2 mid:p-5 wide:grid-cols-8 tiny:grid-cols-2 wide:col-span-2 wide:row-start-3 order-2 grid w-full grid-cols-4 gap-1.5 px-2.5 pt-3.5"
           >
             <li v-for="product in products" :key="product.handle">
               <Button
@@ -179,14 +179,14 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
                   v-if="product.picture"
                   :src="product.picture"
                   alt=""
-                  class="mid:h-[62px] mid:w-[66px] mb-1.5 h-12 w-[50px] object-contain"
+                  class="shelf-picture mid:h-[62px] mid:w-[66px] mb-1.5 h-12 w-[50px] object-contain"
                 />
                 <span
-                  class="line-clamp-2 max-w-full [overflow-wrap:anywhere] whitespace-normal decoration-2 underline-offset-[3px]"
+                  class="shelf-name line-clamp-2 max-w-full [overflow-wrap:anywhere] whitespace-normal decoration-2 underline-offset-[3px]"
                   :class="!product.soldOut && 'group-hover:underline'"
                   >{{ product.label }}</span
                 >
-                <span class="font-heading mid:text-base text-sm font-bold"
+                <span class="shelf-price font-heading mid:text-base text-sm font-bold"
                   ><span class="sr-only">{{ ' ' }}</span
                   >{{
                     product.soldOut
@@ -197,7 +197,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
                 <span
                   v-if="!product.soldOut"
                   aria-hidden="true"
-                  class="mid:top-2 mid:right-2 mid:size-[22px] absolute top-[5px] right-[5px] flex size-5 items-center justify-center rounded-full p-[3px] noscript:hidden [&_svg]:size-full [&_svg]:stroke-3"
+                  class="shelf-mark mid:top-2 mid:right-2 mid:size-[22px] absolute top-[5px] right-[5px] flex size-5 items-center justify-center rounded-full p-[3px] noscript:hidden [&_svg]:size-full [&_svg]:stroke-3"
                   :class="
                     isOn(product)
                       ? 'bg-primary text-primary-contrast'
@@ -210,7 +210,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
           </ul>
 
           <div
-            class="wide:col-start-1 wide:row-start-2 wide:block wide:self-end wide:pr-0 wide:pb-5 wide:pl-11 mid:flex mid:items-end mid:justify-between mid:px-7 mid:pb-7 order-3 px-5 pt-[18px] pb-5"
+            class="desk-sum wide:col-start-1 wide:row-start-2 wide:block wide:self-end wide:pr-0 wide:pb-5 wide:pl-11 mid:flex mid:items-end mid:justify-between mid:px-7 mid:pb-7 order-3 px-5 pt-[18px] pb-5"
           >
             <p aria-live="polite" class="text-[1.0625rem] leading-[1.3] font-medium">
               {{ total.count === 0 ? t('desk.empty') : countOf(total.count)
@@ -231,7 +231,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
               :href="browse.href"
               :as="browse.as"
               variant="primary"
-              class="mid:w-auto wide:mt-4 mt-3.5 hidden w-full px-7 font-bold noscript:inline-flex"
+              class="go mid:w-auto wide:mt-4 mt-3.5 hidden w-full px-7 font-bold noscript:inline-flex"
               >{{ browseLabel }}</Button
             >
           </div>
@@ -265,14 +265,14 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
             />
           </div>
           <div
-            class="wide:col-start-1 wide:row-start-2 wide:self-end wide:pb-11 wide:pl-11 wide:pr-0 mid:px-7 mid:pb-7 px-5 pt-4 pb-5"
+            class="desk-sum wide:col-start-1 wide:row-start-2 wide:self-end wide:pb-11 wide:pl-11 wide:pr-0 mid:px-7 mid:pb-7 px-5 pt-4 pb-5"
           >
             <Button
               v-if="!pending"
               :href="browse.href"
               :as="browse.as"
               variant="primary"
-              class="mid:w-auto underline-hover w-full px-7 font-bold"
+              class="go mid:w-auto underline-hover w-full px-7 font-bold"
               >{{ browseLabel }}</Button
             >
           </div>

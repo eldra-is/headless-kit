@@ -47,10 +47,10 @@ const FRAME =
   '**:data-[part=frame]:h-full **:data-[part=frame]:bg-transparent **:data-[part=placeholder]:hidden ' +
   '[&_img]:scale-none! [&_img]:object-contain [&_img]:p-[18px] mid:[&_img]:p-[30px]';
 const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
-  media: `${FRAME} ${props.onSurface ? 'bg-background' : 'bg-surface'}`,
+  media: `product-photo ${FRAME} ${props.onSurface ? 'bg-background' : 'bg-surface'}`,
   badges: 'left-2.5 top-2.5 mid:left-3.5 mid:top-3.5',
   saleBadge:
-    'border-0 bg-primary text-primary-contrast font-heading rounded-full px-[11px] py-[7px] text-[0.9375rem] leading-none font-bold',
+    'sale-badge border-0 bg-primary text-primary-contrast font-heading rounded-full px-[11px] py-[7px] text-[0.9375rem] leading-none font-bold',
   newBadge: 'hidden',
   soldOutBadge: 'rounded-full border-transparent bg-text text-background',
   body: 'mt-3 mid:mt-4 flex-none gap-0',
@@ -58,7 +58,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
   link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4 after:rounded-lg',
   vendor: 'order-1 mt-1 text-sm leading-normal tracking-normal mid:text-[0.9375rem]',
   price:
-    'order-2 mt-3 [&_[data-part=current]]:text-amount [&_[data-part=current]]:text-text! ' +
+    'order-2 mt-3 [&_[data-part=current]]:text-amount [&_[data-part=current]]:text-(--price-ink)! ' +
     '[&_[data-part=current]]:text-[1.4375rem] mid:[&_[data-part=current]]:text-[1.75rem] ' +
     '[&_[data-part=compareAt]]:text-[0.9375rem] [&_[data-part=compareAt]]:basis-full ' +
     'mid:[&_[data-part=compareAt]]:basis-auto mid:[&_[data-part=compareAt]]:ms-1.5 [&_[data-part=compareAt]]:normal-nums [&_[data-part=compareAt]]:font-medium',
@@ -66,7 +66,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
 </script>
 
 <template>
-  <div class="relative flex h-full flex-col items-start">
+  <div class="relative flex h-full flex-col items-start" :class="onSurface && 'on-band'">
     <ProductCard
       :product="product"
       ratio="1x1"
@@ -89,7 +89,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
     <span
       v-if="!product.featuredImage"
       aria-hidden="true"
-      class="font-heading mid:h-[272px] pointer-events-none absolute inset-x-0 top-0 flex h-[var(--photo,190px)] items-end p-[18px] text-xl leading-[1.2] font-bold"
+      class="product-photo font-heading mid:h-[272px] pointer-events-none absolute inset-x-0 top-0 flex h-[var(--photo,190px)] items-end p-[18px] text-xl leading-[1.2] font-bold"
       >{{ product.title }}</span
     >
     <Button

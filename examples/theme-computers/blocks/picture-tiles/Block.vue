@@ -29,7 +29,7 @@ const tiles = computed(() =>
   <Section v-if="tiles.length > 0" as="section" :aria-label="t('pictures.label')">
     <Container width="wide">
       <ul
-        class="mid:gap-4 grid grid-cols-1 gap-2.5"
+        class="pictures mid:gap-4 grid grid-cols-1 gap-2.5"
         :class="
           tiles.length === COUNT
             ? 'mid:grid-cols-[1.62fr_1fr] mid:grid-rows-[272px_272px]'
@@ -48,7 +48,7 @@ const tiles = computed(() =>
             :href="link.href"
             :as="link.as"
             class="underline-hover relative block h-full overflow-hidden rounded-lg"
-            :class="GROUNDS[index]"
+            :class="[GROUNDS[index], !picture?.url && 'without-picture']"
             :classes="{ label: 'block h-full' }"
           >
             <UiImage
@@ -62,7 +62,7 @@ const tiles = computed(() =>
               "
             />
             <span
-              class="bg-background text-text font-heading absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full font-bold"
+              class="picture-name bg-background text-text font-heading absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full font-bold"
               :class="
                 index === 0
                   ? 'mid:bottom-6 mid:left-6 mid:px-[30px] mid:py-[17px] mid:text-[1.75rem] px-[22px] py-3.5 text-[1.375rem] leading-[1.1]'

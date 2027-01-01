@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "computers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "themeId": "computers",
   "source": "../../examples/theme-computers",
   "ready": false,
@@ -10,8 +10,8 @@
     "en-US": "Gagnavík"
   },
   "description": {
-    "is-IS": "Tölvuverslun með stórum opnunarborða, og skrifborði sem raða má vörum á. Samanburður, síur, tæknilýsingar, leit, karfa og Mínar síður eru tilbúin.",
-    "en-US": "A computer store with a large opening banner, and a desk to set up with products. Comparison, filters, specifications, search, cart and accounts are ready."
+    "is-IS": "Tölvuverslun með stórum opnunarborða, og skrifborði sem raða má vörum á. Samanburður, síur, tæknilýsingar, leit, karfa og Mínar síður eru tilbúin. Tvö útlit, djarft og rólegt.",
+    "en-US": "A computer store with a large opening banner, and a desk to set up with products. Comparison, filters, specifications, search, cart and accounts are ready. Two looks, bold and calm."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],
@@ -20,7 +20,17 @@
     "pages": 0
   },
   "notes": {
-    "is-IS": "Fyrsta útgáfa.",
-    "en-US": "The first version."
-  }
+    "is-IS": "Rólegt útlit bættist við.",
+    "en-US": "A calm look was added."
+  },
+  "looks": [
+    {
+      "id": "bold",
+      "picture": "picture-bold.webp"
+    },
+    {
+      "id": "calm",
+      "picture": "picture-calm.webp"
+    }
+  ]
 }

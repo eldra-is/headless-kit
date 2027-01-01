@@ -47,7 +47,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
     :background="ground"
     spacing="none"
     class="mid:-mt-4 mid:pt-14! pt-10! pb-8"
-    :class="ground === 'none' && 'border-border border-t'"
+    :class="ground === 'none' && 'footer-plain border-border border-t'"
   >
     <Container width="wide">
       <div

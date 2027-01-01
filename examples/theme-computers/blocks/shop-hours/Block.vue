@@ -60,14 +60,18 @@ const shops = computed(() =>
         <li
           v-for="(shop, index) in shops"
           :key="index"
-          class="bg-surface mid:px-11 mid:py-10 grid content-start gap-[18px] rounded-xl px-6 py-7"
+          class="bg-surface mid:px-11 mid:py-10 grid grid-cols-1 content-start gap-[18px] rounded-xl px-6 py-7"
         >
           <div>
             <h2 class="text-h2">{{ shop.name }}</h2>
             <p v-if="shop.address">{{ shop.address }}</p>
           </div>
           <dl v-if="shop.hours.length > 0" class="grid gap-2.5 text-lg">
-            <div v-for="row in shop.hours" :key="row.days" class="flex justify-between gap-4">
+            <div
+              v-for="row in shop.hours"
+              :key="row.days"
+              class="flex flex-wrap justify-between gap-x-4"
+            >
               <dt>{{ row.days }}</dt>
               <dd class="font-semibold whitespace-nowrap">{{ row.time }}</dd>
             </div>
@@ -86,7 +90,7 @@ const shops = computed(() =>
       </ul>
       <div
         v-else
-        class="bg-surface mid:gap-8 mid:p-11 grid gap-6 rounded-xl px-6 py-7"
+        class="shops-short bg-surface mid:gap-8 mid:p-11 grid gap-6 rounded-xl px-6 py-7"
         :class="
           shops.length === 1
             ? 'mid:grid-cols-[1.1fr_2fr]'

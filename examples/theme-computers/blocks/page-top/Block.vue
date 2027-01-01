@@ -38,7 +38,7 @@ const pictures = computed(() =>
     <Container width="wide">
       <div
         data-section="primary"
-        class="bg-primary text-primary-contrast mid:mx-0 -mx-1 grid items-center overflow-hidden rounded-xl"
+        class="page-top bg-primary text-primary-contrast mid:mx-0 -mx-1 grid items-center overflow-hidden rounded-xl"
         :class="
           pictures.length > 0
             ? 'mid:min-h-[300px] mid:grid-cols-[1fr_1.25fr]'

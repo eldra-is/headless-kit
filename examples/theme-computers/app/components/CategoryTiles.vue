@@ -8,7 +8,9 @@ defineProps<{ tiles: readonly ShopCategory[] }>();
 </script>
 
 <template>
-  <ul class="mid:gap-4 tiny:grid-cols-2 wide:grid-cols-6 grid grid-cols-3 gap-x-2.5 gap-y-3">
+  <ul
+    class="category-tiles mid:gap-4 tiny:grid-cols-2 wide:grid-cols-6 grid grid-cols-3 gap-x-2.5 gap-y-3"
+  >
     <li v-for="({ link, picture }, index) in tiles" :key="index">
       <Link
         :href="link.href"
@@ -17,7 +19,9 @@ defineProps<{ tiles: readonly ShopCategory[] }>();
         :classes="{ label: 'block [overflow-wrap:anywhere]' }"
       >
         <template v-if="picture">
-          <span class="bg-surface mid:mb-3 relative mb-2 block aspect-square rounded-lg">
+          <span
+            class="category-photo bg-surface mid:mb-3 relative mb-2 block aspect-square rounded-lg"
+          >
             <UiImage
               :src="picture"
               alt=""
@@ -30,7 +34,7 @@ defineProps<{ tiles: readonly ShopCategory[] }>();
         </template>
         <span
           v-else
-          class="bg-surface mid:p-[18px] mid:text-2xl flex aspect-square items-end rounded-lg px-2 py-3 text-left text-sm leading-[1.1]"
+          class="category-words bg-surface mid:p-[18px] mid:text-2xl flex aspect-square items-end rounded-lg px-2 py-3 text-left text-sm leading-[1.1]"
           >{{ link.label }}</span
         >
       </Link>

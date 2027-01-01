@@ -113,7 +113,7 @@ const heart = useHeart(() => product.value);
 const buyRow = ref<HTMLElement | null>(null);
 const PRICE = {
   current:
-    'text-amount text-text text-[2.375rem] leading-none tracking-[-0.02em] mid:text-[3rem] mid:leading-none',
+    'product-price text-amount text-text text-[2.375rem] leading-none tracking-[-0.02em] mid:text-[3rem] mid:leading-none',
   compareAt: 'text-lg font-medium',
 };
 const OPTION = {
@@ -122,7 +122,7 @@ const OPTION = {
   options: 'gap-2',
   option: 'group',
   radio:
-    'min-h-13 rounded-full px-[18px] mid:px-[22px] group-has-checked:bg-text group-has-checked:border-text',
+    'option min-h-13 rounded-full px-[18px] mid:px-[22px] group-has-checked:bg-text group-has-checked:border-text',
   label: 'text-base font-semibold group-has-checked:text-background',
   soldOutLine: 'hidden',
 };
@@ -138,10 +138,10 @@ const OPTION = {
     >
       <Container width="wide" class="mid:pt-4 pt-2 pb-[var(--eldra-section-md)]">
         <div
-          class="wide:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] wide:gap-14 mid:gap-10 grid items-start gap-6"
+          class="wide:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] wide:gap-14 mid:gap-10 grid grid-cols-1 items-start gap-6"
         >
           <Gallery :images="product.images" :title="product.title" />
-          <div class="mid:gap-[22px] grid min-w-0 gap-5">
+          <div class="mid:gap-[22px] grid min-w-0 grid-cols-1 gap-5">
             <div>
               <p v-if="product.vendor" class="text-muted font-semibold">
                 <Link
@@ -153,7 +153,7 @@ const OPTION = {
               </p>
               <h1
                 :id="titleId"
-                class="mid:text-[3rem] text-[2.25rem] leading-none font-extrabold tracking-[-0.025em] break-words"
+                class="product-name mid:text-[3rem] text-[2.25rem] leading-none font-extrabold tracking-[-0.025em] break-words"
               >
                 {{ name }}
               </h1>
@@ -203,7 +203,10 @@ const OPTION = {
                 :classes="OPTION"
                 @update:model-value="choose(option.name, $event)"
               />
-              <div ref="buyRow" class="grid grid-cols-[minmax(0,1fr)_3.25rem] gap-2.5">
+              <div
+                ref="buyRow"
+                class="grid grid-cols-[minmax(0,1fr)_var(--eldra-control-height)] gap-2.5"
+              >
                 <Button
                   type="submit"
                   variant="primary"
