@@ -3,6 +3,7 @@ import {
   applyStructuredDataPolicy,
   buildBreadcrumbLd,
   buildItemListLd,
+  buildNewsArticleLd,
   buildOrganizationLd,
   buildProductLd,
   buildWebSiteLd,
@@ -21,6 +22,54 @@ const variant = (over: Partial<ProductLdVariant> = {}): ProductLdVariant => ({
 });
 
 const base = { url: 'https://shop.test/products/mug', name: 'Mug', currency: 'USD' };
+
+describe('buildNewsArticleLd', () => {
+  const article = { url: 'https://paper.test/storm', headline: 'The storm' };
+
+  it('says what the article is, who wrote it and who publishes it', () => {
+    expect(
+      buildNewsArticleLd({
+        ...article,
+        description: 'It came in the night.',
+        images: [null, 'https://media.test/storm'],
+        datePublished: '2027-01-02T08:00:00Z',
+        dateModified: '2027-01-02T09:00:00Z',
+        authors: [{ name: 'Anna' }, { name: ' ' }],
+        section: 'News',
+        publisher: { name: 'The Paper', logo: null, url: 'https://paper.test' },
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      mainEntityOfPage: 'https://paper.test/storm',
+      headline: 'The storm',
+      description: 'It came in the night.',
+      image: ['https://media.test/storm'],
+      datePublished: '2027-01-02T08:00:00Z',
+      dateModified: '2027-01-02T09:00:00Z',
+      author: [{ '@type': 'Person', name: 'Anna' }],
+      articleSection: 'News',
+      publisher: { '@type': 'Organization', name: 'The Paper', url: 'https://paper.test' },
+    });
+  });
+
+  it('leaves out what it was not told, and a change from before it was published', () => {
+    expect(
+      buildNewsArticleLd({
+        ...article,
+        type: 'BlogPosting',
+        datePublished: '2027-01-02T08:00:00Z',
+        dateModified: '2026-01-02T08:00:00Z',
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      mainEntityOfPage: 'https://paper.test/storm',
+      headline: 'The storm',
+      datePublished: '2027-01-02T08:00:00Z',
+    });
+  });
+});
 
 describe('buildProductLd', () => {
   it('writes the offers of every selling currency, the page’s own first (WS-1943)', () => {

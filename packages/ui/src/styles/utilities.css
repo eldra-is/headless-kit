@@ -1637,32 +1637,57 @@
    that some widths hide. */
 [data-eldra-block]:is(
     [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + :not(:has(> *)) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + :not(:has(> *)) + :not(:has(> *)) + *
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none'])
+      + :not(:has(> *))
+      + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none'])
+      + :not(:has(> *))
+      + :not(:has(> *))
+      + *
   ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
   > [data-section-bg='none'],
 [data-eldra-block]:is(
     [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + :not(:has(> *)) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + :not(:has(> *)) + :not(:has(> *)) + *
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface'])
+      + :not(:has(> *))
+      + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface'])
+      + :not(:has(> *))
+      + :not(:has(> *))
+      + *
   ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
   > [data-section-bg='surface'],
 [data-eldra-block]:is(
     [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + :not(:has(> *)) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + :not(:has(> *)) + :not(:has(> *)) + *
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong'])
+      + :not(:has(> *))
+      + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong'])
+      + :not(:has(> *))
+      + :not(:has(> *))
+      + *
   ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
   > [data-section-bg='surface-strong'],
 [data-eldra-block]:is(
     [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + :not(:has(> *)) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + :not(:has(> *)) + :not(:has(> *)) + *
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary'])
+      + :not(:has(> *))
+      + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary'])
+      + :not(:has(> *))
+      + :not(:has(> *))
+      + *
   ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
   > [data-section-bg='primary'],
 [data-eldra-block]:is(
     [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + :not(:has(> *)) + *,
-    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + :not(:has(> *)) + :not(:has(> *)) + *
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent'])
+      + :not(:has(> *))
+      + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent'])
+      + :not(:has(> *))
+      + :not(:has(> *))
+      + *
   ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
   > [data-section-bg='accent'] {
   padding-top: 0;

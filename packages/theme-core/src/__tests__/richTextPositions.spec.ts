@@ -956,3 +956,44 @@ describe('stega inside rich-text documents', () => {
     }
   });
 });
+
+describe('text a node prints from its attributes', () => {
+  const doc = {
+    type: 'doc',
+    content: [
+      { type: 'image', attrs: { src: '/a.jpg', caption: 'The harbour', credit: 'Photo: Anna' } },
+      {
+        type: 'blockquote',
+        attrs: { attribution: 'Anna, skipper' },
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'We sail.' }] }],
+      },
+      { type: 'paragraph', content: [{ type: 'text', text: 'After' }] },
+    ],
+  };
+
+  it('is drawn, and is not typed into on the canvas', () => {
+    const root = renderPadded(doc);
+    expect(root.querySelector('figure')!.textContent).toBe('The harbour Photo: Anna');
+    expect(root.querySelector('blockquote > cite')!.textContent).toBe('Anna, skipper');
+    for (const element of root.querySelectorAll('figure, cite')) {
+      expect(element.getAttribute('contenteditable')).toBe('false');
+    }
+    expect(render(doc).querySelector('[contenteditable]')).toBeNull();
+  });
+
+  it('counts for nothing in the document, in both directions', () => {
+    const root = renderPadded(doc);
+    const after = root.lastElementChild!.firstChild!;
+    const { nodes, size } = computeRichTextPositions(doc);
+    const start = nodes.find(({ path }) => path.join() === '2,0')!.pos;
+    expect(resolveDomPosition(root, after, 0)).toBe(start);
+    expect(resolveDomPoint(root, start)).toEqual({ node: after, offset: 0 });
+    expect(resolveDomPosition(root, root, root.childNodes.length)).toBe(size);
+    expect(restampRichTextPositions(root, doc)).toBe(true);
+
+    const quoteEnd = nodes.find(({ path }) => path.join() === '1')!.end - 1;
+    const cite = root.querySelector('cite')!;
+    expect(resolveDomPosition(root, cite.firstChild!, 3)).toBe(quoteEnd);
+    expect(resolveDomPosition(root, root.querySelector('figcaption')!.firstChild!, 3)).toBe(0);
+  });
+});

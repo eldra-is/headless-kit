@@ -183,6 +183,12 @@ const NODE_ATTR = 'data-eldra-node';
  */
 export const RICH_TEXT_PAD_ATTR = 'data-eldra-pad';
 
+/**
+ * Marks text a node prints from its attributes, the name under a quote: it is in the page and not in
+ * the document, so both walks pass it as they pass the pad.
+ */
+export const RICH_TEXT_ASIDE_ATTR = 'data-eldra-aside';
+
 function isElement(value: Node | null | undefined): value is Element {
   return value !== null && value !== undefined && value.nodeType === 1;
 }
@@ -203,12 +209,15 @@ function isLeafElement(element: Element): boolean {
   return type !== null && LEAF_TYPES.has(type);
 }
 
-/** `padEmptyBlocks`'s zero-width filler — never a node element (it carries
+/** What is drawn and is no part of the document: text a node prints from its attributes, and
+ * `padEmptyBlocks`'s zero-width filler — never a node element (it carries
  * no `data-eldra-node`/`data-eldra-pos`), so this must be checked before the
  * generic "unstamped element" branch would otherwise walk into it. */
-function isPadBreak(element: Element): boolean {
+function isZeroWidth(element: Element): boolean {
   return (
-    element.tagName === 'BR' && !isNodeElement(element) && element.hasAttribute(RICH_TEXT_PAD_ATTR)
+    !isNodeElement(element) &&
+    (element.hasAttribute(RICH_TEXT_ASIDE_ATTR) ||
+      (element.tagName === 'BR' && element.hasAttribute(RICH_TEXT_PAD_ATTR)))
   );
 }
 
@@ -299,11 +308,11 @@ function walk(container: Node, target: WalkTarget, state: WalkState): void {
       continue;
     }
     if (!isElement(child)) continue;
-    if (isPadBreak(child)) {
+    if (isZeroWidth(child)) {
       // Zero-width, and it has no content of its own to walk into — a point
       // landing directly on it (uncommon; the browser normally addresses the
       // parent, see walkToPoint) still resolves, at the unchanged cursor.
-      if (state.found === null && child === target.node) state.found = state.cursor;
+      if (state.found === null && contains(child, target.node)) state.found = state.cursor;
       continue;
     }
     if (!isNodeElement(child)) {
@@ -375,7 +384,7 @@ function walkToPoint(container: Node, pos: number, state: PointState): void {
       continue;
     }
     if (!isElement(child)) continue;
-    if (isPadBreak(child)) {
+    if (isZeroWidth(child)) {
       // Zero-width padding, and it must not be recursed into: it has no
       // children, so falling through to the generic "unstamped element"
       // branch below would (via that branch's own trailing check) resolve a

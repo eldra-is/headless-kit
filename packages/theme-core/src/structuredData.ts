@@ -20,12 +20,19 @@
 export type JsonLd = Record<string, unknown>;
 
 /** The kinds of node a theme writes; the opt-out and the extender are keyed by these. */
-export type StructuredDataType = 'product' | 'breadcrumb' | 'itemList' | 'organization' | 'website';
+export type StructuredDataType =
+  | 'product'
+  | 'breadcrumb'
+  | 'itemList'
+  | 'article'
+  | 'organization'
+  | 'website';
 
 export const STRUCTURED_DATA_TYPES: readonly StructuredDataType[] = [
   'product',
   'breadcrumb',
   'itemList',
+  'article',
   'organization',
   'website',
 ];
@@ -255,6 +262,46 @@ export function buildItemListLd(items: readonly { url: string; name: string }[])
       url: item.url,
       name: item.name,
     })),
+  });
+}
+
+export interface NewsArticleLdInput {
+  /** The article's own address. */
+  url: string;
+  headline: string;
+  description?: string | null;
+  /** Absolute picture URLs, the best first. */
+  images?: readonly (string | null | undefined)[];
+  /** ISO 8601. */
+  datePublished?: string | null;
+  /** ISO 8601; left out when it is before `datePublished`. */
+  dateModified?: string | null;
+  authors?: readonly { name: string; url?: string | null }[];
+  /** The section of the paper it is in. */
+  section?: string | null;
+  /** Who publishes it: the site. */
+  publisher?: { name: string; url?: string | null; logo?: string | null } | null;
+  /** `NewsArticle`, or `BlogPosting` for a journal and `Article` for anything else written. */
+  type?: 'NewsArticle' | 'BlogPosting' | 'Article';
+}
+
+/** A `NewsArticle`: what a search engine shows an article with. */
+export function buildNewsArticleLd(input: NewsArticleLdInput): JsonLd {
+  const { datePublished, dateModified, publisher } = input;
+  const isEarlier =
+    !!datePublished && !!dateModified && Date.parse(dateModified) < Date.parse(datePublished);
+  return node(input.type ?? 'NewsArticle', {
+    mainEntityOfPage: input.url,
+    headline: input.headline,
+    description: input.description,
+    image: (input.images ?? []).filter((url) => !!url),
+    datePublished,
+    dateModified: isEarlier ? undefined : dateModified,
+    author: (input.authors ?? [])
+      .filter(({ name }) => name.trim() !== '')
+      .map(({ name, url }) => clean({ '@type': 'Person', name, url })),
+    articleSection: input.section,
+    publisher: publisher?.name ? clean({ '@type': 'Organization', ...publisher }) : undefined,
   });
 }
 

@@ -909,6 +909,9 @@ const { items, total, pending } = usePublishedPages<EldraBlockData<'article'>>({
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `block`          | The `apiId` a page must hold; the first block of that kind is its `data`              |
 | `where`          | Only pages whose block has these values; a select is matched by its option            |
+| `whereNot`       | Without the pages whose block has one of these values; a page with no value stays     |
+| `withPicture`    | Only pages whose block has a picture in this field                                    |
+| `orderBy`        | A number field of the block, lowest first; pages without a number after, newest first |
 | `dateField`      | The block's own date, which wins over the moment of publishing. Default `publishedAt` |
 | `fields`         | Only these fields. Rich text is left out unless named here                            |
 | `limit`/`offset` | A part of the list; `total` counts all of it                                          |

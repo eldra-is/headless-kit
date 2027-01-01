@@ -3,6 +3,7 @@ import {
   buildOrganizationLd,
   buildWebSiteLd,
   siteOrigin,
+  type EntryDoc,
   type StructuredDataEntry,
 } from '@eldrajs/theme-core';
 import { useEldraLocale } from '@eldrajs/theme-vue';
@@ -10,6 +11,7 @@ import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SEEDED_PAGE_SLUGS } from '../seededPages';
 import { seoInput, type SeoInputParts } from '../utils/seoInput';
+import { usePageArticleLd } from './usePageArticleLd';
 
 /** What `useEldraPage()` resolved for the route, and whether the theme shows its not-found shell. */
 export interface PageSeoInput {
@@ -18,6 +20,8 @@ export interface PageSeoInput {
   entry: Ref<SeoInputParts['entry']>;
   catalog: Ref<{ kind: 'product' | 'collection' | 'category'; slug: string; path?: string } | null>;
   isNotFound: Ref<boolean>;
+  /** The page's blocks, for what one of them says of the page: an article. */
+  blocks?: Ref<readonly EntryDoc[]>;
 }
 
 /**
@@ -27,7 +31,14 @@ export interface PageSeoInput {
  *
  * Called from `app/pages/[...slug].vue` only, so Nuxt's auto-imports are there.
  */
-export function usePageSeo({ page, template, entry, catalog, isNotFound }: PageSeoInput): void {
+export function usePageSeo({
+  page,
+  template,
+  entry,
+  catalog,
+  isNotFound,
+  blocks,
+}: PageSeoInput): void {
   const { t } = useI18n();
   const route = useRoute();
   const locale = useEldraLocale();
@@ -54,6 +65,18 @@ export function usePageSeo({ page, template, entry, catalog, isNotFound }: PageS
   const origin = siteOrigin(profile.siteUrl);
   const url = (path: string): string => `${origin ?? ''}${locale.path(path)}`;
 
+  const article = usePageArticleLd({
+    page,
+    blocks,
+    parts: () =>
+      origin === null
+        ? null
+        : {
+            url: seo.value.canonical ?? url(route.path),
+            publisher: { name: profile.name, url: url('/'), logo: profile.logoUrl },
+          },
+  });
+
   useStructuredData(
     (): StructuredDataEntry[] => {
       if (isNotFound.value) return [];
@@ -69,6 +92,7 @@ export function usePageSeo({ page, template, entry, catalog, isNotFound }: PageS
               },
             ]),
           },
+          ...article.value,
         ];
       }
       // Both need an absolute URL and say nothing useful without one.

@@ -127,21 +127,21 @@ function refusedWith(ack: StorefrontAck): string | null {
   const values = { code: ack.blockingCode ?? '', limit: ack.limit ?? 6 };
   switch (ack.errorId) {
     case 'CART_GIFT_CARD_EXHAUSTED':
-      return t('cart.codeErrors.CART_GIFT_CARD_EXHAUSTED');
+      return t('cart.codeErrors.giftCardExhausted');
     case 'CART_GIFT_CARD_ALREADY_APPLIED':
-      return t('cart.codeErrors.CART_GIFT_CARD_ALREADY_APPLIED');
+      return t('cart.codeErrors.giftCardAlreadyApplied');
     case 'CART_GIFT_CARD_UNAVAILABLE':
-      return t('cart.codeErrors.CART_GIFT_CARD_UNAVAILABLE');
+      return t('cart.codeErrors.giftCardUnavailable');
     case 'CART_DISCOUNT_EXHAUSTED':
-      return t('cart.codeErrors.CART_DISCOUNT_EXHAUSTED');
+      return t('cart.codeErrors.discountExhausted');
     case 'CART_DISCOUNT_ALREADY_APPLIED':
-      return t('cart.codeErrors.CART_DISCOUNT_ALREADY_APPLIED');
+      return t('cart.codeErrors.discountAlreadyApplied');
     case 'CART_DISCOUNT_NOT_COMBINABLE':
-      return values.code === '' ? null : t('cart.codeErrors.CART_DISCOUNT_NOT_COMBINABLE', values);
+      return values.code === '' ? null : t('cart.codeErrors.discountNotCombinable', values);
     case 'CART_DISCOUNT_CODES_LIMIT_REACHED':
-      return t('cart.codeErrors.CART_DISCOUNT_CODES_LIMIT_REACHED', values);
+      return t('cart.codeErrors.discountCodesLimitReached', values);
     case 'CART_DISCOUNT_TOO_MANY_ATTEMPTS':
-      return t('cart.codeErrors.CART_DISCOUNT_TOO_MANY_ATTEMPTS');
+      return t('cart.codeErrors.discountTooManyAttempts');
     default:
       return null;
   }

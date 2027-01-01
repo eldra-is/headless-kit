@@ -23,6 +23,7 @@ export const EVERY = [
   'app/composables/useEditing.ts',
   'app/composables/useEldraIcon.ts',
   'app/composables/useFormSpam.ts',
+  'app/composables/usePageArticleLd.ts',
   'app/composables/usePriceTokens.ts',
   'app/composables/usePublishedBlocks.ts',
   'app/composables/useRegionalFormat.ts',

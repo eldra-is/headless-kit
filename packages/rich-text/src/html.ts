@@ -1,6 +1,7 @@
 import { resolvePrices, type PriceResolver } from './prices';
 import { isTrustedEmbedSource } from './embed';
 import { isStringTag, isStyledOverride, type StyledTagOverride } from './overrides';
+import { asideText } from './text';
 import type { RichTextDocument, RichTextMark, RichTextNode } from './types';
 import { safeCssColor, safeHref, safeImageSrc } from './url';
 
@@ -175,7 +176,11 @@ const defaultNodes: Record<string, DefaultNodeRenderer> = {
     const level = Number.isInteger(raw) && raw >= 1 && raw <= 6 ? raw : 2;
     return element(`h${level}`, {}, children, extra);
   },
-  blockquote: /* @__PURE__ */ wrap('blockquote'),
+  blockquote: (node, children, _context, extra) => {
+    const name = asideText(node.attrs?.attribution);
+    const cite = name === '' ? '' : element('cite', {}, escapeHtml(name));
+    return element('blockquote', {}, children + cite, extra);
+  },
   bulletList: /* @__PURE__ */ wrap('ul'),
   orderedList: (node, children, _context, extra) =>
     element(
@@ -220,7 +225,7 @@ const defaultNodes: Record<string, DefaultNodeRenderer> = {
     const attrs = node.attrs ?? {};
     const src = safeImageSrc(attrs.src);
     if (!src) return '';
-    return element(
+    const image = element(
       'img',
       {
         src,
@@ -233,6 +238,11 @@ const defaultNodes: Record<string, DefaultNodeRenderer> = {
       '',
       extra
     );
+    const caption = escapeHtml(asideText(attrs.caption));
+    const credit = escapeHtml(asideText(attrs.credit));
+    if (caption === '' && credit === '') return image;
+    const parts = [caption, credit && element('small', {}, credit)].filter(Boolean);
+    return element('figure', {}, image + element('figcaption', {}, parts.join(' ')));
   },
   embed: renderEmbed,
 };

@@ -58,7 +58,7 @@ provideCurrentPage({
   path: () => route.path,
   home: () => contentLocale.path('/'),
 });
-usePageSeo({ page, template, entry, catalog, isNotFound });
+usePageSeo({ page, template, entry, catalog, isNotFound, blocks });
 
 /**
  * The page's flat block list, cut into the three landmark regions — see

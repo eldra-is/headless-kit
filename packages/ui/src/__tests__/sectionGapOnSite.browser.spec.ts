@@ -30,9 +30,9 @@ async function paddings(blocks: string[], container = 'data-eldra-stacked'): Pro
 
 describe('the gap between two sections on a site', () => {
   it('is shared by two blocks on the same ground, and kept where the ground changes', async () => {
-    expect(await paddings([block('none'), block('none'), block('surface'), block('surface')])).toEqual(
-      [true, false, true, false]
-    );
+    expect(
+      await paddings([block('none'), block('none'), block('surface'), block('surface')])
+    ).toEqual([true, false, true, false]);
   });
 
   it('passes over a block with nothing to show', async () => {
@@ -41,9 +41,10 @@ describe('the gap between two sections on a site', () => {
   });
 
   it('is kept after a block that some widths hide, and between blocks side by side', async () => {
-    expect(
-      await paddings([block('none', 'data-eldra-hidden="mobile"'), block('none')])
-    ).toEqual([true, true]);
+    expect(await paddings([block('none', 'data-eldra-hidden="mobile"'), block('none')])).toEqual([
+      true,
+      true,
+    ]);
     expect(await paddings([block('none'), block('none')], '')).toEqual([true, true]);
   });
 });

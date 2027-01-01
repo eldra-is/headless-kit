@@ -542,14 +542,14 @@
     "amountDue": "Left to pay",
     "codeChangesNothing": "{code} changes nothing on this order.",
     "codeErrors": {
-      "CART_GIFT_CARD_EXHAUSTED": "This gift card has no balance left.",
-      "CART_GIFT_CARD_ALREADY_APPLIED": "This gift card is already in your cart. Its balance has been updated.",
-      "CART_GIFT_CARD_UNAVAILABLE": "We couldn't check the gift card just now. Try again in a moment.",
-      "CART_DISCOUNT_EXHAUSTED": "This discount code has been used up.",
-      "CART_DISCOUNT_ALREADY_APPLIED": "This discount code is already in your cart.",
-      "CART_DISCOUNT_NOT_COMBINABLE": "This code can't be combined with {code}. Remove {code} first to use it.",
-      "CART_DISCOUNT_CODES_LIMIT_REACHED": "You can use up to {limit} discount codes on one order.",
-      "CART_DISCOUNT_TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again."
+      "giftCardExhausted": "This gift card has no balance left.",
+      "giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+      "giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+      "discountExhausted": "This discount code has been used up.",
+      "discountAlreadyApplied": "This discount code is already in your cart.",
+      "discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+      "discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+      "discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again."
     }
   },
   "wishlist": {

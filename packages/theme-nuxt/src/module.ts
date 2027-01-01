@@ -184,8 +184,8 @@ export interface ModuleOptions {
   siteUrl?: string;
   /**
    * Which schema.org JSON-LD a page may write (`useStructuredData`): `disable` is `true` for none,
-   * or the node kinds to leave out (`'product' | 'breadcrumb' | 'itemList' | 'organization' |
-   * 'website'`). A function cannot be serialised into the runtime config, so editing a node is
+   * or the node kinds to leave out (`'product' | 'breadcrumb' | 'itemList' | 'article' |
+   * 'organization' | 'website'`). A function cannot be serialised into the runtime config, so editing a node is
    * `provideStructuredData(extend)` at runtime instead.
    */
   structuredData?: { disable?: StructuredDataType[] | boolean };
