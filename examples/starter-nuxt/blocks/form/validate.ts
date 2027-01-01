@@ -1,8 +1,8 @@
 import { formEarliestDate, isIsoDate } from '@eldrajs/sdk';
 import { formatDate, formatNumber } from '@eldrajs/ui';
-import type { FieldRules } from '@eldrajs/ui/vee-validate';
 import { validate } from 'vee-validate';
 import type { StorefrontFormField } from '../../app/storefront/formTypes';
+import type { FieldChecks } from '../../app/utils/fieldRules';
 import { trimmed } from '../../app/utils/trimmedRule';
 
 /** The message catalogue lookup a block hands in: `useI18n()`'s `t`. */
@@ -93,7 +93,7 @@ export function formFieldRules(
     fields = [],
     locale = 'en-US',
   }: { fields?: readonly StorefrontFormField[]; locale?: string } = {}
-): FieldRules<string | boolean> | undefined {
+): FieldChecks | undefined {
   if (field.type === 'checkbox' || field.type === 'consent') {
     return field.required ? 'required' : undefined;
   }

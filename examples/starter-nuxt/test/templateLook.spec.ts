@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it, vi } from 'vitest';
-import { differsEveryTime } from './support/templateLook';
+import { differsEveryTime } from './support/pagePixels';
 
 const draws = (...differing: number[]) => {
   const compare = vi.fn<() => Promise<{ differing: number }>>();

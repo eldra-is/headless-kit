@@ -11,7 +11,6 @@
 import { computed } from 'vue';
 import { FieldWrapper } from '@eldrajs/ui';
 import {
-  type FieldRules,
   FieldCheckbox,
   FieldCheckboxGroup,
   FieldDatePicker,
@@ -20,6 +19,7 @@ import {
   FieldSelect,
   FieldTextarea,
 } from '@eldrajs/ui/vee-validate';
+import type { FieldChecks } from '../../../app/utils/fieldRules';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import type { DataField } from '../../../app/storefront/dataTypes';
@@ -29,7 +29,7 @@ const props = defineProps<{
   field: DataField;
   /** The field's path in the form. */
   name: string;
-  rules?: FieldRules;
+  rules?: FieldChecks;
   /** The field's own wording for each rule (the platform's reasons). */
   ruleMessages?: Record<string, string>;
   error?: string;

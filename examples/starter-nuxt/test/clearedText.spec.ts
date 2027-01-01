@@ -36,6 +36,8 @@ const cases = manifest.blocks.flatMap((block) =>
 describe('a text cleared in the builder', () => {
   it.each(cases)('%s: %s is drawn as empty', (apiId, fieldId, mock) => {
     const cleared = encodeStega('', { entryId: 'entry', fieldPath: fieldId, locale: null });
-    expect(html(apiId, { ...mock, [fieldId]: cleared })).toBe(html(apiId, { ...mock, [fieldId]: '' }));
+    expect(html(apiId, { ...mock, [fieldId]: cleared })).toBe(
+      html(apiId, { ...mock, [fieldId]: '' })
+    );
   });
 });

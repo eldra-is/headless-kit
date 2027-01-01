@@ -126,7 +126,7 @@ const emptyText = computed(() =>
           v-if="business"
           v-model="kind"
           variant="underline"
-          :aria-label="t('account.orders.tabsLabel')"
+          :ariaLabel="t('account.orders.tabsLabel')"
           activation="auto"
           class="mb-6"
         >

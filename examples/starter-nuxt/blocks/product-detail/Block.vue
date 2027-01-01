@@ -1127,7 +1127,7 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
             <p role="status" aria-live="polite">
               <StockBadge
                 :level="stockLine.level"
-                :message="t(stockLine.key, stockLine.params)"
+                :message="t(stockLine.key, stockLine.params ?? {})"
                 :revalidating="stockRevalidating"
                 :class="stockClass"
                 :classes="STOCK_CLASSES"

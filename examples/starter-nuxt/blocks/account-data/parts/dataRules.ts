@@ -10,7 +10,7 @@
  * platform does (a pattern JavaScript cannot compile, or a value RE2 and JavaScript read
  * differently) it passes the value and leaves the answer to the platform.
  */
-import type { FieldRules } from '@eldrajs/ui/vee-validate';
+import type { FieldChecks } from '../../../app/utils/fieldRules';
 import type { DataEntryValue, DataField } from '../../../app/storefront/dataTypes';
 
 /** Every reason the platform gives for a refused value. */
@@ -186,7 +186,7 @@ function patternCheck(
 export function dataFieldRules(
   field: DataField,
   message: (reason: DataValueReason) => string
-): FieldRules | undefined {
+): FieldChecks | undefined {
   const required = field.required ? { required: true } : {};
   const own = (value: unknown): true | string => {
     const reason = dataValueReason(field, value as DataFormValue);

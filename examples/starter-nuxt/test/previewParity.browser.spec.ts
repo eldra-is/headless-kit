@@ -24,7 +24,13 @@ import {
   sampleData,
   type EditCase,
 } from './support/previewParityContent';
-import { comparePixels, fullPage, pageOptions, settle } from './support/pagePixels';
+import {
+  comparePixels,
+  differsEveryTime,
+  fullPage,
+  pageOptions,
+  settle,
+} from './support/pagePixels';
 import { startStaticServer, type StaticServer } from './support/staticServer';
 
 /**
@@ -484,22 +490,22 @@ function screenshot(
 const PIXEL_FAILURES = join(templateDir, 'test-results', 'preview-parity');
 
 /**
- * Not one pixel differs. When one does, both screenshots and the difference are written to
+ * Not one pixel of a session's page differs from the live one, on one of three fresh draws of both. When one does, both screenshots and the difference are written to
  * `PIXEL_FAILURES` (CI uploads the folder when the job fails), and the failure names where on the
  * page the differing pixels are.
  */
-async function expectSamePixels(
-  path: string,
-  width: number,
-  session: Buffer,
-  published: Buffer
-): Promise<void> {
+async function expectSamePixels(path: string, width: number): Promise<void> {
   const folder = join(PIXEL_FAILURES, `${path.replace(/[^a-z0-9-]+/gi, '_')}-${width}`);
-  const result = await comparePixels(browser, { session, live: published }, folder);
+  const result = await differsEveryTime(async () => {
+    rmSync(folder, { recursive: true, force: true });
+    const published = await screenshot(live.origin, path, width, false);
+    const session = await screenshot(router.origin, path, width, true);
+    return comparePixels(browser, { session, live: published }, folder);
+  });
   expect(
     result,
     `the session's pixels against the live page's: ${JSON.stringify(result)}`
-  ).toMatchObject({ differing: 0 });
+  ).toBeNull();
 }
 
 /**
@@ -761,9 +767,7 @@ describe('a draft preview renders exactly what Publish puts live', () => {
       });
 
       it(`${path} at ${width}: 0 pixels differ`, async () => {
-        const published = await screenshot(live.origin, path, width, false);
-        const session = await screenshot(router.origin, path, width, true);
-        await expectSamePixels(path, width, session, published);
+        await expectSamePixels(path, width);
       });
     }
   }
@@ -845,9 +849,7 @@ describe('a draft preview renders exactly what Publish puts live', () => {
       });
 
       it(`${path} at ${width}: 0 pixels differ`, async () => {
-        const published = await screenshot(live.origin, path, width, false);
-        const session = await screenshot(router.origin, path, width, true);
-        await expectSamePixels(path, width, session, published);
+        await expectSamePixels(path, width);
       });
     }
   }

@@ -807,17 +807,18 @@ function mapCartCodes(raw: RawCart): Pick<StorefrontCartTotals, 'codes' | 'amoun
   const giftCards = raw.giftCards ?? [];
   return {
     codes: [
-      ...(raw.discountCodes ?? []).map(
-        ({ code, amount }): StorefrontCartCode => ({ id: code, kind: 'discount', code, amount })
-      ),
-      ...giftCards.map(
-        ({ entryId, last4, applied }): StorefrontCartCode => ({
-          id: `${GIFT_CARD_ID}${entryId}`,
-          kind: 'giftCard',
-          code: last4,
-          amount: applied,
-        })
-      ),
+      ...(raw.discountCodes ?? []).map(({ code, amount }): StorefrontCartCode => ({
+        id: code,
+        kind: 'discount',
+        code,
+        amount,
+      })),
+      ...giftCards.map(({ entryId, last4, applied }): StorefrontCartCode => ({
+        id: `${GIFT_CARD_ID}${entryId}`,
+        kind: 'giftCard',
+        code: last4,
+        amount: applied,
+      })),
     ],
     ...(giftCards.length > 0 && typeof raw.amountDue === 'number'
       ? { amountDue: raw.amountDue }

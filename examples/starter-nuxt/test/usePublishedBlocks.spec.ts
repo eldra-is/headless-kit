@@ -26,7 +26,11 @@ const pages = [
 const List = defineComponent({
   setup() {
     const rooms = usePublishedBlocks({ block: 'hero' });
-    return () => h('ul', rooms.value.map((page) => h('li', `${page.path} ${page.data.heading}`)));
+    return () =>
+      h(
+        'ul',
+        rooms.value.map((page) => h('li', `${page.path} ${page.data.heading}`))
+      );
   },
 });
 

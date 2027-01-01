@@ -308,7 +308,7 @@ describe('createGatewayStorefront', () => {
     expect(everyHref.every((href) => safeHref(href) === href)).toBe(true);
   });
 
-  it("search links a category to its place in the tree, and gives an entry its picture and date", async () => {
+  it('search links a category to its place in the tree, and gives an entry its picture and date', async () => {
     const client = {
       catalog: {
         listProducts: async () => ({ data: [], meta: {} }),
@@ -319,8 +319,20 @@ describe('createGatewayStorefront', () => {
         search: async () => ({
           total: 3,
           results: [
-            { id: 'r1', kind: 'CATEGORY', sourceId: 'c2', title: 'Ceramics', targetUrl: '/categories/ceramics' },
-            { id: 'r2', kind: 'CATEGORY', sourceId: 'gone', title: 'Gone', targetUrl: '/categories/gone' },
+            {
+              id: 'r1',
+              kind: 'CATEGORY',
+              sourceId: 'c2',
+              title: 'Ceramics',
+              targetUrl: '/categories/ceramics',
+            },
+            {
+              id: 'r2',
+              kind: 'CATEGORY',
+              sourceId: 'gone',
+              title: 'Gone',
+              targetUrl: '/categories/gone',
+            },
             {
               id: 'r3',
               kind: 'CMS_ENTRY',

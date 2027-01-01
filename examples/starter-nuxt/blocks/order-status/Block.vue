@@ -463,17 +463,13 @@ interface HelpLinkView {
 }
 
 const helpLinks = computed<HelpLinkView[]>(() =>
-  (data.value.helpLinks ?? [])
-    .map((item) => {
-      const label = authorText(item.label);
-      const href = safeHref(item.href);
-      return { label, href, icon: item.icon };
-    })
-    .filter(
-      (item): item is { label: string; href: string; icon?: string } =>
-        item.href !== null && item.label !== ''
-    )
-    .map((item) => ({ ...item, as: isInternalHref(item.href) ? EldraRouterLink : undefined }))
+  (data.value.helpLinks ?? []).flatMap(({ label: text, href: target, icon }) => {
+    const label = authorText(text);
+    const href = safeHref(target);
+    return href === null || label === ''
+      ? []
+      : [{ label, href, icon, as: isInternalHref(href) ? EldraRouterLink : undefined }];
+  })
 );
 </script>
 
@@ -631,7 +627,6 @@ const helpLinks = computed<HelpLinkView[]>(() =>
                   :media="lineMedia(line)"
                   :alt="line.image?.alt ?? ''"
                   ratio="1x1"
-                  rounded="md"
                   class="w-18"
                 />
                 <div class="flex min-w-0 flex-col gap-1">

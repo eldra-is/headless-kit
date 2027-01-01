@@ -616,7 +616,14 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       codes: [
         ...(discount ? [{ id: discount.code, kind: 'discount' as const, ...discount }] : []),
         ...(giftCard
-          ? [{ id: 'gift-card', kind: 'giftCard' as const, code: DEMO_GIFT_CARD.last4, amount: paid }]
+          ? [
+              {
+                id: 'gift-card',
+                kind: 'giftCard' as const,
+                code: DEMO_GIFT_CARD.last4,
+                amount: paid,
+              },
+            ]
           : []),
       ],
       ...(giftCard ? { amountDue: roundMoney(total - paid) } : {}),
