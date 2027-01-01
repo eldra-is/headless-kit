@@ -80,7 +80,6 @@
       "fieldId": "pictureStyle",
       "name": "The picture is",
       "type": "select",
-      "default": "cut-out",
       "helpText": "A cut-out has a transparent ground and stands on the colour. A photo fills its half of the banner.",
       "metadata": {
         "options": ["cut-out", "photo"]
