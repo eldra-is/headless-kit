@@ -234,7 +234,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             :as="hasDrawer ? undefined : EldraRouterLink"
             :aria-haspopup="hasDrawer ? 'dialog' : undefined"
             :class="TOOL"
-            class="inline-flex hover:bg-transparent"
+            class="mid:min-w-[calc(2.5rem+10px)]! mid:px-0! inline-flex hover:bg-transparent"
             :classes="INSIDE"
             @click="openCart"
           >
@@ -251,7 +251,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             variant="ghost"
             aria-haspopup="dialog"
             :class="TOOL"
-            class="mid:hidden inline-flex hover:bg-transparent"
+            class="mid:hidden compact:-mr-[0.8125rem] inline-flex hover:bg-transparent"
             :classes="INSIDE"
             @click="toggleMenu"
             ><EldraIcon name="menu-2" size="lg" /><span class="compact:sr-only">{{

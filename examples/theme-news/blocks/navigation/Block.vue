@@ -87,7 +87,9 @@ const TOOL =
             :aria-label="t('nav.sections')"
             class="broad:order-none broad:basis-auto mid:block compact:hidden compact:broad:block order-3 hidden flex-1 basis-full"
           >
-            <ul class="compact:h-11 compact:overflow-hidden flex flex-wrap gap-x-7.5 gap-y-1.5">
+            <ul
+              class="compact:-m-1 compact:h-[calc(2.75rem+8px)] compact:overflow-hidden compact:p-1 flex flex-wrap gap-x-7.5 gap-y-1.5"
+            >
               <li v-for="(link, nth) in links" :key="nth">
                 <Link
                   :href="link.href"
@@ -100,7 +102,7 @@ const TOOL =
               </li>
             </ul>
           </nav>
-          <div class="mid:gap-6.5 ml-auto flex shrink-0 gap-1">
+          <div class="mid:gap-6.5 -mr-0.5 ml-auto flex shrink-0 gap-1">
             <Button
               v-if="hasSearch"
               :ref="panel.button('search')"
