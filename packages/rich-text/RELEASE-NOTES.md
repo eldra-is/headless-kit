@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/eldra-is/headless-kit/compare/rich-text-v0.1.3...rich-text-v0.1.4) (2027-01-01)
+
+
+### Features
+
+* date fields, sold out on cards, gift cards in the cart and the other gaps the site designs found (WS-2673) ([#350](https://github.com/eldra-is/headless-kit/issues/350)) ([e273e16](https://github.com/eldra-is/headless-kit/commit/e273e16c73e08e08e706a2fbe5b54a8122f53ed5))
+
 ## [0.1.3](https://github.com/eldra-is/headless-kit/compare/rich-text-v0.1.2...rich-text-v0.1.3) (2026-12-12)
 
 

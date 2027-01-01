@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.42](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.41...theme-cli-v0.2.42) (2027-01-01)
+
+
+### Features
+
+* **theme-core,theme-vue,vite-plugin-theme,theme-nuxt,theme-cli,ui:** WS-2675 a theme can have looks, and forms can be read on coloured sections ([#351](https://github.com/eldra-is/headless-kit/issues/351)) ([9ebd862](https://github.com/eldra-is/headless-kit/commit/9ebd8629bf7f2a62004f598e8d20034e289bc8dd))
+
+
+### Bug Fixes
+
+* a new site's front page links only to pages that exist (WS-2598) ([#341](https://github.com/eldra-is/headless-kit/issues/341)) ([d3838be](https://github.com/eldra-is/headless-kit/commit/d3838bedd23a2c5ec87b1354d03b60686c977f80))
+* the first press on a form's button is never lost, and nine starter bugs (WS-2669) ([#348](https://github.com/eldra-is/headless-kit/issues/348)) ([811c7d4](https://github.com/eldra-is/headless-kit/commit/811c7d48b6fae11247f53478c9e8782eea548383))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @eldrajs/theme-core bumped to 0.4.9
+    * @eldrajs/vite-plugin-theme bumped to 0.4.13
+
 ## [0.2.41](https://github.com/eldra-is/headless-kit/compare/theme-cli-v0.2.40...theme-cli-v0.2.41) (2026-12-31)
 
 
