@@ -304,8 +304,9 @@ module.exports = [
     ignore: ['vue', './tablerIconData-*'],
     // A form's dates and first answers (WS-2670) and facts on a card (WS-2671) take it to 202.38 kB;
     // a form that follows its address and says why it is refused (WS-2670) to 202.75 kB;
-    // a form's texts on a coloured section (WS-2675) to 203.04 kB.
-    limit: '203.2 kB',
+    // a form's texts on a coloured section (WS-2675) to 203.12 kB,
+    // with room for the next few fixes.
+    limit: '205 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still

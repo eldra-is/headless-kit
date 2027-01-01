@@ -40,7 +40,8 @@ const packageDir = fileURLToPath(new URL('..', import.meta.url));
 async function generate<T>(
   pages: Record<string, string>,
   options: { sellsNothing?: boolean },
-  read: (publicDir: string) => T
+  read: (publicDir: string, printed: string) => T,
+  exitCode = 0
 ): Promise<T> {
   const root = mkdtempSync(join(tmpdir(), 'eldra-not-found-'));
   const gateway = await startMockGateway({
@@ -54,8 +55,11 @@ async function generate<T>(
       filter: (path) => !/\/(\.nuxt|\.output|\.eldra|node_modules|pages)$/.test(path),
     });
     mkdirSync(join(root, 'app/pages'), { recursive: true });
-    for (const [name, template] of Object.entries(pages)) {
-      writeFileSync(join(root, 'app/pages', name), `<template><p>${template}</p></template>`);
+    for (const [name, content] of Object.entries(pages)) {
+      writeFileSync(
+        join(root, 'app/pages', name),
+        content.startsWith('<') ? content : `<template><p>${content}</p></template>`
+      );
     }
     writeFileSync(
       join(root, 'nuxt.config.ts'),
@@ -81,8 +85,8 @@ export default defineNuxtConfig({
       reject: false,
       all: true,
     });
-    expect(built.exitCode, built.all).toBe(0);
-    return read(join(root, '.output/public'));
+    expect(built.exitCode, built.all).toBe(exitCode);
+    return read(join(root, '.output/public'), built.all);
   } finally {
     await new Promise((done) => gateway.server.close(done));
     rmSync(root, { recursive: true, force: true });
@@ -110,5 +114,25 @@ describe('the not-found page of a build', () => {
     }));
     expect(site.english).toBe(false);
     expect(site.home).not.toContain('sellsNothing');
+  }, 300_000);
+
+  const refusing = (statusCode: number) => ({
+    'index.vue': 'Home',
+    '404.vue': 'Not here',
+    '[...slug].vue': `<script setup>throw createError({ statusCode: ${statusCode} });</script><template><p /></template>`,
+  });
+
+  it('does not stop the build of a theme whose catch-all page answers 404 there', async () => {
+    const site = await generate(refusing(404), {}, (dir) => ({
+      english: existsSync(join(dir, 'en-US/404')) || existsSync(join(dir, 'en-US/404.html')),
+      first: readFileSync(join(dir, '404/index.html'), 'utf8'),
+    }));
+    expect(site.english).toBe(false);
+    expect(site.first).toContain('Not here');
+  }, 300_000);
+
+  it('stops the build when that page breaks', async () => {
+    const printed = await generate(refusing(500), {}, (_dir, all) => all, 1);
+    expect(printed).toContain('/en-US/404 (500');
   }, 300_000);
 });

@@ -131,6 +131,17 @@ describe.each(['primary', 'accent'] as const)('on a section in %s', (background)
     }
   );
 
+  it('the marker is enough for the texts of a form on a card without a text colour', async () => {
+    const { 'a linked rating': _rating, ...form } = TEXTS;
+    const card = () =>
+      h(
+        'div',
+        { 'data-section': 'none', style: LIGHT },
+        Object.values(form).map((text) => text())
+      );
+    expect(await unreadable(() => section(background, card))).toEqual([]);
+  });
+
   it('everything can be read on a marked card', async () => {
     const card = () =>
       h('div', { 'data-section': 'none', style: `${LIGHT} color: var(--eldra-color-text);` }, [

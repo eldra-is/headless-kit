@@ -5,6 +5,10 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+### Action needed
+
+- **A form on a light card inside a coloured section (WS-2675).** A light card inside a `primary` or `accent` section that sets no text colour of its own needs `data-section="none"` (enough alone) or a text colour. Its form labels, legends and help texts were readable before, in the page's own colours; they now take the text colour the card inherits, which is the section's light one, about 1 to 1 on the card.
+
 ### Added
 
 - `ProductCard`: `product.facts`, short ready-to-print facts drawn as a quiet list after the price (parts `facts` and `fact`).
@@ -25,7 +29,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ### Fixed
 
-- **A form can be read on a `primary` or `accent` section (WS-2675).** Labels, legends, the required mark, a form's heading and `SiteForm`'s success title take the colour of the text around them, and "(optional)", help texts, counters, hints and descriptions the same at 90%; an error sits on a chip of the page's background, without moving anything. They were drawn in the page's `text`, `muted` and `danger` (1.08 to 2.6 to one in the default colours). Nothing changes on any other ground, and nothing is asked of you: a light card of your own inside such a section that sets its own text colour is readable without a marker. Its labels are then in that colour, not the page's. Two cases to know: a light card that sets no text colour hands the section's light text on to its labels, as to any other text in it, so give it one; and a pair of `primary` and `primary-contrast` under about 5.3 to one puts the 90% texts under 4.5.
+- **A form can be read on a `primary` or `accent` section (WS-2675).** Labels, legends, the required mark, a form's heading and `SiteForm`'s success title take the colour of the text around them, and "(optional)", help texts, counters, hints and descriptions the same at 90%; an error sits on a chip of the page's background, without moving anything. They were drawn in the page's `text`, `muted` and `danger` (1.08 to 2.6 to one in the default colours). Nothing changes on any other ground. A light card of your own inside such a section that sets its own text colour is readable without a marker, and its labels are then in that colour, not the page's. One that sets none needs a change: see Action needed. A pair of `primary` and `primary-contrast` (or `accent` and `accent-contrast`) under about 5.3 to one puts the 90% texts under 4.5.
 - **The nearest `data-section` decides, at any depth in use (WS-2675).** A coloured panel inside a light card, a `Dialog` or a `Drawer` over a coloured section is inverted again, down to three coloured grounds inside each other. `Dialog`, `Drawer` and `Popover`'s panel carry `data-section="none"` themselves, so a button or a price in one is not inverted for the section behind it. See "Coloured sections" in the README.
 - **A linked `Rating` is named by what it shows (WS-2675).** "4.5 126 reviews, rated 4.5 out of 5", with the last part for screen readers only, in place of an `aria-label` without the visible text (WCAG 2.5.3). New message `ratedOutOf`, in English and Icelandic. **For translators:** an app with its own messages adds `ratedOutOf` (in vue-i18n, `ratedOutOf` with `{value}`). Until it does, the link reads the app's own `rating` sentence, never English beside it.
 - **The first press on a form's button is never lost (WS-2669).** Pressing Send while a field had focus validated that field as it was left, and its message, appearing or going, moved the button before the press was let go of, so the browser sent no click and nothing happened. Every `Field*` now waits for the press to end before it validates on blur or changes its message, with a mouse and by touch; leaving a field with the keyboard validates at once, as before.
