@@ -69,7 +69,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
       </div>
       <div
         v-if="department && opensMenu(department)"
-        class="mid:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] mid:gap-8 mid:pt-6 grid gap-6 pt-2"
+        class="menu-open mid:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] mid:gap-8 mid:pt-6 grid gap-6 pt-2"
       >
         <nav :aria-label="department.link.label" class="pl-[var(--gut)]">
           <ul>
@@ -77,7 +77,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
               <Link
                 :href="link.href"
                 :as="link.as"
-                class="mid:text-4xl inline-flex min-h-13 items-center text-[2.5rem] leading-[1.1] tracking-[-0.035em] no-underline hover:underline hover:decoration-[1.5px] hover:underline-offset-[0.15em]"
+                class="menu-link mid:text-4xl inline-flex min-h-13 items-center text-[2.5rem] leading-[1.1] tracking-[-0.035em] no-underline hover:underline hover:decoration-[1.5px] hover:underline-offset-[0.15em]"
                 >{{ link.label }}</Link
               >
             </li>
@@ -85,14 +85,14 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
         </nav>
         <ul
           v-if="department.pictures.length > 0"
-          class="grid auto-cols-fr grid-flow-col gap-[var(--seam)]"
+          class="menu-photos grid auto-cols-fr grid-flow-col gap-[var(--seam)]"
         >
           <li v-for="(tile, index) in department.pictures" :key="index">
             <Link
               :href="tile.link.href"
               :as="tile.link.as"
-              class="grows mid:h-108 relative block h-52 overflow-hidden no-underline"
-              :classes="{ label: 'block h-full tint-46' }"
+              class="photo-link grows mid:h-108 group relative block h-52 overflow-hidden no-underline"
+              :classes="{ label: 'photo-with-word block h-full tint-46' }"
             >
               <UiImageSlot
                 :picture="tile.picture"
@@ -103,7 +103,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
                 sizes="(min-width: 801px) 30vw, 50vw"
               />
               <span
-                class="text-background absolute bottom-4 left-4 z-[1] text-[1.75rem] leading-none tracking-[-0.025em] group-hover:underline group-hover:underline-offset-[0.2em]"
+                class="photo-word text-background absolute bottom-4 left-4 z-[1] text-[1.75rem] leading-none tracking-[-0.025em] group-hover:underline group-hover:underline-offset-[0.2em]"
                 >{{ tile.link.label }}</span
               >
             </Link>

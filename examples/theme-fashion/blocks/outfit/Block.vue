@@ -138,7 +138,10 @@ const PRICE = {
     :labelled-by="headingId"
     class="picture-part"
   >
-    <div ref="root" class="mid:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid gap-[var(--seam)]">
+    <div
+      ref="root"
+      class="outfit mid:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid gap-[var(--seam)]"
+    >
       <div class="relative min-h-[var(--photo-outfit)] overflow-hidden">
         <UiImageSlot
           :picture="data.image"
@@ -160,7 +163,10 @@ const PRICE = {
           </Button>
         </template>
       </div>
-      <div data-section="accent" class="panel @container flex flex-col p-[var(--panel-pad)]">
+      <div
+        data-section="accent"
+        class="outfit-list panel @container flex flex-col p-[var(--panel-pad)]"
+      >
         <h2 :id="headingId" class="text-panel mb-4">{{ data.heading }}</h2>
         <ul class="mt-auto" @focusout="active = null">
           <li
@@ -213,13 +219,13 @@ const PRICE = {
                   class="mt-2 w-40 max-w-full"
                   :classes="{
                     trigger: [
-                      'h-11 w-full gap-2 border-current! bg-transparent px-3 text-inherit',
+                      'h-auto min-h-11 w-full gap-2 border-current! bg-transparent px-3 text-inherit',
                       isMissing(piece) && 'outline-2 outline-offset-2 outline-current',
                     ]
                       .filter(Boolean)
                       .join(' '),
-                    placeholder: 'text-inherit',
-                    value: 'text-inherit',
+                    placeholder: 'text-inherit whitespace-normal',
+                    value: 'text-inherit whitespace-normal',
                     chevron: 'text-inherit',
                   }"
                   @update:model-value="choose(piece, $event)"

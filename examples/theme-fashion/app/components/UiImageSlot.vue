@@ -46,7 +46,7 @@ const TONES = {
 </script>
 
 <template>
-  <span class="absolute inset-0 block overflow-hidden" :class="TONES[tone]">
+  <span class="slot absolute inset-0 block overflow-hidden" :class="TONES[tone]">
     <UiImage
       v-if="picture?.url"
       :src="picture.url"

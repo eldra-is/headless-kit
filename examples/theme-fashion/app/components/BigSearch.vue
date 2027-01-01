@@ -30,7 +30,7 @@ const locales = useEldraLocale();
       autocomplete="off"
       class="min-w-0 flex-1"
       :classes="{
-        control: 'h-16 mid:h-18 text-4xl mid:text-[3.25rem] tracking-[-0.045em]',
+        control: 'h-16 mid:h-18 text-[length:var(--search)] tracking-[-0.045em]',
       }"
     />
     <Button

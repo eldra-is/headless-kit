@@ -115,7 +115,7 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
           <Link
             :href="link.href"
             :as="link.as"
-            class="inline-flex min-h-12 items-center text-[1.75rem] leading-[1.45] tracking-[-0.025em] no-underline hover:underline hover:underline-offset-[0.2em]"
+            class="search-term inline-flex min-h-12 items-center text-[1.75rem] leading-[1.45] tracking-[-0.025em] no-underline hover:underline hover:underline-offset-[0.2em]"
             >{{ link.label }}</Link
           >
         </li>
@@ -130,7 +130,7 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
       <ul
         v-else
         :aria-label="t('pages.products')"
-        class="mid:grid-cols-4 grid grid-cols-2 content-start gap-[var(--seam)]"
+        class="search-found mid:grid-cols-4 max-mid:ml-[var(--edge)] mr-[var(--edge)] grid grid-cols-2 content-start gap-[var(--seam)]"
       >
         <li v-for="(entry, index) in products" :key="entry.item.handle">
           <Link
@@ -139,7 +139,7 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
             class="group block pb-5 no-underline"
             :classes="{ label: 'grid' }"
           >
-            <span class="mid:h-88 relative mb-3 block h-60">
+            <span class="search-photo mid:h-88 relative mb-3 block h-60">
               <UiImageSlot
                 :picture="
                   entry.item.featuredImage ? { url: entry.item.featuredImage.src } : undefined
@@ -150,10 +150,10 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
               />
             </span>
             <span
-              class="mid:px-4 px-3 font-medium group-hover:underline group-hover:underline-offset-[0.35em]"
+              class="px-[var(--under-small)] font-medium group-hover:underline group-hover:underline-offset-[0.35em]"
               >{{ entry.item.title }}</span
             >
-            <span class="mid:px-4 px-3">{{
+            <span class="px-[var(--under-small)]">{{
               entry.item.available ? priceOf(entry) : t('product.soldOut')
             }}</span>
           </Link>

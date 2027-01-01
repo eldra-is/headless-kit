@@ -364,7 +364,7 @@ const SIZE = {
 @media (width > 1000px) {
   .details {
     position: sticky;
-    top: min(4.55rem, calc(100dvh - var(--details, 1000rem)));
+    top: min(var(--header-room), calc(100dvh - var(--details, 1000rem)));
   }
 }
 </style>

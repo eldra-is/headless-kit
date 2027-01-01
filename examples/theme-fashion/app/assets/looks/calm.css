@@ -1,0 +1,363 @@
+/* Calm: the same pages with light panels, air around the pictures and smaller letters. The colours and the
+   width of the page are in `looks.json`, where the merchant's own still win. */
+html[data-eldra-look='calm'] {
+  --part: 4.5rem;
+  --part-between: var(--part);
+  --seam: 0.75rem;
+  --gut: var(--eldra-gutter-mobile);
+  --edge: var(--gut);
+  --under: 0px;
+  --under-small: 0px;
+  --header-room: 1.5rem;
+
+  --poster: 3rem;
+  --poster-line: 1;
+  --poster-tracking: -0.035em;
+  --title: 2rem;
+  --search: 1.75rem;
+  --eldra-text-h1-size: 2.25rem;
+  --eldra-text-h3-size: 1rem;
+  --eldra-text-h4-size: 1rem;
+  --eldra-text-body-size: 1rem;
+  --eldra-text-body-line: 1.5;
+  --eldra-text-body-sm-size: 1rem;
+  --eldra-text-label-size: 1rem;
+  --eldra-button-font-size-lg: 1rem;
+
+  --photo-row: 15rem;
+  --photo-tall: 17rem;
+  --photo-low: 17rem;
+  --photo-low-first: 20rem;
+  --photo-outfit: 30rem;
+  --photo-shop: 17rem;
+  --photo-hero: 26rem;
+  --photo-look: 110vw;
+  --photo-look-wide: 75vw;
+  --grow: 1;
+
+  --panel: var(--color-surface);
+  --panel-text: var(--color-text);
+  --panel-button: var(--color-primary);
+  --panel-button-text: var(--color-primary-contrast);
+  --panel-pad: 1.75rem 1.25rem;
+  scroll-padding-top: 1.5rem;
+
+  @media (width > 800px) {
+    --seam: 1.25rem;
+    /* As wide as the wide container in the site's settings, and in the middle of a wider window. */
+    --gut: max(
+      var(--eldra-gutter-desktop),
+      (100vw - var(--eldra-container-wide-max-width, 87rem)) / 2 + var(--eldra-gutter-desktop)
+    );
+    --poster: 4rem;
+    --search: 2rem;
+    --photo-row: 25rem;
+    --photo-tall: 32rem;
+    --photo-low: 24rem;
+    --photo-low-first: 24rem;
+    --photo-outfit: 42rem;
+    --photo-shop: 26rem;
+    --photo-hero: 36rem;
+    --photo-look: min(40rem, 50vw);
+    --photo-look-wide: min(42rem, 50vw);
+    --panel-pad: 3rem;
+  }
+}
+
+/* What the package draws light on a dark part, it draws dark on a light one. */
+html[data-eldra-look='calm'] [data-section='primary'],
+html[data-eldra-look='calm'] [data-section='accent'] {
+  --color-primary-contrast: var(--color-text);
+  --color-accent-contrast: var(--color-text);
+  --eldra-color-primary: var(--color-surface);
+  --eldra-color-primary-contrast: var(--color-text);
+  --eldra-color-accent: var(--color-surface);
+  --eldra-color-accent-contrast: var(--color-text);
+  color: var(--color-text);
+}
+html[data-eldra-look='calm'] [data-section] .link-buttons > * {
+  background: var(--panel-button);
+  color: var(--panel-button-text);
+}
+
+/* A slot without a photo says the whole name for itself. */
+html[data-eldra-look='calm'] .slot {
+  background: var(--color-surface);
+  color: var(--color-surface-strong);
+}
+html[data-eldra-look='calm'] .panel .slot {
+  background: var(--color-surface-strong);
+  color: var(--color-surface);
+}
+html[data-eldra-look='calm'] .word-run {
+  top: 0;
+  bottom: 35%;
+  left: 12%;
+  width: 76%;
+}
+
+/* The header is a part of the page and goes with it, over a photo and everywhere else. */
+html[data-eldra-look='calm'] [data-eldra-schema='navigation'] {
+  position: static;
+}
+html[data-eldra-look='calm'] [data-eldra-schema] > .site-header,
+html[data-eldra-look='calm'] .site-header {
+  position: relative;
+  inset: auto;
+  padding-block: 0.4rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  @media (width > 800px) {
+    padding-block: 1.1rem;
+  }
+  &::before {
+    display: none;
+  }
+  & .on-page {
+    display: inline;
+  }
+  & .on-picture {
+    display: none;
+  }
+}
+html[data-eldra-look='calm'] .shop-name {
+  @media (width > 800px) {
+    font-size: 2.25rem;
+  }
+}
+
+html[data-eldra-look='calm'] #main .picture-part:last-child:not(#main :not(:last-child) *) {
+  margin-bottom: 5rem;
+}
+
+/* Words beside or under a picture, never on it. */
+html[data-eldra-look='calm'] :is(.hero-photo, .shop-photo, .photo-with-word)::after {
+  display: none;
+}
+html[data-eldra-look='calm'] .hero,
+html[data-eldra-look='calm'] .shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+html[data-eldra-look='calm'] .hero {
+  margin: 0 var(--gut);
+}
+html[data-eldra-look='calm'] :is(.hero-photo, .shop-photo) {
+  position: relative;
+  min-height: var(--photo-hero);
+}
+html[data-eldra-look='calm'] .shop-photo {
+  min-height: var(--photo-shop);
+}
+html[data-eldra-look='calm'] :is(.hero-words, .shop-words) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+html[data-eldra-look='calm'] .hero-words {
+  --poster-room: 100vw - 2 * var(--gut) - 2.5rem;
+}
+html[data-eldra-look='calm'] .shop-words {
+  align-items: flex-start;
+}
+@media (width > 800px) {
+  html[data-eldra-look='calm'] .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  /* The picture is first in the page and has nothing to press, so nothing is read or reached out of order. */
+  html[data-eldra-look='calm'] .hero-photo {
+    grid-area: 1 / 2;
+  }
+  html[data-eldra-look='calm'] .hero-words {
+    --poster-room: (100vw - 2 * var(--gut)) * 5 / 12 - 6rem;
+    grid-area: 1 / 1;
+    align-items: flex-start;
+    gap: 1.75rem;
+    padding: 2.5rem 3rem;
+  }
+  html[data-eldra-look='calm'] .shop {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  html[data-eldra-look='calm'] .shop-words {
+    padding: 3rem;
+  }
+}
+
+html[data-eldra-look='calm'] :is(.photo-link, .photo-with-word) {
+  height: auto;
+  overflow: visible;
+}
+html[data-eldra-look='calm'] .photo-with-word > .slot {
+  position: relative;
+  height: var(--photo, var(--photo-tall));
+}
+html[data-eldra-look='calm'] .photo-word {
+  position: static;
+  display: block;
+  padding-top: 0.85rem;
+  color: inherit;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+html[data-eldra-look='calm'] .tiles-on {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (width > 800px) {
+    grid-template-columns: none;
+  }
+}
+
+/* Cards of one width: four in a row, and a little more than two on a phone. */
+html[data-eldra-look='calm'] .product-row,
+html[data-eldra-look='calm'] .product-row > .wide-slide {
+  --eldra-carousel-per-view: 2.2;
+  @media (width > 800px) {
+    --eldra-carousel-per-view: 3;
+  }
+  @media (width > 1000px) {
+    --eldra-carousel-per-view: 4;
+  }
+}
+html[data-eldra-look='calm'] .product-row {
+  @media (width <= 800px) {
+    margin-right: 0;
+    & .tile-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+html[data-eldra-look='calm'] .product-grid .tile-body {
+  @media (width <= 800px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-eldra-look='calm'] .product-grid > .two {
+  --photo: inherit;
+  grid-column: auto;
+}
+/* The picture at the end is a line of its own, however many products come before it. */
+html[data-eldra-look='calm'] .product-grid > .tile {
+  --photo: var(--photo-low);
+  grid-column: 1 / -1;
+}
+
+/* The heart has an edge and a ground of its own colours, so it is seen on any photo without a box. */
+html[data-eldra-look='calm'] .heart {
+  top: 0.25rem;
+  right: 0.25rem;
+  background: none;
+  & svg {
+    position: static;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    background: none;
+    color: var(--color-text);
+  }
+  & path + path {
+    fill: var(--color-background);
+  }
+  &[aria-pressed='true'] path + path {
+    fill: var(--color-accent);
+    stroke: var(--color-background);
+  }
+}
+
+html[data-eldra-look='calm'] .outfit {
+  gap: 0;
+  @media (width > 800px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+html[data-eldra-look='calm'] .outfit-list {
+  justify-content: center;
+  & > ul {
+    margin-top: 0;
+  }
+}
+
+html[data-eldra-look='calm'] .details {
+  padding-inline: 0;
+  @media (width > 1000px) {
+    padding-left: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+
+html[data-eldra-look='calm'] .cart-sum {
+  margin: 0 var(--gut) calc(var(--part) / 2);
+  @media (width > 1000px) {
+    align-self: start;
+    margin-top: 3.5rem;
+    margin-left: 0;
+  }
+  & > div {
+    top: 1.5rem;
+  }
+  & form {
+    margin-top: 2rem;
+  }
+}
+
+html[data-eldra-look='calm'] .sign-in {
+  margin-bottom: var(--part);
+  @media (width <= 1000px) {
+    & > :last-child {
+      padding-inline: 0;
+    }
+  }
+  @media (width > 1000px) {
+    min-height: 40rem;
+  }
+}
+
+html[data-eldra-look='calm'] .site-footer {
+  padding-bottom: 2.5rem;
+}
+/* The name in large letters is a picture of it; the merchant's own logo stays. */
+html[data-eldra-look='calm'] .footer-name:not(:has(img)) {
+  display: none;
+}
+
+html[data-eldra-look='calm'] .menu-open {
+  --photo: 11rem;
+  padding-right: var(--gut);
+  padding-left: 0;
+  @media (width > 800px) {
+    --photo: 20rem;
+    padding-block: 1rem 2rem;
+  }
+}
+html[data-eldra-look='calm'] .menu-photos {
+  @media (width <= 800px) {
+    padding-left: var(--gut);
+  }
+}
+html[data-eldra-look='calm'] .menu-link {
+  min-height: 2.75rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+html[data-eldra-look='calm'] .search-term {
+  min-height: 2.75rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+html[data-eldra-look='calm'] .search-photo {
+  height: 12rem;
+  @media (width > 800px) {
+    height: 18rem;
+  }
+}
+
+/* The page that is not there is a light panel within the margins. */
+html[data-eldra-look='calm'] [data-eldra-not-found][data-part='root'] {
+  min-height: 32rem;
+  margin: 0 var(--gut) var(--part);
+  padding: var(--panel-pad);
+}

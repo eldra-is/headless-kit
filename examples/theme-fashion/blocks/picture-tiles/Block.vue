@@ -40,8 +40,11 @@ const isThree = computed(() => tiles.value.length === MAX);
       {{ data.heading }}
     </h2>
     <ul
-      class="mid:auto-cols-fr mid:grid-flow-col grid gap-[var(--seam)]"
-      :class="isOn ? '' : 'max-mid:grid-cols-2'"
+      class="tiles mid:auto-cols-fr mid:grid-flow-col grid gap-[var(--seam)]"
+      :class="[
+        isOn ? 'tiles-on' : 'max-mid:grid-cols-2',
+        (data.heading || !isOn) && 'mx-[var(--edge)]',
+      ]"
     >
       <li
         v-for="({ link, picture }, index) in tiles"
@@ -63,6 +66,7 @@ const isThree = computed(() => tiles.value.length === MAX);
                 : isOn || (isThree && index === 0)
                   ? 'h-[var(--photo-low-first)]'
                   : 'h-[var(--photo-low)]',
+              isOn && 'photo-with-word',
               isOn && picture?.url && 'tint-46',
             ]"
           >
@@ -76,13 +80,13 @@ const isThree = computed(() => tiles.value.length === MAX);
             />
             <span
               v-if="isOn"
-              class="text-panel text-primary-contrast group-hover:underlined absolute right-[var(--gut)] bottom-6 left-[var(--gut)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              class="photo-word text-panel text-primary-contrast group-hover:underlined absolute right-[var(--gut)] bottom-6 left-[var(--gut)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
               >{{ link.label }}</span
             >
           </span>
           <span
             v-if="!isOn"
-            class="group-hover:underlined block px-[var(--gut)] pt-3.5 font-medium"
+            class="group-hover:underlined block px-[var(--under)] pt-3.5 font-medium"
             :class="isThree && index === 0 && 'max-mid:pb-4'"
             >{{ link.label }}</span
           >

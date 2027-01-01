@@ -43,7 +43,7 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
     as="footer"
     background="accent"
     spacing="none"
-    class="panel mid:pt-16 overflow-hidden px-[var(--gut)] pt-12"
+    class="site-footer panel mid:pt-16 overflow-hidden px-[var(--gut)] pt-12"
   >
     <div
       class="mid:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-8"
@@ -89,7 +89,7 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
         @update:model-value="currency.choose($event)"
       />
     </div>
-    <div class="mid:mt-8 mt-5 pb-1">
+    <div class="footer-name mid:mt-8 mt-5 pb-1">
       <img
         v-if="data.brandLogo?.url"
         :src="data.brandLogo.url"

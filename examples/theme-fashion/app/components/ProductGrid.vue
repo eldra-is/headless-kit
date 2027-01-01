@@ -30,7 +30,7 @@ const placed = computed(() =>
 </script>
 
 <template>
-  <div class="@container">
+  <div class="@container mx-[var(--edge)]">
     <ul :aria-label="label" class="product-grid">
       <li
         v-for="(entry, index) in entries"
@@ -57,7 +57,7 @@ const placed = computed(() =>
 
 <style>
 .product-grid {
-  --tile-gut: 0.75rem;
+  --tile-gut: var(--under-small);
   --photo: calc((100cqw - var(--seam)) / 2 * 1.42);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -70,7 +70,6 @@ const placed = computed(() =>
 }
 @media (width > 800px) {
   .product-grid {
-    --tile-gut: 1rem;
     row-gap: 2.75rem;
   }
 }

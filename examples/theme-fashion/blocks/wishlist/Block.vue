@@ -103,7 +103,7 @@ watch(
         </div>
         <ProductGrid :entries="entries" :label="t('wishlist.items')" wide />
       </template>
-      <div v-else-if="reading" class="@container" aria-hidden="true">
+      <div v-else-if="reading" class="@container mx-[var(--edge)]" aria-hidden="true">
         <div class="product-grid">
           <Skeleton
             v-for="n in Math.min(saved, 4)"

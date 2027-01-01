@@ -55,7 +55,7 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
     ref="root"
     :aria-labelledby="headingId"
     data-section="accent"
-    class="panel mid:p-10 px-4 py-8"
+    class="cart-sum panel mid:p-10 px-4 py-8"
   >
     <div class="wide:sticky wide:top-28">
       <h2 :id="headingId" class="text-panel">{{ t('cart.total') }}</h2>

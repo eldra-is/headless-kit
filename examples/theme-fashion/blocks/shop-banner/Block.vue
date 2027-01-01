@@ -31,9 +31,9 @@ const button = computed(() => {
     spacing="none"
     :labelled-by="headingId"
     data-section="primary"
-    class="picture-part text-primary-contrast relative flex min-h-[var(--photo-shop)] flex-col justify-end overflow-hidden"
+    class="shop picture-part text-primary-contrast relative flex min-h-[var(--photo-shop)] flex-col justify-end overflow-hidden"
   >
-    <div class="absolute inset-0" :class="data.image?.url && 'tint-60'">
+    <div class="shop-photo absolute inset-0" :class="data.image?.url && 'tint-60'">
       <UiImageSlot
         :picture="data.image"
         tone="ink"
@@ -41,7 +41,7 @@ const button = computed(() => {
       />
     </div>
     <div
-      class="mid:grid-cols-[minmax(0,1fr)_auto_auto] mid:gap-12 mid:pb-8 relative z-[1] grid items-end gap-5 px-[var(--gut)] pt-16 pb-4"
+      class="shop-words mid:grid-cols-[minmax(0,1fr)_auto_auto] mid:gap-12 mid:pb-8 relative z-[1] grid items-end gap-5 px-[var(--gut)] pt-16 pb-4"
     >
       <h2 :id="headingId" class="text-panel">
         {{ authorText(data.heading) ? data.heading : t('shop.visit') }}

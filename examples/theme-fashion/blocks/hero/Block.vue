@@ -40,7 +40,7 @@ const TINT = { light: 'tint-28', medium: 'tint-48' };
     class="hero picture-part relative flex min-h-[var(--hero)] flex-col justify-end overflow-hidden"
     :class="picture ? 'text-primary-contrast' : 'text-accent-contrast'"
   >
-    <div class="absolute inset-0" :class="picture && TINT[data.tint ?? 'light']">
+    <div class="hero-photo absolute inset-0" :class="picture && TINT[data.tint ?? 'light']">
       <UiImageSlot
         :picture="picture"
         :alt="picture?.altText"
@@ -50,7 +50,7 @@ const TINT = { light: 'tint-28', medium: 'tint-48' };
       />
     </div>
     <div
-      class="mid:flex-row mid:items-end mid:justify-between mid:pb-8 relative z-[1] flex flex-col gap-6 px-[var(--gut)] pt-28 pb-4"
+      class="hero-words mid:flex-row mid:items-end mid:justify-between mid:pb-8 relative z-[1] flex flex-col gap-6 px-[var(--gut)] pt-28 pb-4"
     >
       <h1
         :id="headingId"

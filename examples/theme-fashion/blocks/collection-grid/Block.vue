@@ -918,7 +918,7 @@ function hrefForPage(page: number): string {
         v-if="!hydrated && !showSkeletons && cards.length > 0"
         aria-hidden="true"
         data-eldra-listing-arrival
-        class="@container"
+        class="@container mx-[var(--edge)]"
       >
         <div class="product-grid">
           <Skeleton
@@ -929,7 +929,7 @@ function hrefForPage(page: number): string {
           />
         </div>
       </div>
-      <div v-if="showSkeletons" class="@container" aria-hidden="true">
+      <div v-if="showSkeletons" class="@container mx-[var(--edge)]" aria-hidden="true">
         <div class="product-grid">
           <Skeleton
             v-for="index in skeletonCount"
@@ -956,8 +956,12 @@ function hrefForPage(page: number): string {
             :href="tile.link.href"
             :as="tile.link.as"
             :underline="false"
-            class="grows group relative block h-[var(--photo)] overflow-hidden no-underline"
-            :classes="{ label: tile.picture?.url ? 'block h-full tint-42' : 'block h-full' }"
+            class="photo-link grows group relative block h-[var(--photo)] overflow-hidden no-underline"
+            :classes="{
+              label: tile.picture?.url
+                ? 'photo-with-word block h-full tint-42'
+                : 'photo-with-word block h-full',
+            }"
           >
             <UiImageSlot
               :picture="tile.picture"
@@ -966,7 +970,7 @@ function hrefForPage(page: number): string {
               sizes="(min-width: 1001px) 50vw, 100vw"
             />
             <span
-              class="text-panel text-primary-contrast group-hover:underlined absolute right-4 bottom-5 left-4 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              class="photo-word text-panel text-primary-contrast group-hover:underlined absolute right-4 bottom-5 left-4 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
               >{{ tile.link.label }}</span
             >
           </Link>

@@ -1,0 +1,50 @@
+{
+  "default": "bold",
+  "looks": [
+    {
+      "id": "bold",
+      "name": {
+        "is-IS": "Djarft",
+        "en-US": "Bold"
+      },
+      "description": {
+        "is-IS": "Myndir út í kant og vínrauðir fletir.",
+        "en-US": "Pictures from edge to edge, and panels in wine red."
+      }
+    },
+    {
+      "id": "calm",
+      "name": {
+        "is-IS": "Rólegt",
+        "en-US": "Calm"
+      },
+      "description": {
+        "is-IS": "Ljósir fletir, loft í kringum myndir og orðin við hlið þeirra.",
+        "en-US": "Light panels, air around the pictures and the words beside them."
+      },
+      "tokens": {
+        "colors": {
+          "surface": "#f4f2ef"
+        },
+        "containers": {
+          "wide": {
+            "maxWidth": "87rem",
+            "gutter": {
+              "normal": "2.5rem",
+              "tablet": "1.5rem",
+              "mobile": "1rem"
+            }
+          },
+          "full": {
+            "maxWidth": "none",
+            "gutter": {
+              "normal": "2.5rem",
+              "tablet": "1.5rem",
+              "mobile": "1rem"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

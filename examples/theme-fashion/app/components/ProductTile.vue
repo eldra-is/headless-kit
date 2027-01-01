@@ -44,7 +44,7 @@ const product = computed(() => {
 });
 
 const BODY =
-  'mt-0 flex-none grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0 px-[var(--tile-gut,var(--gut))] pt-3.5';
+  'tile-body mt-0 flex-none grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0 px-[var(--tile-gut,var(--under))] pt-3.5';
 const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
   media:
     'h-[var(--photo)] overflow-hidden bg-surface [&>:has([data-part=frame])]:h-full ' +
@@ -97,7 +97,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
       icon-only
       :pressed="heart.saved.value"
       :label="heart.label.value"
-      class="absolute z-10 size-11"
+      class="heart absolute z-10 size-11"
       :class="
         compact
           ? 'mid:top-2 mid:right-2 mid:bg-background top-0 right-0 bg-transparent'

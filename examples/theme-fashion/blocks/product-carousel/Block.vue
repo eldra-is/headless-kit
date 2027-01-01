@@ -79,7 +79,7 @@ const more = computed(() => {
       class="gap-5"
       :classes="{
         header: 'flex-wrap items-center gap-x-4 px-[var(--gut)]',
-        track: 'product-row mx-0 px-0 scroll-px-0',
+        track: 'product-row mx-[var(--edge)] px-0 scroll-px-0',
         prev: 'size-11 border-0 bg-transparent tiny:hidden',
         next: 'size-11 border-0 bg-transparent tiny:hidden',
       }"

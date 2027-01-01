@@ -53,7 +53,9 @@ async function signOut(): Promise<void> {
 
 <template>
   <Section spacing="none" :labelled-by="headingId">
-    <div class="wide:min-h-184 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid">
+    <div
+      class="sign-in wide:min-h-184 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] mx-[var(--edge)] grid"
+    >
       <div class="wide:h-auto relative h-96">
         <UiImageSlot :picture="data.image" sizes="(min-width: 1001px) 58vw, 100vw" />
       </div>

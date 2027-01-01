@@ -6,6 +6,8 @@
 @import '@eldrajs/ui/components.css';
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
+/* The second look: every rule in it is under `html[data-eldra-look='calm']`. */
+@import './looks/calm.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
@@ -96,11 +98,18 @@
   --part: 3.5rem;
   --seam: 0.25rem;
   --edge: 0px;
+  --part-between: var(--seam);
+  /* How far in the words stand under a picture, in a row and in a grid of small ones. */
+  --under: var(--gut);
+  --under-small: 0.75rem;
+  /* What a header that stays at the top of the window takes from the page. */
+  --header-room: 4.55rem;
   /* The largest letters, and the ones on a picture or a panel. */
   --poster: min(max(3rem, 16.5vw), 7.5rem);
   --poster-line: 0.86;
   --poster-tracking: -0.05em;
   --title: min(3.25rem, 16vw);
+  --search: 2.25rem;
   /* How tall the pictures are. */
   --hero: min(44rem, 92vh);
   --photo-row: 25rem;
@@ -109,6 +118,10 @@
   --photo-low-first: 24rem;
   --photo-outfit: 36rem;
   --photo-shop: 36rem;
+  --photo-look: 125vw;
+  --photo-look-wide: 100vw;
+  /* How much a picture grows under the pointer. */
+  --grow: 1.025;
   /* The ground of a panel: the menu, the outfit, the sum of a cart and the end of the page. */
   --panel: var(--color-accent);
   --panel-text: var(--color-accent-contrast);
@@ -125,12 +138,19 @@
     --photo-low-first: 34rem;
     --photo-outfit: 56rem;
     --photo-shop: 42rem;
+    --photo-look: min(56rem, 68vw);
+    --photo-look-wide: min(60rem, 62vw);
+    --under-small: 1rem;
+    --search: 3.25rem;
     --panel-pad: 2rem 2.5rem;
   }
 }
 
 @utility text-poster {
-  font-size: min(var(--poster), (100vw - 2 * var(--gut)) / (var(--letters, 1) * 0.56));
+  font-size: min(
+    var(--poster),
+    (var(--poster-room, 100vw - 2 * var(--gut))) / (var(--letters, 1) * 0.56)
+  );
   font-weight: 400;
   line-height: var(--poster-line);
   letter-spacing: var(--poster-tracking);
@@ -194,7 +214,7 @@
   }
   &:hover img {
     @media (prefers-reduced-motion: no-preference) {
-      transform: scale(1.025);
+      transform: scale(var(--grow));
     }
   }
 }
@@ -468,7 +488,7 @@
   }
   .picture-part + .picture-part,
   [data-eldra-block]:has(> .picture-part) + [data-eldra-block] > .picture-part {
-    margin-top: var(--seam);
+    margin-top: var(--part-between);
   }
   /* First or last of all there is in the page, however many rows and columns the author put it in. */
   #main .picture-part:first-child:not(#main :not(:first-child) *) {

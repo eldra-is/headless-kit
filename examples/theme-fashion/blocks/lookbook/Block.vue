@@ -64,7 +64,7 @@ const COLUMNS = {
 
 <template>
   <Section v-if="rows.length > 0" spacing="none" :aria-label="t('lookbook.label')">
-    <div class="mid:gap-16 grid gap-10">
+    <div class="mid:gap-16 mx-[var(--edge)] grid gap-10">
       <div
         v-for="(row, at) in rows"
         :key="at"
@@ -75,9 +75,7 @@ const COLUMNS = {
           <div
             class="relative overflow-hidden"
             :class="
-              row.pictures.length > 1
-                ? 'mid:h-[min(56rem,68vw)] h-[125vw]'
-                : 'mid:h-[min(60rem,62vw)] h-[100vw]'
+              row.pictures.length > 1 ? 'h-[var(--photo-look)]' : 'h-[var(--photo-look-wide)]'
             "
           >
             <UiImageSlot
@@ -86,7 +84,7 @@ const COLUMNS = {
               :sizes="row.pictures.length > 1 ? '(min-width: 801px) 58vw, 100vw' : '100vw'"
             />
           </div>
-          <figcaption v-if="productsOf(picture.slugs).length > 0" class="px-[var(--gut)] pt-2.5">
+          <figcaption v-if="productsOf(picture.slugs).length > 0" class="px-[var(--under)] pt-2.5">
             <ul>
               <li v-for="entry in productsOf(picture.slugs)" :key="entry.item.handle">
                 <Link
