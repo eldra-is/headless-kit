@@ -169,8 +169,8 @@ const deliveryLabel = computed(() => {
           {{ t('account.loading') }}
         </p>
 
-        <div v-else class="@desktop:grid-cols-[2fr_1fr] grid gap-8" data-account-order>
-          <div class="grid content-start gap-6">
+        <div v-else class="@desktop:grid-cols-[2fr_1fr] grid grid-cols-1 gap-8" data-account-order>
+          <div class="grid min-w-0 grid-cols-1 content-start gap-6">
             <div class="text-muted flex flex-wrap items-center gap-x-4 gap-y-2">
               <span>{{
                 t('account.order.placed', { date: formatDate(order.placedAt) ?? '' })
@@ -187,7 +187,11 @@ const deliveryLabel = computed(() => {
                 role="list"
                 class="divide-border border-border m-0 list-none divide-y rounded-lg border p-0"
               >
-                <li v-for="line in order.lines" :key="line.id" class="flex items-center gap-4 p-4">
+                <li
+                  v-for="line in order.lines"
+                  :key="line.id"
+                  class="flex flex-wrap items-center gap-4 p-4"
+                >
                   <div class="bg-surface size-16 shrink-0 overflow-hidden rounded-md">
                     <Image
                       v-if="line.image"
@@ -197,7 +201,7 @@ const deliveryLabel = computed(() => {
                       sizes="4rem"
                     />
                   </div>
-                  <div class="grid min-w-0 flex-1 gap-0.5">
+                  <div class="grid min-w-24 flex-1 grid-cols-1 gap-0.5 break-words">
                     <span class="text-text font-medium">{{ line.title }}</span>
                     <span v-if="line.variantLabel" class="text-body-sm text-muted">
                       {{ line.variantLabel }}
@@ -206,13 +210,13 @@ const deliveryLabel = computed(() => {
                       {{ t('account.order.qty', { count: line.quantity }) }}
                     </span>
                   </div>
-                  <span class="text-text font-medium">{{ format(line.lineTotal) }}</span>
+                  <span class="text-text ms-auto font-medium">{{ format(line.lineTotal) }}</span>
                 </li>
               </ul>
             </section>
           </div>
 
-          <div class="grid content-start gap-6">
+          <div class="grid min-w-0 grid-cols-1 content-start gap-6">
             <section
               class="border-border bg-surface rounded-lg border p-5"
               :aria-labelledby="`${headingId}-summary`"

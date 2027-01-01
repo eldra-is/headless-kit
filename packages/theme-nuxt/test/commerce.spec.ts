@@ -1,3 +1,4 @@
+import type { EldraFeatureClient } from '@eldrajs/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   NO_CURRENCY_WARNING,
@@ -74,6 +75,29 @@ describe('readStoreCommerce', () => {
     ).resolves.toBeNull();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(NO_CURRENCY_WARNING);
+  });
+
+  it.each([
+    ['is off', { ECOMMERCE: false }, 0],
+    ['is on', { ECOMMERCE: true }, 1],
+    ['is not named', {}, 1],
+  ])('when the shop %s, warns as often as it should', async (_, features, warnings) => {
+    const warn = vi.fn();
+    const getCapabilities = async () =>
+      ({ features }) as Awaited<ReturnType<EldraFeatureClient['getCapabilities']>>;
+    await expect(
+      readStoreCommerce({ features: { getCommerce: async () => null, getCapabilities } }, warn)
+    ).resolves.toBeNull();
+    expect(warn).toHaveBeenCalledTimes(warnings);
+  });
+
+  it('warns when whether there is a shop cannot be read', async () => {
+    const warn = vi.fn();
+    const getCapabilities = () => Promise.reject(new Error('fetch failed'));
+    await expect(
+      readStoreCommerce({ features: { getCommerce: async () => null, getCapabilities } }, warn)
+    ).resolves.toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('warns once and answers null with no client at all', async () => {

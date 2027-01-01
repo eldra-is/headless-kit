@@ -34,9 +34,17 @@ describe('product-detail stock line', () => {
       level: 'out',
       key: 'product.soldOutIn',
       params: { variant: 'Oat / M' },
-      noteKey: 'product.restockNote',
+      noteKey: 'product.restockNoteOnly',
       max: 1,
     });
+  });
+
+  it('says that other options are in stock only when they are known to be', () => {
+    const note = (othersAvailable?: boolean) =>
+      deriveStockLine({ ...base, variantAvailable: false, othersAvailable }).noteKey;
+    expect(note(true)).toBe('product.restockNote');
+    expect(note(false)).toBe('product.restockNoteOnly');
+    expect(note()).toBe('product.restockNoteOnly');
   });
 
   it('is sold out for a product the store marks out, and for zero tracked units', () => {

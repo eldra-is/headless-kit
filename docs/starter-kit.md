@@ -619,15 +619,16 @@ renderer — it maps entries to their block component inside a `data-eldra-block
 per-zone state or registration — and Studio's preview overlay addresses blocks by those attributes
 document-wide, so editing, selection and live block updates behave exactly as they did with one zone.
 
-**One documented exception: a layout-driven page.** When a page (or its template) carries a layout,
-`EldraLayout` renders the same flat block list through an authored layout tree whose nodes reference
-block ids — nothing can be partitioned out of it without breaking the layout. Such a page therefore
-keeps its header and footer blocks inside `<main>` and has no `banner`/`contentinfo`. Closing that
-needs a layout-level region concept in the SDK, not a change in the route; the route template says so
-at the `structure` computed, and `test/slugPage.spec.ts` asserts that the layout branch renders each
-block exactly once (no double render from the header/footer zones).
+**A page with a layout is cut by `EldraLayout`.** Every page Studio makes carries a layout, a tree whose
+nodes name the blocks, so the route hands `EldraLayout` the same two lists as `landmarks`
+(`{ main: 'main', header, footer }`) and it draws `<main>` inside the page's root: the first nodes that
+hold nothing but header blocks come before it, and the last node, when it holds nothing but the footer,
+after it. Nothing moves, because `<main>` lays its children out as the root does. Two pages keep all of
+it in `<main>`: one whose header component also holds another block, and one whose root is a grid, a row
+or shares out spare room, where one more box would change the page. `test/slugPageTemplate.spec.ts` and
+`test/prerenderRefresh.browser.spec.ts` hold the route to it.
 
-**The storefront source, and its demo fallback.** Every commerce block (`product-detail`,
+**The storefront source, and the demo one.** Every commerce block (`product-detail`,
 `product-carousel`, `collection-grid`, `collection-header`, `cart`, `search`, `order-status`,
 `trust-strip`'s delivery estimate) reads product, cart, search and order data through
 `useStorefront()` (`app/storefront/types.ts#STOREFRONT_KEY`) rather than calling `@eldrajs/sdk`
@@ -639,7 +640,8 @@ module already resolved and mapping live gateway responses into the theme's own 
 (`app/storefront/types.ts`); `.storybook/eldra.ts` and `test/support/mountBlock.ts`/`mountPage.ts`
 instead provide `createDemoStorefront` (`app/storefront/demo.ts`) — the hand-built Northwind
 fixture data every block spec, story and page fixture renders against, with no network at all.
-A block never knows which one it got.
+A block never knows which one it got. `useStorefront()` throws when neither is provided, so the demo
+shop is no fallback a real site would carry in its bundle.
 
 **Commerce data is prerendered, and only price and stock refresh afterwards.** On the real site a
 storefront result's first read runs inside a keyed `useAsyncData` (`storefront:<method>:<arguments>`),
@@ -2436,8 +2438,9 @@ what a theme without a shop has in place of the shop's, and `new/` what `new-the
 - **To take a block of the starter as it is**, `pnpm sync-themes <id> --carry form` copies it, adds
   the texts and icons it needs, and names it under `"carry"`. Its `mock.json`, `preview.json`, picture
   and tests are the theme's own: put the theme's words in the first. `form`, `contact`, `newsletter`
-  and every block that reads no store work in a theme without a shop. The sample `consent` of `contact` and
-  `newsletter` links to `/pages/privacy`: seed that page, or leave the link out of a seeded page.
+  and every block that reads no store work in a theme without a shop. Their sample
+  `consent` names no privacy policy, because a new site has no page for one to link to: link to it in a
+  page that seeds both.
 - **`"shop"`** says whether the theme sells. It must agree with `ECOMMERCE` in the template's
   `features`, and a file of the shop's left in a theme without one is refused.
 

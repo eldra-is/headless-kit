@@ -29,6 +29,7 @@ export {
 } from '@eldrajs/theme-core/links';
 export { EldraBlockZone, getBlockSchemaApiId } from './EldraBlockZone';
 export { EldraLayout } from './EldraLayout';
+export type { EldraLayoutLandmarks } from './layoutLandmarks';
 export { EldraRichText } from './EldraRichText';
 export {
   ELDRA_PRICE_KEY,

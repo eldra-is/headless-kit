@@ -1063,6 +1063,27 @@ describe('seeded templates and pages (app/templates.ts)', () => {
     expect(named).not.toContain('searchStyle');
   });
 
+  it('links no new block’s consent to a page a new site lacks', () => {
+    const pages = new Set(
+      starterSeeds().flatMap((seed) => ('page' in seed ? [`/${seed.page.slug}`] : []))
+    );
+    const links = (value: unknown): string[] => {
+      if (typeof value !== 'object' || value === null) return [];
+      const { type, attrs } = value as { type?: unknown; attrs?: { href?: unknown } };
+      if (type === 'link' && typeof attrs?.href === 'string') return [attrs.href];
+      return Object.values(value).flatMap(links);
+    };
+    const dead = expectedBlocks.flatMap((apiId) => {
+      const mock = JSON.parse(
+        readFileSync(join(templateDir, 'blocks', apiId, 'mock.json'), 'utf8')
+      ) as { consent?: unknown };
+      return links(mock.consent)
+        .filter((href) => href.startsWith('/') && href !== '/' && !pages.has(href))
+        .map((href) => `${apiId}: ${href}`);
+    });
+    expect(dead).toEqual([]);
+  });
+
   it('seeds Core-valid data: every seed block and both roles pass the mock.json rules', () => {
     // `scanTheme` runs `templates[].blocks[].data` and `templateRoles.*.data` through exactly the
     // walk it applies to every block's `mock.json` — the rule `eldra-theme validate` enforces —

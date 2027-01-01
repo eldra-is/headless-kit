@@ -624,6 +624,12 @@ const stockLine = computed(() =>
     shipsBy: product.value?.shipsBy ?? null,
   })
 );
+/** The line under it. `product.restockNoteOnly` has no text of the theme's, since only the shop knows
+ *  when it restocks: it shows once it is written under Theme texts. */
+const stockNote = computed(() => {
+  const key = stockLine.value.noteKey;
+  return key === undefined ? '' : t(key).trim();
+});
 const soldOut = computed(() => stockLine.value.state === 'out');
 const isBackorder = computed(() => stockLine.value.state === 'backorder');
 
@@ -1125,11 +1131,9 @@ useRichTextScrollRegions(detailsRoot, (caption) => caption ?? t('product.tabsLab
                 :live-id="chosenVariantId"
                 live-kind="variant"
               />
-              <span
-                v-if="stockLine.noteKey"
-                class="text-muted mt-1 block pl-[1.625rem] text-[0.875rem]"
-                >{{ t(stockLine.noteKey) }}</span
-              >
+              <span v-if="stockNote" class="text-muted mt-1 block pl-[1.625rem] text-[0.875rem]">{{
+                stockNote
+              }}</span>
             </p>
 
             <!-- Stepper, the heart and Add to cart on one row, the button taking what is left. It

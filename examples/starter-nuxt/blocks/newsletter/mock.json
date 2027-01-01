@@ -8,13 +8,7 @@
       {
         "type": "paragraph",
         "content": [
-          { "type": "text", "text": "One email a month, never shared. Read our " },
-          {
-            "type": "text",
-            "marks": [{ "type": "link", "attrs": { "href": "/pages/privacy" } }],
-            "text": "privacy policy"
-          },
-          { "type": "text", "text": "; unsubscribe with one click." }
+          { "type": "text", "text": "One email a month, never shared. Unsubscribe with one click." }
         ]
       }
     ]

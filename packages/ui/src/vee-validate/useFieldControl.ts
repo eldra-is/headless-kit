@@ -19,6 +19,7 @@ import { FIELD_KEY, FIELD_REQUIRED_KEY } from '../components/field-wrapper/conte
 import { useEldraUiLocale } from '../composables/useLocale';
 import { useMessages, type UiMessages } from '../composables/useMessages';
 import { useUiId } from '../utils/id';
+import { useAfterPress } from './afterPress';
 import { API_ERRORS_KEY, FIELD_ANCHORS_KEY, FIELD_MESSAGES_KEY } from './context';
 import { ruleMessage, rulesMaxLength, rulesRequire } from './rules';
 import type { FieldBinding } from './types';
@@ -284,6 +285,9 @@ export function useFieldControl<TValue>(
     show(errorMessage.value);
   }
 
+  /** A message that changes while the pointer is down moves what is being pressed (`afterPress.ts`). */
+  const afterPress = useAfterPress();
+
   /** Whether a live (`validateOnValueUpdate`) field has earned a message yet. */
   const earned = computed(() => meta.touched || submitted.value);
   if (options.onReset !== undefined) {
@@ -304,11 +308,16 @@ export function useFieldControl<TValue>(
     }
     /** The server error went (the field was edited, or a new response left it out). */
     if (wasApi) {
-      show(props.validateOnValueUpdate && isEarned ? message : undefined);
+      afterPress(() => {
+        if (hasApiError.value) return;
+        show(props.validateOnValueUpdate && earned.value ? errorMessage.value : undefined);
+      });
       return;
     }
     if (props.validateOnValueUpdate && isEarned) {
-      show(message);
+      afterPress(() => {
+        if (earned.value) reveal();
+      });
       return;
     }
     /** A reset form: nothing touched, nothing submitted, nothing wrong — so nothing to show. */
@@ -430,15 +439,19 @@ export function useFieldControl<TValue>(
 
   /**
    * A blur always marks the field touched (`handleBlur`, told not to validate), and validates it
-   * unless `validateOnBlur` is `false`. The message changes when that validation has settled.
+   * unless `validateOnBlur` is `false`. The message changes when that validation has settled. A
+   * blur made by a press counts when the press ends, as its click is sent.
    */
   function onBlur(event?: Event): void {
-    handleBlur(event, false);
-    if (props.validateOnBlur !== false) void validate().then(reveal);
+    afterPress(() => {
+      handleBlur(event, false);
+      if (props.validateOnBlur !== false) revalidate();
+    });
   }
 
   function revalidate(): void {
-    void validate().then(reveal);
+    // Twice, because a rule that asks a server may answer while the next press is held.
+    afterPress(() => void validate().then(() => afterPress(reveal)));
   }
 
   return { model, error, invalid, ownError, id, onBlur, revalidate, required, maxLength };

@@ -34,7 +34,8 @@ export type StoreCommerce = EldraOrganizationCommerce;
  * answers, omits or throws with no gateway anywhere near them.
  */
 export interface StoreCommerceReader {
-  features: Pick<EldraFeatureClient, 'getCommerce'>;
+  features: Pick<EldraFeatureClient, 'getCommerce'> &
+    Partial<Pick<EldraFeatureClient, 'getCapabilities'>>;
 }
 
 /**
@@ -69,6 +70,10 @@ export const READ_TIMEOUT_MS = 10_000;
  * the second is a mistake someone can fix. It is still one line, so a build log cannot be read as
  * reporting two separate faults.
  *
+ * An organisation that says it sells nothing (its `ECOMMERCE` feature is off) has no currency to
+ * publish, so nothing is printed for it. One that does not say, or a read that failed, is no such
+ * answer and warns.
+ *
  * `reader` is `null` for a site built without gateway credentials (a scaffolded theme nobody has
  * connected yet, a CI build with no secrets). Same outcome, same single warning, no request.
  */
@@ -76,7 +81,9 @@ export async function readStoreCommerce(
   reader: StoreCommerceReader | null,
   warn: (message: string) => void = console.warn
 ): Promise<StoreCommerce | null> {
-  const read = reader === null ? { commerce: null, cause: null } : await readOrNull(reader);
+  const read =
+    reader === null ? { commerce: null, cause: null, noShop: false } : await readOrNull(reader);
+  if (read.noShop) return null;
   if (read.commerce === null) {
     warn(read.cause === null ? NO_CURRENCY_WARNING : `${NO_CURRENCY_WARNING} (${read.cause})`);
     return null;
@@ -86,7 +93,7 @@ export async function readStoreCommerce(
 
 async function readOrNull(
   reader: StoreCommerceReader
-): Promise<{ commerce: StoreCommerce | null; cause: string | null }> {
+): Promise<{ commerce: StoreCommerce | null; cause: string | null; noShop: boolean }> {
   // An explicit controller and `setTimeout`, not `AbortSignal.timeout`: the timer is cleared the
   // instant the read settles, so a gateway that answers in 5 ms leaves nothing pending behind it,
   // and the bound is driven by a timer a test can advance rather than by a native one it cannot.
@@ -98,8 +105,15 @@ async function readOrNull(
   let answer: EldraOrganizationCommerce | null;
   try {
     answer = await reader.features.getCommerce(undefined, { signal: controller.signal });
+    if (answer === null && (await saysNoShop(reader, controller.signal))) {
+      return { commerce: null, cause: null, noShop: true };
+    }
   } catch (error) {
-    return { commerce: null, cause: `the organisation read failed: ${describe(error)}` };
+    return {
+      commerce: null,
+      cause: `the organisation read failed: ${describe(error)}`,
+      noShop: false,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -110,7 +124,13 @@ async function readOrNull(
       commerce === null && answer !== null && answer !== undefined
         ? 'the organisation published an incomplete commerce record'
         : null,
+    noShop: false,
   };
+}
+
+async function saysNoShop(reader: StoreCommerceReader, signal: AbortSignal): Promise<boolean> {
+  const capabilities = await reader.features.getCapabilities?.(undefined, { signal });
+  return capabilities?.features.ECOMMERCE === false;
 }
 
 /**
