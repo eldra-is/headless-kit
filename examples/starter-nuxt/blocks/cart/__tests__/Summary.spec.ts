@@ -6,7 +6,11 @@ import { useToast } from '@eldrajs/ui';
 import { axe } from '../../../test/support/axe';
 import Summary from '../parts/Summary.vue';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { createDemoStorefront, DEMO_CART_LINES, DEMO_GIFT_CARD } from '../../../app/storefront/demo';
+import {
+  createDemoStorefront,
+  DEMO_CART_LINES,
+  DEMO_GIFT_CARD,
+} from '../../../app/storefront/demo';
 import { createCheckoutLauncher } from '../../../app/storefront/checkout';
 import { toStorefrontFailure } from '../../../app/storefront/feedback';
 import { STOREFRONT_KEY, type StorefrontSource } from '../../../app/storefront/types';
@@ -169,7 +173,9 @@ describe('cart summary', () => {
       expect(valueFor(wrapper, 'Left to pay')).toContain('$139.00');
       expect(await axe(wrapper.element)).toHaveNoViolations();
 
-      await wrapper.get(`[aria-label="Remove gift card ending in ${DEMO_GIFT_CARD.last4}"]`).trigger('click');
+      await wrapper
+        .get(`[aria-label="Remove gift card ending in ${DEMO_GIFT_CARD.last4}"]`)
+        .trigger('click');
       await flushPromises();
       expect(storefront.cart.totals.value?.codes?.map((code) => code.code)).toEqual(['WINTER15']);
       expect(wrapper.text()).not.toContain('Left to pay');

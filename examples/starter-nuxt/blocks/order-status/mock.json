@@ -1,19 +1,15 @@
 {
   "variant": "default",
   "processingTitle": "We're packing your order",
-  "processingText": "Most orders leave our Portland studio within 2 business days. We'll email your tracking link as soon as it ships.",
+  "processingText": "We'll email your tracking link as soon as your order ships.",
   "shippedTitle": "On its way",
   "deliveredTitle": "Delivered on {date}",
-  "deliveredText": "Something not right? You have 30 days to start a return.",
+  "deliveredText": "Something not right? Get in touch and we'll help.",
   "delayedTitle": "Running a little late",
   "cancelledTitle": "This order was cancelled",
   "returnLinkLabel": "Start a return",
   "returnLinkHref": "",
   "shopAgainLinkLabel": "Shop again",
   "shopAgainLinkHref": "",
-  "helpLinks": [
-    { "label": "Contact us", "href": "/pages/contact", "icon": "mail" },
-    { "label": "Start a return", "href": "/pages/returns", "icon": "arrow-back-up" },
-    { "label": "Shipping & delivery FAQ", "href": "/pages/shipping", "icon": "info-circle" }
-  ]
+  "helpLinks": []
 }

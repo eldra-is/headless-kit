@@ -308,6 +308,45 @@ describe('createGatewayStorefront', () => {
     expect(everyHref.every((href) => safeHref(href) === href)).toBe(true);
   });
 
+  it("search links a category to its place in the tree, and gives an entry its picture and date", async () => {
+    const client = {
+      catalog: {
+        listProducts: async () => ({ data: [], meta: {} }),
+        listCategories: async () => [
+          { id: 'c1', slug: 'home', title: 'Home' },
+          { id: 'c2', slug: 'ceramics', title: 'Ceramics', parentId: 'c1' },
+        ],
+        search: async () => ({
+          total: 3,
+          results: [
+            { id: 'r1', kind: 'CATEGORY', sourceId: 'c2', title: 'Ceramics', targetUrl: '/categories/ceramics' },
+            { id: 'r2', kind: 'CATEGORY', sourceId: 'gone', title: 'Gone', targetUrl: '/categories/gone' },
+            {
+              id: 'r3',
+              kind: 'CMS_ENTRY',
+              title: 'Throwing a mug',
+              targetUrl: '/journal/mug',
+              publishedAt: '2027-01-02T09:00:00Z',
+              image: { assetId: 'a1', url: 'https://media.test/a1/original' },
+            },
+          ],
+        }),
+      },
+    } as unknown as EldraClient;
+    const result = createGatewayStorefront(client, { route: fakeRoute() }).search.run(ref('cer'));
+    await settle();
+    expect(result.data.value).toMatchObject({
+      total: 1,
+      categories: [{ title: 'Ceramics', href: '/categories/home/ceramics' }],
+      articles: [
+        {
+          publishedAt: '2027-01-02T09:00:00Z',
+          image: { src: 'https://media.test/a1/original', alt: 'Throwing a mug' },
+        },
+      ],
+    });
+  });
+
   it('search names the kinds the theme can show', async () => {
     const search = vi.fn(async () => ({ total: 0, results: [] }));
     const client = {
@@ -319,7 +358,7 @@ describe('createGatewayStorefront', () => {
 
     expect(search).toHaveBeenCalledWith(
       'linen',
-      { types: ['PRODUCT', 'CMS_ENTRY'] },
+      { types: ['PRODUCT', 'CMS_ENTRY', 'CATEGORY'] },
       expect.anything()
     );
   });

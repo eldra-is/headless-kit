@@ -380,7 +380,9 @@ async function onSendAnother(): Promise<void> {
 }
 
 /** The receipt never echoes what the visitor typed (no name, no address): it is shown to whoever is at the screen. */
-const successText = computed(() => authorText(data.value.successText) || t('contact.successTextDefault'));
+const successText = computed(
+  () => authorText(data.value.successText) || t('contact.successTextDefault')
+);
 </script>
 
 <template>

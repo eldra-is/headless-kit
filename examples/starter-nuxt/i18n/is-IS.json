@@ -478,7 +478,8 @@
     "popularSearches": "Vinsælar leitir",
     "customersLove": "Viðskiptavinir elska þetta",
     "popularHintLabel": "Bættu við vinsælum leitum",
-    "popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást."
+    "popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
+    "categories": "Vöruflokkar"
   },
   "cart": {
     "title": "Karfan þín",

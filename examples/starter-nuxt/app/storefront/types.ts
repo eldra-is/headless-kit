@@ -633,8 +633,12 @@ export interface StorefrontSearchResponse {
     category: string;
     readingTime: string;
     image?: StorefrontMedia | null;
+    /** When it was first published, ISO 8601. Absent from a platform older than web contract 6.65.0. */
+    publishedAt?: string;
   }>;
   pages: Array<{ title: string; href: string; path: string; snippet: string }>;
+  /** The shop's categories whose name matches. Not part of `total`. */
+  categories?: Array<{ title: string; href: string }>;
   suggestion?: string | null;
 }
 

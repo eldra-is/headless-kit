@@ -322,11 +322,7 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
     <Container :width="containerWidth">
       <div :class="outerClass">
         <div :class="[copyClass, copyOrderClass]">
-          <p
-            v-if="eyebrow"
-            class="text-overline"
-            :class="[eyebrowColorClass, eyebrowSpacingClass]"
-          >
+          <p v-if="eyebrow" class="text-overline" :class="[eyebrowColorClass, eyebrowSpacingClass]">
             {{ eyebrow }}
           </p>
           <h1 v-if="heading" :id="headingId" :class="headingClass">

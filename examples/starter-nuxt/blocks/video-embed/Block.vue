@@ -119,7 +119,9 @@ const transcriptLinkAs = computed(() =>
     : undefined
 );
 
-const privacyNoteText = computed(() => authorText(data.value.privacyNote) || t('video.privacyNoteDefault'));
+const privacyNoteText = computed(
+  () => authorText(data.value.privacyNote) || t('video.privacyNoteDefault')
+);
 const privacyToneClass = computed(() =>
   isInverted.value ? 'text-primary-contrast' : 'text-muted'
 );

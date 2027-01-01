@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
-import mock from '../mock.json';
+import inserted from '../mock.json';
 import preview from '../preview.json';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
@@ -16,6 +16,10 @@ import {
   storefrontWithTurnstile,
   stubTurnstile,
 } from '../../../test/support/turnstileForms';
+
+/** The block with the sample shop's texts, as its preview shows it, without the map. */
+const { mapImage: _mapImage, ...texts } = preview;
+const mock = { ...inserted, ...texts };
 
 afterEach(cleanUpTurnstile);
 

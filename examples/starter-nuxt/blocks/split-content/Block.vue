@@ -140,9 +140,7 @@ function entryInitial(entry: SplitContentEntry): string {
 /** The block's `list` belongs to the first row (a block-level field, so adding it never changed
  *  the stored shape of `rows`). */
 const entries = computed<SplitContentEntry[]>(() =>
-  ((data.value.list ?? []) as SplitContentEntry[]).filter(
-    (entry) => authorText(entry.title) !== ''
-  )
+  ((data.value.list ?? []) as SplitContentEntry[]).filter((entry) => authorText(entry.title) !== '')
 );
 function rowEntries(index: number): SplitContentEntry[] {
   return index === 0 ? entries.value : [];

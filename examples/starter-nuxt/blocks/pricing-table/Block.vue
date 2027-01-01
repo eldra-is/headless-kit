@@ -127,7 +127,9 @@ function isHighlighted(plan: Plan): boolean {
   return highlightedPlanName.value !== '' && name === highlightedPlanName.value;
 }
 
-const highlightLabel = computed(() => authorText(data.value.highlightLabel) || t('pricing.mostPopular'));
+const highlightLabel = computed(
+  () => authorText(data.value.highlightLabel) || t('pricing.mostPopular')
+);
 
 /** A short (or absent) `included` array reads as "not included" for the rows past its end (the
  *  field's own `helpText`). */

@@ -478,7 +478,8 @@
     "popularSearches": "Popular searches",
     "customersLove": "Customers love these",
     "popularHintLabel": "Add popular searches",
-    "popularHintHelp": "Shown under the field and on the no-results page."
+    "popularHintHelp": "Shown under the field and on the no-results page.",
+    "categories": "Categories"
   },
   "cart": {
     "title": "Your cart",

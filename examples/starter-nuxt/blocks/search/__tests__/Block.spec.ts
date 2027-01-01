@@ -762,3 +762,20 @@ describe('search block', () => {
     expect(queries).toEqual(['']);
   });
 });
+
+describe('categories', () => {
+  it('links the categories a search found above the results, and answers with them alone', async () => {
+    const storefront = createDemoStorefront({ query: 'ceramics' });
+    const base = mountOptions({ entry: { id: 'search', data: { ...mock } } });
+    const wrapper = mount(Block, {
+      ...base,
+      global: { ...base.global, provide: { ...base.global.provide, [STOREFRONT_KEY]: storefront } },
+    });
+    await flushPromises();
+    await flushPromises();
+    expect(wrapper.get('a[href="/categories/home/ceramics"]').text()).toBe('Ceramics');
+    expect(wrapper.text()).not.toContain('No results for');
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+});

@@ -39,7 +39,14 @@ import {
   type ProductFacetAttributes,
   type ProductFacetTerm,
 } from './facets';
-import { buildCategoryIndex, categoryTrailFor, isInSubtree, placeCategory } from './categories';
+import {
+  buildCategoryIndex,
+  categoryTrailFor,
+  isInSubtree,
+  pathOf,
+  placeCategory,
+} from './categories';
+import { categoryHref } from '../utils/links';
 import type {
   StorefrontAck,
   StorefrontCartLine,
@@ -535,6 +542,12 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
   const pages = JOURNAL_PAGES.filter(
     (page) => includesQuery(page.title, q) || includesQuery(page.snippet, q)
   );
+  const categories = DEMO_CATEGORIES.flatMap((category) => {
+    const path = pathOf(CATEGORY_INDEX, category.id);
+    return path === null || !includesQuery(category.title ?? '', q)
+      ? []
+      : [{ title: category.title ?? '', href: categoryHref(path) }];
+  });
   const total = products.length + articles.length + pages.length;
   return {
     query,
@@ -542,7 +555,8 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
     products,
     articles,
     pages,
-    suggestion: total === 0 ? suggestionFor(q) : null,
+    categories,
+    suggestion: total === 0 && categories.length === 0 ? suggestionFor(q) : null,
   };
 }
 

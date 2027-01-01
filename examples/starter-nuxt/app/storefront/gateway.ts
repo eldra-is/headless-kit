@@ -10,7 +10,7 @@ import {
   type EldraFormDefinition,
 } from '@eldrajs/sdk';
 import { liveListPath } from '@eldrajs/sdk/live';
-import { safeHref } from '../utils/links';
+import { categoryHref, safeHref } from '../utils/links';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
 import { saysKeptAfterOrder } from './cartComparison';
 import type { CheckoutHandoff } from './checkout';
@@ -40,6 +40,7 @@ import {
   buildCategoryIndex,
   categoryTrailFor,
   isInSubtree,
+  pathOf,
   placeCategory,
   type CategoryIndex,
 } from './categories';
@@ -345,10 +346,13 @@ interface RawSearchResult {
   summary?: string;
   breadcrumb?: string;
   metadata?: Record<string, unknown>;
+  /** Contract 6.65.0, a `CMS_ENTRY` only, as `image` is. */
+  publishedAt?: string;
+  image?: RawThumbnail;
 }
 
 /** The kinds this theme has a place for. The gateway finds what a search names, and products alone otherwise. */
-const SEARCHED_KINDS = ['PRODUCT', 'CMS_ENTRY'] as const;
+const SEARCHED_KINDS = ['PRODUCT', 'CMS_ENTRY', 'CATEGORY'] as const;
 
 /** A page of the site itself, rather than an entry a route template shows (a journal article). */
 const isSitePage = (result: RawSearchResult): boolean =>
@@ -953,7 +957,11 @@ function routableResultHref(targetUrl: unknown): string | null {
  * one place the search response crosses that trust boundary, so it is the one place that decides:
  * a result without a usable link is not a result the shopper can act on.
  */
-function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSearchResponse {
+function mapSearchResponse(
+  raw: RawSearchResponse,
+  query: string,
+  categories: CategoryIndex | null = null
+): StorefrontSearchResponse {
   const results = raw.results ?? [];
   const linkedResults = results.flatMap((result) => {
     const href = routableResultHref(result.targetUrl);
@@ -988,7 +996,8 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       href,
       category: result.breadcrumb ?? '',
       readingTime: '',
-      image: null,
+      image: toMedia(result.image, result.title),
+      ...(result.publishedAt ? { publishedAt: result.publishedAt } : {}),
     }));
   const pages = linkedResults
     .filter(({ result }) => isSitePage(result))
@@ -998,7 +1007,20 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       path: href,
       snippet: result.snippet ?? result.summary ?? '',
     }));
-  return { query, total: raw.total, products, articles, pages, suggestion: null };
+  const foundCategories = results.filter(({ kind }) => kind === 'CATEGORY');
+  return {
+    query,
+    total: Math.max(0, raw.total - foundCategories.length),
+    products,
+    articles,
+    pages,
+    categories: foundCategories.flatMap(({ sourceId, title }) => {
+      // The index links a category by its own slug; its page is at its place in the tree.
+      const path = categories === null ? null : pathOf(categories, sourceId);
+      return path === null ? [] : [{ title, href: categoryHref(path) }];
+    }),
+    suggestion: null,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -3084,7 +3106,14 @@ export function createGatewayStorefront(
           )) as unknown as RawSearchResponse;
           // The search index carries neither prices nor images; `enrichedSearchResponse` reads
           // both from the catalogue before this result is published. See its own comment.
-          return await enrichedSearchResponse(client, mapSearchResponse(raw, query.value), signal);
+          const categories = raw.results?.some(({ kind }) => kind === 'CATEGORY')
+            ? await categoriesOnce().catch(() => null)
+            : null;
+          return await enrichedSearchResponse(
+            client,
+            mapSearchResponse(raw, query.value, categories),
+            signal
+          );
         },
         {
           method: 'search.run',

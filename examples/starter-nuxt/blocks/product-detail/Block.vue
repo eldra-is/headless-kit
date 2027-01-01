@@ -244,7 +244,9 @@ function tabSpecs(tab: TabItem): TabSpec[] | null {
 }
 
 const sizeGuideHref = computed(() => safeHref(data.value.sizeGuideHref));
-const sizeGuideLabel = computed(() => authorText(data.value.sizeGuideLabel) || t('product.sizeGuide'));
+const sizeGuideLabel = computed(
+  () => authorText(data.value.sizeGuideLabel) || t('product.sizeGuide')
+);
 const sizeGuideAs = computed(() =>
   sizeGuideHref.value !== null && isInternalHref(sizeGuideHref.value) ? EldraRouterLink : undefined
 );

@@ -159,14 +159,22 @@ const isInverted = computed(() => formGround.value === 'primary' || formGround.v
 
 const heading = computed(() => authorText(data.value.heading));
 const text = computed(() => authorText(data.value.text));
-const fieldLabelText = computed(() => authorText(data.value.fieldLabel) || t('newsletter.emailLabel'));
-const placeholderText = computed(() => authorText(data.value.placeholder) || t('newsletter.emailPlaceholder'));
-const buttonLabelText = computed(() => authorText(data.value.buttonLabel) || t('newsletter.subscribe'));
+const fieldLabelText = computed(
+  () => authorText(data.value.fieldLabel) || t('newsletter.emailLabel')
+);
+const placeholderText = computed(
+  () => authorText(data.value.placeholder) || t('newsletter.emailPlaceholder')
+);
+const buttonLabelText = computed(
+  () => authorText(data.value.buttonLabel) || t('newsletter.subscribe')
+);
 const requireConsentCheckbox = computed(() => data.value.requireConsentCheckbox ?? false);
 const consentCheckboxLabelText = computed(
   () => authorText(data.value.consentCheckboxLabel) || t('newsletter.consentCheckboxLabel')
 );
-const successTitleText = computed(() => authorText(data.value.successTitle) || t('newsletter.successTitle'));
+const successTitleText = computed(
+  () => authorText(data.value.successTitle) || t('newsletter.successTitle')
+);
 const successTextValue = computed(() => authorText(data.value.successText));
 const hasConsent = computed(
   () => Array.isArray(data.value.consent?.content) && data.value.consent.content.length > 0

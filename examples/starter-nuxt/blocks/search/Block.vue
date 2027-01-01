@@ -165,9 +165,10 @@ function toResponseType(type: ResultTypeId): 'products' | 'articles' | 'pages' {
   return type === 'journal' ? 'articles' : type;
 }
 
-const resultTypesForBar = computed<SearchResultType[]>(() =>
-  types.value.map((config) => toResponseType(config.type))
-);
+const resultTypesForBar = computed<SearchResultType[]>(() => [
+  'collections',
+  ...types.value.map((config) => toResponseType(config.type)),
+]);
 
 const suggestionsPerGroup = computed(() => {
   const n = Number(data.value.suggestionsPerGroup);
@@ -315,6 +316,10 @@ function countFor(type: ResultTypeId): number {
   return current.pages.length;
 }
 
+/** The categories whose name matches, as links above the results; the count is of the results alone. */
+const foundCategories = computed(() =>
+  (response.value?.categories ?? []).map(({ title, href }) => ({ label: title, href }))
+);
 const totalCount = computed(() => response.value?.total ?? 0);
 const hasAnswer = computed(() => !isLoading.value && response.value !== null);
 const showResults = computed(() => hasAnswer.value && totalCount.value > 0);
@@ -324,7 +329,13 @@ const showResults = computed(() => hasAnswer.value && totalCount.value > 0);
  * arrives in, and the one baked into the prerendered HTML a static host serves — headed itself
  * "No results for “”" and offered spelling advice for a word nobody typed.
  */
-const showNoResults = computed(() => hasAnswer.value && hasQuery.value && totalCount.value === 0);
+const showNoResults = computed(
+  () =>
+    hasAnswer.value &&
+    hasQuery.value &&
+    totalCount.value === 0 &&
+    foundCategories.value.length === 0
+);
 /** Nothing asked yet: the heading and the field, with the popular searches under them as the one
  *  thing a shopper can act on. The results page's own resting state, not a variant of it. */
 const showIdle = computed(() => isResultsPage.value && !hasQuery.value);
@@ -445,6 +456,7 @@ const headingClass =
             :result-types="resultTypesForBar"
             :pill="false"
             :autofocus="isResultsPage"
+            :messages="{ searchCollections: t('search.categories') }"
           />
         </div>
 
@@ -457,12 +469,20 @@ const headingClass =
 
         <!-- The count line answers a query; with none asked there is nothing to count. -->
         <p
-          v-if="isResultsPage && hasQuery && !showNoResults"
+          v-if="isResultsPage && hasQuery && !showNoResults && (isLoading || totalCount > 0)"
           role="status"
           class="text-body-sm text-muted"
         >
           {{ summaryText }}
         </p>
+
+        <PopularChips
+          v-if="isResultsPage && hasQuery && foundCategories.length > 0"
+          :heading="t('search.categories')"
+          :items="foundCategories"
+          :link-as="resultsLinkAs"
+          :glass="false"
+        />
 
         <!-- Idle: nothing asked yet. The popular searches are the one thing to act on. -->
         <PopularChips

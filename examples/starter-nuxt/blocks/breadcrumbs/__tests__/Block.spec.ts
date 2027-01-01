@@ -95,10 +95,7 @@ describe('breadcrumbs block', () => {
   it("names the home page in the page's language when the author named none", () => {
     const wrapper = mount(
       Block,
-      mountOptions(
-        { entry: { id: 'e1', data: { ...mock, homeLabel: '' } } },
-        { locale: 'is-IS' }
-      )
+      mountOptions({ entry: { id: 'e1', data: { ...mock, homeLabel: '' } } }, { locale: 'is-IS' })
     );
     expect(wrapper.find('a[href="/"]').text()).toBe('Heim');
   });

@@ -420,12 +420,7 @@ const successTitle = computed(
             :help="t('form.formHintHelp')"
           />
 
-          <p
-            v-else-if="isLoading"
-            role="status"
-            class="text-body-sm"
-            :class="mutedToneClass"
-          >
+          <p v-else-if="isLoading" role="status" class="text-body-sm" :class="mutedToneClass">
             {{ t('form.loading') }}
           </p>
 
