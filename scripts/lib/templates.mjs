@@ -2,7 +2,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { catalogErrors, seedErrors } from './demoFormat.mjs';
 import { readJson, ROOT } from './localPackages.mjs';
+import { readSettings } from './sharedFiles.mjs';
 import { pictureErrors, templateErrors, tooManyTemplates } from './templateFormat.mjs';
+import { STARTER, themeDirOf } from './themes.mjs';
 
 const TEMPLATES_DIR = join(ROOT, 'templates');
 
@@ -31,12 +33,24 @@ export function readTemplate(id) {
       errors.push(`languages names ${language}, which the theme has no texts in`);
     }
   }
+  errors.push(...themeErrors(id, template, themeDir));
   const picture = join(dir, 'picture.webp');
   errors.push(
     ...(existsSync(picture) ? pictureErrors(readFileSync(picture)) : ['picture.webp is missing'])
   );
   errors.push(...demoErrors(dir, template.demo));
   return { dir, themeDir, template, errors };
+}
+
+/** The theme a template is made from: Northwind's is the starter, every other has one of its own. */
+function themeErrors(id, { features = [] }, themeDir) {
+  if (themeDir === STARTER) return [];
+  if (themeDir !== themeDirOf(id) || !existsSync(themeDir)) {
+    return [`source must be ../../examples/theme-${id}`];
+  }
+  return features.includes('ECOMMERCE') === readSettings(themeDir).shop
+    ? []
+    : ['features must have ECOMMERCE when the theme has a shop, and only then'];
 }
 
 /** Every template there is, and everything that is wrong with any. */

@@ -104,7 +104,7 @@ export function uiPackageDigest(rootDir) {
 
 /**
  * sha256 of every file under `blocks/<id>/` except `__tests__/` and the screenshot itself, plus
- * `app/assets/main.css` (a shared style change invalidates every block), per the previews.json
+ * the theme's stylesheets in `app/assets/` (a style change invalidates every block), per the previews.json
  * contract. The `@eldrajs/ui` digest is recorded once beside the block hashes
  * (`uiPackageDigest`), not folded into each: its source digest exists only in the kit's workspace,
  * so a copy of the starter (Northwind, a theme from `eldra-theme init`) could never match a hash
@@ -120,8 +120,10 @@ export function hashBlock(rootDir, id) {
     hash.update(file);
     hash.update(readFileSync(join(blockDir, ...file.split('/'))));
   }
-  hash.update('app/assets/main.css');
-  hash.update(readFileSync(join(rootDir, 'app', 'assets', 'main.css')));
+  for (const file of ['main.css', 'shared.css']) {
+    hash.update(`app/assets/${file}`);
+    hash.update(readFileSync(join(rootDir, 'app', 'assets', file)));
+  }
   return hash.digest('hex');
 }
 

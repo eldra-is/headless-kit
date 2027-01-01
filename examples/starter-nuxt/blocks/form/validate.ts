@@ -1,5 +1,5 @@
 import type { FieldRules } from '@eldrajs/ui/vee-validate';
-import type { StorefrontFormField } from '../../app/storefront/types';
+import type { StorefrontFormField } from '../../app/storefront/formTypes';
 import { trimmed } from '../../app/utils/trimmedRule';
 
 /** The message catalogue lookup a block hands in: `useI18n()`'s `t`. */

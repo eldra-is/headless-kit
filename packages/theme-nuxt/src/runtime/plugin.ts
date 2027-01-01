@@ -5,6 +5,7 @@ import {
 } from '@eldrajs/theme-core';
 import {
   ELDRA_KEY,
+  PUBLISHED_PAGES_KEY,
   createEldraLinkState,
   createEldraPreviewState,
   registerBlockFields,
@@ -29,8 +30,16 @@ import { useEldraApiBase } from './composables/useEldraApiBase';
 import { useEldraBuildToken } from './composables/useEldraBuildToken';
 import { resolveSiteDesignTokens } from './designTokens';
 import { createNuxtEldraLocaleState, localeAlternates, type LocaleRouter } from './localeState';
-import { localeDisplayName, resolveLocaleRouting, resolveStoreLocales } from './locales';
+import {
+  localeDisplayName,
+  localeForPath,
+  resolveLocaleRouting,
+  resolveStoreLocales,
+  stripLocalePrefix,
+} from './locales';
+import { normalizeLocale } from './locale';
 import { resolveBridgeOrigins } from './origins';
+import { createPublishedPagesSource } from './publishedPages';
 import {
   isPreviewSessionRefused,
   reportPreviewSessionSiteSettingError,
@@ -235,6 +244,26 @@ export default defineNuxtPlugin({
       preview,
     };
     nuxtApp.vueApp.provide(ELDRA_KEY, context);
+    // What `usePublishedPages` lists pages from, in any block.
+    nuxtApp.vueApp.provide(
+      PUBLISHED_PAGES_KEY,
+      createPublishedPagesSource({
+        context,
+        pageSchema: cfg.pageSchema,
+        gatewayUrl: cfg.gatewayUrl,
+        orgId: cfg.orgId,
+        themeId: manifest.theme.id,
+        current: () => {
+          const path = canonicalRoutePath(router()?.currentRoute.value.path ?? '/');
+          return {
+            path: stripLocalePrefix(path, routing),
+            locale:
+              normalizeLocale(preview.active ? preview.locale : null) ??
+              localeForPath(path, routing),
+          };
+        },
+      })
+    );
 
     /**
      * The document's own language, and the alternates that say which other URLs are this page in

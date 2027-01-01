@@ -49,7 +49,7 @@
  * `aria-describedby`: what the visitor was shown is exactly what is recorded. The optional checkbox
  * below is only an extra client-side gate; its label is not recorded.
  *
- * The newsletter posts through `useStorefront().forms.submit(formKey, { values: { email } })` — the
+ * The newsletter posts through `useForms().submit(formKey, { values: { email } })` — the
  * platform's own form (`formKey`, `newsletter` by default; the seeded one subscribes the visitor with
  * a double opt-in email). It is a vee-validate `Form`, as `blocks/footer/Block.vue`'s sign-up is:
  * the address (`required|email`) and the optional checkbox (`required`) are checked by their
@@ -82,7 +82,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useFormSpam } from '../../app/composables/useFormSpam';
-import { useStorefront } from '../../app/composables/useStorefront';
+import { useForms } from '../../app/composables/useForms';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
@@ -94,7 +94,7 @@ const props = defineProps<{ entry: EldraBlockEntry<'newsletter'> }>();
 const { data, entryId } = useBlockData(props, 'newsletter');
 const { t } = useI18n();
 const isEditing = useEditing();
-const storefront = useStorefront();
+const forms = useForms();
 
 const formKey = computed(() => (data.value.formKey ?? '').trim() || 'newsletter');
 const {
@@ -308,7 +308,7 @@ async function onSubmit(values: FormValues): Promise<void> {
 
   emailRefusal.value = {};
   isSubmitting.value = true;
-  const result = await storefront.forms.submit(formKey.value, {
+  const result = await forms.submit(formKey.value, {
     values: { email: value },
     ...signals(),
   });

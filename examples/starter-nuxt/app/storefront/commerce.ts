@@ -1,4 +1,4 @@
-import type { StorefrontCommerce } from './types';
+import type { StoreCommerce } from '@eldrajs/theme-nuxt/commerce';
 
 /**
  * Reads the `commerce` slice `@eldrajs/theme-nuxt` puts on `runtimeConfig.public.eldra` — the
@@ -19,7 +19,7 @@ import type { StorefrontCommerce } from './types';
  * "prices exclude tax" at every call site that asks. A partial answer is no answer — but it is a
  * loud one, because throwing away a currency somebody did publish is not something to do quietly.
  */
-export function toStorefrontCommerce(value: unknown): StorefrontCommerce | null {
+export function toStorefrontCommerce(value: unknown): StoreCommerce | null {
   // `null` and `undefined` — and `''`, which is what reaches the page when the module wrote `null`:
   // Nuxt serialises a null public-runtime-config value as an empty string (the same thing happens
   // to `locale`) — all mean one thing, that the store published nothing. Not a mistake, nothing to

@@ -1,0 +1,18 @@
+{
+  "apiId": "products",
+  "name": "Products",
+  "description": "A list of products: the collection or category of the page, or everything the shop sells.",
+  "icon": "layout-grid",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "title",
+      "name": "Title",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "Empty on a collection or category page: its own name is shown."
+    }
+  ]
+}

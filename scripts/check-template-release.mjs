@@ -6,7 +6,7 @@
 // or starts (`patchRefusals`), or when one page of it is drawn with one other pixel. A minor or major
 // version is offered to shops, so it may change anything.
 //
-//   node scripts/check-template-release.mjs [--base <ref>] [--packed <file>] [--remote <url>]
+//   node scripts/check-template-release.mjs [--only <id>] [--base <ref>] [--packed <file>] [--remote <url>]
 //
 // `--base` is the commit the change is made from, for the notice. `--packed` takes what
 // `template-smoke --out` left there instead of packing again. Build first. Needs GitHub and Chromium,
@@ -23,6 +23,7 @@ import { readTemplates } from './lib/templates.mjs';
 
 const { values: options } = parseArgs({
   options: {
+    only: { type: 'string' },
     base: { type: 'string' },
     packed: { type: 'string' },
     remote: { type: 'string', default: REPOSITORY_URL },
@@ -38,13 +39,28 @@ try {
       const file = options.packed === undefined ? join(work, 'packed') : resolve(options.packed);
       if (options.packed === undefined) {
         const script = join(ROOT, 'scripts/publish-templates.mjs');
-        run(process.execPath, [script, 'pack', '--local', '--out', file], ROOT);
+        run(
+          process.execPath,
+          [
+            script,
+            'pack',
+            '--local',
+            '--out',
+            file,
+            ...(options.only ? ['--only', options.only] : []),
+          ],
+          ROOT
+        );
       }
       commits = readBundle(git, file);
     }
     return commits;
   };
-  for (const entry of readTemplates().templates) {
+  const templates = readTemplates().templates.filter(
+    ({ id }) => options.only === undefined || id === options.only
+  );
+  if (templates.length === 0) throw new Error(`there is no template ${options.only}`);
+  for (const entry of templates) {
     const { id, template } = entry;
     try {
       const { said, notice } = await checkTemplate({

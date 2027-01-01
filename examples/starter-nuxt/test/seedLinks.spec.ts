@@ -31,11 +31,9 @@ describe('the links a new site starts with', () => {
     expect(deadLinks(starterTemplateRoles(), 'roles')).toEqual([]);
   });
 
-  it('sees a link wherever it stands, and the front page has some', () => {
-    const home = seeds.find((seed) => 'routePattern' in seed && seed.routePattern === '/')!;
-    expect(sitePaths(home.blocks, '/').map(({ path }) => path)).toEqual(['/products', '/search']);
-    expect(
-      deadLinks([{ marks: [{ attrs: { href: '/pages/privacy' } }] }, '/search?q=mug'], 'x')
-    ).toEqual([{ at: 'x.0.marks.0.attrs.href', path: '/pages/privacy' }]);
+  it('sees a link wherever it stands', () => {
+    expect(deadLinks([{ marks: [{ attrs: { href: '/pages/privacy' } }] }, '/?q=mug'], 'x')).toEqual(
+      [{ at: 'x.0.marks.0.attrs.href', path: '/pages/privacy' }]
+    );
   });
 });

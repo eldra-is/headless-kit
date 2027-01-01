@@ -48,6 +48,14 @@ export {
   type RichTextRenderChild,
   type RichTextRenderNode,
 } from '@eldrajs/theme-core';
+export {
+  createStaticPublishedPages,
+  PUBLISHED_PAGES_KEY,
+  usePublishedPages,
+  type PublishedPagesRead,
+  type PublishedPagesSource,
+} from './usePublishedPages';
+export type { PublishedPage, PublishedPagesAnswer, PublishedPagesQuery } from '@eldrajs/theme-core';
 export { useEldraEntry } from './useEldraEntry';
 export { useEldraBlockField } from './useEldraBlockField';
 export {

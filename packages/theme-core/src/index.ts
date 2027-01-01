@@ -5,6 +5,7 @@ export * from './analytics';
 export * from './clientTypes';
 export { encodeEntryDataStega, projectEntryDataLocale } from './stegaWalk';
 export { resolvePagePath, type PageLike } from './pagePath';
+export * from './publishedPages';
 export * from './dynamicRoute';
 export {
   createOverlayRuntime,

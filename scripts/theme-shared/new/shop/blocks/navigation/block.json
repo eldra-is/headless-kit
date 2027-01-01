@@ -1,0 +1,32 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: the name and the main links.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": { "required": true }
+    },
+    {
+      "fieldId": "links",
+      "name": "Links",
+      "type": "list",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": { "kinds": ["product", "collection", "category", "page", "entry", "url"] }
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { compareVersions, versionsOf } from '../../packages/theme-cli/src/siteTemplates.mjs';
 import { writeFiles } from '../../packages/theme-cli/src/templateArchive.mjs';
 import { ROOT, run } from './localPackages.mjs';
-import { starterSupport } from './starterGateway.mjs';
+import { themeSupport } from './themeGateway.mjs';
 import {
   changedSincePublished,
   copiedIntoTemplate,
@@ -82,8 +82,8 @@ export async function generate(project, gateway, env = {}) {
   return join(project, '.output', 'public');
 }
 
-/** Where a page that is drawn otherwise leaves its screenshots, for CI to upload. */
-const LOOK_FAILURES = join(ROOT, 'examples/starter-nuxt/test-results/template-look');
+/** Where in the theme a page that is drawn otherwise leaves its screenshots, for CI to upload. */
+const LOOK_FAILURES = 'test-results/template-look';
 
 /**
  * Holds one template of this commit against what is published, and answers what it found in one line,
@@ -137,7 +137,7 @@ export async function checkTemplate({
   const { previous, before, said } = assertPatchIsAFix(git, published, after);
   log(`${id}: ${said}; drawing both`);
 
-  const support = await starterSupport(themeDir);
+  const support = await themeSupport(themeDir);
   try {
     const { startLookGateway, compareLook } = await support.load('templateLook.ts');
     const gateway = await startLookGateway();
@@ -153,7 +153,7 @@ export async function checkTemplate({
         sites.push(await generate(project, gateway, { ELDRA_BUILD_TARGET: 'production' }));
         log(`${id}: ${side} built`);
       }
-      const failures = join(LOOK_FAILURES, id);
+      const failures = join(themeDir, LOOK_FAILURES, id);
       rmSync(failures, { recursive: true, force: true });
       const { pages, differences } = await compareLook(...sites, failures);
       if (differences.length > 0) {

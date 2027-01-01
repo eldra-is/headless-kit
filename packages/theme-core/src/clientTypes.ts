@@ -64,10 +64,10 @@ export class EldraClientError extends Error {
   readonly status: number;
   readonly path: string;
   /**
-   * The refusal's `errorId`, when the answer named one. Read only from a draft preview session's
+   * The refusal's `errorId`, when the answer named one. Read from a draft preview session's
    * reads (`enableSessionPreview`), where the preview router answers `application/problem+json` and
-   * the id says which notice to show (`SITE_PREVIEW_SESSION_EXPIRED`, `_REVOKED`, …). `null`
-   * everywhere else: an ordinary read's failure body is never read.
+   * the id says which notice to show (`SITE_PREVIEW_SESSION_EXPIRED`, `_REVOKED`, …), and from an
+   * ordinary read's 403, whose id says what refused it (`FEATURE_DISABLED`). `null` everywhere else.
    */
   readonly errorId: string | null;
   /** Whether the failed request was a draft preview session read through the same-origin proxy. */

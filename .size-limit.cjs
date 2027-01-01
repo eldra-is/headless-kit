@@ -188,8 +188,9 @@ module.exports = [
     // 32 kB until selling currencies (WS-1391, WS-1399) and draft preview sessions (WS-1303,
     // `enableSessionPreview`, the public-read reshaping) met: 32.34 kB used. Editing priced text on
     // the canvas (WS-1474: the overlay's chip surface, `price-tokens-inline`) takes it to 33.71 kB;
-    // opening a written-out price on the first click, to 34.06 kB.
-    limit: '34.5 kB',
+    // opening a written-out price on the first click, to 34.06 kB;
+    // the read behind lists of published pages (WS-2665), to 34.71 kB.
+    limit: '35 kB',
   },
   {
     name: '@eldrajs/theme-core — overlay runtime',
@@ -367,7 +368,8 @@ module.exports = [
     ignore: ['vue', 'virtual:eldra/blocks', 'virtual:eldra/manifest', 'virtual:eldra/breakpoints'],
     // 32.5 kB until the overlay's price-chip surface (WS-1474) added 0.16 kB over it; 33 kB until
     // `useEldraListingArrival` (WS-2020), with theme-core's mark reader, added 0.04 kB over that; 33.25 kB until
-    // a template block that cannot be built was left out instead of blanking the page (WS-2597): 33.38 kB.
-    limit: '33.5 kB',
+    // a template block that cannot be built was left out instead of blanking the page (WS-2597): 33.38 kB;
+    // lists of pages (`usePublishedPages`, WS-2665) take it to 33.91 kB.
+    limit: '34.5 kB',
   },
 ];

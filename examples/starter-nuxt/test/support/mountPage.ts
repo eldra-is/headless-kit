@@ -5,7 +5,7 @@ import { Link } from '@eldrajs/ui';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useI18n } from 'vue-i18n';
 import { mountOptions } from './mountBlock';
-import { STOREFRONT_KEY, type StorefrontSource } from '../../app/storefront/types';
+import { DEMO_SOURCE_KEY, type DemoSource } from '../../stories/support/demoProvides';
 // The apiId → Block.vue map lives in `stories/support/pageBlocks.ts`, shared with
 // `stories/pages/*.stories.ts` — see that file's own doc comment for why it
 // is not declared here directly (keeping `test/**` out of the shipped
@@ -47,7 +47,7 @@ import type { PageFixture } from '../../stories/support/pageBlocks';
  */
 export async function mountPage(
   fixture: PageFixture,
-  options: { attachTo?: Element; storefront?: StorefrontSource; locale?: string } = {}
+  options: { attachTo?: Element; storefront?: DemoSource; locale?: string } = {}
 ): Promise<VueWrapper> {
   const Page = defineComponent({
     name: 'MountPageHarness',
@@ -58,7 +58,7 @@ export async function mountPage(
 
   const { global } = mountOptions({ entry: { id: '', data: {} } }, { locale: options.locale });
   if (options.storefront !== undefined) {
-    global.provide[STOREFRONT_KEY] = options.storefront;
+    global.provide[DEMO_SOURCE_KEY] = options.storefront;
   }
   const wrapper = mount(Page, { global, attachTo: options.attachTo });
   await nextTick();
@@ -80,7 +80,7 @@ export async function mountPage(
  */
 export async function mountPageWithSkipLink(
   fixture: PageFixture,
-  options: { storefront?: StorefrontSource } = {}
+  options: { storefront?: DemoSource } = {}
 ): Promise<VueWrapper> {
   const Page = defineComponent({
     name: 'MountPageWithSkipLinkHarness',
@@ -105,7 +105,7 @@ export async function mountPageWithSkipLink(
 
   const { global } = mountOptions({ entry: { id: '', data: {} } });
   if (options.storefront !== undefined) {
-    global.provide[STOREFRONT_KEY] = options.storefront;
+    global.provide[DEMO_SOURCE_KEY] = options.storefront;
   }
   const wrapper = mount(Page, { global, attachTo: document.body });
   await nextTick();

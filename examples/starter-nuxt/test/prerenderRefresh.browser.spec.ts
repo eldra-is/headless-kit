@@ -12,7 +12,6 @@ import {
   COLLECTION_HANDLE,
   DEFAULT_LOCALE,
   HOME_PAGE_PATH,
-  LINKED_HEADER_LABELS,
   MOCK_REGION,
   PREFIXED_LOCALE,
   PRODUCT_HANDLE,
@@ -22,6 +21,7 @@ import {
   startMockGateway,
   type MockGateway,
 } from './support/mockGateway';
+import { LINKED_HEADER_LABELS } from './support/mockSite';
 import { startStaticServer, type StaticServer } from './support/staticServer';
 
 /**

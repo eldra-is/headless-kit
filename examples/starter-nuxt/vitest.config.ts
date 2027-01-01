@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
   // Only used to compile the .vue SFCs mounted directly in unit tests
@@ -31,7 +32,7 @@ export default defineConfig({
     dedupe: ['vue'],
   },
   test: {
-    name: 'starter-nuxt',
+    name: pkg.name,
     environment: 'node',
     include: [
       'test/**/*.spec.ts',

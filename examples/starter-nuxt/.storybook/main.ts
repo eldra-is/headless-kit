@@ -9,15 +9,15 @@ import { starterSeeds, starterTemplateRoles } from '../app/templates';
 
 const themeDir = fileURLToPath(new URL('..', import.meta.url));
 
+// Stories are generated, not hand-written (`scripts/generate-stories.mjs`), from the blocks and pages as
+// they are now. Here and not in `viteFinal`: Storybook lists its stories before it calls that.
+generateStories();
+
 const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.ts', '../app/components/ui/**/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: { name: '@storybook/vue3-vite', options: {} },
   async viteFinal(config) {
-    // Stories are generated, not hand-written (see scripts/generate-stories.mjs)
-    // — regenerate on every `storybook dev` / `build-storybook` invocation so
-    // they are always current with blocks/*/block.json + mock.json.
-    generateStories();
     config.plugins = [
       ...(config.plugins ?? []),
       vue(),

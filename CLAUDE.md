@@ -44,6 +44,7 @@ pnpm test:watch         # unit tests, live
 pnpm build              # every package, via tsdown / vite
 pnpm --filter @eldrajs/sdk fixture   # regenerate the test fixture's contract.ts after a build
 pnpm size               # size budgets against dist; build first
+pnpm check-themes       # every theme but the starter: lint, types, tests, Storybook, its template packed
 pnpm pack-smoke         # pack, install into a fresh project, import at runtime and under tsc
 pnpm scaffold-smoke     # a theme from the packed CLI: install, validate, `nuxi dev` answers 200
 pnpm template-smoke     # every site template packed from this commit, unpacked elsewhere and built
@@ -79,6 +80,15 @@ GitHub, not npm: `publish-templates.yml` makes each version an orphan commit wit
 polls that list and the build Worker fetches the commits, so a version here is a release to merchants.
 `templates/README.md` says how to add, change and withdraw one. Release-please has no part in it.
 
+- **Each template is made from a theme project of its own**: Northwind from `examples/starter-nuxt`,
+  every other from `examples/theme-<id>` (package `<id>-theme`, never `theme-<id>`, which would collide
+  with `theme-core` and the rest). Themes are discovered (`scripts/lib/themes.mjs`), never listed:
+  `pnpm new-theme <id> [--no-shop]` makes both folders, passing every gate. What a theme has in common
+  with the starter it carries as exact copies (`scripts/theme-shared/manifest.mjs`): edit the starter,
+  then `pnpm sync-themes`; `lint:check` refuses a copy that differs. A theme's own exceptions, and
+  whether it has a shop, are in its `theme-shared.json`. A theme without a shop has no storefront,
+  currency, catalogue read or account. See `docs/starter-kit.md`, "Themes of this repository".
+
 - **A template's version is raised by hand**: `version` in its `template.json`, in the pull request whose
   change should reach sites, with `notes` in both languages for merchants. So nothing is released by
   accident: a kit release, or a change to the starter alone, reaches no shop.
@@ -91,8 +101,8 @@ polls that list and the build Worker fetches the commits, so a version here is a
   (`lib/kitReleased.mjs`; tests, stories and Markdown do not count). Otherwise the run says which is not
   and ends well, and the merge of the release pull request publishes it. A `chore` that changes what a
   package ships makes no release, so it holds templates back until a `fix` or `feat` does.
-- `template.json` is what Core and Studio read; `source` names the theme it is made from (Northwind is
-  `examples/starter-nuxt`) and is not published, nor is `withdrawn`. `scripts/check-templates.mjs` (in
+- `template.json` is what Core and Studio read; `source` names the theme it is made from and is not
+  published, nor is `withdrawn`. `scripts/check-templates.mjs` (in
   `lint:check`) holds it to the form in `scripts/lib/templateFormat.mjs`. The list, the limits and what a
   published version must hold are in `packages/theme-cli/src/siteTemplates.mjs`, for publishing, the
   checks and `eldra-theme init --template`. Both mirror web-studio-core `pkg/templatepkg` and
@@ -104,13 +114,13 @@ polls that list and the build Worker fetches the commits, so a version here is a
 - **A patch reaches every shop on the template by itself; a minor or major is offered to them.** So a
   patch is a fix, and anything a merchant could see as a change is a minor version.
 - `check-template-release.mjs` holds every template against its published versions on a pull request, in
-  CI's slow job. A published version is refused when its `template.json`, picture or demo data changed:
+  CI's slow job for Northwind and in `Site theme <id>` for the others. A published version is refused when its `template.json`, picture or demo data changed:
   raise `version`. When only the theme changed it prints a notice that no site gets the change. A new
   patch version is held against the published version before it (same major and minor): it is refused
   when the shape changes (`patchRefusals` in `scripts/lib/templateFormat.mjs`: a block's id, version,
   fields, groups, slots or migrations, the token ids, the breakpoints, or a page, template or form a site
   starts with) or when one page is drawn with one other pixel, in three draws out of three
-  (`test/support/templateLook.ts`, on the parity gate's content). There is no way round it: raise it to a
+  (`test/support/templateLook.ts`, on the content of `test/support/lookContent.ts`). There is no way round it: raise it to a
   minor version. The shape is checked again before publishing. No earlier version is nothing to compare,
   and it says so; a GitHub that cannot be read fails.
 - **Demo data** is `templates/<id>/demo`, in the form `templates/northwind/README.md` describes, which

@@ -12,9 +12,13 @@ reaches `main`, it is built and published: a commit of its own with the tag
 that. A patch reaches every site on the template by itself; a minor or major version is offered to
 them.
 
-- **Add one:** make `templates/<id>/` with `template.json`, `picture.webp` (WebP, 640 by 800, at most 60 KB: the top of the front page) and a
-  `README.md`. Northwind's is the example; `source` names the theme it is made from. Nothing else
-  lists it.
+- **Add one:** `pnpm new-theme <id>` (`--no-shop` for a site that sells nothing) makes
+  `templates/<id>/` and the theme it is made from, `examples/theme-<id>`; nothing else lists either.
+  [Themes of this repository](../docs/starter-kit.md#themes-of-this-repository) says what to do then.
+  `template.json` describes it to merchants, in both languages; `features` names `ECOMMERCE` exactly
+  when the theme has a shop; `picture.webp` is the top of the front page, a WebP of
+  640 by 800 and at most 60 KB. Its first version is published
+  when it reaches `main`, and `ready` stays `false` until merchants may choose it.
 - **Change one:** raise `version` and write `notes`, in both languages, for the merchants on it. A
   change to the theme alone reaches no site until then. A patch is a fix: it is refused when it changes
   what a site's content is stored against, or one pixel of a page. Anything a merchant could see as a
@@ -22,8 +26,12 @@ them.
 - **Withdraw a version:** add it to `withdrawn` in its `template.json`
   (`"withdrawn": ["1.0.1"]`), and keep it there; taking it out offers the version again.
 - **Take a template away:** remove its folder. Its versions leave the list, and their tags stay.
-- **Try it:** `pnpm build && pnpm template-smoke` packs every template from the working copy and builds
-  it. `node scripts/publish-templates.mjs --local --remote <a local bare repository>` publishes there.
+- **Demo data** is optional: `demo/`, in the form [Northwind's README](northwind/README.md) gives. Core
+  takes none without a product, so a template without a shop has none.
+- **Try it:** `pnpm build && pnpm template-smoke --only <id>` packs the template from the working copy and
+  builds it, as Eldra does; without `--only` it takes every one. The proof is the front page and every
+  page the theme starts a site with, and a product page when it needs a shop.
+  `node scripts/publish-templates.mjs --local --remote <a local bare repository>` publishes there.
 
 A version names exact versions of the kit's packages, so it waits until everything it uses of them is
 released: the release pull request's merge then publishes it.

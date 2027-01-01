@@ -6,7 +6,7 @@ import {
 } from '../../packages/theme-cli/src/siteTemplates.mjs';
 
 // The form of a site template: what Core reads (web-studio-core `pkg/templatepkg`), and what of the
-// starter goes into one. Pure, so `scripts/check-templates.mjs` can hold every template to it on a pull
+// theme goes into one. Pure, so `scripts/check-templates.mjs` can hold every template to it on a pull
 // request and `scripts/publish-templates.mjs` before one is published.
 
 const THEME_ID = /^[a-z][a-z0-9-]{1,48}$/;
@@ -140,12 +140,13 @@ const LEFT_OUT_TOP = new Set([
   'README.md',
   '.gitlab-ci.yml',
   'bitbucket-pipelines.yml',
+  'theme-shared.json',
   'tsconfig.storybook.json',
   'vitest-axe.d.ts',
   'vitest.config.ts',
 ]);
 
-/** Whether a file of the starter (its relative path) is part of what a shop's build needs. */
+/** Whether a file of a theme (its relative path) is part of what a shop's build needs. */
 export function copiedIntoTemplate(path) {
   const parts = path.split(/[\\/]/);
   if (parts.some((part) => LEFT_OUT_DIRS.has(part)) || LEFT_OUT_TOP.has(parts[0])) return false;
@@ -156,7 +157,7 @@ export function copiedIntoTemplate(path) {
 }
 
 const BUILD_SCRIPTS = ['dev', 'generate', 'validate'];
-/** The starter's development packages a build or `eldra-theme` needs; the rest are for its tests. */
+/** The theme's development packages a build or `eldra-theme` needs; the rest are for its tests. */
 export const BUILD_DEV_DEPENDENCIES = [
   '@eldrajs/theme-cli',
   '@eldrajs/vite-plugin-theme',

@@ -22,7 +22,7 @@ import {
   useLocalPackages,
   writeJson,
 } from './localPackages.mjs';
-import { startStarterGateway } from './starterGateway.mjs';
+import { startThemeGateway } from './themeGateway.mjs';
 import { buildDependenciesOnly, copiedIntoTemplate, publishedTemplate } from './templateFormat.mjs';
 import { assertPatchIsAFix, generate } from './templateRelease.mjs';
 import { assertArchiveSize, commitFolder, gitIn, openCommit } from './templatesGit.mjs';
@@ -98,7 +98,7 @@ export async function packTemplate(entry, { git, commit, published, work, local 
   return packed;
 }
 
-/** What of the built project is published: what was packed of the starter, and the lockfile. */
+/** What of the built project is published: what was packed of the theme, and the lockfile. */
 function publishedPart(project, folder) {
   cpSync(project, folder, {
     recursive: true,
@@ -181,8 +181,21 @@ function breakpointsOf(project, work) {
   return readJson(out);
 }
 
+/**
+ * The pages that prove a build: the front page and every page the theme itself starts a site with, and
+ * a product's when the template needs a shop.
+ */
+export function provenPages({ pageSeeds = [] }, { features }, { productPath }) {
+  const shop = features.includes('ECOMMERCE');
+  assert(
+    shop === (productPath !== null),
+    `features ${shop ? 'names' : 'does not name'} ECOMMERCE, and the theme ${shop ? 'has no' : 'has a'} shop`
+  );
+  return ['.', ...pageSeeds.map(({ slug }) => `/${slug}`), ...(shop ? [productPath] : [])];
+}
+
 /** Builds one version as Eldra's build servers do, from nothing but its commit. */
-async function prove(git, commit, { id, themeDir }, work) {
+async function prove(git, commit, { id, themeDir, template }, work) {
   const checkout = join(work, 'proof');
   mkdirSync(checkout);
   const clone = gitIn(checkout);
@@ -203,23 +216,31 @@ async function prove(git, commit, { id, themeDir }, work) {
   );
   console.log(`${id}: proof: manifest is the same`);
 
-  const gateway = await startStarterGateway(themeDir);
+  const gateway = await startThemeGateway(themeDir);
   try {
     await generate(project, gateway, { ELDRA_SAME_ORIGIN_API: 'on' });
   } finally {
     await gateway.close();
   }
+  if (!template.features.includes('ECOMMERCE')) {
+    // An organisation without a shop is refused these, so a site that asks for them is not finished.
+    const asked = gateway.requests.filter((path) =>
+      /^\/(catalog|inventory|shopping-cart|customer)\//.test(path)
+    );
+    assert.deepEqual(asked, [], 'the build asks for a shop the template says it does not need');
+  }
   const page = (path) =>
     readFileSync(join(project, '.output', 'public', path, 'index.html'), 'utf8');
-  for (const path of ['.', gateway.productPath]) {
+  const shown = provenPages(readJson(join(checkout, 'manifest.json')), template, gateway);
+  for (const path of shown) {
     const html = page(path);
     assert.match(html, /<main id="main"/, `${path} has no main`);
     assert.match(html, /data-eldra-block/, `${path} draws no block`);
     assert.doesNotMatch(html, /data-eldra-invalid-layout/, `${path} has a layout it cannot draw`);
+    assert.doesNotMatch(html, /data-eldra-missing-block/, `${path} lacks a block`);
   }
-  assert.doesNotMatch(page('.'), /data-eldra-missing-block/, 'a block is missing');
   const built = join(project, '.output', 'public');
   assert(existsSync(join(built, '.eldra', 'manifest.json')), 'the build has no manifest');
-  console.log(`${id}: proof: generate ok`);
+  console.log(`${id}: proof: generate ok, ${shown.length} pages drawn`);
   rmSync(checkout, { recursive: true });
 }

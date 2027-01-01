@@ -4,7 +4,7 @@ import type {
   StorefrontFormField,
   StorefrontFormFieldType,
   StorefrontFormSubmitResult,
-} from './types';
+} from './formTypes';
 
 /**
  * Picks the text for `locale` out of a per-locale map the platform publishes

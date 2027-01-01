@@ -5,6 +5,8 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `selectPublishedPages(entries, query, context)` (WS-2665): the site's pages that hold a block, newest first by the block's own date, with that block's fields. Pages only some visitors may see are never in it. Types `PublishedPage`, `PublishedPagesAnswer` and `PublishedPagesQuery`.
+- `EldraClientError.errorId` is set on an ordinary read's 403 too, so a caller can tell `FEATURE_DISABLED` from another refusal (WS-2665).
 - A route template's page is no longer blank when its entry has an empty optional field (WS-2597). The public read leaves such a field out, and `createTemplateLayoutRenderModel` refused the whole layout for one binding or `{{ variable }}` it could not find. Now the block's field is left unset, and a variable with no value writes nothing. A select in a `{{ variable }}` writes its label, a number its digits.
 - A `select` bound into a block's own `select` field arrives as the plain option, as the block's type says, rather than the public read's `{ value, label }` (WS-2597). New `selectValue(value)` reads the option of a select on an entry a theme reads itself.
 - `TemplateLayoutContext.onInvalidBlock`: when given, a `template-block` that cannot be built is left out and reported, and the rest of the page is drawn (WS-2597).

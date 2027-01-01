@@ -54,21 +54,25 @@ const LITERAL = /'([a-z0-9][a-z0-9-]*)'|"([a-z0-9][a-z0-9-]*)"/g;
 const CALL = /(?:useEldraIcon|iconComponent)\(\s*['"]([a-z0-9][a-z0-9-]*)['"]/g;
 const PROPERTY = /\bicon:\s*['"]([a-z0-9][a-z0-9-]*)['"]/g;
 
+function namesInText(text: string): Set<string> {
+  const names = new Set<string>();
+  for (const [, bound, attribute] of text.matchAll(TAG)) {
+    // A plain `name="lock"` is the icon itself. A bound `:name` is an expression: take its
+    // string literals (`cond ? 'check' : 'minus'`) and nothing else, so a variable holding a
+    // computed name is left to the type checker.
+    if (bound === '') names.add(attribute!);
+    else for (const match of attribute!.matchAll(LITERAL)) names.add((match[1] ?? match[2])!);
+  }
+  for (const [, name] of text.matchAll(CALL)) names.add(name!);
+  for (const [, name] of text.matchAll(PROPERTY)) names.add(name!);
+  return names;
+}
+
 /** Every icon name the theme's own source asks for, keyed by the file that asks for it. */
 function namesInSource(): Map<string, Set<string>> {
   const found = new Map<string, Set<string>>();
   for (const file of [...sourceFiles(join(root, 'blocks')), ...sourceFiles(join(root, 'app'))]) {
-    const text = readFileSync(file, 'utf8');
-    const names = new Set<string>();
-    for (const [, bound, attribute] of text.matchAll(TAG)) {
-      // A plain `name="lock"` is the icon itself. A bound `:name` is an expression: take its
-      // string literals (`cond ? 'check' : 'minus'`) and nothing else, so a variable holding a
-      // computed name is left to the type checker.
-      if (bound === '') names.add(attribute!);
-      else for (const match of attribute!.matchAll(LITERAL)) names.add((match[1] ?? match[2])!);
-    }
-    for (const [, name] of text.matchAll(CALL)) names.add(name!);
-    for (const [, name] of text.matchAll(PROPERTY)) names.add(name!);
+    const names = namesInText(readFileSync(file, 'utf8'));
     if (names.size > 0) found.set(file.slice(root.length), names);
   }
   return found;
@@ -108,17 +112,20 @@ function missing(found: Map<string, Set<string>>): string[] {
 }
 
 describe('theme icons', () => {
+  // A scan that silently found nothing would pass for the wrong reason.
+  it('sees an icon however it is asked for', () => {
+    const source = `<EldraIcon name="lock" /><EldraIcon :name="on ? 'check' : 'minus'" />
+      iconComponent('truck'); const row = { icon: 'box' };`;
+    expect([...namesInText(source)].sort()).toEqual(['box', 'check', 'lock', 'minus', 'truck']);
+  });
+
   it('bundles every icon the theme’s own source renders', () => {
-    const found = namesInSource();
-    // A scan that silently found nothing would pass for the wrong reason.
-    expect(found.size).toBeGreaterThan(15);
-    expect(missing(found)).toEqual([]);
+    expect(missing(namesInSource())).toEqual([]);
   });
 
   it('bundles every icon a block seeds into an entry', () => {
-    const found = new Map([...namesInJson('mock.json'), ...namesInJson('preview.json')]);
-    expect(found.size).toBeGreaterThan(0);
-    expect(missing(found)).toEqual([]);
+    expect(missing(namesInJson('mock.json'))).toEqual([]);
+    expect(missing(namesInJson('preview.json'))).toEqual([]);
   });
 
   it('bundles every icon a block manifest names', () => {

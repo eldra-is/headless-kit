@@ -99,6 +99,11 @@ function offenders(scanned: readonly string[], pattern: RegExp): string[] {
   return found;
 }
 
+/** The starter and every site template's theme. */
+const themeDirs = readdirSync(join(monorepoRoot, 'examples'))
+  .map((name) => join(monorepoRoot, 'examples', name))
+  .filter((dir) => existsSync(join(dir, 'blocks')));
+
 const files = [
   ...collectFiles(join(packageRoot, 'src'), []),
   join(packageRoot, 'README.md'),
@@ -109,7 +114,10 @@ const files = [
   // 2026-09 sweep found was a starter component naming a private planning artifact by its full
   // path. Scanned as one tree (not just `app/`/`blocks/`) so `test/`, `scripts/`, `.storybook/`,
   // `stories/`, `nuxt.config.ts` and the starter's own `README.md` get exactly the same guard.
-  ...collectFiles(join(monorepoRoot, 'examples/starter-nuxt'), []),
+  // Every other theme is published to shops as a site template, and the scripts that make one are here too.
+  ...themeDirs.flatMap((dir) => collectFiles(dir, [])),
+  ...collectFiles(join(monorepoRoot, 'scripts'), []),
+  ...collectFiles(join(monorepoRoot, 'templates'), []),
   // The repository's own `docs/` tree, for the same reason: it is the public documentation this
   // kit links from every README.
   // Being outside the guard is exactly how two internal references survived in it — a private
@@ -331,8 +339,7 @@ const starterProcessWording = {
 describe('public-repo hygiene: the starter and docs name no internal process wording', () => {
   const starterFiles = files.filter(
     (file) =>
-      file.startsWith(join(monorepoRoot, 'examples/starter-nuxt')) ||
-      file.startsWith(join(monorepoRoot, 'docs'))
+      themeDirs.some((dir) => file.startsWith(dir)) || file.startsWith(join(monorepoRoot, 'docs'))
   );
 
   it('finds starter and docs files to scan', () => {

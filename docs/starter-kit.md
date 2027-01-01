@@ -310,7 +310,7 @@ from `app/composables/iconComponent.ts` is the one helper that builds one, cachi
 scope so a re-render never remounts the same icon; `EMPTY_ICON` from the same module
 is the inert stand-in for a required `icon` prop with nothing to show. `EldraIcon` is built on the
 same module's `tablerSvgBody`/`renderTablerSvg`, so the markup transform exists once. Import it
-explicitly, like every other `app/**` helper a block uses; `test/starter.spec.ts` fails if a block
+explicitly, like every other `app/**` helper a block uses; `test/blockRules.spec.ts` fails if a block
 re-implements the transform or hand-rolls an icon `<svg>`. Every media-bearing block —
 `hero`, `gallery`, `testimonials`, `product-carousel`, `article`, `team`, `logo-cloud`, the
 commerce cards, and the rest — renders its images through `UiImage`, never `Image` directly, so
@@ -319,7 +319,7 @@ Studio's framing overlay works the same way across all of them.
 `metadata.framing` on a media field is a promise to the editor — Studio shows framing controls for it
 — and only `UiImage` can keep that promise, because it is what emits the `data-eldra-framing*`
 markers and applies the focal point and zoom. So declare it **only** on a field the block renders
-through `UiImage`: `test/starter.spec.ts` fails otherwise. A field whose media reaches the DOM some
+through `UiImage`: `test/blockRules.spec.ts` fails otherwise. A field whose media reaches the DOM some
 other way (a package component that takes its image as a prop and exposes no media slot, like
 `ContentCard`) declares no framing rather than offering a control the render ignores — that is
 `article-list`'s case, documented in its own `Block.vue`.
@@ -594,7 +594,7 @@ realistic page rather than one block in isolation. Each is `{ template, title, b
 the same shape a real CMS page document has, hand-authored with the same Northwind content
 convention as `mock.json`. They feed three things: `stories/pages/*.stories.ts` (a Storybook page
 story rendering the fixture's blocks in the same three landmark regions the route does — see
-"Page structure and landmarks" below — sharing `stories/support/pageBlocks.ts`'s apiId → `Block.vue`
+"Page structure and landmarks" below — sharing `stories/support/blockComponents.ts`'s apiId → `Block.vue`
 map and its `renderPageFixtureRegions` renderer with the tests below), `test/pages/*.spec.ts`
 (the page-level gate — see "Testing and accessibility gates"), and `test/support/mountPage.ts`,
 which both of those build on. A page fixture is not a schema Core validates on its own — it is
@@ -2128,19 +2128,20 @@ Each primitive's own `.stories.ts` and `stories/pages/*.stories.ts` (below) are 
 (`mock.json` merged with `preview.json`, when the block has one), one `Inserted` story (bare
 `mock.json` — what Studio seeds on insert), plus one story per declared `variant` option (from the
 same merged base as `Default`) — so adding a block or a variant never means writing Storybook
-boilerplate. Generation re-runs on every `storybook dev`/`build-storybook` (`.storybook/main.ts`'s
-`viteFinal`), so `stories/generated/` is disposable — never hand-edit it.
+boilerplate. A sample page without a `stories/pages/<name>.stories.ts` of its own gets a generated
+story too. Generation re-runs on every `storybook dev`/`build-storybook` (`.storybook/main.ts`, as it
+is read), so `stories/generated/` is disposable — never hand-edit it.
 
 **Page stories.** `stories/pages/*.stories.ts` — one per `pages/*.page.json` fixture (§3) — render
 that fixture's full block list in the same three landmark regions the route renders it in (§3, "Page
 structure and landmarks"), preceded by the same skip-link markup
 `app/app.vue` renders on a real page (`app.vue` itself can't be mounted under Storybook's plain
 Vite build, since it's Nuxt-only, so the story copies that one snippet). Each imports its fixture
-directly and maps `apiId` → `Block.vue` through `stories/support/pageBlocks.ts`, the same static map
+directly and maps `apiId` → `Block.vue` through `stories/support/blockComponents.ts`, the same static map
 `test/support/mountPage.ts` renders through — including `renderPageFixtureRegions`, the one function
 that performs the header/`<main>`/footer split for the stories, the page specs and (through
 `app/utils/pageStructure.ts`) the route itself — so a page story shows exactly what its matching
-`test/pages/*.spec.ts` exercises. `pageBlocks.ts` lives under `stories/` rather than `app/utils/` on
+`test/pages/*.spec.ts` exercises. Both live under `stories/` rather than `app/utils/` on
 purpose: an `app/**` file importing every block would pull each `Block.vue`'s template into
 `nuxi typecheck`'s program (blocks are otherwise only reached through the code-split
 `virtual:eldra/blocks` glob), so page-story block imports are typechecked separately by
@@ -2154,10 +2155,10 @@ pnpm --filter starter-nuxt previews           # regenerate blocks/<id>/preview.p
 
 **Previews are generated, and checked for staleness.** `scripts/previews.mjs` builds Storybook,
 serves the static output, and screenshots each block's `Default` story at 1280×auto with Playwright
-Chromium into `blocks/<id>/preview.png` (the theme plugin copies these into `.eldra/previews/` for
-Studio's block picker). `.eldra/previews.json` records a content hash per block — the hash of
+Chromium into `blocks/<id>/preview.png`, then runs `eldra-theme manifest`, which copies them into
+`.eldra/previews/` for Studio's block picker. `.eldra/previews.json` records a content hash per block — the hash of
 **every file under `blocks/<id>/`** except `__tests__/` and `preview.png` itself, **plus
-`main.css`**; beside the block hashes it records the **`@eldrajs/ui` package's digest** once (its source files when it resolves to this workspace, its version in a scaffolded theme — so a release bump alone does not invalidate every preview). The ui digest is kept apart because only the kit's workspace has the source: a copy of the starter checks the blocks it edits, and the ui comparison runs only in the kit. The whole block directory rather than a
+`main.css`** and the `shared.css` it imports; beside the block hashes it records the **`@eldrajs/ui` package's digest** once (its source files when it resolves to this workspace, its version in a scaffolded theme — so a release bump alone does not invalidate every preview). The ui digest is kept apart because only the kit's workspace has the source: a copy of the starter checks the blocks it edits, and the ui comparison runs only in the kit. The whole block directory rather than a
 named file list, because a block's rendered output is more than `Block.vue`: `parts/*.vue`, a helper
 module, `block.json`'s own `variant` options and `preview.json` all change what the screenshot shows,
 and a named list silently goes stale the first time a block grows a new file. `main.css` and the
@@ -2179,7 +2180,8 @@ scratch on `vue-i18n` would: `import { useI18n } from 'vue-i18n'; const { t } = 
 
 **The two files.** `i18n/en-US.json` and `i18n/is-IS.json` sit at the theme root (siblings of
 `tokens.json` and `blocks/`, not under `app/`) — nested objects, vue-i18n's own on-disk shape, with
-the identical key tree in both (`test/i18n.spec.ts`'s canary fails otherwise). `en-US` is the
+the identical key tree in both (`test/i18n.spec.ts` fails otherwise, and when the code names a key
+that has no text). `en-US` is the
 default locale, declared in `package.json`'s own `eldra.defaultLocale` field; every other locale
 file's keys must be a subset of the default's (`@eldrajs/vite-plugin-theme`'s scanner enforces this
 at scan time, the same way it validates `blocks/*/block.json`). A key is a dotted path matching
@@ -2375,6 +2377,93 @@ pnpm check                                    # everything above, repo-wide, in 
 
 See [examples/starter-nuxt/README.md](../examples/starter-nuxt/README.md) for how to run the
 starter itself, add a block, and restyle it via tokens.
+
+## Themes of this repository
+
+Every site template beside Northwind has a theme of its own at `examples/theme-<id>`
+([`templates/README.md`](../templates/README.md)). It is a whole project, because the template a
+shop's site is built from is one folder; what it has in common with the starter it carries as **exact
+copies**, and a gate holds the copies to the starter.
+
+### Starting one
+
+```bash
+pnpm install && pnpm build                 # once
+pnpm new-theme hotel --no-shop             # or without --no-shop, for one that sells
+pnpm --filter hotel-theme storybook        # its blocks and pages
+pnpm check-themes hotel --quick            # lint, types, tests
+pnpm check-themes hotel                    # and Storybook, and the template packed and built
+```
+
+`new-theme` makes `examples/theme-<id>` and `templates/<id>`, installs, and draws the previews. The theme
+passes every gate as it is made and looks like nothing: a header, a footer, one block (`text`) and a front
+page, neutral colours and the system's typeface. With a shop it also has a plain `product` and `products`
+block, the product, collection and category templates, and the cart, search, sign-in and account pages with
+the starter's own blocks. Its package is `<id>-theme`, so that it is never one of `theme-core`,
+`theme-vue` and the kit's other packages.
+
+Then it is yours. Write your own blocks, and replace these:
+
+| What                                                   | Where                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| Blocks (`navigation` and `footer` keep their ids)      | `blocks/`                                                     |
+| Sample pages, and which of them a new site starts with | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
+| Colours and measures a merchant can change             | `tokens.json`                                                 |
+| Type, shape and the look of rich text                  | `app/assets/main.css`                                         |
+| Texts, in both languages                               | `i18n/`                                                       |
+| Icons drawn with no request, forms a site starts with  | `app/icons.ts`, `app/formSeeds.ts`                            |
+| The shop the stories, tests and previews show          | `app/storefront/demoData.ts`, pictures in `public/images/`    |
+| What merchants read and the picture they choose by     | `templates/<id>/template.json`, `picture.webp` (WebP, 60 KB)  |
+
+`navigation` and `footer` are the two ids everything shared knows: they become the site's header and
+footer. A block that stands above the header is `announcement-bar`.
+
+Two themes are worked on at the same time without meeting: the only file they both change is
+`pnpm-lock.yaml`. On a conflict take either side and run `pnpm install`.
+
+### What a theme shares
+
+`scripts/theme-shared/manifest.mjs` lists the starter's files every theme carries (`EVERY`) and those a
+theme with a shop carries too (`SHOP`): the plugins, the storefront, `app/utils`, Storybook, the test
+support and the generic tests. Beside it, `every/` has files every theme but the starter carries, `site/`
+what a theme without a shop has in place of the shop's, and `new/` what `new-theme` starts from.
+
+- **Change a shared file in `examples/starter-nuxt`** (or in those folders), then run
+  `pnpm sync-themes`. `lint:check` refuses a copy that differs.
+- **A theme that must have its own version** says so in its `theme-shared.json`, with the reason:
+  `"own": { "app/storefront/productCardLook.ts": "the cards show two specifications" }`. An exception
+  that is no shared file is refused too.
+- **To take a block of the starter as it is**, `pnpm sync-themes <id> --carry form` copies it, adds
+  the texts and icons it needs, and names it under `"carry"`. Its `mock.json`, `preview.json`, picture
+  and tests are the theme's own: put the theme's words in the first. `form`, `contact`, `newsletter`
+  and every block that reads no store work in a theme without a shop. The sample `consent` of `contact` and
+  `newsletter` links to `/pages/privacy`: seed that page, or leave the link out of a seeded page.
+- **`"shop"`** says whether the theme sells. It must agree with `ECOMMERCE` in the template's
+  `features`, and a file of the shop's left in a theme without one is refused.
+
+### A theme without a shop
+
+It has no cart, no currency, no catalogue reads and no account, and nothing of them in its bundle. Forms
+come from `app/plugins/eldra-forms.ts`, and a block reads them through `useForms()` or `useFormSpam()` as
+in a shop, never through `useStorefront()`, which is not there. Price tokens in a text name no store
+amount and are left out. The mock gateway refuses every commerce read of it as Core does
+(`403 FEATURE_DISABLED`), and packing its template fails when the build asks for one.
+
+### The gates, unchanged in every theme
+
+`test/theme/blocks.spec.ts` runs axe over every block as inserted, as its preview and in every option of
+every `select` field, in both languages; `pages.spec.ts` over every sample page whole, with one `h1`, no
+skipped heading level, the landmarks, the skip link and no id twice; `ssr.spec.ts` renders all of them
+where there is no browser. With them come the starter's generic specs: block rules, empty data, seeds,
+links, texts, tokens' contrast, icons and fresh previews. **Write beside them what only your blocks do**,
+above all their keyboard, in `blocks/<id>/__tests__/`: axe cannot press a key.
+
+A sample page with `"publishedAt": "2026-12-03T10:00:00Z"` is a published page to
+`usePublishedPages` in stories, tests and the mock gateway
+([Lists of published pages](theme-reference.md#lists-of-published-pages)).
+
+In CI each theme has a job of its own (`Site theme <id>`), run when the change reaches it, and the theme
+`new-theme` makes is made and checked in two more.
 
 ## Open
 
