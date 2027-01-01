@@ -1,0 +1,37 @@
+{
+  "page": {
+    "slug": "sign-in"
+  },
+  "title": "Sign in",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "sign-in-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "account-sign-in",
+      "id": "sign-in-account-sign-in",
+      "data": {
+        "returnTo": "/account"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "sign-in-footer",
+      "data": {
+        "links": [],
+        "legalText": "Nagli og fjöl"
+      }
+    }
+  ]
+}

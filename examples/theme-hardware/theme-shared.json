@@ -1,0 +1,14 @@
+{
+  "shop": true,
+  "own": {},
+  "carry": [
+    "blocks/cart",
+    "blocks/search",
+    "blocks/account-sign-in",
+    "blocks/account-profile",
+    "blocks/account-orders",
+    "blocks/account-order",
+    "blocks/account-addresses",
+    "blocks/account-data"
+  ]
+}

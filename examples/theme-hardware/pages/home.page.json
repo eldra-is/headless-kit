@@ -1,0 +1,50 @@
+{
+  "template": "home",
+  "title": "Nagli og fjöl",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "home-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "text",
+      "id": "home-text",
+      "data": {
+        "heading": "Nagli og fjöl",
+        "level": "page-title",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write what a visitor should know here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "home-footer",
+      "data": {
+        "links": [],
+        "legalText": "Nagli og fjöl"
+      }
+    }
+  ]
+}

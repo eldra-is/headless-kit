@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "hardware",
+  "version": "1.0.0",
+  "themeId": "hardware",
+  "source": "../../examples/theme-hardware",
+  "ready": false,
+  "name": {
+    "is-IS": "Nagli og fjöl",
+    "en-US": "Nagli og fjöl"
+  },
+  "description": {
+    "is-IS": "Nagli og fjöl",
+    "en-US": "Nagli og fjöl"
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": ["ECOMMERCE"],
+  "notes": {
+    "is-IS": "Nagli og fjöl",
+    "en-US": "Nagli og fjöl"
+  }
+}

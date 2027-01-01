@@ -1,0 +1,35 @@
+{
+  "page": {
+    "slug": "account-addresses"
+  },
+  "title": "Your addresses",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-addresses-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "account-addresses",
+      "id": "account-addresses-account-addresses",
+      "data": {}
+    },
+    {
+      "apiId": "footer",
+      "id": "account-addresses-footer",
+      "data": {
+        "links": [],
+        "legalText": "Nagli og fjöl"
+      }
+    }
+  ]
+}

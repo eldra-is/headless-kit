@@ -1,0 +1,35 @@
+{
+  "page": {
+    "slug": "account-order"
+  },
+  "title": "Your order",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-order-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "account-order",
+      "id": "account-order-account-order",
+      "data": {}
+    },
+    {
+      "apiId": "footer",
+      "id": "account-order-footer",
+      "data": {
+        "links": [],
+        "legalText": "Nagli og fjöl"
+      }
+    }
+  ]
+}

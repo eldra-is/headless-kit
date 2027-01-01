@@ -1,0 +1,35 @@
+{
+  "template": "product",
+  "title": "Product",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "product-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products",
+            "label": "All products"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "product",
+      "id": "product-product",
+      "data": {
+        "productHandle": "first-product"
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "product-footer",
+      "data": {
+        "links": [],
+        "legalText": "Nagli og fjöl"
+      }
+    }
+  ]
+}
