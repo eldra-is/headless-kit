@@ -1,0 +1,79 @@
+{
+  "background": "surface",
+  "rows": [
+    {
+      "image": {
+        "assetId": "demo-split-1",
+        "url": "/images/wheel.webp",
+        "altText": "Hands shaping clay on a potter's wheel",
+        "width": 1400,
+        "height": 933
+      },
+      "eyebrow": "The makers",
+      "heading": "Nine workshops, all within a day's drive",
+      "text": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "We visit every workshop we sell from. Here are three of them."
+              }
+            ]
+          }
+        ]
+      },
+      "linkLabel": "Read their stories",
+      "href": "/pages/makers"
+    },
+    {
+      "image": {
+        "assetId": "demo-split-2",
+        "url": "/images/clay-hands.webp",
+        "altText": "A potter's hands working wet clay",
+        "width": 1400,
+        "height": 933
+      },
+      "eyebrow": "The mill",
+      "heading": "Knitted slowly, so it lasts",
+      "text": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Our sweaters are knitted on vintage frames at a third of the usual speed. The tighter stitch holds its shape through ten winters or more."
+              }
+            ]
+          }
+        ]
+      },
+      "linkLabel": "Visit the mill",
+      "href": "/pages/mill"
+    }
+  ],
+  "list": [
+    {
+      "title": "Harbour Pottery",
+      "text": "Stoneware, thrown and glazed by hand",
+      "linkLabel": "Shop",
+      "href": "/collections/the-winter-edit"
+    },
+    {
+      "title": "Fell & Fleece",
+      "text": "Knitwear from their own flock",
+      "linkLabel": "Shop",
+      "href": "/collections/winter-knitwear"
+    },
+    {
+      "title": "Kiln Lane",
+      "text": "Small-batch vases and jugs",
+      "linkLabel": "Shop",
+      "href": "/collections/best-sellers"
+    }
+  ]
+}

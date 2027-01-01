@@ -1,0 +1,61 @@
+{
+  "image": {
+    "assetId": "demo-hero",
+    "url": "/images/hero.webp",
+    "altText": "Rows of pale green and white ceramic bottles",
+    "width": 1400,
+    "height": 933
+  },
+  "slides": [
+    {
+      "image": {
+        "assetId": "demo-hero-slide-1",
+        "url": "/images/bowl.webp",
+        "altText": "A dark stoneware serving bowl",
+        "width": 1120,
+        "height": 1400
+      },
+      "alt": "A dark stoneware serving bowl",
+      "href": "/products/serving-bowl"
+    },
+    {
+      "image": {
+        "assetId": "demo-hero-slide-2",
+        "url": "/images/mug.webp",
+        "altText": "A hand-painted stoneware mug",
+        "width": 1400,
+        "height": 934
+      },
+      "alt": "A hand-painted stoneware mug",
+      "href": "/products/latte-mug"
+    },
+    {
+      "image": {
+        "assetId": "demo-hero-slide-3",
+        "url": "/images/cup.webp",
+        "altText": "A gingham linen napkin under a teal mug",
+        "width": 1400,
+        "height": 952
+      },
+      "alt": "A gingham linen napkin under a teal mug",
+      "href": "/products/linen-napkins"
+    },
+    {
+      "image": {
+        "assetId": "demo-hero-slide-4",
+        "url": "/images/plates.webp",
+        "altText": "Stoneware dinner plates set on a table",
+        "width": 1400,
+        "height": 933
+      },
+      "alt": "Stoneware dinner plates set on a table",
+      "href": "/products/dinner-plates"
+    }
+  ],
+  "captionProduct": { "_type": "product", "slug": "glazed-milk-jug" },
+  "primaryCtaHref": "/collections/the-winter-edit",
+  "secondaryCtaLabel": "Meet the makers",
+  "secondaryCtaHref": "/pages/makers",
+  "subheading": "Stoneware, knitwear and kitchen goods from small workshops, chosen to be used every day and kept for years.",
+  "eyebrow": "New this season"
+}

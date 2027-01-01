@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "title": "Five small rituals for a slower morning coffee",
+      "dek": "Warm the cup, grind by hand, sit down to drink it. Small habits that make the first ten minutes of the day your own.",
+      "href": "/journal/slower-morning-coffee",
+      "categoryLabel": "At home",
+      "categoryHref": "/journal/home",
+      "publishedAt": "2026-10-02T12:00:00Z",
+      "readingTime": "4 min read",
+      "image": {
+        "assetId": "demo-journal-1",
+        "url": "/images/coffee-table.webp",
+        "altText": "A polka-dot mug of coffee with biscuits and reading glasses",
+        "width": 1400,
+        "height": 933
+      }
+    },
+    {
+      "title": "A morning at the wheel with Harbour Pottery",
+      "dek": "Six pairs of hands, two firings and a kiln that always has the last word. We spent a morning in the studio.",
+      "href": "/journal/harbour-pottery",
+      "categoryLabel": "Workshop visit",
+      "categoryHref": "/journal/makers",
+      "publishedAt": "2026-09-24T12:00:00Z",
+      "readingTime": "6 min read",
+      "image": {
+        "assetId": "demo-journal-2",
+        "url": "/images/clay-hands.webp",
+        "altText": "A potter's hands working wet clay",
+        "width": 1400,
+        "height": 933
+      }
+    },
+    {
+      "title": "Layering throws for a colder season",
+      "dek": "Wool over linen, heavy over light: how to build a sofa corner that keeps you warm from October to April.",
+      "href": "/journal/layering-throws",
+      "categoryLabel": "Knitting",
+      "categoryHref": "/journal/care",
+      "publishedAt": "2026-09-12T12:00:00Z",
+      "readingTime": "3 min read",
+      "image": {
+        "assetId": "demo-journal-3",
+        "url": "/images/throws.webp",
+        "altText": "Folded knitted throws in green and grey",
+        "width": 1400,
+        "height": 910
+      }
+    },
+    {
+      "title": "Inside the Porto linen mill",
+      "dek": "Three generations, one loom room and the reason our tea towels soften with every wash.",
+      "href": "/journal/porto-linen-mill",
+      "categoryLabel": "Makers",
+      "categoryHref": "/journal/makers",
+      "publishedAt": "2026-08-14T12:00:00Z",
+      "readingTime": "7 min read",
+      "image": {
+        "assetId": "demo-gallery-4",
+        "url": "/images/coffee-table.webp",
+        "altText": "A polka-dot mug of coffee with biscuits",
+        "width": 1400,
+        "height": 933
+      }
+    },
+    {
+      "title": "Setting a slow table for six",
+      "dek": "Mismatched plates, one good candle and a menu you can make the day before.",
+      "href": "/journal/slow-table-for-six",
+      "categoryLabel": "Home",
+      "categoryHref": "/journal/home",
+      "publishedAt": "2026-07-30T12:00:00Z",
+      "readingTime": "5 min read",
+      "image": {
+        "assetId": "demo-gallery-5",
+        "url": "/images/terracotta.webp",
+        "altText": "Handmade terracotta bowls and jugs",
+        "width": 1400,
+        "height": 933
+      }
+    }
+  ]
+}
