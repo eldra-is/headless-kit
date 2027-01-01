@@ -2172,6 +2172,7 @@ describe('createGatewayStorefront', () => {
         ],
       });
       expect(card?.colours).toEqual([]);
+      expect(card).toMatchObject({ variantCount: 4, firstOptionValues: ['M'] });
     });
 
     it('ignores an option named for a colour that the merchant left on none', async () => {
