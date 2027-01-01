@@ -86,7 +86,8 @@ the theme sends — `theme:ready`, `theme:route-changed`, `theme:block-clicked`,
 `theme:rich-text-selection`, `theme:slots-rendered`, `theme:block-hovered` (the hovered block's
 identity and rect, edit mode only, for an editor affordance anchored to that block — see
 `BridgePayloads` in `bridge/protocol.ts`), and so on — and `editor:*` is what Studio
-sends back — `editor:hello`, `editor:init`, `editor:content-update`, `editor:design-tokens`,
+sends back — `editor:hello`, `editor:init`, `editor:content-update`, `editor:design-tokens` (with the
+site's [look](theme-design-tokens.md#looks), for a theme that has looks),
 `editor:theme-messages` (a theme-message override save — see
 [Design tokens](theme-design-tokens.md)'s "Messages" section), `editor:select-block`,
 `editor:rich-text-editing`. Every message is wrapped in a versioned envelope
@@ -162,7 +163,8 @@ renders the organisation's drafts there, client-side.
   `getSiteSetting('/site/v1/design-tokens' | '/site/v1/theme-messages')` (Core reads the Site row
   for both; they are settings, not drafts, so no `Eldra-Preview: draft` is asked for). The tokens
   replace `context.designTokens` in place, so `EldraLayout`'s
-  `<style data-eldra-design-token-styles>` renders them; the texts are resolved exactly as the
+  `<style data-eldra-design-token-styles>` renders them, and a theme with looks is put in the saved
+  look in the same step; the texts are resolved exactly as the
   build resolves them (`resolveSiteMessages` over the manifest's own catalogue and the build's
   organisation locales) and replace `context.messages.locales[tag]` where they changed, which a
   theme's i18n picks up the way it picks up Studio's live `editor:theme-messages` push (the
@@ -1353,6 +1355,7 @@ than public contract 5.4.0 are in
   contract (fields, mock vs. preview, variants, slots, migrations), strings, Storybook and generated
   previews, testing and accessibility gates.
 - [Design tokens](theme-design-tokens.md) — `tokens.json`, the generated CSS variables, the
+  [looks](themes/looks.md) a theme can offer, the
   optional Tailwind v4 layer (and why a CSS-level `@import` of
   `virtual:eldra/tailwind-theme.css` doesn't work — the starter's fallback route is documented
   there), and how a Studio design-token override reaches a deployed site.

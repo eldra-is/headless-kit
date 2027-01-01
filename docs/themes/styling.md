@@ -68,7 +68,8 @@ it first in the stack.
 A merchant's change shows in the open preview at once. The live site gets it at the next rebuild,
 which Studio starts for them.
 
-[Design tokens](../theme-design-tokens.md) has the full detail.
+[Design tokens](../theme-design-tokens.md) has the full detail. A theme can also offer the merchant
+[two looks](looks.md) to choose between, bold and calm for example.
 
 ## Tailwind setup
 

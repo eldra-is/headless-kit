@@ -390,6 +390,9 @@ manifest in, generated artifact out.
   site only picks up an override because `@eldrajs/theme-nuxt` reads the organisation's resolved
   catalog at build time and feeds it back through `tokens`' own transform hook (below). See [Design
   tokens](docs/theme-design-tokens.md).
+- **`looks`** — the theme's `looks.json`, two to four ways it can appear: an attribute
+  (`data-eldra-look` on `<html>`), one stylesheet per look and token values between the theme's and the
+  merchant's. Same markup in every look. See [Two looks in one theme](docs/themes/looks.md).
 - **`messages`** — the theme's `i18n/<tag>.json` catalogues, flattened to dotted keys. Studio's
   "Theme texts" page can override or translate any plain-string key (not the UI package's
   parameterized ones) for any organisation locale; the deployed site picks that up the same way
@@ -471,7 +474,7 @@ tablet/normal px, deliberately **not** part of `manifest` — it must never reac
 `.eldra/manifest.json`, which ingest validates strictly), `messages` (the theme's message
 catalogue), `tokens.css` and `tailwind-theme.css` (opt-in). `handleHotUpdate` rescans and
 invalidates these on a change to `blocks/*/{block.json,mock.json,preview.png}`, `i18n/*.json`,
-`tokens.json` or `package.json`.
+`tokens.json`, `looks.json` or `package.json`.
 
 Two of these — `messages` and `tokens.css` — are the mechanism behind "a Studio override reaches
 the deployed site": `EldraThemeOptions.resolveMessages` / `resolveTokens`

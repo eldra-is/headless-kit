@@ -2471,6 +2471,7 @@ Then it is yours. Write your own blocks, and replace these:
 | Sample pages, and which of them a new site starts with | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
 | Colours and measures a merchant can change             | `tokens.json`                                                 |
 | Type, shape and the look of rich text                  | `app/assets/main.css`                                         |
+| A second look, if it has one                           | `looks.json`, `app/assets/looks/<id>.css`                     |
 | Texts, in both languages                               | `i18n/`                                                       |
 | Icons drawn with no request, forms a site starts with  | `app/icons.ts`, `app/formSeeds.ts`                            |
 | The shop the stories, tests and previews show          | `app/storefront/demoData.ts`, pictures in `public/images/`    |
@@ -2502,6 +2503,24 @@ what a theme without a shop has in place of the shop's, and `new/` what `new-the
   page that seeds both.
 - **`"shop"`** says whether the theme sells. It must agree with `ECOMMERCE` in the template's
   `features`, and a file of the shop's left in a theme without one is refused.
+
+### A theme with two looks
+
+[Two looks in one theme](themes/looks.md) says how a look is made. In this repository:
+
+1. Write `looks.json` and `app/assets/looks/<id>.css`, and import the stylesheet in `main.css`.
+   `test/theme/looks.spec.ts` refuses a rule that reaches outside its own look, and a colour or a container
+   width written in the stylesheet.
+2. Look at it: `pnpm --filter <id>-theme storybook`, with the **Look** switch.
+3. `pnpm template-pictures <id>` draws the picture merchants pick each look by, the top of the front page,
+   and lists them in `template.json` as `looks`. Raise the template's version: a look is at least a
+   minor one. A patch may change a look's name and values, never which looks there are or which is the
+   default.
+4. `pnpm check-themes <id>` runs the page and block tests in every look, and then draws every page and
+   every block, in every option, in every look: axe with the real styles, no sideways scroll at 320 px, and no
+   text cut at 200%. `node scripts/check-looks.mjs <id>` is that part alone, on a built Storybook.
+
+Block previews are drawn in the default look.
 
 ### A theme without a shop
 
