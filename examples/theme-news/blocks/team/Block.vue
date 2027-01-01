@@ -8,10 +8,13 @@ import UiImage from '../../app/components/ui/UiImage.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'team'> }>();
 const { data, entryId } = useBlockData(props, 'team');
 const headingId = `team-${useUiId()}`;
+
+const heading = computed(() => authorText(data.value.heading));
 
 /** The first letters of the first and the last name. */
 function initials(name: string): string {
@@ -23,20 +26,26 @@ function initials(name: string): string {
 const people = computed(() =>
   (data.value.people ?? []).flatMap((person) => {
     const name = authorText(person.name);
-    return name === '' ? [] : [{ ...person, name, initials: initials(name) }];
+    return name === ''
+      ? []
+      : [
+          {
+            ...person,
+            name,
+            initials: initials(plainText(name)),
+            role: authorText(person.role),
+            email: authorText(person.email),
+          },
+        ];
   })
 );
 </script>
 
 <template>
-  <Section
-    v-if="people.length > 0"
-    spacing="none"
-    :labelled-by="data.heading ? headingId : undefined"
-  >
+  <Section v-if="people.length > 0" spacing="none" :labelled-by="heading ? headingId : undefined">
     <Container width="wide" class="mid:pb-26 pb-18">
-      <h2 v-if="data.heading" :id="headingId" class="type-section mid:mb-8 mb-5.5">
-        {{ data.heading }}
+      <h2 v-if="heading" :id="headingId" class="type-section mid:mb-8 mb-5.5">
+        {{ heading }}
       </h2>
       <ul class="mid:grid-cols-2 mid:gap-x-6 mid:gap-y-10 grid grid-cols-1 gap-5">
         <li
@@ -62,13 +71,11 @@ const people = computed(() =>
             {{ person.initials }}
           </div>
           <div>
-            <component :is="data.heading ? 'h3' : 'h2'" class="type-person">{{
-              person.name
-            }}</component>
+            <component :is="heading ? 'h3' : 'h2'" class="type-person">{{ person.name }}</component>
             <p v-if="person.role" class="text-muted mt-0.5">{{ person.role }}</p>
             <MoreLink
               v-if="person.email"
-              :href="`mailto:${person.email}`"
+              :href="`mailto:${plainText(person.email)}`"
               class="mid:text-base text-[0.9375rem] font-medium wrap-anywhere"
               >{{ person.email }}</MoreLink
             >

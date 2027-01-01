@@ -8,6 +8,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useUiId } from '../../app/composables/useUiId';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'rich-text'> }>();
 const { data, entryId } = useBlockData(props, 'rich-text');
@@ -15,7 +16,7 @@ const editing = useEditing();
 const { t } = useI18n();
 const headingId = `rich-text-${useUiId()}`;
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const isPageTitle = computed(() => data.value.level === 'page-title');
 const hasBody = computed(() => (data.value.body?.content ?? []).length > 0);
 const visible = computed(() => heading.value !== '' || hasBody.value || editing.value);

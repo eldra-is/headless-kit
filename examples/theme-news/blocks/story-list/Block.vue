@@ -19,6 +19,7 @@ import { isSingular } from '../../app/news/plural';
 import EmptyList from './parts/EmptyList.vue';
 import FirstStory from './parts/FirstStory.vue';
 import StoriesByDay from './parts/StoriesByDay.vue';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'story-list'> }>();
 const { data } = useBlockData(props, 'story-list');
@@ -30,7 +31,7 @@ const locales = useEldraLocale();
 const variant = computed(() => data.value.variant ?? 'section');
 const section = computed(() => toSection(data.value.section));
 const heading = computed(
-  () => data.value.heading || sectionName(section.value) || t('front.allNews')
+  () => authorText(data.value.heading) || sectionName(section.value) || t('front.allNews')
 );
 const { stories, total, pending } = useStories(() => ({
   where: { section: section.value ?? NEWS_SECTIONS },

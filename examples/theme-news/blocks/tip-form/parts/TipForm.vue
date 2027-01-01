@@ -114,7 +114,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
   <Form
     v-else-if="definition"
     novalidate
-    :aria-label="definition.name"
+    :aria-label="t('form.submit')"
     :initial-values="initialValues"
     :submitting="sending"
     :api-errors="refusals"

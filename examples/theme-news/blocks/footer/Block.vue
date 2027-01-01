@@ -7,6 +7,7 @@ import SiteLinks from '../../app/components/news/SiteLinks.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useLinks } from '../../app/composables/useLinks';
 import { useOtherLanguages } from '../../app/composables/useOtherLanguages';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
 const { data } = useBlockData(props, 'footer');
@@ -14,6 +15,8 @@ const { t } = useI18n();
 const resolveLinks = useLinks();
 const languages = useOtherLanguages();
 
+const brand = computed(() => authorText(data.value.brandText) || t('breadcrumbs.home'));
+const address = computed(() => authorText(data.value.address));
 const links = computed(() => resolveLinks(data.value.links));
 const showLocale = computed(() => data.value.showLocale !== false);
 const hasLinks = computed(
@@ -27,8 +30,8 @@ const hasLinks = computed(
       class="mid:px-10 mid:pt-14 mid:pb-16 mx-auto flex max-w-[80rem] flex-wrap items-start justify-between gap-x-16 gap-y-8 px-5 pt-10 pb-12"
     >
       <div class="min-w-0">
-        <BrandName small class="-mt-2.25" :name="data.brandText || t('breadcrumbs.home')" />
-        <p v-if="data.address" class="text-muted mt-0.75">{{ data.address }}</p>
+        <BrandName small class="-mt-2.25" :name="brand" />
+        <p v-if="address" class="text-muted mt-0.75">{{ address }}</p>
       </div>
       <nav
         v-if="hasLinks"

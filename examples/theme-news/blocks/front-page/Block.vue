@@ -19,6 +19,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { pickFront } from '../../app/news/pickFront';
 import { NEWS_SECTIONS } from '../../app/news/sections';
 import LeadStory from './parts/LeadStory.vue';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'front-page'> }>();
 const { data } = useBlockData(props, 'front-page');
@@ -79,7 +80,7 @@ const fewColumns = computed(
         <StoryTile v-for="story in front.tiles" :key="story.id" :story="story" />
         <section v-if="front.latest.length > 0" :aria-labelledby="`latest-${uid}`" class="mid:pl-6">
           <h2 :id="`latest-${uid}`" class="type-tile">
-            {{ data.latestHeading || t('front.latest') }}
+            {{ authorText(data.latestHeading) || t('front.latest') }}
           </h2>
           <ul>
             <li
@@ -108,7 +109,7 @@ const fewColumns = computed(
       <Container width="wide">
         <SectionBar
           :id="`people-${uid}`"
-          :heading="data.peopleHeading || t('section.people')"
+          :heading="authorText(data.peopleHeading) || t('section.people')"
           :more-label="t('front.allPeople')"
           :more-href="pages.ofSection('people')"
         />
@@ -130,7 +131,7 @@ const fewColumns = computed(
       <section :aria-labelledby="`opinion-${uid}`">
         <SectionBar
           :id="`opinion-${uid}`"
-          :heading="data.opinionHeading || t('section.opinion')"
+          :heading="authorText(data.opinionHeading) || t('section.opinion')"
           :more-label="t('front.allOpinion')"
           :more-href="pages.ofSection('opinion')"
         />

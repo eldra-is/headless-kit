@@ -1,4 +1,5 @@
 import { useEldraLink } from '@eldrajs/theme-vue';
+import { authorText } from '../utils/authorText';
 
 export interface SiteLink {
   href: string;
@@ -11,6 +12,6 @@ export function useLinks(): (values: readonly EldraLink[] | undefined) => SiteLi
   return (values) =>
     (values ?? []).flatMap((value) => {
       const link = resolve(value);
-      return link?.href && link.label ? [{ href: link.href, label: link.label }] : [];
+      return link?.href && authorText(link.label) ? [{ href: link.href, label: link.label }] : [];
     });
 }

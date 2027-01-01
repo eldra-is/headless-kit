@@ -15,6 +15,7 @@ import { iconComponent } from '../../app/composables/iconComponent';
 import { useLinks } from '../../app/composables/useLinks';
 import { useListPages, useThisPage } from '../../app/composables/useNews';
 import { useUiId } from '../../app/composables/useUiId';
+import { authorText } from '../../app/utils/authorText';
 import { isInternalHref } from '../../app/utils/links';
 import MenuPanel from './parts/MenuPanel.vue';
 
@@ -29,7 +30,7 @@ const page = useThisPage();
 const pages = useListPages();
 const uid = useUiId();
 
-const brand = computed(() => data.value.brandText || t('breadcrumbs.home'));
+const brand = computed(() => authorText(data.value.brandText) || t('breadcrumbs.home'));
 const links = computed(() => resolveLinks(data.value.links));
 const hasSearch = computed(() => data.value.showSearch !== false && pages.search.value !== null);
 

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { EldraFormDefinition } from '@eldrajs/sdk';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,12 @@ import type {
   StorefrontForms,
   StorefrontFormSubmitResult,
 } from '../../../app/storefront/formTypes';
-import { FORMS_KEY } from '../../../app/storefront/siteForms';
+import {
+  createSiteForms,
+  FORMS_KEY,
+  type SiteFormsOptions,
+} from '../../../app/storefront/siteForms';
+import { starterFormSeeds } from '../../../app/formSeeds';
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import preview from '../preview.json';
@@ -143,5 +149,36 @@ describe('a tip that is sent', () => {
     await send(wrapper);
     expect(submit).not.toHaveBeenCalled();
     expect(wrapper.get('[role="alert"]').text()).toMatch(/spam check/);
+  });
+});
+
+describe('the form on an Icelandic page', () => {
+  it('is in Icelandic, with the labels the theme gives its form', () => {
+    const options = mountOptions(
+      { entry: { id: 'tips', data: { formKey: 'tip' } } },
+      { locale: 'is-IS' }
+    );
+    options.global.provide[FORMS_KEY] = createSiteForms({
+      client: {} as SiteFormsOptions['client'],
+      built: {
+        tip: {
+          key: 'tip',
+          name: 'Tip',
+          fields: starterFormSeeds()[0]!.fields,
+          success: {},
+        } as unknown as EldraFormDefinition,
+      },
+      locale: () => 'is-IS',
+    });
+    const wrapper = mount(Block, options);
+    open.push(wrapper);
+    expect(wrapper.findAll('label').map((label) => label.text())).toEqual([
+      'Hvað er að frétta?',
+      expect.stringMatching(/^Nafn\s*\((má sleppa|valfrjálst)\)$/),
+      expect.stringMatching(/^Netfang\s*\((má sleppa|valfrjálst)\)$/),
+      expect.stringMatching(/^Sími\s*\((má sleppa|valfrjálst)\)$/),
+      'Það má nefna mig í fréttinni',
+    ]);
+    expect(wrapper.get('form').attributes('aria-label')).toBe('Senda ábendingu');
   });
 });

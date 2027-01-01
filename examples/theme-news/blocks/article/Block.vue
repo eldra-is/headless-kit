@@ -13,6 +13,7 @@ import { useThisPage } from '../../app/composables/useNews';
 import { useUiId } from '../../app/composables/useUiId';
 import { toSection } from '../../app/news/sections';
 import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 import ArticleBody from './parts/ArticleBody.vue';
 import ArticleFacts from './parts/ArticleFacts.vue';
 import ArticleNotes from './parts/ArticleNotes.vue';
@@ -34,13 +35,17 @@ const headline = computed(() => authorText(data.value.headline) || page.title);
 const standfirst = computed(() => authorText(data.value.standfirst));
 const section = computed(() => toSection(data.value.section));
 const image = computed(() => (data.value.image?.url ? data.value.image : null));
-const publishedAt = computed(() => data.value.publishedAt || page.publishedAt);
+const publishedAt = computed(() => plainText(data.value.publishedAt) || page.publishedAt);
 const look = computed(() => {
   if (section.value === 'opinion') return 'opinion';
   if (image.value === null) return 'words';
   return section.value === 'people' ? 'person' : 'picture';
 });
 const caption = computed(() => authorText(data.value.imageCaption));
+const author = computed(() => authorText(data.value.authorName));
+const authorNote = computed(() => authorText(data.value.authorNote));
+const correction = computed(() => authorText(data.value.correction));
+const correctedAt = computed(() => plainText(data.value.correctedAt));
 const credit = computed(() => authorText(data.value.imageCredit));
 </script>
 
@@ -63,7 +68,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
             <SectionLink :section="section" />
             <h1 :id="headlineId" class="type-beside mt-2.5">{{ headline }}</h1>
             <p v-if="standfirst" class="text-stand mid:mt-4.5 mt-3">{{ standfirst }}</p>
-            <Byline class="mid:mt-5.5 mt-4" :name="data.authorName" :at="publishedAt" day-only />
+            <Byline class="mid:mt-5.5 mt-4" :name="author" :at="publishedAt" day-only />
           </div>
         </header>
 
@@ -82,7 +87,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
             <SectionLink :section="section" />
             <h1 :id="headlineId" class="type-title mt-2.5">{{ headline }}</h1>
             <p v-if="standfirst" class="text-stand mid:mt-4.5 mt-3">{{ standfirst }}</p>
-            <Byline class="mid:mt-5.5 mt-4" :name="data.authorName" :at="publishedAt" />
+            <Byline class="mid:mt-5.5 mt-4" :name="author" :at="publishedAt" />
           </div>
         </header>
 
@@ -111,7 +116,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
             <p v-if="look === 'words' && standfirst" class="text-stand mid:mb-5.5 mb-4">
               {{ standfirst }}
             </p>
-            <Byline :name="data.authorName" :at="publishedAt" />
+            <Byline :name="author" :at="publishedAt" />
           </div>
         </header>
       </Container>
@@ -123,16 +128,15 @@ const credit = computed(() => authorText(data.value.imageCredit));
         <EditorPlaceholder v-if="editing && !data.body" :label="t('article.bodyHint')" />
         <ArticleBody v-else :doc="data.body" :entry-id="entryId" />
         <ArticleNotes
-          v-if="section === 'opinion' || data.authorNote"
-          :author-note="data.authorNote"
+          v-if="section === 'opinion' || authorNote"
+          :author-note="authorNote"
           :opinion="section === 'opinion'"
         />
         <ArticleFacts :heading="data.factsHeading" :facts="data.facts" />
-        <p v-if="data.correction" class="border-border mt-13 border-t pt-5">
-          <strong v-if="data.correctedAt" class="font-semibold"
-            >{{ t('article.corrected', { at: date.dayAndTime(data.correctedAt) })
-            }}{{ ' ' }}</strong
-          >{{ data.correction }}
+        <p v-if="correction" class="border-border mt-13 border-t pt-5">
+          <strong v-if="correctedAt" class="font-semibold"
+            >{{ t('article.corrected', { at: date.dayAndTime(correctedAt) }) }}{{ ' ' }}</strong
+          >{{ correction }}
         </p>
       </Container>
     </article>

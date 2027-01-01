@@ -16,6 +16,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { ARCHIVE_KEY } from '../../app/news/keys';
 import { SEARCH_PATH } from '../../app/utils/links';
 import OlderStories from './parts/OlderStories.vue';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
 const { data } = useBlockData(props, 'search');
@@ -63,7 +64,7 @@ function onSubmit(event: Event): void {
 const count = computed(() => found.value.length + older.value.length);
 const isEmpty = computed(() => query.value !== '' && count.value === 0 && !pending.value);
 const title = computed(() => {
-  if (query.value === '') return data.value.heading || t('search.idleTitle');
+  if (query.value === '') return authorText(data.value.heading) || t('search.idleTitle');
   return t(isEmpty.value ? 'search.none' : 'search.title', { query: query.value });
 });
 const status = computed(() => {
