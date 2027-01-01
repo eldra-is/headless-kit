@@ -66,26 +66,26 @@
             ]
           },
           {
-            "label": "Games",
+            "label": "Accessories",
             "link": {
               "kind": "url",
-              "url": "/categories/games"
+              "url": "/categories/accessories"
             },
             "picture": {
               "assetId": "00000000-0000-4000-8000-000000000001",
               "url": "/images/webcam.webp",
               "altText": ""
             },
-            "allLabel": "All games",
+            "allLabel": "All accessories",
             "links": [
               {
                 "kind": "url",
-                "url": "/categories/games/web-cameras",
+                "url": "/categories/accessories/web-cameras",
                 "label": "Web cameras"
               },
               {
                 "kind": "url",
-                "url": "/categories/games/keyboards-and-mice",
+                "url": "/categories/accessories/keyboards-and-mice",
                 "label": "Keyboards and mice"
               }
             ]

@@ -475,17 +475,17 @@
               },
               {
                 "label": {
-                  "en-US": "Games",
-                  "is-IS": "Leikir"
+                  "en-US": "Accessories",
+                  "is-IS": "Aukahlutir"
                 },
                 "link": {
                   "en-US": {
                     "kind": "url",
-                    "url": "/categories/demo-games"
+                    "url": "/categories/demo-accessories"
                   },
                   "is-IS": {
                     "kind": "url",
-                    "url": "/categories/demo-games"
+                    "url": "/categories/demo-accessories"
                   }
                 },
                 "picture": {
@@ -882,25 +882,25 @@
           },
           {
             "label": {
-              "en-US": "Games",
-              "is-IS": "Leikir"
+              "en-US": "Accessories",
+              "is-IS": "Aukahlutir"
             },
             "link": {
               "en-US": {
                 "kind": "url",
-                "url": "/categories/demo-games"
+                "url": "/categories/demo-accessories"
               },
               "is-IS": {
                 "kind": "url",
-                "url": "/categories/demo-games"
+                "url": "/categories/demo-accessories"
               }
             },
             "picture": {
               "assetId": "demo-photo:webcam"
             },
             "allLabel": {
-              "en-US": "All games",
-              "is-IS": "Allt í leikjum"
+              "en-US": "All accessories",
+              "is-IS": "Allir aukahlutir"
             },
             "links": [
               {

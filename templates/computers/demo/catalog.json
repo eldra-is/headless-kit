@@ -232,11 +232,11 @@
       "image": "phone"
     },
     {
-      "key": "games",
-      "slug": "demo-games",
+      "key": "accessories",
+      "slug": "demo-accessories",
       "title": {
-        "en-US": "Games",
-        "is-IS": "Leikir"
+        "en-US": "Accessories",
+        "is-IS": "Aukahlutir"
       },
       "description": {
         "en-US": "Web cameras, keyboards and mice.",
@@ -903,7 +903,7 @@
         "is-IS": "Skýr mynd, líka þegar dimmt er í herberginu."
       },
       "brand": "norrin",
-      "categories": ["games", "web-cameras"],
+      "categories": ["accessories", "web-cameras"],
       "weightGrams": 220,
       "images": ["webcam"],
       "options": [
@@ -974,7 +974,7 @@
         "is-IS": "Lágir takkar sem lítið heyrist í. Tengist þremur tækjum í einu."
       },
       "brand": "ternik",
-      "categories": ["games", "keyboards-and-mice"],
+      "categories": ["accessories", "keyboards-and-mice"],
       "weightGrams": 480,
       "images": ["keyboard"],
       "options": [
@@ -1045,7 +1045,7 @@
         "is-IS": "Mús með fimm tökkum og hjóli sem gefur gott grip."
       },
       "brand": "ternik",
-      "categories": ["games", "keyboards-and-mice"],
+      "categories": ["accessories", "keyboards-and-mice"],
       "weightGrams": 95,
       "images": ["mouse"],
       "options": [

@@ -25,10 +25,10 @@
       }
     },
     {
-      "label": "Games",
+      "label": "Accessories",
       "link": {
         "kind": "url",
-        "url": "/categories/games"
+        "url": "/categories/accessories"
       },
       "picture": {
         "assetId": "00000000-0000-4000-8000-000000000001",
