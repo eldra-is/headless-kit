@@ -426,6 +426,12 @@ html[data-eldra-look='bold'] [data-hotel-ask] {
     font-size: var(--eldra-text-body-lg-size);
   }
 }
+@media (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] [data-hotel-ask] {
+    margin-top: var(--part-large);
+    padding-block: 2.75rem 8.75rem;
+  }
+}
 @container (width >= 43.8125rem) {
   html[data-eldra-look='bold'] .ask-heading {
     font-size: clamp(3.5rem, 11.5cqw, 9.75rem);
