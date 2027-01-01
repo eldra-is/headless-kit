@@ -13,6 +13,7 @@ import {
   type StorefrontCommerce,
   type StorefrontSource,
 } from '../../app/storefront/types';
+import { categoryHref } from '../../app/utils/links';
 
 /**
  * What a page provides its blocks beside the theme context, as demo data: the storefront, its currency
@@ -67,6 +68,17 @@ const CATEGORY_PAGE_STORY_TITLE = 'Pages/Category';
  */
 const CATEGORY_SCOPE_STORY_SUFFIX = '--scope-category';
 
+/** What a story says of itself: its name, and in `parameters` the page or the template it shows. */
+type Story = Pick<StoryContext, 'title' | 'id'> & Partial<Pick<StoryContext, 'parameters'>>;
+
+/** The address of a page's story; a block on its own is at no page in particular. */
+function pathOf({ parameters }: Story): string | undefined {
+  if (parameters?.template === 'category') return categoryHref(DEMO_STORE.categoryPath);
+  if (parameters?.template === 'collection') return `/collections/${DEMO_STORE.collectionHandle}`;
+  if (parameters?.template === 'product') return `/products/${DEMO_STORE.productHandle}`;
+  return parameters?.path;
+}
+
 /**
  * What one story provides: the Northwind demo storefront (`app/storefront/demo.ts`) under `STOREFRONT_KEY` —
  * the same wiring `app/plugins/eldra-storefront.ts` does on a real page — so a commerce block
@@ -86,7 +98,7 @@ const CATEGORY_SCOPE_STORY_SUFFIX = '--scope-category';
  * (`storyContext` — its `story` is that context), so the seed applies there and
  * nowhere else.
  */
-export function storyProvides(story: Pick<StoryContext, 'title' | 'id'>): DemoProvides {
+export function storyProvides(story: Story): DemoProvides {
   // The demo cart starts empty (a real shopper's first visit), which would leave the `cart`
   // block's own stories showing only its empty state — and its `drawer` story showing nothing at
   // all, since a closed `<dialog>` draws nothing. Seeding the spec's own cart content and opening
@@ -97,6 +109,7 @@ export function storyProvides(story: Pick<StoryContext, 'title' | 'id'>): DemoPr
   const isCategoryPageStory =
     story.title === CATEGORY_PAGE_STORY_TITLE || story.id.endsWith(CATEGORY_SCOPE_STORY_SUFFIX);
   const demo = demoProvides({
+    path: pathOf(story),
     query: DEMO_STORE.searchQuery,
     account: SIGNED_OUT_STORY_TITLES.includes(story.title) ? 'signed-out' : undefined,
     // An order page reads its order from `?id=`; Storybook has no query, so the demo names one.

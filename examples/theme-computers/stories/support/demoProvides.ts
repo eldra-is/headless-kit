@@ -17,6 +17,7 @@ import {
   type StorefrontCommerce,
   type StorefrontSource,
 } from '../../app/storefront/types';
+import { categoryHref } from '../../app/utils/links';
 
 /**
  * What a page provides its blocks beside the theme context, as demo data: the storefront, its currency
@@ -57,11 +58,15 @@ const ACCOUNT_ORDER_STORIES = ['Blocks/account-order', 'Pages/Account order'];
 // A signed-in visitor sees only a link on these, so their stories (and the builder's preview tile)
 // show the sign-in a visitor who is signed out gets.
 const SIGNED_OUT_STORIES = ['Blocks/account-sign-in', 'Pages/Sign in'];
-/** "Pages/Account orders" is at `/account-orders`; a block on its own is at no page in particular. */
-function pathOf(title: string): string | undefined {
-  const [, name] = /^Pages\/(.+)$/.exec(title) ?? [];
-  if (name === undefined) return undefined;
-  return name === 'Home' ? '/' : `/${name.toLowerCase().replaceAll(' ', '-')}`;
+/** What a story says of itself: its name, and in `parameters` the page or the template it shows. */
+type Story = Pick<StoryContext, 'title' | 'id'> & Partial<Pick<StoryContext, 'parameters'>>;
+
+/** The address of a page's story; a block on its own is at no page in particular. */
+function pathOf({ parameters }: Story): string | undefined {
+  if (parameters?.template === 'category') return categoryHref(DEMO_STORE.categoryPath);
+  if (parameters?.template === 'collection') return `/collections/${DEMO_STORE.collectionHandle}`;
+  if (parameters?.template === 'product') return `/products/${DEMO_STORE.productHandle}`;
+  return parameters?.path;
 }
 
 /** What a visitor has ticked is kept in the browser, and only the bar's own story begins with any. */
@@ -80,10 +85,10 @@ function tick(handles: readonly string[]): void {
 }
 
 /** What one story provides: the demo shop, at the address and with the cart that the story is about. */
-export function storyProvides(story: Pick<StoryContext, 'title' | 'id'>): DemoProvides {
+export function storyProvides(story: Story): DemoProvides {
   tick(story.title === 'Blocks/compare-bar' ? DEMO_STORE.compared : []);
   const demo = demoProvides({
-    path: pathOf(story.title),
+    path: pathOf(story),
     query: DEMO_STORE.searchQuery,
     account: SIGNED_OUT_STORIES.includes(story.title) ? 'signed-out' : undefined,
     filters: ACCOUNT_ORDER_STORIES.includes(story.title)
