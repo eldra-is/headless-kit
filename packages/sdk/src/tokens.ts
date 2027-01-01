@@ -28,8 +28,8 @@ import { formatPrice, numberFormat } from './format/number';
  * **sentence** holding the token is left out, never converted, never another currency's amount,
  * never a raw token: {@link resolveTokens}.
  *
- * Framework-free and side-effect free; the shared contract is
- * `side-session-notes/…/price-tokens-spec.md` until it lands in `docs/themes.md`.
+ * Framework-free and side-effect free. What a theme author sees of it is in `docs/theme-reference.md`,
+ * "Price tokens".
  */
 
 export const TOKEN_OPEN = '⟦';
