@@ -18,7 +18,7 @@ import {
   createResolver,
   defineNuxtModule,
 } from '@nuxt/kit';
-import type { NuxtModule } from '@nuxt/schema';
+import type { NuxtModule, NuxtPage } from '@nuxt/schema';
 import {
   buildDynamicRoutePath,
   catalogRouteTarget,
@@ -85,7 +85,7 @@ import { readStoreRegion, type StoreRegion } from './runtime/region';
 import { readStoreAmounts } from './runtime/storeAmounts';
 import type { StoreAmounts } from '@eldrajs/sdk';
 import { readDesignTokens } from './runtime/designTokens';
-import { NOT_FOUND_PATH, writeNotFoundPages } from './runtime/notFoundPages';
+import { matchesPage, NOT_FOUND_PATH, writeNotFoundPages } from './runtime/notFoundPages';
 import { resolveLook, unreadLookWarning } from './runtime/look';
 import { readFormDefinitions, type FormDefinitions } from './runtime/forms';
 import { buildSiteIconOutput, type GeneratedIconFile } from './runtime/siteIconAssets';
@@ -563,11 +563,19 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     /** The platform's redirect rules (static builds only), filled in at the end of `setup()`. */
     let redirectsSetting: RedirectsSetting | null = null;
 
+    /** `null` in a theme without pages, where every address renders its `app.vue`. */
+    let themePages: readonly NuxtPage[] | null = null;
+    nuxt.hook('pages:resolved', (resolved) => {
+      themePages = resolved;
+    });
+
     nuxt.hook('prerender:routes', async (ctx) => {
-      // A theme that prerenders its not-found page has it in every language: `writeNotFoundPages`.
+      // A theme that prerenders its not-found page has it in every language its pages answer in
+      // (`writeNotFoundPages`): a route none of them matches would fail the build.
       if (ctx.routes.has(NOT_FOUND_PATH)) {
         for (const prefixed of localeRouting.prefixed) {
-          ctx.routes.add(localePathFor(NOT_FOUND_PATH, prefixed, localeRouting));
+          const path = localePathFor(NOT_FOUND_PATH, prefixed, localeRouting);
+          if (themePages === null || matchesPage(path, themePages)) ctx.routes.add(path);
         }
       }
       if (options.gatewayUrl === '' || options.orgId === '') {
@@ -963,6 +971,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     //
     // The regional format is an eleventh, on the same terms as the locales (fail-soft, warns only
     // when the read itself failed). The store's amounts for price tokens are a twelfth, the same.
+    let sellsNothing = false;
     const [
       commerce,
       locales,
@@ -978,7 +987,9 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       platformRedirects,
       contractVersion,
     ] = await Promise.all([
-      readStoreCommerce(platformClient),
+      readStoreCommerce(platformClient, console.warn, () => {
+        sellsNothing = true;
+      }),
       readStoreLocales(platformClient),
       readStoreRegion(platformClient),
       readStoreAmounts(platformClient),
@@ -1017,6 +1028,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     (nuxt.options.runtimeConfig.public.eldraSeo as { siteUrl: string }).siteUrl = crawlSiteUrl;
     const runtimeEldra = nuxt.options.runtimeConfig.public.eldra as {
       commerce: StoreCommerce | null;
+      sellsNothing?: true;
       locales: StoreLocales | null;
       region: StoreRegion | null;
       storeAmounts: StoreAmounts | null;
@@ -1029,6 +1041,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     };
     runtimeEldra.contractVersion = contractVersion;
     runtimeEldra.commerce = commerce;
+    if (sellsNothing) runtimeEldra.sellsNothing = true;
     runtimeEldra.locales = locales;
     runtimeEldra.region = region;
     runtimeEldra.storeAmounts = storeAmounts;
