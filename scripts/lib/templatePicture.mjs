@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
 const WIDTH = 1280;
-const PICTURE = { width: 960, height: 640 };
+const PICTURE = { width: 640, height: 800 };
 const MAX_BYTES = 60 * 1024;
 const TYPES = {
   '.html': 'text/html',
