@@ -71,6 +71,7 @@ const MESSAGE_BY_ERROR_ID: Record<string, MessageKey> = {
   CART_INVALID_PRODUCT: 'storefront.unavailable',
   CART_INVALID_PRODUCT_ID: 'storefront.unavailable',
   CART_INVALID_VARIANT_ID: 'storefront.unavailable',
+  CART_ITEM_UNAVAILABLE: 'storefront.unavailable',
   // The cart, or the line in it, is not there any more: the shopper's page is describing a cart the
   // store has moved on from, and reloading is the one thing that fixes it.
   CART_NOT_FOUND: 'storefront.cartOutOfDate',

@@ -11,10 +11,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "fromProduct": true,
             "showCurrent": true,
@@ -337,10 +333,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "showCurrent": true,
             "container": "wide"
@@ -460,10 +452,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "fromProduct": false,
             "fromCategory": true,
@@ -1366,10 +1354,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "currentTitle": {
               "en-US": "Your cart",
@@ -1416,10 +1400,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "currentTitle": {
               "en-US": "Your wishlist",
@@ -1468,10 +1448,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "currentTitle": {
               "en-US": "Search",
@@ -1517,10 +1493,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": {
-              "en-US": "Home",
-              "is-IS": "Heim"
-            },
             "trail": [],
             "currentTitle": {
               "en-US": "All products",

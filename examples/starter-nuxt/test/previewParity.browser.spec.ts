@@ -355,12 +355,15 @@ function preloadsAsASet(lines: readonly string[]): string[] {
  * differently: it reads the draft (its own save time, the last publish time or none), the live build
  * read the snapshot Publish made of it (the publish time). They are removed from entry envelopes (an
  * object with `id`, `schemaId` and `data`) before the async data is compared; the spec asserts they
- * did differ, and that the DOM is the same regardless, so nothing the starter renders reads them.
+ * did differ, and that the DOM is the same regardless. One thing the starter renders reads them: an
+ * article's `dateModified` for search engines, which never see a draft (`withoutSaveTime`).
  * An entry's `status` (`CHANGED` or `DRAFT` on a draft read) is not among them: the public read
  * does not carry it and the session's client drops it, so the spec asserts neither page has one.
  */
 const DRAFT_METADATA = ['updatedAt', 'publishedAt'];
 // Likewise every media item's `linkId` (asset-service's link row, one per owner), wherever it is.
+
+const withoutSaveTime = (line: string): string => line.replace(/"dateModified":"[^"]*",/, '');
 
 /** Every async data entry and `useState` the app holds, in key order. */
 function asyncData(page: Page): Promise<{ withMetadata: string; withoutMetadata: string }> {
@@ -448,7 +451,7 @@ function capture(origin: string, path: string, width: number, session: boolean):
         noindex: false,
         ready: true,
       });
-      veilDrop = preloadsAsASet(atDrop.lines);
+      veilDrop = preloadsAsASet(atDrop.lines).map(withoutSaveTime);
     }
     await normalise(page, session);
     const data = await asyncData(page);
@@ -463,7 +466,7 @@ function capture(origin: string, path: string, width: number, session: boolean):
       };
     });
     return {
-      dom: preloadsAsASet(await serialise(page)),
+      dom: preloadsAsASet(await serialise(page)).map(withoutSaveTime),
       veilDrop,
       data: data.withoutMetadata,
       dataWithMetadata: data.withMetadata,

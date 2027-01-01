@@ -184,4 +184,4 @@ does not know; a member is added or taken away only with a new one.
 - **`contentPages`** are the pages that are the demo's own, by slug. The other page seeds are the
   theme's and belong to the site with or without the demo.
 - **`pageTitles`** has every page's title in every locale. `title` in a page seed is one text, in
-  English; the page gets its title in every language the shop has.
+  English; the title in the shop's main language is put in its place.

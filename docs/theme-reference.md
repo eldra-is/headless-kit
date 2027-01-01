@@ -857,8 +857,8 @@ eldra: {
   a page seed's only, never a route template's. Page seeds are emitted as
   `pageSeeds[] { slug, title, titles?, blocks: [{ type, data, required? } | { type: "@header" | "@footer" }] }`,
   where a block's `type` is its apiId and the two `@` types are reserved.
-- A page seed's `titles`, `{ 'en-US': 'Your cart', 'is-IS': 'Karfan þín' }`, is its title in each
-  language, beside `title`; a language the site does not have is left out. It needs a platform on
+- A page seed's `titles`, `{ 'en-US': 'Your cart', 'is-IS': 'Karfan þín' }`, is its title by language,
+  beside `title`. A page has one title, so the site gets the one in its main language. It needs a platform on
   contract 6.65.0: an older one refuses the manifest. The starter reads it from `titles` in a
   `pages/*.page.json`.
 - A page seed may say who sees the page with `audience`: `{ audience: 'SIGNED_IN' }`, or

@@ -89,7 +89,7 @@ export type ManifestPageSeedEntry = ManifestPageSeedBlock | ManifestPageSeedRegi
 export interface ManifestPageSeed {
   slug: string;
   title: string;
-  /** The title per language, beside `title`; emitted only when the theme declares it. */
+  /** The title by language, beside `title`: the site gets the one in its main language. */
   titles?: Record<string, string>;
   blocks: ManifestPageSeedEntry[];
   /** Who may see the page; emitted only when it is not everyone, so a seed for

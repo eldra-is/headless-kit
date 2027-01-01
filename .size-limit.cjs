@@ -30,7 +30,9 @@ module.exports = [
     // `addFavourite`, `deleteFavourite`, `mergeCart`; WS-1913, WS-1912) take it to 6.12 kB.
     // The account's saved data (`dataEntries`, `createDataEntry`, `updateDataEntry`, `removeDataEntry`,
     // `dataConsentNotice`, `dataTypes`; WS-1954) takes it to 6.23 kB.
-    limit: '6.3 kB',
+    // Several lines at once, the filter fields and the shops (`cart.addItems`, `catalog.listFilterFields`,
+    // `features.getLocations`; WS-2671) take it to 6.32 kB.
+    limit: '6.4 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -84,7 +86,9 @@ module.exports = [
     // (`toLanguageTag`; WS-1962) to 8.97 kB.
     // `createAddressLookup` and its readiness rules (WS-1933) take it to 9.43 kB.
     // The same saved-data calls (WS-1954) take it to 9.54 kB.
-    limit: '9.65 kB',
+    // The same calls with `cartItemRefusals`, the opening hours (`openingOn`, `openingNow`; WS-2671) and
+    // a form's dates and first answers (`formPrefill`, `formDateMin`; WS-2670) take it to 10.79 kB.
+    limit: '10.9 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
