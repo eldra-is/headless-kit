@@ -145,7 +145,8 @@ Three things a theme has to keep on its own side of that boundary:
   nearest one and invert their own colours, so no block hand-writes a contrast colour for a button
   or link. `Section` does it from its `background` prop; a block that colours its own inner
   surface (the `cta` block's card) marks that surface the same way by hand, and a light card on a
-  coloured section (`testimonials`) carries `data-section="none"` to stop the inversion.
+  coloured section (`testimonials`) carries `data-section="none"` to stop the inversion. That marker
+  does not reset the text colour the card inherits: a card sets its own.
 
 `app/plugins/eldra-ui-messages.ts` provides the package's own strings (`Close`, `Clear`, "opens in
 a new tab", …) for the active content locale, from `app/i18n/uiMessages.ts`, plus `Price`'s number
@@ -2530,9 +2531,13 @@ what a theme without a shop has in place of the shop's, and `new/` what `new-the
    text cut: as it is, with text at 200%, and at 320 px. `node scripts/check-looks.mjs <id>` is that part
    alone, on a built Storybook.
 
-   An ellipsis or a line clamp passes only where the whole text can be reached: it is in a link or in a card
-   with one, has the text in `title` or `aria-label`, is unfolded by its own button (`aria-controls`), or
-   the same text stands whole elsewhere on the page.
+   A menu or a dialog that an open story moves out to `<body>` is checked with it.
+
+   An ellipsis or a line clamp passes only where the whole text can be reached: it is in a link to another
+   address, or in a card (`<article>` or `<li>`) whose heading is such a link; it has the text in `title` or
+   `aria-label`; it is unfolded by its own button (`aria-controls`); or the same text stands whole elsewhere
+   on the page. A link to a place on the same page, and another link in the card, do not count. Where the
+   whole text is reached in a way the check cannot see, say so with `data-full-text` on the element.
 
 5. Look at the text over pictures yourself. axe cannot measure contrast over a picture or a gradient, so the
    check passes and prints a `note:` for each look and story with such text. Look at it in each look, with

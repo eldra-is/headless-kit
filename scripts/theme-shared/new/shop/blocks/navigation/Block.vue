@@ -9,7 +9,9 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { isInternalHref, SEARCH_PATH } from '../../app/utils/links';
 
-const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
+/** `NotFound.vue` says `false` on a site that sells nothing. */
+const shop = computed(() => props.entry.shop !== false);
 const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
 const resolveLink = useEldraLink();
@@ -51,13 +53,14 @@ const count = computed(() => (mounted.value ? cart.count.value : 0));
           t('header.search')
         }}</Link>
         <Link
-          v-if="!account.signInUnavailable.value"
+          v-if="shop && !account.signInUnavailable.value"
           href="/account"
           :as="EldraRouterLink"
           variant="standalone"
           >{{ t('header.account') }}</Link
         >
         <Button
+          v-if="shop"
           variant="outline"
           size="sm"
           aria-haspopup="dialog"

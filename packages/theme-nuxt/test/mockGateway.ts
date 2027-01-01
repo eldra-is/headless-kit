@@ -445,6 +445,8 @@ export function startMockGateway(
     /** Answer the page schema's reads 404, as Core does for an organisation whose first deploy has
      *  not installed it yet (WS-1536). */
     missingPageSchema?: boolean;
+    /** An organisation without a shop: `ECOMMERCE` is off and it publishes no commerce record. */
+    sellsNothing?: boolean;
     /** Answer a request carrying `X-Preview-Token` or `X-Preview-Session` from `DRAFT_PAGES`, the
      *  way Core serves the draft perspective only to a preview credential; a session's CMS answers
      *  also carry `Eldra-Preview: draft`, as Core's do. Without it every request reads `PAGES`. */
@@ -596,14 +598,17 @@ export function startMockGateway(
           JSON.stringify({
             id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
             name: 'Mock store',
-            features: [{ feature: 'ECOMMERCE', enabled: true }],
+            features: [{ feature: 'ECOMMERCE', enabled: options.sellsNothing !== true }],
             // Two currencies, so the build also writes its currency pages (`/_c/EUR/...`).
-            commerce: {
-              currency: 'ISK',
-              currencies: ['ISK', 'EUR'],
-              taxInclusivePricing: true,
-              defaultTaxRate: 0.24,
-            },
+            commerce:
+              options.sellsNothing === true
+                ? null
+                : {
+                    currency: 'ISK',
+                    currencies: ['ISK', 'EUR'],
+                    taxInclusivePricing: true,
+                    defaultTaxRate: 0.24,
+                  },
             locales: { default: 'is', supported: ['is', 'en-US'] },
             // The regional format (`src/runtime/region.ts`) — Icelandic, on both locales' pages.
             region: {

@@ -11,7 +11,7 @@ import {
   optionCursor,
   radioRecipe,
 } from './recipes';
-import { SECTION_TEXT } from '../../utils/sectionText';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 import type { RadioProps, RadioValue } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
 
@@ -96,7 +96,7 @@ const labelClass = computed(() => [
   SECTION_TEXT,
   props.classes?.label,
 ]);
-const hintClass = computed(() => [HINT, SECTION_TEXT, props.classes?.hint]);
+const hintClass = computed(() => [HINT, SECTION_QUIET_TEXT, props.classes?.hint]);
 </script>
 
 <template>

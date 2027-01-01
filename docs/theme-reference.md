@@ -296,8 +296,8 @@ nofollow">` and `<meta name="eldra-preview">` in the head, and right after them 
   - a page that exists only as a draft resolves the address bar's path: the host answers it with the
     build's not-found document, and when that is a prerendered page (the starter copies its `/404`
     over `404.html`) Nuxt would otherwise start at the path the document was rendered for and show
-    "Page not found" (`src/runtime/previewSessionRoute.ts`). Only a document rendered for `/404` is
-    started elsewhere, and the paths are compared as Nuxt's router compares them (without the app's
+    "Page not found" (`src/runtime/previewSessionRoute.ts`). Only a document rendered for `/404`, or
+    for it under a prefix of the site's own languages, is started elsewhere, and the paths are compared as Nuxt's router compares them (without the app's
     `baseURL`); a document served under another address, an alias or a host's rewrite, starts where
     Nuxt would start it. The route's own data, which Nuxt counts as hydrated from its `default`
     although the document carried none, is read with the session's re-reads

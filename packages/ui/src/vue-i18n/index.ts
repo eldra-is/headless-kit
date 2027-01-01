@@ -77,6 +77,13 @@ export function eldraUiI18nMessages(
         : i18n.t(path(target), named);
     };
   }
+  // An app that has `rating` and not yet the newer `ratedOutOf` is told so (`Rating`), rather than given
+  // the fallback's language beside its own.
+  const ratedOutOf = messages.ratedOutOf;
+  Object.defineProperty(messages, 'ratedOutOf', {
+    enumerable: true,
+    get: () => (has('ratedOutOf') || !has('rating') ? ratedOutOf : undefined),
+  });
 
   function oneDecimal(value: number): string {
     return numberFormat(i18n.locale.value, {

@@ -33,6 +33,7 @@ export async function checkLooks(themeDir, { log = () => {} } = {}) {
   const queue = looks.flatMap((look) => stories.map((id) => ({ look, id })));
   const worker = async () => {
     const context = await storybook.browser.newContext({ reducedMotion: 'reduce' });
+    await context.addInitScript(drawnByTheStory);
     const page = await context.newPage();
     for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
       const { look, id } = next;
@@ -90,6 +91,16 @@ async function findingsOf(storybook, page, axe, { look, id }) {
 
 // Each of these runs in the page.
 
+/** A story's own element, and what its components moved out to the page: a menu, a dialog. */
+function drawnByTheStory() {
+  globalThis.storyRoots = () =>
+    [...document.body.children].filter(
+      (element) =>
+        element.id === 'storybook-root' ||
+        !element.matches('script, style, link, template, #storybook-docs, [class*="sb-"]')
+    );
+}
+
 const nextFrame = () =>
   new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(undefined))));
 
@@ -101,10 +112,13 @@ async function axeFindings() {
     bgOverlap: 'over or under another element',
     elmPartiallyObscured: 'partly out of sight',
   };
-  const { violations, incomplete } = await globalThis.axe.run('#storybook-root', {
-    // A block alone is in no landmark.
-    rules: { region: { enabled: false } },
-  });
+  const { violations, incomplete } = await globalThis.axe.run(
+    { include: globalThis.storyRoots() },
+    {
+      // A block alone is in no landmark.
+      rules: { region: { enabled: false } },
+    }
+  );
   return {
     problems: violations.flatMap(({ id, nodes }) =>
       nodes.map(({ target, failureSummary }) => {
@@ -131,7 +145,9 @@ function tooWide() {
   const page = document.scrollingElement;
   const room = page.clientWidth;
   if (page.scrollWidth <= room + 1) return [];
-  const widest = [...document.querySelectorAll('#storybook-root *')]
+  const widest = globalThis
+    .storyRoots()
+    .flatMap((root) => [root, ...root.querySelectorAll('*')])
     .map((element) => ({ element, right: element.getBoundingClientRect().right }))
     .filter(({ right }) => right > room + 1)
     .sort((a, b) => b.right - a.right)[0]?.element;
@@ -144,13 +160,13 @@ function tooWide() {
 
 /**
  * Texts of which an ancestor hides a part. Hidden on purpose, and so no finding:
- * - an ellipsis or a line clamp whose whole text can be reached (`reachable`),
+ * - an ellipsis or a line clamp whose whole text can be reached (`reachable`), or that says it can be
+ *   with `data-full-text`,
  * - letters in a hidden `<svg>`, which are a drawing and whose boxes are larger than their ink,
  * - text for screen readers only, and a panel its own button says is closed,
  * - what a scroller holds outside its box, and a carousel's slide that is off to the side.
  */
 function cutTexts() {
-  const root = document.querySelector('#storybook-root');
   const plain = (text) => text.trim().replace(/\s+/g, ' ');
   const hides = (overflow) => overflow === 'hidden' || overflow === 'clip';
   const scrolls = (overflow) => overflow === 'auto' || overflow === 'scroll';
@@ -212,9 +228,13 @@ function cutTexts() {
 
   const whole = new Set();
   const found = [];
-  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const node = texts.currentNode;
+  const texts = globalThis.storyRoots().flatMap((root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    return nodes;
+  });
+  for (const node of texts) {
     const text = plain(node.textContent);
     const from = node.parentElement;
     if (text === '' || !shown(from)) continue;
@@ -229,12 +249,23 @@ function cutTexts() {
     else found.push({ text, from, hidden });
   }
 
+  /** Whether a link leads to another address. One to a place on this page has the text in `whole`. */
+  const leadsAway = (link) => {
+    const to = new URL(link.href, document.baseURI);
+    to.hash = '';
+    return /^https?:$/.test(to.protocol) && to.href !== location.href.replace(/#.*$/, '');
+  };
+  const HEADING = ':is(h1, h2, h3, h4, h5, h6, [role="heading"])';
+
   /** The whole of a shortened text: behind its link, in its list, its name, unfolded, or elsewhere. */
   const reachable = (text, from, box) => {
     if (whole.has(text) || closed(box)) return true;
-    if (from.closest('a[href], [role="combobox"]') !== null) return true;
-    if (from.closest('article, li')?.querySelector('a[href]') != null) return true;
-    for (let one = from; one !== null && one !== root; one = one.parentElement) {
+    if (from.closest('[role="combobox"], [data-full-text]') !== null) return true;
+    const link =
+      from.closest('a[href]') ??
+      from.closest('article, li')?.querySelector(`${HEADING} a[href], a[href]:has(${HEADING})`);
+    if (link != null && leadsAway(link)) return true;
+    for (let one = from; one !== null && one !== document.body; one = one.parentElement) {
       const names = [one.getAttribute('title'), one.getAttribute('aria-label')];
       if (names.some((name) => name !== null && plain(name).includes(text))) return true;
     }

@@ -63,7 +63,6 @@ export function toSearchBarResults(
           ? undefined
           : formatPrice(product.price.amount, product.price.currency),
       image: product.featuredImage?.src,
-      imageAlt: product.featuredImage?.alt,
     }));
 
   const articles: SearchResultItem[] = response.articles
@@ -73,7 +72,6 @@ export function toSearchBarResults(
       title: article.title,
       href: article.href,
       image: article.image?.src,
-      imageAlt: article.image?.alt,
     }));
 
   const pages: SearchResultItem[] = response.pages

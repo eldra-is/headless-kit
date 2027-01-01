@@ -11,10 +11,19 @@ const MORE = {
   child: `<div class="card"><p>${LONG}<br>second line</p></div>`,
   narrow:
     '<div style="overflow:hidden;width:100%"><p style="white-space:nowrap">Words on one line that is longer than a phone is wide</p></div>',
-  lost: `<p class="short">${LONG} 1</p><p class="clamp">${LONG} 2</p>`,
+  lost: [
+    `<p class="short">${LONG} 1</p><p class="clamp">${LONG} 2</p>`,
+    `<a href="#" class="short" style="display:block">${LONG} 3</a>`,
+    `<a href="#title" class="short" style="display:block">${LONG} 4</a>`,
+    `<a href="mailto:a@example.com" class="short" style="display:block">${LONG} 5</a>`,
+    `<article><p class="clamp">${LONG} 6</p><a href="/sizes">Sizes</a></article>`,
+  ].join(''),
+  menu: '<p>Opens a menu</p>',
   meant: [
     `<a href="/a" class="short" style="display:block">${LONG} 1</a>`,
-    `<article><p class="clamp">${LONG} 2</p><a href="/b">Read it</a></article>`,
+    `<article><h2><a href="/b">A story</a></h2><p class="clamp">${LONG} 2</p></article>`,
+    `<article><a href="/d"><h2>Another</h2></a><p class="clamp">${LONG} 10</p></article>`,
+    `<p class="clamp" data-full-text>${LONG} 11</p>`,
     `<p class="short" title="${LONG} 3">${LONG} 3</p>`,
     `<p class="short">${LONG} 4</p><p>${LONG} 4</p>`,
     `<button aria-expanded="false" aria-controls="more">More</button><p class="clamp" id="more">${LONG} 5</p>`,
@@ -51,6 +60,13 @@ document.documentElement.dataset.eldraLook = query.get('globals').replace('look:
 document.querySelector('#storybook-root').innerHTML = query.get('id') === 'nothing' ? '<!-- -->' :
   '<main class="' + query.get('id') + '"><h1>Title</h1><p>Some words</p>' +
   '<div class="label">A label</div>' + (${JSON.stringify(MORE)}[query.get('id')] ?? '') + '</main>';
+if (query.get('id') === 'menu') {
+  const menu = document.body.appendChild(document.createElement('div'));
+  menu.innerHTML = '<p style="color:#ccc">Faint</p><div class="card"><p>One<br>Two of the menu</p></div>' +
+    '<p style="position:absolute;width:400px">Wide</p>';
+  document.body.appendChild(Object.assign(document.createElement('div'),
+    { className: 'sb-errordisplay', innerHTML: '<p style="color:#ccc">Not the story</p>' }));
+}
 </script></body></html>`;
 
 let theme;
@@ -103,6 +119,23 @@ describe('checkLooks', () => {
     expect(wrong.filter((line) => line.includes('in calm'))).toEqual([
       `lost in calm: cuts “${LONG} 1”`,
       `lost in calm: cuts “${LONG} 2”`,
+      `lost in calm: cuts “${LONG} 3”`,
+      `lost in calm: cuts “${LONG} 4”`,
+      `lost in calm: cuts “${LONG} 5”`,
+      `lost in calm: cuts “${LONG} 6”`,
+    ]);
+  }, 60_000);
+
+  it('reads what a story moved out to the page, and not Storybook’s own', async () => {
+    stories('menu');
+    const { wrong } = await checkLooks(theme);
+    expect(wrong.filter((line) => line.includes('in calm'))).toEqual([
+      expect.stringMatching(
+        /^menu in calm: 320 px: the page scrolls sideways, 400 px in 320, as far as <p/
+      ),
+      expect.stringMatching(/^menu in calm: axe color-contrast/),
+      'menu in calm: cuts “One”',
+      'menu in calm: cuts “Two of the menu”',
     ]);
   }, 60_000);
 

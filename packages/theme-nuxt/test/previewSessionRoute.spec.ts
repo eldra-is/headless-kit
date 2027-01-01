@@ -15,7 +15,11 @@ vi.mock('../src/runtime/previewSession', () => ({
   detectPreviewSession: () => state.session,
 }));
 
-const { default: plugin, sessionStartPath } = await import('../src/runtime/previewSessionRoute');
+const {
+  default: plugin,
+  notFoundPaths,
+  sessionStartPath,
+} = await import('../src/runtime/previewSessionRoute');
 
 describe('sessionStartPath', () => {
   it('starts a draft-only page at the address bar’s path, not the not-found document’s', () => {
@@ -23,8 +27,12 @@ describe('sessionStartPath', () => {
     expect(sessionStartPath('/404/', '/draft-only/')).toBe('/draft-only');
     expect(sessionStartPath('/404?x=1', '/journal/new')).toBe('/journal/new');
     // A host may answer with the not-found page of the address's language.
-    expect(sessionStartPath('/is-IS/404', '/is-IS/draft-only/')).toBe('/is-IS/draft-only');
-    expect(sessionStartPath('/products/a/404', '/draft-only')).toBeUndefined();
+    const paths = notFoundPaths({ locales: { default: 'en-US', supported: ['en-US', 'is-IS'] } });
+    expect(paths).toEqual(['/404', '/is-IS/404']);
+    const start = (rendered: string, at: string) => sessionStartPath(rendered, at, '/', paths);
+    expect(start('/is-IS/404', '/is-IS/draft-only/')).toBe('/is-IS/draft-only');
+    // A page of its own that ends in the same number.
+    expect(start('/rooms/404', '/draft-only')).toBeUndefined();
   });
 
   it('leaves the not-found page itself, a trailing slash or an encoding aside', () => {
@@ -56,11 +64,14 @@ describe('sessionStartPath', () => {
 });
 
 describe('the plugin', () => {
-  type App = { payload: { path?: string }; $config: { app: { baseURL: string } } };
+  type App = {
+    payload: { path?: string };
+    $config: { app: { baseURL: string }; public: { eldra: object } };
+  };
   const run = (app: App): void => (plugin as unknown as { setup: (app: App) => void }).setup(app);
   const app = (path: string, baseURL = '/'): App => ({
     payload: { path },
-    $config: { app: { baseURL } },
+    $config: { app: { baseURL }, public: { eldra: {} } },
   });
 
   beforeEach(() => {

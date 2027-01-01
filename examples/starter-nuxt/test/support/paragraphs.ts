@@ -8,7 +8,9 @@ const ENDS_A_PARAGRAPH = new Set(
 /** A `<p>` outside one of these is not the one such an element would end. */
 const BOUNDARY = new Set('button td th caption object template foreignobject'.split(' '));
 const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
-const TAG = /<(\/?)([a-z][a-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+/** A comment or an element of plain text, whole, or one tag. */
+const TAG =
+  /<!--[\s\S]*?-->|<(script|style|textarea)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-z][a-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 
 /**
  * Block markup inside a paragraph, one line each. A browser that reads the built page ends the
@@ -18,9 +20,9 @@ const TAG = /<(\/?)([a-z][a-z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 export function blocksInParagraphs(html: string): string[] {
   const found: string[] = [];
   const open: Array<{ name: string; tag: string }> = [];
-  const plain = html.replace(/<(script|style|textarea)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, '');
-  for (const [tag, closes, written, rest] of plain.matchAll(TAG)) {
-    const name = written!.toLowerCase();
+  for (const [tag, , closes, written, rest] of html.matchAll(TAG)) {
+    if (!written) continue;
+    const name = written.toLowerCase();
     if (closes) {
       const at = open.findLastIndex((one) => one.name === name);
       if (at !== -1) open.length = at;

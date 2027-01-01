@@ -19,6 +19,11 @@ describe('lookStyleErrors', () => {
     'fill: color(display-p3 1 0 0)',
     '@apply bg-red-500 p-4',
     '@apply text-white',
+    '@apply p-4 bg-[white]',
+    '@apply hover:bg-[White]',
+    '@apply border-[1px_solid_red]',
+    '@apply [color:teal]',
+    '@apply bg-[white]/50',
   ])('refuses a colour of the look’s own: %s', (declaration) => {
     expect(lookStyleErrors(under(declaration))).toEqual([declaration]);
     expect(
@@ -43,6 +48,9 @@ describe('lookStyleErrors', () => {
     "content: '#fff'",
     'background-image: url(/red.webp#abc)',
     '@apply bg-surface text-text',
+    '@apply font-[Silver] animate-[snow_1s_linear] [&_.red]:bg-surface',
+    '@apply data-[tone=red]:bg-[var(--panel)] [animation-name:snow]',
+    '@apply grid-cols-[gold_1fr]',
   ])('takes %s', (declaration) => {
     expect(lookStyleErrors(under(declaration))).toEqual([]);
   });

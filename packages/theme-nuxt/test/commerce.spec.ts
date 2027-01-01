@@ -83,12 +83,18 @@ describe('readStoreCommerce', () => {
     ['is not named', {}, 1],
   ])('when the shop %s, warns as often as it should', async (_, features, warnings) => {
     const warn = vi.fn();
+    const onNoShop = vi.fn();
     const getCapabilities = async () =>
       ({ features }) as Awaited<ReturnType<EldraFeatureClient['getCapabilities']>>;
     await expect(
-      readStoreCommerce({ features: { getCommerce: async () => null, getCapabilities } }, warn)
+      readStoreCommerce(
+        { features: { getCommerce: async () => null, getCapabilities } },
+        warn,
+        onNoShop
+      )
     ).resolves.toBeNull();
     expect(warn).toHaveBeenCalledTimes(warnings);
+    expect(onNoShop).toHaveBeenCalledTimes(1 - warnings);
   });
 
   it('warns when whether there is a shop cannot be read', async () => {

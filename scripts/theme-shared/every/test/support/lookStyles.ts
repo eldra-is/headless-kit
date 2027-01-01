@@ -43,13 +43,25 @@ function declarations(css: string): Array<{ property: string; value: string }> {
     }));
 }
 
-function isLiteralColor(property: string, value: string): boolean {
-  if (/#[0-9a-f]{3,8}(?![\w-])/i.test(value) || FUNCTION.test(value)) return true;
-  if (property === '@apply') return UTILITY.test(value);
-  if (NAMES.test(property)) return false;
-  return [...value.matchAll(/(?<![\w-])[a-z]+(?![\w(-])/gi)].some(([word]) =>
+const hasName = (value: string) =>
+  [...value.matchAll(/(?<![\w-])[a-z]+(?![\w(-])/gi)].some(([word]) =>
     NAMED.has(word.toLowerCase())
   );
+
+const NAMING_UTILITY = /^(font|animate|grid|col|row|will-change)-/;
+/** What the utilities of an `@apply` say in brackets (`bg-[white]`), without variants and names. */
+const ownValues = (value: string) =>
+  [...value.matchAll(/(?<=^|[\s:])!?([\w-]*)\[([^\]]*)\](?!:)/g)].map(([, utility, own]) => {
+    const [, property, rest] = /^([-\w]+):(.*)$/.exec(own!) ?? [];
+    const names = property === undefined ? NAMING_UTILITY.test(utility!) : NAMES.test(property);
+    return names ? '' : (rest ?? own!).replaceAll('_', ' ');
+  });
+
+function isLiteralColor(property: string, value: string): boolean {
+  if (/#[0-9a-f]{3,8}(?![\w-])/i.test(value) || FUNCTION.test(value)) return true;
+  if (property === '@apply') return UTILITY.test(value) || ownValues(value).some(hasName);
+  if (NAMES.test(property)) return false;
+  return hasName(value);
 }
 
 /**

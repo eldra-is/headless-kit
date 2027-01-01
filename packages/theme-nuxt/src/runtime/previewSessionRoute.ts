@@ -1,4 +1,5 @@
 import { defineNuxtPlugin } from 'nuxt/app';
+import { localePathFor, resolveLocaleRouting, resolveStoreLocales } from './locales';
 import { detectPreviewSession } from './previewSession';
 
 /**
@@ -31,14 +32,23 @@ export default defineNuxtPlugin({
     const path = sessionStartPath(
       nuxtApp.payload.path,
       window.location.pathname,
-      nuxtApp.$config.app.baseURL
+      nuxtApp.$config.app.baseURL,
+      notFoundPaths(nuxtApp.$config.public.eldra as { locales?: unknown; locale?: string | null })
     );
     if (path !== undefined) nuxtApp.payload.path = path;
   },
 });
 
+const NOT_FOUND_PATH = '/404';
+
 /** The paths a not-found document is rendered for, one per language: a host serves it as `404.html`. */
-const NOT_FOUND_PATH = /^(\/[^/]+)?\/404\/*$/;
+export function notFoundPaths(config: { locales?: unknown; locale?: string | null }): string[] {
+  const routing = resolveLocaleRouting(resolveStoreLocales(config.locales), config.locale);
+  return [
+    NOT_FOUND_PATH,
+    ...routing.prefixed.map((locale) => localePathFor(NOT_FOUND_PATH, locale, routing)),
+  ];
+}
 
 /**
  * The path a session's router should start at, when it is not the one the document was rendered
@@ -48,13 +58,14 @@ const NOT_FOUND_PATH = /^(\/[^/]+)?\/404\/*$/;
 export function sessionStartPath(
   rendered: unknown,
   pathname: string,
-  baseURL = '/'
+  baseURL = '/',
+  notFound: readonly string[] = [NOT_FOUND_PATH]
 ): string | undefined {
   if (typeof rendered !== 'string' || rendered === '') return undefined;
   // A hash-mode router reads the path from the hash, not the address bar's path.
   if (baseURL.includes('#')) return undefined;
   const renderedPath = rendered.split('?')[0] ?? rendered;
-  if (!NOT_FOUND_PATH.test(renderedPath)) return undefined;
+  if (!notFound.some((path) => isSamePath(renderedPath, path))) return undefined;
   const displayed = withoutBase(pathname, baseURL);
   if (isSamePath(displayed, renderedPath)) return undefined;
   // Without the slash a host adds, as the live page is rendered (and `renderedPathPlugin.ts`
