@@ -1,5 +1,5 @@
 {
-  "brandText": "Nagli og fjöl",
+  "brandText": "Your shop",
   "links": [
     {
       "kind": "url",
@@ -15,5 +15,9 @@
     }
   ],
   "departments": [],
-  "moreLinks": []
+  "moreLinks": [],
+  "hoursLink": {
+    "kind": "url",
+    "url": "/shops"
+  }
 }

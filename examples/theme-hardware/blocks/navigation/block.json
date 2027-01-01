@@ -122,6 +122,16 @@
       }
     },
     {
+      "fieldId": "hoursLink",
+      "name": "Link of the opening hours",
+      "type": "link",
+      "helpText": "At the end of the row: the hours of today, and where they lead. Left empty there are none in the header.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "localized": true
+    },
+    {
       "fieldId": "hoursShop",
       "name": "Hours of this shop",
       "type": "string",

@@ -10,22 +10,6 @@ import { themeSeeds } from './seeds.ts';
 const SIGNED_IN = { audience: 'SIGNED_IN' } as const;
 const link = (url: string) => ({ kind: 'url', url });
 
-const WEEKDAY = '08:00 - 18:00';
-/** One shop without a name: its opening hours are there to be corrected. */
-const NEW_SITE_SHOPS = [
-  {
-    hours: {
-      monday: WEEKDAY,
-      tuesday: WEEKDAY,
-      wednesday: WEEKDAY,
-      thursday: WEEKDAY,
-      friday: WEEKDAY,
-      saturday: '10:00 - 16:00',
-      sunday: '12:00 - 16:00',
-    },
-  },
-];
-
 /** A new shop has no departments, no offers and no products: the front page leads to its pages instead,
  *  with the links right under the banner. */
 const NEW_SITE_HOME = [
@@ -43,15 +27,18 @@ const NEW_SITE_HOME = [
     },
   },
   { id: 'home-campaign', data: { buttonLink: link('/shops') } },
-  { id: 'home-shops', data: { variant: 'strip', items: NEW_SITE_SHOPS } },
+  { id: 'home-shops', data: { variant: 'strip', items: [] } },
 ];
 
+const NAME = { 'en-US': 'Your shop', 'is-IS': 'Verslunin þín' };
 const NEW_SITE_HEADER = {
   links: [link('/products'), link('/shops'), link('/contact')],
   departments: [],
   moreLinks: [],
+  brandText: NAME,
 };
 const NEW_SITE_FOOTER = {
+  brandText: NAME,
   columns: [
     ['/contact', '/delivery', '/order-status'],
     ['/sign-in', '/account-orders', '/wishlist'],
@@ -109,9 +96,11 @@ const seeds = themeSeeds({
   },
 });
 
-/** The sample pages show the demo shop's shops and departments, which a new site does not have. */
+/** The sample pages show the demo shop's shops and departments, which a new site does not have: its shops
+ *  and their opening hours are left out of the site until the merchant has written them. */
 const NEW_SITE_DATA: Readonly<Record<string, Record<string, unknown>>> = {
-  shops: { items: NEW_SITE_SHOPS },
+  shops: { items: [] },
+  'page-text': { askLink: link('/contact') },
   search: { departments: [] },
 };
 

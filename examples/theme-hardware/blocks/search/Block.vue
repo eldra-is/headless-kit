@@ -15,6 +15,7 @@ import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { searchQueryHref } from '../../app/utils/links';
+import { byPrice, productsFound } from '../../app/utils/searchResults';
 
 const MAX_WORDS = 6;
 const MAX_DEPARTMENTS = 8;
@@ -42,12 +43,10 @@ const sorts = computed(() => [
   { value: 'high', label: t('results.sortHigh') },
 ]);
 const found = computed(() => {
-  const products = [...(answer.value?.products ?? [])];
-  const up = sort.value === 'low' ? 1 : -1;
-  return sort.value === 'best'
-    ? products
-    : products.sort((a, b) => up * ((a.price?.amount ?? 0) - (b.price?.amount ?? 0)));
+  const products = answer.value?.products ?? [];
+  return sort.value === 'low' || sort.value === 'high' ? byPrice(products, sort.value) : products;
 });
+const count = computed(() => (answer.value === null ? 0 : productsFound(answer.value)));
 const { any: revalidating } = useRevalidating({ keys: () => result.revalidating.value });
 const entries = useProductTiles(
   () => found.value,
@@ -57,7 +56,7 @@ const countText = useProductCount();
 const status = computed(() => {
   if (query.value === '') return '';
   if (result.error.value !== null) return t('storefront.error');
-  return settled.value ? countText(entries.value.length) : t('results.searching');
+  return settled.value ? countText(count.value) : t('results.searching');
 });
 const suggestion = computed(() => answer.value?.suggestion ?? null);
 const words = computed(() =>
@@ -120,7 +119,7 @@ const departments = computed(() => themeLinks(data.value.departments).slice(0, M
           </div>
         </SilhouetteBand>
         <ul v-if="query === '' && words.length > 0" class="mt-7 flex flex-wrap gap-2">
-          <li v-for="word in words" :key="word">
+          <li v-for="(word, nth) in words" :key="nth">
             <Link :href="searchQueryHref(word)" :as="EldraRouterLink" class="pill">{{ word }}</Link>
           </li>
         </ul>
@@ -132,7 +131,7 @@ const departments = computed(() => themeLinks(data.value.departments).slice(0, M
           {{ data.departmentsHeading || t('results.departments') }}
         </h2>
         <ul class="flex flex-wrap gap-2">
-          <li v-for="link in departments" :key="link.href">
+          <li v-for="(link, nth) in departments" :key="nth">
             <Link :href="link.href" :as="link.as" class="pill">{{ link.label }}</Link>
           </li>
         </ul>

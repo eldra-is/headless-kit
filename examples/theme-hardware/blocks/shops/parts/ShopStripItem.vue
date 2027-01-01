@@ -21,7 +21,7 @@ const rows = computed(() =>
   <div>
     <h3 class="font-heading text-xl font-bold">{{ shop.name }}</h3>
     <dl v-if="hasHours(shop.hours)" class="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-0.5">
-      <template v-for="row in rows" :key="row.days">
+      <template v-for="(row, nth) in rows" :key="nth">
         <dt class="first-letter:uppercase">{{ row.days }}</dt>
         <dd>{{ row.hours }}</dd>
       </template>

@@ -27,20 +27,23 @@ export function shopsJsonLd(shops: readonly Shop[], special: readonly SpecialDay
       { '@type': 'OpeningHoursSpecification', validFrom: date, validThrough: date, ...times },
     ];
   });
-  const graph = shops.map(({ name, address, phone, mapLink, hours }) => ({
-    '@type': 'HardwareStore',
-    name,
-    ...(address && { address: { '@type': 'PostalAddress', streetAddress: address } }),
-    ...(phone && { telephone: phone }),
-    ...(mapLink && { hasMap: mapLink }),
-    ...(special.length > 0 && { specialOpeningHoursSpecification }),
-    openingHoursSpecification: WEEKDAYS.flatMap((day) => {
+  const graph = shops.map(({ name, address, phone, mapLink, hours }) => {
+    const openingHoursSpecification = WEEKDAYS.flatMap((day) => {
       const times = timesOf(hours[day]);
       if (times === null) return [];
       const dayOfWeek = `https://schema.org/${day[0]!.toUpperCase()}${day.slice(1)}`;
       return [{ '@type': 'OpeningHoursSpecification', dayOfWeek, ...times }];
-    }),
-  }));
+    });
+    return {
+      '@type': 'HardwareStore',
+      name,
+      ...(address && { address: { '@type': 'PostalAddress', streetAddress: address } }),
+      ...(phone && { telephone: phone }),
+      ...(mapLink && { hasMap: mapLink }),
+      ...(special.length > 0 && { specialOpeningHoursSpecification }),
+      ...(openingHoursSpecification.length > 0 && { openingHoursSpecification }),
+    };
+  });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
     /</g,
     '\\u003c'

@@ -58,7 +58,7 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
         <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
           <h2 class="text-lg leading-[1.05] font-bold">{{ column.heading }}</h2>
           <ul class="mt-2" :style="longWord(column.links.map(({ label }) => label).join(' '))">
-            <li v-for="link in column.links" :key="link.href" class="word-room">
+            <li v-for="(link, nth) in column.links" :key="nth" class="word-room">
               <Link
                 :href="link.href"
                 :as="link.as"
@@ -74,8 +74,8 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
         class="mt-11 flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-current/28 pt-5"
       >
         <Link
-          v-for="link in legal"
-          :key="link.href"
+          v-for="(link, nth) in legal"
+          :key="nth"
           :href="link.href"
           :as="link.as"
           :class="SMALL"

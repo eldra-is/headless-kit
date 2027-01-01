@@ -46,6 +46,14 @@ describe('the shops', () => {
     expect(await axe(page.element)).toHaveNoViolations();
   });
 
+  it('keeps the heading of the page while no shop is written, and tells search engines nothing', () => {
+    const page = mountShops({ variant: 'page', items: [] });
+    expect(page.get('h1').text()).toBe('Shops');
+    expect(page.find('script').exists()).toBe(false);
+    const unwritten = mountShops({ variant: 'page', items: [{ name: 'Harbour' }] });
+    expect(unwritten.get('script').text()).not.toContain('openingHours');
+  });
+
   it('draws nothing on a site without shops', () => {
     expect(mountShops({ variant: 'strip', items: [] }).text()).toBe('');
   });

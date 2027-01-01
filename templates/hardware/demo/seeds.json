@@ -832,7 +832,17 @@
             }
           }
         ],
-        "hoursShop": ""
+        "hoursShop": "",
+        "hoursLink": {
+          "en-US": {
+            "kind": "url",
+            "url": "/shops"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/shops"
+          }
+        }
       }
     },
     "footer": {
@@ -1102,6 +1112,16 @@
           "type": "page-text",
           "data": {
             "page": "contact",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            },
             "body": {
               "en-US": {
                 "type": "doc",
@@ -1210,6 +1230,16 @@
           "type": "page-text",
           "data": {
             "page": "delivery",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            },
             "body": {
               "en-US": {
                 "type": "doc",
@@ -1294,7 +1324,17 @@
         {
           "type": "page-text",
           "data": {
-            "page": "terms"
+            "page": "terms",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
           },
           "required": true
         },
@@ -1313,7 +1353,17 @@
         {
           "type": "page-text",
           "data": {
-            "page": "privacy"
+            "page": "privacy",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
           },
           "required": true
         },
@@ -1332,7 +1382,17 @@
         {
           "type": "page-text",
           "data": {
-            "page": "order-status"
+            "page": "order-status",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
           },
           "required": true
         },

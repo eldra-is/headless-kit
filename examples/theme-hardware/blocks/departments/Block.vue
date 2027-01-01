@@ -84,7 +84,7 @@ function tileClass(at: number): string {
       <ul v-if="pictured" class="departments grid grid-cols-12 gap-2">
         <li
           v-for="(item, at) in items"
-          :key="item.link.href"
+          :key="at"
           class="@container"
           :class="tileClass(at)"
           :style="longWord(item.link.label)"
@@ -121,8 +121,8 @@ function tileClass(at: number): string {
         :style="{ '--tiles': items.length > 4 ? 3 : items.length }"
       >
         <li
-          v-for="item in items"
-          :key="item.link.href"
+          v-for="(item, nth) in items"
+          :key="nth"
           class="mid:even:[&>a]:bg-surface @container"
           :style="longWord(item.link.label)"
         >

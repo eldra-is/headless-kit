@@ -76,7 +76,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
               t('nav.all', { department: department.link.label })
             }}</Link>
           </li>
-          <li v-for="link in department.links" :key="link.href">
+          <li v-for="(link, nth) in department.links" :key="nth">
             <Link :href="link.href" :as="link.as" :class="LINE" class="font-normal">{{
               link.label
             }}</Link>
@@ -85,7 +85,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
       </template>
       <template v-else>
         <ul>
-          <li v-for="(one, index) in departments" :key="one.link.href">
+          <li v-for="(one, index) in departments" :key="index">
             <component
               :is="one.links.length > 0 ? 'button' : (one.link.as ?? 'a')"
               v-bind="
@@ -109,7 +109,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
           </li>
         </ul>
         <ul :class="departments.length > 0 && 'border-border mt-3 border-t pt-2'">
-          <li v-for="link in more" :key="link.href">
+          <li v-for="(link, nth) in more" :key="nth">
             <Link :href="link.href" :as="link.as" :class="LINE">{{ link.label }}</Link>
           </li>
           <li v-if="account">

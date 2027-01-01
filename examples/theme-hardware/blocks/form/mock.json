@@ -2,7 +2,7 @@
   "preset": "default",
   "formKey": "contact",
   "heading": "Send us a message",
-  "text": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person will answer.",
+  "text": "Ask about a tool, a part or an order.",
   "buttonLabel": "Send message",
   "consent": {
     "type": "doc",
@@ -12,7 +12,7 @@
         "content": [
           {
             "type": "text",
-            "text": "We only use your details to reply. Read our "
+            "text": "How we handle what you write is in our "
           },
           {
             "type": "text",
@@ -20,7 +20,7 @@
               {
                 "type": "link",
                 "attrs": {
-                  "href": "/pages/privacy"
+                  "href": "/privacy"
                 }
               }
             ],

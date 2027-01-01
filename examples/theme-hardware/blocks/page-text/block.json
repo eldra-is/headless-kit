@@ -47,6 +47,16 @@
           "redo"
         ]
       }
+    },
+    {
+      "fieldId": "askLink",
+      "name": "Where to ask",
+      "type": "link",
+      "helpText": "A page that is not written yet says so, with a button to this link. Left empty there is no button.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "localized": true
     }
   ]
 }

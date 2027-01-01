@@ -56,6 +56,7 @@ const more = computed(() => {
     .slice(0, MAX_LINKS);
   return own.length > 0 ? own : links.value;
 });
+const hours = computed(() => themeLink(data.value.hoursLink));
 const row = computed(() => [...links.value, ...departments.value.map(({ link }) => link)]);
 const everyDepartment = computed(() =>
   departments.value.flatMap((department) => [...department.links, department.link])
@@ -172,7 +173,7 @@ const WORD = 'sr-only mid:not-sr-only';
       </span>
       <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
       <ul class="wide:flex hidden items-center gap-7">
-        <li v-for="link in row" :key="link.href">
+        <li v-for="(link, nth) in row" :key="nth">
           <Link
             :href="link.href"
             :as="link.as"
@@ -183,7 +184,7 @@ const WORD = 'sr-only mid:not-sr-only';
           >
         </li>
       </ul>
-      <HoursLine :shop="data.hoursShop" class="ml-auto" />
+      <HoursLine v-if="hours" :link="hours" :shop="data.hoursShop" class="ml-auto" />
     </Container>
     <MenuDrawer
       v-model="drawerOpen"

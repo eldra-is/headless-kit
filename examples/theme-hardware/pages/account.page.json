@@ -114,7 +114,11 @@
             "url": "/shops"
           }
         ],
-        "hoursShop": ""
+        "hoursShop": "",
+        "hoursLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       }
     },
     {

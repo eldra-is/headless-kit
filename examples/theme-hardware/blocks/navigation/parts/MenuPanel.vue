@@ -23,7 +23,7 @@ const UNDERLINE = 'no-underline hover:underline hover:decoration-2 hover:underli
             gridTemplateColumns: `repeat(${Math.max(departments.length, 3)}, minmax(0, 1fr))`,
           }"
         >
-          <li v-for="{ link, picture, pegboard, links } in departments" :key="link.href">
+          <li v-for="({ link, picture, pegboard, links }, nth) in departments" :key="nth">
             <component
               :is="link.as ?? 'a'"
               v-bind="link.as ? { to: link.href } : { href: link.href }"
@@ -38,7 +38,7 @@ const UNDERLINE = 'no-underline hover:underline hover:decoration-2 hover:underli
               <Link :href="link.href" :as="link.as" :class="UNDERLINE">{{ link.label }}</Link>
             </h2>
             <ul>
-              <li v-for="child in links" :key="child.href">
+              <li v-for="(child, nth) in links" :key="nth">
                 <Link
                   :href="child.href"
                   :as="child.as"
@@ -55,7 +55,7 @@ const UNDERLINE = 'no-underline hover:underline hover:decoration-2 hover:underli
           class="flex flex-wrap gap-x-8 font-semibold"
           :class="departments.length > 0 && 'border-border mt-7 border-t pt-3'"
         >
-          <li v-for="link in more" :key="link.href">
+          <li v-for="(link, nth) in more" :key="nth">
             <Link
               :href="link.href"
               :as="link.as"

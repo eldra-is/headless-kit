@@ -157,8 +157,14 @@ describe('the opening hours of a chosen shop', () => {
     expect(await line(on('2026-09-17', ''))).toBe('Open today 08:00 - 18:00');
   });
 
-  it('say nothing of a shop that has not written any', async () => {
-    expect(await line({ items: [{ name: 'Harbour' }] })).toBe('Opening hours');
+  it('are not claimed of a shop that has not written any, nor while there is no shop', async () => {
+    expect(await line({ items: [{ name: 'Harbour' }] })).toBe('Shops');
+    expect(await line({ items: [] })).toBe('Shops');
+  });
+
+  it('lead nowhere when the merchant has taken the link away', () => {
+    const header = mountHeader({ ...mock, links: [], moreLinks: [], hoursLink: undefined });
+    expect(header.find('a[href="/shops"]').exists()).toBe(false);
   });
 });
 

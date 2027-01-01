@@ -1,7 +1,7 @@
 {
-  "heading": "Made slowly, used daily",
+  "heading": "A heading",
   "alignment": "left",
-  "container": "content",
+  "container": "narrow",
   "body": {
     "type": "doc",
     "content": [
@@ -10,16 +10,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Northwind started in 2014 with one wheel in a Portland garage and a simple rule: make fewer things, and make them to last. Today a team of twelve designs every piece in Oregon and works with four family-run workshops across Europe."
-          }
-        ]
-      },
-      {
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "We never run seasonal sales. Instead we price fairly all year, and we repair what we sell."
+            "text": "Write about the shop, a service or a brand here. A list is easier to read than a long sentence:"
           }
         ]
       },
@@ -34,7 +25,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Free repairs on knitwear for the first two years"
+                    "text": "who the text is for"
                   }
                 ]
               }
@@ -48,7 +39,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Glaze batch and maker stamped on every ceramic piece"
+                    "text": "what they can do with it"
                   }
                 ]
               }
@@ -62,7 +53,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Plastic-free packaging, from tissue to tape"
+                    "text": "where they go next"
                   }
                 ]
               }
@@ -75,7 +66,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Read more about "
+            "text": "The last line can lead on, for example to "
           },
           {
             "type": "text",
@@ -83,27 +74,11 @@
               {
                 "type": "link",
                 "attrs": {
-                  "href": "/pages/makers"
+                  "href": "/contact"
                 }
               }
             ],
-            "text": "our makers"
-          },
-          {
-            "type": "text",
-            "text": " or "
-          },
-          {
-            "type": "text",
-            "marks": [
-              {
-                "type": "link",
-                "attrs": {
-                  "href": "/pages/pricing"
-                }
-              }
-            ],
-            "text": "how we set our prices"
+            "text": "your contact page"
           },
           {
             "type": "text",

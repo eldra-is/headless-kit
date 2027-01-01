@@ -4,22 +4,18 @@ import { computed, ref } from 'vue';
 import { Button, Container, Section } from '@eldrajs/ui';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
-import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
+import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
 import { longWord } from '../../app/utils/longWord';
 
 const PAGES = {
-  contact: { name: 'pages.contact', text: 'pageText.contact', href: null },
-  delivery: { name: 'pages.delivery', text: 'pageText.unwritten', href: '/contact' },
-  terms: { name: 'pages.terms', text: 'pageText.unwritten', href: '/contact' },
-  privacy: { name: 'pages.privacy', text: 'pageText.unwritten', href: '/contact' },
-  'order-status': {
-    name: 'pages.orderStatus',
-    text: 'pageText.orderStatus',
-    href: '/account-orders',
-  },
+  contact: { name: 'pages.contact', text: 'pageText.contact' },
+  delivery: { name: 'pages.delivery', text: 'pageText.unwritten' },
+  terms: { name: 'pages.terms', text: 'pageText.unwritten' },
+  privacy: { name: 'pages.privacy', text: 'pageText.unwritten' },
+  'order-status': { name: 'pages.orderStatus', text: 'pageText.orderStatus' },
 } as const;
 
 const props = defineProps<{ entry: EldraBlockEntry<'page-text'> }>();
@@ -27,9 +23,18 @@ const { data, entryId } = useBlockData(props, 'page-text');
 const { t } = useI18n();
 const headingId = `page-text-${useUiId()}`;
 
-const page = computed(() => PAGES[data.value.page ?? 'contact']);
+const pageId = computed(() => data.value.page ?? 'contact');
+const page = computed(() => PAGES[pageId.value]);
+const { themeLink } = useThemeLinks();
+/** Where to go while the page has no text: to the orders, or to where the shop answers. */
+const button = computed(() => {
+  if (pageId.value === 'contact') return null;
+  if (pageId.value === 'order-status') return themeLink({ kind: 'url', url: '/account-orders' });
+  const ask = themeLink(data.value.askLink);
+  return ask && { ...ask, label: ask.label || t('pages.contact') };
+});
 /** The form under it stands in a narrow column, and its heading stands over it. */
-const isForm = computed(() => data.value.page === 'contact');
+const isForm = computed(() => pageId.value === 'contact');
 const hasBody = computed(() => (data.value.body?.content ?? []).length > 0);
 const root = ref<HTMLElement | null>(null);
 useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richTextTableLabel'));
@@ -63,13 +68,13 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
         <template v-else>
           <p>{{ t(page.text) }}</p>
           <Button
-            v-if="page.href"
+            v-if="button"
             variant="primary"
             size="lg"
-            :href="page.href"
-            :as="EldraRouterLink"
+            :href="button.href"
+            :as="button.as"
             class="mt-7"
-            >{{ page.href === '/contact' ? t('pages.contact') : t('pages.orders') }}</Button
+            >{{ button.label }}</Button
           >
         </template>
       </div>

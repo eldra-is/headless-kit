@@ -87,7 +87,7 @@
     "detailsHintHelp": "Address, opening hours, phone, email.",
     "mapHintLabel": "Add a map",
     "mapHintHelp": "Paste a map link, an embed URL or choose an image.",
-    "addressLabel": "Workshop & shop",
+    "addressLabel": "Address",
     "hoursLabel": "Opening hours",
     "phoneLabel": "Phone",
     "emailLabel": "Email",
@@ -105,13 +105,13 @@
     "messageRequiredError": "Tell us a little about your question.",
     "sendMessage": "Send message",
     "sending": "Sending…",
-    "replyTime": "We reply within one working day.",
+    "replyTime": "We will answer by e-mail.",
     "summaryTitleOne": "One field needs a look",
     "summaryTitleMany": "{count} fields need a look",
     "serverError": "We couldn't send your message. Please email {email} instead.",
     "serverErrorGeneric": "We couldn't send your message. Please try again in a minute.",
     "successTitle": "Thanks! Your message is with us.",
-    "successTextDefault": "We reply within one working day, usually sooner.",
+    "successTextDefault": "We will answer by e-mail.",
     "sendAnother": "Send another message"
   },
   "form": {
@@ -386,7 +386,7 @@
     "noImage": "No image",
     "noImageAvailable": "No image available",
     "stockistSite": " (stockist site)",
-    "stockIn": "In stock, ships in 1 to 2 days",
+    "stockIn": "In stock",
     "salePrice": "Sale price",
     "regularPrice": "Regular price",
     "from": "From",
@@ -746,7 +746,7 @@
   },
   "campaign": {
     "heading": "Drop by the shop",
-    "button": "See opening hours"
+    "button": "See our shops"
   },
   "departments": {
     "heading": "Good to know",

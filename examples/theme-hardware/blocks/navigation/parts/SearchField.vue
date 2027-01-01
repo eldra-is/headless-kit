@@ -9,6 +9,7 @@ import { useStorefront } from '../../../app/composables/useStorefront';
 import { useMoney } from '../../../app/storefront/money';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
 import { safeHref, SEARCH_PATH } from '../../../app/utils/links';
+import { productsFound } from '../../../app/utils/searchResults';
 
 const MIN_LETTERS = 2;
 const WAIT_MS = 250;
@@ -62,7 +63,7 @@ const results = computed<SearchResults | undefined>(() => {
           href: activeLocale.path(href),
           image: product.featuredImage?.src,
           price:
-            product.price === null
+            product.price === null || product.price.soldInCurrency === false
               ? undefined
               : money.format(product.price.amount, product.price.currency),
         },
@@ -71,7 +72,7 @@ const results = computed<SearchResults | undefined>(() => {
     collections: departments.value.map(({ href, label }) => ({ id: href, title: label, href })),
     articles: [],
     pages: [],
-    total: found.length,
+    total: productsFound(answer.data.value!),
   };
 });
 

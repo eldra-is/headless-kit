@@ -87,7 +87,7 @@
     "detailsHintHelp": "Heimilisfang, opnunartími, sími, tölvupóstur.",
     "mapHintLabel": "Bættu við korti",
     "mapHintHelp": "Settu inn kortatengil, ívarpsslóð eða veldu mynd.",
-    "addressLabel": "Verkstæði og verslun",
+    "addressLabel": "Heimilisfang",
     "hoursLabel": "Opnunartími",
     "phoneLabel": "Sími",
     "emailLabel": "Tölvupóstur",
@@ -105,13 +105,13 @@
     "messageRequiredError": "Segðu okkur aðeins frá spurningunni þinni.",
     "sendMessage": "Senda skilaboð",
     "sending": "Sendi…",
-    "replyTime": "Við svörum innan eins virks dags.",
+    "replyTime": "Við svörum í tölvupósti.",
     "summaryTitleOne": "Einn reit þarf að skoða",
     "summaryTitleMany": "{count} reiti þarf að skoða",
     "serverError": "Ekki tókst að senda skilaboðin. Sendu tölvupóst á {email} í staðinn.",
     "serverErrorGeneric": "Ekki tókst að senda skilaboðin. Reyndu aftur eftir smá stund.",
     "successTitle": "Takk fyrir! Skilaboðin þín hafa borist okkur.",
-    "successTextDefault": "Við svörum innan eins virks dags, oftast fyrr.",
+    "successTextDefault": "Við svörum í tölvupósti.",
     "sendAnother": "Senda önnur skilaboð"
   },
   "form": {
@@ -386,7 +386,7 @@
     "noImage": "Engin mynd",
     "noImageAvailable": "Engin mynd í boði",
     "stockistSite": " (síða söluaðila)",
-    "stockIn": "Til á lager, sent út innan 1 til 2 daga",
+    "stockIn": "Til á lager",
     "salePrice": "Tilboðsverð",
     "regularPrice": "Fullt verð",
     "from": "Frá",
@@ -746,7 +746,7 @@
   },
   "campaign": {
     "heading": "Kíktu við hjá okkur",
-    "button": "Sjá opnunartíma"
+    "button": "Skoða verslanirnar"
   },
   "departments": {
     "heading": "Gott að vita",
@@ -788,7 +788,7 @@
     "countOne": "{count} vara",
     "countMany": "{count} vörur",
     "sortBy": "Raða eftir",
-    "sortBest": "Besta svörun",
+    "sortBest": "Best passar",
     "sortLow": "Lægsta verð",
     "sortHigh": "Hæsta verð",
     "didYouMean": "Áttirðu við {suggestion}?"

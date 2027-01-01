@@ -13,7 +13,11 @@
         "kind": "url",
         "url": "/contact"
       }
-    ]
+    ],
+    "hoursLink": {
+      "kind": "url",
+      "url": "/shops"
+    }
   },
   "footer": {
     "columns": [

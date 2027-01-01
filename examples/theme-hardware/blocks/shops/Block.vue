@@ -49,7 +49,7 @@ const JsonLd = () =>
 
 <template>
   <Section
-    v-if="shops.length > 0"
+    v-if="shops.length > 0 || isPage"
     as="section"
     :spacing="isPage ? 'none' : 'md'"
     :labelled-by="headingId"
@@ -60,9 +60,18 @@ const JsonLd = () =>
         <h1 :id="headingId" class="text-h1 word-room" :style="longWord(heading)">
           <span>{{ heading }}</span>
         </h1>
+        <template v-if="shops.length === 0">
+          <EditorPlaceholder
+            v-if="editing"
+            class="mt-9"
+            :label="t('shops.hintLabel')"
+            :help="t('shops.hintHelp')"
+          />
+          <p v-else class="mt-6 text-lg">{{ t('pageText.unwritten') }}</p>
+        </template>
         <p v-if="editing" class="text-muted mt-4">{{ t('hours.specialHint') }}</p>
         <SpecialDays :days="special" class="bg-surface-strong mt-9 -mb-7 rounded-lg px-6 py-5" />
-        <ul class="mid:grid-cols-2 wide:grid-cols-3 mt-9 grid gap-2">
+        <ul v-if="shops.length > 0" class="mid:grid-cols-2 wide:grid-cols-3 mt-9 grid gap-2">
           <ShopPanel
             v-for="(shop, index) in shops"
             :key="index"
@@ -72,7 +81,7 @@ const JsonLd = () =>
             :special="special"
           />
         </ul>
-        <JsonLd />
+        <JsonLd v-if="shops.length > 0" />
       </template>
       <div
         v-else

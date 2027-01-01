@@ -1,17 +1,12 @@
 {
   "showHome": true,
-  "homeLabel": "Home",
   "trail": [
     {
-      "label": "Knitwear",
-      "href": "/collections/knitwear"
-    },
-    {
-      "label": "Sweaters",
-      "href": "/collections/mens-sweaters"
+      "label": "Tools",
+      "href": "/products"
     }
   ],
-  "currentTitle": "Merino crew sweater",
+  "currentTitle": "The name of this page",
   "showCurrent": true,
   "container": "wide"
 }
