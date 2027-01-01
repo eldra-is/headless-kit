@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "layout": "large-left",
+      "first": {
+        "image": {
+          "assetId": "00000000-0000-4000-8000-000000000001",
+          "url": "/images/dunes.webp",
+          "altText": "",
+          "framing": {
+            "x": 0.49,
+            "y": 0.5,
+            "zoom": 1
+          }
+        },
+        "alt": "A woman in a moss brown wool coat among lyme grass",
+        "products": [
+          {
+            "_type": "product",
+            "slug": "strond-wool-coat"
+          }
+        ]
+      },
+      "second": {
+        "image": {
+          "assetId": "00000000-0000-4000-8000-000000000001",
+          "url": "/images/knit-coat.webp",
+          "altText": "",
+          "framing": {
+            "x": 0.41,
+            "y": 0.5,
+            "zoom": 1
+          }
+        },
+        "alt": "A woman in a light brown knitted coat with a hood",
+        "products": [
+          {
+            "_type": "product",
+            "slug": "mjoll-cardigan-coat"
+          }
+        ]
+      }
+    },
+    {
+      "layout": "one-wide",
+      "first": {
+        "image": {
+          "assetId": "00000000-0000-4000-8000-000000000001",
+          "url": "/images/waffle-knit.webp",
+          "altText": "",
+          "framing": {
+            "x": 0.5,
+            "y": 0.45,
+            "zoom": 1
+          }
+        },
+        "alt": "A woman in a long grey sweater with her arms in front of her face",
+        "products": [
+          {
+            "_type": "product",
+            "slug": "hrid-sweater"
+          }
+        ]
+      }
+    }
+  ]
+}

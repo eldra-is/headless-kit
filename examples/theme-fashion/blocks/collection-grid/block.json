@@ -1,0 +1,193 @@
+{
+  "apiId": "collection-grid",
+  "name": "Product list",
+  "description": "The products of a category, a collection or the whole shop, with filters and sorting.",
+  "icon": "layout-grid",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "scope",
+      "name": "What this lists",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "collection: the collection picked below, or the one of the page. catalogue: everything in the shop. category: the category of the page.",
+      "metadata": {
+        "options": ["collection", "catalogue", "category"]
+      }
+    },
+    {
+      "fieldId": "collection",
+      "name": "Collection",
+      "type": "reference",
+      "helpText": "Leave empty on a collection page to use that collection.",
+      "relation": {
+        "allowCollections": true
+      }
+    },
+    {
+      "fieldId": "widePictures",
+      "name": "Wide pictures take two places",
+      "type": "bool",
+      "helpText": "A product whose first picture is wide gets two places. With filters all are the same size.",
+      "default": true
+    },
+    {
+      "fieldId": "tile",
+      "name": "Picture at the end",
+      "type": "composite",
+      "metadata": {
+        "fields": [
+          {
+            "fieldId": "label",
+            "name": "Name",
+            "type": "string",
+            "validators": {
+              "maxLength": 20
+            },
+            "helpText": "Empty: the name of what it links to.",
+            "localized": true
+          },
+          {
+            "fieldId": "link",
+            "name": "Link",
+            "type": "link",
+            "metadata": {
+              "kinds": ["product", "collection", "category", "page", "entry", "url"]
+            },
+            "localized": true
+          },
+          {
+            "fieldId": "picture",
+            "name": "Picture",
+            "type": "media",
+            "metadata": {
+              "multiple": false,
+              "framing": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fieldId": "pageSize",
+      "name": "How many at a time",
+      "type": "select",
+      "metadata": {
+        "options": ["12", "24", "48"]
+      }
+    },
+    {
+      "fieldId": "paginationStyle",
+      "name": "When there are more",
+      "type": "select",
+      "helpText": "load-more: a button under the products. pages: numbered pages.",
+      "metadata": {
+        "options": ["load-more", "pages"]
+      }
+    },
+    {
+      "fieldId": "sortOptions",
+      "name": "Sorting",
+      "type": "list",
+      "helpText": "The first is used at the start. featured works in collections only.",
+      "metadata": {
+        "item": {
+          "fieldId": "sort",
+          "name": "Sorting",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "option",
+                "name": "Order",
+                "type": "select",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "options": ["newest", "price-asc", "price-desc", "name", "featured"]
+                }
+              },
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Empty: a name in the visitor's language.",
+                "localized": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "filters",
+      "name": "Filters",
+      "type": "list",
+      "metadata": {
+        "item": {
+          "fieldId": "filter",
+          "name": "Filter",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "source",
+                "name": "What it filters",
+                "type": "select",
+                "validators": {
+                  "required": true
+                },
+                "helpText": "options: one group for every option the products have, for example memory.",
+                "metadata": {
+                  "options": ["availability", "price", "options", "brand", "category", "collection"]
+                }
+              },
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "collapsed",
+                "name": "Closed at the start",
+                "type": "bool",
+                "default": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "priceStep",
+      "name": "Price step",
+      "type": "int",
+      "helpText": "How far one press moves the price, in the currency of the shop.",
+      "validators": {
+        "min": 1,
+        "max": 100000
+      }
+    },
+    {
+      "fieldId": "emptyText",
+      "name": "Words when there is nothing",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "Empty: “Nothing for sale here right now.”",
+      "localized": true
+    }
+  ]
+}

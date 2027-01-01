@@ -1,0 +1,10 @@
+{
+  "buttons": [
+    {
+      "link": {
+        "kind": "url",
+        "url": "/products"
+      }
+    }
+  ]
+}

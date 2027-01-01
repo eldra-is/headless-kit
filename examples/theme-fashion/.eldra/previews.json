@@ -1,0 +1,32 @@
+{
+  "ui": "@eldrajs/ui#src:397cf747041c156b1125efd22e852d214de3fe0a59e15eb4b28541709bc1be6f",
+  "blocks": {
+    "account-addresses": "ac4c426a8a49fe91e53951f39a91eeade5274ab85880ff5275bb19a0e1c81528",
+    "account-data": "65fdf9424ad46e34896e142e70499d5eaeaa8e22790149d8d9e0e1a538d48ca5",
+    "account-order": "641e64880d2c8ec3c84af3c075d66c642c633d5a0b531e3f3f6fc144175f7bea",
+    "account-orders": "37f5688bd1e5d8650dff5db5980aac71d31e765e0c8faa3bc6c23de17bf0015a",
+    "account-profile": "da4ae3da976cdfc0fb24264b16178baedd598c87baad5a21dc21aa8b40b090b7",
+    "account-sign-in": "77425984d9902f94fe39ce381a2ad890aae3b204162ba691ddd7eec3e1384f0e",
+    "buttons": "83cfcda2a9f60b214a60f49fe82d9c64b6020bd3462ee2efa9338f1a428aab2d",
+    "cart": "3aad4d529fe2dd460b229a8af1991007ff05ff8b04c865d3ecf718bf0a526c6e",
+    "collection-grid": "04f053dc52bebeb9aa1471889ef16451ef4f361103ab526b27d7a6ee7bcf8fa9",
+    "collection-header": "38f66b9b3db3a977e9528c4ce088f2b4032bf112ff20c69dfe63192750e08050",
+    "footer": "4158f7daac18855e08d7d7c6e0b7b114543a8638ef890d58159210572254cadb",
+    "form": "e021d651385a02ac83febcfcc06f4ee4472dc2f3f01621ae13291b8229ba556b",
+    "hero": "5bbdf2dd0a9e71868a3c18b429a9e769fcc8666d7620a42b2ec4ba7d9783fa4b",
+    "lookbook": "4e9ca5c594858537492b685a46a19d0d86cfa8e7c7df54985937d80f950d139e",
+    "navigation": "d7be854f67f196dc9ff4b5fdea29ba10817db48bd09545d8021fd58ea6e0de88",
+    "order-status": "c5a63093adac2da99b4797c0086230ca207b8a62b27cde1d00c8f41f99479531",
+    "outfit": "1c58529083cf2b8a91dc1cb834091b94743f573477cff5add802ea8ad3652d01",
+    "page-title": "0518de533dee08ea36ddab6245c9e4c695ef414616ad16dcd77503749d4e3e05",
+    "picture-tiles": "378f052d0c9542bda9b63979e92eeb440758e90318a9cc4b9431ca397aa4bd57",
+    "product-carousel": "a8fd0bb7c1ba8ae57222e2e2f7b90a4ea8ba067f820f2bef803db9a420e53d5c",
+    "product-detail": "0df1ad4ecacdf7cd518aeef099c2c0723ba94ef153eba86d6ecb24eb414e6889",
+    "rich-text": "557769e2a04d9fc08297d1fac2b395691730e19ef0bc7729270e50833e51bb63",
+    "search": "981bc1ed934055a94e6c2539b9509355ab288bff7ae09301e44024da986fc9ec",
+    "shop-banner": "752ab482ccc1a0abe432809039dbec4d4e26945c465d071bb2a5118e0a4afca3",
+    "shop-info": "2f2fa44101c1db3a9a5b4f929a8af3373c818ea2d323fa24bb72b1545d930ecc",
+    "statement": "21a9385d7defbdeda7aa9720e7196d8e31670e8f1b48b2fb7cb187e79c991d20",
+    "wishlist": "3ac2a6a9484bf210e793c5bd279dc0e070eb676eaf315d40da46a35bec07498a"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "page": {
+    "slug": "terms"
+  },
+  "title": "Terms",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "terms-navigation",
+      "data": {
+        "brandText": "Rökkva",
+        "menuItems": [
+          {
+            "label": "Women",
+            "link": {
+              "kind": "url",
+              "url": "/categories/women"
+            },
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/women",
+                "label": "Everything for women"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/women/sweaters",
+                "label": "Sweaters"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/women/coats",
+                "label": "Coats"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/women/trousers",
+                "label": "Trousers"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/shoes",
+                "label": "Shoes"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/hats",
+                "label": "Hats"
+              }
+            ],
+            "pictures": [
+              {
+                "label": "New",
+                "link": {
+                  "kind": "url",
+                  "url": "/collections/new-in"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/knit-coat.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.43,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": "Winter",
+                "link": {
+                  "kind": "url",
+                  "url": "/vetur"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/bobble-hat.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.48,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "label": "Men",
+            "link": {
+              "kind": "url",
+              "url": "/categories/men"
+            },
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/men",
+                "label": "Everything for men"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/men/jackets",
+                "label": "Jackets"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/men/mens-knitwear",
+                "label": "Knitwear"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/shoes",
+                "label": "Shoes"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/hats",
+                "label": "Hats"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/bags",
+                "label": "Bags"
+              }
+            ],
+            "pictures": [
+              {
+                "label": "New",
+                "link": {
+                  "kind": "url",
+                  "url": "/collections/new-in"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/wool-jacket.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.5,
+                    "y": 0.4,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": "Hats",
+                "link": {
+                  "kind": "url",
+                  "url": "/categories/accessories/hats"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/hat.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.5,
+                    "y": 0.4,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "label": "Accessories",
+            "link": {
+              "kind": "url",
+              "url": "/categories/accessories"
+            },
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/accessories",
+                "label": "All accessories"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/bags",
+                "label": "Bags"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/shoes",
+                "label": "Shoes"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/accessories/hats",
+                "label": "Hats and beanies"
+              },
+              {
+                "kind": "url",
+                "url": "/help#gjafakort"
+              }
+            ],
+            "pictures": [
+              {
+                "label": "Bags",
+                "link": {
+                  "kind": "url",
+                  "url": "/categories/accessories/bags"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/rucksack.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.35,
+                    "y": 0.6,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": "Shoes",
+                "link": {
+                  "kind": "url",
+                  "url": "/categories/accessories/shoes"
+                },
+                "picture": {
+                  "assetId": "00000000-0000-4000-8000-000000000001",
+                  "url": "/images/black-shoes.webp",
+                  "altText": "",
+                  "framing": {
+                    "x": 0.4,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "menuLinks": [
+          {
+            "kind": "url",
+            "url": "/wishlist"
+          },
+          {
+            "kind": "url",
+            "url": "/account"
+          },
+          {
+            "kind": "url",
+            "url": "/verslun"
+          }
+        ],
+        "searchLinks": [
+          {
+            "kind": "url",
+            "url": "/categories/women/sweaters",
+            "label": "Sweaters"
+          },
+          {
+            "kind": "url",
+            "url": "/categories/women/coats",
+            "label": "Coats"
+          },
+          {
+            "kind": "url",
+            "url": "/categories/accessories/shoes",
+            "label": "Shoes"
+          },
+          {
+            "kind": "url",
+            "url": "/categories/accessories/bags",
+            "label": "Bags"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "page-title",
+      "id": "terms-page-title",
+      "data": {
+        "heading": "Terms"
+      }
+    },
+    {
+      "apiId": "rich-text",
+      "id": "terms-skilmalar",
+      "data": {
+        "anchor": "skilmalar",
+        "heading": "Terms of sale",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The terms of the shop go here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "rich-text",
+      "id": "terms-personuvernd",
+      "data": {
+        "anchor": "personuvernd",
+        "heading": "Privacy",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The privacy policy of the shop goes here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "terms-footer",
+      "data": {
+        "brandText": "Rökkva",
+        "showNewsletter": true,
+        "newsletterHeading": "",
+        "formKey": "newsletter",
+        "columns": [
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/women",
+                "label": "Women"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/men",
+                "label": "Men"
+              },
+              {
+                "kind": "url",
+                "url": "/help#gjafakort"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/help#staerdir"
+              },
+              {
+                "kind": "url",
+                "url": "/help#afhending"
+              },
+              {
+                "kind": "url",
+                "url": "/help#skil"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "tel:5550164",
+                "label": "555 0164"
+              },
+              {
+                "kind": "url",
+                "url": "mailto:hallo@rokkva.example",
+                "label": "hallo@rokkva.example"
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "kind": "url",
+            "url": "/terms"
+          },
+          {
+            "kind": "url",
+            "url": "/terms#personuvernd"
+          }
+        ]
+      }
+    }
+  ]
+}

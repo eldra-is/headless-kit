@@ -1,0 +1,23 @@
+{
+  "address": "Tjarnarbrekka 4\n101 Reykjavík",
+  "mapLink": "https://www.openstreetmap.org/search?query=Reykjav%C3%ADk",
+  "hours": [
+    {
+      "days": "Monday to Friday",
+      "time": "11:00 - 18:00"
+    },
+    {
+      "days": "Saturday",
+      "time": "11:00 - 17:00"
+    },
+    {
+      "days": "Sunday"
+    },
+    {
+      "days": "6 January",
+      "time": "12:00 - 16:00"
+    }
+  ],
+  "phone": "555 0164",
+  "email": "hallo@rokkva.example"
+}

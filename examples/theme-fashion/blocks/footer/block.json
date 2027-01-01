@@ -1,0 +1,117 @@
+{
+  "apiId": "footer",
+  "name": "Footer",
+  "description": "The newsletter, links in three columns, and the name of the shop from edge to edge.",
+  "icon": "layout-bottombar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name of the shop",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "It fills the width of the page, however long it is.",
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Takes the place of the large name. A light logo on a transparent ground.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "showNewsletter",
+      "name": "Show the newsletter",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "fieldId": "newsletterHeading",
+      "name": "Newsletter heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Empty: “New collections by email”.",
+      "localized": true
+    },
+    {
+      "fieldId": "formKey",
+      "name": "Form",
+      "type": "string",
+      "validators": {
+        "maxLength": 60
+      },
+      "helpText": "The key of the form on the Forms page that signs people up. Empty: “newsletter”.",
+      "allowPrices": false
+    },
+    {
+      "fieldId": "columns",
+      "name": "Columns",
+      "type": "list",
+      "helpText": "Up to 3.",
+      "metadata": {
+        "item": {
+          "fieldId": "column",
+          "name": "Column",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "heading",
+                "name": "Heading",
+                "type": "string",
+                "validators": {
+                  "maxLength": 24
+                },
+                "helpText": "Empty: “Shop”, “Help” and “Contact”, in that order.",
+                "localized": true
+              },
+              {
+                "fieldId": "links",
+                "name": "Links",
+                "type": "list",
+                "helpText": "Up to 6. A link to one of the theme's own pages names itself in every language.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "metadata": {
+                      "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                    },
+                    "localized": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "legalLinks",
+      "name": "Terms",
+      "type": "list",
+      "helpText": "A link to one of the theme's own pages names itself in every language.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
+          },
+          "localized": true
+        }
+      }
+    }
+  ]
+}

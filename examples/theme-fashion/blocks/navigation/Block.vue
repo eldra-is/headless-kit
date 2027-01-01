@@ -1,0 +1,191 @@
+<script setup lang="ts">
+/** The top of every page: the departments, the shop's name in the middle, and search, wishlist and cart. It
+ *  lies on the picture that opens a page (`main.css`, `.site-header`), and is white everywhere else. */
+import { computed, onMounted, ref, watch } from 'vue';
+import { Button, Link, VisuallyHidden } from '@eldrajs/ui';
+import { useI18n } from 'vue-i18n';
+import EldraIcon from '../../app/components/EldraIcon.vue';
+import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
+import ShopWordSource from '../../app/components/ShopWordSource.vue';
+import SiteLogo from '../../app/components/SiteLogo.vue';
+import { useBlockData } from '../../app/composables/useBlockData';
+import { useEditing } from '../../app/composables/useEditing';
+import { useProductCount } from '../../app/composables/useProductCount';
+import { useStorefront } from '../../app/composables/useStorefront';
+import { useThemeLinks } from '../../app/composables/useThemeLinks';
+import { SEARCH_PATH } from '../../app/utils/links';
+import { opensMenu, type Department } from './parts/menu';
+import MenuDialog from './parts/MenuDialog.vue';
+import SearchDialog from './parts/SearchDialog.vue';
+
+const MAX_DEPARTMENTS = 5;
+const MAX_UNDER = 7;
+const MAX_PICTURES = 2;
+const MAX_LINKS = 4;
+
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const { data } = useBlockData(props, 'navigation');
+const { t } = useI18n();
+const editing = useEditing();
+const { account, cart, route } = useStorefront();
+const { themeLink, themeLinks } = useThemeLinks();
+const countOf = useProductCount();
+
+const departments = computed<Department[]>(() =>
+  (data.value.menuItems ?? []).slice(0, MAX_DEPARTMENTS).flatMap((item) => {
+    const link = themeLink(item.link, item.label);
+    if (link === null || link.label === '') return [];
+    return [
+      {
+        link,
+        links: themeLinks(item.links).slice(0, MAX_UNDER),
+        pictures: (item.pictures ?? []).slice(0, MAX_PICTURES).flatMap((tile) => {
+          const to = themeLink(tile.link, tile.label);
+          return to === null || to.label === '' ? [] : [{ link: to, picture: tile.picture }];
+        }),
+      },
+    ];
+  })
+);
+const more = computed(() =>
+  themeLinks(data.value.menuLinks)
+    .filter(({ href }) => !account.signInUnavailable.value || !href.endsWith('/account'))
+    .slice(0, MAX_LINKS)
+);
+const terms = computed(() => themeLinks(data.value.searchLinks).slice(0, MAX_LINKS));
+
+// The built page is the same for everyone, so the visitor's own count waits for the browser. Until then a
+// department is a link, which is what it stays where no script runs.
+const mounted = ref(false);
+onMounted(() => (mounted.value = true));
+const count = computed(() => (mounted.value ? cart.count.value : 0));
+
+const menuOpen = ref(false);
+const shown = ref(0);
+const searchOpen = ref(false);
+function openMenu(index: number): void {
+  shown.value = index;
+  menuOpen.value = true;
+}
+function openSearch(event: MouseEvent): void {
+  event.preventDefault();
+  searchOpen.value = true;
+}
+const hasDrawer = computed(() => cart.drawerAvailable.value);
+function openCart(): void {
+  if (!editing.value && hasDrawer.value) cart.drawerOpen.value = true;
+}
+watch(
+  () => [route.path, route.query],
+  () => {
+    menuOpen.value = false;
+    searchOpen.value = false;
+  }
+);
+
+const WORD =
+  'h-auto min-h-11 border-0 px-0 font-normal text-inherit underline-hover hover:bg-transparent';
+const ICON = 'relative size-11 text-inherit hover:bg-transparent';
+</script>
+
+<template>
+  <header
+    class="site-header mid:px-[var(--gut)] mid:py-3.5 tiny:gap-x-0 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2 py-1.5 pr-1 pl-2"
+  >
+    <ShopWordSource :name="data.brandText" />
+    <nav :aria-label="t('nav.primary')">
+      <ul class="mid:flex hidden flex-wrap gap-x-7">
+        <li v-for="(department, index) in departments" :key="department.link.href">
+          <Link
+            v-if="!mounted || !opensMenu(department)"
+            :href="department.link.href"
+            :as="department.link.as"
+            class="underline-hover inline-flex min-h-11 items-center text-inherit"
+            >{{ department.link.label }}</Link
+          >
+          <Button
+            v-else
+            type="button"
+            variant="ghost"
+            aria-haspopup="dialog"
+            :class="WORD"
+            @click="openMenu(index)"
+            >{{ department.link.label }}</Button
+          >
+        </li>
+      </ul>
+      <Button
+        type="button"
+        variant="ghost"
+        icon-only
+        aria-haspopup="dialog"
+        :label="t('nav.menu')"
+        :class="ICON"
+        class="mid:hidden"
+        @click="openMenu(0)"
+      >
+        <template #leadingIcon><EldraIcon name="menu" size="lg" /></template>
+      </Button>
+    </nav>
+    <SiteLogo
+      :name="data.brandText"
+      :logo-url="data.brandLogo?.url"
+      :light-logo-url="data.brandLogoLight?.url"
+    />
+    <div class="mid:gap-1 flex justify-end">
+      <Button
+        variant="ghost"
+        icon-only
+        :href="SEARCH_PATH"
+        :as="EldraRouterLink"
+        aria-haspopup="dialog"
+        :label="t('nav.search')"
+        :class="ICON"
+        @click="openSearch"
+      >
+        <template #leadingIcon><EldraIcon name="search" size="lg" /></template>
+      </Button>
+      <Button
+        variant="ghost"
+        icon-only
+        href="/wishlist"
+        :as="EldraRouterLink"
+        :label="t('pages.wishlist')"
+        :class="ICON"
+        class="max-mid:hidden"
+      >
+        <template #leadingIcon><EldraIcon name="heart" size="lg" /></template>
+      </Button>
+      <Button
+        variant="ghost"
+        :type="hasDrawer ? 'button' : undefined"
+        :href="hasDrawer ? undefined : '/cart'"
+        :as="hasDrawer ? undefined : EldraRouterLink"
+        :aria-haspopup="hasDrawer ? 'dialog' : undefined"
+        class="px-0"
+        :class="ICON"
+        @click="openCart"
+      >
+        <EldraIcon name="shopping-bag" size="lg" />
+        <VisuallyHidden
+          >{{ t('pages.cart')
+          }}<template v-if="count > 0">, {{ countOf(count) }}</template></VisuallyHidden
+        >
+        <span
+          v-if="count > 0"
+          aria-hidden="true"
+          class="absolute top-[0.45rem] right-1 text-xs leading-none font-medium"
+          >{{ count }}</span
+        >
+      </Button>
+    </div>
+    <MenuDialog
+      v-model="menuOpen"
+      v-model:shown="shown"
+      :departments="departments"
+      :more="more"
+      :name="data.brandText"
+    />
+    <SearchDialog v-model="searchOpen" :terms="terms" />
+  </header>
+</template>

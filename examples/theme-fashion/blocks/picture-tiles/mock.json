@@ -1,0 +1,18 @@
+{
+  "heading": "",
+  "labels": "on-picture",
+  "tiles": [
+    {
+      "link": {
+        "kind": "url",
+        "url": "/products"
+      }
+    },
+    {
+      "link": {
+        "kind": "url",
+        "url": "/verslun"
+      }
+    }
+  ]
+}

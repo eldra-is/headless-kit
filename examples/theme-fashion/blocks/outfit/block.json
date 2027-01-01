@@ -1,0 +1,106 @@
+{
+  "apiId": "outfit",
+  "name": "The whole outfit",
+  "description": "A picture of an outfit with a number on every piece, and one button that puts them all in the cart.",
+  "icon": "hanger",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 24,
+        "required": true
+      },
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "image",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "Upright, at least 1200 px wide.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "items",
+      "name": "Pieces",
+      "type": "list",
+      "helpText": "2 to 5. Until there are two, visitors see nothing here.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Piece",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "product",
+                "name": "Product",
+                "type": "reference",
+                "relation": {
+                  "allowProducts": true
+                },
+                "helpText": "Empty: the next product of the collection below."
+              },
+              {
+                "fieldId": "x",
+                "name": "Mark, from the left",
+                "type": "int",
+                "validators": {
+                  "min": 0,
+                  "max": 100
+                },
+                "helpText": "Percent of the picture. Empty: no mark."
+              },
+              {
+                "fieldId": "y",
+                "name": "Mark, from the top",
+                "type": "int",
+                "validators": {
+                  "min": 0,
+                  "max": 100
+                },
+                "helpText": "Percent of the picture. Empty: no mark."
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "Empty: the first picture of the product.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "collection",
+      "name": "Collection",
+      "type": "reference",
+      "helpText": "Instead of a product on each piece: the products of this collection, in their order.",
+      "relation": {
+        "allowCollections": true
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button",
+      "type": "string",
+      "validators": {
+        "maxLength": 28
+      },
+      "helpText": "Empty: “Add the outfit to cart”.",
+      "localized": true
+    }
+  ]
+}

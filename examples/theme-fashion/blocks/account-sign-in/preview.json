@@ -1,0 +1,16 @@
+{
+  "heading": "",
+  "text": "",
+  "returnTo": "/account",
+  "showCreateAccountNote": true,
+  "image": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/cable-knit.webp",
+    "altText": "",
+    "framing": {
+      "x": 0.45,
+      "y": 0.9,
+      "zoom": 1
+    }
+  }
+}

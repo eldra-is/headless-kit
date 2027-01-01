@@ -1,0 +1,58 @@
+{
+  "delivery": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "We send all over the country and delivery is free over 15,000 kr. You have 30 days to return or exchange."
+          }
+        ]
+      }
+    ]
+  },
+  "sizeGuideHeading": "",
+  "sizeGuideColumns": ["Size", "Chest", "Waist", "Hips"],
+  "sizeGuideRows": [
+    {
+      "cells": ["XS", "80 - 84", "62 - 66", "88 - 92"]
+    },
+    {
+      "cells": ["S", "84 - 88", "66 - 70", "92 - 96"]
+    },
+    {
+      "cells": ["M", "88 - 94", "70 - 76", "96 - 102"]
+    },
+    {
+      "cells": ["L", "94 - 100", "76 - 82", "102 - 108"]
+    },
+    {
+      "cells": ["XL", "100 - 106", "82 - 88", "108 - 114"]
+    }
+  ],
+  "sizeGuideText": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Measured in centimetres on the body."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Between two sizes? Choose the smaller one for a closer fit, or come and try it on."
+          }
+        ]
+      }
+    ]
+  }
+}

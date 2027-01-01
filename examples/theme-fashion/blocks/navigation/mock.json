@@ -1,0 +1,38 @@
+{
+  "brandText": "Rökkva",
+  "menuItems": [
+    {
+      "link": {
+        "kind": "url",
+        "url": "/products"
+      }
+    },
+    {
+      "link": {
+        "kind": "url",
+        "url": "/verslun"
+      }
+    },
+    {
+      "link": {
+        "kind": "url",
+        "url": "/help"
+      }
+    }
+  ],
+  "menuLinks": [
+    {
+      "kind": "url",
+      "url": "/wishlist"
+    },
+    {
+      "kind": "url",
+      "url": "/account"
+    },
+    {
+      "kind": "url",
+      "url": "/verslun"
+    }
+  ],
+  "searchLinks": []
+}

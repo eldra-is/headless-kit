@@ -1,0 +1,18 @@
+{
+  "buttons": [
+    {
+      "label": "Women",
+      "link": {
+        "kind": "url",
+        "url": "/categories/women"
+      }
+    },
+    {
+      "label": "Men",
+      "link": {
+        "kind": "url",
+        "url": "/categories/men"
+      }
+    }
+  ]
+}

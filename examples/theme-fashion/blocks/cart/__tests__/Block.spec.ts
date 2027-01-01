@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { axe } from '../../../test/support/axe';
+import { mountOptions } from '../../../test/support/mountBlock';
+import { useCartNews } from '../../../app/composables/useCartNews';
+import { createDemoStorefront, DEMO_CART_LINES } from '../../../app/storefront/demo';
+import { STOREFRONT_KEY } from '../../../app/storefront/types';
+import Block from '../Block.vue';
+
+async function mountCart(variant: 'page' | 'drawer' = 'page') {
+  const storefront = createDemoStorefront({ cartLines: DEMO_CART_LINES });
+  const options = mountOptions({
+    entry: { id: 'cart', data: { variant, showDiscountField: true } },
+  });
+  Object.assign(options.global.provide, { [STOREFRONT_KEY]: storefront });
+  const wrapper = mount(Block, { ...options, attachTo: document.body });
+  await flushPromises();
+  return { wrapper, cart: storefront.cart };
+}
+const removes = (wrapper: VueWrapper) =>
+  wrapper.findAll<HTMLElement>('button').filter((one) => one.text().startsWith('Remove'));
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  useCartNews().value = '';
+});
+
+it('takes a line out, keeps the focus in the list, and is empty after the last', async () => {
+  const { wrapper } = await mountCart();
+  const lines = removes(wrapper).length;
+  expect(lines).toBeGreaterThan(1);
+  for (let left = lines; left > 0; left -= 1) {
+    await removes(wrapper)[0]!.trigger('click');
+    await flushPromises();
+    await vi.waitFor(() => expect(removes(wrapper)).toHaveLength(left - 1));
+    await vi.waitFor(() =>
+      expect(wrapper.element.parentElement!.contains(document.activeElement)).toBe(true)
+    );
+    expect(document.activeElement).not.toBe(document.body);
+  }
+  expect(wrapper.get('h1').text()).toBe('Your cart is empty');
+  expect(await axe(wrapper.element.parentElement!)).toHaveNoViolations();
+});
+
+it('says what was put in when it opens beside the page', async () => {
+  const { wrapper } = await mountCart('drawer');
+  useCartNews().value = 'The outfit is in your cart.';
+  await flushPromises();
+  expect(wrapper.text()).toContain('The outfit is in your cart.');
+});

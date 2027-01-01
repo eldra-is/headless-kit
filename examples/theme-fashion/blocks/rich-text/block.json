@@ -1,0 +1,50 @@
+{
+  "apiId": "rich-text",
+  "name": "Text",
+  "description": "Text with headings, for help, terms and other pages with a lot to read.",
+  "icon": "text-caption",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "anchor",
+      "name": "Address of this part",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "For a link straight to it: “skil” is the address /help#skil.",
+      "allowPrices": false
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 60
+      },
+      "helpText": "May be empty.",
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "body",
+      "name": "Text",
+      "type": "rich-text",
+      "localized": true,
+      "metadata": {
+        "toolbar": [
+          "heading",
+          "bold",
+          "italic",
+          "link",
+          "bulletList",
+          "orderedList",
+          "horizontalRule",
+          "undo",
+          "redo"
+        ]
+      }
+    }
+  ]
+}

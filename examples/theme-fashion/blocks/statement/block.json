@@ -1,0 +1,21 @@
+{
+  "apiId": "statement",
+  "name": "Statement",
+  "description": "One sentence in large letters.",
+  "icon": "quote",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "text",
+      "name": "Sentence",
+      "type": "string",
+      "validators": {
+        "maxLength": 90,
+        "required": true
+      },
+      "localized": true,
+      "isTitle": true
+    }
+  ]
+}

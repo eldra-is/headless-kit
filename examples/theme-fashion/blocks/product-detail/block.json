@@ -1,0 +1,102 @@
+{
+  "apiId": "product-detail",
+  "name": "Product",
+  "description": "The product of the page: its pictures, price, colours and sizes, and the button to buy it.",
+  "icon": "hanger",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "productHandle",
+      "name": "Product",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "Only on a page of its own: the last part of the product's address. On a product page, leave it empty.",
+      "allowPrices": false
+    },
+    {
+      "fieldId": "delivery",
+      "name": "Delivery and returns",
+      "type": "rich-text",
+      "localized": true,
+      "helpText": "A line under every product that opens. Empty: no line.",
+      "metadata": {
+        "toolbar": ["bold", "italic", "link", "bulletList", "undo", "redo"]
+      }
+    },
+    {
+      "fieldId": "sizeGuideHeading",
+      "name": "Size guide heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Empty: “Size guide”.",
+      "localized": true
+    },
+    {
+      "fieldId": "sizeGuideColumns",
+      "name": "Columns of the size guide",
+      "type": "list",
+      "helpText": "Up to 5, for example Size, Chest, Waist and Hips.",
+      "metadata": {
+        "item": {
+          "fieldId": "column",
+          "name": "Column",
+          "type": "string",
+          "validators": {
+            "maxLength": 20
+          },
+          "localized": true
+        }
+      }
+    },
+    {
+      "fieldId": "sizeGuideRows",
+      "name": "Rows of the size guide",
+      "type": "list",
+      "helpText": "Up to 12. Empty, with no text either: the link to the size guide is not shown.",
+      "metadata": {
+        "item": {
+          "fieldId": "row",
+          "name": "Row",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "cells",
+                "name": "Values",
+                "type": "list",
+                "helpText": "One for each column.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "cell",
+                    "name": "Value",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 16
+                    },
+                    "localized": true,
+                    "allowPrices": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "sizeGuideText",
+      "name": "Help with sizes",
+      "type": "rich-text",
+      "localized": true,
+      "helpText": "How to measure, and whom to ask.",
+      "metadata": {
+        "toolbar": ["bold", "italic", "link", "bulletList", "undo", "redo"]
+      }
+    }
+  ]
+}

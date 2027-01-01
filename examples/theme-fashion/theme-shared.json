@@ -1,0 +1,14 @@
+{
+  "shop": true,
+  "own": {
+    "app/storefront/demo.ts": "The demo shop sells sixteen products once each, with their own photos, colours and sizes.",
+    "test/theme/pages.spec.ts": "The category page takes its heading from its address, so it is mounted at one."
+  },
+  "carry": [
+    "blocks/account-profile",
+    "blocks/account-orders",
+    "blocks/account-order",
+    "blocks/account-addresses",
+    "blocks/account-data"
+  ]
+}

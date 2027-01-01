@@ -1,0 +1,30 @@
+{
+  "heading": "The winter line",
+  "image": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/dunes.webp",
+    "altText": "",
+    "framing": {
+      "x": 0.5,
+      "y": 0.4,
+      "zoom": 1
+    }
+  },
+  "tint": "light",
+  "buttons": [
+    {
+      "label": "Women",
+      "link": {
+        "kind": "url",
+        "url": "/categories/women"
+      }
+    },
+    {
+      "label": "Men",
+      "link": {
+        "kind": "url",
+        "url": "/categories/men"
+      }
+    }
+  ]
+}

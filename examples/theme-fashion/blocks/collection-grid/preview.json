@@ -1,0 +1,49 @@
+{
+  "scope": "collection",
+  "widePictures": true,
+  "tile": {
+    "label": "Winter",
+    "link": {
+      "kind": "url",
+      "url": "/vetur"
+    },
+    "picture": {
+      "assetId": "00000000-0000-4000-8000-000000000001",
+      "url": "/images/dunes.webp",
+      "altText": "",
+      "framing": {
+        "x": 0.5,
+        "y": 0.3,
+        "zoom": 1
+      }
+    }
+  },
+  "pageSize": "24",
+  "paginationStyle": "load-more",
+  "sortOptions": [
+    {
+      "option": "newest"
+    },
+    {
+      "option": "price-asc"
+    },
+    {
+      "option": "price-desc"
+    }
+  ],
+  "filters": [
+    {
+      "source": "options"
+    },
+    {
+      "source": "price"
+    },
+    {
+      "source": "availability"
+    }
+  ],
+  "collection": {
+    "_type": "collection",
+    "slug": "new-in"
+  }
+}

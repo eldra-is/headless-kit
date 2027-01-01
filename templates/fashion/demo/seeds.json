@@ -1,0 +1,2336 @@
+{
+  "formatVersion": 1,
+  "templates": [
+    {
+      "routePattern": "/products/:slug",
+      "schemaApiId": "catalog:product",
+      "title": "Product",
+      "blocks": [
+        {
+          "id": "product-product-detail",
+          "apiId": "product-detail",
+          "data": {
+            "delivery": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We send all over the country and delivery is free over 15,000 kr. You have 30 days to return or exchange."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við sendum um allt land og sendingin er ókeypis ef verslað er fyrir meira en 15.000 kr. Þú hefur 30 daga til að skila eða skipta."
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sizeGuideHeading": "",
+            "sizeGuideColumns": [
+              {
+                "en-US": "Size",
+                "is-IS": "Stærð"
+              },
+              {
+                "en-US": "Chest",
+                "is-IS": "Brjóst"
+              },
+              {
+                "en-US": "Waist",
+                "is-IS": "Mitti"
+              },
+              {
+                "en-US": "Hips",
+                "is-IS": "Mjaðmir"
+              }
+            ],
+            "sizeGuideRows": [
+              {
+                "cells": [
+                  {
+                    "en-US": "XS",
+                    "is-IS": "XS"
+                  },
+                  {
+                    "en-US": "80 - 84",
+                    "is-IS": "80 - 84"
+                  },
+                  {
+                    "en-US": "62 - 66",
+                    "is-IS": "62 - 66"
+                  },
+                  {
+                    "en-US": "88 - 92",
+                    "is-IS": "88 - 92"
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "en-US": "S",
+                    "is-IS": "S"
+                  },
+                  {
+                    "en-US": "84 - 88",
+                    "is-IS": "84 - 88"
+                  },
+                  {
+                    "en-US": "66 - 70",
+                    "is-IS": "66 - 70"
+                  },
+                  {
+                    "en-US": "92 - 96",
+                    "is-IS": "92 - 96"
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "en-US": "M",
+                    "is-IS": "M"
+                  },
+                  {
+                    "en-US": "88 - 94",
+                    "is-IS": "88 - 94"
+                  },
+                  {
+                    "en-US": "70 - 76",
+                    "is-IS": "70 - 76"
+                  },
+                  {
+                    "en-US": "96 - 102",
+                    "is-IS": "96 - 102"
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "en-US": "L",
+                    "is-IS": "L"
+                  },
+                  {
+                    "en-US": "94 - 100",
+                    "is-IS": "94 - 100"
+                  },
+                  {
+                    "en-US": "76 - 82",
+                    "is-IS": "76 - 82"
+                  },
+                  {
+                    "en-US": "102 - 108",
+                    "is-IS": "102 - 108"
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "en-US": "XL",
+                    "is-IS": "XL"
+                  },
+                  {
+                    "en-US": "100 - 106",
+                    "is-IS": "100 - 106"
+                  },
+                  {
+                    "en-US": "82 - 88",
+                    "is-IS": "82 - 88"
+                  },
+                  {
+                    "en-US": "108 - 114",
+                    "is-IS": "108 - 114"
+                  }
+                ]
+              }
+            ],
+            "sizeGuideText": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Measured in centimetres on the body."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Between two sizes? Choose the smaller one for a closer fit, or come and try it on."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Mál í sentimetrum, tekin á líkamanum."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ertu á milli stærða? Veldu þá minni ef flíkin á að falla þétt að, eða komdu og mátaðu."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "product-product-carousel",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "related",
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-wear-it-with"
+            },
+            "widePictures": true,
+            "limit": 8
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "product-product-detail",
+              "type": "block",
+              "entryId": "product-product-detail"
+            },
+            {
+              "id": "product-product-carousel",
+              "type": "block",
+              "entryId": "product-product-carousel"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "collection"
+          }
+        },
+        {
+          "id": "collection-collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "collection",
+            "widePictures": true,
+            "tile": {
+              "label": {
+                "en-US": "Winter",
+                "is-IS": "Vetur"
+              },
+              "link": {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/vetur"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/vetur"
+                }
+              },
+              "picture": {
+                "assetId": "demo-photo:dunes",
+                "framing": {
+                  "x": 0.5,
+                  "y": 0.3,
+                  "zoom": 1
+                }
+              }
+            },
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-collection-header",
+              "type": "block",
+              "entryId": "collection-collection-header"
+            },
+            {
+              "id": "collection-collection-grid",
+              "type": "block",
+              "entryId": "collection-collection-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Category",
+      "blocks": [
+        {
+          "id": "category-collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "category"
+          }
+        },
+        {
+          "id": "category-collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "category",
+            "widePictures": true,
+            "tile": {
+              "label": {
+                "en-US": "Winter",
+                "is-IS": "Vetur"
+              },
+              "link": {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/vetur"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/vetur"
+                }
+              },
+              "picture": {
+                "assetId": "demo-photo:dunes",
+                "framing": {
+                  "x": 0.5,
+                  "y": 0.3,
+                  "zoom": 1
+                }
+              }
+            },
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-collection-header",
+              "type": "block",
+              "entryId": "category-collection-header"
+            },
+            {
+              "id": "category-collection-grid",
+              "type": "block",
+              "entryId": "category-collection-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Front page",
+      "blocks": [
+        {
+          "id": "home-hero",
+          "apiId": "hero",
+          "data": {
+            "heading": {
+              "en-US": "The winter line",
+              "is-IS": "Vetrarlínan"
+            },
+            "image": {
+              "assetId": "demo-photo:dunes",
+              "framing": {
+                "x": 0.5,
+                "y": 0.4,
+                "zoom": 1
+              }
+            },
+            "tint": "light",
+            "buttons": [
+              {
+                "label": {
+                  "en-US": "Women",
+                  "is-IS": "Konur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-women"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-women"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Men",
+                  "is-IS": "Karlar"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-men"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-men"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-product-carousel",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "New",
+              "is-IS": "Nýtt"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-new-in"
+            },
+            "linkLabel": {
+              "en-US": "See everything new",
+              "is-IS": "Sjá allt nýtt"
+            },
+            "widePictures": true,
+            "limit": 8
+          }
+        },
+        {
+          "id": "home-departments",
+          "apiId": "picture-tiles",
+          "data": {
+            "heading": "",
+            "labels": "on-picture",
+            "tiles": [
+              {
+                "label": {
+                  "en-US": "Women",
+                  "is-IS": "Konur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-women"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-women"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:cable-knit",
+                  "framing": {
+                    "x": 0.44,
+                    "y": 0.9,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Men",
+                  "is-IS": "Karlar"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-men"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-men"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:men",
+                  "framing": {
+                    "x": 0.67,
+                    "y": 0.6,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-outfit",
+          "apiId": "outfit",
+          "data": {
+            "heading": {
+              "en-US": "The whole outfit",
+              "is-IS": "Allt dressið"
+            },
+            "image": {
+              "assetId": "demo-photo:the-look",
+              "framing": {
+                "x": 0.5,
+                "y": 0.6,
+                "zoom": 1
+              }
+            },
+            "items": [
+              {
+                "x": 44,
+                "y": 40
+              },
+              {
+                "x": 44,
+                "y": 62
+              },
+              {
+                "x": 46,
+                "y": 86
+              }
+            ],
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-the-look"
+            }
+          }
+        },
+        {
+          "id": "home-accessories",
+          "apiId": "picture-tiles",
+          "data": {
+            "heading": "",
+            "labels": "below",
+            "tiles": [
+              {
+                "label": {
+                  "en-US": "Hats and beanies",
+                  "is-IS": "Hattar og húfur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-hats"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-hats"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:hat",
+                  "framing": {
+                    "x": 0.5,
+                    "y": 0.4,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Bags",
+                  "is-IS": "Töskur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-bags"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-bags"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:rucksack",
+                  "framing": {
+                    "x": 0.35,
+                    "y": 0.6,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Shoes",
+                  "is-IS": "Skór"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-shoes"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-shoes"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:black-shoes",
+                  "framing": {
+                    "x": 0.4,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-shop-banner",
+          "apiId": "shop-banner",
+          "data": {
+            "heading": "",
+            "address": {
+              "en-US": "Tjarnarbrekka 4, Reykjavík",
+              "is-IS": "Tjarnarbrekka 4, Reykjavík"
+            },
+            "hours": [
+              {
+                "en-US": "Weekdays 11:00 - 18:00",
+                "is-IS": "Virka daga 11:00 - 18:00"
+              },
+              {
+                "en-US": "Saturdays 11:00 - 17:00",
+                "is-IS": "Laugardaga 11:00 - 17:00"
+              }
+            ],
+            "button": {
+              "label": "",
+              "link": {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/verslun"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/verslun"
+                }
+              }
+            },
+            "image": {
+              "assetId": "demo-photo:shop-rail",
+              "framing": {
+                "x": 0.5,
+                "y": 0.6,
+                "zoom": 1
+              }
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-hero",
+              "type": "block",
+              "entryId": "home-hero"
+            },
+            {
+              "id": "home-product-carousel",
+              "type": "block",
+              "entryId": "home-product-carousel"
+            },
+            {
+              "id": "home-departments",
+              "type": "block",
+              "entryId": "home-departments"
+            },
+            {
+              "id": "home-outfit",
+              "type": "block",
+              "entryId": "home-outfit"
+            },
+            {
+              "id": "home-accessories",
+              "type": "block",
+              "entryId": "home-accessories"
+            },
+            {
+              "id": "home-shop-banner",
+              "type": "block",
+              "entryId": "home-shop-banner"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": {
+          "en-US": "Rökkva",
+          "is-IS": "Rökkva"
+        },
+        "menuItems": [
+          {
+            "label": {
+              "en-US": "Women",
+              "is-IS": "Konur"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-women"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-women"
+              }
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-women",
+                  "label": "Everything for women"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-women",
+                  "label": "Allt fyrir konur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-sweaters",
+                  "label": "Sweaters"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-sweaters",
+                  "label": "Peysur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-coats",
+                  "label": "Coats"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-coats",
+                  "label": "Kápur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-trousers",
+                  "label": "Trousers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-trousers",
+                  "label": "Buxur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Shoes"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Skór"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hats"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hattar"
+                }
+              }
+            ],
+            "pictures": [
+              {
+                "label": {
+                  "en-US": "New",
+                  "is-IS": "Nýtt"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-new-in"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-new-in"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:knit-coat",
+                  "framing": {
+                    "x": 0.43,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Winter",
+                  "is-IS": "Vetur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/vetur"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/vetur"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:bobble-hat",
+                  "framing": {
+                    "x": 0.48,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Men",
+              "is-IS": "Karlar"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-men"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-men"
+              }
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-men",
+                  "label": "Everything for men"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-men",
+                  "label": "Allt fyrir karla"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-jackets",
+                  "label": "Jackets"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-jackets",
+                  "label": "Jakkar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-mens-knitwear",
+                  "label": "Knitwear"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-mens-knitwear",
+                  "label": "Peysur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Shoes"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Skór"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hats"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hattar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-bags",
+                  "label": "Bags"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-bags",
+                  "label": "Töskur"
+                }
+              }
+            ],
+            "pictures": [
+              {
+                "label": {
+                  "en-US": "New",
+                  "is-IS": "Nýtt"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-new-in"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-new-in"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:wool-jacket",
+                  "framing": {
+                    "x": 0.5,
+                    "y": 0.4,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Hats",
+                  "is-IS": "Hattar"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-hats"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-hats"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:hat",
+                  "framing": {
+                    "x": 0.5,
+                    "y": 0.4,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Accessories",
+              "is-IS": "Fylgihlutir"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-accessories"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-accessories"
+              }
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-accessories",
+                  "label": "All accessories"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-accessories",
+                  "label": "Allir fylgihlutir"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-bags",
+                  "label": "Bags"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-bags",
+                  "label": "Töskur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Shoes"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-shoes",
+                  "label": "Skór"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hats and beanies"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-hats",
+                  "label": "Hattar og húfur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#gjafakort"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#gjafakort"
+                }
+              }
+            ],
+            "pictures": [
+              {
+                "label": {
+                  "en-US": "Bags",
+                  "is-IS": "Töskur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-bags"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-bags"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:rucksack",
+                  "framing": {
+                    "x": 0.35,
+                    "y": 0.6,
+                    "zoom": 1
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Shoes",
+                  "is-IS": "Skór"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-shoes"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-shoes"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:black-shoes",
+                  "framing": {
+                    "x": 0.4,
+                    "y": 0.5,
+                    "zoom": 1
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/wishlist"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/wishlist"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/account"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/account"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/verslun"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/verslun"
+            }
+          }
+        ],
+        "searchLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-sweaters",
+              "label": "Sweaters"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-sweaters",
+              "label": "Peysur"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-coats",
+              "label": "Coats"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-coats",
+              "label": "Kápur"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-shoes",
+              "label": "Shoes"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-shoes",
+              "label": "Skór"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/categories/demo-bags",
+              "label": "Bags"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/categories/demo-bags",
+              "label": "Töskur"
+            }
+          }
+        ]
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "brandText": {
+          "en-US": "Rökkva",
+          "is-IS": "Rökkva"
+        },
+        "showNewsletter": true,
+        "newsletterHeading": "",
+        "formKey": "newsletter",
+        "columns": [
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-women",
+                  "label": "Women"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-women",
+                  "label": "Konur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-men",
+                  "label": "Men"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-men",
+                  "label": "Karlar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#gjafakort"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#gjafakort"
+                }
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#staerdir"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#staerdir"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#afhending"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#afhending"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#skil"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#skil"
+                }
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "tel:5550164",
+                  "label": "555 0164"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "tel:5550164",
+                  "label": "555 0164"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "mailto:hallo@rokkva.example",
+                  "label": "hallo@rokkva.example"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "mailto:hallo@rokkva.example",
+                  "label": "hallo@rokkva.example"
+                }
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/terms"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/terms"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/terms#personuvernd"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/terms#personuvernd"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "products",
+      "title": "All products",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "collection-header",
+          "data": {
+            "scope": "catalogue"
+          }
+        },
+        {
+          "type": "collection-grid",
+          "data": {
+            "scope": "catalogue",
+            "widePictures": true,
+            "tile": {
+              "label": {
+                "en-US": "Winter",
+                "is-IS": "Vetur"
+              },
+              "link": {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/vetur"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/vetur"
+                }
+              },
+              "picture": {
+                "assetId": "demo-photo:dunes",
+                "framing": {
+                  "x": 0.5,
+                  "y": 0.3,
+                  "zoom": 1
+                }
+              }
+            },
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "options"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "vetur",
+      "title": "Winter",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "hero",
+          "data": {
+            "heading": "",
+            "image": {
+              "assetId": "demo-photo:bobble-hat",
+              "framing": {
+                "x": 0.5,
+                "y": 0.45,
+                "zoom": 1
+              }
+            },
+            "tint": "light",
+            "buttons": []
+          }
+        },
+        {
+          "type": "statement",
+          "data": {
+            "text": {
+              "en-US": "Wool, leather and suede. Warm clothes that last many winters.",
+              "is-IS": "Ull, leður og rúskinn. Hlý föt sem endast marga vetur."
+            }
+          }
+        },
+        {
+          "type": "lookbook",
+          "data": {
+            "rows": [
+              {
+                "layout": "large-left",
+                "first": {
+                  "image": {
+                    "assetId": "demo-photo:dunes",
+                    "framing": {
+                      "x": 0.49,
+                      "y": 0.5,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A woman in a moss brown wool coat among lyme grass",
+                    "is-IS": "Kona í mosabrúnni ullarkápu í melgresi"
+                  },
+                  "products": []
+                },
+                "second": {
+                  "image": {
+                    "assetId": "demo-photo:knit-coat",
+                    "framing": {
+                      "x": 0.41,
+                      "y": 0.5,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A woman in a light brown knitted coat with a hood",
+                    "is-IS": "Kona í ljósbrúnni prjónakápu með hettu"
+                  },
+                  "products": []
+                }
+              },
+              {
+                "layout": "one-wide",
+                "first": {
+                  "image": {
+                    "assetId": "demo-photo:waffle-knit",
+                    "framing": {
+                      "x": 0.5,
+                      "y": 0.45,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A woman in a long grey sweater with her arms in front of her face",
+                    "is-IS": "Kona í síðri grárri peysu með handleggina fyrir andlitinu"
+                  },
+                  "products": []
+                }
+              },
+              {
+                "layout": "large-right",
+                "first": {
+                  "image": {
+                    "assetId": "demo-photo:the-look",
+                    "framing": {
+                      "x": 0.5,
+                      "y": 0.6,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A woman in a diamond sweater, light shorts and high boots by a mountain lake",
+                    "is-IS": "Kona í tíglapeysu, ljósum stuttbuxum og háum stígvélum við fjallavatn"
+                  },
+                  "products": []
+                },
+                "second": {
+                  "image": {
+                    "assetId": "demo-photo:cable-knit",
+                    "framing": {
+                      "x": 0.46,
+                      "y": 1,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A woman in a grey cable sweater, seen from behind",
+                    "is-IS": "Kona í grárri kaðlapeysu, séð aftan frá"
+                  },
+                  "products": []
+                }
+              },
+              {
+                "layout": "large-left",
+                "first": {
+                  "image": {
+                    "assetId": "demo-photo:wool-jacket",
+                    "framing": {
+                      "x": 0.5,
+                      "y": 0.4,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A man in a heather red wool jacket",
+                    "is-IS": "Maður í lyngrauðum ullarjakka"
+                  },
+                  "products": []
+                },
+                "second": {
+                  "image": {
+                    "assetId": "demo-photo:hat",
+                    "framing": {
+                      "x": 0.48,
+                      "y": 0.4,
+                      "zoom": 1
+                    }
+                  },
+                  "alt": {
+                    "en-US": "A man in a brown felt hat, seen from behind",
+                    "is-IS": "Maður með brúnan filthatt, séð aftan frá"
+                  },
+                  "products": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "buttons",
+          "data": {
+            "buttons": [
+              {
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/products"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/products"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "verslun",
+      "title": "The shop",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "hero",
+          "data": {
+            "heading": "",
+            "image": {
+              "assetId": "demo-photo:shop-rail",
+              "framing": {
+                "x": 0.5,
+                "y": 0.6,
+                "zoom": 1
+              }
+            },
+            "tint": "medium",
+            "buttons": []
+          }
+        },
+        {
+          "type": "shop-info",
+          "data": {
+            "address": {
+              "en-US": "Tjarnarbrekka 4\n101 Reykjavík",
+              "is-IS": "Tjarnarbrekka 4\n101 Reykjavík"
+            },
+            "mapLink": "https://www.openstreetmap.org/search?query=Reykjav%C3%ADk",
+            "hours": [
+              {
+                "days": {
+                  "en-US": "Monday to Friday",
+                  "is-IS": "Mánudaga til föstudaga"
+                },
+                "time": {
+                  "en-US": "11:00 - 18:00",
+                  "is-IS": "11:00 - 18:00"
+                }
+              },
+              {
+                "days": {
+                  "en-US": "Saturday",
+                  "is-IS": "Laugardaga"
+                },
+                "time": {
+                  "en-US": "11:00 - 17:00",
+                  "is-IS": "11:00 - 17:00"
+                }
+              },
+              {
+                "days": {
+                  "en-US": "Sunday",
+                  "is-IS": "Sunnudaga"
+                }
+              },
+              {
+                "days": {
+                  "en-US": "6 January",
+                  "is-IS": "6. janúar"
+                },
+                "time": {
+                  "en-US": "12:00 - 16:00",
+                  "is-IS": "12:00 - 16:00"
+                }
+              }
+            ],
+            "phone": "555 0164",
+            "email": "hallo@rokkva.example"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "cart",
+      "title": "Cart",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "cart",
+          "data": {
+            "variant": "page",
+            "showDiscountField": true
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "source": "collection",
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-wear-it-with"
+            },
+            "widePictures": true,
+            "limit": 8
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "search",
+          "data": {
+            "emptyText": ""
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "New",
+              "is-IS": "Nýtt"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-new-in"
+            },
+            "linkLabel": {
+              "en-US": "See everything new",
+              "is-IS": "Sjá allt nýtt"
+            },
+            "widePictures": true,
+            "limit": 8
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "wishlist",
+      "title": "Wishlist",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "wishlist",
+          "data": {
+            "heading": ""
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "New",
+              "is-IS": "Nýtt"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-new-in"
+            },
+            "linkLabel": {
+              "en-US": "See everything new",
+              "is-IS": "Sjá allt nýtt"
+            },
+            "widePictures": true,
+            "limit": 8
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "help",
+      "title": "Help",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-title",
+          "data": {
+            "heading": ""
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "staerdir",
+            "heading": {
+              "en-US": "Sizes",
+              "is-IS": "Stærðir"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "There is a size guide beside every garment."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "If you are between two sizes you can always try both on in the shop."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Stærðatafla er við hverja flík."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ef þú ert á milli stærða er alltaf hægt að máta í versluninni."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "afhending",
+            "heading": {
+              "en-US": "Delivery",
+              "is-IS": "Afhending"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We send all over the country. Orders that arrive before 12 leave the same day on weekdays."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "You can also collect from the shop."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við sendum um allt land. Pantanir sem berast fyrir klukkan 12 fara af stað samdægurs á virkum dögum."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú getur líka sótt í verslunina."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "skil",
+            "heading": {
+              "en-US": "Returns and exchanges",
+              "is-IS": "Skil og skipti"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "You have 30 days to return or exchange. The garment has to be unused, with its labels on."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú hefur 30 daga til að skila eða skipta. Flíkin þarf að vera ónotuð og með miðunum á."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "gjafakort",
+            "heading": {
+              "en-US": "Gift cards",
+              "is-IS": "Gjafakort"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The gift cards work both here and in the shop, and they do not expire."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Gjafakortin gilda bæði hér og í versluninni og renna ekki út."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-title",
+          "data": {
+            "heading": ""
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "skilmalar",
+            "heading": ""
+          }
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "anchor": "personuvernd",
+            "heading": ""
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "heading": "",
+            "text": "",
+            "returnTo": "/account",
+            "showCreateAccountNote": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "Account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-orders",
+      "title": "Orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-order",
+      "title": "Order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-data",
+      "title": "Saved details",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    }
+  ],
+  "contentPages": [],
+  "pageTitles": {
+    "products": {
+      "en-US": "All products",
+      "is-IS": "Allar vörur"
+    },
+    "vetur": {
+      "en-US": "Winter",
+      "is-IS": "Vetur"
+    },
+    "verslun": {
+      "en-US": "The shop",
+      "is-IS": "Verslunin"
+    },
+    "cart": {
+      "en-US": "Cart",
+      "is-IS": "Karfa"
+    },
+    "search": {
+      "en-US": "Search",
+      "is-IS": "Leit"
+    },
+    "wishlist": {
+      "en-US": "Wishlist",
+      "is-IS": "Óskalisti"
+    },
+    "help": {
+      "en-US": "Help",
+      "is-IS": "Aðstoð"
+    },
+    "terms": {
+      "en-US": "Terms",
+      "is-IS": "Skilmálar"
+    },
+    "sign-in": {
+      "en-US": "Sign in",
+      "is-IS": "Innskráning"
+    },
+    "account": {
+      "en-US": "Account",
+      "is-IS": "Mínar síður"
+    },
+    "account-orders": {
+      "en-US": "Orders",
+      "is-IS": "Pantanir"
+    },
+    "account-order": {
+      "en-US": "Order",
+      "is-IS": "Pöntun"
+    },
+    "account-addresses": {
+      "en-US": "Addresses",
+      "is-IS": "Heimilisföng"
+    },
+    "account-data": {
+      "en-US": "Saved details",
+      "is-IS": "Vistaðar upplýsingar"
+    }
+  }
+}
