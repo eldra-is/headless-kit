@@ -215,6 +215,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     barAttributes: computed(() => ({
       class: pinned.value && [
         'fixed top-0 right-(--eldra-scrollbar-width,0px) left-0 z-30',
+        'motion-safe:transition-[translate,color] motion-safe:duration-base motion-safe:ease-out',
         hidden.value && '-translate-y-full',
       ],
       'data-pinned': pinned.value ? '' : undefined,
