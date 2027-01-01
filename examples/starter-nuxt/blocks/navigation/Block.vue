@@ -26,6 +26,7 @@ import type {
 import { useBlockData } from '../../app/composables/useBlockData';
 import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
+import { useResultsMore } from '../../app/composables/useResultsMore';
 import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useWishlist } from '../../app/composables/useWishlist';
@@ -549,12 +550,13 @@ const searchResults = computed(() => toSearchResults(searchAnswer.value));
  */
 const searchLoading = computed(() => searchAnswer.value === null && searchResult.loading.value);
 
+const resultsMore = useResultsMore();
 /** A full answer may leave some out, so the row that leads to them all names no number. */
 const searchMessages = computed(() => ({
   searchCollections: t('search.categories'),
   ...(searchAnswer.value?.more === true && {
     viewAllResults: () => t('search.seeAllMore'),
-    resultsCount: (count: number) => t('search.resultsMore', { count: count - 1 }),
+    resultsCount: resultsMore,
   }),
 }));
 

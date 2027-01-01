@@ -628,6 +628,8 @@
     "countOne": "{count} item",
     "countMany": "{count} items",
     "countMore": "More than {count} items",
+    "countMoreOne": "More than {count} items",
+    "countAll": "See all results",
     "searching": "Searching…",
     "pages": "Pages",
     "for": "Results for {query}",

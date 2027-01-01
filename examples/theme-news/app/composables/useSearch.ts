@@ -28,8 +28,13 @@ export function useSearch(query: MaybeRefOrGetter<string>) {
 
   /** Of a site with older articles the number is not the whole: those are found by their title only. */
   function countOf(count: number): string {
-    if (hasOlder.value && count > 0)
-      return count === 1 ? '' : t('search.moreThan', { count: count - 1 });
+    if (hasOlder.value) {
+      const less = count - 1;
+      if (less < 2) return t('search.allResults');
+      return t(isSingular(less, locale.value) ? 'search.moreThanOne' : 'search.moreThan', {
+        count: less,
+      });
+    }
     return t(isSingular(count, locale.value) ? 'search.one' : 'search.many', { count });
   }
 }

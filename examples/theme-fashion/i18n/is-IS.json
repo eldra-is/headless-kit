@@ -628,6 +628,8 @@
     "countOne": "{count} vara",
     "countMany": "{count} vörur",
     "countMore": "Fleiri en {count} vörur",
+    "countMoreOne": "Fleiri en {count} vara",
+    "countAll": "Sjá allar niðurstöður",
     "searching": "Leita…",
     "pages": "Síður",
     "for": "Leit að {query}",

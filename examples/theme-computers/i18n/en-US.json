@@ -644,6 +644,8 @@
     "countOne": "{count} item",
     "countMany": "{count} items",
     "countMore": "More than {count} items",
+    "countMoreOne": "More than {count} items",
+    "countAll": "See all results",
     "sortBest": "Best match",
     "sortLow": "Lowest price",
     "sortHigh": "Highest price",

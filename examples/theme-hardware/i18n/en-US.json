@@ -789,6 +789,8 @@
     "countOne": "{count} product",
     "countMany": "{count} products",
     "countMore": "More than {count} products",
+    "countMoreOne": "More than {count} products",
+    "countAll": "See all results",
     "sortBy": "Sort by",
     "sortBest": "Best match",
     "sortLow": "Lowest price",

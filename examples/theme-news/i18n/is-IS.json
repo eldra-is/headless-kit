@@ -79,6 +79,8 @@
     "one": "{count} frétt fannst",
     "many": "{count} fréttir fundust",
     "moreThan": "Fleiri en {count} fréttir fundust",
+    "moreThanOne": "Fleiri en {count} frétt fundust",
+    "allResults": "Sjá allar niðurstöður",
     "seeAllOfThem": "Sjá allar fréttirnar",
     "seeAll": "Sjá allar {count} fréttirnar",
     "none": "Ekkert fannst fyrir „{query}“",

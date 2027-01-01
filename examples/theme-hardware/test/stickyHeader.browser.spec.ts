@@ -72,20 +72,39 @@ describe('the header on a page that is scrolled', () => {
     expect(await inPage('link-0')).toBeCloseTo(place, 0);
   });
 
-  it.each([
-    [1280, 800],
-    [390, 844],
-  ])('never covers a focused link, at %i', async (width, height) => {
-    await open(width, height);
+  /** Walks the links up the page by keyboard: each one has to stand below the header. */
+  async function walkUp(): Promise<void> {
     await page.locator('#link-60').focus();
     await settle();
     for (let at = 59; at >= 20; at -= 1) {
       await page.keyboard.press('Shift+Tab');
       await settle();
       const link = (await page.locator(`#link-${at}`).boundingBox())!;
-      const { y, height: tall } = await bar();
+      const { y, height } = await bar();
       expect(await page.evaluate(() => document.activeElement?.id)).toBe(`link-${at}`);
-      expect(link.y, `link ${at}`).toBeGreaterThanOrEqual(y + tall);
+      expect(link.y, `link ${at}`).toBeGreaterThanOrEqual(y + height);
     }
+  }
+
+  it.each([
+    [1280, 800],
+    [390, 844],
+  ])('never covers a focused link, at %i', async (width, height) => {
+    await open(width, height);
+    await walkUp();
+  });
+
+  it('covers no focused link and no linked-to part after a page change without a reload', async () => {
+    await open(390, 844);
+    const before = await page.locator('header').first().elementHandle();
+    await page.evaluate(() => dispatchEvent(new Event('next-page')));
+    await page.waitForFunction((old) => !old!.isConnected, before);
+    await settle();
+    await page.evaluate(() => (location.hash = '#link-50'));
+    await page.waitForFunction(() => scrollY > 0);
+    await settle();
+    const target = (await page.locator('#link-50').boundingBox())!;
+    expect(target.y).toBeGreaterThanOrEqual((await bar()).height);
+    await walkUp();
   });
 });

@@ -79,6 +79,8 @@
     "one": "{count} story found",
     "many": "{count} stories found",
     "moreThan": "More than {count} stories found",
+    "moreThanOne": "More than {count} stories found",
+    "allResults": "See all results",
     "seeAllOfThem": "See all the stories",
     "seeAll": "See all {count} stories",
     "none": "Nothing found for “{query}”",

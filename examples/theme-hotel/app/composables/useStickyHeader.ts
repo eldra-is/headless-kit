@@ -25,6 +25,31 @@ const WHOLE_AT = 8;
 /** Where a bar that always stays would take too much of the window: a phone, held either way. */
 const SMALL_SCREEN = '(width < 48rem), (height < 30rem)';
 
+/** What every header on the page has put on `<html>`, the last one's being the one that stands. */
+const onPage = new Map<string, Map<symbol, string>>();
+/**
+ * A client-side page change builds the next page's header before it takes this one away, so a header
+ * gives back only what is its own: the value of the one that is left stands again, or none.
+ */
+function pageProperty(name: string) {
+  const owner = Symbol(name);
+  const values = onPage.get(name) ?? onPage.set(name, new Map()).get(name)!;
+  const apply = (): void => {
+    const last = [...values.values()].at(-1);
+    if (last === undefined) document.documentElement.style.removeProperty(name);
+    else document.documentElement.style.setProperty(name, last);
+  };
+  return {
+    set(value: string): void {
+      values.set(owner, value);
+      apply();
+    },
+    clear(): void {
+      if (values.delete(owner)) apply();
+    },
+  };
+}
+
 /**
  * A header that follows the page. It is `position: fixed`, not `sticky`: a sticky box stays within its
  * own parent, and a block's parent is a wrapper of exactly the header's height, so it would scroll away
@@ -141,28 +166,34 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     if (shrinks) shrinkSoon();
   }
 
+  const padding = pageProperty('scroll-padding-top');
   watchEffect((onCleanup) => {
     if (typeof document === 'undefined') return;
     if (!sticky.value) return;
-    document.documentElement.style.setProperty('scroll-padding-top', scrollPadding);
-    onCleanup(() => document.documentElement.style.removeProperty('scroll-padding-top'));
+    padding.set(scrollPadding);
+    onCleanup(() => padding.clear());
   });
 
-  let measuredWidth = 0;
+  const covered = pageProperty('--eldra-header-height');
+  let smallSize = '';
   function measure(element: HTMLElement): void {
     const small = element.hasAttribute('data-compact');
-    height.value = element.getBoundingClientRect().height;
-    if (!shrinks || (small && element.offsetWidth === measuredWidth)) return;
-    // The window turned while the bar is small: the place it left is as high as the whole header.
+    const { width, height: tall } = element.getBoundingClientRect();
+    height.value = tall;
+    if (!shrinks) return;
+    const size = `${width} ${tall}`;
+    if (small && size === smallSize) return;
+    if (small) smallSize = size;
+    // The window turned or the text grew while the bar is small: the place it left is as high as the
+    // whole header.
     if (small) element.removeAttribute('data-compact');
     wholeHeight.value = element.getBoundingClientRect().height;
-    measuredWidth = element.offsetWidth;
     if (small) element.setAttribute('data-compact', '');
   }
   watchEffect((onCleanup) => {
     if (typeof document === 'undefined') return;
     if (!sticky.value || typeof ResizeObserver === 'undefined' || bar.value === null) {
-      document.documentElement.style.removeProperty('--eldra-header-height');
+      covered.clear();
       height.value = null;
       return;
     }
@@ -173,7 +204,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     measure(element);
     onCleanup(() => {
       observer.disconnect();
-      document.documentElement.style.removeProperty('--eldra-header-height');
+      covered.clear();
       height.value = null;
     });
   });
@@ -182,7 +213,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     () => {
       if (typeof document === 'undefined' || height.value === null) return;
       const visible = hidden.value ? 0 : height.value;
-      document.documentElement.style.setProperty('--eldra-header-height', `${visible}px`);
+      covered.set(`${visible}px`);
     },
     { flush: 'sync' }
   );

@@ -10,6 +10,7 @@ const menuOpen = ref(false);
 let small = true;
 let frames: FrameRequestCallback[] = [];
 let wrapper: VueWrapper;
+let observed: (() => void)[] = [];
 
 function open(shrinks: boolean): void {
   wrapper = mount(
@@ -69,6 +70,7 @@ beforeEach(() => {
   menuOpen.value = false;
   small = true;
   frames = [];
+  observed = [];
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
   vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => frames.push(run));
   vi.stubGlobal('cancelAnimationFrame', () => (frames = []));
@@ -76,6 +78,9 @@ beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(run: () => void) {
+        observed.push(run);
+      }
       observe(): void {}
       disconnect(): void {}
     }
@@ -225,5 +230,45 @@ describe('a header that becomes a small bar', () => {
     wrapper.unmount();
     expect(root.getPropertyValue('scroll-padding-top')).toBe('');
     expect(root.getPropertyValue('--eldra-header-height')).toBe('');
+  });
+
+  it('keeps what the next page’s header has put on the page when it goes', async () => {
+    const before = wrapper;
+    open(true);
+    await nextTick();
+    before.unmount();
+    expect(root.getPropertyValue('scroll-padding-top')).toBe('6rem');
+    expect(root.getPropertyValue('--eldra-header-height')).toBe(`${BAR_HEIGHT}px`);
+  });
+
+  it('gives the page back to the header that is left', async () => {
+    const first = wrapper;
+    open(true);
+    await nextTick();
+    wrapper.unmount();
+    wrapper = first;
+    expect(root.getPropertyValue('scroll-padding-top')).toBe('6rem');
+    expect(root.getPropertyValue('--eldra-header-height')).toBe(`${BAR_HEIGHT}px`);
+  });
+
+  it('follows text that grows while the bar is small', async () => {
+    let large = 1;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        return {
+          width: 390,
+          height: ('compact' in this.dataset ? 60 : BAR_HEIGHT) * large,
+        } as DOMRect;
+      }
+    );
+    await scrollTo(400);
+    for (const run of observed) run();
+    await nextTick();
+    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT}px;`);
+    large = 1.5;
+    for (const run of observed) run();
+    await nextTick();
+    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT * 1.5}px;`);
+    expect(isSmall()).toBe(true);
   });
 });

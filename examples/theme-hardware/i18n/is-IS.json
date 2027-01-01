@@ -789,6 +789,8 @@
     "countOne": "{count} vara",
     "countMany": "{count} vörur",
     "countMore": "Fleiri en {count} vörur",
+    "countMoreOne": "Fleiri en {count} vara",
+    "countAll": "Sjá allar niðurstöður",
     "sortBy": "Raða eftir",
     "sortBest": "Best passar",
     "sortLow": "Lægsta verð",

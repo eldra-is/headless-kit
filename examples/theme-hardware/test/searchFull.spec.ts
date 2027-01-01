@@ -25,8 +25,8 @@ async function mountSearch(more: boolean) {
 it('says how many products it lists, and never that they are all when the answer was full', async () => {
   const whole = await mountSearch(false);
   const count = Number(/^(\d+) products$/.exec(whole.get('[role="status"]').text())![1]);
-  expect(count).toBeGreaterThan(1);
+  expect(count).toBe(2);
   const full = await mountSearch(true);
-  expect(full.get('[role="status"]').text()).toBe(`More than ${count - 1} products`);
+  expect(full.get('[role="status"]').text()).toBe('See all results');
   expect(full.text()).not.toMatch(/\(\d+\)/);
 });

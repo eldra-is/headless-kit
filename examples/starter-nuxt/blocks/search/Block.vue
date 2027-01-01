@@ -74,6 +74,7 @@ import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
+import { useResultsMore } from '../../app/composables/useResultsMore';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
 import { useI18n } from 'vue-i18n';
@@ -363,9 +364,10 @@ function pluralise(count: number, one: MessageKey, many: MessageKey): string {
   return t(count === 1 ? one : many, { count });
 }
 
+const resultsMore = useResultsMore();
 const summaryText = computed(() => {
   if (isLoading.value) return t('search.searching');
-  if (hasMore.value) return t('search.resultsMore', { count: totalCount.value - 1 });
+  if (hasMore.value) return resultsMore(totalCount.value);
   const headline = pluralise(totalCount.value, 'search.resultOne', 'search.resultMany');
   const breakdown = visibleTypes.value.map((config) => {
     if (config.type === 'products') {
@@ -385,7 +387,7 @@ const barMessages = computed(() => ({
   searchCollections: t('search.categories'),
   ...(hasMore.value && {
     viewAllResults: () => t('search.seeAllMore'),
-    resultsCount: (count: number) => t('search.resultsMore', { count: count - 1 }),
+    resultsCount: resultsMore,
   }),
 }));
 
