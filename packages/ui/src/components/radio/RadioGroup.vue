@@ -265,7 +265,7 @@ function labelClass(option: RadioGroupOption) {
 function hintClass(option: RadioGroupOption) {
   return [
     hasLeading(option) ? `${HINT_TEXT} eldra:col-start-3` : HINT,
-    onSection.value,
+    props.layout === 'cards' ? undefined : SECTION_QUIET_TEXT,
     props.classes?.hint,
   ];
 }
