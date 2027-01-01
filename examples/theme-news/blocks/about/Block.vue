@@ -26,7 +26,7 @@ const hasText = computed(() => (data.value.text?.content ?? []).length > 0);
   >
     <Container
       width="wide"
-      class="mid:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] mid:gap-x-6 mid:pb-28 grid grid-cols-1 gap-4 pb-18"
+      class="mid:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] mid:gap-x-6 part-end grid grid-cols-1 gap-4"
     >
       <h2 v-if="heading" :id="headingId" class="type-section">{{ heading }}</h2>
       <!-- Under the heading beside it, so a heading in the text is an h3. -->

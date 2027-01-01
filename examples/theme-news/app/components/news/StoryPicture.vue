@@ -18,7 +18,7 @@ withDefaults(
 </script>
 
 <template>
-  <div class="relative overflow-hidden rounded-lg">
+  <div class="story-picture relative overflow-hidden rounded-lg">
     <UiImage
       fill
       :src="image.url"

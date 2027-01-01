@@ -12,6 +12,7 @@ import { useRooms } from '../../app/composables/useRooms';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { roomLine } from '../../app/utils/roomLine';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'other-rooms'> }>();
 const { data } = useBlockData(props, 'other-rooms');
@@ -29,8 +30,10 @@ const rooms = useRooms({ excludeCurrent: true });
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="@mid:pt-30 pt-18">
-      <h2 v-if="heading" :id="headingId" class="text-h2 mb-9">{{ heading }}</h2>
+    <Container width="wide" class="part">
+      <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h2 mb-9">
+        {{ heading }}
+      </h2>
       <EditorPlaceholder v-else-if="editing" inline class="mb-9" :label="t('editor.heading')" />
       <EditorPlaceholder
         v-if="rooms.length === 0"
@@ -49,7 +52,11 @@ const rooms = useRooms({ excludeCurrent: true });
             sizes="(min-width: 43.8125rem) 50vw, 100vw"
             class="@mid:aspect-auto @mid:h-[360px] @big:h-[460px] aspect-3/2"
           />
-          <component :is="heading ? 'h3' : 'h2'" class="text-h3 mt-5 mb-1.5">
+          <component
+            :is="heading ? 'h3' : 'h2'"
+            :style="longWord(authorText(room.data.name))"
+            class="room-name text-h3 mt-5 mb-1.5"
+          >
             <Link
               :href="room.path"
               :as="EldraRouterLink"

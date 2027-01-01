@@ -5,6 +5,8 @@
 @import '@eldrajs/ui/components.css';
 @import './shared.css';
 @import './fonts.css';
+/* The calm look, last of the files: `looks.json` has its colours. */
+@import './looks/calm.css';
 
 @source '../../blocks';
 
@@ -23,6 +25,8 @@
   --eldra-radius-sm: 0.25rem;
   --eldra-radius-md: 0.75rem;
   --eldra-radius-xl: 0.75rem;
+  --part-small: 4.5rem;
+  --part-large: 7rem;
   --eldra-focus-width: 3px;
   --eldra-focus-offset: 3px;
   --eldra-container-narrow: var(--eldra-container-narrow-max-width, 52.5rem);
@@ -63,6 +67,14 @@
   svg,
   video {
     @apply block max-w-full;
+  }
+}
+
+/* The space after a part of a page. */
+@utility part-end {
+  padding-bottom: var(--part-small);
+  @container (min-width: 50.0625rem) {
+    padding-bottom: var(--part-large);
   }
 }
 

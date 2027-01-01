@@ -18,6 +18,8 @@ import { useRooms } from '../../app/composables/useRooms';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { roomLine } from '../../app/utils/roomLine';
+import { useWideSizes } from '../../app/composables/useWideSizes';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'rooms'> }>();
 const { data } = useBlockData(props, 'rooms');
@@ -36,6 +38,7 @@ const shown = computed(
   () =>
     rooms.value.find(({ id }) => id === picked.value)?.id ?? (rooms.value[1] ?? rooms.value[0])?.id
 );
+const wideSizes = useWideSizes('62.5625rem');
 </script>
 
 <template>
@@ -44,9 +47,11 @@ const shown = computed(
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="@mid:pt-30 pt-18">
+    <Container width="wide" class="part">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 v-if="heading" :id="headingId" class="text-h2 min-w-0">{{ heading }}</h2>
+        <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h2 min-w-0">
+          {{ heading }}
+        </h2>
         <EditorPlaceholder v-else-if="editing" inline :label="t('editor.heading')" />
         <Link v-if="all" v-bind="all.to" variant="standalone" class="text-link">{{
           all.label
@@ -61,22 +66,23 @@ const shown = computed(
       />
       <div
         v-else
-        class="@mid:mt-9 @mid:grid-cols-3 @mid:gap-x-2 @mid:gap-y-0 mt-5 grid grid-cols-1 gap-y-10"
+        class="rooms @mid:mt-9 @mid:grid-cols-3 @mid:gap-x-2 @mid:gap-y-0 mt-5 grid grid-cols-1 gap-y-10"
       >
         <article
           v-for="room in rooms"
           :key="room.id"
-          class="@mid:contents grid gap-x-4 gap-y-2 @min-[16rem]:grid-cols-[140px_minmax(0,1fr)]"
+          class="@mid:contents grid gap-x-4 gap-y-2 @min-[16rem]:grid-cols-[var(--window,140px)_minmax(0,1fr)]"
+          :style="longWord(authorText(room.data.name))"
         >
           <UiImageSlot
             :picture="room.data.picture"
             empty="bed"
-            sizes="(min-width: 62.5625rem) 66vw, 100vw"
-            class="@mid:col-start-1 @mid:row-start-1 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2 @min-[16rem]:col-span-2"
+            :sizes="wideSizes"
+            class="room-photo @mid:col-start-1 @mid:row-start-1 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2 @min-[16rem]:col-span-2"
             :class="{ '@mid:hidden': room.id !== shown }"
           />
           <div
-            class="eldra-focus @mid:col-start-auto @mid:mt-6 @mid:self-start @mid:pr-3 @mid:pb-5 relative flex items-start gap-4 self-center rounded-[2px] py-2 @min-[16rem]:col-start-2 @min-[16rem]:row-start-2"
+            class="room-info eldra-focus @mid:col-start-auto @mid:mt-6 @mid:self-start @mid:pr-3 @mid:pb-5 @mid:flex-wrap relative flex items-start gap-4 self-center rounded-[2px] py-2 @min-[16rem]:col-start-2 @min-[16rem]:row-start-2"
             :class="
               rooms.length === 1
                 ? '@mid:col-span-2 @mid:pt-0'
@@ -94,10 +100,10 @@ const shown = computed(
               empty="bed"
               decorative
               sizes="96px"
-              class="@mid:block @big:size-24 hidden size-16 flex-none"
+              class="room-thumb @mid:block @big:size-24 hidden size-16 flex-none"
             />
-            <div class="min-w-0">
-              <h3 class="text-h3 @mid:text-[1.5rem] @big:text-[1.75rem] mb-1.5">
+            <div class="@mid:flex-[1_1_min-content] min-w-0">
+              <h3 class="room-name text-h3 mb-1.5">
                 <Link
                   :href="room.path"
                   :as="EldraRouterLink"

@@ -9,7 +9,7 @@ defineProps<{ story: Story }>();
 </script>
 
 <template>
-  <article v-if="story.image" class="relative">
+  <article v-if="story.image" class="lead-story relative">
     <StoryPicture
       :image="story.image"
       priority
@@ -17,7 +17,7 @@ defineProps<{ story: Story }>();
       class="mid:mx-0 mid:aspect-auto mid:h-140 mid:rounded-lg -mx-5 aspect-6/5 rounded-none"
     />
     <div
-      class="mid:mt-7 mid:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] mid:items-start mid:gap-x-22 mt-5 grid grid-cols-1 gap-3.5"
+      class="lead-words mid:mt-7 mid:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] mid:items-start mid:gap-x-22 mt-5 grid grid-cols-1 gap-3.5"
     >
       <h2 class="type-title">
         <StoryLink :to="story.path">{{ story.headline }}</StoryLink>
@@ -32,7 +32,7 @@ defineProps<{ story: Story }>();
   </article>
   <article
     v-else
-    class="bg-surface mid:min-h-130 mid:p-14 relative flex min-h-100 flex-col justify-end rounded-lg px-6 py-7"
+    class="lead-panel bg-surface mid:min-h-130 mid:p-14 relative flex min-h-100 flex-col justify-end rounded-lg px-6 py-7"
   >
     <StoryMeta :story="story" class="text-[1.0625rem]!" />
     <h2 class="type-opener mt-2 max-w-[10em]">

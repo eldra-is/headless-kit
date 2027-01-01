@@ -6,6 +6,8 @@
 @import '@eldrajs/ui/components.css';
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
+/* The bold look, last of the files: `looks.json` has its colours. */
+@import './looks/bold.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
@@ -75,7 +77,13 @@
   --eldra-shadow-sm: none;
   --eldra-shadow-md: none;
   --eldra-shadow-float: none;
-  /* Every block's `Container` pads by these, so a change of the gutters in Studio reaches them. */
+  --part-small: 4.5rem;
+  --part-large: 7.5rem;
+  /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
+  --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
+  --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 84rem);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1rem);
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1.5rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
 }
@@ -113,6 +121,70 @@
   svg,
   video {
     @apply block max-w-full;
+  }
+}
+
+/* The space over a part of a page. */
+@utility part {
+  padding-top: var(--part-small);
+  @container (width >= 43.8125rem) {
+    padding-top: var(--part-large);
+  }
+}
+
+/* No heading is larger than lets its longest word stay whole: `longWord()` counts the letters. */
+:is(.text-h1, .text-h2, .text-display, .ask-heading, .room-name)[style] {
+  font-size: min(
+    var(--size),
+    (var(--line, 100cqw - 2 * var(--eldra-gutter-mobile))) / (var(--letters, 1) * 0.54)
+  );
+}
+@container (width >= 43.8125rem) {
+  :is(.text-h1, .text-h2, .text-display, .ask-heading)[style] {
+    --line: 100cqw - 4rem;
+  }
+}
+.text-display {
+  --size: var(--eldra-text-display-size);
+}
+.text-h1 {
+  --size: var(--eldra-text-h1-size);
+}
+.text-h2 {
+  --size: var(--eldra-text-h2-size);
+}
+.room-name {
+  --size: var(--eldra-text-h3-size);
+}
+.ask-heading {
+  --size: 2.5rem;
+  @container (width >= 62.5625rem) {
+    --size: clamp(2.5rem, 6cqw, 4.5rem);
+  }
+}
+.rooms > article {
+  --window: clamp(
+    6rem,
+    100cqw - 2 * var(--eldra-gutter-mobile) - 1rem - var(--letters, 1) * 0.805rem,
+    140px
+  );
+}
+/* A room's name beside a small picture: smaller for a long word, and under the picture when that is not
+   enough. Its letters are narrower than a heading's measure, and it is never smaller than its panel's. */
+.rooms .room-name {
+  font-size: max(1.375rem, min(var(--size), (var(--line)) / (var(--letters, 1) * 0.46)));
+  --line: 100cqw - 2 * var(--eldra-gutter-mobile) - 7rem;
+}
+@container (width >= 43.8125rem) {
+  .rooms .room-name {
+    --size: 1.5rem;
+    --line: (100cqw - 4rem) / 3 - 6rem;
+  }
+}
+@container (width >= 62.5625rem) {
+  .rooms .room-name {
+    --size: 1.75rem;
+    --line: (100cqw - 7rem) / 3 - 7.75rem;
   }
 }
 

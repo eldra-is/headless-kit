@@ -64,10 +64,14 @@ const addedText = computed(() =>
 </script>
 
 <template>
-  <Section spacing="none" :background="variant === 'people' ? 'surface' : 'none'">
+  <Section
+    spacing="none"
+    :background="variant === 'people' ? 'surface' : 'none'"
+    :class="{ 'people-list': variant === 'people' }"
+  >
     <Container
       :width="variant === 'by-day' ? 'content' : 'wide'"
-      :class="variant === 'people' ? 'mid:pb-26 pb-18' : 'mid:pb-28 pb-18'"
+      :class="variant === 'people' ? 'mid:pb-26 pb-18' : 'part-end'"
     >
       <h1 class="type-title mid:pt-9 mid:pb-10 pt-5 pb-6">{{ heading }}</h1>
 
@@ -78,7 +82,7 @@ const addedText = computed(() =>
         <StoriesByDay v-if="variant === 'by-day'" :stories="visible" />
         <div
           v-else-if="variant === 'people'"
-          class="mid:mt-22 mid:grid-cols-3 mid:gap-x-6 mid:gap-y-16 mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-9"
+          class="people-tiles mid:mt-22 mid:grid-cols-3 mid:gap-x-6 mid:gap-y-16 mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-9"
         >
           <PersonTile
             v-for="story in visible"
@@ -102,7 +106,10 @@ const addedText = computed(() =>
             data-story
           />
         </div>
-        <div v-else class="mid:grid-cols-3 mid:gap-x-6 mid:gap-y-14 grid grid-cols-1 gap-11">
+        <div
+          v-else
+          class="list-tiles mid:grid-cols-3 mid:gap-x-6 mid:gap-y-14 grid grid-cols-1 gap-11"
+        >
           <StoryTile
             v-for="story in visible"
             :key="story.id"

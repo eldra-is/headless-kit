@@ -14,7 +14,7 @@ const slots = useSlots();
 
 <template>
   <li
-    class="border-border mid:items-center mid:gap-x-10 mid:py-6 relative grid items-start gap-4 py-5 not-first:border-t"
+    class="story-row border-border mid:items-center mid:gap-x-10 mid:py-6 relative grid items-start gap-4 py-5 not-first:border-t"
     :class="
       story.image
         ? 'mid:grid-cols-[minmax(0,1fr)_210px] grid-cols-[minmax(0,1fr)_112px]'

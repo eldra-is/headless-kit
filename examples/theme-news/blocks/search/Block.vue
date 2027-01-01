@@ -78,7 +78,7 @@ const latest = computed(() =>
 
 <template>
   <Section spacing="none">
-    <Container width="content" class="mid:pb-28 pb-18">
+    <Container width="content" class="part-end">
       <h1 class="type-view mid:pt-9 mid:pb-7 pt-5 pb-5">{{ title }}</h1>
       <SearchField
         v-model="field"

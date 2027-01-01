@@ -87,7 +87,9 @@ const rows = computed(() => {
                 :entry-id="entryId"
                 :field-path="`items.${place.index}.picture`"
               />
-              <h2 :id="`${place.anchor}-name`" class="mt-5 mb-1.5 text-[2rem]">{{ place.name }}</h2>
+              <h2 :id="`${place.anchor}-name`" class="place-name mt-5 mb-1.5 text-[2rem]">
+                {{ place.name }}
+              </h2>
               <p v-if="place.distance" class="font-semibold">{{ place.distance }}</p>
               <p v-if="place.text" class="text-muted mt-2 max-w-[30rem]">{{ place.text }}</p>
             </section>

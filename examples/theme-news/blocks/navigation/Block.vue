@@ -59,10 +59,10 @@ const TOOL =
 </script>
 
 <template>
-  <header ref="header" class="@container relative" :class="open && 'z-40'">
+  <header ref="header" class="site-header @container relative" :class="open && 'z-40'">
     <div class="bg-background relative z-2">
       <div
-        class="broad:flex-nowrap broad:min-h-23 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-17 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
+        class="header-row broad:flex-nowrap broad:min-h-23 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-17 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
       >
         <BrandName :name="brand" :logo="data.brandLogo" />
         <nav

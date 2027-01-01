@@ -56,7 +56,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
       <Container width="wide">
         <header
           v-if="look === 'person'"
-          class="mid:grid-cols-2 mid:items-center mid:gap-x-10 mid:pr-10 broad:gap-x-18 grid grid-cols-1 gap-6"
+          class="person-top mid:grid-cols-2 mid:items-center mid:gap-x-10 mid:pr-10 broad:gap-x-18 grid grid-cols-1 gap-6"
         >
           <ArticlePicture
             :image="image!"
@@ -73,7 +73,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
           </div>
         </header>
 
-        <header v-else-if="look === 'picture'">
+        <header v-else-if="look === 'picture'" class="picture-top">
           <ArticlePicture
             :image="image!"
             :entry-id="entryId"
@@ -96,7 +96,7 @@ const credit = computed(() => authorText(data.value.imageCredit));
 
         <header v-else>
           <div
-            class="mid:min-h-105 mid:p-14 flex min-h-75 flex-col justify-end rounded-lg px-6 py-7"
+            class="words-top mid:min-h-105 mid:p-14 flex min-h-75 flex-col justify-end rounded-lg px-6 py-7"
             :class="look === 'opinion' ? 'bg-primary text-primary-contrast' : 'bg-surface'"
           >
             <SectionLink :section="section" :dark="look === 'opinion'" />

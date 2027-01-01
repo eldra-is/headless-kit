@@ -20,7 +20,7 @@ const formKey = computed(() => plainText(data.value.formKey) || 'tip');
   <Section spacing="none">
     <Container
       width="wide"
-      class="mid:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] mid:gap-x-12 mid:gap-y-10 mid:pt-9 mid:pb-28 broad:gap-x-22 grid grid-cols-1 gap-10 pt-5 pb-18"
+      class="mid:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] mid:gap-x-12 mid:gap-y-10 mid:pt-9 broad:gap-x-22 part-end grid grid-cols-1 gap-10 pt-5"
     >
       <div>
         <h1 v-if="heading" class="type-title mid:pb-5 pb-3.5">{{ heading }}</h1>

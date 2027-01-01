@@ -25,7 +25,7 @@ const hasLinks = computed(
 </script>
 
 <template>
-  <footer class="border-border @container border-t">
+  <footer class="site-footer border-border @container border-t">
     <div
       class="mid:px-10 mid:pt-14 mid:pb-16 mx-auto flex max-w-[80rem] flex-wrap items-start justify-between gap-x-16 gap-y-8 px-5 pt-10 pb-12"
     >

@@ -10,7 +10,7 @@ const { day } = useNewsDate();
 
 <template>
   <article
-    class="mid:gap-12 mid:p-11 relative flex flex-col justify-between gap-8 rounded-lg px-6 py-7"
+    class="opinion-card mid:gap-12 mid:p-11 relative flex flex-col justify-between gap-8 rounded-lg px-6 py-7"
     :class="dark ? 'bg-primary text-primary-contrast' : 'bg-surface'"
   >
     <div>

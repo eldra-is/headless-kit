@@ -3,7 +3,8 @@
     "eyebrow": "404",
     "title": "This page does not exist",
     "body": "It has moved, or the address is not right.",
-    "back": "To the front page"
+    "back": "To the front page",
+    "search": "Search"
   },
   "loading": "Loading…",
   "error": "Something went wrong",

@@ -9,6 +9,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { mailHref, phoneHref } from '../../app/utils/contact';
 import { safeHref } from '../../app/utils/links';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'find-us'> }>();
 const { data } = useBlockData(props, 'find-us');
@@ -33,7 +34,7 @@ const CONTACT_LINK =
 <template>
   <Section v-if="phone || email || heading || editing" spacing="none">
     <Container width="wide">
-      <section v-if="phone || email" :aria-labelledby="contactId" class="@mid:pt-30 pt-18">
+      <section v-if="phone || email" :aria-labelledby="contactId" class="part">
         <h2 :id="contactId" class="sr-only">{{ t('contact.heading') }}</h2>
         <div class="@mid:grid-cols-2 grid grid-cols-1 gap-2">
           <p v-if="phone">
@@ -61,10 +62,12 @@ const CONTACT_LINK =
         v-if="heading || editing"
         id="leidir"
         :aria-labelledby="heading ? headingId : undefined"
-        class="@mid:pt-30 pt-18"
+        class="part"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 v-if="heading" :id="headingId" class="text-h2 min-w-0">{{ heading }}</h2>
+          <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h2 min-w-0">
+            {{ heading }}
+          </h2>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />
           <Link v-if="mapHref && mapLabel" :href="mapHref" variant="standalone" class="text-link">{{
             mapLabel

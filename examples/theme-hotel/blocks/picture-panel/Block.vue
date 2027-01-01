@@ -23,7 +23,7 @@ const text = computed(() => authorText(data.value.text));
 
 <template>
   <Section v-if="heading || editing" spacing="none" :labelled-by="heading ? headingId : undefined">
-    <Container width="wide" class="@mid:pt-30 pt-18">
+    <Container width="wide" class="part">
       <PanelRow>
         <template #picture="{ box, sizes }">
           <UiImageSlot

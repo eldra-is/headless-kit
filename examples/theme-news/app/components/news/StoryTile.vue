@@ -21,8 +21,10 @@ withDefaults(
 
 <template>
   <article
-    class="relative"
+    class="story-tile relative"
     :class="[
+      story.image && 'picture-tile',
+      large && 'large-tile',
       !story.image && 'flex flex-col rounded-lg',
       !story.image && (outlined ? 'border-border mid:p-10 border px-6 py-7' : 'bg-surface p-8'),
       !story.image && !outlined && 'mid:min-h-60 justify-end',

@@ -72,7 +72,7 @@ const MENU_CLASSES = {
 </script>
 
 <template>
-  <header class="bg-surface text-text @container relative">
+  <header class="site-header bg-surface text-text @container relative">
     <Container
       width="wide"
       class="@mid:min-h-22 @mid:gap-8 flex min-h-16 items-center justify-between gap-4"
@@ -82,7 +82,7 @@ const MENU_CLASSES = {
         :as="EldraRouterLink"
         variant="standalone"
         :underline="false"
-        class="font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
+        class="site-name font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
       >
         <UiImage
           v-if="data.brandLogo?.url"

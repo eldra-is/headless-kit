@@ -24,7 +24,7 @@ const items = computed(() => (data.value.items ?? []).filter((item) => authorTex
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="@mid:grid @mid:grid-cols-3 @mid:pt-30 gap-2 pt-18">
+    <Container width="wide" class="@mid:grid @mid:grid-cols-3 part gap-2">
       <h2 v-if="heading" :id="headingId" class="@mid:text-[2.5rem] text-[2rem]">{{ heading }}</h2>
       <EditorPlaceholder v-else inline :label="t('editor.heading')" />
       <EditorPlaceholder

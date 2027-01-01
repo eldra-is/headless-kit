@@ -37,7 +37,7 @@ const onClick = (event: MouseEvent): void => {
           :href="link.href"
           :as="isInternalHref(link.href) ? EldraRouterLink : undefined"
           :underline="false"
-          class="font-heading mid:min-h-16 mid:text-4xl mid:leading-[1.05] broad:text-[2.75rem] broad:leading-[1.05] inline-flex min-h-13 max-w-full items-center text-[2rem] leading-[1.05] font-bold tracking-[-0.03em] wrap-break-word hover:decoration-[0.07em]"
+          class="menu-link font-heading mid:min-h-16 mid:text-4xl mid:leading-[1.05] broad:text-[2.75rem] broad:leading-[1.05] inline-flex min-h-13 max-w-full items-center text-[2rem] leading-[1.05] font-bold tracking-[-0.03em] wrap-break-word hover:decoration-[0.07em]"
           >{{ link.label }}</Link
         >
       </li>

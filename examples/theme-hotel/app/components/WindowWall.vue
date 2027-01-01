@@ -15,11 +15,11 @@ defineProps<{
 <template>
   <div
     data-section="primary"
-    class="bg-primary text-primary-contrast @mid:h-[420px] @mid:gap-6 @mid:p-7 @mid:text-body @big:h-[540px] flex flex-col items-center justify-center rounded-md"
+    class="window-wall bg-primary text-primary-contrast @mid:h-[420px] @mid:gap-6 @mid:p-7 @mid:text-body @big:h-[540px] flex flex-col items-center justify-center rounded-md"
     :class="small ? 'gap-2.5 p-3.5 text-center text-sm leading-[1.3]' : 'text-body gap-4 px-5 py-8'"
   >
     <div
-      class="border-primary-contrast @mid:w-[210px] @mid:border-12 @big:w-[min(88%,312px)] relative aspect-3/4 flex-none"
+      class="window border-primary-contrast @mid:w-[210px] @mid:border-12 @big:w-[min(88%,312px)] relative aspect-3/4 flex-none"
       :class="small ? 'w-full border-6' : 'w-[200px] border-8'"
     >
       <UiImageSlot

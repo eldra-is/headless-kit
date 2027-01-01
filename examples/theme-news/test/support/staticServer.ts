@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -45,7 +46,24 @@ export interface StaticServer {
  */
 const TRAILING_SLASH_REDIRECT = true;
 
-export function startStaticServer(root: string): Promise<StaticServer> {
+/** The built not-found page for a path: the nearest `404.html` above it, or the site's first. */
+function notFoundPage(root: string, relative: string, nearest: boolean): string | undefined {
+  const parts = nearest ? relative.split('/').filter(Boolean) : [];
+  for (let depth = parts.length; depth >= 0; depth -= 1) {
+    const file = join(root, ...parts.slice(0, depth), '404.html');
+    if (existsSync(file)) return file;
+  }
+  return undefined;
+}
+
+/**
+ * `notFound` is how the host answers an address the site does not have: plain words, the nearest
+ * `404.html` (Cloudflare's `not_found_handling: "404-page"`), or always the first one.
+ */
+export function startStaticServer(
+  root: string,
+  { notFound = 'text' }: { notFound?: 'text' | 'nearest' | 'first' } = {}
+): Promise<StaticServer> {
   return new Promise((resolve) => {
     const server = createServer((request, response) => {
       const url = new URL(request.url ?? '/', 'http://localhost');
@@ -75,7 +93,14 @@ export function startStaticServer(root: string): Promise<StaticServer> {
           });
           response.end(body);
         })
-        .catch(() => {
+        .catch(async () => {
+          const page =
+            notFound === 'text' ? undefined : notFoundPage(root, relative, notFound === 'nearest');
+          if (page !== undefined) {
+            response.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+            response.end(await readFile(page));
+            return;
+          }
           response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
           response.end('Not found');
         });

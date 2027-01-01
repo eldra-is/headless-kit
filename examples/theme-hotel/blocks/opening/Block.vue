@@ -9,6 +9,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'opening'> }>();
 const { data, entryId } = useBlockData(props, 'opening');
@@ -33,7 +34,14 @@ const WIDE = '(min-width: 43.8125rem)';
 </script>
 
 <template>
-  <Section v-if="heading || editing" spacing="none" :labelled-by="heading ? headingId : undefined">
+  <Section
+    v-if="heading || editing"
+    data-hotel-opening
+    spacing="none"
+    :labelled-by="heading ? headingId : undefined"
+    class="opening"
+    :class="{ 'opening-low': low }"
+  >
     <UiImageSlot
       :picture="data.picture"
       empty="sky"
@@ -41,6 +49,7 @@ const WIDE = '(min-width: 43.8125rem)';
       priority
       :sizes="ownPhonePicture ? `${WIDE} 100vw, 1px` : '100vw'"
       :framing="{ x: 0.5, y: 0.62, zoom: 1 }"
+      class="opening-photo"
       :class="[box, ownPhonePicture ? '@mid:block hidden' : '']"
       :entry-id="entryId"
       field-path="picture"
@@ -52,15 +61,23 @@ const WIDE = '(min-width: 43.8125rem)';
       square
       priority
       :sizes="`${WIDE} 1px, 100vw`"
-      :class="[box, '@mid:hidden']"
+      class="opening-photo @mid:hidden"
+      :class="box"
       :entry-id="entryId"
       field-path="phonePicture"
     />
     <Container
       width="wide"
-      class="@mid:grid @mid:grid-cols-3 @mid:items-end @mid:gap-x-2 @mid:pt-10 pt-6"
+      class="opening-words @mid:grid @mid:grid-cols-3 @mid:items-end @mid:gap-x-2 @mid:pt-10 pt-6"
     >
-      <h1 v-if="heading" :id="headingId" class="text-display @mid:col-span-2">{{ heading }}</h1>
+      <h1
+        v-if="heading"
+        :id="headingId"
+        :style="longWord(heading)"
+        class="text-display @mid:col-span-2"
+      >
+        {{ heading }}
+      </h1>
       <EditorPlaceholder v-else inline class="@mid:col-span-2" :label="t('editor.heading')" />
       <div v-if="text || button">
         <p v-if="text" class="text-body-lg @mid:mt-0 mt-3 mb-5 text-balance">{{ text }}</p>

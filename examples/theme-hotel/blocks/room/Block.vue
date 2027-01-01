@@ -14,6 +14,8 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { useWideSizes } from '../../app/composables/useWideSizes';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'room'> }>();
 const { data, entryId } = useBlockData(props, 'room');
@@ -36,18 +38,19 @@ const pictures = computed(() =>
     picture?.url === undefined ? [] : [{ picture, index }]
   )
 );
+const wideSizes = useWideSizes('62.5625rem');
 </script>
 
 <template>
   <Section v-if="name || editing" spacing="none" :labelled-by="name ? headingId : undefined">
-    <Container width="wide" class="pt-2">
-      <div class="@mid:grid-cols-3 grid grid-cols-1 gap-2">
+    <Container width="wide" class="room pt-2">
+      <div class="room-top @mid:grid-cols-3 grid grid-cols-1 gap-2">
         <UiImageSlot
           :picture="data.picture"
           empty="bed"
           priority
-          sizes="(min-width: 62.5625rem) 66vw, 100vw"
-          class="@mid:col-span-2 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2"
+          :sizes="wideSizes"
+          class="room-photo @mid:col-span-2 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2"
           :entry-id="entryId"
           field-path="picture"
         />
@@ -61,7 +64,7 @@ const pictures = computed(() =>
 
       <div class="@mid:grid @mid:grid-cols-3 @mid:items-start @mid:pt-9 gap-x-2 pt-7">
         <div class="@mid:col-span-2">
-          <h1 v-if="name" :id="headingId" class="text-h1">{{ name }}</h1>
+          <h1 v-if="name" :id="headingId" :style="longWord(name)" class="text-h1">{{ name }}</h1>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />
           <p v-if="text" class="text-body-lg @mid:mt-5 mt-3 max-w-[34rem] text-balance">
             {{ text }}
@@ -81,19 +84,21 @@ const pictures = computed(() =>
         </div>
       </div>
 
-      <div v-if="facts.length > 0" class="@mid:pt-30 pt-18">
+      <div v-if="facts.length > 0" class="part">
         <h2 class="sr-only">{{ t('room.about') }}</h2>
         <dl class="@mid:gap-8 @big:grid-cols-4 grid grid-cols-2 gap-x-4 gap-y-7">
           <div v-for="(fact, index) in facts" :key="index">
             <dt class="text-muted">{{ fact.label }}</dt>
-            <dd class="text-figure @mid:text-[2rem] mt-1.5 text-[1.625rem]">{{ fact.value }}</dd>
+            <dd class="fact text-figure @mid:text-[2rem] mt-1.5 text-[1.625rem]">
+              {{ fact.value }}
+            </dd>
           </div>
         </dl>
       </div>
 
       <ul
         v-if="pictures.length > 0"
-        class="@mid:grid-cols-2 @mid:pt-30 @mid:[&>:last-child:nth-child(odd)]:col-span-2 grid grid-cols-1 gap-2 pt-18"
+        class="part @mid:grid-cols-2 @mid:[&>:last-child:nth-child(odd)]:col-span-2 grid grid-cols-1 gap-2"
       >
         <li v-for="{ picture, index } in pictures" :key="index">
           <UiImageSlot

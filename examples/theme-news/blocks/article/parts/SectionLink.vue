@@ -15,7 +15,7 @@ const href = computed(() => pages.ofSection(props.section) ?? undefined);
 <template>
   <p
     v-if="section"
-    class="flex min-h-7 items-center font-semibold"
+    class="section-link flex min-h-7 items-center font-semibold"
     :class="dark ? 'text-primary-contrast' : 'text-accent'"
   >
     <Link
