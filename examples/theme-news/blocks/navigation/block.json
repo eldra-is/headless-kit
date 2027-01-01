@@ -1,0 +1,86 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: the name, the sections, the search and the menu.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Stands in place of the name and the stone beside it. An SVG, or a picture at least 80 px high.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "links",
+      "name": "Sections",
+      "type": "list",
+      "helpText": "The row at the top of a wide screen. At most 6 links with short names.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "menuLinks",
+      "name": "Menu, large",
+      "type": "list",
+      "helpText": "The large links of the menu, and on a phone the only way to the sections. At most 10.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "moreLinks",
+      "name": "Menu, small",
+      "type": "list",
+      "helpText": "The small links beside them: the newsroom, tips, privacy. At most 6.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "showSearch",
+      "name": "Show the search",
+      "type": "bool"
+    }
+  ]
+}

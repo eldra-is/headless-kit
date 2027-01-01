@@ -1,0 +1,31 @@
+import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { findStories } from '../news/search';
+import { isSingular } from '../news/plural';
+import { useSectionName, useStories } from './useNews';
+
+/** How far back the search reads: the newest articles, found by headline, standfirst, section and author. */
+export const SEARCHED = 300;
+
+/** The site's articles with every word of `query` in them, newest first. */
+export function useSearch(query: MaybeRefOrGetter<string>) {
+  const { t, locale } = useI18n();
+  const sectionName = useSectionName();
+  const { stories, total, pending } = useStories({ limit: SEARCHED });
+  const found = computed(() =>
+    findStories(stories.value, toValue(query), ({ section }) => sectionName(section))
+  );
+  return {
+    stories,
+    found,
+    pending,
+    /** There are articles older than those the search reads. */
+    hasOlder: computed(() => total.value > SEARCHED),
+    countText: computed(() => countOf(found.value.length)),
+    countOf,
+  };
+
+  function countOf(count: number): string {
+    return t(isSingular(count, locale.value) ? 'search.one' : 'search.many', { count });
+  }
+}

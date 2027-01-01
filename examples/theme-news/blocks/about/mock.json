@@ -1,0 +1,17 @@
+{
+  "heading": "About us",
+  "text": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Say who you are, what you write about and how you put a mistake right."
+          }
+        ]
+      }
+    ]
+  }
+}

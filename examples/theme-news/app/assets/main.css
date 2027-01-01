@@ -1,0 +1,327 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+@import './shared.css';
+@import './fonts.css';
+
+@source '../../blocks';
+
+:root {
+  color-scheme: light;
+  --eldra-font-heading: 'Familjen Grotesk', system-ui, sans-serif;
+  --eldra-font-body: 'Figtree', system-ui, sans-serif;
+  --eldra-text-body-size: 1.0625rem;
+  --eldra-text-body-line: 1.5;
+  --eldra-text-label-size: 1.0625rem;
+  --eldra-text-label-line: 1.5;
+  --eldra-control-font-size: 1.0625rem;
+  --eldra-control-font-size-mobile: 1.0625rem;
+  --eldra-control-height: 3.25rem;
+  --eldra-control-height-lg: 3.5rem;
+  --eldra-radius-sm: 0.25rem;
+  --eldra-radius-md: 0.75rem;
+  --eldra-radius-xl: 0.75rem;
+  --eldra-focus-width: 3px;
+  --eldra-focus-offset: 3px;
+  --eldra-container-narrow: var(--eldra-container-narrow-max-width, 52.5rem);
+  --eldra-container-content: var(--eldra-container-content-max-width, 62.5rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 80rem);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.25rem);
+  --eldra-gutter-tablet: var(--eldra-gutter-mobile);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2.5rem);
+}
+@media (min-width: 50.0625rem) {
+  :root {
+    --eldra-control-height-lg: 4rem;
+    --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2.5rem);
+  }
+}
+
+/* The two widths the layout changes at, of the block and not of the window. */
+@custom-variant mid (@container (min-width: 50.0625rem));
+@custom-variant broad (@container (min-width: 68.8125rem));
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--eldra-font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    min-width: 0;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* The headings, by where they stand. */
+@utility type-opener {
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.038em;
+  @container (min-width: 50.0625rem) {
+    font-size: 4.5rem;
+  }
+  @container (min-width: 68.8125rem) {
+    font-size: 6rem;
+  }
+}
+@utility type-panel {
+  font-size: 2.625rem;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  @container (min-width: 50.0625rem) {
+    font-size: 4rem;
+  }
+  @container (min-width: 68.8125rem) {
+    font-size: 5rem;
+  }
+}
+@utility type-title {
+  font-size: 2.5rem;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  @container (max-width: 21.25rem) {
+    font-size: 2.25rem;
+  }
+  @container (min-width: 50.0625rem) {
+    font-size: 4rem;
+    line-height: 1.02;
+  }
+}
+@utility type-beside {
+  font-size: 2.5rem;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  @container (min-width: 50.0625rem) {
+    font-size: 3rem;
+  }
+  @container (min-width: 68.8125rem) {
+    font-size: 4rem;
+    line-height: 1.02;
+  }
+}
+@utility type-large {
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  @container (min-width: 68.8125rem) {
+    font-size: 3rem;
+  }
+}
+@utility type-view {
+  font-size: 2rem;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  @container (min-width: 50.0625rem) {
+    font-size: 2.75rem;
+  }
+}
+@utility type-section {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  @container (min-width: 50.0625rem) {
+    font-size: 2.5rem;
+  }
+}
+@utility type-double {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  @container (min-width: 50.0625rem) {
+    font-size: 2.125rem;
+  }
+}
+@utility type-row {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  @container (min-width: 50.0625rem) {
+    font-size: 1.75rem;
+    line-height: 1.14;
+  }
+}
+@utility type-person {
+  font-size: 1.25rem;
+  line-height: 1.16;
+  @container (min-width: 50.0625rem) {
+    font-size: 1.5rem;
+  }
+}
+@utility type-tile {
+  font-size: 1.625rem;
+  line-height: 1.16;
+}
+@utility type-latest {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+@utility text-stand {
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  @container (min-width: 50.0625rem) {
+    font-size: 1.375rem;
+  }
+}
+@utility text-meta {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* The link of a story: it covers the whole story, and its ring is drawn around that. */
+@utility stretched {
+  box-shadow: none;
+  border-radius: 0;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.14em;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--eldra-radius-lg);
+  }
+  &:focus-visible {
+    outline: 0;
+  }
+  &:focus-visible::after {
+    outline: 3px solid var(--stretched-ring, var(--eldra-color-focus));
+    outline-offset: 4px;
+  }
+}
+
+/* How a panel under the header comes: nothing moves. */
+@utility panel-in {
+  animation: panel-in var(--eldra-duration-fast) ease-out;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  .prose-eldra {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.2em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    line-height: 1.15;
+    scroll-margin-top: 2rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.625rem;
+  }
+  .prose-eldra :where(h3, h4) {
+    font-size: 1.375rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 1.7em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.8125rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-[0.2em];
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(img) {
+    width: 100%;
+    border-radius: var(--eldra-radius-lg);
+  }
+  .prose-eldra > :where(figure, blockquote, img),
+  .prose-eldra > :where(figure, blockquote, img) + * {
+    margin-top: 2.5rem;
+  }
+  .prose-eldra > :where(figure:has(blockquote), blockquote),
+  .prose-eldra > :where(figure:has(blockquote), blockquote) + * {
+    margin-top: 2.75rem;
+  }
+  .prose-eldra :where(figcaption, blockquote > p:last-child:not(:only-child)) {
+    @apply text-muted;
+    margin-top: 0.75rem;
+    font-family: var(--eldra-font-body);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-indent: 0;
+  }
+  .prose-eldra :where(blockquote) {
+    font-family: var(--eldra-font-heading);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .prose-eldra :where(blockquote + figcaption, blockquote > p:last-child:not(:only-child)) {
+    margin-top: 1.125rem;
+    font-size: 1.0625rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface overflow-x-auto rounded-lg p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+  @container (min-width: 50.0625rem) {
+    .prose-eldra {
+      font-size: 1.25rem;
+    }
+    .prose-eldra :where(h2) {
+      font-size: 1.875rem;
+    }
+    .prose-eldra > :where(figure, blockquote, img),
+    .prose-eldra > :where(figure, blockquote, img) + * {
+      margin-top: 3.25rem;
+    }
+    .prose-eldra > :where(figure:has(blockquote), blockquote),
+    .prose-eldra > :where(figure:has(blockquote), blockquote) + * {
+      margin-top: 3.5rem;
+    }
+    .prose-eldra > :where(h2, h3, h4) + * {
+      margin-top: 0.9375rem;
+    }
+    .prose-eldra :where(blockquote) {
+      font-size: 2.5rem;
+      /* The opening mark hangs outside the column. */
+      text-indent: -0.42em;
+    }
+  }
+}

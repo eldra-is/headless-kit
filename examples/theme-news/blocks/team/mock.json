@@ -1,0 +1,10 @@
+{
+  "heading": "The newsroom",
+  "people": [
+    {
+      "name": "First Last",
+      "role": "Editor",
+      "email": "name@example.com"
+    }
+  ]
+}

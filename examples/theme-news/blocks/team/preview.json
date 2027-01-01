@@ -1,0 +1,24 @@
+{
+  "people": [
+    {
+      "name": "Hallveig Tindfells",
+      "role": "Editor",
+      "email": "hallveig@steinsnar.example"
+    },
+    {
+      "name": "Ketill Marbakki",
+      "role": "Town and schools",
+      "email": "ketill@steinsnar.example"
+    },
+    {
+      "name": "Sóley Hraunmar",
+      "role": "Harbour and sport",
+      "email": "soley@steinsnar.example"
+    },
+    {
+      "name": "Þorlákur Bjargs",
+      "role": "Photographer",
+      "email": "thorlakur@steinsnar.example"
+    }
+  ]
+}
