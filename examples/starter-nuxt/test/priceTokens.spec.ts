@@ -10,7 +10,7 @@ import Faq from '../blocks/faq/Block.vue';
 import PricingTable from '../blocks/pricing-table/Block.vue';
 import Navigation from '../blocks/navigation/Block.vue';
 import announcementMock from '../blocks/announcement-bar/mock.json';
-import faqMock from '../blocks/faq/mock.json';
+import faqMock from '../blocks/faq/preview.json';
 import pricingMock from '../blocks/pricing-table/mock.json';
 import { mountOptions } from './support/mountBlock';
 import { STOREFRONT_KEY, type StorefrontSource } from '../app/storefront/types';

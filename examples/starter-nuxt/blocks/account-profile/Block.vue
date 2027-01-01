@@ -113,6 +113,7 @@ function resume(): void {
     return;
   }
   resuming.value = null;
+  if (pending.action !== 'remove-card') return;
   const card = cards.value.find((entry) => entry.id === pending.cardId);
   if (card === undefined) return;
   reoffered.value = 'remove-card';

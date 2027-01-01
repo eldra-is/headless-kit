@@ -221,6 +221,13 @@ const showStockLine = computed(
 );
 const stockLevel = computed(() => props.product.stock ?? 'in');
 
+const facts = computed(() => (props.product.facts ?? []).filter((fact) => fact.trim() !== ''));
+const factsClass = computed(() => [
+  'eldra:m-0 eldra:flex eldra:list-none eldra:flex-wrap eldra:gap-x-3 eldra:gap-y-1 eldra:p-0',
+  'eldra:text-caption eldra:text-muted',
+  props.classes?.facts,
+]);
+
 const swatches = computed(() => props.product.colours ?? []);
 const showSwatchesResolved = computed(() => props.showSwatches && swatches.value.length > 0);
 /** Spec "Product card" → Anatomy, part 7: "up to three dots + '+N'" — three by default;
@@ -547,6 +554,11 @@ const skeletonClass = computed(() => [
       <p v-if="showVendorLine && !vendorAbove" data-part="vendor" :class="vendorClass">
         {{ product.vendor }}
       </p>
+      <ul v-if="facts.length > 0" data-part="facts" :class="factsClass">
+        <li v-for="(fact, index) in facts" :key="index" data-part="fact" :class="classes?.fact">
+          {{ fact }}
+        </li>
+      </ul>
       <div v-if="showRatingResolved" data-part="rating" :class="ratingClass">
         <Rating :value="ratingValue" :count="ratingCount" />
       </div>

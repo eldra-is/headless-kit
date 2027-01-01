@@ -14,6 +14,13 @@ export interface PublishedPagesQuery {
   block: string;
   /** Only pages whose block has this value in each field; of a list, any one of them. */
   where?: Readonly<Record<string, string | readonly string[]>>;
+  /** Without the pages whose block has one of these values in any of these fields. */
+  whereNot?: Readonly<Record<string, string | readonly string[]>>;
+  /** Only pages whose block has a picture in this field. */
+  withPicture?: string;
+  /** A number field of the block the merchant orders by, lowest first: pages without a number come
+   *  after those with one, newest first. */
+  orderBy?: string;
   /** The block's own date field, which wins over when the page was published. `publishedAt`. */
   dateField?: string;
   /** Only these fields of the block. Without it every field but the rich-text ones, which are long. */
@@ -51,22 +58,29 @@ export function selectPublishedPages(
 ): PublishedPagesAnswer {
   const allPages = [...(context.allPages ?? entries)];
   const matching: PublishedPage[] = [];
+  const ranks = new Map<PublishedPage, number>();
   for (const entry of entries) {
     if (!isForEveryone(entry.data.audience)) continue;
     const block = blockOf(entry, query.block, context.themeId ?? null);
     if (block === null || !matches(block, query.where)) continue;
+    if (isLeftOut(block, query.whereNot)) continue;
+    if (query.withPicture !== undefined && !hasPicture(block[query.withPicture])) continue;
     const path = resolvePagePath(entry, allPages);
     if (query.excludeCurrent === true && path === context.currentPath) continue;
-    matching.push({
+    const listed: PublishedPage = {
       id: entry.id,
       path,
       title: text(entry.data.title),
       publishedAt:
         isoDate(block[query.dateField ?? DEFAULT_PAGE_DATE_FIELD]) ?? isoDate(entry.publishedAt),
       data: pick(block, query.fields),
-    });
+    };
+    matching.push(listed);
+    const rank = query.orderBy === undefined ? null : numberOf(block[query.orderBy]);
+    if (rank !== null) ranks.set(listed, rank);
   }
-  matching.sort(newestFirst);
+  const rankOf = (page: PublishedPage): number => ranks.get(page) ?? Infinity;
+  matching.sort((a, b) => (rankOf(a) === rankOf(b) ? newestFirst(a, b) : rankOf(a) - rankOf(b)));
   const offset = Math.max(0, query.offset ?? 0);
   return {
     items: matching.slice(offset, query.limit === undefined ? undefined : offset + query.limit),
@@ -95,11 +109,28 @@ function blockOf(
   return null;
 }
 
-function matches(block: Record<string, unknown>, where: PublishedPagesQuery['where']): boolean {
-  return Object.entries(where ?? {}).every(([fieldId, wanted]) => {
-    const value = selectValue(block[fieldId]);
-    return value !== null && (typeof wanted === 'string' ? [wanted] : wanted).includes(value);
-  });
+type Values = PublishedPagesQuery['where'];
+
+function isOneOf(value: unknown, wanted: string | readonly string[]): boolean {
+  const plain = selectValue(value);
+  return plain !== null && (typeof wanted === 'string' ? [wanted] : wanted).includes(plain);
+}
+
+const matches = (block: Record<string, unknown>, where: Values): boolean =>
+  Object.entries(where ?? {}).every(([fieldId, wanted]) => isOneOf(block[fieldId], wanted));
+
+const isLeftOut = (block: Record<string, unknown>, whereNot: Values): boolean =>
+  Object.entries(whereNot ?? {}).some(([fieldId, unwanted]) => isOneOf(block[fieldId], unwanted));
+
+/** A media value, or a list with one in it, that there is a picture to draw of. */
+function hasPicture(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasPicture);
+  return isRecord(value) && (text(value.url) !== '' || text(value.src) !== '');
+}
+
+function numberOf(value: unknown): number | null {
+  const plain = typeof value === 'number' ? value : text(value) === '' ? NaN : Number(text(value));
+  return Number.isFinite(plain) ? plain : null;
 }
 
 function pick(

@@ -51,6 +51,7 @@ import {
   type FeatureCardVariant,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { EMPTY_ICON, iconComponent } from '../../app/composables/iconComponent';
 import { useI18n } from 'vue-i18n';
@@ -67,12 +68,12 @@ const isEditing = useEditing();
 
 const headingId = `feature-grid-heading-${useUiId()}`;
 
-const hasHeading = computed(() => (data.value.heading ?? '').trim() !== '');
+const hasHeading = computed(() => authorText(data.value.heading) !== '');
 const sectionLabelledBy = computed(() => (hasHeading.value ? headingId : undefined));
 const sectionAriaLabel = computed(() =>
   hasHeading.value ? undefined : t('featureGrid.fallbackLabel')
 );
-const hasIntro = computed(() => (data.value.intro ?? '').trim() !== '');
+const hasIntro = computed(() => authorText(data.value.intro) !== '');
 const showHeadingHint = computed(() => !hasHeading.value && isEditing.value);
 
 const headLinkHref = computed(() => safeHref(data.value.headLinkHref));
@@ -129,7 +130,7 @@ type FeatureGridItem = NonNullable<EldraBlockData['feature-grid']['items']>[numb
 /** No icon/image and no title yet — a repeater row Studio has created but the editor hasn't
  *  filled in (spec States → Empty (freshly inserted): "two 'Add a feature' items"). */
 function isItemEmpty(item: Partial<FeatureGridItem>): boolean {
-  return !item.icon && !item.image && (item.title ?? '').trim() === '';
+  return !item.icon && !item.image && authorText(item.title) === '';
 }
 
 const allItems = computed<FeatureGridItem[]>(() => data.value.items ?? []);

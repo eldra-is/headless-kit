@@ -2,7 +2,14 @@ import { chromium, type Browser } from '@playwright/test';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOOK_PATHS } from './lookContent';
-import { comparePixels, fullPage, pageOptions, settle, type PixelDifference } from './pagePixels';
+import {
+  comparePixels,
+  differsEveryTime,
+  fullPage,
+  pageOptions,
+  settle,
+  type PixelDifference,
+} from './pagePixels';
 import { startStaticServer } from './staticServer';
 
 /**
@@ -65,21 +72,6 @@ export async function compareLook(
     await Promise.all(sites.map((site) => site.close()));
   }
   return { pages: LOOK_PATHS.length * WIDTHS.length, differences };
-}
-
-/**
- * The last of three comparisons that all found a difference, or null once one found none. On a busy
- * machine Chromium now and then draws a rounded border a step of anti-aliasing otherwise (WS-1450),
- * which a fresh draw does not repeat; a change of the theme is there every time.
- */
-export async function differsEveryTime<T extends { differing: number }>(
-  compare: () => Promise<T>
-): Promise<T | null> {
-  let result = await compare();
-  for (let redraws = 2; redraws > 0 && result.differing !== 0; redraws -= 1) {
-    result = await compare();
-  }
-  return result.differing === 0 ? null : result;
 }
 
 async function draw(browser: Browser, url: string, width: number): Promise<Buffer> {

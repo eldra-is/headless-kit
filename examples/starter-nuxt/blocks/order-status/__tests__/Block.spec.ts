@@ -6,7 +6,8 @@ import { Button } from '@eldrajs/ui';
 import { ELDRA_KEY } from '@eldrajs/theme-vue';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
-import mock from '../mock.json';
+import inserted from '../mock.json';
+import preview from '../preview.json';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront, buildOrder } from '../../../app/storefront/demo';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
@@ -16,6 +17,9 @@ import type {
   StorefrontSource,
 } from '../../../app/storefront/types';
 import enUS from '../../../i18n/en-US.json';
+
+/** The block with the sample shop's texts, as its preview shows it. */
+const mock = { ...inserted, ...preview };
 
 /** Only the required fields (the freshly-inserted seed): every optional part (text, links,
  *  help links) is absent, exercising every "optional part renders nothing" branch at once. */

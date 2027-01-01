@@ -72,6 +72,7 @@ import {
 import type { SearchResultType } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
@@ -83,6 +84,7 @@ import { isInternalHref, searchQueryHref, SEARCH_PATH } from '../../app/utils/li
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import type { StorefrontCollectionSelector } from '../../app/storefront/types';
 import { toSearchBarResults } from './results';
 import PopularChips from './PopularChips.vue';
@@ -128,7 +130,7 @@ const locale = computed(() => toValue(injectedLocale));
 const variant = computed(() => data.value.variant ?? 'results-page');
 const isResultsPage = computed(() => variant.value === 'results-page');
 
-const placeholder = computed(() => (data.value.placeholder ?? '').trim() || undefined);
+const placeholder = computed(() => authorText(data.value.placeholder) || undefined);
 
 // --- result types (field order, defaulting to all three) -----------------------------------
 
@@ -145,7 +147,7 @@ function isTypeId(value: unknown): value is ResultTypeId {
 const configuredTypes = computed<TypeConfig[]>(() =>
   (data.value.types ?? [])
     .filter((item): item is { type: ResultTypeId; label?: string } => isTypeId(item.type))
-    .map((item) => ({ type: item.type, label: (item.label ?? '').trim() }))
+    .map((item) => ({ type: item.type, label: authorText(item.label) }))
 );
 const types = computed<TypeConfig[]>(() =>
   configuredTypes.value.length > 0 ? configuredTypes.value : DEFAULT_TYPES
@@ -164,9 +166,10 @@ function toResponseType(type: ResultTypeId): 'products' | 'articles' | 'pages' {
   return type === 'journal' ? 'articles' : type;
 }
 
-const resultTypesForBar = computed<SearchResultType[]>(() =>
-  types.value.map((config) => toResponseType(config.type))
-);
+const resultTypesForBar = computed<SearchResultType[]>(() => [
+  'collections',
+  ...types.value.map((config) => toResponseType(config.type)),
+]);
 
 const suggestionsPerGroup = computed(() => {
   const n = Number(data.value.suggestionsPerGroup);
@@ -175,13 +178,13 @@ const suggestionsPerGroup = computed(() => {
 
 // --- heading (results-page only) ------------------------------------------------------------
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 
 // --- popular searches --------------------------------------------------------------------------
 
 const popularSearches = computed(() =>
   (data.value.popularSearches ?? [])
-    .map((item) => (item.label ?? '').trim())
+    .map((item) => authorText(item.label))
     .filter((label) => label !== '')
 );
 const hasPopular = computed(() => popularSearches.value.length > 0);
@@ -282,6 +285,7 @@ const isLoading = computed(() => response.value === null && searchResult.loading
 /** The store's currency and the page's locale, for the suggestion prices below and the
  *  `<ProductCard>`s the no-results state renders (`money.minor`). */
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
 const cardCurrencies = useProductCardCurrencies();
@@ -303,6 +307,7 @@ const productCards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 
@@ -314,6 +319,10 @@ function countFor(type: ResultTypeId): number {
   return current.pages.length;
 }
 
+/** The categories whose name matches, as links above the results; the count is of the results alone. */
+const foundCategories = computed(() =>
+  (response.value?.categories ?? []).map(({ title, href }) => ({ label: title, href }))
+);
 const totalCount = computed(() => response.value?.total ?? 0);
 const hasAnswer = computed(() => !isLoading.value && response.value !== null);
 const showResults = computed(() => hasAnswer.value && totalCount.value > 0);
@@ -323,7 +332,13 @@ const showResults = computed(() => hasAnswer.value && totalCount.value > 0);
  * arrives in, and the one baked into the prerendered HTML a static host serves — headed itself
  * "No results for “”" and offered spelling advice for a word nobody typed.
  */
-const showNoResults = computed(() => hasAnswer.value && hasQuery.value && totalCount.value === 0);
+const showNoResults = computed(
+  () =>
+    hasAnswer.value &&
+    hasQuery.value &&
+    totalCount.value === 0 &&
+    foundCategories.value.length === 0
+);
 /** Nothing asked yet: the heading and the field, with the popular searches under them as the one
  *  thing a shopper can act on. The results page's own resting state, not a variant of it. */
 const showIdle = computed(() => isResultsPage.value && !hasQuery.value);
@@ -373,7 +388,7 @@ function viewAllText(config: TypeConfig): string {
 const suggestion = computed(() => response.value?.suggestion?.trim() || null);
 
 const noResultsCollectionHandle = computed(
-  () => (data.value.noResultsCollection ?? '').trim() || null
+  () => authorText(data.value.noResultsCollection) || null
 );
 /** This block names its collection by handle — it is a theme-authored fallback
  *  list, not a merchant's pick — so the selector `collectionProducts` takes is
@@ -395,6 +410,7 @@ const noResultsProducts = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 const hasNoResultsProducts = computed(() => noResultsProducts.value.length > 0);
@@ -444,6 +460,7 @@ const headingClass =
             :result-types="resultTypesForBar"
             :pill="false"
             :autofocus="isResultsPage"
+            :messages="{ searchCollections: t('search.categories') }"
           />
         </div>
 
@@ -456,12 +473,20 @@ const headingClass =
 
         <!-- The count line answers a query; with none asked there is nothing to count. -->
         <p
-          v-if="isResultsPage && hasQuery && !showNoResults"
+          v-if="isResultsPage && hasQuery && !showNoResults && (isLoading || totalCount > 0)"
           role="status"
           class="text-body-sm text-muted"
         >
           {{ summaryText }}
         </p>
+
+        <PopularChips
+          v-if="isResultsPage && hasQuery && foundCategories.length > 0"
+          :heading="t('search.categories')"
+          :items="foundCategories"
+          :link-as="resultsLinkAs"
+          :glass="false"
+        />
 
         <!-- Idle: nothing asked yet. The popular searches are the one thing to act on. -->
         <PopularChips

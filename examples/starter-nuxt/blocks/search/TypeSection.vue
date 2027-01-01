@@ -10,12 +10,14 @@
 import { computed, type Component } from 'vue';
 import { ContentCard, Link, ProductCard } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
+import { useFormatDate } from '../../app/composables/useRegionalFormat';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { isInternalHref, safeHref } from '../../app/utils/links';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import { useStorefront } from '../../app/composables/useStorefront';
 import type { StorefrontSearchProduct, StorefrontSearchResponse } from '../../app/storefront/types';
 
@@ -58,6 +60,8 @@ const props = defineProps<{
 const { t } = useI18n();
 const quickAdd = useQuickAdd();
 const money = useMoney();
+const factText = useFactText();
+const formatDate = useFormatDate();
 const shopperCurrency = useStorefront().currency.active;
 /** Every offered currency and the shopper's, for the cards (WS-1943). */
 const cardCurrencies = useProductCardCurrencies();
@@ -66,6 +70,7 @@ const productCards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
   })
 );
 
@@ -73,7 +78,9 @@ const productCards = computed(() =>
 const articleRows = computed(() =>
   props.articles.flatMap((article) => {
     const href = safeHref(article.href);
-    return href === null ? [] : [{ article, href, internal: isInternalHref(href) }];
+    if (href === null) return [];
+    const date = article.publishedAt ? formatDate(article.publishedAt) : '';
+    return [{ article, href, date, internal: isInternalHref(href) }];
   })
 );
 
@@ -139,7 +146,7 @@ const JOURNAL_GRID_CLASS = 'grid grid-cols-1 gap-6 @tablet:grid-cols-3 @tablet:g
         "
         ratio="3x2"
         :eyebrow="row.article.category"
-        :meta="row.article.readingTime"
+        :meta="row.article.readingTime || row.date"
         :heading-level="3"
       />
     </div>

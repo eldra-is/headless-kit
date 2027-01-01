@@ -302,6 +302,15 @@ function renderNode(
   );
 }
 
+/** Its blocks stand below each other at every width, so two sections on one ground can share a gap. */
+function isStacked(node: { type: string; layout: unknown }): boolean {
+  if (node.type !== 'flex') return false;
+  const direction = (node.layout as { direction?: unknown } | undefined)?.direction;
+  const values =
+    typeof direction === 'object' && direction !== null ? Object.values(direction) : [direction];
+  return values.every((value) => value === 'column');
+}
+
 function renderContainer(
   node: Extract<
     LayoutRenderNode | ReusableLayoutRenderNode | TemplateLayoutRenderNode,
@@ -318,6 +327,7 @@ function renderContainer(
       'data-eldra-hidden': hiddenBreakpoints(node.style),
       'data-eldra-reusable-placement': reusablePlacement(node),
       'data-eldra-layout-container': node.type,
+      'data-eldra-stacked': isStacked(node) ? '' : undefined,
     },
     children
   );

@@ -115,7 +115,14 @@ does not know; a member is added or taken away only with a new one.
 - **`categories`** has at least one, the first is the main one, and all are at the top level: their
   page is `/categories/<slug>`. `images` has at least one, the first is the one on the product card.
 - The order of every list is the order to show it in. `stock` may be 0.
-- Optional: `image` anywhere, a product's `brand`, a variant's `compareAtPrices`. The rest is always
+- **`descriptionDoc`** is a product's formatted description, a TipTap document for every locale, beside
+  `description`, which stays the plain text. Its nodes are `doc`, `paragraph`, `heading`, `text`,
+  `bulletList`, `orderedList`, `listItem`, `table`, `tableRow`, `tableHeader`, `tableCell` and
+  `hardBreak`, its marks `bold` and `italic`, and each document is at most 64 KB. A platform before
+  contract 6.65.0 shows `description`.
+- A site that sells nothing has empty `brands`, `categories`, `products` and `collections`, and
+  `images` holds the pictures of its pages.
+- Optional: `image` anywhere, a product's `brand` and `descriptionDoc`, a variant's `compareAtPrices`. The rest is always
   there. Every slug starts with `demo-` and every SKU with `DEMO-`.
 
 ### `demo/seeds.json`

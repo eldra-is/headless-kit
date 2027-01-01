@@ -224,6 +224,8 @@ export const isIS: UiMessages = {
     `Þetta er of stutt (að minnsta kosti ${min} ${singular(min) ? 'stafur' : 'stafir'}).`,
   formTooLong: (max: number) =>
     `Þetta er of langt (í mesta lagi ${max} ${singular(max) ? 'stafur' : 'stafir'}).`,
+  formDateTooEarly: (date: string) => `Veldu ${date} eða seinni dag.`,
+  formDateBefore: (field: string) => `Veldu sama dag og í reitnum „${field}“ eða seinni dag.`,
   formRefused: 'Athugaðu svörin og reyndu aftur.',
   formRateLimited: 'Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.',
   formTooLarge: 'Þetta er meira en eyðublaðið tekur við. Styttu svörin og reyndu aftur.',

@@ -22,9 +22,6 @@ export const DEMO_STORE = {
   name: 'Northwind Goods',
   /** Who makes a product that says nothing of itself. */
   maker: "Northwind Goods' Portland studio",
-  /** In the store's currency: free shipping over the first, this much below it. */
-  freeShippingThreshold: 80,
-  flatShipping: 6,
   orderNumber: 'NW-10482',
   productHandle: 'merino-crew-sweater',
   collectionHandle: 'winter-knitwear',

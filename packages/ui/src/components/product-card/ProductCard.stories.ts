@@ -179,6 +179,11 @@ export const NoRating: Story = cardStory({ product: { ...SWEATER, rating: null }
 /** `showVendor`, on: the vendor line above the title. */
 export const WithVendor: Story = cardStory({ product: SWEATER, showVendor: true });
 
+/** `product.facts`: the short facts a shop shows on its cards. */
+export const Facts: Story = cardStory({
+  product: { ...SWEATER, facts: ['180 g', 'Merino wool', '30°'] },
+});
+
 /** A theme's own wording and order: the maker after the price (`vendorPlacement: 'below'`), a
  * plain row of up to five dots (`maxSwatches`), "Sale" in place of the percentage
  * (`saleBadgeLabel`), and quick add worded "Add" with its own accessible name (`quickAddLabel`,

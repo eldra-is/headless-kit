@@ -142,7 +142,7 @@ const TILE = 'group relative block w-full cursor-zoom-in overflow-hidden rounded
       v-model="lightboxOpen"
       v-model:index="current"
       :images="lightboxImages"
-      :aria-label="t('product.viewer', { title })"
+      :ariaLabel="t('product.viewer', { title })"
       thumbnails
       zoom
     />

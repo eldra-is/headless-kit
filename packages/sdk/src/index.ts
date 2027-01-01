@@ -1,4 +1,5 @@
 export {
+  cartItemRefusals,
   createEldraClient,
   DEFAULT_ELDRA_API_BASE_URL,
   EldraHttpError,
@@ -34,6 +35,10 @@ export type {
   EldraContractQuery,
   EldraContractResponse,
 } from './contract';
+export { openingNow, openingOn } from './locations';
+export { formDateMin, formEarliestDate, isIsoDate } from './formDates';
+export { formPrefill } from './formPrefill';
+export type { EldraFormPrefillField, EldraFormPrefillSource } from './formPrefill';
 export {
   captureCampaignAttribution,
   clearCampaignAttribution,
@@ -126,6 +131,14 @@ export type {
   EldraAccountProfileInput,
   EldraAccountUser,
   EldraAddCartItemInput,
+  EldraAddCartItemsInput,
+  EldraCartItemRefusal,
+  EldraFilterField,
+  EldraLocation,
+  EldraLocationOpening,
+  EldraOpeningHours,
+  EldraProductFact,
+  EldraProductRowOptions,
   EldraBrand,
   EldraCart,
   EldraCartClient,
@@ -223,6 +236,7 @@ export type {
   EldraFormActionKind,
   EldraFormDefinition,
   EldraFormField,
+  EldraFormFieldValidation,
   EldraFormFieldOption,
   EldraFormFieldType,
   EldraFormLocalized,

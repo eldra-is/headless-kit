@@ -56,6 +56,7 @@ import { Breadcrumb, Button, Container, EditorPlaceholder, Link, Section } from 
 import type { BreadcrumbItem } from '@eldrajs/ui';
 import { EldraRichText, type ImageFraming } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useI18n } from 'vue-i18n';
@@ -149,7 +150,7 @@ const categoryInfo = computed(() => categoryResult.data.value);
 
 const resolvedTitle = computed(
   () =>
-    (data.value.title ?? '').trim() ||
+    authorText(data.value.title) ||
     (categoryMode.value
       ? (categoryInfo.value?.title ?? '').trim()
       : (collectionInfo.value?.title ?? '').trim())
@@ -258,7 +259,7 @@ const countText = computed(() =>
 );
 
 // ---------------------------------------------------------------------------------------------
-// Image — field, then the collection's own image, then none (never an empty frame).
+// Image — field, then the collection's or the category's own image, then none (never an empty frame).
 // ---------------------------------------------------------------------------------------------
 
 interface ResolvedImage {
@@ -278,9 +279,9 @@ const resolvedImage = computed<ResolvedImage | null>(() => {
       fromField: true,
     };
   }
-  const collectionImage = collectionInfo.value?.image;
-  if (collectionImage) {
-    return { src: collectionImage.src, alt: collectionImage.alt, framing: null, fromField: false };
+  const own = categoryMode.value ? categoryInfo.value?.image : collectionInfo.value?.image;
+  if (own) {
+    return { src: own.src, alt: own.alt, framing: null, fromField: false };
   }
   return null;
 });

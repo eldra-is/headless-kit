@@ -25,7 +25,7 @@
  * all, which is also honest: there is no page to link to.
  */
 import { categoryHref } from '../utils/links';
-import type { StorefrontCategory, StorefrontCategoryRef } from './types';
+import type { StorefrontCategory, StorefrontCategoryRef, StorefrontMedia } from './types';
 
 /** One row of the store's category list. Loose, like every raw gateway shape this theme reads. */
 export interface CategoryRow {
@@ -34,6 +34,7 @@ export interface CategoryRow {
   title?: string;
   /** `null`/absent for a root. */
   parentId?: string | null;
+  image?: { url?: string; altText?: string; width?: number; height?: number } | null;
 }
 
 /** One category, as this theme needs it: always identified, always named, parent or root. */
@@ -42,6 +43,7 @@ export interface CategoryNode {
   slug: string;
   title: string;
   parentId: string | null;
+  image?: StorefrontMedia;
 }
 
 /**
@@ -98,7 +100,22 @@ export function buildCategoryIndex(rows: readonly CategoryRow[] | null | undefin
     if (typeof id !== 'string' || id === '') continue;
     if (typeof slug !== 'string' || slug === '') continue;
     if (typeof title !== 'string' || title === '') continue;
-    byId.set(id, { id, slug, title, parentId: row.parentId ?? null });
+    const { url, altText, width, height } = row.image ?? {};
+    byId.set(id, {
+      id,
+      slug,
+      title,
+      parentId: row.parentId ?? null,
+      ...(url
+        ? {
+            image: {
+              src: url,
+              alt: altText ?? title,
+              ...(width && height ? { width, height } : {}),
+            },
+          }
+        : {}),
+    });
     // First row wins a duplicate slug, the same way the whole-store slug→id lookup always behaved.
     if (!idBySlug.has(slug)) idBySlug.set(slug, id);
   }
@@ -268,9 +285,7 @@ export function placeCategory(index: CategoryIndex, path: string): StorefrontCat
   });
   return {
     id,
-    slug: node.slug,
-    title: node.title,
-    path,
+    ...refOf(node, path),
     ancestors,
     children: childrenOf(index, id).map((child) =>
       refOf(child, index.pathById.get(child.id) ?? '')
@@ -279,5 +294,14 @@ export function placeCategory(index: CategoryIndex, path: string): StorefrontCat
 }
 
 function refOf(node: CategoryNode, path: string): StorefrontCategoryRef {
-  return { slug: node.slug, title: node.title, path };
+  return { slug: node.slug, title: node.title, path, ...(node.image ? { image: node.image } : {}) };
+}
+
+/** Every category with a canonical path, placed, in the list's own order. */
+export function placedCategories(index: CategoryIndex): StorefrontCategory[] {
+  return [...index.byId.keys()].flatMap((id) => {
+    const path = index.pathById.get(id);
+    const placed = path === undefined ? null : placeCategory(index, path);
+    return placed === null ? [] : [placed];
+  });
 }

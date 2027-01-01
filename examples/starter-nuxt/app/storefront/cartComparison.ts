@@ -1,3 +1,4 @@
+import { platformHas } from './platformVersion';
 import type { StorefrontCartLine } from './types';
 
 /**
@@ -5,15 +6,9 @@ import type { StorefrontCartLine } from './types';
  * it (`keptAfterOrder`). **Delete this file** once every platform the theme is built against is at
  * 6.60.0: docs/starter-kit.md, "Removing the comparison", lists what goes with it.
  */
-const FIRST_CONTRACT_THAT_SAYS_SO = [6, 60];
-
 /** Whether a platform at this web contract version says `keptAfterOrder`, so its absence means no. */
 export function saysKeptAfterOrder(contractVersion: string | null | undefined): boolean {
-  const match = /^(\d+)\.(\d+)\.\d+/.exec(contractVersion ?? '');
-  if (match === null) return false;
-  const [major, minor] = [Number(match[1]), Number(match[2])];
-  const [firstMajor, firstMinor] = FIRST_CONTRACT_THAT_SAYS_SO as [number, number];
-  return major > firstMajor || (major === firstMajor && minor >= firstMinor);
+  return platformHas(contractVersion, 6, 60);
 }
 
 /** Where this browser keeps what the cart held when the shopper went to the checkout. */

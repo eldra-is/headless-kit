@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { bearer, createEldraClient, EldraHttpError } from '../index';
+import { bearer, cartItemRefusals, createEldraClient, EldraHttpError } from '../index';
 import type { EldraCart, EldraHttpRequest, EldraOrder, EldraPlatformConfig } from '../index';
 import { stubHttpClient } from './support';
 
@@ -533,6 +533,74 @@ describe('eldra sdk checkout', () => {
     await expect(script.client.checkout.url({ cartId: 'c' })).rejects.toThrow(
       /unusable checkout URL/
     );
+  });
+});
+
+describe('eldra sdk contract 6.65.0', () => {
+  it('adds several lines in one request', async () => {
+    const { client, requests } = recording({ id: 'cart-1' });
+    const items = [
+      { productId: 'p1', variantId: 'v1', quantity: 1 },
+      { productId: 'p2', variantId: 'v2', quantity: 3 },
+    ];
+    await client.cart.addItems({ cartId: 'cart-1', items });
+    expect(requests[0].method).toBe('POST');
+    expect(requests[0].url).toBe('https://api.example.test/api/shopping-cart/v1/cart/items/batch');
+    expect(await bodyOf(requests[0])).toEqual({ cartId: 'cart-1', items });
+  });
+
+  it('reads which lines were refused, and nothing of another error', () => {
+    const refusal = (errorId: string, errors: unknown) =>
+      new EldraHttpError(new Response(null, { status: 409 }), { errorId, errors });
+    const line = {
+      index: 1,
+      productId: 'p2',
+      variantId: 'v2',
+      errorId: 'CART_INSUFFICIENT_STOCK',
+      limit: 2,
+    };
+    expect(cartItemRefusals(refusal('CART_ITEMS_NOT_ADDED', { items: [line, null, {}] }))).toEqual([
+      line,
+    ]);
+    expect(cartItemRefusals(refusal('CART_ITEMS_NOT_ADDED', {}))).toEqual([]);
+    expect(cartItemRefusals(refusal('CART_NOT_FOUND', { items: [line] }))).toEqual([]);
+    expect(cartItemRefusals(new Error('offline'))).toEqual([]);
+  });
+
+  it('asks a list for stock and for a number between bounds', async () => {
+    const { client, requests } = recording({ data: [] });
+    await client.catalog.listProducts({
+      stock: true,
+      extRange: ['specs.weight:..500', 'specs.size:1..'],
+    });
+    const { searchParams } = new URL(requests[0].url);
+    expect(searchParams.get('stock')).toBe('true');
+    expect(searchParams.getAll('extRange')).toEqual(['specs.weight:..500', 'specs.size:1..']);
+  });
+
+  it('reads the filter fields, the places and what every place has', async () => {
+    const field = { key: 'specs.weight', label: 'Weight', type: 'number' };
+    const fields = recording({ data: [field] });
+    expect(await fields.client.catalog.listFilterFields({ locale: 'is-IS' })).toEqual([field]);
+    expect(fields.requests[0].url).toBe(
+      'https://api.example.test/api/catalog/v1/filter-fields?locale=is-IS'
+    );
+
+    const places = recording({ locations: [{ id: 'l1' }] });
+    expect(await places.client.features.getLocations()).toEqual([{ id: 'l1' }]);
+    expect(places.requests[0].url).toBe(
+      'https://api.example.test/api/organization/v1/org-123/locations'
+    );
+    expect(await recording(null).client.features.getLocations()).toEqual([]);
+
+    const stock = recording();
+    await stock.client.inventory.availability([{ variantId: 'v' }], undefined, {
+      includeAllLocations: true,
+    });
+    expect(await bodyOf(stock.requests[0])).toEqual({
+      items: [{ variantId: 'v' }],
+      includeAllLocations: true,
+    });
   });
 });
 

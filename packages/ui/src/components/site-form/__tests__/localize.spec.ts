@@ -52,11 +52,18 @@ describe('localizeSiteForm', () => {
     expect(form.consentText).toBe('Ég vil fá fréttabréf.');
   });
 
-  it('refuses a field type it cannot draw', () => {
+  it('draws a field type it does not know as a text field', () => {
     const future = {
       ...raw,
-      fields: [{ ...raw.fields[0]!, type: 'date' as never }],
+      fields: [{ ...raw.fields[0]!, type: 'signature' as never }, raw.fields[0]!],
     };
-    expect(() => localizeSiteForm(future, 'is-IS')).toThrow(/unsupported field type "date"/);
+    const { fields } = localizeSiteForm(future, 'is-IS');
+    expect(fields[0]).toEqual({
+      id: raw.fields[0]!.id,
+      type: 'text',
+      required: raw.fields[0]!.required,
+      label: 'Efni',
+    });
+    expect(fields[1]?.type).toBe(raw.fields[0]!.type);
   });
 });

@@ -100,6 +100,8 @@ export const SHAPES: { readonly [K in FunctionMessageKey]: MessageShape } = {
   datePickerWeek: text('first', 'last'),
   formTooShort: counted('min'),
   formTooLong: counted('max'),
+  formDateTooEarly: text('date'),
+  formDateBefore: text('field'),
   ruleMin: counted('length'),
   ruleMax: counted('length'),
   ruleMinValue: text('min'),

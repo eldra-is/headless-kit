@@ -56,6 +56,7 @@ import { computed } from 'vue';
 import { Avatar, Carousel, Container, EditorPlaceholder, Link, Rating, Section } from '@eldrajs/ui';
 import type { ContainerWidth, SectionBackground } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -80,7 +81,7 @@ const sectionBackground = computed<SectionBackground>(
 const isInverted = computed(() => sectionBackground.value === 'primary');
 const containerWidth = computed<ContainerWidth>(() => (isSingleLarge.value ? 'content' : 'wide'));
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
@@ -100,7 +101,7 @@ const carouselAriaLabel = computed(() => heading.value || t('testimonials.carous
 
 /** `summary`/`linkLabel`/`linkHref` are not shown in `single-large` (spec's field table, both
  *  rows: "Not shown in single-large"). */
-const summary = computed(() => (isSingleLarge.value ? '' : (data.value.summary ?? '').trim()));
+const summary = computed(() => (isSingleLarge.value ? '' : authorText(data.value.summary)));
 const hasSummary = computed(() => summary.value !== '');
 
 const linkHref = computed(() => (isSingleLarge.value ? null : safeHref(data.value.linkHref)));
@@ -125,7 +126,7 @@ interface TestimonialItem {
 }
 
 function isItemEmpty(item: TestimonialItem): boolean {
-  return (item.quote ?? '').trim() === '' && (item.name ?? '').trim() === '';
+  return authorText(item.quote) === '' && authorText(item.name) === '';
 }
 
 const allItems = computed<TestimonialItem[]>(() => data.value.items ?? []);

@@ -179,12 +179,14 @@ export function liveMoneyAttributes(input: LiveMoneyInput): Record<string, strin
 export const LIVE_LIST_ATTRIBUTE = 'data-eldra-live-list';
 /** The longest list a router asks the edge about; a longer read is not marked. */
 export const LIVE_LIST_MAX_LENGTH = 2048;
-/** Parameters that say nothing about a list's price range: its page, the facets switch, the currency it is asked in. */
+/** Parameters that say nothing about a list's price range: its page, the facets switch, the currency it is asked in
+ * and whether its rows say what is in stock. */
 const LIST_PARAMETERS_IGNORED: ReadonlySet<string> = new Set([
   'page',
   'pageSize',
   'facets',
   'currency',
+  'stock',
 ]);
 
 /**

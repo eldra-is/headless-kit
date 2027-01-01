@@ -53,6 +53,50 @@ describe('selectPublishedPages', () => {
     expect(list({ where: { section: 'weather' } }).total).toBe(0);
   });
 
+  it('leaves out the values it is told to, and keeps a page that has none', () => {
+    const pages = [...PAGES, page('plain', '2025-01-01T00:00:00Z', [block('article', {})])];
+    const { items } = selectPublishedPages(
+      pages,
+      { block: 'article', whereNot: { section: ['sport', 'weather'] } },
+      { themeId: 'news' }
+    );
+    expect(items.map(({ path }) => path)).toEqual(['/new', '/plain']);
+  });
+
+  it('lists only pages with a picture in a field', () => {
+    const image = { assetId: 'a', url: 'https://media.test/a' };
+    const pages = [
+      page('with', null, [block('article', { image })]),
+      page('among', null, [block('article', { image: [image] })]),
+      page('without', null, [block('article', { image: null })]),
+      page('gone', null, [block('article', { image: { assetId: 'b' } })]),
+    ];
+    const { items, total } = selectPublishedPages(pages, {
+      block: 'article',
+      withPicture: 'image',
+    });
+    expect(total).toBe(2);
+    expect(items.map(({ path }) => path)).toEqual(['/among', '/with']);
+  });
+
+  it("follows the merchant's own order, and lists the rest after it, newest first", () => {
+    const at = (slug: string, date: string, order?: unknown) =>
+      page(slug, date, [block('room', { order })]);
+    const pages = [
+      at('late', '2026-03-01T00:00:00Z'),
+      at('later', '2026-04-01T00:00:00Z', ''),
+      at('second', '2026-05-01T00:00:00Z', 2),
+      at('first', '2026-01-01T00:00:00Z', 0),
+      at('tie', '2026-06-01T00:00:00Z', 2),
+    ];
+    const { items } = selectPublishedPages(pages, { block: 'room', orderBy: 'order' });
+    expect(items.map(({ path }) => path)).toEqual(['/first', '/tie', '/second', '/later', '/late']);
+    expect(items[0]!.data).toEqual({ order: 0 });
+    expect(
+      selectPublishedPages(pages, { block: 'room', orderBy: 'order', fields: [] }).items[0]
+    ).toMatchObject({ path: '/first', data: {} });
+  });
+
   it('leaves out the page it stands on', () => {
     expect(list({ excludeCurrent: true }, { currentPath: '/new' }).total).toBe(2);
     expect(list({}, { currentPath: '/new' }).total).toBe(3);

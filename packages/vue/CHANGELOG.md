@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **`RichText` draws captions, credits and the name under a quote (WS-2672)**: a `figure` around an image that has one, a `cite` in the quote. A document without them is drawn as before.
 - `RichText`'s `resolvePrice` may answer `{ text, attrs }` (`@eldrajs/rich-text`'s `PriceText`, WS-1943): the text is written, and one marked `hidden` is left out with its paragraph.
 - `RichText` takes `resolvePrice` (WS-1474): a rich-text `price` node is written with it, and a paragraph holding one it cannot write is left out.
 - `EldraImage` uses the `width` and `height` the API gives an image (contract 4.14.0): the `srcset`

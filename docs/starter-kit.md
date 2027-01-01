@@ -668,8 +668,35 @@ default location answers), and fills `inventory` and `stock` from it: a publishe
 nothing on the shelf reads sold out rather than "In stock, ready to ship". The call fails soft — a
 store that tracks no stock, an answer about no variant, a service that is down all leave the page on
 the variant's published status, silently, because a shopper cannot act on "we could not reach
-inventory". Product **cards** stay on status: availability is per variant and a card carries none, so
-a grid would cost one detail read per tile.
+inventory". Product **cards** are sold out when the list says so: from web contract 6.65.0 every list
+is asked with `stock=true`, and a row whose `inStock` is `false` reads sold out. A row that does not
+say (an older platform, a stock read that failed) stays on the published status at build, and a
+refresh that does not say leaves the card as it is, so a failed read never calls a product sold out
+or back in stock. The version is the one the site was built against (`platformHas`,
+`app/storefront/platformVersion.ts`), so an older platform is never asked for what it lacks, and a
+site built before its platform moved on gets these with its next build.
+
+**What else a card knows.** From the same contract a row carries `variantIds`, so "+ Add" on a
+product with one variant adds it without reading the product first (the ids are refreshed with the prices once the page is open,
+and a version the platform says is no longer sold is looked up again before the visitor is told), and `facts`: the short facts the
+merchant marked for a card ("180 g", "Oak"), at most six. `toProductCard()` hands them to the card,
+written by `useFactText()` (`app/storefront/facts.ts`), which puts a number in the page's own format:
+"13,3 kg" on an Icelandic site.
+
+**Comparing products.** `useCompare()` keeps up to four products in the visitor's browser, all of one
+top category because their facts are the same ones, and says why when one is not taken.
+`compareRows()` (`app/storefront/compare.ts`) puts their facts side by side, and `compareHref()` is a
+link to send to someone. The starter draws no comparison; a theme that does brings the box, the bar
+and the page.
+
+**The shops.** `useStorefront().shops.list()` answers the places the merchant shows on the website,
+with their addresses, time zone and opening hours; `openingOn(hours, date)` and `openingNow(shop)`
+from `@eldrajs/sdk` read the hours, special days and nights past midnight included. `useShopStock(()
+=> variantId)` answers what each place has of a variant, read in the browser. The starter has no block
+that draws either: a theme for a shop with a counter does, and both are empty on a platform without
+them. `useStorefront().catalog.categories()` answers every category with its place in the tree and its
+picture, for a menu or a row of pictures; the collection header shows a category's picture on its own
+page when the author chose none.
 
 A batch is every result registered before it goes out, and there can be more than one:
 blocks are lazily imported components, so a block whose chunk arrives after the app has mounted
@@ -953,13 +980,14 @@ and the counts the panel draws its groups from — over the **whole collection**
 could reach. They are not `filter` tokens and never were: `filter` is the `field:op:value` vocabulary
 above, and a facet sent through it is a 400.
 
-| the block's filter        | the parameter                         | the conversion that matters                                                                                                                                |
-| ------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `price` (`"<min>-<max>"`) | `minPrice`, `maxPrice`                | whole **major** units in the URL, **minor** in the request — the store's own fraction digits, so ISK 50 is `50` and USD 50 is `5000`                       |
-| `category` (slugs)        | `categoryId` (repeatable, OR)         | the slug is resolved to a catalog id through `GET /catalog/v1/categories`, read once per storefront; a **parent** id matches its whole subtree server-side |
-| `option:<key>`            | `option=<key>:<value>` (repeatable)   | OR within a key, AND across keys — the panel's own semantics                                                                                               |
-| `availability`            | `availability=in_stock\|out_of_stock` | both boxes ticked is every product, so nothing is sent                                                                                                     |
-| `collection` (slugs)      | `collectionId` (repeatable, OR)       | only on the catalogue-wide list (`catalog.products`, the `/products` page); not expressible on a collection's own product list — see below                 |
+| the block's filter                                           | the parameter                                      | the conversion that matters                                                                                                                                                  |
+| ------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `price` (`"<min>-<max>"`)                                    | `minPrice`, `maxPrice`                             | whole **major** units in the URL, **minor** in the request — the store's own fraction digits, so ISK 50 is `50` and USD 50 is `5000`                                         |
+| `category` (slugs)                                           | `categoryId` (repeatable, OR)                      | the slug is resolved to a catalog id through `GET /catalog/v1/categories`, read once per storefront; a **parent** id matches its whole subtree server-side                   |
+| `option:<key>`                                               | `option=<key>:<value>` (repeatable)                | OR within a key, AND across keys — the panel's own semantics                                                                                                                 |
+| an `option:`, `toggle:` or `range:` of the store's own field | `ext=<key>:<value>`, `extRange=<key>:<min>..<max>` | the keys come from `GET /catalog/v1/filter-fields`, read once per storefront; an older platform has none. A range that is not two numbers in order is dropped, as a price is |
+| `availability`                                               | `availability=in_stock\|out_of_stock`              | both boxes ticked is every product, so nothing is sent                                                                                                                       |
+| `collection` (slugs)                                         | `collectionId` (repeatable, OR)                    | only on the catalogue-wide list (`catalog.products`, the `/products` page); not expressible on a collection's own product list — see below                                   |
 
 **A category page scopes that same catalogue-wide list.** `catalog.products` takes a `categoryPath`
 — the open category's canonical path — and sends that category's `categoryId`, which the platform
@@ -1274,6 +1302,12 @@ write and (in the drawer) a batched apply.
   is the package's own `FilterPanel` rule (`renderableFacets`), not something this block repeats.
   A distribution (`facets.price.histogram`, 24 equal buckets) draws the panel's own decorative
   histogram above the track when a storefront sends one; none does yet, so no histogram shows today.
+- **The store's own fields** (custom fields the merchant made filterable, web contract 6.65.0) come
+  with `options` too, keyed `<schema>.<field>`: a select field is one more option facet with its
+  labels, a yes/no field one more switch beside "In stock only", and a number field a range between
+  the catalogue's own bounds, its unit in the title ("Weight (kg)"). The URL has the key:
+  `?specs.material=oak&specs.weight=1.5..`. The platform counts a yes/no and a select field, never a
+  number field.
 - **`options` is one row for every variant option the store has** — the shipped seed, and what a
   merchant should leave alone. The storefront's facets answer one family per option key with its own
   name and values (`facets.options[]`), so the block builds a facet per key, in the facets' order,
@@ -1379,11 +1413,19 @@ see "Forms without a theme" in `sdk-reference.md`.
   `blocks/form/validate.ts` makes from the definition, checked on the trimmed value) shows under its
   field once the field is left and on submit, a `422` lands under the field it names (`apiErrors`),
   and focus moves to the first invalid control; messages about the form as a whole go in the
-  form's `role="alert"` summary. The honeypot field the definition names is rendered off-screen and
+  form's `role="alert"` summary. A `date` field is a `FieldDatePicker` bounded by the merchant's
+  earliest day and by the field it follows; help texts sit under their fields; a field marked to be
+  filled in starts on the address's query or the page's title and follows a link on the same page,
+  never over what the visitor typed; a field type the starter does not know is a text field. A date's
+  error shows an example as the page's language writes it, through `{date}` in `form.invalidDate`. The honeypot field the definition names is rendered off-screen and
   `inert`, and sent as `hp`; when the merchant turned on Cloudflare Turnstile the widget is rendered
   (`app/composables/useTurnstile.ts`) and its token sent — a site without it loads nothing
   third-party. Success replaces the form with a focused `role="status"` panel; a merchant-set
   redirect (checked with `safeHref`) sends the visitor on instead, outside the editor.
+- **The page a block stands on.** `useCurrentPage()` answers `{ title, path, search, publishedAt }`: the
+  name of the product, collection or entry shown, else the page's own title; the address without the
+  language's prefix; its query (`?room=sea`), which changes with a link on the same page; and when it was first published. `app/pages/[...slug].vue` provides it, a block
+  only injects it, and in a story or a test that provides none it is empty.
 - **The consent sentence.** A form that subscribes the visitor publishes `consentText`, a sentence
   per locale with the shop name already filled in; `localizeFormDefinition` resolves it to
   `StorefrontFormDefinition.consentText` (`''` otherwise). The `form` block shows it under the submit
@@ -1706,6 +1748,16 @@ the spec's exception) and links to `/cart` when none is. A refused add that name
 product block's own stock line to sold out, because the cart service has just proved it knows
 something the page's read did not.
 
+**Several lines at once** go through `cart.addMany(items)`, for a bundle or an order list: all of them
+or none, and the answer's `refused` names every line that stood in the way with its own reason. A
+platform older than web contract 6.65.0 has no such route, so the lines go one by one there, and what
+could be added stays: read `added` and `refused` rather than assuming either.
+
+**Codes and delivery in the summary.** The cart takes several discount codes and gift cards, each
+shown with what it takes and its own Remove, and says what is left to pay when a gift card pays a
+part. On an older platform it takes one discount code, as before. A delivery price is shown only when
+the cart carries one, because only the checkout knows the address.
+
 **Check out is the platform's page, and the theme configures nothing to reach it.** The base URL is
 the platform's own (`client.platform.config()`, read once per client by `@eldrajs/sdk`), so
 `app/storefront/gateway.ts` resolves `client.checkout.url({ cartId })` whenever a cart id is known —
@@ -1981,6 +2033,10 @@ keeps the product and drops the price; `ProductCardProduct.price` is required �
 without a price is not a product card — so `toProductCard()` renders no card, the same answer it
 already gives an unusable URL, and the results page counts the cards it can draw rather than the rows
 it was handed.
+
+**A search finds categories too.** The index answers them by name; the link is the category's place
+in the tree, read from the category list, so a category without a page is left out. They stand above
+the products and are not part of the count.
 
 Two fields the seed deliberately leaves absent: `popularSearches` and `noResultsCollection` are a
 merchant's answers, not a theme's. The page carries the fields, empty, so an author fills them in

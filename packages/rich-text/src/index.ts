@@ -1,6 +1,7 @@
 export type { RichTextDocument, RichTextMark, RichTextNode } from './types';
 
 export {
+  asideText,
   extractTipTapText,
   normalizeTipTapText,
   renderTipTapText,

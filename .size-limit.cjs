@@ -30,7 +30,9 @@ module.exports = [
     // `addFavourite`, `deleteFavourite`, `mergeCart`; WS-1913, WS-1912) take it to 6.12 kB.
     // The account's saved data (`dataEntries`, `createDataEntry`, `updateDataEntry`, `removeDataEntry`,
     // `dataConsentNotice`, `dataTypes`; WS-1954) takes it to 6.23 kB.
-    limit: '6.3 kB',
+    // Several lines at once, the filter fields and the shops (`cart.addItems`, `catalog.listFilterFields`,
+    // `features.getLocations`; WS-2671) take it to 6.32 kB.
+    limit: '6.4 kB',
   },
   {
     name: '@eldrajs/sdk — responsiveImage',
@@ -84,7 +86,9 @@ module.exports = [
     // (`toLanguageTag`; WS-1962) to 8.97 kB.
     // `createAddressLookup` and its readiness rules (WS-1933) take it to 9.43 kB.
     // The same saved-data calls (WS-1954) take it to 9.54 kB.
-    limit: '9.65 kB',
+    // The same calls with `cartItemRefusals`, the opening hours (`openingOn`, `openingNow`; WS-2671) and
+    // a form's dates and first answers (`formPrefill`, `formDateMin`; WS-2670) take it to 10.79 kB.
+    limit: '10.9 kB',
   },
   {
     name: '@eldrajs/rich-text — toHtml',
@@ -190,7 +194,8 @@ module.exports = [
     // the canvas (WS-1474: the overlay's chip surface, `price-tokens-inline`) takes it to 33.71 kB;
     // opening a written-out price on the first click, to 34.06 kB;
     // the read behind lists of published pages (WS-2665), to 34.71 kB.
-    limit: '35 kB',
+    // An article's structured data, and captions kept out of a text's positions (WS-2672), take it to 35.23 kB.
+    limit: '35.4 kB',
   },
   {
     name: '@eldrajs/theme-core — overlay runtime',
@@ -296,7 +301,9 @@ module.exports = [
     name: "@eldrajs/ui — everything, without vue or TablerIcon's lazy chunks",
     path: 'packages/ui/dist/index.js',
     ignore: ['vue', './tablerIconData-*'],
-    limit: '202 kB',
+    // A form's dates and first answers (WS-2670) and facts on a card (WS-2671) take it to 202.38 kB;
+    // a form that follows its address and says why it is refused (WS-2670) to 202.75 kB.
+    limit: '202.9 kB',
   },
   // A second, narrow budget alongside the "everything" one above: proves a consumer importing one
   // small, leaf component (no overlay stack, no floating-ui, no carousel/toast machinery) still
@@ -370,6 +377,7 @@ module.exports = [
     // `useEldraListingArrival` (WS-2020), with theme-core's mark reader, added 0.04 kB over that; 33.25 kB until
     // a template block that cannot be built was left out instead of blanking the page (WS-2597): 33.38 kB;
     // lists of pages (`usePublishedPages`, WS-2665) take it to 33.91 kB.
-    limit: '34.5 kB',
+    // Lists that leave out or follow the merchant, and captions (WS-2672), take it to 34.8 kB.
+    limit: '35 kB',
   },
 ];

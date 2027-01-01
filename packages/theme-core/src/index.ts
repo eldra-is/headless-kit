@@ -52,6 +52,7 @@ export {
   richTextText,
   RICH_TEXT_LEAF_TYPES,
   RICH_TEXT_MARK_ELEMENTS,
+  RICH_TEXT_ASIDE_ATTR,
   RICH_TEXT_PAD_ATTR,
   type RichTextDomPoint,
   type RichTextPositionNode,

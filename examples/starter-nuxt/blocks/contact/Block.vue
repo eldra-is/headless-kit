@@ -64,6 +64,7 @@ import {
   type FormValues,
 } from '@eldrajs/ui/vee-validate';
 import { EMAIL_RULES } from '../../app/utils/trimmedRule';
+import { authorText } from '../../app/utils/authorText';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useFormSpam } from '../../app/composables/useFormSpam';
@@ -103,14 +104,14 @@ const containerWidth = computed<ContainerWidth>(() => (isFormOnly.value ? 'narro
 /* Heading / intro                                                         */
 /* ---------------------------------------------------------------------- */
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const showHeadingHint = computed(() => isEditing.value && heading.value === '');
 /** Only in `form-only` (spec: "the h2 stays in the outline but is visually hidden"). */
 const hideHeadingVisually = computed(() => isFormOnly.value && (data.value.hideHeading ?? false));
 const headingClass =
   'font-heading @tablet:text-h2 text-[1.625rem] leading-[1.15] font-bold tracking-[-0.015em] text-balance';
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => isEditing.value && !hasIntro.value);
 
@@ -118,17 +119,17 @@ const showIntroHint = computed(() => isEditing.value && !hasIntro.value);
 /* Details column                                                          */
 /* ---------------------------------------------------------------------- */
 
-const address = computed(() => (data.value.address ?? '').trim());
+const address = computed(() => authorText(data.value.address));
 const hasAddress = computed(() => address.value !== '');
 
 const hours = computed(() =>
   (data.value.hours ?? []).filter(
-    (row) => (row.days ?? '').trim() !== '' || (row.time ?? '').trim() !== ''
+    (row) => authorText(row.days) !== '' || authorText(row.time) !== ''
   )
 );
 const hasHours = computed(() => hours.value.length > 0);
 
-const phone = computed(() => (data.value.phone ?? '').trim());
+const phone = computed(() => authorText(data.value.phone));
 const hasPhone = computed(() => phone.value !== '');
 /**
  * `safeHref` alone isn't enough to guard against an empty `tel:` destination: `new URL('tel:')`
@@ -143,7 +144,7 @@ const telHref = computed(() =>
   /\d/.test(strippedPhoneDigits.value) ? safeHref(`tel:${strippedPhoneDigits.value}`) : null
 );
 
-const email = computed(() => (data.value.email ?? '').trim());
+const email = computed(() => authorText(data.value.email));
 const hasEmail = computed(() => email.value !== '');
 const mailtoHref = computed(() => safeHref(`mailto:${email.value}`));
 
@@ -197,8 +198,8 @@ const trustedEmbedSrc = computed(() =>
 );
 const hasMapFrame = computed(() => hasMapImage.value || trustedEmbedSrc.value !== null);
 
-const mapNote = computed(() => (data.value.mapNote ?? '').trim());
-const mapLinkLabel = computed(() => (data.value.mapLinkLabel ?? '').trim());
+const mapNote = computed(() => authorText(data.value.mapNote));
+const mapLinkLabel = computed(() => authorText(data.value.mapLinkLabel));
 const mapLinkHref = computed(() => safeHref(data.value.mapLinkHref));
 const hasMapLink = computed(() => mapLinkLabel.value !== '' && mapLinkHref.value !== null);
 const mapLinkAs = computed(() =>
@@ -243,10 +244,10 @@ const hasForm = computed(() => !isDetailsOnly.value);
 /* Form                                                                    */
 /* ---------------------------------------------------------------------- */
 
-const formTitle = computed(() => data.value.formTitle || t('contact.formTitleDefault'));
+const formTitle = computed(() => authorText(data.value.formTitle) || t('contact.formTitleDefault'));
 const showOrderNumber = computed(() => data.value.showOrderNumber ?? false);
 const topics = computed(() =>
-  (data.value.topics ?? []).filter((item) => (item.label ?? '').trim() !== '')
+  (data.value.topics ?? []).filter((item) => authorText(item.label) !== '')
 );
 const hasTopics = computed(() => topics.value.length > 0);
 const topicOptions = computed<SelectOption[]>(() =>
@@ -379,7 +380,9 @@ async function onSendAnother(): Promise<void> {
 }
 
 /** The receipt never echoes what the visitor typed (no name, no address): it is shown to whoever is at the screen. */
-const successText = computed(() => data.value.successText || t('contact.successTextDefault'));
+const successText = computed(
+  () => authorText(data.value.successText) || t('contact.successTextDefault')
+);
 </script>
 
 <template>

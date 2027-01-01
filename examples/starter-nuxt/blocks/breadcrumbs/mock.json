@@ -1,6 +1,5 @@
 {
   "showHome": true,
-  "homeLabel": "Home",
   "trail": [
     { "label": "Knitwear", "href": "/collections/knitwear" },
     { "label": "Sweaters", "href": "/collections/mens-sweaters" }

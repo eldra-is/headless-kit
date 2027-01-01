@@ -101,3 +101,12 @@ export function renderTipTapText(
 ): TextRendererResult {
   return truncateTipTapText(extractTipTapText(content), options.wordCount, options.ellipsis);
 }
+
+const MAX_ASIDE_LENGTH = 300;
+
+/** A caption, a credit or the name under a quote as it is printed: one line of plain text, or `''`. */
+export function asideText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const line = value.replace(/\s+/g, ' ').trim();
+  return [...line].slice(0, MAX_ASIDE_LENGTH).join('');
+}

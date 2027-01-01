@@ -62,6 +62,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Container, EditorPlaceholder, Link, Section, VisuallyHidden } from '@eldrajs/ui';
 import type { SectionBackground } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -163,7 +164,7 @@ watch(
 );
 
 function hasTitle(item: TrustItem): boolean {
-  return (item.title ?? '').trim() !== '';
+  return authorText(item.title) !== '';
 }
 
 /** Live: only titled items render. Editing: every (capped) item renders, so an untitled one can
@@ -250,7 +251,7 @@ const itemClass = computed(() => {
 });
 
 const showPayments = computed(() => data.value.showPayments ?? true);
-const paymentsLabelText = computed(() => (data.value.paymentsLabel ?? '').trim());
+const paymentsLabelText = computed(() => authorText(data.value.paymentsLabel));
 const hasPaymentsLabel = computed(() => paymentsLabelText.value !== '');
 
 const DEFAULT_PAYMENT_BRANDS = ['visa', 'mastercard', 'paypal', 'apple-pay'];

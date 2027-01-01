@@ -64,6 +64,28 @@ function responsiveLayout() {
 }
 
 describe('EldraLayout', () => {
+  it('marks a container whose blocks stand below each other at every width', () => {
+    const stacked = (direction: unknown): boolean => {
+      const wrapper = mount(EldraLayout, {
+        props: {
+          layout: {
+            version: 1,
+            root: {
+              id: 'Root',
+              type: 'flex',
+              layout: { direction },
+              children: [{ id: 'Placed', type: 'block', entryId: heroId }],
+            },
+          },
+          blocks: [hero],
+        },
+      });
+      return wrapper.get('[data-eldra-layout-container]').attributes('data-eldra-stacked') === '';
+    };
+    expect(stacked({ normal: 'column' })).toBe(true);
+    expect(stacked({ normal: 'row', mobile: 'column' })).toBe(false);
+  });
+
   it('renders reactive entry-backed templates across sample changes without changing shared data', async () => {
     const shared = reactive({
       ...hero,
