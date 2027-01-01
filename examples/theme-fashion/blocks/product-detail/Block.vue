@@ -366,10 +366,7 @@ const SIZE = {
 @media (width > 1000px) {
   .details {
     position: sticky;
-    top: min(
-      var(--eldra-header-height, 0px),
-      calc(100dvh - var(--details, 1000rem))
-    );
+    top: min(var(--eldra-header-height, 0px), calc(100dvh - var(--details, 1000rem)));
   }
 }
 </style>
