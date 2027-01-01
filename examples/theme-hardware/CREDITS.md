@@ -17,4 +17,4 @@ Every picture is a real photograph from Wikimedia Commons whose page states CC0 
 | photos/garden                                                    | [Trowel.jpg](https://commons.wikimedia.org/wiki/File:Trowel.jpg)                                                                                                       | Neslihan Gunaydin              | CC0 1.0 | cropped                                           |
 | photos/home                                                      | [Living room (Unsplash).jpg](<https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg>)                                                                     | Jarosław Ceborski jarson       | CC0 1.0 | resized                                           |
 
-Fonts: Gabarito and Figtree, SIL Open Font License 1.1, from Google Fonts.
+Fonts: Gabarito and Figtree, SIL Open Font License 1.1, from Google Fonts. The licence of each is beside its files in `app/assets/fonts/`.
