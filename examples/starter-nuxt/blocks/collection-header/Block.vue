@@ -56,6 +56,7 @@ import { Breadcrumb, Button, Container, EditorPlaceholder, Link, Section } from 
 import type { BreadcrumbItem } from '@eldrajs/ui';
 import { EldraRichText, type ImageFraming } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useI18n } from 'vue-i18n';
@@ -149,7 +150,7 @@ const categoryInfo = computed(() => categoryResult.data.value);
 
 const resolvedTitle = computed(
   () =>
-    (data.value.title ?? '').trim() ||
+    authorText(data.value.title) ||
     (categoryMode.value
       ? (categoryInfo.value?.title ?? '').trim()
       : (collectionInfo.value?.title ?? '').trim())

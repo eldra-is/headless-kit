@@ -98,6 +98,7 @@ import {
   type BadgeTone,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useFormatDate } from '../../app/composables/useRegionalFormat';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
@@ -250,8 +251,8 @@ const panelTitle = computed(() => {
 const panelText = computed(() => {
   const o = order.value;
   if (!o) return '';
-  if (o.status === 'processing') return (data.value.processingText ?? '').trim();
-  if (o.status === 'delivered') return (data.value.deliveredText ?? '').trim();
+  if (o.status === 'processing') return authorText(data.value.processingText);
+  if (o.status === 'delivered') return authorText(data.value.deliveredText);
   return '';
 });
 const hasPanelText = computed(() => panelText.value !== '');
@@ -273,12 +274,12 @@ const alertIcon = computed(() =>
 type CtaKind = 'track' | 'return' | 'shopAgain' | null;
 
 const trackingHref = computed(() => safeHref(order.value?.trackingUrl));
-const returnLabel = computed(() => (data.value.returnLinkLabel ?? '').trim());
+const returnLabel = computed(() => authorText(data.value.returnLinkLabel));
 const returnHref = computed(() => safeHref(data.value.returnLinkHref));
 const returnLinkAs = computed(() =>
   returnHref.value !== null && isInternalHref(returnHref.value) ? EldraRouterLink : undefined
 );
-const shopAgainLabel = computed(() => (data.value.shopAgainLinkLabel ?? '').trim());
+const shopAgainLabel = computed(() => authorText(data.value.shopAgainLinkLabel));
 const shopAgainHref = computed(() => safeHref(data.value.shopAgainLinkHref));
 const shopAgainLinkAs = computed(() =>
   shopAgainHref.value !== null && isInternalHref(shopAgainHref.value) ? EldraRouterLink : undefined
@@ -464,7 +465,7 @@ interface HelpLinkView {
 const helpLinks = computed<HelpLinkView[]>(() =>
   (data.value.helpLinks ?? [])
     .map((item) => {
-      const label = (item.label ?? '').trim();
+      const label = authorText(item.label);
       const href = safeHref(item.href);
       return { label, href, icon: item.icon };
     })

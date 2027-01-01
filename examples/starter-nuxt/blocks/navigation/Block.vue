@@ -24,6 +24,7 @@ import type {
   UiMessages,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useWishlist } from '../../app/composables/useWishlist';
@@ -416,7 +417,7 @@ interface InfoEntry {
 }
 const infoItems = computed(() =>
   (data.value.infoItems ?? []).flatMap((item) => {
-    if ((item.text ?? '').trim() === '') return [];
+    if (authorText(item.text) === '') return [];
     const href = safeHref(item.href) ?? undefined;
     const entry: InfoEntry & { end: boolean } = {
       text: item.text,

@@ -66,6 +66,7 @@ import {
   type ContentCardPart,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useStorefront } from '../../app/composables/useStorefront';
@@ -86,11 +87,11 @@ const variant = computed(() => data.value.variant ?? 'grid');
 const isFeaturedFirst = computed(() => variant.value === 'featured-first');
 const isList = computed(() => variant.value === 'list');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => editing.value && !hasHeading.value);
 
-const viewAllLabel = computed(() => (data.value.viewAllLabel ?? '').trim());
+const viewAllLabel = computed(() => authorText(data.value.viewAllLabel));
 const viewAllHref = computed(() => safeHref(data.value.viewAllHref));
 const hasViewAllLink = computed(() => viewAllLabel.value !== '' && viewAllHref.value !== null);
 const viewAllLinkAs = computed(() =>
@@ -128,7 +129,7 @@ const showFilters = computed(() => Boolean(data.value.showFilters));
 const filters = computed(() =>
   (data.value.filters ?? [])
     .map((filter) => ({
-      label: (filter.label ?? '').trim(),
+      label: authorText(filter.label),
       href: safeHref(filter.href),
     }))
     .filter(
@@ -145,8 +146,8 @@ const hasFilters = computed(() => showFilters.value && filters.value.length > 0)
 
 const showExcerptField = computed(() => data.value.showExcerpt ?? true);
 
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim());
-const emptyText = computed(() => (data.value.emptyText ?? '').trim() || null);
+const emptyTitle = computed(() => authorText(data.value.emptyTitle));
+const emptyText = computed(() => authorText(data.value.emptyText) || null);
 const showEmptyState = computed(
   () => !editing.value && !hasPageItems.value && emptyTitle.value !== ''
 );
@@ -196,13 +197,13 @@ const cards = computed<CardView[]>(() =>
     const media = item.image;
     return {
       key: index,
-      title: (item.title ?? '').trim(),
-      dek: showExcerptField.value ? (item.dek ?? '').trim() || null : null,
+      title: authorText(item.title),
+      dek: showExcerptField.value ? authorText(item.dek) || null : null,
       href,
       linkAs: href !== null && isInternalHref(href) ? EldraRouterLink : undefined,
-      categoryLabel: (item.categoryLabel ?? '').trim() || null,
+      categoryLabel: authorText(item.categoryLabel) || null,
       publishedAt: item.publishedAt || null,
-      readingTime: (item.readingTime ?? '').trim() || null,
+      readingTime: authorText(item.readingTime) || null,
       image: media ? { src: media.url, alt: '', width: media.width, height: media.height } : null,
       featured: isFeaturedFirst.value && index === 0,
       kicker: [item.categoryLabel, item.readingTime].filter(

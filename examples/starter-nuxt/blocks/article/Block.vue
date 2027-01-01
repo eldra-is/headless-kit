@@ -36,6 +36,7 @@ import { computed, ref } from 'vue';
 import { Avatar, Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING, EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useFormatDate } from '../../app/composables/useRegionalFormat';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
@@ -55,13 +56,13 @@ const titleId = `article-title-${useUiId()}`;
  *  content locale: an Icelandic store's English page still prints an Icelandic date. */
 const formatRegionalDate = useFormatDate();
 
-const title = computed(() => (data.value.title ?? '').trim());
+const title = computed(() => authorText(data.value.title));
 const hasTitle = computed(() => title.value !== '');
 
-const dek = computed(() => (data.value.dek ?? '').trim());
+const dek = computed(() => authorText(data.value.dek));
 const hasDek = computed(() => dek.value !== '');
 
-const categoryLabel = computed(() => (data.value.categoryLabel ?? '').trim());
+const categoryLabel = computed(() => authorText(data.value.categoryLabel));
 const categoryHref = computed(() => safeHref(data.value.categoryHref));
 const hasCategory = computed(() => categoryLabel.value !== '' && categoryHref.value !== null);
 const categoryLinkAs = computed(() =>
@@ -80,7 +81,7 @@ const formattedDateLong = computed(() =>
 );
 const hasDate = computed(() => formattedDateShort.value !== null);
 
-const readingTime = computed(() => (data.value.readingTime ?? '').trim());
+const readingTime = computed(() => authorText(data.value.readingTime));
 const hasReadingTime = computed(() => readingTime.value !== '');
 
 const hasMetaLine = computed(() => hasCategory.value || hasDate.value || hasReadingTime.value);
@@ -89,7 +90,7 @@ const showMetaHint = computed(() => editing.value && !hasMetaLine.value);
 const coverImage = computed(() => data.value.coverImage ?? null);
 const hasCoverImage = computed(() => coverImage.value !== null);
 const coverFraming = computed(() => coverImage.value?.framing ?? DEFAULT_IMAGE_FRAMING);
-const coverCaption = computed(() => (data.value.coverCaption ?? '').trim());
+const coverCaption = computed(() => authorText(data.value.coverCaption));
 const showCoverHint = computed(() => editing.value && !hasCoverImage.value);
 
 const hasBody = computed(
@@ -97,12 +98,12 @@ const hasBody = computed(
 );
 const showBodyHint = computed(() => editing.value && !hasBody.value);
 
-const authorName = computed(() => (data.value.authorName ?? '').trim());
+const authorName = computed(() => authorText(data.value.authorName));
 const hasAuthorName = computed(() => authorName.value !== '');
-const authorRole = computed(() => (data.value.authorRole ?? '').trim());
-const authorBio = computed(() => (data.value.authorBio ?? '').trim());
+const authorRole = computed(() => authorText(data.value.authorRole));
+const authorBio = computed(() => authorText(data.value.authorBio));
 const authorAvatarUrl = computed(() => data.value.authorAvatar?.url);
-const authorLinkLabel = computed(() => (data.value.authorLinkLabel ?? '').trim());
+const authorLinkLabel = computed(() => authorText(data.value.authorLinkLabel));
 const authorLinkHref = computed(() => safeHref(data.value.authorLinkHref));
 const hasAuthorLink = computed(() => authorLinkLabel.value !== '' && authorLinkHref.value !== null);
 const authorLinkAs = computed(() =>

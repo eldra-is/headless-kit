@@ -92,6 +92,17 @@ function mountEditing(data: Record<string, unknown>) {
 }
 
 describe('breadcrumbs block', () => {
+  it("names the home page in the page's language when the author named none", () => {
+    const wrapper = mount(
+      Block,
+      mountOptions(
+        { entry: { id: 'e1', data: { ...mock, homeLabel: '' } } },
+        { locale: 'is-IS' }
+      )
+    );
+    expect(wrapper.find('a[href="/"]').text()).toBe('Heim');
+  });
+
   it('renders the mock content with no axe violations', async () => {
     const wrapper = mountBlock(mock);
     expect(wrapper.text()).toContain(mock.homeLabel);

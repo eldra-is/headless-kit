@@ -67,6 +67,7 @@ import {
   type FormValues,
 } from '@eldrajs/ui/vee-validate';
 import { EMAIL_RULES } from '../../app/utils/trimmedRule';
+import { authorText } from '../../app/utils/authorText';
 import { EldraRichText, useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -133,7 +134,7 @@ const instanceId = useUiId();
 /* ------------------------------------------------------------------------- */
 
 const handle = computed<string | null>(() => {
-  const chosen = (data.value.productHandle ?? '').trim();
+  const chosen = authorText(data.value.productHandle);
   if (chosen !== '') return chosen;
   return storefront.route.productHandle;
 });
@@ -243,7 +244,7 @@ function tabSpecs(tab: TabItem): TabSpec[] | null {
 }
 
 const sizeGuideHref = computed(() => safeHref(data.value.sizeGuideHref));
-const sizeGuideLabel = computed(() => data.value.sizeGuideLabel?.trim() || t('product.sizeGuide'));
+const sizeGuideLabel = computed(() => authorText(data.value.sizeGuideLabel) || t('product.sizeGuide'));
 const sizeGuideAs = computed(() =>
   sizeGuideHref.value !== null && isInternalHref(sizeGuideHref.value) ? EldraRouterLink : undefined
 );

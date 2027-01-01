@@ -33,7 +33,7 @@
  * attempt and validates again, so a corrected form, or the same one after a failure that marked no
  * field (every `form`-level message), always reaches the platform.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
   Button,
   Container,
@@ -52,6 +52,7 @@ import {
 } from '@eldrajs/ui/vee-validate';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useForms } from '../../app/composables/useForms';
@@ -86,10 +87,10 @@ const isInverted = computed(
   () => sectionBackground.value === 'primary' || sectionBackground.value === 'accent'
 );
 
-const formKey = computed(() => (data.value.formKey ?? '').trim());
-const heading = computed(() => (data.value.heading ?? '').trim());
-const text = computed(() => (data.value.text ?? '').trim());
-const buttonLabelText = computed(() => data.value.buttonLabel || t('form.submit'));
+const formKey = computed(() => authorText(data.value.formKey));
+const heading = computed(() => authorText(data.value.heading));
+const text = computed(() => authorText(data.value.text));
+const buttonLabelText = computed(() => authorText(data.value.buttonLabel) || t('form.submit'));
 const hasConsent = computed(
   () => Array.isArray(data.value.consent?.content) && data.value.consent.content.length > 0
 );
@@ -98,6 +99,14 @@ const showFormHint = computed(() => isEditing.value && formKey.value === '');
 
 const definition = forms.definition(formKey);
 const form = computed(() => definition.data.value);
+/** A browser reads again what the build could not, so until then a form with no answer is loading. */
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
+});
+const isLoading = computed(
+  () => definition.pending.value || (!mounted.value && form.value === null)
+);
 
 /** Spec "On primary / accent": text on the section switches to the contrast colour. */
 const contrastTextClass = computed<string | undefined>(() => {
@@ -374,7 +383,7 @@ async function onSendAnother(): Promise<void> {
 
 const successTitle = computed(
   () =>
-    data.value.successTitle ||
+    authorText(data.value.successTitle) ||
     (succeeded.value?.pending ? t('form.successTitlePending') : t('form.successTitle'))
 );
 </script>
@@ -412,7 +421,7 @@ const successTitle = computed(
           />
 
           <p
-            v-else-if="definition.pending.value"
+            v-else-if="isLoading"
             role="status"
             class="text-body-sm"
             :class="mutedToneClass"

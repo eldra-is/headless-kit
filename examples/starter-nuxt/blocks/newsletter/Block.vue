@@ -77,6 +77,7 @@ import {
 } from '@eldrajs/ui';
 import { FieldCheckbox, FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { EMAIL_RULES } from '../../app/utils/trimmedRule';
+import { authorText } from '../../app/utils/authorText';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
@@ -96,7 +97,7 @@ const { t } = useI18n();
 const isEditing = useEditing();
 const forms = useForms();
 
-const formKey = computed(() => (data.value.formKey ?? '').trim() || 'newsletter');
+const formKey = computed(() => authorText(data.value.formKey) || 'newsletter');
 const {
   honeypot,
   honeypotField,
@@ -124,9 +125,9 @@ const sectionBackground = computed<SectionBackground>(
 /* The split band's help panel                                             */
 /* ---------------------------------------------------------------------- */
 
-const helpHeading = computed(() => (isSplit.value ? (data.value.helpHeading ?? '').trim() : ''));
+const helpHeading = computed(() => (isSplit.value ? authorText(data.value.helpHeading) : ''));
 const hasHelp = computed(() => helpHeading.value !== '');
-const helpText = computed(() => (data.value.helpText ?? '').trim());
+const helpText = computed(() => authorText(data.value.helpText));
 const helpHeadingId = `newsletter-help-heading-${useUiId()}`;
 const contacts = computed(() =>
   (data.value.contacts ?? [])
@@ -134,8 +135,8 @@ const contacts = computed(() =>
       const href = safeHref(line.href);
       return {
         icon: line.icon || undefined,
-        label: (line.label ?? '').trim(),
-        note: (line.note ?? '').trim(),
+        label: authorText(line.label),
+        note: authorText(line.note),
         href,
         linkAs: href !== null && isInternalHref(href) ? EldraRouterLink : undefined,
       };
@@ -156,17 +157,17 @@ const copyGround = computed<SectionBackground>(() => {
 });
 const isInverted = computed(() => formGround.value === 'primary' || formGround.value === 'accent');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
-const text = computed(() => (data.value.text ?? '').trim());
-const fieldLabelText = computed(() => data.value.fieldLabel || t('newsletter.emailLabel'));
-const placeholderText = computed(() => data.value.placeholder || t('newsletter.emailPlaceholder'));
-const buttonLabelText = computed(() => data.value.buttonLabel || t('newsletter.subscribe'));
+const heading = computed(() => authorText(data.value.heading));
+const text = computed(() => authorText(data.value.text));
+const fieldLabelText = computed(() => authorText(data.value.fieldLabel) || t('newsletter.emailLabel'));
+const placeholderText = computed(() => authorText(data.value.placeholder) || t('newsletter.emailPlaceholder'));
+const buttonLabelText = computed(() => authorText(data.value.buttonLabel) || t('newsletter.subscribe'));
 const requireConsentCheckbox = computed(() => data.value.requireConsentCheckbox ?? false);
 const consentCheckboxLabelText = computed(
-  () => data.value.consentCheckboxLabel || t('newsletter.consentCheckboxLabel')
+  () => authorText(data.value.consentCheckboxLabel) || t('newsletter.consentCheckboxLabel')
 );
-const successTitleText = computed(() => data.value.successTitle || t('newsletter.successTitle'));
-const successTextValue = computed(() => (data.value.successText ?? '').trim());
+const successTitleText = computed(() => authorText(data.value.successTitle) || t('newsletter.successTitle'));
+const successTextValue = computed(() => authorText(data.value.successText));
 const hasConsent = computed(
   () => Array.isArray(data.value.consent?.content) && data.value.consent.content.length > 0
 );

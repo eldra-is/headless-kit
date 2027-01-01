@@ -52,6 +52,7 @@ import {
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { DEFAULT_IMAGE_FRAMING, type ImageFraming } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useI18n } from 'vue-i18n';
@@ -134,13 +135,13 @@ function entryTone(index: number): string {
   return AVATAR_TONES[index % AVATAR_TONES.length]!;
 }
 function entryInitial(entry: SplitContentEntry): string {
-  return Array.from((entry.title ?? '').trim())[0]?.toLocaleUpperCase() ?? '';
+  return Array.from(authorText(entry.title))[0]?.toLocaleUpperCase() ?? '';
 }
 /** The block's `list` belongs to the first row (a block-level field, so adding it never changed
  *  the stored shape of `rows`). */
 const entries = computed<SplitContentEntry[]>(() =>
   ((data.value.list ?? []) as SplitContentEntry[]).filter(
-    (entry) => (entry.title ?? '').trim() !== ''
+    (entry) => authorText(entry.title) !== ''
   )
 );
 function rowEntries(index: number): SplitContentEntry[] {

@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ref } from 'vue';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import { mountOptions } from '../../../test/support/mountBlock';
+import { hydrateBlock, hydrationWarnings, renderBlockHtml } from '../../../test/support/hydrate';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
 import type {
   StorefrontFormDefinition,
@@ -648,5 +650,21 @@ describe('form block', () => {
       const wrapper = await mountForm({ preset: 'default', formKey: '', heading: 'Hello' });
       expect(wrapper.find('form').exists()).toBe(false);
     });
+  });
+});
+
+describe('a form the build could not read', () => {
+  it('is loading on the server and in the first paint, so the page hydrates as it was written', async () => {
+    const storefront = (pending: boolean) => {
+      const base = createDemoStorefront();
+      const read = { data: ref(null), pending: ref(pending), error: ref(null), refresh: vi.fn() };
+      return { ...base, forms: { ...base.forms, definition: () => read } };
+    };
+    const entry = { id: 'f1', data: bare };
+    const html = await renderBlockHtml(Block, entry, { [STOREFRONT_KEY]: storefront(false) });
+    expect(html).toContain(enUS.form.loading);
+    const run = hydrateBlock(Block, entry, html, { [STOREFRONT_KEY]: storefront(true) });
+    expect(hydrationWarnings(run)).toEqual([]);
+    run.unmount();
   });
 });

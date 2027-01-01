@@ -40,6 +40,7 @@
 import { computed, nextTick } from 'vue';
 import { Button, Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useI18n } from 'vue-i18n';
@@ -61,7 +62,7 @@ const background = computed<'primary' | 'accent' | 'surface-strong'>(() => {
   return 'primary';
 });
 
-const message = computed(() => (data.value.message ?? '').trim());
+const message = computed(() => authorText(data.value.message));
 const hasMessage = computed(() => message.value !== '');
 /**
  * What the dismissal is keyed by. `message` is rendered exactly as it was

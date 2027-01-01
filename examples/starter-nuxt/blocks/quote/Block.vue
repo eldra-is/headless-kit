@@ -51,6 +51,7 @@ import {
 } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING, type ImageFraming } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -71,11 +72,11 @@ const isWithImage = computed(() => variant.value === 'with-image');
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 const containerWidth = computed<ContainerWidth>(() => (isWithImage.value ? 'content' : 'narrow'));
 
-const quoteText = computed(() => (data.value.quote ?? '').trim());
+const quoteText = computed(() => authorText(data.value.quote));
 const hasQuote = computed(() => quoteText.value !== '');
-const nameText = computed(() => (data.value.name ?? '').trim());
+const nameText = computed(() => authorText(data.value.name));
 const hasName = computed(() => nameText.value !== '');
-const roleText = computed(() => (data.value.role ?? '').trim());
+const roleText = computed(() => authorText(data.value.role));
 const hasRole = computed(() => roleText.value !== '');
 
 /** Live: the whole block — the `Section` root included — renders nothing without a quote (spec
@@ -94,7 +95,7 @@ const imageFraming = computed<ImageFraming>(() => image.value?.framing ?? DEFAUL
 const avatarSrc = computed(() => data.value.avatar?.url);
 
 const sourceHref = computed(() => safeHref(data.value.sourceLinkHref));
-const sourceLinkLabelText = computed(() => (data.value.sourceLinkLabel ?? '').trim());
+const sourceLinkLabelText = computed(() => authorText(data.value.sourceLinkLabel));
 /** Nothing to wrap without a role line to show (see the module doc comment's `sourceLink` note). */
 const hasSourceLink = computed(() => hasRole.value && sourceHref.value !== null);
 const sourceLinkAs = computed(() =>

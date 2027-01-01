@@ -33,6 +33,7 @@ import { computed } from 'vue';
 import { Container, EditorPlaceholder, LogoItem, Section } from '@eldrajs/ui';
 import type { ContainerWidth, ImageMedia, SectionBackground } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -51,7 +52,7 @@ const containerWidth = computed<ContainerWidth>(() => (isGrid.value ? 'content' 
 
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
@@ -69,7 +70,7 @@ interface LogoCloudItem {
 }
 
 function isItemEmpty(item: LogoCloudItem): boolean {
-  return (item.name ?? '').trim() === '';
+  return authorText(item.name) === '';
 }
 
 const allItems = computed<LogoCloudItem[]>(() => data.value.logos ?? []);

@@ -81,6 +81,7 @@ import {
 import { liveListAttributes } from '@eldrajs/sdk/live';
 import { useEldraLink, useEldraListingArrival } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useRevalidating } from '../../app/composables/useRevalidating';
@@ -492,7 +493,7 @@ const configuredSortOptions = computed<SelectOption[]>(() => {
     })
     .map((row) => ({
       value: row.option,
-      label: (row.label ?? '').trim() || SORT_LABEL[row.option]!,
+      label: authorText(row.label) || SORT_LABEL[row.option]!,
     }));
 });
 /**
@@ -1198,9 +1199,9 @@ const activeCount = computed(
  * value labels, not the chip labels — the sentence reads as prose, not as a list of facet titles.
  * `appliedFilters` already excludes the price range, same as this sentence always has.
  */
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim() || t('grid.noResultsTitle'));
+const emptyTitle = computed(() => authorText(data.value.emptyTitle) || t('grid.noResultsTitle'));
 const emptyText = computed(() => {
-  const own = (data.value.emptyText ?? '').trim();
+  const own = authorText(data.value.emptyText);
   const labels = appliedFilters(filterFacets.value, panelSelection.value).map(
     (filter) => filter.label
   );

@@ -1631,6 +1631,43 @@
   padding-top: 0;
 }
 
+/* The same on a site, where a layout draws each block in a box of its own (`[data-eldra-block]`).
+   A block with nothing to show leaves an empty box, and up to two of them are passed over. Not where
+   the blocks may stand side by side (a container without `data-eldra-stacked`), nor after a block
+   that some widths hide. */
+[data-eldra-block]:is(
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + :not(:has(> *)) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='none']) + :not(:has(> *)) + :not(:has(> *)) + *
+  ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
+  > [data-section-bg='none'],
+[data-eldra-block]:is(
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + :not(:has(> *)) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface']) + :not(:has(> *)) + :not(:has(> *)) + *
+  ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
+  > [data-section-bg='surface'],
+[data-eldra-block]:is(
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + :not(:has(> *)) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='surface-strong']) + :not(:has(> *)) + :not(:has(> *)) + *
+  ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
+  > [data-section-bg='surface-strong'],
+[data-eldra-block]:is(
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + :not(:has(> *)) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='primary']) + :not(:has(> *)) + :not(:has(> *)) + *
+  ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
+  > [data-section-bg='primary'],
+[data-eldra-block]:is(
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + :not(:has(> *)) + *,
+    [data-eldra-block]:not([data-eldra-hidden]):has(> [data-section-bg='accent']) + :not(:has(> *)) + :not(:has(> *)) + *
+  ):not([data-eldra-layout-container]:not([data-eldra-stacked]) > *)
+  > [data-section-bg='accent'] {
+  padding-top: 0;
+}
+
 /* --- Dialog ---------------------------------------------------------------------------------- */
 
 /* The title (spec "Dialog" → Sizes): "heading font, 1.25rem / 1.3, weight 600, letter-spacing

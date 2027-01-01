@@ -51,6 +51,7 @@ import {
 import type { SectionBackground } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useI18n } from 'vue-i18n';
@@ -75,14 +76,14 @@ const isSplit = computed(() => variant.value === 'split');
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 const isInverted = computed(() => sectionBackground.value === 'primary');
 
-const rawVideoUrl = computed(() => (data.value.videoUrl ?? '').trim());
+const rawVideoUrl = computed(() => authorText(data.value.videoUrl));
 const hasVideoUrl = computed(() => rawVideoUrl.value !== '');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => editing.value && !hasHeading.value);
 
-const videoTitle = computed(() => (data.value.videoTitle ?? '').trim());
+const videoTitle = computed(() => authorText(data.value.videoTitle));
 const hasVideoTitle = computed(() => videoTitle.value !== '');
 
 /** `aria-labelledby` follows whichever of the three heading branches actually renders — see the
@@ -92,24 +93,24 @@ const sectionLabelledBy = computed(() => {
   return undefined;
 });
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => editing.value && !hasIntro.value);
 const introToneClass = computed(() => (isInverted.value ? 'text-primary-contrast' : 'text-muted'));
 
-const durationText = computed(() => (data.value.duration ?? '').trim());
+const durationText = computed(() => authorText(data.value.duration));
 
 const poster = computed(() => data.value.poster ?? null);
 const hasPoster = computed(() => poster.value != null);
 const posterFraming = computed(() => poster.value?.framing ?? DEFAULT_IMAGE_FRAMING);
 
-const caption = computed(() => (data.value.caption ?? '').trim());
+const caption = computed(() => authorText(data.value.caption));
 const hasCaption = computed(() => caption.value !== '');
 const captionToneClass = computed(() =>
   isInverted.value ? 'text-primary-contrast' : 'text-muted'
 );
 
-const transcriptLabel = computed(() => (data.value.transcriptLabel ?? '').trim());
+const transcriptLabel = computed(() => authorText(data.value.transcriptLabel));
 const transcriptHref = computed(() => safeHref(data.value.transcriptHref));
 const hasTranscript = computed(() => transcriptLabel.value !== '' && transcriptHref.value !== null);
 const transcriptLinkAs = computed(() =>
@@ -118,7 +119,7 @@ const transcriptLinkAs = computed(() =>
     : undefined
 );
 
-const privacyNoteText = computed(() => data.value.privacyNote || t('video.privacyNoteDefault'));
+const privacyNoteText = computed(() => authorText(data.value.privacyNote) || t('video.privacyNoteDefault'));
 const privacyToneClass = computed(() =>
   isInverted.value ? 'text-primary-contrast' : 'text-muted'
 );

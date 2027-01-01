@@ -76,6 +76,7 @@ import {
 } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { EMAIL_RULES } from '../../app/utils/trimmedRule';
+import { authorText } from '../../app/utils/authorText';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
@@ -201,10 +202,12 @@ const paddingClass = computed(() => (variant.value === 'minimal' ? 'py-8' : 'pt-
 /* Store details                                                           */
 /* ---------------------------------------------------------------------- */
 
-const address = computed(() => (data.value.address ?? '').trim());
-const hours = computed(() => (data.value.hours ?? '').trim());
-const phone = computed(() => (data.value.phone ?? '').trim());
-const storeEmail = computed(() => (data.value.email ?? '').trim());
+const description = computed(() => authorText(data.value.description));
+const legalText = computed(() => authorText(data.value.legalText));
+const address = computed(() => authorText(data.value.address));
+const hours = computed(() => authorText(data.value.hours));
+const phone = computed(() => authorText(data.value.phone));
+const storeEmail = computed(() => authorText(data.value.email));
 /**
  * A `tel:` link only for a number with a digit in it — `safeHref` alone would let `tel:` with
  * nothing after it through, an inert link. Same rule as the contact block's.
@@ -357,7 +360,7 @@ const hasSelectors = computed(() => showLocale.value || showCurrencySelector.val
  * nothing to rule off.
  */
 const hasLegalRow = computed(
-  () => Boolean(data.value.legalText) || legalLinks.value.length > 0 || hasSelectors.value
+  () => legalText.value !== '' || legalLinks.value.length > 0 || hasSelectors.value
 );
 
 /**
@@ -499,8 +502,8 @@ async function onNewsletterSubmit(values: FormValues): Promise<void> {
             />
             <template v-else>{{ data.brandText }}</template>
           </Link>
-          <p v-if="data.description" :class="['mb-3 text-base leading-relaxed', tone.body]">
-            {{ data.description }}
+          <p v-if="description" :class="['mb-3 text-base leading-relaxed', tone.body]">
+            {{ description }}
           </p>
           <EditorPlaceholder
             v-else-if="editing"
@@ -746,7 +749,7 @@ async function onNewsletterSubmit(values: FormValues): Promise<void> {
         ]"
       >
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <p v-if="data.legalText">{{ data.legalText }}</p>
+          <p v-if="legalText">{{ legalText }}</p>
           <ul v-if="legalLinks.length > 0" class="flex flex-wrap gap-x-6 gap-y-2" role="list">
             <li v-for="(link, index) in legalLinks" :key="index">
               <Link

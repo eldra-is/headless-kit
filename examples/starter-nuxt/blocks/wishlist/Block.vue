@@ -47,6 +47,7 @@ import {
 } from '@eldrajs/ui';
 import { useEldraLink } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useRevalidating } from '../../app/composables/useRevalidating';
@@ -80,9 +81,9 @@ const HeartIcon: Component = iconComponent('heart');
 
 /** `.trim()` and `||`, never a template literal or a rewrite: a text field's value carries the
  *  invisible payload Studio's overlay makes the text editable by (`test/inlineEditable.spec.ts`). */
-const heading = computed(() => (data.value.heading ?? '').trim());
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim());
-const emptyText = computed(() => (data.value.emptyText ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
+const emptyTitle = computed(() => authorText(data.value.emptyTitle));
+const emptyText = computed(() => authorText(data.value.emptyText));
 
 /**
  * The empty state's one next step. The field is a `link`, so an author can point it at a collection,

@@ -40,6 +40,7 @@ import { computed } from 'vue';
 import { Container, EditorPlaceholder, Section } from '@eldrajs/ui';
 import type { SectionBackground } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -57,11 +58,11 @@ const isInverted = computed(
   () => sectionBackground.value === 'primary' || sectionBackground.value === 'accent'
 );
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => isEditing.value && !hasIntro.value);
 
@@ -71,7 +72,7 @@ interface StatsItem {
 }
 
 function isItemEmpty(item: StatsItem): boolean {
-  return (item.value ?? '').trim() === '' && (item.label ?? '').trim() === '';
+  return authorText(item.value) === '' && authorText(item.label) === '';
 }
 
 /** Live: only items with a value render (spec States → Empty). Editing: every item renders, so an
@@ -79,7 +80,7 @@ function isItemEmpty(item: StatsItem): boolean {
 const renderedItems = computed<StatsItem[]>(() => {
   const items = data.value.items ?? [];
   if (isEditing.value) return items;
-  return items.filter((item) => (item.value ?? '').trim() !== '');
+  return items.filter((item) => authorText(item.value) !== '');
 });
 
 /** Spec Layout: "a single item spans the full width." `col-span-full` (`grid-column: 1 / -1`)

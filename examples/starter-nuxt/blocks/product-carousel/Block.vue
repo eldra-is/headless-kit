@@ -70,6 +70,7 @@ import {
 } from '@eldrajs/ui';
 import type { CarouselPart, SectionBackground } from '@eldrajs/ui';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
+import { authorText } from '../../app/utils/authorText';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRevalidating } from '../../app/composables/useRevalidating';
@@ -112,7 +113,8 @@ const injectedLocale = inject(LOCALE_KEY, undefined);
 const currency = computed(() => toValue(injectedCurrency));
 const locale = computed(() => toValue(injectedLocale));
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
+const eyebrow = computed(() => authorText(data.value.eyebrow));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
@@ -152,8 +154,8 @@ const filterChips = computed(() =>
   isCollection.value && isGrid.value
     ? (data.value.filters ?? [])
         .map((chip) => ({
-          label: (chip.label ?? '').trim(),
-          category: (chip.category ?? '').trim(),
+          label: authorText(chip.label),
+          category: authorText(chip.category),
         }))
         .filter((chip) => chip.label !== '' && chip.category !== '')
         .slice(0, 6)
@@ -161,7 +163,7 @@ const filterChips = computed(() =>
 );
 const hasFilterChips = computed(() => filterChips.value.length > 0);
 const allFilterLabel = computed(
-  () => (data.value.allFilterLabel ?? '').trim() || t('productCarousel.allFilter')
+  () => authorText(data.value.allFilterLabel) || t('productCarousel.allFilter')
 );
 /** `null` is "All" — the prerendered state. */
 const activeCategory = ref<string | null>(null);
@@ -389,7 +391,7 @@ const viewAllHref = computed(() =>
 const hasViewAll = computed(
   () =>
     !isRecentlyViewed.value &&
-    (data.value.viewAllLabel ?? '').trim() !== '' &&
+    authorText(data.value.viewAllLabel) !== '' &&
     viewAllHref.value !== null
 );
 const viewAllLinkAs = computed(() =>
@@ -481,7 +483,7 @@ const showBlock = computed(() =>
       <template v-else-if="showCarousel && isGrid">
         <!-- The eyebrow sits above the row, so the chips and the link centre on the heading
              itself, not on the eyebrow and heading together. -->
-        <p v-if="data.eyebrow" class="text-overline text-accent mb-2">{{ data.eyebrow }}</p>
+        <p v-if="eyebrow" class="text-overline text-accent mb-2">{{ eyebrow }}</p>
         <div class="mb-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <h2 :id="headingId" :class="HEADING_CLASSES">{{ heading }}</h2>
           <ul
@@ -563,7 +565,7 @@ const showBlock = computed(() =>
         <template #header>
           <div class="flex flex-1 flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
-              <p v-if="data.eyebrow" class="text-overline text-accent mb-2">{{ data.eyebrow }}</p>
+              <p v-if="eyebrow" class="text-overline text-accent mb-2">{{ eyebrow }}</p>
               <h2 :id="headingId" :class="HEADING_CLASSES">
                 <!-- The heading itself is the "view all" link: its visible text stays the heading (so
                    the Section this `<h2>` labels keeps that exact name) and the link's own

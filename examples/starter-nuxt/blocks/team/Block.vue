@@ -47,6 +47,7 @@ import { computed } from 'vue';
 import { Button, Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import type { SectionBackground } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -64,11 +65,11 @@ const headingId = `team-heading-${useUiId()}`;
 
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 
 const linkHref = computed(() => safeHref(data.value.linkHref));
@@ -95,7 +96,7 @@ interface Person {
 }
 
 function isPersonEmpty(person: Person): boolean {
-  return (person.name ?? '').trim() === '' && (person.role ?? '').trim() === '';
+  return authorText(person.name) === '' && authorText(person.role) === '';
 }
 
 const allPeople = computed<Person[]>(() => data.value.people ?? []);
@@ -181,7 +182,7 @@ const displayPeople = computed<DisplayPerson[]>(() =>
 /** Spec "Team" → Keyboard & accessibility: "Photo alt defaults to 'Portrait of {name}' (the editor
  *  can override it)." An explicit, non-empty `altText` always wins. */
 function photoAlt(person: Person): string {
-  const altText = (person.photo?.altText ?? '').trim();
+  const altText = authorText(person.photo?.altText);
   return altText !== '' ? altText : t('team.portraitOf', { name: person.name ?? '' });
 }
 

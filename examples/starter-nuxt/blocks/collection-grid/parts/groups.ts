@@ -12,6 +12,7 @@
  * provable without mounting anything.
  */
 import { IN_STOCK, OUT_OF_STOCK } from '../../../app/storefront/facets';
+import { authorText } from '../../../app/utils/authorText';
 import type { CatalogFacetTerm, CatalogFacets } from '../../../app/storefront/types';
 import type {
   FilterFacet,
@@ -538,7 +539,7 @@ export function buildFilterFacets(
     const { source } = row;
     if (options.unfilterable.has(source) || seen.has(source)) continue;
     seen.add(source);
-    const label = (row.label ?? '').trim() || options.labelFor(source);
+    const label = authorText(row.label) || options.labelFor(source);
     const collapsed = row.collapsed === true;
 
     if (source === 'price') {

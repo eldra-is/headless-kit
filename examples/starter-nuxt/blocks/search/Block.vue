@@ -72,6 +72,7 @@ import {
 import type { SearchResultType } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
@@ -128,7 +129,7 @@ const locale = computed(() => toValue(injectedLocale));
 const variant = computed(() => data.value.variant ?? 'results-page');
 const isResultsPage = computed(() => variant.value === 'results-page');
 
-const placeholder = computed(() => (data.value.placeholder ?? '').trim() || undefined);
+const placeholder = computed(() => authorText(data.value.placeholder) || undefined);
 
 // --- result types (field order, defaulting to all three) -----------------------------------
 
@@ -145,7 +146,7 @@ function isTypeId(value: unknown): value is ResultTypeId {
 const configuredTypes = computed<TypeConfig[]>(() =>
   (data.value.types ?? [])
     .filter((item): item is { type: ResultTypeId; label?: string } => isTypeId(item.type))
-    .map((item) => ({ type: item.type, label: (item.label ?? '').trim() }))
+    .map((item) => ({ type: item.type, label: authorText(item.label) }))
 );
 const types = computed<TypeConfig[]>(() =>
   configuredTypes.value.length > 0 ? configuredTypes.value : DEFAULT_TYPES
@@ -175,13 +176,13 @@ const suggestionsPerGroup = computed(() => {
 
 // --- heading (results-page only) ------------------------------------------------------------
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 
 // --- popular searches --------------------------------------------------------------------------
 
 const popularSearches = computed(() =>
   (data.value.popularSearches ?? [])
-    .map((item) => (item.label ?? '').trim())
+    .map((item) => authorText(item.label))
     .filter((label) => label !== '')
 );
 const hasPopular = computed(() => popularSearches.value.length > 0);
@@ -373,7 +374,7 @@ function viewAllText(config: TypeConfig): string {
 const suggestion = computed(() => response.value?.suggestion?.trim() || null);
 
 const noResultsCollectionHandle = computed(
-  () => (data.value.noResultsCollection ?? '').trim() || null
+  () => authorText(data.value.noResultsCollection) || null
 );
 /** This block names its collection by handle — it is a theme-authored fallback
  *  list, not a merchant's pick — so the selector `collectionProducts` takes is
