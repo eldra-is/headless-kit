@@ -14,6 +14,7 @@ import { useProductCount } from '../../app/composables/useProductCount';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { SEARCH_PATH } from '../../app/utils/links';
+import { isOfShop } from '../../app/utils/shopLinks';
 import { opensMenu, type Department } from './parts/menu';
 import MenuDialog from './parts/MenuDialog.vue';
 import SearchDialog from './parts/SearchDialog.vue';
@@ -23,7 +24,9 @@ const MAX_UNDER = 7;
 const MAX_PICTURES = 2;
 const MAX_LINKS = 4;
 
-const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
+/** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
+const shop = computed(() => props.entry.shop !== false);
 const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
 const editing = useEditing();
@@ -49,6 +52,7 @@ const departments = computed<Department[]>(() =>
 );
 const more = computed(() =>
   themeLinks(data.value.menuLinks)
+    .filter(({ href }) => shop.value || !isOfShop(href))
     .filter(({ href }) => !account.signInUnavailable.value || !href.endsWith('/account'))
     .slice(0, MAX_LINKS)
 );
@@ -148,6 +152,7 @@ const ICON = 'relative size-11 text-inherit hover:bg-transparent';
         <template #leadingIcon><EldraIcon name="search" size="lg" /></template>
       </Button>
       <Button
+        v-if="shop"
         variant="ghost"
         icon-only
         href="/wishlist"
@@ -159,6 +164,7 @@ const ICON = 'relative size-11 text-inherit hover:bg-transparent';
         <template #leadingIcon><EldraIcon name="heart" size="lg" /></template>
       </Button>
       <Button
+        v-if="shop"
         variant="ghost"
         :type="hasDrawer ? 'button' : undefined"
         :href="hasDrawer ? undefined : '/cart'"

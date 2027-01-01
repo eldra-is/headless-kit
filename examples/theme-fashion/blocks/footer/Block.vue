@@ -12,17 +12,21 @@ import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
 import { languageName } from '../../app/utils/languageName';
 import NewsletterLine from './parts/NewsletterLine.vue';
+import { isOfShop } from '../../app/utils/shopLinks';
 import { longWord } from '../../app/utils/longWord';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
 
-const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
+const props = defineProps<{ entry: EldraBlockEntry<'footer'> & { shop?: boolean } }>();
 const { data } = useBlockData(props, 'footer');
 const { t, locale } = useI18n();
 const locales = useEldraLocale();
 const { currency } = useStorefront();
 const { themeLinks } = useThemeLinks();
+/** `NotFound.vue` says `false` of the shop on a site that sells nothing. */
+const linksOf = (links: Parameters<typeof themeLinks>[0]) =>
+  themeLinks(links).filter(({ href }) => props.entry.shop !== false || !isOfShop(href));
 
 const HEADINGS: MessageKey[] = ['footer.shop', 'footer.help', 'footer.contact'];
 const columns = computed(() =>
@@ -30,7 +34,7 @@ const columns = computed(() =>
     .slice(0, MAX_COLUMNS)
     .map((column, index) => ({
       heading: authorText(column.heading) || t(HEADINGS[index]!),
-      links: themeLinks(column.links).slice(0, MAX_LINKS),
+      links: linksOf(column.links).slice(0, MAX_LINKS),
     }))
     .filter(({ links }) => links.length > 0)
 );

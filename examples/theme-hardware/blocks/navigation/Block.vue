@@ -13,6 +13,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
+import { isOfShop } from '../../app/utils/shopLinks';
 import type { MenuDepartment } from './parts/departments';
 import HoursLine from './parts/HoursLine.vue';
 import MenuDrawer from './parts/MenuDrawer.vue';
@@ -25,7 +26,9 @@ const MAX_UNDER = 8;
 /** From this width the menu is a panel under the header; below it, a drawer. */
 const WIDE = '(width > 1100px)';
 
-const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
+/** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
+const shop = computed(() => props.entry.shop !== false);
 const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
 const editing = useEditing();
@@ -48,7 +51,9 @@ const departments = computed<MenuDepartment[]>(() =>
 );
 const links = computed(() => themeLinks(data.value.links).slice(0, MAX_LINKS));
 const more = computed(() => {
-  const own = themeLinks(data.value.moreLinks).slice(0, MAX_LINKS);
+  const own = themeLinks(data.value.moreLinks)
+    .filter(({ href }) => shop.value || !isOfShop(href))
+    .slice(0, MAX_LINKS);
   return own.length > 0 ? own : links.value;
 });
 const row = computed(() => [...links.value, ...departments.value.map(({ link }) => link)]);
@@ -115,7 +120,7 @@ const WORD = 'sr-only mid:not-sr-only';
         class="mid:order-none mid:ml-3 mid:w-auto mid:flex-1 order-5 w-full"
       />
       <Link
-        v-if="!account.signInUnavailable.value"
+        v-if="shop && !account.signInUnavailable.value"
         href="/account"
         :as="EldraRouterLink"
         :underline="false"
@@ -125,6 +130,7 @@ const WORD = 'sr-only mid:not-sr-only';
         <EldraIcon name="user" size="lg" /><span :class="WORD">{{ t('header.account') }}</span>
       </Link>
       <Button
+        v-if="shop"
         type="button"
         variant="ghost"
         :href="hasDrawer ? undefined : '/cart'"
@@ -183,7 +189,8 @@ const WORD = 'sr-only mid:not-sr-only';
       v-model="drawerOpen"
       :departments="departments"
       :more="more"
-      :account="!account.signInUnavailable.value"
+      :account="shop && !account.signInUnavailable.value"
+      :wishlist="shop"
     />
     <div
       v-if="panelOpen"

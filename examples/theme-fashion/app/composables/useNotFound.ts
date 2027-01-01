@@ -20,12 +20,14 @@ export function useIsNotFoundPath(path: () => string): ComputedRef<boolean> {
  * The not-found page in the language an address asks for, when the host answered with the first
  * language's file because it knows one `404.html` only. `null` when the page is in it already.
  */
-export function useNotFoundInLanguageOf(): (address: string) => string | null {
+export function useNotFoundInLanguageOf(baseURL = '/'): (address: string) => string | null {
   const locale = useEldraLocale();
   const first = (path: string) => path.split('/')[1];
+  const base = baseURL.replace(/\/+$/, '');
   return (address) => {
+    const path = address.startsWith(`${base}/`) ? address.slice(base.length) : address;
     const language = locale.supported.find(
-      (tag) => tag !== locale.defaultLocale && first(locale.switchPath(tag)) === first(address)
+      (tag) => tag !== locale.defaultLocale && first(locale.switchPath(tag)) === first(path)
     );
     return language === undefined || language === locale.active
       ? null

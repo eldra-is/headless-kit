@@ -12,7 +12,12 @@ import type { ThemeLink } from '../../../app/composables/useThemeLinks';
 import { languageName } from '../../../app/utils/languageName';
 import type { MenuDepartment } from './departments';
 
-const props = defineProps<{ departments: MenuDepartment[]; more: ThemeLink[]; account: boolean }>();
+const props = defineProps<{
+  departments: MenuDepartment[];
+  more: ThemeLink[];
+  account: boolean;
+  wishlist: boolean;
+}>();
 const open = defineModel<boolean>({ required: true });
 const { t } = useI18n();
 const locales = useEldraLocale();
@@ -112,7 +117,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
               t('pages.account')
             }}</Link>
           </li>
-          <li>
+          <li v-if="wishlist">
             <Link href="/wishlist" :as="EldraRouterLink" :class="LINE">{{
               t('pages.wishlist')
             }}</Link>

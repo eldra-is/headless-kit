@@ -13,6 +13,7 @@ import { useShopMenu } from '../../app/composables/useShopMenu';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
+import { isOfShop } from '../../app/utils/shopLinks';
 import type { MenuItem } from './parts/menu';
 import MenuDrawer from './parts/MenuDrawer.vue';
 import MenuPanel from './parts/MenuPanel.vue';
@@ -24,7 +25,9 @@ const MAX_LINKS = 4;
 /** Below this width the menu fills the screen. */
 const PHONE = '(width < 40rem)';
 
-const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
+/** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
+const shop = computed(() => props.entry.shop !== false);
 const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
 const editing = useEditing();
@@ -47,7 +50,11 @@ const items = computed<MenuItem[]>(() =>
 );
 const menu = useShopMenu();
 watch(items, (now) => (menu.value = now), { immediate: true });
-const more = computed(() => themeLinks(data.value.menuLinks).slice(0, MAX_LINKS));
+const more = computed(() =>
+  themeLinks(data.value.menuLinks)
+    .filter(({ href }) => shop.value || !isOfShop(href))
+    .slice(0, MAX_LINKS)
+);
 
 const panelOpen = ref(false);
 const drawerOpen = ref(false);
@@ -146,6 +153,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           ><EldraIcon name="map-pin" size="lg" />{{ t('pages.shops') }}</Link
         >
         <Link
+          v-if="shop"
           href="/wishlist"
           :as="EldraRouterLink"
           :class="TOOL"
@@ -154,7 +162,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           ><EldraIcon name="heart" size="lg" />{{ t('header.wishlist') }}</Link
         >
         <Link
-          v-if="!account.signInUnavailable.value"
+          v-if="shop && !account.signInUnavailable.value"
           href="/account"
           :as="EldraRouterLink"
           :class="TOOL"
@@ -163,6 +171,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           ><EldraIcon name="user" size="lg" />{{ t('header.account') }}</Link
         >
         <Button
+          v-if="shop"
           type="button"
           variant="ghost"
           :href="hasDrawer ? undefined : '/cart'"
