@@ -25,7 +25,6 @@
       "id": "product-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [],
         "fromProduct": true,
         "currentTitle": "Merino crew sweater",

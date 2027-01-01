@@ -102,7 +102,7 @@ describe('breadcrumbs block', () => {
 
   it('renders the mock content with no axe violations', async () => {
     const wrapper = mountBlock(mock);
-    expect(wrapper.text()).toContain(mock.homeLabel);
+    expect(wrapper.text()).toContain('Home');
     for (const level of mock.trail) expect(wrapper.text()).toContain(level.label);
     expect(wrapper.text()).toContain(mock.currentTitle);
     expect(await axe(wrapper.element)).toHaveNoViolations();

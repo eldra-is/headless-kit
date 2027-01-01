@@ -25,7 +25,6 @@
       "id": "article-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [
           {
             "label": "Journal",

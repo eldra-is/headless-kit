@@ -27,7 +27,6 @@
       "id": "search-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [],
         "currentTitle": "Search",
         "showCurrent": true,

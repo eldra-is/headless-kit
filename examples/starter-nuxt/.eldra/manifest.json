@@ -1360,7 +1360,6 @@
       ],
       "mock": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [
           {
             "label": "Knitwear",
@@ -2176,27 +2175,14 @@
         "variant": "split",
         "heading": "Get in touch",
         "hideHeading": false,
-        "intro": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person in Portland will answer.",
-        "address": "1420 SE Tannery Lane\nPortland, OR 97214\nUnited States",
-        "hours": [
-          {
-            "days": "Mon to Fri",
-            "time": "9:00 to 17:30"
-          },
-          {
-            "days": "Saturday",
-            "time": "10:00 to 16:00"
-          },
-          {
-            "days": "Sunday",
-            "time": "Closed"
-          }
-        ],
-        "phone": "+1 503 496 0214",
-        "email": "hello@northwind.example",
+        "intro": "Send us a message and a real person will answer.",
+        "address": "",
+        "hours": [],
+        "phone": "",
+        "email": "",
         "mapLinkLabel": "Open in maps",
         "mapLinkHref": "",
-        "mapNote": "Free parking on Tannery Lane",
+        "mapNote": "",
         "topics": [
           {
             "label": "An order I've placed"
@@ -2205,17 +2191,11 @@
             "label": "Returns and exchanges"
           },
           {
-            "label": "Wholesale and stockists"
-          },
-          {
-            "label": "Press"
-          },
-          {
             "label": "Something else"
           }
         ],
         "showOrderNumber": true,
-        "successText": "We reply within one business day, usually sooner."
+        "successText": "We will get back to you as soon as we can."
       },
       "previewImage": ".eldra/previews/contact.png"
     },
@@ -2501,11 +2481,11 @@
       "mock": {
         "variant": "one-column",
         "heading": "Questions, answered",
-        "intro": "Delivery, returns and looking after the things you buy from us.",
+        "intro": "Short answers to what we are asked most.",
         "exclusive": true,
         "items": [
           {
-            "question": "How long does delivery take?",
+            "question": "What does delivery cost?",
             "open": true,
             "answer": {
               "type": "doc",
@@ -2515,7 +2495,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "US orders leave our Portland studio within 2 business days and arrive 2 to 4 days later. Canadian and EU orders take 5 to 9 business days. Made-to-order knitwear ships in about 3 weeks, and the product page always says so."
+                      "text": "You see every way to get your order, and what each one costs, at the checkout before you pay."
                     }
                   ]
                 }
@@ -2523,7 +2503,7 @@
             }
           },
           {
-            "question": "Can I return something that isn't right?",
+            "question": "How do I know my order went through?",
             "answer": {
               "type": "doc",
               "content": [
@@ -2532,7 +2512,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Yes. You have 30 days to send back anything unused, in its original packaging. US returns are free with the prepaid label in your parcel. Seconds and personalised pieces can't be returned unless they arrive damaged."
+                      "text": "You get an email with your order number as soon as you have paid."
                     }
                   ]
                 }
@@ -2540,7 +2520,7 @@
             }
           },
           {
-            "question": "Why does my mug look different from the photo?",
+            "question": "Can I change or cancel my order?",
             "answer": {
               "type": "doc",
               "content": [
@@ -2549,73 +2529,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Every piece is glazed by hand and fired in small batches, so colour and speckle vary from kiln to kiln. We photograph a typical piece, and the card in your box tells you which batch yours came from."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "How should I wash wool and lambswool?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Air it more, wash it less. When it does need a wash, hand wash cool with a wool detergent, press out the water in a towel and dry flat away from the radiator."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "Are your ceramics dishwasher and microwave safe?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Our stoneware is dishwasher, microwave and oven safe up to 400°F. Pieces with a gold rim or raw clay base are hand wash only, which is noted on the product page."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "Do you offer gift wrapping?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Every order ships in recycled tissue and a plain kraft box. Add a handwritten card at checkout for "
-                    },
-                    {
-                      "type": "price",
-                      "attrs": {
-                        "id": "card",
-                        "amounts": {
-                          "EUR": 400,
-                          "ISK": 600,
-                          "USD": 400
-                        }
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": ", and we leave prices off the packing slip."
+                      "text": "Get in touch as soon as you can. We will help if your order has not been sent yet."
                     }
                   ]
                 }
@@ -2624,7 +2538,7 @@
           }
         ],
         "contactText": "Still wondering about something?",
-        "contactLinkLabel": "Ask our customer care team",
+        "contactLinkLabel": "Send us a message",
         "contactLinkHref": "",
         "sectionBackground": "none"
       },
@@ -3366,7 +3280,7 @@
         "preset": "default",
         "formKey": "contact",
         "heading": "Send us a message",
-        "text": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person will answer.",
+        "text": "We read every message and answer as soon as we can.",
         "buttonLabel": "Send message",
         "consent": {
           "type": "doc",
@@ -5143,33 +5057,17 @@
       "mock": {
         "variant": "default",
         "processingTitle": "We're packing your order",
-        "processingText": "Most orders leave our Portland studio within 2 business days. We'll email your tracking link as soon as it ships.",
+        "processingText": "We'll email your tracking link as soon as your order ships.",
         "shippedTitle": "On its way",
         "deliveredTitle": "Delivered on {date}",
-        "deliveredText": "Something not right? You have 30 days to start a return.",
+        "deliveredText": "Something not right? Get in touch and we'll help.",
         "delayedTitle": "Running a little late",
         "cancelledTitle": "This order was cancelled",
         "returnLinkLabel": "Start a return",
         "returnLinkHref": "",
         "shopAgainLinkLabel": "Shop again",
         "shopAgainLinkHref": "",
-        "helpLinks": [
-          {
-            "label": "Contact us",
-            "href": "/pages/contact",
-            "icon": "mail"
-          },
-          {
-            "label": "Start a return",
-            "href": "/pages/returns",
-            "icon": "arrow-back-up"
-          },
-          {
-            "label": "Shipping & delivery FAQ",
-            "href": "/pages/shipping",
-            "icon": "info-circle"
-          }
-        ]
+        "helpLinks": []
       },
       "previewImage": ".eldra/previews/order-status.png"
     },
@@ -6204,7 +6102,7 @@
         }
       ],
       "mock": {
-        "heading": "Made slowly, used daily",
+        "heading": "About us",
         "alignment": "left",
         "container": "content",
         "body": {
@@ -6215,104 +6113,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Northwind started in 2014 with one wheel in a Portland garage and a simple rule: make fewer things, and make them to last. Today a team of twelve designs every piece in Oregon and works with four family-run workshops across Europe."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "We never run seasonal sales. Instead we price fairly all year, and we repair what we sell."
-                }
-              ]
-            },
-            {
-              "type": "bulletList",
-              "content": [
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Free repairs on knitwear for the first two years"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Glaze batch and maker stamped on every ceramic piece"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Plastic-free packaging, from tissue to tape"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Read more about "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "/pages/makers"
-                      }
-                    }
-                  ],
-                  "text": "our makers"
-                },
-                {
-                  "type": "text",
-                  "text": " or "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "/pages/pricing"
-                      }
-                    }
-                  ],
-                  "text": "how we set our prices"
-                },
-                {
-                  "type": "text",
-                  "text": "."
+                  "text": "Write about your business here: who you are, what you do and what people can expect from you."
                 }
               ]
             }
@@ -8067,7 +7868,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "fromProduct": true,
             "showCurrent": true,
@@ -8232,7 +8032,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "showCurrent": true,
             "container": "wide"
@@ -8349,7 +8148,6 @@
           "apiId": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "fromProduct": false,
             "fromCategory": true,
@@ -8668,7 +8466,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "currentTitle": "Your cart",
             "showCurrent": true,
@@ -8709,7 +8506,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "currentTitle": "Your wishlist",
             "showCurrent": true,
@@ -8752,7 +8548,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "currentTitle": "Search",
             "showCurrent": true,
@@ -8792,7 +8587,6 @@
           "type": "breadcrumbs",
           "data": {
             "showHome": true,
-            "homeLabel": "Home",
             "trail": [],
             "currentTitle": "All products",
             "showCurrent": true,
@@ -9443,6 +9237,11 @@
         "form.invalidEmail": "Enter a full email address, like name{'@'}example.com",
         "form.invalidNumber": "Enter a number, like 12 or 3.5",
         "form.invalidUrl": "Enter a full web address, like https://example.com",
+        "form.invalidDate": "Enter a date, like 24.12.2027",
+        "form.dateTooEarly": "Choose {date} or a later day.",
+        "form.dateBefore": "Choose the same day as in “{field}” or a later one.",
+        "form.numberTooSmall": "Enter {min} or more.",
+        "form.numberTooLarge": "Enter {max} or less.",
         "form.tooShort": "Use at least {min} characters.",
         "form.tooLong": "Use at most {max} characters.",
         "form.invalidFormat": "Check the format of this answer.",
@@ -9656,6 +9455,7 @@
         "search.customersLove": "Customers love these",
         "search.popularHintLabel": "Add popular searches",
         "search.popularHintHelp": "Shown under the field and on the no-results page.",
+        "search.categories": "Categories",
         "cart.title": "Your cart",
         "cart.itemCountOne": "1 item",
         "cart.itemCountMany": "{count} items",
@@ -9676,7 +9476,7 @@
         "cart.added": "Added to cart",
         "cart.awayFromFree": "You're {amount} away from free shipping",
         "cart.freeUnlocked": "Free shipping unlocked",
-        "cart.discountCode": "Discount code",
+        "cart.discountCode": "Discount code or gift card",
         "cart.discountPlaceholder": "Enter code",
         "cart.apply": "Apply",
         "cart.applied": "Applied:",
@@ -9706,6 +9506,18 @@
         "cart.leftOutStock": "Not enough in stock: {items}.",
         "cart.leftOutCurrency": "Not sold in this cart's currency: {items}.",
         "cart.leftOutOther": "Could not be added: {items}.",
+        "cart.removeGiftCard": "Remove gift card ending in {last4}",
+        "cart.giftCard": "Gift card ending in {last4}",
+        "cart.amountDue": "Left to pay",
+        "cart.codeChangesNothing": "{code} changes nothing on this order.",
+        "cart.codeErrors.giftCardExhausted": "This gift card has no balance left.",
+        "cart.codeErrors.giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+        "cart.codeErrors.giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+        "cart.codeErrors.discountExhausted": "This discount code has been used up.",
+        "cart.codeErrors.discountAlreadyApplied": "This discount code is already in your cart.",
+        "cart.codeErrors.discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+        "cart.codeErrors.discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+        "cart.codeErrors.discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
         "wishlist.saved": "Saved to wishlist",
         "wishlist.removed": "Removed from wishlist",
         "wishlist.view": "View wishlist",
@@ -10265,6 +10077,11 @@
         "form.invalidEmail": "Sláðu inn fullt netfang, eins og nafn{'@'}example.is",
         "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
         "form.invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
+        "form.invalidDate": "Sláðu inn dagsetningu, t.d. 24.12.2027",
+        "form.dateTooEarly": "Veldu {date} eða seinni dag.",
+        "form.dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+        "form.numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+        "form.numberTooLarge": "Sláðu inn {max} eða lægri tölu.",
         "form.tooShort": "Notaðu að minnsta kosti {min} stafi.",
         "form.tooLong": "Notaðu í mesta lagi {max} stafi.",
         "form.invalidFormat": "Athugaðu snið svarsins.",
@@ -10478,6 +10295,7 @@
         "search.customersLove": "Viðskiptavinir elska þetta",
         "search.popularHintLabel": "Bættu við vinsælum leitum",
         "search.popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
+        "search.categories": "Vöruflokkar",
         "cart.title": "Karfan þín",
         "cart.itemCountOne": "1 vara",
         "cart.itemCountMany": "{count} vörur",
@@ -10498,7 +10316,7 @@
         "cart.added": "Sett í körfu",
         "cart.awayFromFree": "Þú ert {amount} frá fríri sendingu",
         "cart.freeUnlocked": "Frí sending tryggð",
-        "cart.discountCode": "Afsláttarkóði",
+        "cart.discountCode": "Afsláttarkóði eða gjafakort",
         "cart.discountPlaceholder": "Sláðu inn kóða",
         "cart.apply": "Virkja",
         "cart.applied": "Virkjað:",
@@ -10528,6 +10346,18 @@
         "cart.leftOutStock": "Ekki nóg til á lager: {items}.",
         "cart.leftOutCurrency": "Ekki til sölu í gjaldmiðli körfunnar: {items}.",
         "cart.leftOutOther": "Ekki hægt að bæta við: {items}.",
+        "cart.removeGiftCard": "Fjarlægja gjafakort sem endar á {last4}",
+        "cart.giftCard": "Gjafakort sem endar á {last4}",
+        "cart.amountDue": "Eftir að greiða",
+        "cart.codeChangesNothing": "{code} breytir engu í þessari körfu.",
+        "cart.codeErrors.giftCardExhausted": "Engin inneign er eftir á þessu gjafakorti.",
+        "cart.codeErrors.giftCardAlreadyApplied": "Þetta gjafakort er þegar í körfunni. Inneignin á því hefur verið uppfærð.",
+        "cart.codeErrors.giftCardUnavailable": "Ekki tókst að athuga gjafakortið í augnablikinu. Reyndu aftur eftir smástund.",
+        "cart.codeErrors.discountExhausted": "Þessi afsláttarkóði hefur þegar verið fullnýttur.",
+        "cart.codeErrors.discountAlreadyApplied": "Þessi afsláttarkóði er þegar í körfunni.",
+        "cart.codeErrors.discountNotCombinable": "Ekki er hægt að nota þennan kóða með {code}. Fjarlægðu {code} fyrst til að nota þennan.",
+        "cart.codeErrors.discountCodesLimitReached": "Þú getur notað allt að {limit} afsláttarkóða á einni pöntun.",
+        "cart.codeErrors.discountTooManyAttempts": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur.",
         "wishlist.saved": "Vistað á óskalista",
         "wishlist.removed": "Fjarlægt af óskalista",
         "wishlist.view": "Skoða óskalista",

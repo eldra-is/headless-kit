@@ -27,7 +27,6 @@
       "id": "wishlist-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [],
         "currentTitle": "Your wishlist",
         "showCurrent": true,

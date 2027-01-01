@@ -33,7 +33,7 @@
  * attempt and validates again, so a corrected form, or the same one after a failure that marked no
  * field (every `form`-level message), always reaches the platform.
  */
-import { formDateMin, formEarliestDate, formPrefill } from '@eldrajs/sdk';
+import { formDateMin, formEarliestDate, formPrefill } from '../../app/utils/fieldRules';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
   Button,

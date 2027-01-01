@@ -25,7 +25,6 @@
       "id": "collection-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [
           {
             "label": "Shop",

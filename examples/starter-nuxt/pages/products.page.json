@@ -27,7 +27,6 @@
       "id": "products-breadcrumbs",
       "data": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [],
         "currentTitle": "All products",
         "showCurrent": true,
