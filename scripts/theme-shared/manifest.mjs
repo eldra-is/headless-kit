@@ -64,6 +64,7 @@ export const EVERY = [
   'test/seededPages.spec.ts',
   'test/setup.ts',
   'test/support/axe.ts',
+  'test/support/deadLinks.ts',
   'test/support/dialog.ts',
   'test/support/i18nText.ts',
   'test/support/looks.ts',
