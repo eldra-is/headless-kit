@@ -1,9 +1,9 @@
 {
-  "ui": "@eldrajs/ui#src:16210a4c53850521f7e3e027aa8da5afa4048c2cc987be4e69e9ae169fc3ef05",
+  "ui": "@eldrajs/ui#src:397cf747041c156b1125efd22e852d214de3fe0a59e15eb4b28541709bc1be6f",
   "blocks": {
     "account-addresses": "78117cd7ae49e27d9c16efb694f45ce7453bb92fe1218c91c616ddf8cc957d08",
     "account-data": "1458e650f8c7ba47e9cbc08dd2d8ed2890845cb052580fea43a1b0595cf20a7d",
-    "account-order": "5df1b7f68845a14cd66e6b2dc20a7b68b3e98fb87f7d9a08a6fc069c0294f860",
+    "account-order": "ccc70547e867d8fb4e88a9f2ba5fdab5bc8e3be26bf999d2d78beadb98b7321a",
     "account-orders": "9b58d0607402c0dcccc023494afdfcdecf7c7e39086c780803ce06b5dd3a24ad",
     "account-profile": "f089b317ae53f82708c70dcf0926292c8f86b537dbcdad098fcebd08cd9f66fe",
     "account-sign-in": "51b2f786e4147a86c8104852fe0aaa2507454a8a009e59e86b45ac917ad27ce5",
