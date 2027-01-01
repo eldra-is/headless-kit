@@ -415,6 +415,15 @@ describe('createGatewayStorefront', () => {
                 // A price *range*: `mapProductListItem` marks it `from: true` ("From $24.00").
                 maxPrice: 3600,
                 totalVariants: 3,
+                options: [
+                  {
+                    id: 'opt-1',
+                    key: 'size',
+                    name: 'Size',
+                    kind: 'none',
+                    values: [{ id: 'ov-s', key: 's', name: 'Small' }],
+                  },
+                ],
               },
             ],
             meta: {},
@@ -458,6 +467,10 @@ describe('createGatewayStorefront', () => {
     // Availability rides along, which is what lets the suggestion list rank sold-out items last.
     expect(products.map((product) => product.available)).toEqual([true, false]);
     expect(products.map((product) => product.stock)).toEqual(['in', 'out']);
+
+    // A card that knows there is a choice sends the shopper to it, instead of adding the first variant.
+    expect(products.map((product) => product.variantCount)).toEqual([1, 3]);
+    expect(products.map((product) => product.firstOptionValues)).toEqual([undefined, ['Small']]);
 
     // And the thumbnail, which a search result carries no more of than it carries a price: without
     // it every product suggestion drew the "no image" placeholder beside its title.

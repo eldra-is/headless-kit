@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import Block from '../Block.vue';
@@ -48,5 +48,60 @@ describe('the shops', () => {
 
   it('draws nothing on a site without shops', () => {
     expect(mountShops({ variant: 'strip', items: [] }).text()).toBe('');
+  });
+
+  it.each(['strip', 'page'])('leaves the hours out of a %s when none are written', (variant) => {
+    const shops = mountShops({ variant, items: [{ name: 'Harbour', phone: '555 0100' }] });
+    expect(shops.text()).toContain('555 0100');
+    expect(shops.text()).not.toContain('Closed');
+    expect(shops.text()).not.toContain('Opening hours');
+  });
+});
+
+describe('special days', () => {
+  afterEach(() => void vi.useRealTimers());
+  const special = [
+    { date: '2026-12-24', hours: '10:00-14:00', name: 'Christmas Eve' },
+    { date: '2026-09-15', hours: '', name: 'Yesterday' },
+    { date: '2026-09-16', hours: '' },
+  ];
+  async function on(variant: string, specialDays: unknown[]) {
+    vi.useFakeTimers({ now: new Date('2026-09-16T12:00:00Z'), toFake: ['Date'] });
+    const open = { ...SHOP, hours: { ...SHOP.hours, wednesday: '08:00 - 18:00' } };
+    const shops = mountShops({ variant, items: [open], specialDays });
+    await flushPromises();
+    return shops;
+  }
+
+  it.each(['strip', 'page'])('are on a %s from today on, in their order', async (variant) => {
+    const shops = await on(variant, special);
+    expect(await axe(shops.element)).toHaveNoViolations();
+    const days = shops.get('section section');
+    expect(days.findAll('dt').map((day) => day.text())).toEqual([
+      'September 16',
+      'December 24, Christmas Eve',
+    ]);
+    expect(days.findAll('dd').map((time) => time.text())).toEqual(['Closed', '10:00 - 14:00']);
+  });
+
+  it('take the place of the usual hours of today', async () => {
+    const bold = (await on('page', special)).get('li dd.font-bold');
+    expect(bold.text()).toBe('Closed');
+  });
+
+  it('are told to search engines, a closed day as one without a length', async () => {
+    const page = await on('page', special);
+    const [store] = JSON.parse(page.get('script').element.textContent!)['@graph'];
+    expect(store.specialOpeningHoursSpecification).toMatchObject([
+      { validFrom: '2026-09-15', opens: '00:00', closes: '00:00' },
+      { validFrom: '2026-09-16', opens: '00:00', closes: '00:00' },
+      { validFrom: '2026-12-24', opens: '10:00', closes: '14:00' },
+    ]);
+  });
+
+  it('leave no trace when there are none', async () => {
+    const page = await on('page', []);
+    expect(page.find('section section').exists()).toBe(false);
+    expect(page.get('script').element.textContent).not.toContain('special');
   });
 });

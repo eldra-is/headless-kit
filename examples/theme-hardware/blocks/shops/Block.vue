@@ -8,8 +8,11 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { safeHref } from '../../app/utils/links';
+import { useSpecialDays } from '../../app/composables/useSpecialDays';
+import { hasHours } from '../../app/utils/openingHours';
 import ShopPanel from './parts/ShopPanel.vue';
 import ShopStripItem from './parts/ShopStripItem.vue';
+import SpecialDays from './parts/SpecialDays.vue';
 import { shopsJsonLd, type Shop } from './parts/shop';
 
 const MAX_SHOPS = 12;
@@ -30,14 +33,17 @@ const shops = computed<Shop[]>(() =>
     hours: shop.hours ?? {},
   }))
 );
+const special = useSpecialDays(() => data.value.specialDays);
 const isPage = computed(() => data.value.variant === 'page');
 const heading = computed(
   () =>
     data.value.heading ||
-    (shops.value.length === 1 && !isPage.value ? t('shops.hours') : t('shops.heading'))
+    (shops.value.length === 1 && !isPage.value && hasHours(shops.value[0]!.hours)
+      ? t('shops.hours')
+      : t('shops.heading'))
 );
 const JsonLd = () =>
-  h('script', { type: 'application/ld+json', innerHTML: shopsJsonLd(shops.value) });
+  h('script', { type: 'application/ld+json', innerHTML: shopsJsonLd(shops.value, special.value) });
 </script>
 
 <template>
@@ -51,6 +57,8 @@ const JsonLd = () =>
     <Container width="wide">
       <template v-if="isPage">
         <h1 :id="headingId" class="text-h1">{{ heading }}</h1>
+        <p v-if="editing" class="text-muted mt-4">{{ t('hours.specialHint') }}</p>
+        <SpecialDays :days="special" class="bg-surface-strong mt-9 -mb-7 rounded-lg px-6 py-5" />
         <ul class="mid:grid-cols-2 wide:grid-cols-3 mt-9 grid gap-2">
           <ShopPanel
             v-for="(shop, index) in shops"
@@ -58,6 +66,7 @@ const JsonLd = () =>
             :shop="shop"
             :index="index"
             :entry-id="entryId"
+            :special="special"
           />
         </ul>
         <JsonLd />
@@ -82,6 +91,11 @@ const JsonLd = () =>
           {{ heading }}
         </h2>
         <ShopStripItem v-for="(shop, index) in shops" :key="index" :shop="shop" />
+        <SpecialDays
+          short
+          :days="special"
+          class="mid:col-span-full border-border-strong border-t pt-6"
+        />
       </div>
     </Container>
   </Section>

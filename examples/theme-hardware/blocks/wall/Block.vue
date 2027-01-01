@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import { Button, Container, EditorPlaceholder, Section } from '@eldrajs/ui';
+import { stripStega } from '@eldrajs/theme-core/stega';
 import { useEldraLink } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
@@ -71,7 +72,8 @@ const mode = computed(() => {
 const heading = computed(() => data.value.heading || t('wall.heading'));
 const letters = computed(() =>
   Math.max(
-    ...authorText(heading.value)
+    ...stripStega(heading.value)
+      .trim()
       .split(/\s+/)
       .map(({ length }) => length)
   )

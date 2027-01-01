@@ -695,7 +695,9 @@
     "link": "Opnunartímar",
     "today": "(í dag)",
     "shut": "Lokað",
-    "invalid": "Skrifaðu opnunartímann svona: 08:00 - 18:00"
+    "invalid": "Skrifaðu opnunartímann svona: 08:00 - 18:00",
+    "special": "Breyttur opnunartími",
+    "specialHint": "Frídagar og aðrir dagar með breyttum opnunartíma fara í „Special days“ á þessari einingu. Hausinn og allir verslanalistar sýna þá."
   },
   "days": {
     "monday": "Mánudagur",
@@ -742,7 +744,7 @@
   },
   "tile": {
     "add": "Setja í körfu: {title}",
-    "choose": "Velja stærð: {title}",
+    "choose": "Velja útgáfu: {title}",
     "more": "+{count}"
   },
   "searchBar": {

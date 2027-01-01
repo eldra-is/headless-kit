@@ -162,6 +162,7 @@ const AMOUNT = { current: 'text-base font-normal' };
         v-else
         :key="round"
         layout="inline"
+        class="[&_div:has(>label)]:basis-32"
         :aria-label="t('cart.discountCode')"
         :submitting="applying"
         :summary="false"

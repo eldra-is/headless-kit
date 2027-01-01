@@ -63,7 +63,10 @@ export function usePurchase(product: () => StorefrontProduct | null) {
       .filter(({ values }) => values.length > 1)
   );
   const variant = computed(() => findVariant(variants.value, names.value, selection.value));
-  const variantId = computed(() => variant.value?.id ?? product()?.variantId ?? '');
+  // A combination the shop does not make has no id, and so no stock in any shop.
+  const variantId = computed(() =>
+    variants.value.length > 0 ? (variant.value?.id ?? '') : (product()?.variantId ?? '')
+  );
   const variantLabel = computed(() =>
     options.value
       .map(({ name, values }) => values.find(({ value }) => value === selection.value[name])?.label)

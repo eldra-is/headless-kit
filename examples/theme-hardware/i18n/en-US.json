@@ -695,7 +695,9 @@
     "link": "Opening hours",
     "today": "(today)",
     "shut": "Closed",
-    "invalid": "Write the hours like this: 08:00 - 18:00"
+    "invalid": "Write the hours like this: 08:00 - 18:00",
+    "special": "Changed opening hours",
+    "specialHint": "Public holidays and other days with different hours go in \"Special days\" of this block. The header and every list of shops show them."
   },
   "days": {
     "monday": "Monday",
@@ -742,7 +744,7 @@
   },
   "tile": {
     "add": "Add to cart: {title}",
-    "choose": "Choose a size: {title}",
+    "choose": "Choose a variant: {title}",
     "more": "+{count}"
   },
   "searchBar": {

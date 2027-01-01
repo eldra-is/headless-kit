@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Link, VisuallyHidden } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
-import { groupedDays } from '../../../app/utils/openingHours';
+import { groupedDays, hasHours } from '../../../app/utils/openingHours';
 import { telHref, type Shop } from './shop';
 
 const props = defineProps<{ shop: Shop }>();
@@ -20,7 +20,7 @@ const rows = computed(() =>
 <template>
   <div>
     <h3 class="font-heading text-xl font-bold">{{ shop.name }}</h3>
-    <dl class="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-0.5">
+    <dl v-if="hasHours(shop.hours)" class="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-0.5">
       <template v-for="row in rows" :key="row.days">
         <dt class="first-letter:uppercase">{{ row.days }}</dt>
         <dd>{{ row.hours }}</dd>

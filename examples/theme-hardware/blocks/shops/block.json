@@ -162,6 +162,53 @@
           }
         }
       }
+    },
+    {
+      "fieldId": "specialDays",
+      "name": "Special days",
+      "type": "list",
+      "helpText": "Public holidays and other days with different hours, for every shop. Write them once, on the Shops page: the header and the front page show them too.",
+      "metadata": {
+        "item": {
+          "fieldId": "specialDay",
+          "name": "Special day",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "date",
+                "name": "Date",
+                "type": "datetime",
+                "validators": {
+                  "required": true
+                },
+                "helpText": "The time does not matter."
+              },
+              {
+                "fieldId": "hours",
+                "name": "Opening hours",
+                "type": "string",
+                "validators": {
+                  "maxLength": 16
+                },
+                "helpText": "For example 10:00 - 14:00. Leave it empty when the shops are closed.",
+                "allowPrices": false
+              },
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 32
+                },
+                "helpText": "Optional, for example \"New Year's Day\".",
+                "allowPrices": false
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

@@ -3,13 +3,15 @@
  *  says only "Opening hours" until the browser knows what day it is. */
 import { computed } from 'vue';
 import { Link } from '@eldrajs/ui';
+import { stripStega } from '@eldrajs/theme-core/stega';
 import { usePublishedPages } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
+import { useSpecialDays } from '../../../app/composables/useSpecialDays';
 import { useToday } from '../../../app/composables/useToday';
 import { authorText } from '../../../app/utils/authorText';
-import { timesOf, writtenHours, type WeekHours } from '../../../app/utils/openingHours';
+import { hasHours, timesOf, writtenHours, type WeekHours } from '../../../app/utils/openingHours';
 
 const props = defineProps<{ shop?: string }>();
 const { t } = useI18n();
@@ -20,12 +22,17 @@ const { items: pages } = usePublishedPages<{
 
 const hours = computed(() => {
   const shops = pages.value.flatMap(({ data }) => data.items ?? []);
-  const wanted = authorText(props.shop);
-  return (shops.find(({ name }) => authorText(name) === wanted) ?? shops[0])?.hours;
+  const wanted = plain(props.shop);
+  return (shops.find(({ name }) => plain(name) === wanted) ?? shops[0])?.hours;
 });
+const plain = (name: string | undefined): string => stripStega(name ?? '').trim();
+const special = useSpecialDays();
 const line = computed(() => {
   if (today.value === null || hours.value === undefined) return t('hours.link');
-  const text = hours.value[today.value];
+  const { date, weekday } = today.value;
+  const other = special.value.find((day) => day.date === date);
+  if (other === undefined && !hasHours(hours.value)) return t('hours.link');
+  const text = other === undefined ? hours.value[weekday] : other.hours;
   if (authorText(text) === '') return t('hours.closed');
   return timesOf(text) === null ? t('hours.link') : t('hours.open', { hours: writtenHours(text) });
 });

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { encodeStega } from '@eldrajs/theme-core/stega';
+import { createStaticPublishedPages, PUBLISHED_PAGES_KEY } from '@eldrajs/theme-vue';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import Block from '../Block.vue';
@@ -108,6 +110,55 @@ describe('the opening hours of today', () => {
     const header = mountHeader(preview, locale);
     await flushPromises();
     expect(header.text()).toContain(line);
+  });
+});
+
+describe('the opening hours of a chosen shop', () => {
+  const HARBOUR = { name: 'Harbour', hours: { wednesday: '08:00 - 18:00' } };
+  const HILL = { name: 'Hill', hours: { wednesday: '09:00 - 17:00' } };
+  async function line(shops: Record<string, unknown>, hoursShop = ''): Promise<string> {
+    vi.useFakeTimers({ now: WEDNESDAY, toFake: ['Date'] });
+    const options = mountOptions({ entry: { id: 'header', data: { ...mock, hoursShop } } });
+    options.global.provide[PUBLISHED_PAGES_KEY] = createStaticPublishedPages([
+      {
+        id: 'shops',
+        publishedAt: '2026-09-01T09:00:00Z',
+        data: {
+          title: 'Shops',
+          slug: 'shops',
+          blocks: [{ id: 'shops', schemaApiId: 'shops', data: shops }],
+        },
+      },
+    ]);
+    const header = mount(Block, options);
+    await flushPromises();
+    return header.get('a[href="/shops"][class*="text-right"]').text();
+  }
+
+  it('finds the shop by its name, whatever the builder or the merchant left around it', async () => {
+    const name = encodeStega(' Hill ', {
+      entryId: 'header',
+      fieldPath: 'hoursShop',
+      locale: 'en-US',
+      kind: 'string',
+    });
+    expect(await line({ items: [HARBOUR, HILL] }, name)).toBe('Open today 09:00 - 17:00');
+  });
+
+  it('are those of a special day when it is today', async () => {
+    const on = (date: string, hours: string) => ({
+      items: [HARBOUR],
+      specialDays: [{ date, hours }],
+    });
+    expect(await line(on('2026-09-16', ''))).toBe('Closed today');
+    expect(await line(on('2026-09-16T00:00:00Z', '10:00 - 14:00'))).toBe(
+      'Open today 10:00 - 14:00'
+    );
+    expect(await line(on('2026-09-17', ''))).toBe('Open today 08:00 - 18:00');
+  });
+
+  it('say nothing of a shop that has not written any', async () => {
+    expect(await line({ items: [{ name: 'Harbour' }] })).toBe('Opening hours');
   });
 });
 

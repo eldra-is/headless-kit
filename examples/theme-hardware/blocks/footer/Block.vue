@@ -9,10 +9,10 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
+import { languageName } from '../../app/utils/languageName';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
-import { languageName } from '../../app/utils/languageName';
 
 const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
 const { data } = useBlockData(props, 'footer');

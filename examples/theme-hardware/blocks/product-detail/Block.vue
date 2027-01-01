@@ -17,13 +17,14 @@ import {
   Form,
   type FormValues,
 } from '@eldrajs/ui/vee-validate';
-import { currencyTextAttributes, liveSoldAttributes, liveStateAttributes } from '@eldrajs/sdk/live';
+import { liveStateAttributes } from '@eldrajs/sdk/live';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRevalidating } from '../../app/composables/useRevalidating';
+import { useSoldIn } from '../../app/composables/useSoldIn';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { useWishlist } from '../../app/composables/useWishlist';
@@ -78,25 +79,9 @@ const availableLive = computed(() =>
   })
 );
 
-// A shop that sells in several currencies has one built page for them all: a site router shows the price
-// or the line that says the product is not sold in the visitor's.
 const notSold = computed(() => product.value?.price.soldInCurrency === false);
-const marked = computed(() => currency.offered.value.length > 1);
-const soldLive = (when: boolean): Record<string, string> =>
-  marked.value
-    ? liveSoldAttributes({ kind: 'product', id: product.value?.productId ?? '', when })
-    : {};
 const notSoldText = (code: string): string => t('currency.notSoldInLong', { currency: code });
-const notSoldLive = computed(() =>
-  marked.value
-    ? {
-        ...soldLive(false),
-        ...currencyTextAttributes(
-          Object.fromEntries(currency.offered.value.map((code) => [code, notSoldText(code)]))
-        ),
-      }
-    : {}
-);
+const { marked, soldMarks, notSoldMarks } = useSoldIn(() => product.value?.productId, notSoldText);
 
 const optionPath = (index: number): string => `option${index}`;
 const start = computed<FormValues>(() => ({
@@ -155,7 +140,7 @@ const PRICE = {
               v-if="marked || notSold"
               class="mt-6"
               data-eldra-not-sold
-              v-bind="notSoldLive"
+              v-bind="notSoldMarks"
               :hidden="!notSold"
             >
               {{ notSoldText(currency.active.value ?? '') }}
@@ -163,7 +148,7 @@ const PRICE = {
             <div
               v-if="price && (marked || !notSold)"
               class="mt-6"
-              v-bind="soldLive(true)"
+              v-bind="soldMarks"
               :hidden="notSold"
             >
               <Price

@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { watch } from 'vue';
+import { encodeStega } from '@eldrajs/theme-core/stega';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
+import { createDemoStorefront } from '../../../app/storefront/demo';
+import { STOREFRONT_KEY } from '../../../app/storefront/types';
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import preview from '../preview.json';
@@ -50,4 +54,42 @@ describe('the wall', () => {
     const wall = await mountWall({ ...mock, heading: 'Everything in its place' });
     expect(wall.get('h1').attributes('style')).toContain('--letters: 10');
   });
+
+  it('counts the letters of a heading the builder has marked, not its marks', async () => {
+    const heading = encodeStega('Everything in its place', {
+      entryId: 'wall',
+      fieldPath: 'heading',
+      locale: 'en-US',
+      kind: 'string',
+    });
+    const wall = await mountWall({ ...mock, heading });
+    expect(wall.get('h1').attributes('style')).toContain('--letters: 10');
+  });
+
+  it.each([
+    preview,
+    { ...preview, items: preview.items.map((item) => ({ ...item, picture: null })) },
+  ])(
+    "says that a product is not sold in the shopper's currency instead of a price",
+    async (data) => {
+      const options = mountOptions({ entry: { id: 'wall', data } });
+      const storefront = createDemoStorefront();
+      const { byHandles } = storefront.catalog;
+      storefront.catalog.byHandles = (handles) => {
+        const result = byHandles(handles);
+        watch(
+          result.data,
+          (items) => items?.forEach(({ price }) => (price.soldInCurrency = false)),
+          { flush: 'sync' }
+        );
+        return result;
+      };
+      options.global.provide[STOREFRONT_KEY] = storefront;
+      const wall = mount(Block, options);
+      await flushPromises();
+      expect(wall.findAll('ul a')).toHaveLength(data.items.length);
+      expect(wall.findAll('[data-part="current"]')).toHaveLength(0);
+      expect(wall.get('ul a').text()).toContain('Not available in ISK');
+    }
+  );
 });

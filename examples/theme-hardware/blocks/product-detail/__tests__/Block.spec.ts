@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { watch } from 'vue';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront } from '../../../app/storefront/demo';
@@ -11,8 +12,11 @@ import StickyBuyBar from '../parts/StickyBuyBar.vue';
 
 const SHOVEL = 'snow-shovel';
 
-async function mountProduct(readStock?: ShopStockReader, locale = 'en-US') {
-  const storefront = createDemoStorefront();
+async function mountProduct(
+  readStock?: ShopStockReader,
+  locale = 'en-US',
+  storefront = createDemoStorefront()
+) {
   const options = mountOptions(
     { entry: { id: 'product', data: { productHandle: SHOVEL } } },
     { locale }
@@ -82,6 +86,36 @@ describe('what each shop has', () => {
   it('is shown for two shops or more', async () => {
     const { wrapper } = await mountProduct(async () => SHOPS);
     expect(wrapper.text()).toMatch(/Harbour.*4.*Hill/s);
+  });
+
+  it('is not asked for a combination the shop does not make', async () => {
+    const asked: string[] = [];
+    const storefront = createDemoStorefront();
+    const read = storefront.catalog.product;
+    storefront.catalog.product = (handle) => {
+      const result = read(handle);
+      watch(
+        result.data,
+        (product) => {
+          if (product?.variants && product.variants.length > 1) product.variants.length = 1;
+        },
+        { flush: 'sync' }
+      );
+      return result;
+    };
+    const { wrapper } = await mountProduct(
+      async (id) => {
+        asked.push(id);
+        return SHOPS;
+      },
+      'en-US',
+      storefront
+    );
+    expect(wrapper.text()).toContain('Harbour');
+    await wrapper.findAll('input[type="radio"]').at(-1)!.setValue(true);
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('Harbour');
+    expect(asked).toHaveLength(1);
   });
 
   it('is left out for one shop, and when it cannot be read', async () => {

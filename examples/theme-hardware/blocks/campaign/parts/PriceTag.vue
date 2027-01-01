@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
-import { Price } from '@eldrajs/ui';
+import TagPrice from '../../../app/components/TagPrice.vue';
 import type { ProductCardEntry } from '../../../app/storefront/toProductCard';
 
 defineProps<{ entry: ProductCardEntry; linkAs: Component }>();
@@ -16,21 +16,11 @@ defineProps<{ entry: ProductCardEntry; linkAs: Component }>();
       class="block text-[0.9375rem] font-medium decoration-2 underline-offset-4 group-hover:underline"
       >{{ entry.product.title }}</span
     >
-    <Price
-      :amount="entry.product.price.amount"
-      :compare-at="entry.product.price.compareAt"
-      :list-price="entry.product.price.listPrice"
-      :from="entry.product.price.from"
-      :currency="entry.currency"
-      :announce="false"
-      :live-id="entry.product.liveId"
-      :classes="{
-        current: [
-          'text-price leading-[1.2] text-[1.75rem]',
-          entry.product.price.compareAt ? 'text-accent' : 'text-text',
-        ].join(' '),
-        compareAt: 'sr-only',
-      }"
+    <TagPrice
+      :entry="entry"
+      :current="`text-price leading-[1.2] text-[1.75rem] ${
+        entry.product.price.compareAt ? 'text-accent' : 'text-text'
+      }`"
     />
   </component>
 </template>

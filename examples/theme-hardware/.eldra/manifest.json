@@ -2976,6 +2976,53 @@
               }
             }
           }
+        },
+        {
+          "fieldId": "specialDays",
+          "name": "Special days",
+          "type": "list",
+          "helpText": "Public holidays and other days with different hours, for every shop. Write them once, on the Shops page: the header and the front page show them too.",
+          "metadata": {
+            "item": {
+              "fieldId": "specialDay",
+              "name": "Special day",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "date",
+                    "name": "Date",
+                    "type": "datetime",
+                    "validators": {
+                      "required": true
+                    },
+                    "helpText": "The time does not matter."
+                  },
+                  {
+                    "fieldId": "hours",
+                    "name": "Opening hours",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 16
+                    },
+                    "helpText": "For example 10:00 - 14:00. Leave it empty when the shops are closed.",
+                    "allowPrices": false
+                  },
+                  {
+                    "fieldId": "name",
+                    "name": "Name",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 32
+                    },
+                    "helpText": "Optional, for example \"New Year's Day\".",
+                    "allowPrices": false
+                  }
+                ]
+              }
+            }
+          }
         }
       ],
       "mock": {
@@ -4829,6 +4876,8 @@
         "hours.today": "(today)",
         "hours.shut": "Closed",
         "hours.invalid": "Write the hours like this: 08:00 - 18:00",
+        "hours.special": "Changed opening hours",
+        "hours.specialHint": "Public holidays and other days with different hours go in \"Special days\" of this block. The header and every list of shops show them.",
         "days.monday": "Monday",
         "days.tuesday": "Tuesday",
         "days.wednesday": "Wednesday",
@@ -4861,7 +4910,7 @@
         "shops.hintLabel": "Add a shop",
         "shops.hintHelp": "Its name and opening hours are enough. The header shows the hours of today.",
         "tile.add": "Add to cart: {title}",
-        "tile.choose": "Choose a size: {title}",
+        "tile.choose": "Choose a variant: {title}",
         "tile.more": "+{count}",
         "searchBar.placeholder": "What are you looking for?",
         "searchBar.label": "Search products",
@@ -5507,6 +5556,8 @@
         "hours.today": "(í dag)",
         "hours.shut": "Lokað",
         "hours.invalid": "Skrifaðu opnunartímann svona: 08:00 - 18:00",
+        "hours.special": "Breyttur opnunartími",
+        "hours.specialHint": "Frídagar og aðrir dagar með breyttum opnunartíma fara í „Special days“ á þessari einingu. Hausinn og allir verslanalistar sýna þá.",
         "days.monday": "Mánudagur",
         "days.tuesday": "Þriðjudagur",
         "days.wednesday": "Miðvikudagur",
@@ -5539,7 +5590,7 @@
         "shops.hintLabel": "Bættu við verslun",
         "shops.hintHelp": "Nafn og opnunartími duga. Hausinn sýnir opnunartíma dagsins.",
         "tile.add": "Setja í körfu: {title}",
-        "tile.choose": "Velja stærð: {title}",
+        "tile.choose": "Velja útgáfu: {title}",
         "tile.more": "+{count}",
         "searchBar.placeholder": "Að hverju ertu að leita?",
         "searchBar.label": "Leita að vörum",

@@ -5,13 +5,26 @@ import EldraIcon from '../../../app/components/EldraIcon.vue';
 import UiImage from '../../../app/components/ui/UiImage.vue';
 import { useEditing } from '../../../app/composables/useEditing';
 import { useToday } from '../../../app/composables/useToday';
-import { timesOf, WEEKDAYS, writtenHours } from '../../../app/utils/openingHours';
+import {
+  hasHours,
+  timesOf,
+  WEEKDAYS,
+  writtenHours,
+  type SpecialDay,
+  type Weekday,
+} from '../../../app/utils/openingHours';
 import { telHref, type Shop } from './shop';
 
-defineProps<{ shop: Shop; index: number; entryId: string }>();
+const props = defineProps<{ shop: Shop; index: number; entryId: string; special: SpecialDay[] }>();
 const { t } = useI18n();
 const editing = useEditing();
 const today = useToday();
+/** Today has the hours of today, also when it is a holiday. */
+function textOf(day: Weekday): string | undefined {
+  const other =
+    day === today.value?.weekday && props.special.find(({ date }) => date === today.value?.date);
+  return other ? other.hours : props.shop.hours[day];
+}
 const ACTION = 'inline-flex min-h-11 items-center font-semibold underline-offset-4';
 const LABEL = { label: 'inline-flex items-center gap-2' };
 </script>
@@ -47,14 +60,16 @@ const LABEL = { label: 'inline-flex items-center gap-2' };
     </div>
     <div class="mid:px-7 mid:pb-7 flex grow flex-col px-6 pt-5 pb-6">
       <p v-if="shop.address" class="text-lg font-semibold">{{ shop.address }}</p>
-      <dl class="mt-4 mb-5 grid grid-cols-[auto_1fr] gap-x-5">
+      <dl v-if="hasHours(shop.hours)" class="mt-4 mb-5 grid grid-cols-[auto_1fr] gap-x-5">
         <template v-for="day in WEEKDAYS" :key="day">
-          <dt class="py-1.5" :class="day === today && 'font-bold'">
+          <dt class="py-1.5" :class="day === today?.weekday && 'font-bold'">
             {{ t(`days.${day}`)
-            }}<VisuallyHidden v-if="day === today">{{ ' ' }}{{ t('hours.today') }}</VisuallyHidden>
+            }}<VisuallyHidden v-if="day === today?.weekday"
+              >{{ ' ' }}{{ t('hours.today') }}</VisuallyHidden
+            >
           </dt>
-          <dd class="py-1.5 text-right" :class="day === today && 'font-bold'">
-            {{ writtenHours(shop.hours[day]) ?? t('hours.shut') }}
+          <dd class="py-1.5 text-right" :class="day === today?.weekday && 'font-bold'">
+            {{ writtenHours(textOf(day)) ?? t('hours.shut') }}
             <span
               v-if="editing && shop.hours[day] && timesOf(shop.hours[day]) === null"
               class="text-danger block text-sm"

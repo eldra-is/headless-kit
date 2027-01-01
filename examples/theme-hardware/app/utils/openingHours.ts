@@ -1,4 +1,5 @@
 import { stripStega } from '@eldrajs/theme-core/stega';
+import { calendarDayIn } from '../composables/useRegionalFormat';
 
 export const WEEKDAYS = [
   'monday',
@@ -43,8 +44,46 @@ export function groupedDays(
   return groups;
 }
 
+export const hasHours = (hours: WeekHours): boolean =>
+  WEEKDAYS.some((day) => writtenHours(hours[day]) !== null);
+
+/** One day with other hours than its weekday's, or closed when it has none. */
+export interface SpecialDay {
+  date: string;
+  hours: string;
+  name: string;
+}
+
+/** The special days that have a date, one for each date, in the order they come. */
+export function specialDays(
+  entries: ReadonlyArray<{ date?: string; hours?: string; name?: string }>,
+  timeZone: string | undefined
+): SpecialDay[] {
+  const byDate = new Map<string, SpecialDay>();
+  for (const { date, hours, name } of entries) {
+    const day = calendarDayIn(stripStega(date ?? '').trim(), timeZone).slice(0, 10);
+    if (Number.isNaN(Date.parse(`${day}T00:00:00Z`)) || byDate.has(day)) continue;
+    byDate.set(day, { date: day, hours: hours ?? '', name: name ?? '' });
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Which weekday it is where the shop is. */
 export function weekdayAt(date: Date, timeZone: string | undefined): Weekday {
   const name = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(date);
   return name.toLowerCase() as Weekday;
+}
+
+/** The date where the shop is, as `YYYY-MM-DD`. */
+export function dateAt(date: Date, timeZone: string | undefined): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const [year, month, day] = ['year', 'month', 'day'].map(
+    (type) => parts.find((part) => part.type === type)?.value
+  );
+  return `${year}-${month}-${day}`;
 }
