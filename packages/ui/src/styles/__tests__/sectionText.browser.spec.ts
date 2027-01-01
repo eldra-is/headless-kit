@@ -19,6 +19,17 @@ import Switch from '../../components/switch/Switch.vue';
 import { classCandidates, compileKitCss } from '../../test/kitCss';
 
 /** Every text of a form can be read on a coloured section, in the package's own colours. */
+/** What is read of the axe these tests put into the page: the package is a dependency of `vitest-axe`. */
+interface Axe {
+  run(
+    within: string,
+    options: { runOnly: string[] }
+  ): Promise<{
+    violations: Array<{
+      nodes: Array<{ html: string; target: unknown[]; any: Array<{ message: string }> }>;
+    }>;
+  }>;
+}
 const axe = readFileSync(
   createRequire(createRequire(import.meta.url).resolve('vitest-axe')).resolve('axe-core'),
   'utf8'
@@ -65,9 +76,9 @@ async function unreadable(background: 'primary' | 'accent', content: () => VNode
     await page.setContent(`<html lang="en"><style>${css}</style><main>${html}</main></html>`);
     await page.evaluate(axe);
     return await page.evaluate(async () => {
-      const { violations } = await (
-        globalThis as unknown as { axe: typeof import('axe-core') }
-      ).axe.run('main', { runOnly: ['color-contrast'] });
+      const { violations } = await (globalThis as unknown as { axe: Axe }).axe.run('main', {
+        runOnly: ['color-contrast'],
+      });
       return violations.flatMap(({ nodes }) =>
         nodes.map((node) => `${node.html.slice(0, 60)}: ${node.any[0]?.message}`)
       );

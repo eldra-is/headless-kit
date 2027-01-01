@@ -23,6 +23,17 @@ import { mountOptions } from './support/mountBlock';
  * ground its author may give it, and that what a control shows is in its name.
  */
 const assetsDir = `${join(import.meta.dirname, '../app/assets')}/`;
+/** What is read of the axe these tests put into the page: the package is a dependency of `vitest-axe`. */
+interface Axe {
+  run(
+    within: string,
+    options: { runOnly: string[] }
+  ): Promise<{
+    violations: Array<{
+      nodes: Array<{ html: string; target: unknown[]; any: Array<{ message: string }> }>;
+    }>;
+  }>;
+}
 const axe = readFileSync(
   createRequire(createRequire(import.meta.url).resolve('vitest-axe')).resolve('axe-core'),
   'utf8'
@@ -64,9 +75,9 @@ async function findings(
     );
     await page.evaluate(axe);
     return await page.evaluate(async (only) => {
-      const { violations } = await (
-        globalThis as unknown as { axe: typeof import('axe-core') }
-      ).axe.run('main', { runOnly: [only] });
+      const { violations } = await (globalThis as unknown as { axe: Axe }).axe.run('main', {
+        runOnly: [only],
+      });
       return violations.flatMap(({ nodes }) =>
         nodes.map((node) => {
           const element = document.querySelector(String(node.target[0]))!;
