@@ -10,13 +10,17 @@
     "en-US": "Nagli og fjöl"
   },
   "description": {
-    "is-IS": "Nagli og fjöl",
-    "en-US": "Nagli og fjöl"
+    "is-IS": "Byggingavöruverslun með verkfæravegg. Deildir, tilboð, opnunartímar verslana, leit, karfa og Mínar síður eru tilbúin.",
+    "en-US": "A hardware store with a tool wall. Departments, offers, opening hours, search, cart and customer accounts are ready."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],
+  "demo": {
+    "products": 12,
+    "pages": 0
+  },
   "notes": {
-    "is-IS": "Nagli og fjöl",
-    "en-US": "Nagli og fjöl"
+    "is-IS": "Fyrsta útgáfa.",
+    "en-US": "The first version."
   }
 }
