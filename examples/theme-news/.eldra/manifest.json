@@ -412,7 +412,6 @@
       "mock": {
         "heading": "Newsroom",
         "label": "Get in touch",
-        "email": "name@example.com",
         "text": "Say when somebody answers, and where you are."
       },
       "previewImage": ".eldra/previews/contact-panel.png"
@@ -734,6 +733,13 @@
           "fieldId": "showSearch",
           "name": "Show the search",
           "type": "bool"
+        },
+        {
+          "fieldId": "sticky",
+          "name": "Stick to top on scroll",
+          "type": "bool",
+          "default": true,
+          "helpText": "The header becomes one low bar that stays at the top of the window. On a phone it goes on the way down and comes back on the way up. Off, the header goes with the page."
         }
       ],
       "mock": {
@@ -1151,8 +1157,7 @@
         "people": [
           {
             "name": "First Last",
-            "role": "Editor",
-            "email": "name@example.com"
+            "role": "Editor"
           }
         ]
       },
@@ -2442,6 +2447,8 @@
         "search.submit": "Search",
         "search.one": "{count} story found",
         "search.many": "{count} stories found",
+        "search.moreThan": "More than {count} stories found",
+        "search.seeAllOfThem": "See all the stories",
         "search.seeAll": "See all {count} stories",
         "search.none": "Nothing found for “{query}”",
         "search.noneHelp": "Try a shorter word, or read the latest.",
@@ -2515,7 +2522,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1 - 2 days",
+        "ui.stockIn": "In stock",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Regular price",
         "ui.from": "From",
@@ -2622,6 +2629,8 @@
         "search.submit": "Leita",
         "search.one": "{count} frétt fannst",
         "search.many": "{count} fréttir fundust",
+        "search.moreThan": "Fleiri en {count} fréttir fundust",
+        "search.seeAllOfThem": "Sjá allar fréttirnar",
         "search.seeAll": "Sjá allar {count} fréttirnar",
         "search.none": "Ekkert fannst fyrir „{query}“",
         "search.noneHelp": "Prófaðu styttra orð eða skoðaðu það nýjasta.",
@@ -2695,7 +2704,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út á 1 - 2 dögum",
+        "ui.stockIn": "Til á lager",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Fullt verð",
         "ui.from": "Frá",

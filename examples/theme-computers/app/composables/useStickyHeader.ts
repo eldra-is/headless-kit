@@ -1,0 +1,228 @@
+import { computed, onMounted, onScopeDispose, ref, watch, watchEffect, type Ref } from 'vue';
+
+export interface StickyHeaderOptions {
+  /** The header's own element. */
+  bar: Ref<HTMLElement | null>;
+  /** The merchant's switch. Off, the header goes with the page and nothing here does anything. */
+  sticky: () => boolean;
+  /** An open menu, drawer or search: the header stays as it is for as long. */
+  inUse: () => boolean;
+  /** What a focused or linked-to part of the page keeps free above it (WCAG 2.4.11). */
+  scrollPadding: string;
+  /**
+   * `false`: the whole header slides away on the way down and comes back on the way up. `true`: it
+   * turns into a small bar as soon as the page has moved a little, which stays on a large screen and
+   * slides away on the way down on a small one.
+   */
+  shrinks?: boolean;
+}
+
+/** A trackpad settling is no change of direction. */
+const SCROLL_JITTER = 4;
+/** Small from the one, whole again from the other: the slack between them keeps it from flickering. */
+const SHRINKS_AT = 40;
+const WHOLE_AT = 8;
+/** Where a bar that always stays would take too much of the window: a phone, held either way. */
+const SMALL_SCREEN = '(width < 48rem), (height < 30rem)';
+
+/**
+ * A header that follows the page. It is `position: fixed`, not `sticky`: a sticky box stays within its
+ * own parent, and a block's parent is a wrapper of exactly the header's height, so it would scroll away
+ * with it. The header therefore leaves the page's flow, and the block keeps its room: with a spacer of
+ * `height` (the starter), or with a box around the header that takes `placeStyle` (`shrinks`).
+ *
+ * It never leaves while it is used: an open menu or search, or keyboard focus inside it (2.4.7).
+ * `--eldra-header-height` on `<html>` is how much of the window it covers now, `0px` while it is away, for
+ * the page's own sticky parts to stand under it.
+ */
+export function useStickyHeader(options: StickyHeaderOptions) {
+  const { bar, inUse, scrollPadding, shrinks = false } = options;
+  const sticky = computed(options.sticky);
+  const scrolled = ref(false);
+  const hiddenByScroll = ref(false);
+  /**
+   * True only while focus inside the bar is `:focus-visible`: a mouse click on a button focuses it too,
+   * and the dialog it opens gives the focus back on close, so counting any focus would pin the bar open
+   * for the rest of the visit instead of for the keyboard visitor 2.4.7 protects.
+   */
+  const focusWithin = ref(false);
+  const compact = ref(false);
+  const pinned = ref(false);
+  const height = ref<number | null>(null);
+  const wholeHeight = ref<number | null>(null);
+  let lastScrollY = 0;
+
+  const hidden = computed(
+    () => sticky.value && hiddenByScroll.value && !inUse() && !focusWithin.value
+  );
+
+  function direction(y: number): 'down' | 'up' | null {
+    const delta = y - lastScrollY;
+    lastScrollY = y;
+    if (Math.abs(delta) <= SCROLL_JITTER) return null;
+    return delta > 0 ? 'down' : 'up';
+  }
+
+  function slide(): void {
+    const y = window.scrollY;
+    scrolled.value = y > 0;
+    const way = direction(y);
+    if (!sticky.value) return;
+    if (y <= (bar.value?.offsetHeight ?? 0)) hiddenByScroll.value = false;
+    else if (way !== null) hiddenByScroll.value = way === 'down';
+  }
+
+  /** Where the keyboard is may be a part only one of the two sizes has, and then the size waits. */
+  function keepsFocus(next: boolean): boolean {
+    const element = bar.value;
+    const active = document.activeElement;
+    if (!focusWithin.value || element === null || active === null) return true;
+    element.toggleAttribute('data-compact', next);
+    const seen = active.getClientRects().length > 0;
+    element.toggleAttribute('data-compact', !next);
+    return seen;
+  }
+
+  function shrink(): void {
+    const y = window.scrollY;
+    scrolled.value = y > 0;
+    const way = direction(y);
+    if (!pinned.value) return;
+    const next = compact.value ? y >= WHOLE_AT : y > SHRINKS_AT;
+    if (next !== compact.value && !inUse() && keepsFocus(next)) compact.value = next;
+    if (!compact.value || !window.matchMedia?.(SMALL_SCREEN).matches) hiddenByScroll.value = false;
+    else if (way !== null) hiddenByScroll.value = way === 'down';
+  }
+
+  let frame: number | null = null;
+  function shrinkSoon(): void {
+    frame ??= requestAnimationFrame(() => {
+      frame = null;
+      shrink();
+    });
+  }
+
+  /** Between the two sizes the whole header lies over the page's first lines. */
+  function uncover(event: FocusEvent): void {
+    if (!pinned.value || compact.value || window.scrollY <= 0 || inUse()) return;
+    if (event.target instanceof Node && !bar.value?.contains(event.target)) compact.value = true;
+  }
+
+  watchEffect((onCleanup) => {
+    if (typeof window === 'undefined') return;
+    const onScroll = shrinks ? shrinkSoon : slide;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (shrinks) document.addEventListener('focusin', uncover);
+    onCleanup(() => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('focusin', uncover);
+    });
+  });
+  onScopeDispose(() => {
+    if (frame !== null) cancelAnimationFrame(frame);
+  });
+
+  function onFocusIn(event: FocusEvent): void {
+    const target = event.target;
+    // `:focus-visible` is the browser's own keyboard-vs-pointer call, re-read on every focusin —
+    // including a dialog's programmatic `.focus()` back onto its opener, which the browser attributes
+    // to whatever closed the dialog: a mouse on the close button or backdrop does not match, Escape
+    // does, and that pin lasts only until focus leaves the bar. An engine that can't evaluate the
+    // selector can't tell the two apart; it is treated as keyboard, the conservative 2.4.7 default.
+    try {
+      focusWithin.value = target instanceof Element ? target.matches(':focus-visible') : true;
+    } catch {
+      focusWithin.value = true;
+    }
+  }
+  function onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    focusWithin.value = next instanceof Node && (bar.value?.contains(next) ?? false);
+    if (shrinks) shrinkSoon();
+  }
+
+  watchEffect((onCleanup) => {
+    if (typeof document === 'undefined') return;
+    if (!sticky.value) return;
+    document.documentElement.style.setProperty('scroll-padding-top', scrollPadding);
+    onCleanup(() => document.documentElement.style.removeProperty('scroll-padding-top'));
+  });
+
+  let measuredWidth = 0;
+  function measure(element: HTMLElement): void {
+    const small = element.hasAttribute('data-compact');
+    height.value = element.getBoundingClientRect().height;
+    if (!shrinks || (small && element.offsetWidth === measuredWidth)) return;
+    // The window turned while the bar is small: the place it left is as high as the whole header.
+    if (small) element.removeAttribute('data-compact');
+    wholeHeight.value = element.getBoundingClientRect().height;
+    measuredWidth = element.offsetWidth;
+    if (small) element.setAttribute('data-compact', '');
+  }
+  watchEffect((onCleanup) => {
+    if (typeof document === 'undefined') return;
+    if (!sticky.value || typeof ResizeObserver === 'undefined' || bar.value === null) {
+      document.documentElement.style.removeProperty('--eldra-header-height');
+      height.value = null;
+      return;
+    }
+    const element = bar.value;
+    const observer = new ResizeObserver(() => measure(element));
+    // The small bar may differ from the whole one in its padding only.
+    observer.observe(element, shrinks ? { box: 'border-box' } : undefined);
+    measure(element);
+    onCleanup(() => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty('--eldra-header-height');
+      height.value = null;
+    });
+  });
+  // `sync`, so a resize is published in the observer's own callback.
+  watchEffect(
+    () => {
+      if (typeof document === 'undefined' || height.value === null) return;
+      const visible = hidden.value ? 0 : height.value;
+      document.documentElement.style.setProperty('--eldra-header-height', `${visible}px`);
+    },
+    { flush: 'sync' }
+  );
+
+  if (shrinks) {
+    // Measured in the page's flow first, and only then taken out of it.
+    const pin = (): void => {
+      if (sticky.value && bar.value !== null) measure(bar.value);
+      pinned.value = sticky.value;
+      compact.value = false;
+      hiddenByScroll.value = false;
+      lastScrollY = window.scrollY;
+      shrink();
+    };
+    onMounted(() => {
+      pin();
+      watch(sticky, pin);
+      watch(inUse, (used) => !used && shrinkSoon());
+    });
+  }
+
+  return {
+    scrolled,
+    hidden,
+    /** The bar's measured height, `null` until it is measured and while the switch is off. */
+    height,
+    onFocusIn,
+    onFocusOut,
+    /** For the header's element. A theme's `compact:` classes and its CSS go by `data-compact`. */
+    barAttributes: computed(() => ({
+      class: pinned.value && [
+        'fixed top-0 right-(--eldra-scrollbar-width,0px) left-0 z-30',
+        hidden.value && '-translate-y-full',
+      ],
+      'data-pinned': pinned.value ? '' : undefined,
+      'data-compact': compact.value ? '' : undefined,
+    })),
+    /** For the box around it, which keeps the whole header's room in the page. */
+    placeStyle: computed(() =>
+      pinned.value && wholeHeight.value !== null ? { height: `${wholeHeight.value}px` } : undefined
+    ),
+  };
+}

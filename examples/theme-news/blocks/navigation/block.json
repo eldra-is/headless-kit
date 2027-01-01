@@ -81,6 +81,13 @@
       "fieldId": "showSearch",
       "name": "Show the search",
       "type": "bool"
+    },
+    {
+      "fieldId": "sticky",
+      "name": "Stick to top on scroll",
+      "type": "bool",
+      "default": true,
+      "helpText": "The header becomes one low bar that stays at the top of the window. On a phone it goes on the way down and comes back on the way up. Off, the header goes with the page."
     }
   ]
 }

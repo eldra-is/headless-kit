@@ -3,7 +3,7 @@
  * The top of every page: the shop's name, a search field that is always open, the account and the cart;
  * under them the departments, behind one button and in a row, and the opening hours of today.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Button, Container, Link, VisuallyHidden } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../app/components/EldraIcon.vue';
@@ -11,6 +11,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import SiteLogo from '../../app/components/SiteLogo.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
+import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { isOfShop } from '../../app/utils/shopLinks';
@@ -68,18 +69,46 @@ function isCurrent(href: string): boolean {
 
 const panelOpen = ref(false);
 const drawerOpen = ref(false);
+const root = ref<HTMLElement | null>(null);
 const menuButton = ref<HTMLElement | null>(null);
 function toggleMenu(): void {
   if (window.matchMedia(WIDE).matches) panelOpen.value = !panelOpen.value;
   else drawerOpen.value = true;
 }
-/** What is under the menu cannot be seen, so the menu closes when Tab leaves the header. */
-function onFocusOut({ relatedTarget, currentTarget }: FocusEvent): void {
-  if (relatedTarget instanceof Node && !(currentTarget as Node).contains(relatedTarget)) {
-    panelOpen.value = false;
-  }
+/** The search field of the small bar on a phone, which has room for its button only. */
+const fieldOpen = ref(false);
+async function openField(): Promise<void> {
+  fieldOpen.value = true;
+  await nextTick();
+  root.value?.querySelector<HTMLElement>('input')?.focus();
 }
+async function closeField(): Promise<void> {
+  fieldOpen.value = false;
+  await nextTick();
+  root.value?.querySelector<HTMLElement>('[data-search]')?.focus();
+}
+/** What is under the menu cannot be seen, so the menu closes when Tab leaves the header. */
+function onFocusOut(event: FocusEvent): void {
+  onBarFocusOut(event);
+  const { relatedTarget } = event;
+  if (relatedTarget instanceof Node && root.value?.contains(relatedTarget)) return;
+  fieldOpen.value = false;
+  if (relatedTarget !== null) panelOpen.value = false;
+}
+const {
+  barAttributes,
+  placeStyle,
+  onFocusIn,
+  onFocusOut: onBarFocusOut,
+} = useStickyHeader({
+  bar: root,
+  sticky: () => data.value.sticky !== false,
+  inUse: () => panelOpen.value || drawerOpen.value || fieldOpen.value,
+  scrollPadding: '6rem',
+  shrinks: true,
+});
 function closePanel(): void {
+  if (fieldOpen.value) void closeField();
   if (!panelOpen.value) return;
   panelOpen.value = false;
   menuButton.value?.querySelector('button')?.focus();
@@ -89,6 +118,7 @@ watch(
   () => {
     panelOpen.value = false;
     drawerOpen.value = false;
+    fieldOpen.value = false;
   }
 );
 
@@ -102,101 +132,139 @@ function openCart(): void {
 }
 const TOOL =
   'min-w-11 min-h-11 inline-flex items-center justify-center gap-2 px-0 text-base font-semibold whitespace-nowrap';
-const WORD = 'sr-only mid:not-sr-only';
+const WORD = 'sr-only mid:not-sr-only compact:sr-only';
 </script>
 
 <template>
-  <header
-    class="site-header bg-background @container relative z-20"
-    @keydown.esc="closePanel"
-    @focusout="onFocusOut"
-  >
-    <Container
-      width="wide"
-      class="mid:flex-nowrap mid:gap-5 mid:pt-5 flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2.5"
+  <div :style="placeStyle">
+    <header
+      ref="root"
+      v-bind="barAttributes"
+      class="site-header bg-background compact:border-border compact:border-b @container"
+      :class="!placeStyle && 'relative z-20'"
+      @keydown.esc="closePanel"
+      @focusin="onFocusIn"
+      @focusout="onFocusOut"
     >
-      <SiteLogo :name="data.brandText" :logo-url="data.brandLogo?.url" class="mid:mr-0 mr-auto" />
-      <SearchField
-        :departments="everyDepartment"
-        class="mid:order-none mid:ml-3 mid:w-auto mid:flex-1 order-5 w-full"
-      />
-      <Link
-        v-if="shop && !account.signInUnavailable.value"
-        href="/account"
-        :as="EldraRouterLink"
-        :underline="false"
-        :class="TOOL"
-        :classes="{ label: 'inline-flex items-center gap-2' }"
+      <Container
+        width="wide"
+        class="compact:flex compact:items-center compact:gap-x-2 compact:mid:gap-x-5 compact:py-2"
       >
-        <EldraIcon name="user" size="lg" /><span :class="WORD">{{ t('header.account') }}</span>
-      </Link>
-      <Button
-        v-if="shop"
-        type="button"
-        variant="ghost"
-        :href="hasDrawer ? undefined : '/cart'"
-        :as="hasDrawer ? undefined : EldraRouterLink"
-        :aria-haspopup="hasDrawer ? 'dialog' : undefined"
-        :class="TOOL"
-        class="rounded-sm hover:bg-transparent hover:underline hover:decoration-2 hover:underline-offset-4"
-        :classes="{ label: 'inline-flex items-center gap-2' }"
-        @click="openCart"
-      >
-        <EldraIcon name="shopping-bag" size="lg" /><span :class="WORD">{{ t('header.cart') }}</span>
-        <span
-          class="bg-signal text-signal-contrast inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold"
-          ><VisuallyHidden>{{ t('nav.cartCount') }}{{ ' ' }}</VisuallyHidden
-          >{{ count }}</span
+        <div
+          class="mid:flex-nowrap mid:gap-5 mid:pt-5 compact:contents flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2.5"
         >
-      </Button>
-    </Container>
-    <Container
-      width="wide"
-      as="nav"
-      :aria-label="t('header.primary')"
-      class="header-row mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
-    >
-      <span ref="menuButton">
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
-          class="menu-button pr-5 pl-4 text-base"
-          @click="toggleMenu"
-        >
-          <template #leadingIcon
-            ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg"
-          /></template>
-          {{ panelOpen ? t('nav.close') : t('nav.products') }}
-        </Button>
-      </span>
-      <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
-      <ul class="wide:flex hidden items-center gap-7">
-        <li v-for="(link, nth) in row" :key="nth">
-          <Link
-            :href="link.href"
-            :as="link.as"
-            :underline="false"
-            :aria-current="isCurrent(link.href) ? 'page' : undefined"
-            class="inline-flex min-h-11 items-center font-semibold whitespace-nowrap aria-[current=page]:underline aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-8"
-            >{{ link.label }}</Link
+          <SiteLogo
+            :name="data.brandText"
+            :logo-url="data.brandLogo?.url"
+            class="mid:mr-0 compact:min-w-0 mr-auto"
+            :class="fieldOpen && 'hidden!'"
+          />
+          <SearchField
+            :departments="everyDepartment"
+            class="mid:order-none mid:ml-3 mid:w-auto mid:flex-1 compact:order-none order-5 w-full"
+            :class="!fieldOpen && 'compact:hidden compact:mid:block'"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            icon-only
+            data-search
+            :label="fieldOpen ? t('search.close') : t('searchBar.submit')"
+            class="compact:inline-flex compact:mid:hidden hidden size-11 shrink-0 hover:bg-transparent"
+            @mousedown.prevent
+            @click="fieldOpen ? closeField() : openField()"
           >
-        </li>
-      </ul>
-      <HoursLine v-if="hours" :link="hours" :shop="data.hoursShop" class="ml-auto" />
-    </Container>
-    <MenuDrawer
-      v-model="drawerOpen"
-      :departments="departments"
-      :more="more"
-      :account="shop && !account.signInUnavailable.value"
-      :wishlist="shop"
-    />
-    <div
-      v-if="panelOpen"
-      class="bg-overlay absolute inset-x-0 top-full -z-10 h-screen"
-      @click="closePanel"
-    />
-  </header>
+            <template #leadingIcon
+              ><EldraIcon :name="fieldOpen ? 'x' : 'search'" size="lg"
+            /></template>
+          </Button>
+          <Link
+            v-if="shop && !account.signInUnavailable.value"
+            href="/account"
+            :as="EldraRouterLink"
+            :underline="false"
+            :class="TOOL"
+            class="compact:hidden"
+            :classes="{ label: 'inline-flex items-center gap-2' }"
+          >
+            <EldraIcon name="user" size="lg" /><span :class="WORD">{{ t('header.account') }}</span>
+          </Link>
+          <Button
+            v-if="shop"
+            type="button"
+            variant="ghost"
+            :href="hasDrawer ? undefined : '/cart'"
+            :as="hasDrawer ? undefined : EldraRouterLink"
+            :aria-haspopup="hasDrawer ? 'dialog' : undefined"
+            :class="[TOOL, fieldOpen && 'hidden!']"
+            class="shrink-0 rounded-sm hover:bg-transparent hover:underline hover:decoration-2 hover:underline-offset-4"
+            :classes="{ label: 'inline-flex items-center gap-2' }"
+            @click="openCart"
+          >
+            <EldraIcon name="shopping-bag" size="lg" /><span :class="WORD">{{
+              t('header.cart')
+            }}</span>
+            <span
+              class="bg-signal text-signal-contrast inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold"
+              ><VisuallyHidden>{{ t('nav.cartCount') }}{{ ' ' }}</VisuallyHidden
+              >{{ count }}</span
+            >
+          </Button>
+        </div>
+        <nav
+          :aria-label="t('header.primary')"
+          class="header-row compact:contents mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
+        >
+          <span ref="menuButton" class="shrink-0" :class="fieldOpen && 'hidden'">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
+              class="menu-button compact:w-11 compact:gap-0 compact:px-0 compact:mid:w-auto compact:mid:gap-2 compact:mid:pr-5 compact:mid:pl-4 pr-5 pl-4 text-base"
+              @click="toggleMenu"
+            >
+              <template #leadingIcon
+                ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg"
+              /></template>
+              <span class="compact:sr-only compact:mid:not-sr-only">{{
+                panelOpen ? t('nav.close') : t('nav.products')
+              }}</span>
+            </Button>
+          </span>
+          <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
+          <ul class="wide:flex compact:hidden hidden items-center gap-7">
+            <li v-for="(link, nth) in row" :key="nth">
+              <Link
+                :href="link.href"
+                :as="link.as"
+                :underline="false"
+                :aria-current="isCurrent(link.href) ? 'page' : undefined"
+                class="inline-flex min-h-11 items-center font-semibold whitespace-nowrap aria-[current=page]:underline aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-8"
+                >{{ link.label }}</Link
+              >
+            </li>
+          </ul>
+          <HoursLine
+            v-if="hours"
+            :link="hours"
+            :shop="data.hoursShop"
+            class="compact:hidden ml-auto"
+          />
+        </nav>
+      </Container>
+      <MenuDrawer
+        v-model="drawerOpen"
+        :departments="departments"
+        :more="more"
+        :account="shop && !account.signInUnavailable.value"
+        :wishlist="shop"
+      />
+      <div
+        v-if="panelOpen"
+        class="bg-overlay absolute inset-x-0 top-full -z-10 h-screen"
+        @click="closePanel"
+      />
+    </header>
+  </div>
 </template>

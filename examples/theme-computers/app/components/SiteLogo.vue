@@ -17,7 +17,7 @@ const shopName = computed(() => authorText(props.name));
     :as="EldraRouterLink"
     :underline="false"
     :aria-label="shopName ? t('nav.home', { name: shopName }) : t('breadcrumbs.home')"
-    class="font-heading text-primary mid:text-[2rem] inline-flex min-h-11 items-center text-[1.6875rem] leading-none font-extrabold tracking-[-0.03em]"
+    class="site-logo font-heading text-primary mid:text-[2rem] inline-flex min-h-11 items-center text-[1.6875rem] leading-none font-extrabold tracking-[-0.03em]"
   >
     <img v-if="logoUrl" :src="logoUrl" alt="" class="h-11 w-auto max-w-56 object-contain" />
     <template v-else>{{ shopName ? name : t('breadcrumbs.home') }}</template>

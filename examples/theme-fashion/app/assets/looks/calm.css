@@ -8,7 +8,6 @@ html[data-eldra-look='calm'] {
   --edge: var(--gut);
   --under: 0px;
   --under-small: 0px;
-  --header-room: 1.5rem;
 
   --poster: 3rem;
   --poster-line: 1;
@@ -40,7 +39,6 @@ html[data-eldra-look='calm'] {
   --panel-button: var(--color-primary);
   --panel-button-text: var(--color-primary-contrast);
   --panel-pad: 1.75rem 1.25rem;
-  scroll-padding-top: 1.5rem;
 
   @media (width > 800px) {
     --seam: 1.25rem;
@@ -96,33 +94,19 @@ html[data-eldra-look='calm'] .word-run {
   width: 76%;
 }
 
-/* The header is a part of the page and goes with it, over a photo and everywhere else. */
-html[data-eldra-look='calm'] [data-eldra-schema='navigation'] {
-  position: static;
-}
-html[data-eldra-look='calm'] [data-eldra-schema] > .site-header,
-html[data-eldra-look='calm'] .site-header {
-  position: relative;
-  inset: auto;
+/* The header stands above the photo that opens a page, never on it (`main.css` leaves this look out). */
+html[data-eldra-look='calm'] .site-header:not([data-compact]) {
   padding-block: 0.4rem;
-  background: var(--color-background);
-  color: var(--color-text);
   @media (width > 800px) {
     padding-block: 1.1rem;
-  }
-  &::before {
-    display: none;
-  }
-  & .on-page {
-    display: inline;
-  }
-  & .on-picture {
-    display: none;
   }
 }
 html[data-eldra-look='calm'] .shop-name {
   @media (width > 800px) {
     font-size: 2.25rem;
+    [data-compact] & {
+      font-size: 1.875rem;
+    }
   }
 }
 

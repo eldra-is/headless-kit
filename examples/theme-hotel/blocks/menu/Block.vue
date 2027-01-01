@@ -54,7 +54,7 @@ const courses = computed(() => {
           :picture="data.picture"
           empty="plate"
           sizes="(min-width: 43.8125rem) 33vw, 100vw"
-          class="@mid:sticky @mid:top-2 @mid:aspect-auto @mid:h-[560px] @big:h-[760px] aspect-3/2"
+          class="@mid:sticky @mid:top-[calc(var(--eldra-header-height,0px)+0.5rem)] @mid:aspect-auto @mid:h-[560px] @big:h-[760px] aspect-3/2"
           :entry-id="entryId"
           field-path="picture"
         />

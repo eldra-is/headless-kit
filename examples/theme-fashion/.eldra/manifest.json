@@ -1388,6 +1388,13 @@
               "localized": true
             }
           }
+        },
+        {
+          "fieldId": "sticky",
+          "name": "Stick to top on scroll",
+          "type": "bool",
+          "default": true,
+          "helpText": "The header becomes one low bar that stays at the top of the window. On a phone it goes on the way down and comes back on the way up. Off, the header goes with the page."
         }
       ],
       "mock": {
@@ -4144,6 +4151,7 @@
         "tile.unsave": "Remove {title} from wishlist",
         "results.countOne": "{count} item",
         "results.countMany": "{count} items",
+        "results.countMore": "More than {count} items",
         "results.searching": "Searching…",
         "results.pages": "Pages",
         "results.for": "Results for {query}",
@@ -4754,6 +4762,7 @@
         "tile.unsave": "Taka {title} af óskalista",
         "results.countOne": "{count} vara",
         "results.countMany": "{count} vörur",
+        "results.countMore": "Fleiri en {count} vörur",
         "results.searching": "Leita…",
         "results.pages": "Síður",
         "results.for": "Leit að {query}",

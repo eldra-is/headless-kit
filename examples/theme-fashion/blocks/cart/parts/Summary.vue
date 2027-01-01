@@ -57,7 +57,7 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
     data-section="accent"
     class="cart-sum panel mid:p-10 px-4 py-8"
   >
-    <div class="wide:sticky wide:top-28">
+    <div class="wide:sticky wide:top-[calc(var(--eldra-header-height,0px)+1.5rem)]">
       <h2 :id="headingId" class="text-panel">{{ t('cart.total') }}</h2>
 
       <Form

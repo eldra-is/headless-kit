@@ -251,6 +251,16 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
   plain anchor for anything else. A link's `openInNewTab` is honoured.
 - **A fixed bar that does not widen** when a dialog opens: it pads itself with
   `var(--eldra-scrollbar-width, 0px)`, which `@eldrajs/ui` sets while a modal hides the scrollbar.
+- **Following the page** is `app/composables/useStickyHeader.ts`, which the starter and the kit's
+  themes share, behind the block's `sticky` switch ("Stick to top on scroll", on by default). The
+  starter's whole header slides away on the way down and comes back on the way up. With
+  `shrinks: true`, as in the themes, the header becomes one low bar once the page has moved 40 pixels
+  and is whole again at the top: on a large screen the bar stays, on a phone it goes on the way down
+  and comes back on the way up. It is the same markup in both sizes, marked `data-compact`, so a theme
+  styles the bar with `@custom-variant compact (&:is([data-compact], [data-compact] *))`. Keyboard
+  focus in the header and whatever the block names as `inUse` (an open menu, drawer or search) keep
+  it in place. `--eldra-header-height` on `<html>` is how much of the window it covers now: a part of
+  a page that is itself `sticky` adds it to its own `top`.
 - **The rest is `NavMenu`'s**: the 150ms hover rest, the arrow keys, `Escape`, focus leaving,
   current-page marking (from `window.location`, the router being off limits), the drawer and its
   rows. The block's texts reach it through `ariaLabel` (`header.primary`) and `messages`

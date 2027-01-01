@@ -20,6 +20,11 @@ const MAX_PRODUCTS = 3;
 
 /** Whether the panel is open, which is when the header makes room for the field. */
 const active = defineModel<boolean>('active', { required: true });
+const props = defineProps<{
+  /** Opened by its button in the small bar of a phone, which it gives back when it closes. */
+  opened?: boolean;
+}>();
+const emit = defineEmits<{ leave: [] }>();
 const { t } = useI18n();
 const storefront = useStorefront();
 const activeLocale = useEldraLocale();
@@ -92,6 +97,11 @@ function onFocusOut(event: FocusEvent): void {
   if (!root.value?.contains(event.relatedTarget as Node | null)) inside.value = false;
 }
 function close(): void {
+  if (props.opened) {
+    dismissed.value = true;
+    emit('leave');
+    return;
+  }
   // The button goes with the panel, so the field has the focus first.
   root.value?.querySelector('input')?.focus();
   dismissed.value = true;
@@ -103,7 +113,7 @@ function submit(): void {
 const CLASSES: Partial<Record<SearchBarPart, string>> = {
   leadingIcon: 'hidden',
   field:
-    'search-box h-13 bg-background ps-6 pe-28 font-body placeholder:text-muted focus:border-primary',
+    'search-box compact:h-11 h-13 bg-background ps-6 pe-28 font-body placeholder:text-muted focus:border-primary',
   clearButton: 'end-13 size-9',
   busy: 'end-23',
   panel: 'search-panel',
@@ -127,7 +137,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
           size="sm"
           :icon="iconComponent('search')"
           :label="t('searchBar.submit')"
-          class="search-go text-primary absolute end-1 top-1 z-10 size-11 hover:bg-transparent"
+          class="search-go text-primary compact:top-0 absolute end-1 top-1 z-10 size-11 hover:bg-transparent"
           @click="submit"
         />
       </div>
@@ -182,7 +192,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
       </SearchBar>
     </div>
     <Button
-      v-if="active"
+      v-if="active || opened"
       type="button"
       variant="ghost"
       icon-only

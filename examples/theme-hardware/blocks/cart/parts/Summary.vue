@@ -46,7 +46,7 @@ const AMOUNT = { current: 'text-base font-normal' };
 <template>
   <aside
     :aria-labelledby="props.headingId"
-    class="bg-surface tiny:px-4 tiny:py-5 wide:sticky wide:top-6 grid gap-5 rounded-lg p-7"
+    class="bg-surface tiny:px-4 tiny:py-5 wide:sticky wide:top-[calc(var(--eldra-header-height,0px)+1.5rem)] grid gap-5 rounded-lg p-7"
   >
     <h2 :id="props.headingId" class="text-2xl leading-tight font-bold">{{ t('cart.summary') }}</h2>
 

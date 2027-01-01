@@ -50,6 +50,8 @@
 @custom-variant mid (@media (width >= 40rem));
 @custom-variant wide (@media (width > 68.75rem));
 @custom-variant tiny (@media (width <= 21.25rem));
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
 
 /* A lighter piece of the blue, for what lies on it. */
 @theme {
@@ -409,5 +411,31 @@ dialog [data-part='close'] svg {
 @media (width <= 340px) {
   #main [data-account-order] li > .flex-1 > :first-child {
     font-size: 0.875rem;
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html [data-compact] .header-rows {
+    grid-template-columns: minmax(0, 1fr) auto;
+    & > * {
+      grid-row: 1;
+      grid-column: auto;
+    }
+    & > :not(a, nav) {
+      grid-column: 1 / -1;
+    }
+  }
+  html [data-compact] .site-logo {
+    font-size: 8vw;
+    white-space: nowrap;
+  }
+  html [data-compact] nav > * {
+    width: 14vw;
+    min-width: 0;
+  }
+  html [data-compact] svg {
+    max-width: 8vw;
   }
 }

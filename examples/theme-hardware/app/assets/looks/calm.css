@@ -86,8 +86,10 @@ html[data-eldra-look='calm'] .menu-button {
   font-weight: 700;
 }
 html[data-eldra-look='calm'] .search-field {
-  & input {
+  & input:not([data-compact] *) {
     height: 3rem;
+  }
+  & input {
     border-radius: var(--eldra-input-radius);
     background: var(--color-background);
   }

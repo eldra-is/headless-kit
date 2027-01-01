@@ -97,6 +97,7 @@ declare global {
       ctaLabel?: string;
       cta?: EldraLink;
       phone?: string;
+      sticky?: boolean;
     };
     nearby: {
       heading: string;

@@ -46,6 +46,8 @@
 /* The two widths the layout changes at, of the block and not of the window. */
 @custom-variant mid (@container (min-width: 50.0625rem));
 @custom-variant broad (@container (min-width: 68.8125rem));
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
 
 @layer base {
   body {
@@ -340,5 +342,24 @@
       /* The opening mark hangs outside the column. */
       text-indent: -0.42em;
     }
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html [data-compact] .brand-name {
+    font-size: 8vw;
+    white-space: nowrap;
+  }
+  html [data-compact] svg {
+    max-width: 8vw;
+  }
+  html [data-compact] .header-row button {
+    width: 14vw;
+    min-width: 0;
+  }
+  html [data-compact] .menu-word {
+    @apply sr-only;
   }
 }

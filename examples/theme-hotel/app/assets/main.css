@@ -30,6 +30,9 @@
   font-display: swap;
 }
 
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
+
 /* The design's two steps, one pixel past 700 and 1000: `@mid:` and `@big:` in the blocks. */
 @theme {
   --container-mid: 43.8125rem;
@@ -252,6 +255,44 @@
 }
 
 @layer components {
+  .site-header {
+    position: relative;
+    z-index: 10;
+  }
+  /* The ground is a layer of its own: as the header turns into the small bar only it moves in from the
+     edges, and the words stay where they are. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid transparent;
+    background: var(--color-surface);
+    pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        inset var(--eldra-duration-base) ease-out,
+        background-color var(--eldra-duration-base) ease-out;
+    }
+  }
+  .site-header[data-compact] {
+    padding-top: 0.5rem;
+    &::after {
+      inset: 0.5rem 0.25rem 0;
+      @media (width >= 43.8125rem) {
+        inset-inline: 0.5rem;
+      }
+      border-color: var(--color-border);
+      border-radius: var(--eldra-radius-md);
+    }
+    /* The open phone menu hangs from the bar and is as wide as the window. */
+    &:has([data-part='toggle'][aria-expanded='true'])::after {
+      inset: 0;
+      border-color: transparent;
+      border-radius: 0;
+    }
+  }
+
   /* `ask` and the footer share one ground: what stands between them is the footer's own padding. */
   [data-hotel-footer] {
     margin-top: 4.5rem;
@@ -329,5 +370,13 @@
   }
   .prose-eldra :where(hr) {
     @apply border-border border-t;
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html [data-compact] .site-name {
+    font-size: 9vw;
   }
 }

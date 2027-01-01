@@ -725,6 +725,13 @@
           "validators": {
             "maxLength": 40
           }
+        },
+        {
+          "fieldId": "sticky",
+          "name": "Stick to top on scroll",
+          "type": "bool",
+          "default": true,
+          "helpText": "The header becomes one low bar that stays at the top of the window. On a phone it goes on the way down and comes back on the way up. Off, the header goes with the page."
         }
       ],
       "mock": {
@@ -3259,7 +3266,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.stockIn": "In stock",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Regular price",
         "ui.from": "From",
@@ -3412,7 +3419,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.stockIn": "Til á lager",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Fullt verð",
         "ui.from": "Frá",

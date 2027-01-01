@@ -79,6 +79,8 @@
 @custom-variant max-mid (@media (width <= 800px));
 @custom-variant wide (@media (width > 1000px));
 @custom-variant tiny (@media (width <= 340px));
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
 
 /* The shop's name on empty picture slots: each ground a little nearer to the colour of its text. */
 @theme {
@@ -102,8 +104,6 @@
   /* How far in the words stand under a picture, in a row and in a grid of small ones. */
   --under: var(--gut);
   --under-small: 0.75rem;
-  /* What a header that stays at the top of the window takes from the page. */
-  --header-room: 4.55rem;
   /* The largest letters, and the ones on a picture or a panel. */
   --poster: min(max(3rem, 16.5vw), 7.5rem);
   --poster-line: 0.86;
@@ -325,7 +325,7 @@
   --eldra-gutter-desktop: var(--eldra-container-full-gutter-normal, 1.25rem);
   /* The gutter for what has no `Container` around it: the words under an edge to edge picture. */
   --gut: var(--eldra-gutter-mobile);
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 1.5rem;
   @media (width > 800px) {
     --gut: var(--eldra-gutter-desktop);
   }
@@ -360,43 +360,64 @@
     flex: 1 0 auto;
   }
 
-  /* The header lies on the picture that opens a page and is white and sticky on every other page. The page
-     says which it is by what it holds, so it is right before any script has run. */
-  [data-eldra-schema='navigation'],
+  /* The header lies on the picture that opens a page and is white on every other page. The page says which
+     it is by what it holds, so it is right before any script has run. */
   .site-header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 20;
-  }
-  .site-header {
-    background: var(--color-background);
     color: var(--color-text);
+  }
+  /* The ground is a layer of its own: as the header turns into the small bar only it moves in from the
+     edges, and the words stay where they are. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid transparent;
+    background: var(--color-background);
+    pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        inset var(--eldra-duration-base) ease-out,
+        background-color var(--eldra-duration-base) ease-out;
+    }
+  }
+  .site-header[data-compact] {
+    &::after {
+      inset: 0.5rem max(0.25rem, var(--gut) - 0.75rem) 0;
+      border-color: var(--color-border);
+    }
   }
   .site-header .on-picture {
     display: none;
   }
-  :root:has(
-    #main :is([data-opens-page], [data-eldra-not-found]):first-child:not(#main :not(:first-child) *)
-  ) {
-    & [data-eldra-schema='navigation'] {
-      position: static;
+  :root:not([data-eldra-look='calm']):has(
+      #main
+        :is([data-opens-page], [data-eldra-not-found]):first-child:not(#main :not(:first-child) *)
+    ) {
+    & .header-place {
+      height: 0 !important;
     }
-    & .site-header {
-      position: absolute;
+    & .site-header:not([data-compact]) {
       inset: 0 0 auto;
-      background: none;
       color: var(--color-primary-contrast);
-    }
-    & .site-header .on-picture {
-      display: inline-flex;
-    }
-    & .site-header .on-page {
-      display: none;
+      &::after {
+        background: none;
+      }
+      & .on-picture {
+        display: inline-flex;
+      }
+      & .on-page {
+        display: none;
+      }
     }
   }
   /* The only gradient of the theme, and it is for reading: white words stand out on a white photo too. */
-  :root:has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *))
-    .site-header::before {
+  :root:not([data-eldra-look='calm']):has(
+      #main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *)
+    )
+    .site-header:not([data-compact])::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
@@ -793,5 +814,20 @@ dialog [data-part='title'] {
 @media (width <= 340px) {
   #main [data-account-order] li > .flex-1 > :first-child {
     font-size: 0.875rem;
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html [data-compact] .shop-name {
+    font-size: 9vw;
+    white-space: nowrap;
+  }
+  html [data-compact] .header-icon {
+    width: 14vw;
+  }
+  html [data-compact] svg {
+    max-width: 8vw;
   }
 }

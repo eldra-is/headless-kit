@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/** The top of every page: the name, the main links and the site in its other languages. */
-import { computed } from 'vue';
+/** The top of every page: the name, the main links and the site in its other languages. Once the page has
+ *  moved a little it is a small bar that floats on it, with the button of the menu beside the links. */
+import { computed, ref } from 'vue';
 import { Button, Container, Link, NavMenu, type NavMenuItem } from '@eldrajs/ui';
 import { useEldraLink, useEldraLocale, usePublishedPages } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
@@ -9,6 +10,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import UiImage from '../../app/components/ui/UiImage.vue';
 import { useAuthorLink } from '../../app/composables/useAuthorLink';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { authorText } from '../../app/utils/authorText';
 import { phoneHref } from '../../app/utils/contact';
 
@@ -57,102 +59,129 @@ const languages = computed(() =>
     }))
 );
 
+const root = ref<HTMLElement | null>(null);
+const drawerOpen = ref(false);
+const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
+  bar: root,
+  sticky: () => data.value.sticky !== false,
+  inUse: () => drawerOpen.value,
+  scrollPadding: '6rem',
+  shrinks: true,
+});
+
 const MENU_CLASSES = {
-  nav: 'hidden @mid:block',
+  nav: 'hidden @mid:block compact:hidden compact:@big:block',
   list: 'gap-x-8 gap-y-2',
   link: 'text-body min-h-11 px-0 font-normal hover:bg-transparent hover:underline hover:underline-offset-[0.45em] aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-[0.45em]',
   toggle:
-    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @mid:hidden',
+    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @mid:hidden compact:inline-flex compact:@big:hidden',
   drawer: 'bg-surface border-t-0',
-  drawerBody: 'px-4',
+  drawerBody: 'px-4 @tablet:px-[var(--eldra-gutter-tablet)]',
   drawerItem: 'border-t border-b-0 border-border',
   drawerLink: 'font-heading min-h-16 py-2 text-[1.875rem] font-normal',
-  drawerFooter: 'mt-0 items-start gap-3 bg-surface pt-6 pb-8',
+  drawerFooter:
+    'mt-0 items-start gap-3 bg-surface pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
 };
 </script>
 
 <template>
-  <header class="site-header bg-surface text-text @container relative">
-    <Container
-      width="wide"
-      class="@mid:min-h-22 @mid:gap-8 flex min-h-16 items-center justify-between gap-4"
+  <div :style="placeStyle" class="header-place">
+    <header
+      ref="root"
+      v-bind="barAttributes"
+      class="site-header text-text @container"
+      @focusin="onFocusIn"
+      @focusout="onFocusOut"
     >
-      <Link
-        href="/"
-        :as="EldraRouterLink"
-        variant="standalone"
-        :underline="false"
-        class="site-name font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
+      <Container
+        width="wide"
+        class="@mid:min-h-22 compact:min-h-14 @mid:gap-8 flex min-h-16 items-center justify-between gap-4"
       >
-        <UiImage
-          v-if="data.brandLogo?.url"
-          :src="data.brandLogo.url"
-          :alt="brand || t('breadcrumbs.home')"
-          fit="contain"
-          sizes="200px"
-          :classes="{ frame: 'max-h-11 bg-transparent' }"
-        />
-        <template v-else>{{ brand || t('breadcrumbs.home') }}</template>
-      </Link>
-
-      <div class="@mid:flex-wrap @mid:gap-x-8 @mid:gap-y-2 flex items-center justify-end">
-        <NavMenu
-          v-if="links.length > 0 || cta || phone || languages.length > 0"
-          class="static"
-          :items="links"
-          :link-as="EldraRouterLink"
-          :aria-label="t('header.primary')"
-          collapse-below="@tablet"
-          drawer-mode="inline"
-          :classes="MENU_CLASSES"
-        >
-          <template #toggle="{ open }">
-            {{ open ? t('nav.close') : t('nav.open') }}
-            <EldraIcon v-if="open" name="x" size="md" aria-hidden="true" />
-          </template>
-          <template v-if="cta || phone || languages.length > 0" #drawerFooter="{ close }">
-            <Button
-              v-if="cta"
-              v-bind="cta.to"
-              variant="primary"
-              size="lg"
-              class="button-fits w-full"
-              @click="close"
-              >{{ cta.label }}</Button
-            >
-            <Link
-              v-if="phone"
-              :href="phoneHref(phone)"
-              variant="standalone"
-              :underline="false"
-              class="flex min-h-11 items-center font-normal"
-              >{{ phone }}</Link
-            >
-            <Link
-              v-for="language in languages"
-              :key="language.tag"
-              :href="language.href"
-              :lang="language.tag"
-              :hreflang="language.tag"
-              variant="standalone"
-              :underline="false"
-              class="flex min-h-11 items-center font-normal"
-              >{{ language.name }}</Link
-            >
-          </template>
-        </NavMenu>
         <Link
-          v-for="language in languages"
-          :key="language.tag"
-          :href="language.href"
-          :lang="language.tag"
-          :hreflang="language.tag"
+          href="/"
+          :as="EldraRouterLink"
           variant="standalone"
           :underline="false"
-          class="@mid:inline-flex hidden min-h-11 items-center font-normal"
-          >{{ language.name }}</Link
+          class="site-name compact:whitespace-nowrap font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
         >
-      </div>
-    </Container>
-  </header>
+          <UiImage
+            v-if="data.brandLogo?.url"
+            :src="data.brandLogo.url"
+            :alt="brand || t('breadcrumbs.home')"
+            fit="contain"
+            sizes="200px"
+            :classes="{ frame: 'max-h-11 bg-transparent' }"
+          />
+          <template v-else>{{ brand || t('breadcrumbs.home') }}</template>
+        </Link>
+
+        <div class="@mid:flex-wrap @mid:gap-x-8 @mid:gap-y-2 flex items-center justify-end">
+          <NavMenu
+            v-if="links.length > 0 || cta || phone || languages.length > 0"
+            v-model:drawer-open="drawerOpen"
+            class="static"
+            :items="links"
+            :link-as="EldraRouterLink"
+            :aria-label="t('header.primary')"
+            collapse-below="@tablet"
+            drawer-mode="inline"
+            :classes="MENU_CLASSES"
+          >
+            <template #toggle="{ open }">
+              {{ open ? t('nav.close') : t('nav.open') }}
+              <EldraIcon v-if="open" name="x" size="md" aria-hidden="true" />
+            </template>
+            <template v-if="cta || phone || languages.length > 0" #drawerFooter="{ close }">
+              <Button
+                v-if="cta"
+                v-bind="cta.to"
+                variant="primary"
+                size="lg"
+                class="button-fits w-full"
+                @click="close"
+                >{{ cta.label }}</Button
+              >
+              <Link
+                v-if="phone"
+                :href="phoneHref(phone)"
+                variant="standalone"
+                :underline="false"
+                class="flex min-h-11 items-center font-normal"
+                >{{ phone }}</Link
+              >
+              <Link
+                v-for="language in languages"
+                :key="language.tag"
+                :href="language.href"
+                :lang="language.tag"
+                :hreflang="language.tag"
+                variant="standalone"
+                :underline="false"
+                class="flex min-h-11 items-center font-normal"
+                >{{ language.name }}</Link
+              >
+            </template>
+          </NavMenu>
+          <Button
+            v-if="cta"
+            v-bind="cta.to"
+            variant="primary"
+            class="compact:@big:inline-flex hidden"
+            >{{ cta.label }}</Button
+          >
+          <Link
+            v-for="language in languages"
+            :key="language.tag"
+            :href="language.href"
+            :lang="language.tag"
+            :hreflang="language.tag"
+            variant="standalone"
+            :underline="false"
+            class="@mid:inline-flex compact:hidden hidden min-h-11 items-center font-normal"
+            >{{ language.name }}</Link
+          >
+        </div>
+      </Container>
+    </header>
+  </div>
 </template>

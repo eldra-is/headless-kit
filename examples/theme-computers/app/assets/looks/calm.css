@@ -92,10 +92,10 @@ html[data-eldra-look='calm'] .menu-button {
   color: var(--color-text);
   font-weight: 500;
 }
-html[data-eldra-look='calm'] .search-box {
+html[data-eldra-look='calm'] :not([data-compact] *).search-box {
   height: 3rem;
 }
-html[data-eldra-look='calm'] .search-go {
+html[data-eldra-look='calm'] :not([data-compact] *).search-go {
   top: 0.125rem;
 }
 

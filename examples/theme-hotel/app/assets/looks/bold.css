@@ -60,11 +60,10 @@ html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
 }
 
 /* The header is the page's own ground, and over the opening photo it has none. */
-html[data-eldra-look='bold'] :is(.site-header, .site-header [data-part^='drawer']) {
+html[data-eldra-look='bold']
+  :is(.site-header:not([data-compact])::after, .site-header [data-part^='drawer']),
+html[data-eldra-look='bold'] .site-header:has([data-part='toggle'][aria-expanded='true'])::after {
   background: var(--color-background);
-}
-html[data-eldra-look='bold'] .site-header {
-  z-index: 10;
 }
 html[data-eldra-look='bold'] .site-name {
   font-size: 1.875rem;
@@ -72,13 +71,15 @@ html[data-eldra-look='bold'] .site-name {
 html[data-eldra-look='bold']:has(
     #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
   )
-  .site-header {
-  position: absolute;
-  inset: 0 0 auto;
-  &:not(:has([aria-expanded='true'])) {
+  .header-place {
+  height: 0 !important;
+  & .site-header {
+    inset: 0 0 auto;
+  }
+  & .site-header:not([data-compact], :has([aria-expanded='true']))::after {
     background: none;
   }
-  &::before {
+  & .site-header:not([data-compact])::before {
     content: '';
     position: absolute;
     inset: 0 0 -9rem;
@@ -95,10 +96,10 @@ html[data-eldra-look='bold']:has(
   }
 }
 @container (width >= 43.8125rem) {
-  html[data-eldra-look='bold'] .site-header > * {
+  html[data-eldra-look='bold'] .site-header:not([data-compact]) > * {
     min-height: 6.5rem;
   }
-  html[data-eldra-look='bold'] .site-name {
+  html[data-eldra-look='bold'] .site-header:not([data-compact]) .site-name {
     font-size: 2.25rem;
   }
 }
