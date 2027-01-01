@@ -35,7 +35,13 @@ const pictures = computed(() =>
 </script>
 
 <template>
-  <Section v-if="heading" spacing="none" as="header" :labelled-by="headingId">
+  <Section
+    v-if="heading"
+    spacing="none"
+    as="header"
+    :labelled-by="headingId"
+    class="pb-[var(--eldra-section-md)] has-[+.shops-full]:pb-0"
+  >
     <Container width="wide">
       <div
         data-section="primary"

@@ -55,7 +55,7 @@ const shops = computed(() =>
     :spacing="isFull ? 'none' : 'md'"
     :labelled-by="isFull ? undefined : headingId"
     :aria-label="isFull ? t('pages.shops') : undefined"
-    :class="isFull && 'pb-[var(--eldra-section-md)]'"
+    :class="isFull && 'shops-full pb-[var(--eldra-section-md)]'"
   >
     <Container width="wide">
       <ul v-if="isFull" class="mid:mt-4 mid:grid-cols-2 mid:gap-4 mt-2.5 grid gap-2.5">
