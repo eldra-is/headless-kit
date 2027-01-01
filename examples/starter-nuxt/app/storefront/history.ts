@@ -168,9 +168,9 @@ function subscribeToWishlistStorage(reread: () => void): () => void {
  * **Cross-tab.** A hydrated store follows the `storage` event, which fires in every *other* tab of
  * the origin, so saving something in one tab updates the header count and the wishlist page in the
  * rest. There is **one listener for the whole page** rather than one per store
- * (`subscribeToWishlistStorage` below): `useStorefront()` builds a fallback demo storefront *per
- * calling component* when nothing is provided — every Storybook story and every block mount does
- * that — and a listener per store would leave one behind for each of them, keeping a dead `items`
+ * (`subscribeToWishlistStorage` below): every Storybook story and every block mount is given a demo
+ * storefront of its own, and a listener per store would leave one behind for each of them, keeping a
+ * dead `items`
  * ref alive and re-reading storage on every event. `release()` is the other half: `useWishlist()`
  * calls it from `onUnmounted`, and the last consumer leaving takes the listener with it.
  */

@@ -37,8 +37,8 @@ export interface StockLineInput {
   shipsBy?: string | null;
   /**
    * Whether another value of the last option (another size) can be bought with the rest of the
-   * selection (WS-2067). `false` drops "Other sizes are in stock" from the sold-out note; absent
-   * from a page that cannot tell, which keeps the note as it was.
+   * selection (WS-2067). `true` says so under a sold-out choice; absent from a page that cannot
+   * tell, which says nothing.
    */
   othersAvailable?: boolean;
 }
@@ -81,7 +81,8 @@ function thresholdCount(threshold: LowStockThreshold): number | null {
  * reads "in stock":
  *
  * 1. **Sold out** — the selected combination is unavailable, the whole product is out, or real
- *    inventory has reached zero. `danger`, circle-x, plus the restock note.
+ *    inventory has reached zero. `danger`, circle-x. A note says that other
+ *    options are in stock when they are known to be; the one for all else is the shop's to write.
  * 2. **Back-order** — the product is made to order (`preorder`). `warning`, clock, plus the
  *    reserve-one note. Deliberately above the low-stock rule: spec States, Low stock row —
  *    "Never shown for made-to-order items".
@@ -105,7 +106,7 @@ export function deriveStockLine(input: StockLineInput): StockLine {
       level: 'out',
       key: named ? 'product.soldOutIn' : 'product.soldOut',
       params: named ? { variant: variantLabel } : undefined,
-      noteKey: input.othersAvailable === false ? 'product.restockNoteOnly' : 'product.restockNote',
+      noteKey: input.othersAvailable === true ? 'product.restockNote' : 'product.restockNoteOnly',
       max: 1,
     };
   }

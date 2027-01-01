@@ -770,9 +770,25 @@ describe('product-detail block', () => {
       await nextTick();
 
       expect(statusLine(wrapper).text()).toContain('Sold out in Oat / XL');
-      expect(statusLine(wrapper).text()).toContain('We restock knitwear every 6 to 8 weeks.');
       expect(document.activeElement).toBe(wishlist.element);
       expect(await axe(wrapper.element)).toHaveNoViolations();
+    });
+
+    it('says nothing about restocking until the shop does', async () => {
+      const pickSoldOut = async () => {
+        const wrapper = await mountReady(mock);
+        await optionByLabel(wrapper, 'XL').setValue();
+        await nextTick();
+        return statusLine(wrapper).text();
+      };
+      expect(await pickSoldOut()).toBe('Sold out in Oat / XL');
+
+      enUS.product.restockNoteOnly = 'Back in March.';
+      try {
+        expect(await pickSoldOut()).toContain('Back in March.');
+      } finally {
+        enUS.product.restockNoteOnly = '';
+      }
     });
 
     it('shows the size guide link beside the size pills only when both fields are set', async () => {
@@ -1990,9 +2006,7 @@ describe('Product detail: the picked combination', () => {
     await pick(wrapper, 'Moss').setValue();
     await nextTick();
     for (const size of ['XS', 'S', 'M', 'L', 'XL']) expect(soldOutLabel(wrapper, size)).toBe(true);
-    expect(statusLine(wrapper).text()).toContain('Sold out in Moss / M');
-    expect(statusLine(wrapper).text()).toContain('We restock knitwear every 6 to 8 weeks.');
-    expect(statusLine(wrapper).text()).not.toContain('Other sizes are in stock');
+    expect(statusLine(wrapper).text()).toBe('Sold out in Moss / M');
   });
 
   it('reads a sold-out combination as sold out even when each value sells elsewhere', async () => {
@@ -2003,7 +2017,7 @@ describe('Product detail: the picked combination', () => {
     expect(soldOutLabel(wrapper, 'L')).toBe(true);
     expect(soldOutLabel(wrapper, 'S')).toBe(false);
     expect(statusLine(wrapper).text()).toContain('Sold out in Charcoal / L');
-    expect(statusLine(wrapper).text()).toContain('Other sizes are in stock');
+    expect(statusLine(wrapper).text()).toContain('Other options are in stock.');
     expect(addToCart(wrapper).text()).toContain('Notify me');
   });
 

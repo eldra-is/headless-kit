@@ -951,6 +951,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
   const account = createDemoAccount({
     mode: options.account,
     lines: ORDER_LINES,
+    currency: commerce?.currency,
     dataTypes: options.accountDataTypes,
     dataRevealed: options.accountDataRevealed,
   });

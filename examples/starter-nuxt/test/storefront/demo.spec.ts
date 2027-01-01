@@ -141,6 +141,26 @@ describe('createDemoStorefront', () => {
     expect(order!.payment).toEqual({ brand: 'Visa', last4: '4242' });
   });
 
+  it.each([
+    [undefined, 'USD'],
+    [{ currency: 'ISK', taxInclusivePricing: true, defaultTaxRate: 0.24 }, 'ISK'],
+  ])(
+    'the demo account’s past orders are in the currency the shop sells in',
+    async (commerce, currency) => {
+      for (const account of ['consumer', 'business'] as const) {
+        const storefront = createDemoStorefront({ account, commerce });
+        for (const kind of ['ORDER', 'SALES_ORDER'] as const) {
+          const list = await storefront.account.orders(kind, 1);
+          if (!list.ok) throw new Error(list.reason);
+          const sold = kind === 'ORDER' || account === 'business';
+          expect([...new Set(list.data.items.map((order) => order.currency))]).toEqual(
+            sold ? [currency] : []
+          );
+        }
+      }
+    }
+  );
+
   it('createDemoStorefront({ orderStatus }) switches the order fixture', async () => {
     const storefront = createDemoStorefront({ orderStatus: 'cancelled' });
     const token = ref<string | null>('demo-order-token');

@@ -108,7 +108,7 @@ describe('newsletter block', () => {
       const wrapper = mountNewsletter(mock);
       expect(wrapper.text()).toContain(mock.heading);
       expect(wrapper.text()).toContain(mock.text);
-      expect(wrapper.text()).toContain('privacy policy');
+      expect(wrapper.text()).toContain('never shared');
       expect(await axe(wrapper.element)).toHaveNoViolations();
     });
 
@@ -393,7 +393,11 @@ describe('newsletter block', () => {
 
   describe('keyboard', () => {
     it('Tab order is input, checkbox, button, then the consent link', () => {
-      const wrapper = mountNewsletter({ ...mock, requireConsentCheckbox: true });
+      const wrapper = mountNewsletter({
+        ...mock,
+        consent: preview.consent,
+        requireConsentCheckbox: true,
+      });
       const focusables = [
         ...wrapper.element.querySelectorAll<HTMLElement>(
           'input[type="email"], input[type="checkbox"], button[type="submit"], a'

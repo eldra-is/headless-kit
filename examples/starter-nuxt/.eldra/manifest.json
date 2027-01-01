@@ -3376,23 +3376,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "We only use your details to reply. Read our "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "/pages/privacy"
-                      }
-                    }
-                  ],
-                  "text": "privacy policy"
-                },
-                {
-                  "type": "text",
-                  "text": "."
+                  "text": "We only use your details to reply."
                 }
               ]
             }
@@ -4979,23 +4963,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "One email a month, never shared. Read our "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "/pages/privacy"
-                      }
-                    }
-                  ],
-                  "text": "privacy policy"
-                },
-                {
-                  "type": "text",
-                  "text": "; unsubscribe with one click."
+                  "text": "One email a month, never shared. Unsubscribe with one click."
                 }
               ]
             }
@@ -9647,8 +9615,8 @@
         "product.soldOutIn": "Sold out in {variant}",
         "product.backorderShips": "Back-order: ships by {date}",
         "product.backorderPending": "Back-order: made to order",
-        "product.restockNote": "Other sizes are in stock. We restock knitwear every 6 to 8 weeks.",
-        "product.restockNoteOnly": "We restock knitwear every 6 to 8 weeks.",
+        "product.restockNote": "Other options are in stock.",
+        "product.restockNoteOnly": "",
         "product.backorderNote": "Order now and we reserve one from the next batch. You can cancel any time before it ships.",
         "product.notifyTitle": "Email me when it’s back",
         "product.notifyEmail": "Email address",
@@ -10292,7 +10260,7 @@
         "form.selectPlaceholder": "Veldu valkost",
         "form.loading": "Hleð eyðublaðinu…",
         "form.loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
-        "form.required": "{field} er nauðsynlegt.",
+        "form.required": "Fylltu út reitinn „{field}“.",
         "form.requiredCheckbox": "Hakaðu í reitinn: {field}",
         "form.invalidEmail": "Sláðu inn fullt netfang, eins og nafn{'@'}example.is",
         "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
@@ -10306,7 +10274,7 @@
         "form.unavailable": "Ekki tókst að senda þetta núna. Reyndu aftur eftir smá stund.",
         "form.unsupported": "Þetta eyðublað er ekki tengt ennþá.",
         "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
-        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhladdu síðuna og reyndu aftur.",
         "form.successTitle": "Takk fyrir",
         "form.successTitlePending": "Kíktu í pósthólfið",
         "form.sendAnother": "Senda annað",
@@ -10469,8 +10437,8 @@
         "product.soldOutIn": "Uppselt í {variant}",
         "product.backorderShips": "Forpöntun: sent fyrir {date}",
         "product.backorderPending": "Forpöntun: framleitt eftir ósk",
-        "product.restockNote": "Aðrar stærðir eru til. Við fáum prjónavörur á 6 til 8 vikna fresti.",
-        "product.restockNoteOnly": "Við fáum prjónavörur á 6 til 8 vikna fresti.",
+        "product.restockNote": "Aðrir valkostir eru til.",
+        "product.restockNoteOnly": "",
         "product.backorderNote": "Pantaðu núna og við tökum eitt frá úr næstu sendingu. Þú getur hætt við hvenær sem er áður en þetta er sent.",
         "product.notifyTitle": "Senda mér póst þegar þetta kemur aftur",
         "product.notifyEmail": "Netfang",
@@ -10843,7 +10811,7 @@
         "account.addresses.removeText": "Heimilisfangið er fjarlægt af aðganginum.",
         "account.addresses.removeConfirm": "Fjarlægja",
         "account.addresses.saved": "Heimilisfang vistað.",
-        "account.addresses.removed": "{name} fjarlægt.",
+        "account.addresses.removed": "Heimilisfangið „{name}“ var fjarlægt.",
         "account.addresses.nameRequired": "Sláðu inn nafn á heimilisfangið.",
         "account.addresses.phoneInvalid": "Sláðu inn allt símanúmerið eða hafðu reitinn auðan.",
         "account.addresses.tooLong": "Notaðu í mesta lagi {max} stafi.",

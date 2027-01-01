@@ -93,6 +93,12 @@ package's plain-string keys. Its ~40 parameterized keys (pluralization and the l
 those back to the package's own function. Every other `ui.*` key _is_ overridable, through the same
 mechanism as the theme's own keys.
 
+### A text only the shop can write
+
+Ship a key with an empty value when the theme has nothing true to say: `product.restockNoteOnly`, the
+line under "Sold out" on the starter's product page, is empty until a shop writes when it restocks. The
+block draws nothing for an empty text.
+
 ## What Studio can override
 
 Studio's Site settings → "Theme texts" page lists every plain-string key your manifest carries —

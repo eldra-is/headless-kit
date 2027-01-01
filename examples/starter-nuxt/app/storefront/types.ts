@@ -90,10 +90,10 @@ export interface StorefrontProductListItem {
    * The dots a card shows under its image, in the store's own order.
    *
    * **A source fills it from the product's `color`-kind option** — its values' `swatch` colours,
-   * named by their labels (`gateway.ts`'s `mapProductListItem`, `demo.ts`'s own fixture) — so a
+   * named by their labels (`gateway.ts`'s `mapProductListItem`, the fixture in `demoData.ts`) — so a
    * merchant who left the option on `none` gets no dots, whatever the option is called. **Absent**
-   * when the source cannot say: the platform's product *list* read carries no options at all today,
-   * which is a different answer from a product with no colours (`[]`), and
+   * when the source cannot say: the web contract gives a *list* row `options`, and the platform leaves
+   * them out of every list it answers today, which is a different answer from a product with no colours (`[]`), and
    * `app/storefront/facets.ts` reads the two apart (`optionValuesOf`).
    */
   colours?: Array<{ name: string; swatch: string }>;
@@ -936,9 +936,9 @@ export interface WishlistStore {
   /**
    * Gives up one consumer's interest, from `useWishlist()`'s `onUnmounted`. The last one to leave
    * drops the shared `storage` listener; `items` is left alone, so a later `hydrate()` picks up
-   * where this left off. It exists because `useStorefront()` builds a fallback storefront per
-   * calling component when nothing is provided (every Storybook story, every block mount), and a
-   * listener per store with no way to undo it leaks one for each.
+   * where this left off. It exists because every Storybook story and every block mount is
+   * given a storefront of its own, and a listener per store with no way to undo it leaks one for
+   * each.
    */
   release(): void;
   /** `browser`: this browser's own list (signed out). `account`: the account's favourites. */
