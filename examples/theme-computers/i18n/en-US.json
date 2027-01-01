@@ -64,7 +64,7 @@
     "loadFailed": "This form can't be shown right now.",
     "required": "{field} is required.",
     "requiredCheckbox": "Tick the box: {field}",
-    "invalidEmail": "The email address is not complete, for example jona{'@'}example.com",
+    "invalidEmail": "Enter a whole email address, for example jona{'@'}example.com",
     "invalidNumber": "Enter a number, like 12 or 3.5",
     "invalidUrl": "Enter a full web address, like https://example.com",
     "tooShort": "Use at least {min} characters.",
@@ -171,6 +171,7 @@
     "shipping": "Delivery",
     "shippingFree": "Free",
     "shippingPending": "Choose in the next step",
+    "subtotal": "Subtotal",
     "total": "Total",
     "checkout": "Check out",
     "drawerHintLabel": "The cart drawer opens from the header",
@@ -300,7 +301,7 @@
     "noImage": "No image",
     "noImageAvailable": "No image available",
     "stockistSite": " (stockist site)",
-    "stockIn": "In stock, ships in 1–2 days",
+    "stockIn": "In stock",
     "salePrice": "Sale price",
     "regularPrice": "Was",
     "from": "From",
@@ -694,7 +695,7 @@
   },
   "pageTop": {
     "hintLabel": "Add a heading",
-    "hintHelp": "It is the title of the page, on a blue ground."
+    "hintHelp": "It is the title of the page."
   },
   "collection": {
     "titleHintLabel": "The name of the category",

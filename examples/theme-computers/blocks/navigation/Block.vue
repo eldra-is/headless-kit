@@ -56,6 +56,8 @@ const more = computed(() =>
     .slice(0, MAX_LINKS)
 );
 
+const shops = computed(() => themeLink(data.value.shopsLink));
+
 const panelOpen = ref(false);
 const drawerOpen = ref(false);
 const searching = ref(false);
@@ -145,12 +147,13 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         :class="searching && 'hidden'"
       >
         <Link
-          href="/shops"
-          :as="EldraRouterLink"
+          v-if="shops"
+          :href="shops.href"
+          :as="shops.as"
           :class="TOOL"
           class="mid:inline-flex hidden"
           :classes="INSIDE"
-          ><EldraIcon name="map-pin" size="lg" />{{ t('pages.shops') }}</Link
+          ><EldraIcon name="map-pin" size="lg" />{{ shops.label || t('pages.shops') }}</Link
         >
         <Link
           v-if="shop"

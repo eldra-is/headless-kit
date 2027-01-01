@@ -64,7 +64,7 @@
     "loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
     "required": "Fylltu út reitinn „{field}“.",
     "requiredCheckbox": "Hakaðu í reitinn: {field}",
-    "invalidEmail": "Netfangið vantar endinn, t.d. jona{'@'}daemi.is",
+    "invalidEmail": "Skrifaðu allt netfangið, til dæmis jona{'@'}daemi.is",
     "invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
     "invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
     "tooShort": "Notaðu að minnsta kosti {min} stafi.",
@@ -171,6 +171,7 @@
     "shipping": "Sending",
     "shippingFree": "Frítt",
     "shippingPending": "Veldu í næsta skrefi",
+    "subtotal": "Vörur samtals",
     "total": "Samtals",
     "checkout": "Ganga frá kaupum",
     "drawerHintLabel": "Karfan opnast úr hausnum",
@@ -300,7 +301,7 @@
     "noImage": "Engin mynd",
     "noImageAvailable": "Engin mynd í boði",
     "stockistSite": " (síða söluaðila)",
-    "stockIn": "Til á lager, sent út á 1–2 dögum",
+    "stockIn": "Til á lager",
     "salePrice": "Tilboðsverð",
     "regularPrice": "Áður",
     "from": "Frá",
@@ -694,7 +695,7 @@
   },
   "pageTop": {
     "hintLabel": "Bættu við fyrirsögn",
-    "hintHelp": "Hún er titill síðunnar, á bláum grunni."
+    "hintHelp": "Hún er titill síðunnar."
   },
   "collection": {
     "titleHintLabel": "Heiti flokksins",

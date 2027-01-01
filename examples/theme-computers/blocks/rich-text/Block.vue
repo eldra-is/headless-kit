@@ -5,9 +5,9 @@ import { computed, ref } from 'vue';
 import { Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
-import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
+import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useUiId } from '../../app/composables/useUiId';
 import { longWord } from '../../app/utils/longWord';
@@ -41,6 +41,9 @@ const hasBody = computed(() => (data.value.body?.content ?? []).length > 0);
 const isUnwritten = computed(
   () => !hasBody.value && name.value !== undefined && topic.value !== 'help'
 );
+
+const { themeLink } = useThemeLinks();
+const ask = computed(() => themeLink(data.value.askLink));
 
 const root = ref<HTMLElement | null>(null);
 useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richTextTableLabel'));
@@ -77,7 +80,7 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
         />
         <p v-else-if="isUnwritten">
           {{ t('richTextBlock.unwritten') }}
-          <Link href="/shops" :as="EldraRouterLink" class="underline underline-offset-4">{{
+          <Link v-if="ask" :href="ask.href" :as="ask.as" class="underline underline-offset-4">{{
             t('richTextBlock.ask')
           }}</Link>
         </p>

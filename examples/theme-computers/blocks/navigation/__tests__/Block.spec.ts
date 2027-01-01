@@ -36,6 +36,17 @@ async function search(header: Header, word: string) {
 }
 
 describe('the header', () => {
+  it('links to the shops where the merchant says, or not at all', () => {
+    const shops = (shopsLink: unknown) =>
+      mountHeader({ brandText: 'A shop', shopsLink })
+        .findAll('a')
+        .filter((link) => link.text() === 'Shops')
+        .map((link) => link.attributes('href'));
+    expect(shops({ kind: 'url', url: '/shops' })).toEqual(['/shops']);
+    expect(shops({ kind: 'url', url: '/visit-us' })).toEqual(['/visit-us']);
+    expect(shops(undefined)).toEqual([]);
+  });
+
   it('has no axe violation in either language, closed or open', async () => {
     for (const locale of ['en-US', 'is-IS']) {
       for (const data of [mock, preview]) {

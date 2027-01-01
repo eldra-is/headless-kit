@@ -17,8 +17,8 @@ const { t } = useI18n();
     <Container width="wide">
       <ul v-if="items.length > 0" class="wide:grid-cols-3 grid grid-cols-2 gap-x-10 gap-y-9">
         <li
-          v-for="item in items"
-          :key="item.link.href"
+          v-for="(item, nth) in items"
+          :key="nth"
           class="grid grid-cols-[124px_minmax(0,1fr)] items-start gap-5"
         >
           <span class="bg-surface flex size-31 items-center justify-center rounded-lg p-4">
@@ -31,7 +31,7 @@ const { t } = useI18n();
               }}</Link>
             </h2>
             <ul>
-              <li v-for="link in item.links" :key="link.href">
+              <li v-for="(link, nth) in item.links" :key="nth">
                 <Link
                   :href="link.href"
                   :as="link.as"
@@ -48,7 +48,7 @@ const { t } = useI18n();
         class="flex flex-wrap gap-x-9 gap-y-3"
         :class="items.length > 0 && 'border-border mt-8 border-t pt-5'"
       >
-        <li v-for="link in more" :key="link.href">
+        <li v-for="(link, nth) in more" :key="nth">
           <Link
             :href="link.href"
             :as="link.as"

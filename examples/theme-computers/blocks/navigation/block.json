@@ -118,6 +118,16 @@
           "localized": true
         }
       }
+    },
+    {
+      "fieldId": "shopsLink",
+      "name": "Link to your shops",
+      "type": "link",
+      "helpText": "Beside the wishlist, with a pin. A link to the Shops page names itself in every language. Empty: no such link.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "localized": true
     }
   ]
 }

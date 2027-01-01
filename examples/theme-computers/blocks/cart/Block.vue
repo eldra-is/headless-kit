@@ -123,7 +123,7 @@ watch(isEmpty, async (empty) => {
       <CartLines v-else compact :lines="lines" />
       <template v-if="!isEmpty" #footer>
         <div class="flex w-full flex-wrap items-baseline justify-between gap-x-4">
-          <span>{{ t('cart.total') }}</span>
+          <span>{{ t('cart.subtotal') }}</span>
           <Price
             :amount="money.minor(cart.totals.value?.subtotal ?? 0, cart.currency.value)"
             :classes="{ current: 'text-amount text-text text-[2rem]' }"

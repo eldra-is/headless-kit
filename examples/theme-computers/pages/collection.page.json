@@ -193,7 +193,11 @@
             "kind": "url",
             "url": "/shops"
           }
-        ]
+        ],
+        "shopsLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       }
     },
     {

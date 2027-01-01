@@ -24,8 +24,8 @@ const LINE = 'underline-hover flex min-h-11 items-center';
     <nav :aria-label="t('nav.categories')">
       <ul>
         <li
-          v-for="item in items"
-          :key="item.link.href"
+          v-for="(item, nth) in items"
+          :key="nth"
           class="border-border relative border-t first:border-t-0"
         >
           <span :class="PICTURE" class="pointer-events-none absolute top-2 left-0">
@@ -48,7 +48,7 @@ const LINE = 'underline-hover flex min-h-11 items-center';
                   item.allLabel
                 }}</Link>
               </li>
-              <li v-for="link in item.links" :key="link.href">
+              <li v-for="(link, nth) in item.links" :key="nth">
                 <Link :href="link.href" :as="link.as" :class="LINE">{{ link.label }}</Link>
               </li>
             </ul>
@@ -67,7 +67,7 @@ const LINE = 'underline-hover flex min-h-11 items-center';
         class="flex flex-wrap gap-x-9 gap-y-3"
         :class="items.length > 0 && 'border-border border-t pt-5'"
       >
-        <li v-for="link in more" :key="link.href">
+        <li v-for="(link, nth) in more" :key="nth">
           <Link :href="link.href" :as="link.as" :class="LINE" class="font-bold">{{
             link.label
           }}</Link>

@@ -72,8 +72,8 @@ const shops = computed(() =>
           </div>
           <dl v-if="shop.hours.length > 0" class="grid gap-2.5 text-lg">
             <div
-              v-for="row in shop.hours"
-              :key="row.days"
+              v-for="(row, nth) in shop.hours"
+              :key="nth"
               class="flex flex-wrap justify-between gap-x-4"
             >
               <dt>{{ row.days }}</dt>
@@ -116,7 +116,7 @@ const shops = computed(() =>
             <span>{{ shop.name }}</span>
           </h3>
           <p v-if="shop.address">{{ shop.address }}</p>
-          <template v-for="row in shop.hours" :key="row.days">
+          <template v-for="(row, nth) in shop.hours" :key="nth">
             <p v-if="row.isOpen">{{ row.days }} {{ row.time }}</p>
           </template>
           <Link

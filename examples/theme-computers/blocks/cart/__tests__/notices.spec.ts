@@ -101,3 +101,21 @@ it('takes a discount code and a gift card in one field, and says what is left to
   await vi.waitFor(() => expect(wrapper.text()).not.toContain('Left to pay'));
   wrapper.unmount();
 });
+
+it('calls the sum of the products in the drawer what it is, before a discount', async () => {
+  const storefront = createDemoStorefront({ cartLines: DEMO_CART_LINES });
+  const options = mountOptions({ entry: { id: 'cart', data: { variant: 'drawer' } } });
+  options.global.provide[STOREFRONT_KEY] = storefront;
+  const cart = mount(Block, { ...options, attachTo: document.body });
+  storefront.cart.drawerOpen.value = true;
+  await storefront.cart.applyDiscount('WINTER15');
+  await flushPromises();
+  const { subtotal, total } = storefront.cart.totals.value!;
+  expect(total).toBeLessThan(subtotal);
+  const sum = [...document.querySelectorAll('dialog span')].find(
+    (one) => one.textContent === 'Subtotal'
+  )!.parentElement!;
+  expect(sum.textContent!.replace(/\D/g, '')).toContain(String(subtotal).replace(/\D/g, ''));
+  expect(document.querySelector('dialog')!.textContent).not.toContain('Total');
+  cart.unmount();
+});

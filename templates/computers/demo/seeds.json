@@ -1110,7 +1110,17 @@
               "url": "/shops"
             }
           }
-        ]
+        ],
+        "shopsLink": {
+          "en-US": {
+            "kind": "url",
+            "url": "/shops"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/shops"
+          }
+        }
       }
     },
     "footer": {
@@ -1680,7 +1690,17 @@
           "type": "rich-text",
           "data": {
             "topic": "terms",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/shops"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/shops"
+              }
+            }
           },
           "required": true
         },
@@ -1700,7 +1720,17 @@
           "type": "rich-text",
           "data": {
             "topic": "privacy",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/shops"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/shops"
+              }
+            }
           },
           "required": true
         },

@@ -12,8 +12,6 @@ const SIGNED_IN = { audience: 'SIGNED_IN' } as const;
 const links = (...urls: string[]) => urls.map((url) => ({ kind: 'url', url }));
 const tiles = (...urls: string[]) => links(...urls).map((link) => ({ link }));
 
-/** One shop without a name: its opening hours are there to be corrected. */
-const NEW_SITE_SHOPS = [{ hours: [{ time: '10:00 - 18:00' }, { time: '11:00 - 16:00' }, {}] }];
 /** A row of products is left out of the site until it has a collection, and says so in Studio. */
 const NO_COLLECTION = { heading: '', linkLabel: '', collection: undefined };
 
@@ -81,12 +79,13 @@ const seeds = themeSeeds({
   },
 });
 
-/** The sample pages show the demo shop's own shops, collections and texts, which a new site does not have. */
+/** The sample pages show the demo shop's own shops, collections and texts, which a new site does not have:
+ *  its shops and their opening hours are left out of the site until the merchant has written them. */
 const NEW_SITE_DATA: Readonly<Record<string, Record<string, unknown>>> = {
-  'shop-hours': { shops: NEW_SITE_SHOPS },
+  'shop-hours': { shops: [] },
   'page-top': { heading: '', pictures: [] },
   'product-carousel': NO_COLLECTION,
-  'rich-text': { body: undefined },
+  'rich-text': { body: undefined, askLink: links('/shops')[0] },
 };
 /** A block as a new site has it. An empty field is left out of a seed altogether. */
 function asNew<T extends object>(block: T): T {
@@ -102,8 +101,14 @@ export const starterTemplates: typeof seeds.templates = () =>
 export const starterPages: typeof seeds.pages = () =>
   seeds.pages().map((seed) => ({ ...seed, blocks: seed.blocks.map(asNew) }));
 
-const NEW_SITE_HEADER = { menuItems: [], menuLinks: links('/products', '/shops', '/help') };
+const NAME = { 'en-US': 'Your shop', 'is-IS': 'Verslunin þín' };
+const NEW_SITE_HEADER = {
+  brandText: NAME,
+  menuItems: [],
+  menuLinks: links('/products', '/shops', '/help'),
+};
 const NEW_SITE_FOOTER = {
+  brandText: NAME,
   columns: [
     { links: links('/products', '/wishlist', '/account-orders') },
     { links: links('/help#delivery', '/help#returns', '/help#warranty') },

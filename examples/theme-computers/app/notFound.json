@@ -13,7 +13,11 @@
         "kind": "url",
         "url": "/help"
       }
-    ]
+    ],
+    "shopsLink": {
+      "kind": "url",
+      "url": "/shops"
+    }
   },
   "footer": {
     "columns": [

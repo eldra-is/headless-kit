@@ -48,6 +48,16 @@
           "redo"
         ]
       }
+    },
+    {
+      "fieldId": "askLink",
+      "name": "Where to ask",
+      "type": "link",
+      "helpText": "A delivery, returns, warranty, terms or privacy text that is not written yet says so, with this link. Empty: no link.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "localized": true
     }
   ]
 }

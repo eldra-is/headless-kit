@@ -1,5 +1,5 @@
 {
-  "brandText": "Gagnavík",
+  "brandText": "Your shop",
   "menuItems": [],
   "menuLinks": [
     {
@@ -14,5 +14,9 @@
       "kind": "url",
       "url": "/help"
     }
-  ]
+  ],
+  "shopsLink": {
+    "kind": "url",
+    "url": "/shops"
+  }
 }
