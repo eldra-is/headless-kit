@@ -457,6 +457,9 @@
     "hintHelp": "On a product template this binds automatically. Title, price, images, variants and stock come from the store."
   },
   "search": {
+    "resultsMore": "More than {count} results",
+    "viewAll": "View all",
+    "seeAllMore": "See all results",
     "searchLabel": "Search the shop",
     "title": "Search",
     "idleTitle": "What are you looking for?",

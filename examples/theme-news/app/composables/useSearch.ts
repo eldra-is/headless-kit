@@ -15,17 +15,21 @@ export function useSearch(query: MaybeRefOrGetter<string>) {
   const found = computed(() =>
     findStories(stories.value, toValue(query), ({ section }) => sectionName(section))
   );
+  /** There are articles older than those the search reads. */
+  const hasOlder = computed(() => total.value > SEARCHED);
   return {
     stories,
     found,
     pending,
-    /** There are articles older than those the search reads. */
-    hasOlder: computed(() => total.value > SEARCHED),
+    hasOlder,
     countText: computed(() => countOf(found.value.length)),
     countOf,
   };
 
+  /** Of a site with older articles the number is not the whole: those are found by their title only. */
   function countOf(count: number): string {
+    if (hasOlder.value && count > 0)
+      return count === 1 ? '' : t('search.moreThan', { count: count - 1 });
     return t(isSingular(count, locale.value) ? 'search.one' : 'search.many', { count });
   }
 }

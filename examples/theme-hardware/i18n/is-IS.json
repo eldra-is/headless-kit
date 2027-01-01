@@ -26,7 +26,7 @@
   },
   "cta": {
     "headingHintLabel": "Bættu við fyrirsögn",
-    "headingHintHelp": "Ein skýr beiðni, t.d. „Bókaðu vinnustofuheimsókn\".",
+    "headingHintHelp": "Ein skýr beiðni, t.d. „Spurðu okkur um verkfæri“.",
     "textHintLabel": "Bættu við stuðningstexta (valfrjálst)",
     "buttonHintLabel": "Bættu við hnappi"
   },
@@ -772,6 +772,7 @@
     "label": "Leita að vörum",
     "submit": "Leita",
     "all": "Sjá allar {count} vörur",
+    "allOfThem": "Sjá allar vörurnar",
     "one": "Sjá vöruna",
     "none": "Ekkert fannst",
     "noneText": "Prófaðu styttra orð eða skoðaðu allt sem við eigum."
@@ -787,6 +788,7 @@
     "searching": "Leita…",
     "countOne": "{count} vara",
     "countMany": "{count} vörur",
+    "countMore": "Fleiri en {count} vörur",
     "sortBy": "Raða eftir",
     "sortBest": "Best passar",
     "sortLow": "Lægsta verð",

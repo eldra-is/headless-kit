@@ -14,7 +14,6 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { safeHref, searchQueryHref } from '../../app/utils/links';
-import { productsFound } from '../../app/utils/searchResults';
 
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
 const { data } = useBlockData(props, 'search');
@@ -47,7 +46,9 @@ const suggestion = computed(() => answer.value?.suggestion ?? null);
 const status = computed(() => {
   if (query.value === '') return '';
   if (result.error.value !== null) return t('storefront.error');
-  return settled.value ? countOf(productsFound(answer.value!)) : t('results.searching');
+  return settled.value
+    ? countOf(products.value.length, answer.value?.more)
+    : t('results.searching');
 });
 
 const text = ref(query.value);

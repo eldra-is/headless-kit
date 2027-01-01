@@ -627,6 +627,7 @@
   "results": {
     "countOne": "{count} item",
     "countMany": "{count} items",
+    "countMore": "More than {count} items",
     "searching": "Searching…",
     "pages": "Pages",
     "for": "Results for {query}",

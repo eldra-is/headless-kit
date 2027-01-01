@@ -643,6 +643,7 @@
   "results": {
     "countOne": "{count} item",
     "countMany": "{count} items",
+    "countMore": "More than {count} items",
     "sortBest": "Best match",
     "sortLow": "Lowest price",
     "sortHigh": "Highest price",

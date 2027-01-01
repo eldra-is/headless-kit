@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** "Open today 08:00 - 18:00" of one shop of the site's Shops page. A built page is for any day, so it
- *  says only "Opening hours" until the browser knows what day it is, and the name of the page it leads
- *  to while no hours are written. */
+ *  says only "Opening hours" until the browser knows what day it is. Nothing shows while no hours are
+ *  written: the page is in the links already. */
 import { computed } from 'vue';
 import { Link } from '@eldrajs/ui';
 import { stripStega } from '@eldrajs/theme-core/stega';
@@ -30,7 +30,6 @@ const plain = (name: string | undefined): string => stripStega(name ?? '').trim(
 const special = useSpecialDays();
 const isWritten = computed(() => hours.value !== undefined && hasHours(hours.value));
 const line = computed(() => {
-  if (!isWritten.value && special.value.length === 0) return props.link.label || t('pages.shops');
   if (today.value === null || hours.value === undefined) return t('hours.link');
   const { date, weekday } = today.value;
   const other = special.value.find((day) => day.date === date);
@@ -43,14 +42,13 @@ const line = computed(() => {
 
 <template>
   <Link
+    v-if="isWritten || special.length > 0"
     :href="link.href"
     :as="link.as"
     :underline="false"
     class="mid:text-base inline-flex min-h-11 items-center text-right text-[0.9375rem] font-medium text-balance"
     :classes="{ label: 'inline-flex items-center gap-2' }"
   >
-    <EldraIcon :name="isWritten ? 'clock' : 'map-pin'" size="lg" class="tiny:hidden shrink-0" />{{
-      line
-    }}
+    <EldraIcon name="clock" size="lg" class="tiny:hidden shrink-0" />{{ line }}
   </Link>
 </template>

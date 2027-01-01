@@ -47,7 +47,8 @@ const props = defineProps<{
    *  type's own tab panel does not (its tab label already names it). */
   showHeader: boolean;
   label: string;
-  count: number;
+  /** Left out when the answer was full, and the number would be wrong. */
+  count?: number;
   viewAllText: string;
   viewAllHref: string;
   /** `EldraRouterLink` for the "View all" link (it always points back to the results page, an
@@ -102,7 +103,8 @@ const JOURNAL_GRID_CLASS = 'grid grid-cols-1 gap-6 @tablet:grid-cols-3 @tablet:g
   <section :class="first ? 'pt-8' : 'border-border mt-12 border-t pt-8'">
     <div v-if="showHeader" class="mb-5 flex items-baseline justify-between gap-4">
       <h2 class="text-body text-text font-semibold">
-        {{ label }} <span class="text-muted font-normal">({{ count }})</span>
+        {{ label }}
+        <span v-if="count !== undefined" class="text-muted font-normal">({{ count }})</span>
       </h2>
       <Link variant="standalone" :href="viewAllHref" :as="viewAllLinkAs" class="text-body-sm">
         {{ viewAllText }}

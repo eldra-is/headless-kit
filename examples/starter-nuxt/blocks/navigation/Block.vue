@@ -35,7 +35,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { categoryHref, isInternalHref, safeHref, SEARCH_PATH } from '../../app/utils/links';
 import { categoryItems } from '../../app/storefront/searchCategories';
 import { useMoney } from '../../app/storefront/money';
-import type { StorefrontSearchResponse } from '../../app/storefront/types';
+import { SUGGESTION_LIMIT, type StorefrontSearchResponse } from '../../app/storefront/types';
 import MenuLink from './parts/MenuLink.vue';
 import { markCurrent } from './parts/currentItem';
 
@@ -463,7 +463,7 @@ const showSearch = computed(() => data.value.showSearch !== false);
 
 const searchOpen = ref(false);
 const searchQuery = ref('');
-const searchResult = storefront.search.run(searchQuery);
+const searchResult = storefront.search.run(searchQuery, SUGGESTION_LIMIT);
 /** The store's own currency and the page's locale — never a currency guessed from either. */
 const money = useMoney();
 
@@ -547,6 +547,15 @@ const searchResults = computed(() => toSearchResults(searchAnswer.value));
  * for, so a background refresh of an answer already on screen does not blank it.
  */
 const searchLoading = computed(() => searchAnswer.value === null && searchResult.loading.value);
+
+/** A full answer may leave some out, so the row that leads to them all names no number. */
+const searchMessages = computed(() => ({
+  searchCollections: t('search.categories'),
+  ...(searchAnswer.value?.more === true && {
+    viewAllResults: () => t('search.seeAllMore'),
+    resultsCount: (count: number) => t('search.resultsMore', { count: count - 1 }),
+  }),
+}));
 
 function openSearch(): void {
   searchOpen.value = true;
@@ -1775,7 +1784,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
       :action="searchAction"
       :results="searchResults"
       :loading="searchLoading"
-      :messages="{ searchCollections: t('search.categories') }"
+      :messages="searchMessages"
     />
   </header>
   <!-- The flow the fixed bar left behind — see `barSpacerClasses`. Empty and unlabelled: it is

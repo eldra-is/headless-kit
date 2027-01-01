@@ -13,8 +13,8 @@ import { useProductTiles } from '../../../app/composables/useProductTiles';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
 import { isInternalHref, safeHref } from '../../../app/utils/links';
-import { productsFound } from '../../../app/utils/searchResults';
 import { useMoney } from '../../../app/storefront/money';
+import { SUGGESTION_LIMIT } from '../../../app/storefront/types';
 import type { ProductCardEntry } from '../../../app/storefront/toProductCard';
 
 const MIN_LETTERS = 2;
@@ -43,7 +43,7 @@ watch(open, (isOpen) => {
 onScopeDispose(() => clearTimeout(timer));
 
 const asked = computed(() => text.value.trim().length >= MIN_LETTERS);
-const answer = search.run(query);
+const answer = search.run(query, SUGGESTION_LIMIT);
 const found = computed(() => {
   const answered = answer.data.value;
   return asked.value && answered !== null && answered.query === text.value.trim() ? answered : null;
@@ -54,9 +54,10 @@ watch(open, (isOpen) => (opened.value ||= isOpen));
 const newest = catalog.products(
   computed(() => (opened.value ? { page: 1, pageSize: SHOWN, sort: 'newest' } : null))
 );
-const products = useProductTiles(() =>
-  (asked.value ? found.value?.products : newest.data.value?.items)?.slice(0, SHOWN)
+const listed = useProductTiles(() =>
+  asked.value ? found.value?.products : newest.data.value?.items
 );
+const products = computed(() => listed.value.slice(0, SHOWN));
 /** The words to start from, then the pages that were found. */
 const links = computed(() => {
   if (!asked.value) return props.terms;
@@ -76,7 +77,9 @@ const sentence = computed(() => {
   return found.value?.products.length === 0 && links.value.length === 0 ? t('searchBar.none') : '';
 });
 const status = computed(
-  () => sentence.value || (found.value?.products.length ? countOf(productsFound(found.value)) : '')
+  () =>
+    sentence.value ||
+    (found.value?.products.length ? countOf(listed.value.length, found.value.more) : '')
 );
 
 const priceOf = ({ item: { price } }: ProductCardEntry): string =>

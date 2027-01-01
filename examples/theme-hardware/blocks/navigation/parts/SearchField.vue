@@ -5,11 +5,13 @@ import { Button, SearchBar, type SearchBarPart, type SearchResults } from '@eldr
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import { iconComponent } from '../../../app/composables/iconComponent';
+import { useProductCount } from '../../../app/composables/useProductCount';
+import { useProductTiles } from '../../../app/composables/useProductTiles';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import { useMoney } from '../../../app/storefront/money';
+import { SUGGESTION_LIMIT } from '../../../app/storefront/types';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
 import { safeHref, SEARCH_PATH } from '../../../app/utils/links';
-import { productsFound } from '../../../app/utils/searchResults';
 
 const MIN_LETTERS = 2;
 const WAIT_MS = 250;
@@ -38,7 +40,7 @@ watch(text, (value) => {
 });
 onScopeDispose(() => clearTimeout(timer));
 
-const answer = storefront.search.run(query);
+const answer = storefront.search.run(query, SUGGESTION_LIMIT);
 const plain = (value: string): string => value.toLocaleLowerCase(locale.value);
 const departments = computed(() =>
   props.departments
@@ -72,8 +74,19 @@ const results = computed<SearchResults | undefined>(() => {
     collections: departments.value.map(({ href, label }) => ({ id: href, title: label, href })),
     articles: [],
     pages: [],
-    total: productsFound(answer.data.value!),
+    total: found.length,
   };
+});
+
+const countText = useProductCount();
+const hasMore = computed(() => answer.data.value?.more === true);
+const listed = useProductTiles(() => answer.data.value?.products);
+/** What the row leads to, with the number of products that page lists when it is known. */
+const seeAll = computed(() => {
+  const count = listed.value.length;
+  if (hasMore.value || count !== answer.data.value?.products.length)
+    return t('searchBar.allOfThem');
+  return count === 1 ? t('searchBar.one') : t('searchBar.all', { count });
 });
 
 const root = ref<HTMLElement | null>(null);
@@ -116,8 +129,8 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
         searchCollections: t('nav.departments'),
         searchAdvice: t('searchBar.noneText'),
         noResultsFor: () => t('searchBar.none'),
-        viewAllResults: (count) =>
-          count === 1 ? t('searchBar.one') : t('searchBar.all', { count }),
+        ...(hasMore && { resultsCount: (count: number) => countText(count, true) }),
+        viewAllResults: () => seeAll,
       }"
       :classes="CLASSES"
     />

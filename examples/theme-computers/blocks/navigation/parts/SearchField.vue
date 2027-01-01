@@ -7,8 +7,10 @@ import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import { iconComponent } from '../../../app/composables/iconComponent';
+import { useProductCount } from '../../../app/composables/useProductCount';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import { useMoney } from '../../../app/storefront/money';
+import { SUGGESTION_LIMIT } from '../../../app/storefront/types';
 import { highlight } from '../../../app/utils/highlight';
 import { safeHref, SEARCH_PATH } from '../../../app/utils/links';
 
@@ -22,6 +24,7 @@ const { t } = useI18n();
 const storefront = useStorefront();
 const activeLocale = useEldraLocale();
 const money = useMoney();
+const countText = useProductCount();
 
 const text = ref(
   storefront.route.path?.endsWith(SEARCH_PATH) ? (storefront.route.query ?? '') : ''
@@ -36,7 +39,7 @@ watch(text, (value) => {
 });
 onScopeDispose(() => clearTimeout(timer));
 
-const answer = storefront.search.run(query);
+const answer = storefront.search.run(query, SUGGESTION_LIMIT);
 const asked = computed(() => text.value.trim().length >= MIN_LETTERS);
 const settled = computed(
   () => query.value === text.value.trim() && answer.data.value?.query === query.value
@@ -147,6 +150,9 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
           searchCollections: t('searchBar.categories'),
           searchAdvice: t('searchBar.noneText'),
           noResultsFor: () => t('searchBar.none'),
+          ...(answer.data.value?.more && {
+            resultsCount: (count: number) => countText(count, true),
+          }),
           viewAllResults: () => t('searchBar.all', { query: text.trim() }),
         }"
         :classes="CLASSES"

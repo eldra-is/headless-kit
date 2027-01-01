@@ -29,8 +29,8 @@ function rankProducts(products: StorefrontSearchProduct[]): StorefrontSearchProd
  * `collections` carries the shop's **categories**, which are what a shopper browses by: the block
  * names the group "Categories" (`messages`), and they are in the panel whatever `types` says.
  *
- * `total` is the *whole* result count the backend reports, not the number of rows returned here —
- * matching `SearchResults.total`'s own contract (the "See all N results" row reads it directly).
+ * `total` counts the whole answer, not the rows kept here: the "See all N results" row reads it
+ * directly, unless the answer was full (`more`), when the block says the row without a number.
  *
  * **No response, no results object.** `undefined` is `SearchBar`'s "nothing yet" — it shows no panel
  * and, past 300ms, its loading view. An empty shape with `total: 0` is its "nothing found", which is

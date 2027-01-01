@@ -132,7 +132,8 @@ describe('the opening hours of a chosen shop', () => {
     ]);
     const header = mount(Block, options);
     await flushPromises();
-    return header.get('a[href="/shops"][class*="text-right"]').text();
+    const found = header.find('a[href="/shops"][class*="text-right"]');
+    return found.exists() ? found.text() : '';
   }
 
   it('finds the shop by its name, whatever the builder or the merchant left around it', async () => {
@@ -157,9 +158,9 @@ describe('the opening hours of a chosen shop', () => {
     expect(await line(on('2026-09-17', ''))).toBe('Open today 08:00 - 18:00');
   });
 
-  it('are not claimed of a shop that has not written any, nor while there is no shop', async () => {
-    expect(await line({ items: [{ name: 'Harbour' }] })).toBe('Shops');
-    expect(await line({ items: [] })).toBe('Shops');
+  it('are not claimed of a shop that has not written any, nor while there is no shop: no line stands there', async () => {
+    expect(await line({ items: [{ name: 'Harbour' }] })).toBe('');
+    expect(await line({ items: [] })).toBe('');
   });
 
   it('lead nowhere when the merchant has taken the link away', () => {

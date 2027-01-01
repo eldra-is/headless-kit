@@ -15,7 +15,7 @@ import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { searchQueryHref } from '../../app/utils/links';
-import { byPrice, productsFound } from '../../app/utils/searchResults';
+import { byPrice } from '../../app/utils/searchResults';
 
 const MAX_WORDS = 6;
 const MAX_DEPARTMENTS = 8;
@@ -46,7 +46,8 @@ const found = computed(() => {
   const products = answer.value?.products ?? [];
   return sort.value === 'low' || sort.value === 'high' ? byPrice(products, sort.value) : products;
 });
-const count = computed(() => (answer.value === null ? 0 : productsFound(answer.value)));
+/** The answer was full, so there may be more than it holds. */
+const hasMore = computed(() => answer.value?.more === true);
 const { any: revalidating } = useRevalidating({ keys: () => result.revalidating.value });
 const entries = useProductTiles(
   () => found.value,
@@ -56,7 +57,7 @@ const countText = useProductCount();
 const status = computed(() => {
   if (query.value === '') return '';
   if (result.error.value !== null) return t('storefront.error');
-  return settled.value ? countText(count.value) : t('results.searching');
+  return settled.value ? countText(entries.value.length, hasMore.value) : t('results.searching');
 });
 const suggestion = computed(() => answer.value?.suggestion ?? null);
 const words = computed(() =>

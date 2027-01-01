@@ -113,7 +113,7 @@ describe('the search page', () => {
 
     const { wrapper } = await draw('dark', { older, articles: 301 });
     expect(older).toHaveBeenCalledWith('dark');
-    expect(wrapper.get('[role="status"]').text()).toBe('301 stories found');
+    expect(wrapper.get('[role="status"]').text()).toBe('More than 300 stories found');
     expect(headlines(wrapper).at(-1)).toBe('An old dark winter');
   });
 
@@ -135,6 +135,6 @@ describe('the search page', () => {
       articles: 301,
       older: async () => Promise.reject(new Error('down')),
     });
-    expect(wrapper.get('[role="status"]').text()).toBe('300 stories found');
+    expect(wrapper.get('[role="status"]').text()).toBe('More than 299 stories found');
   });
 });

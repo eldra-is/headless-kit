@@ -78,6 +78,8 @@
     "submit": "Leita",
     "one": "{count} frétt fannst",
     "many": "{count} fréttir fundust",
+    "moreThan": "Fleiri en {count} fréttir fundust",
+    "seeAllOfThem": "Sjá allar fréttirnar",
     "seeAll": "Sjá allar {count} fréttirnar",
     "none": "Ekkert fannst fyrir „{query}“",
     "noneHelp": "Prófaðu styttra orð eða skoðaðu það nýjasta."
@@ -161,7 +163,7 @@
     "noImage": "Engin mynd",
     "noImageAvailable": "Engin mynd í boði",
     "stockistSite": " (síða söluaðila)",
-    "stockIn": "Til á lager, sent út á 1 - 2 dögum",
+    "stockIn": "Til á lager",
     "salePrice": "Tilboðsverð",
     "regularPrice": "Fullt verð",
     "from": "Frá",

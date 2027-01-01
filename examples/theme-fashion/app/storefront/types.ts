@@ -659,7 +659,10 @@ export interface StorefrontOrder {
 
 export interface StorefrontSearchResponse {
   query: string;
+  /** How many products, articles and pages this answer holds. */
   total: number;
+  /** The answer was full, so there may be more than it holds: the real number is not known. */
+  more?: boolean;
   products: StorefrontSearchProduct[];
   articles: Array<{
     title: string;
@@ -930,8 +933,14 @@ export interface StorefrontCatalog {
   notifyBackInStock(input: { email: string; variantId: string }): Promise<StorefrontAck>;
 }
 
+/** The most rows a search answers, of every kind together. */
+export const SEARCH_LIMIT = 50;
+/** Enough for what comes up while a shopper types. */
+export const SUGGESTION_LIMIT = 10;
+
 export interface StorefrontSearch {
-  run(query: Ref<string>): StorefrontResult<StorefrontSearchResponse>;
+  /** `limit`: how many rows to ask for, of every kind together; `SEARCH_LIMIT` unless said. */
+  run(query: Ref<string>, limit?: number): StorefrontResult<StorefrontSearchResponse>;
 }
 
 export interface StorefrontOrders {

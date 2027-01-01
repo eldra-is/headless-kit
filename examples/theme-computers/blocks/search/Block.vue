@@ -16,7 +16,7 @@ import { useRevalidating } from '../../app/composables/useRevalidating';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { safeHref, SEARCH_PATH, searchQueryHref } from '../../app/utils/links';
-import { byPrice, productsFound } from '../../app/utils/searchResults';
+import { byPrice } from '../../app/utils/searchResults';
 import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
@@ -47,7 +47,8 @@ const found = computed(() => {
   const products = answer.value?.products ?? [];
   return sort.value === 'low' || sort.value === 'high' ? byPrice(products, sort.value) : products;
 });
-const count = computed(() => (answer.value === null ? 0 : productsFound(answer.value)));
+/** The answer was full, so there may be more than it holds. */
+const hasMore = computed(() => answer.value?.more === true);
 const { any: revalidating } = useRevalidating({ keys: () => result.revalidating.value });
 const products = useProductTiles(
   () => found.value,
@@ -62,7 +63,7 @@ const pages = computed(() =>
 
 const kinds = computed(() =>
   [
-    { id: `products-${uid}`, label: t('nav.products'), count: count.value },
+    { id: `products-${uid}`, label: t('nav.products'), count: products.value.length },
     {
       id: `categories-${uid}`,
       label: t('searchBar.categories'),
@@ -81,7 +82,7 @@ const countText = useProductCount();
 const status = computed(() => {
   if (query.value === '') return '';
   if (result.error.value !== null) return t('storefront.error');
-  return settled.value ? countText(count.value) : t('results.searching');
+  return settled.value ? countText(products.value.length, hasMore.value) : t('results.searching');
 });
 const suggestion = computed(() => answer.value?.suggestion ?? null);
 
@@ -129,7 +130,7 @@ watch(query, (word) => (text.value = word));
               class="pill"
               :aria-current="kind.id === current ? 'true' : undefined"
               @click="pressed = kind.id"
-              >{{ kind.label }} ({{ kind.count }})</Link
+              >{{ hasMore ? kind.label : `${kind.label} (${kind.count})` }}</Link
             >
           </li>
         </ul>

@@ -55,6 +55,7 @@ import {
   type CategoryRow,
 } from './categories';
 import type { VolatileRefreshEntry } from './refresh';
+import { SEARCH_LIMIT } from './types';
 import type {
   CatalogFacets,
   StorefrontAck,
@@ -1024,7 +1025,8 @@ function routableResultHref(targetUrl: unknown): string | null {
 function mapSearchResponse(
   raw: RawSearchResponse,
   query: string,
-  categories: CategoryIndex | null = null
+  categories: CategoryIndex | null = null,
+  limit = SEARCH_LIMIT
 ): StorefrontSearchResponse {
   const results = raw.results ?? [];
   const linkedResults = results.flatMap((result) => {
@@ -1074,7 +1076,9 @@ function mapSearchResponse(
   const foundCategories = results.filter(({ kind }) => kind === 'CATEGORY');
   return {
     query,
-    total: Math.max(0, raw.total - foundCategories.length),
+    // The platform's own `total` is the number of rows it returned, those without a link included.
+    total: products.length + articles.length + pages.length,
+    more: results.length >= limit || raw.total > results.length,
     products,
     articles,
     pages,
@@ -3318,7 +3322,7 @@ export function createGatewayStorefront(
   };
 
   const search: StorefrontSearch = {
-    run: (query) =>
+    run: (query, limit = SEARCH_LIMIT) =>
       gatewayResult(
         [query],
         async (signal) => {
@@ -3334,7 +3338,7 @@ export function createGatewayStorefront(
           const raw = (await client.catalog.search(
             query.value,
             // The language comes from `withContentLocale` (`searchLocale`, default included).
-            { types: [...SEARCHED_KINDS] },
+            { types: [...SEARCHED_KINDS], limit },
             { signal }
           )) as unknown as RawSearchResponse;
           // The search index carries neither prices nor images; `enrichedSearchResponse` reads
@@ -3344,13 +3348,14 @@ export function createGatewayStorefront(
             : null;
           return await enrichedSearchResponse(
             client,
-            mapSearchResponse(raw, query.value, categories),
+            mapSearchResponse(raw, query.value, categories, limit),
             signal
           );
         },
         {
           method: 'search.run',
           runtime,
+          keyArgs: [limit],
           // Keyed by the language searched, which is named even for the default one.
           locale: options.searchLocale ?? locale,
           currency: requested,

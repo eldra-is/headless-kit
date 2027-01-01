@@ -78,6 +78,8 @@
     "submit": "Search",
     "one": "{count} story found",
     "many": "{count} stories found",
+    "moreThan": "More than {count} stories found",
+    "seeAllOfThem": "See all the stories",
     "seeAll": "See all {count} stories",
     "none": "Nothing found for “{query}”",
     "noneHelp": "Try a shorter word, or read the latest."
@@ -161,7 +163,7 @@
     "noImage": "No image",
     "noImageAvailable": "No image available",
     "stockistSite": " (stockist site)",
-    "stockIn": "In stock, ships in 1 - 2 days",
+    "stockIn": "In stock",
     "salePrice": "Sale price",
     "regularPrice": "Regular price",
     "from": "From",

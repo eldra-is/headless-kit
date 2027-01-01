@@ -627,6 +627,7 @@
   "results": {
     "countOne": "{count} vara",
     "countMany": "{count} vörur",
+    "countMore": "Fleiri en {count} vörur",
     "searching": "Leita…",
     "pages": "Síður",
     "for": "Leit að {query}",

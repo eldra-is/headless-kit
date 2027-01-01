@@ -370,9 +370,37 @@ describe('createGatewayStorefront', () => {
 
     expect(search).toHaveBeenCalledWith(
       'linen',
-      { types: ['PRODUCT', 'CMS_ENTRY', 'CATEGORY'] },
+      { types: ['PRODUCT', 'CMS_ENTRY', 'CATEGORY'], limit: 50 },
       expect.anything()
     );
+  });
+
+  it('search counts what it can show, and says when the answer was full', async () => {
+    const product = (nth: number) => ({
+      id: `r${nth}`,
+      kind: 'PRODUCT',
+      title: `Bowl ${nth}`,
+      targetUrl: nth === 0 ? undefined : `/products/bowl-${nth}`,
+    });
+    const answer = async (rows: number, total: number, limit?: number) => {
+      const client = {
+        catalog: {
+          listProducts: async () => ({ data: [], meta: {} }),
+          search: async () => ({
+            total,
+            results: Array.from({ length: rows }, (_, i) => product(i)),
+          }),
+        },
+      } as unknown as EldraClient;
+      const { search } = createGatewayStorefront(client, { route: fakeRoute() });
+      const result = search.run(ref('bowl'), limit);
+      await settle();
+      return [result.data.value!.total, result.data.value!.more];
+    };
+    expect(await answer(4, 4)).toEqual([3, false]);
+    expect(await answer(4, 300)).toEqual([3, true]);
+    expect(await answer(10, 10, 10)).toEqual([9, true]);
+    expect(await answer(50, 50)).toEqual([49, true]);
   });
 
   /**

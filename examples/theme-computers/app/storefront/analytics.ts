@@ -192,8 +192,8 @@ export function withAnalytics(source: StorefrontSource, track: Track): Storefron
   let lastSent: string | null = null;
   const search: StorefrontSource['search'] = {
     ...source.search,
-    run(query: Ref<string>): StorefrontResult<StorefrontSearchResponse> {
-      const result = source.search.run(query);
+    run(query: Ref<string>, limit?: number): StorefrontResult<StorefrontSearchResponse> {
+      const result = source.search.run(query, limit);
       let timer: ReturnType<typeof setTimeout> | undefined;
       watch(
         [query, result.data],

@@ -26,7 +26,7 @@
   },
   "cta": {
     "headingHintLabel": "Add a heading",
-    "headingHintHelp": "One clear ask, e.g. \"Book a studio visit\".",
+    "headingHintHelp": "One clear ask, e.g. \"Ask us about a tool\".",
     "textHintLabel": "Add supporting text (optional)",
     "buttonHintLabel": "Add a button"
   },
@@ -772,6 +772,7 @@
     "label": "Search products",
     "submit": "Search",
     "all": "See all {count} products",
+    "allOfThem": "See all the products",
     "one": "See the product",
     "none": "Nothing found",
     "noneText": "Try a shorter word or look through everything we have."
@@ -787,6 +788,7 @@
     "searching": "Searching…",
     "countOne": "{count} product",
     "countMany": "{count} products",
+    "countMore": "More than {count} products",
     "sortBy": "Sort by",
     "sortBest": "Best match",
     "sortLow": "Lowest price",

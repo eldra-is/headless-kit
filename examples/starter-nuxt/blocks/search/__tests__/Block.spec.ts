@@ -133,6 +133,27 @@ function pageStatus(wrapper: VueWrapper) {
 }
 
 describe('search block', () => {
+  it('names no number as the whole when the answer was full', async () => {
+    const wrapper = mountSearch(bare, {
+      storefront: withSearch({
+        query: 'bowl',
+        total: 3,
+        more: true,
+        products: PRODUCTS.slice(0, 2) as never,
+        articles: [ARTICLE_A],
+        pages: [],
+      }),
+    });
+    await nextTick();
+    expect(pageStatus(wrapper).text()).toBe('More than 2 results');
+    expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
+      'All',
+      'Products',
+      'Journal',
+    ]);
+    expect(wrapper.text()).not.toMatch(/\(\d+\)|all \d+/);
+  });
+
   describe('accessibility', () => {
     it('renders the full mock.json content with no axe violations', async () => {
       const wrapper = mountSearch(mock, { storefront: createDemoStorefront({ query: 'linen' }) });
