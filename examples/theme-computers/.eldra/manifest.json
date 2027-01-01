@@ -248,7 +248,7 @@
         "of": "page",
         "currentTitle": ""
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/breadcrumbs.png"
     },
     {
       "apiId": "cart",
@@ -391,7 +391,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/category-tiles.png"
     },
     {
       "apiId": "collection-grid",
@@ -640,7 +640,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/collection-grid.png"
     },
     {
       "apiId": "collection-header",
@@ -690,7 +690,7 @@
       "mock": {
         "scope": "catalogue"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/collection-header.png"
     },
     {
       "apiId": "compare",
@@ -743,7 +743,7 @@
       "mock": {
         "heading": ""
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/compare.png"
     },
     {
       "apiId": "compare-bar",
@@ -767,7 +767,7 @@
       "mock": {
         "buttonLabel": ""
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/compare-bar.png"
     },
     {
       "apiId": "desk",
@@ -919,7 +919,7 @@
           "url": "/products"
         }
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/desk.png"
     },
     {
       "apiId": "footer",
@@ -1097,7 +1097,7 @@
         ],
         "background": "none"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/footer.png"
     },
     {
       "apiId": "form",
@@ -1201,7 +1201,7 @@
         "buttonLabel": "",
         "sectionBackground": "none"
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/form.png"
     },
     {
       "apiId": "navigation",
@@ -1364,7 +1364,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/navigation.png"
     },
     {
       "apiId": "order-status",
@@ -1556,7 +1556,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/order-status.png"
     },
     {
       "apiId": "page-top",
@@ -1608,7 +1608,7 @@
         "heading": "",
         "pictures": []
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/page-top.png"
     },
     {
       "apiId": "picture-tiles",
@@ -1697,7 +1697,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/picture-tiles.png"
     },
     {
       "apiId": "product-carousel",
@@ -1783,7 +1783,7 @@
         "background": "none",
         "limit": 12
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/product-carousel.png"
     },
     {
       "apiId": "product-detail",
@@ -1821,7 +1821,7 @@
         "showLocations": true,
         "showCompare": true
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/product-detail.png"
     },
     {
       "apiId": "product-specs",
@@ -1856,7 +1856,7 @@
       "mock": {
         "heading": ""
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/product-specs.png"
     },
     {
       "apiId": "rich-text",
@@ -1936,7 +1936,7 @@
           ]
         }
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/rich-text.png"
     },
     {
       "apiId": "search",
@@ -2107,7 +2107,7 @@
           }
         ]
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/shop-hours.png"
     },
     {
       "apiId": "wishlist",
@@ -2132,7 +2132,7 @@
       "mock": {
         "heading": ""
       },
-      "previewImage": null
+      "previewImage": ".eldra/previews/wishlist.png"
     }
   ],
   "routes": [

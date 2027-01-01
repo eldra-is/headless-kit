@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /** What a search found: products, the categories with the word in their name, and pages. */
 import { computed, ref, watch } from 'vue';
-import { Container, Link, SearchBar, Section, Select } from '@eldrajs/ui';
+import { Button, Container, Input, Link, Section, Select } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import NothingHere from '../../app/components/NothingHere.vue';
 import ProductGrid from '../../app/components/ProductGrid.vue';
+import { iconComponent } from '../../app/composables/iconComponent';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useMarkedWord } from '../../app/composables/useMarkedWord';
 import { useProductCount } from '../../app/composables/useProductCount';
@@ -165,17 +166,31 @@ watch(query, (word) => (text.value = word));
             class="link-strong inline-flex min-h-9 items-center"
             >{{ t('results.didYouMean', { suggestion }) }}</Link
           >
-          <SearchBar
-            v-model="text"
-            pill
-            size="lg"
-            class="w-full max-w-[560px]"
+          <form
+            method="get"
             :action="activeLocale.path(SEARCH_PATH)"
-            :label="t('results.again')"
-            :placeholder="t('searchBar.placeholder')"
-            :shortcut="false"
-            :show-recent="false"
-          />
+            class="relative w-full max-w-[560px]"
+          >
+            <Input
+              v-model="text"
+              type="search"
+              name="q"
+              size="lg"
+              :clearable="false"
+              :aria-label="t('results.again')"
+              :placeholder="t('searchBar.placeholder')"
+              :classes="{ control: 'h-13 rounded-full ps-6 pe-14' }"
+            />
+            <Button
+              type="submit"
+              variant="ghost"
+              icon-only
+              size="sm"
+              :icon="iconComponent('search')"
+              :label="t('searchBar.submit')"
+              class="text-primary absolute end-1 top-1 size-11 hover:bg-transparent"
+            />
+          </form>
         </NothingHere>
       </template>
       <template v-else>

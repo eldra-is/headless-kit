@@ -4,11 +4,13 @@ import {
   createDemoStorefront,
   DEMO_CART_LINES,
   DEMO_STORE_AMOUNTS,
+  PRODUCTS,
   type DemoStorefrontOptions,
 } from '../../app/storefront/demo';
 import { DEMO_STORE } from '../../app/storefront/demoData';
 import { SHOP_READS_KEY, type ShopReads } from '../../app/storefront/shopReads';
 import { createDemoShopReads } from '../../app/storefront/demoShopReads';
+import { COMPARED_KEY } from '../../app/composables/useCompare';
 import { STORE_AMOUNTS_KEY } from '../../app/composables/usePriceTokens';
 import {
   STOREFRONT_KEY,
@@ -63,8 +65,24 @@ function pathOf(title: string): string | undefined {
   return name === 'Home' ? '/' : `/${name.toLowerCase().replaceAll(' ', '-')}`;
 }
 
+/** What a visitor has ticked is kept in the browser, and only the bar's own story begins with any. */
+function tick(handles: readonly string[]): void {
+  const products = PRODUCTS.filter(({ handle }) => handles.includes(handle));
+  localStorage.setItem(
+    COMPARED_KEY,
+    JSON.stringify(
+      products.map(({ handle, title, featuredImage }) => ({
+        handle,
+        title,
+        image: featuredImage?.src,
+      }))
+    )
+  );
+}
+
 /** What one story provides: the demo shop, at the address and with the cart that the story is about. */
 export function storyProvides(story: Pick<StoryContext, 'title' | 'id'>): DemoProvides {
+  tick(story.title === 'Blocks/compare-bar' ? DEMO_STORE.compared : []);
   const demo = demoProvides({
     path: pathOf(story.title),
     query: DEMO_STORE.searchQuery,

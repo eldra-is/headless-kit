@@ -7,7 +7,7 @@ import {
 } from '../storefront/compare';
 import { useShopReads } from './useShopReads';
 
-const STORED_AS = 'computers.compare';
+export const COMPARED_KEY = 'computers.compare';
 
 /** What stands in the way of the last product ticked: no room, or it is of another kind. */
 export type CompareProblem =
@@ -21,14 +21,14 @@ function keep(next: ComparedProduct[]): void {
   products.value = next;
   problem.value = null;
   try {
-    localStorage.setItem(STORED_AS, JSON.stringify(next));
+    localStorage.setItem(COMPARED_KEY, JSON.stringify(next));
   } catch {
     // Without storage the comparison lasts as long as the page.
   }
 }
 function read(): void {
   try {
-    products.value = readProducts(localStorage.getItem(STORED_AS));
+    products.value = readProducts(localStorage.getItem(COMPARED_KEY));
   } catch {
     products.value = [];
   }
