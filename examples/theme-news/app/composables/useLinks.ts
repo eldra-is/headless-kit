@@ -12,6 +12,7 @@ export function useLinks(): (values: readonly EldraLink[] | undefined) => SiteLi
   return (values) =>
     (values ?? []).flatMap((value) => {
       const link = resolve(value);
-      return link?.href && authorText(link.label) ? [{ href: link.href, label: link.label }] : [];
+      const label = authorText(link?.label);
+      return link?.href && label ? [{ href: link.href, label }] : [];
     });
 }
