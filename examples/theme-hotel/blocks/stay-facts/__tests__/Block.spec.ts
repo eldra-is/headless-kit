@@ -19,15 +19,19 @@ describe('stay-facts', () => {
       Block,
       { source: 'contact-page', items: mock.items },
       {
+        currency: 'USD',
         pages: [
           pageWith('home', 'stay-facts', { source: 'contact-page' }),
           pageWith('contact', 'stay-facts', {
             source: 'own',
-            items: [{ label: 'Check-in', value: '14:00 - 20:00' }],
+            items: [
+              { label: 'Check-in', value: '14:00 - 20:00' },
+              { label: 'Breakfast', value: '⟦price#a1b USD=1200⟧' },
+            ],
           }),
         ],
       }
     );
-    expect(textsOf(wrapper, 'dd')).toEqual(['14:00 - 20:00']);
+    expect(textsOf(wrapper, 'dd')).toEqual(['14:00 - 20:00', '$12.00']);
   });
 });

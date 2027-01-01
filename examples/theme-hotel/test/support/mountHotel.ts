@@ -1,6 +1,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
 import type { EntryDoc } from '@eldrajs/theme-core';
 import { createStaticPublishedPages, PUBLISHED_PAGES_KEY } from '@eldrajs/theme-vue';
+import { CURRENCY_KEY } from '@eldrajs/ui';
 import type { Component } from 'vue';
 import { mountOptions } from './mountBlock';
 
@@ -24,14 +25,20 @@ export function mountHotel(
   data: Record<string, unknown>,
   options: {
     pages?: EntryDoc[];
+    currentPath?: string;
+    currency?: string;
     locale?: string;
     editing?: boolean;
     locales?: NonNullable<Parameters<typeof mountOptions>[1]>['locales'];
   } = {}
 ): VueWrapper {
   const { props, global } = mountOptions({ entry: { id: 'block', data } }, options);
+  if (options.currency) global.provide[CURRENCY_KEY] = options.currency;
   if (options.pages) {
-    global.provide[PUBLISHED_PAGES_KEY] = createStaticPublishedPages(options.pages);
+    global.provide[PUBLISHED_PAGES_KEY] = createStaticPublishedPages(
+      options.pages,
+      options.currentPath
+    );
   }
   if (options.editing) {
     for (const key of Object.getOwnPropertySymbols(global.provide)) {

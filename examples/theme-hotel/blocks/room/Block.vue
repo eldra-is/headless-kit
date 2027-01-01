@@ -32,7 +32,9 @@ const facts = computed(() =>
   )
 );
 const pictures = computed(() =>
-  (data.value.morePictures ?? []).filter((picture) => picture?.url !== undefined)
+  (data.value.morePictures ?? []).flatMap((picture, index) =>
+    picture?.url === undefined ? [] : [{ picture, index }]
+  )
 );
 </script>
 
@@ -93,7 +95,7 @@ const pictures = computed(() =>
         v-if="pictures.length > 0"
         class="@mid:grid-cols-2 @mid:pt-30 @mid:[&>:last-child:nth-child(odd)]:col-span-2 grid grid-cols-1 gap-2 pt-18"
       >
-        <li v-for="(picture, index) in pictures" :key="index">
+        <li v-for="{ picture, index } in pictures" :key="index">
           <UiImageSlot
             :picture="picture"
             empty="bed"

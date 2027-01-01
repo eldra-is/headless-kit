@@ -64,7 +64,7 @@ const CONTACT_LINK =
         class="@mid:pt-30 pt-18"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 v-if="heading" :id="headingId" class="text-h2">{{ heading }}</h2>
+          <h2 v-if="heading" :id="headingId" class="text-h2 min-w-0">{{ heading }}</h2>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />
           <Link v-if="mapHref && mapLabel" :href="mapHref" variant="standalone" class="text-link">{{
             mapLabel

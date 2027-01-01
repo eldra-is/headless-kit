@@ -9,7 +9,14 @@ const three = [room('c', 'Suite', 3), room('a', 'Small', 1), room('b', 'Large', 
 let wrapper: VueWrapper;
 afterEach(() => wrapper.unmount());
 const draw = (...args: [pages: Parameters<typeof room>[] | typeof three, data?: object]) =>
-  (wrapper = mountHotel(Block, { ...mock, ...args[1] }, { pages: args[0] as typeof three }));
+  (wrapper = mountHotel(
+    Block,
+    { ...mock, ...args[1] },
+    {
+      pages: args[0] as typeof three,
+      currency: 'USD',
+    }
+  ));
 const pressed = () =>
   wrapper
     .findAll('button')
@@ -59,6 +66,24 @@ describe('rooms', () => {
     wrapper = mountHotel(Block, mock, { pages: [], editing: true });
     expect(wrapper.find('section').exists()).toBe(true);
     expect(wrapper.find('article').exists()).toBe(false);
+  });
+
+  it('takes every room before it puts them in order', () => {
+    const pages = Array.from({ length: 15 }, (_, at) => ({
+      ...room(`r${at}`, `Room ${at + 1}`, at + 1),
+      publishedAt: `2027-01-${String(at + 1).padStart(2, '0')}T00:00:00Z`,
+    }));
+    draw(pages);
+    expect(textsOf(wrapper, 'h3 button')).toEqual(['Room 1', 'Room 2', 'Room 3']);
+  });
+
+  it('writes a price token read from a room’s own page', () => {
+    draw([
+      room('a', 'Small', 1, { price: '⟦price#a1b USD=12000⟧', size: '⟦price#a2b EUR=1⟧' }),
+      three[1]!,
+    ]);
+    expect(wrapper.text()).toContain('From $120');
+    expect(wrapper.text()).not.toMatch(/[⟦⟧]/);
   });
 
   it('leaves out a room page without a name', () => {

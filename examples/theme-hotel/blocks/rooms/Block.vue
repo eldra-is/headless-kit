@@ -46,7 +46,7 @@ const shown = computed(
   >
     <Container width="wide" class="@mid:pt-30 pt-18">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 v-if="heading" :id="headingId" class="text-h2">{{ heading }}</h2>
+        <h2 v-if="heading" :id="headingId" class="text-h2 min-w-0">{{ heading }}</h2>
         <EditorPlaceholder v-else-if="editing" inline :label="t('editor.heading')" />
         <Link v-if="all" v-bind="all.to" variant="standalone" class="text-link">{{
           all.label
@@ -66,34 +66,17 @@ const shown = computed(
         <article
           v-for="room in rooms"
           :key="room.id"
-          class="@mid:contents grid grid-cols-[140px_minmax(0,1fr)] gap-x-4 gap-y-2"
+          class="@mid:contents grid gap-x-4 gap-y-2 @min-[16rem]:grid-cols-[140px_minmax(0,1fr)]"
         >
           <UiImageSlot
             :picture="room.data.picture"
             empty="bed"
             sizes="(min-width: 62.5625rem) 66vw, 100vw"
-            class="@mid:col-start-1 @mid:row-start-1 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] col-span-2 aspect-3/2"
+            class="@mid:col-start-1 @mid:row-start-1 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2 @min-[16rem]:col-span-2"
             :class="{ '@mid:hidden': room.id !== shown }"
           />
-          <WindowWall
-            small
-            :view="room.data.view"
-            :label="authorText(room.data.viewLabel)"
-            class="@mid:col-start-3 @mid:row-start-1"
-            :class="{ '@mid:hidden': room.id !== shown }"
-          >
-            <Link
-              :href="room.path"
-              :as="EldraRouterLink"
-              variant="standalone"
-              class="text-link @mid:inline-block hidden"
-              >{{ t('room.open')
-              }}<span class="sr-only">: {{ authorText(room.data.name) }}</span></Link
-            >
-          </WindowWall>
-
           <div
-            class="eldra-focus @mid:row-start-2 @mid:mt-6 @mid:self-start @mid:pr-3 @mid:pb-5 relative flex items-start gap-4 self-center rounded-[2px] py-2"
+            class="eldra-focus @mid:col-start-auto @mid:mt-6 @mid:self-start @mid:pr-3 @mid:pb-5 relative flex items-start gap-4 self-center rounded-[2px] py-2 @min-[16rem]:col-start-2 @min-[16rem]:row-start-2"
             :class="
               rooms.length === 1
                 ? '@mid:col-span-2 @mid:pt-0'
@@ -137,6 +120,22 @@ const shown = computed(
               <RoomPrice :price="room.data.price" class="font-semibold" />
             </div>
           </div>
+          <WindowWall
+            small
+            :view="room.data.view"
+            :label="authorText(room.data.viewLabel)"
+            class="@mid:col-start-3 @mid:row-start-1 @min-[16rem]:col-start-1 @min-[16rem]:row-start-2"
+            :class="{ '@mid:hidden': room.id !== shown }"
+          >
+            <Link
+              :href="room.path"
+              :as="EldraRouterLink"
+              variant="standalone"
+              class="text-link @mid:inline-block hidden"
+              >{{ t('room.open')
+              }}<span class="sr-only">: {{ authorText(room.data.name) }}</span></Link
+            >
+          </WindowWall>
         </article>
       </div>
     </Container>

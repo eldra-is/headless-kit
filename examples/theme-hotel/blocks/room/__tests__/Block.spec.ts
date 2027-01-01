@@ -17,6 +17,19 @@ describe('room', () => {
     expect(wrapper.text()).not.toContain('per night');
   });
 
+  it('keeps each picture’s own place in the list for the editor', () => {
+    const picture = (url: string) => ({ type: 'image', url, altText: '' });
+    wrapper = mountHotel(Block, {
+      ...mock,
+      morePictures: [{ type: 'image' }, picture('/b.webp'), picture('/c.webp')],
+    });
+    const shown = wrapper.findAllComponents({ name: 'UiImageSlot' });
+    expect(shown.slice(-2).map((slot) => slot.props('fieldPath'))).toEqual([
+      'morePictures.1',
+      'morePictures.2',
+    ]);
+  });
+
   it('draws a bed and the ridges until the room has pictures', () => {
     wrapper = mountHotel(Block, mock);
     expect(wrapper.find('img').exists()).toBe(false);

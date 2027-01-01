@@ -5,10 +5,10 @@
  */
 import { computed } from 'vue';
 import { Container, EditorPlaceholder, Section } from '@eldrajs/ui';
-import { usePublishedPages } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
+import { usePublishedBlocks } from '../../app/composables/usePublishedBlocks';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 
@@ -19,7 +19,7 @@ const editing = useEditing();
 const headingId = `stay-facts-${useUiId()}`;
 
 const fromPage = computed(() => data.value.source === 'contact-page');
-const { items: pages } = usePublishedPages<Partial<EldraBlockData['stay-facts']>>({
+const pages = usePublishedBlocks({
   block: 'stay-facts',
   where: { source: 'own' },
   fields: ['items'],

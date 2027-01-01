@@ -56,6 +56,16 @@ describe('navigation', () => {
     expect(other.attributes('hreflang')).toBe('is-IS');
   });
 
+  it('marks the page that compares the rooms on a room’s own page', () => {
+    const pages = [pageWith('rooms', 'room-compare', {}), room('small', 'Small')];
+    wrapper = mountHotel(Block, data, { pages, currentPath: '/small' });
+    const marked = wrapper.findAll('[aria-current]');
+    expect(marked.length).toBeGreaterThan(0);
+    expect(marked.map((a) => [a.attributes('href'), a.attributes('aria-current')])).toEqual(
+      marked.map(() => ['/rooms', 'true'])
+    );
+  });
+
   it('does not mark the page of the rooms when the visitor is on neither', () => {
     wrapper = mountHotel(Block, data, {
       pages: [pageWith('rooms', 'room-compare', {}), room('small', 'Small')],

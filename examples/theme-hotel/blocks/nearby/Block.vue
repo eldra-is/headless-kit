@@ -2,12 +2,12 @@
 /** The first three places to see, read from the page that describes them all. */
 import { computed } from 'vue';
 import { Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
-import { usePublishedPages } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import UiImageSlot from '../../app/components/UiImageSlot.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
+import { usePublishedBlocks } from '../../app/composables/usePublishedBlocks';
 import { useUiId } from '../../app/composables/useUiId';
 import { anchorOf } from '../../app/utils/anchor';
 import { authorText } from '../../app/utils/authorText';
@@ -19,7 +19,7 @@ const editing = useEditing();
 const headingId = `nearby-${useUiId()}`;
 
 const heading = computed(() => authorText(data.value.heading));
-const { items: pages } = usePublishedPages<Partial<EldraBlockData['places']>>({
+const pages = usePublishedBlocks({
   block: 'places',
   fields: ['items'],
   limit: 1,

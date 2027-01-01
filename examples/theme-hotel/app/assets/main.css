@@ -87,6 +87,7 @@
 @media (max-width: 43.75rem) {
   :root {
     --eldra-text-display-size: min(3.5rem, 15vw);
+    --eldra-text-h2-size: min(2.5rem, 19vw);
     --eldra-text-body-lg-size: 1.125rem;
     --eldra-text-body-size: 1rem;
     --eldra-text-label-size: 1rem;

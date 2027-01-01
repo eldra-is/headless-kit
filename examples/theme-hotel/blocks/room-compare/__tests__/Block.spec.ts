@@ -17,8 +17,26 @@ describe('room-compare', () => {
   });
 
   it('orders rooms at the same place by name', () => {
-    wrapper = mountHotel(Block, {}, { pages: [room('b', 'Ösp'), room('a', 'Álfhóll')] });
-    expect(wrapper.findAll('h2').map((h) => h.text())).toEqual(['Álfhóll', 'Ösp']);
+    wrapper = mountHotel(
+      Block,
+      {},
+      {
+        pages: [
+          room('c', 'Ösp'),
+          room('d', 'Þúfa'),
+          room('b', 'Ýr'),
+          room('a', 'Álfhóll'),
+          room('e', 'Birki'),
+        ],
+      }
+    );
+    expect(wrapper.findAll('h2').map((h) => h.text())).toEqual([
+      'Álfhóll',
+      'Birki',
+      'Ýr',
+      'Þúfa',
+      'Ösp',
+    ]);
   });
 
   it('is not on the site while no room is published', () => {
