@@ -43,7 +43,9 @@ describe('eldra sdk forms', () => {
     const result = await client.forms.get('contact');
 
     expect(requests[0].method).toBe('GET');
-    expect(requests[0].url).toBe('https://api.example.test/api/site/v1/forms/contact');
+    expect(requests[0].url).toBe(
+      'https://api.example.test/api/site/v1/forms/contact?fieldTypes=date'
+    );
     expect(requests[0].headers.get('X-Org-Id')).toBe('org-123');
     expect(result).toBe(definition);
     expectTypeOf(result).toEqualTypeOf<EldraFormDefinition>();
@@ -55,7 +57,7 @@ describe('eldra sdk forms', () => {
     await client.forms.get('a/../subscriptions');
 
     expect(requests[0].url).toBe(
-      'https://api.example.test/api/site/v1/forms/a%2F..%2Fsubscriptions'
+      'https://api.example.test/api/site/v1/forms/a%2F..%2Fsubscriptions?fieldTypes=date'
     );
   });
 

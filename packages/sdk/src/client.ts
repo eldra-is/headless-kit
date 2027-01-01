@@ -849,6 +849,8 @@ export function createEldraClient(options: EldraClientOptions): EldraClient {
         request<EldraFormDefinition>({
           ...context,
           path: `/site/v1/forms/${encodeURIComponent(key)}`,
+          // A platform answers a field type as `text` to a reader that does not say it knows it.
+          query: { fieldTypes: 'date' },
         }),
       submit: async (
         key: string,

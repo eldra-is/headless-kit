@@ -35,7 +35,7 @@ const CHIP_CLASS =
 <template>
   <p class="text-body-sm text-text font-semibold">{{ heading }}</p>
   <ul class="flex flex-wrap gap-2">
-    <li v-for="item in items" :key="item.label">
+    <li v-for="(item, index) in items" :key="index">
       <Link :href="item.href" :as="linkAs" :underline="false" :class="CHIP_CLASS">
         <EldraIcon v-if="glass" name="search" size="sm" />
         {{ item.label }}

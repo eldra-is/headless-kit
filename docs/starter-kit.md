@@ -677,7 +677,8 @@ or back in stock. The version is the one the site was built against (`platformHa
 site built before its platform moved on gets these with its next build.
 
 **What else a card knows.** From the same contract a row carries `variantIds`, so "+ Add" on a
-product with one variant adds it without reading the product first, and `facts`: the short facts the
+product with one variant adds it without reading the product first (the ids are refreshed with the prices once the page is open,
+and a version the platform says is no longer sold is looked up again before the visitor is told), and `facts`: the short facts the
 merchant marked for a card ("180 g", "Oak"), at most six. `toProductCard()` hands them to the card,
 written by `useFactText()` (`app/storefront/facts.ts`), which puts a number in the page's own format:
 "13,3 kg" on an Icelandic site.
@@ -979,14 +980,14 @@ and the counts the panel draws its groups from — over the **whole collection**
 could reach. They are not `filter` tokens and never were: `filter` is the `field:op:value` vocabulary
 above, and a facet sent through it is a 400.
 
-| the block's filter                                           | the parameter                                      | the conversion that matters                                                                                                                                |
-| ------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `price` (`"<min>-<max>"`)                                    | `minPrice`, `maxPrice`                             | whole **major** units in the URL, **minor** in the request — the store's own fraction digits, so ISK 50 is `50` and USD 50 is `5000`                       |
-| `category` (slugs)                                           | `categoryId` (repeatable, OR)                      | the slug is resolved to a catalog id through `GET /catalog/v1/categories`, read once per storefront; a **parent** id matches its whole subtree server-side |
-| `option:<key>`                                               | `option=<key>:<value>` (repeatable)                | OR within a key, AND across keys — the panel's own semantics                                                                                               |
-| an `option:`, `toggle:` or `range:` of the store's own field | `ext=<key>:<value>`, `extRange=<key>:<min>..<max>` | the keys come from `GET /catalog/v1/filter-fields`, read once per storefront; an older platform has none                                                   |
-| `availability`                                               | `availability=in_stock\|out_of_stock`              | both boxes ticked is every product, so nothing is sent                                                                                                     |
-| `collection` (slugs)                                         | `collectionId` (repeatable, OR)                    | only on the catalogue-wide list (`catalog.products`, the `/products` page); not expressible on a collection's own product list — see below                 |
+| the block's filter                                           | the parameter                                      | the conversion that matters                                                                                                                                                  |
+| ------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `price` (`"<min>-<max>"`)                                    | `minPrice`, `maxPrice`                             | whole **major** units in the URL, **minor** in the request — the store's own fraction digits, so ISK 50 is `50` and USD 50 is `5000`                                         |
+| `category` (slugs)                                           | `categoryId` (repeatable, OR)                      | the slug is resolved to a catalog id through `GET /catalog/v1/categories`, read once per storefront; a **parent** id matches its whole subtree server-side                   |
+| `option:<key>`                                               | `option=<key>:<value>` (repeatable)                | OR within a key, AND across keys — the panel's own semantics                                                                                                                 |
+| an `option:`, `toggle:` or `range:` of the store's own field | `ext=<key>:<value>`, `extRange=<key>:<min>..<max>` | the keys come from `GET /catalog/v1/filter-fields`, read once per storefront; an older platform has none. A range that is not two numbers in order is dropped, as a price is |
+| `availability`                                               | `availability=in_stock\|out_of_stock`              | both boxes ticked is every product, so nothing is sent                                                                                                                       |
+| `collection` (slugs)                                         | `collectionId` (repeatable, OR)                    | only on the catalogue-wide list (`catalog.products`, the `/products` page); not expressible on a collection's own product list — see below                                   |
 
 **A category page scopes that same catalogue-wide list.** `catalog.products` takes a `categoryPath`
 — the open category's canonical path — and sends that category's `categoryId`, which the platform
@@ -1414,14 +1415,16 @@ see "Forms without a theme" in `sdk-reference.md`.
   and focus moves to the first invalid control; messages about the form as a whole go in the
   form's `role="alert"` summary. A `date` field is a `FieldDatePicker` bounded by the merchant's
   earliest day and by the field it follows; help texts sit under their fields; a field marked to be
-  filled in starts on the address's query or the page's title. The honeypot field the definition names is rendered off-screen and
+  filled in starts on the address's query or the page's title and follows a link on the same page,
+  never over what the visitor typed; a field type the starter does not know is a text field. A date's
+  error shows an example as the page's language writes it, through `{date}` in `form.invalidDate`. The honeypot field the definition names is rendered off-screen and
   `inert`, and sent as `hp`; when the merchant turned on Cloudflare Turnstile the widget is rendered
   (`app/composables/useTurnstile.ts`) and its token sent — a site without it loads nothing
   third-party. Success replaces the form with a focused `role="status"` panel; a merchant-set
   redirect (checked with `safeHref`) sends the visitor on instead, outside the editor.
-- **The page a block stands on.** `useCurrentPage()` answers `{ title, path, publishedAt }`: the
+- **The page a block stands on.** `useCurrentPage()` answers `{ title, path, search, publishedAt }`: the
   name of the product, collection or entry shown, else the page's own title; the address without the
-  language's prefix; and when it was first published. `app/pages/[...slug].vue` provides it, a block
+  language's prefix; its query (`?room=sea`), which changes with a link on the same page; and when it was first published. `app/pages/[...slug].vue` provides it, a block
   only injects it, and in a story or a test that provides none it is empty.
 - **The consent sentence.** A form that subscribes the visitor publishes `consentText`, a sentence
   per locale with the shop name already filled in; `localizeFormDefinition` resolves it to

@@ -25,6 +25,7 @@ import type {
   SiteFormValue,
 } from './types';
 import { useSiteForm } from './useSiteForm';
+import { provideEldraUiLocale } from '../../composables/useLocale';
 import { useEldraScope } from '../../composables/useEldraScope';
 
 const eldra = useEldraScope();
@@ -59,6 +60,8 @@ const m = useMessages(() => props.messages);
 const subtreeMessages = reactive({ ...m.value }) as UiMessages;
 watch(m, (next) => Object.assign(subtreeMessages, next));
 provideEldraUiMessages(subtreeMessages);
+
+provideEldraUiLocale(() => props.locale);
 
 const site = useSiteForm({
   definition: () => props.definition,
@@ -212,8 +215,25 @@ async function focusFirstInvalid(): Promise<void> {
   if (element) focusInvalid(element);
 }
 
-async function onSubmit({ event }: FormLayoutSubmitPayload): Promise<void> {
+type Picker = InstanceType<typeof DatePicker>;
+const pickers: Record<string, Picker | null> = {};
+const keepPicker = (id: string, picker: unknown): void => {
+  pickers[id] = picker as Picker | null;
+};
+function setReadable(id: string, readable: boolean): void {
+  site.setReadable(id, readable, pickers[id]?.invalidReason);
+}
+
+function onSubmit({ event }: FormLayoutSubmitPayload): Promise<void> {
   event.preventDefault();
+  return send();
+}
+
+/** A press with a control marked invalid comes here too: every check runs again and says its reason. */
+async function send(): Promise<void> {
+  for (const [id, picker] of Object.entries(pickers)) {
+    if (picker) setReadable(id, picker.isValid);
+  }
   const outcome = await site.submit();
   if (outcome.kind === 'invalid') {
     await focusFirstInvalid();
@@ -297,7 +317,9 @@ async function sendAnother(): Promise<void> {
       :submitting="submitting"
       :class="classes?.form"
       :classes="layoutClasses"
+      :focus-on-invalid="false"
       @submit="onSubmit"
+      @invalid="send"
     >
       <template v-if="formErrors.length > 0" #errorSummary>
         <p
@@ -375,6 +397,8 @@ async function sendAnother(): Promise<void> {
           />
           <DatePicker
             v-else-if="field.type === 'date'"
+            :ref="(picker) => keepPicker(field.id, picker)"
+            :locale="locale"
             :model-value="textOf(field.id) || null"
             value-format="iso"
             :min="formDateMin(field.validation, values)"
@@ -383,7 +407,7 @@ async function sendAnother(): Promise<void> {
             :messages="messages"
             :classes="dateClasses"
             @update:model-value="setValue(field.id, typeof $event === 'string' ? $event : '')"
-            @update:valid="site.setReadable(field.id, $event)"
+            @update:valid="setReadable(field.id, $event)"
           />
           <Input
             v-else

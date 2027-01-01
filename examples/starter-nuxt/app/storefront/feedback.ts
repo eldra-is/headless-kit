@@ -125,6 +125,11 @@ export function isOutOfStock(failure: StorefrontFailure | null): boolean {
   return failure !== null && failureMessageKey(failure) === 'storefront.outOfStock';
 }
 
+/** Was this refusal about the product or its variant not being there any more. */
+export function isNoLongerSold(failure: StorefrontFailure | null): boolean {
+  return failure !== null && failureMessageKey(failure) === 'storefront.unavailable';
+}
+
 /** An address the platform does not know, which its own refusals (`CART_…`) never are. */
 export function isMissingRoute(caught: unknown): boolean {
   return (

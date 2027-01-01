@@ -13,6 +13,7 @@ function pageSeen(parts: {
   entry?: Record<string, unknown>;
   path?: string;
   home?: string;
+  search?: string;
 }): CurrentPage {
   let seen: CurrentPage | undefined;
   const Block = defineComponent({
@@ -30,6 +31,7 @@ function pageSeen(parts: {
           entry: ref(parts.entry === undefined ? null : { data: parts.entry }),
           path: () => parts.path ?? '/',
           home: () => parts.home ?? '/',
+          search: () => parts.search ?? '',
         });
         return () => h(Block);
       },
@@ -42,10 +44,13 @@ describe('useCurrentPage', () => {
   const room = { id: '1', data: { title: ' Sea room ' }, publishedAt: '2027-01-02T10:00:00Z' };
 
   it('names the page, its address in no language, and when it was published', () => {
-    expect(pageSeen({ page: room, path: '/is-IS/rooms/sea/', home: '/is-IS' })).toEqual({
+    expect(
+      pageSeen({ page: room, path: '/is-IS/rooms/sea/', home: '/is-IS', search: '?room=sea' })
+    ).toEqual({
       title: 'Sea room',
       path: '/rooms/sea',
       publishedAt: '2027-01-02T10:00:00Z',
+      search: '?room=sea',
     });
     expect(pageSeen({ page: room, path: '/is-IS', home: '/is-IS' }).path).toBe('/');
     expect(pageSeen({ page: room, path: '/is-ISland', home: '/is-IS' }).path).toBe('/is-ISland');
@@ -67,6 +72,6 @@ describe('useCurrentPage', () => {
         },
       })
     );
-    expect(seen).toEqual({ title: '', path: '/', publishedAt: null });
+    expect(seen).toEqual({ title: '', path: '/', publishedAt: null, search: '' });
   });
 });

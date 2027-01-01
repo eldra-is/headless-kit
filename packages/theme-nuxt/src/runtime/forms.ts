@@ -106,13 +106,15 @@ function toLocalized(value: unknown): Record<string, string> | null {
 function toField(value: unknown): EldraFormField | null {
   if (!isRecord(value)) return null;
   if (typeof value.id !== 'string' || value.id === '') return null;
-  if (typeof value.type !== 'string' || !FIELD_TYPES.has(value.type)) return null;
+  if (typeof value.type !== 'string') return null;
+  const isKnown = FIELD_TYPES.has(value.type);
   if (typeof value.required !== 'boolean') return null;
   const label = toLocalized(value.label);
   if (label === null) return null;
   const field: EldraFormField = {
     id: value.id,
-    type: value.type as EldraFormField['type'],
+    // A type from a newer platform is taken as text, as the storefront draws it.
+    type: isKnown ? (value.type as EldraFormField['type']) : 'text',
     required: value.required,
     label,
   };
@@ -126,6 +128,7 @@ function toField(value: unknown): EldraFormField | null {
     if (helpText === null) return null;
     field.helpText = helpText;
   }
+  if (!isKnown) return field;
   if (value.prefill === 'query' || value.prefill === 'pageTitle') field.prefill = value.prefill;
   if (value.options !== undefined) {
     if (!Array.isArray(value.options)) return null;

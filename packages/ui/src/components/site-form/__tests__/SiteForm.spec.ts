@@ -615,7 +615,7 @@ describe('SiteForm: reading by key', () => {
     expect(notice.attributes('role')).toBe('alert');
   });
 
-  it('refuses a definition with a field type it cannot draw', () => {
+  it('keeps a form with a field type it does not know, and takes that answer as text', () => {
     const { client } = fakeClient();
     const definition = {
       ...CONTACT,
@@ -623,8 +623,8 @@ describe('SiteForm: reading by key', () => {
     } as unknown as EldraFormDefinition;
     const wrapper = mountForm({ definition, client });
 
-    expect(wrapper.find('form').exists()).toBe(false);
-    expect(wrapper.find('[data-part="notice"]').text()).toBe(enUS.formLoadFailed);
+    expect(wrapper.get('input[name="when"]').attributes('type')).toBe('text');
+    expect(wrapper.find('[data-part="notice"]').exists()).toBe(false);
   });
 });
 

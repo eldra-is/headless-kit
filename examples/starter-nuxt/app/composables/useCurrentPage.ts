@@ -10,11 +10,13 @@ export interface CurrentPage {
   path: string;
   /** When it was first published, or `null` for a page that is not. */
   publishedAt: string | null;
+  /** The query of its address (`?room=sea`), which a link within the page may change. */
+  search: string;
 }
 
 export const CURRENT_PAGE_KEY: InjectionKey<Readonly<CurrentPage>> = Symbol('current-page');
 
-const NONE: Readonly<CurrentPage> = { title: '', path: '/', publishedAt: null };
+const NONE: Readonly<CurrentPage> = { title: '', path: '/', publishedAt: null, search: '' };
 
 /** The page this block stands on; in a story or a test that provides none, an empty one. */
 export const useCurrentPage = (): Readonly<CurrentPage> => inject(CURRENT_PAGE_KEY, NONE);
@@ -29,6 +31,7 @@ export function provideCurrentPage(source: {
   path: () => string;
   /** The front page's address in this language: `/`, or `/is-IS`. */
   home: () => string;
+  search?: () => string;
 }): void {
   provide(
     CURRENT_PAGE_KEY,
@@ -43,6 +46,7 @@ export function provideCurrentPage(source: {
         return own.replace(/\/+$/, '') || '/';
       }),
       publishedAt: computed(() => text(source.page.value?.publishedAt) || null),
+      search: computed(() => source.search?.() ?? ''),
     })
   );
 }

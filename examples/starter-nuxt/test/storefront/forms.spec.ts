@@ -134,12 +134,14 @@ describe('localizeFormDefinition', () => {
     expect(localizeFormDefinition(definition, 'is-IS').consentText).toBe('');
   });
 
-  it('refuses a field type the theme cannot render rather than showing it as text', () => {
+  it('shows a field type the theme does not know as text, and keeps the form', () => {
     const odd = {
       ...definition,
-      fields: [{ ...definition.fields[0], type: 'signature' }],
+      fields: [{ ...definition.fields[0], type: 'signature' }, definition.fields[0]],
     } as unknown as EldraFormDefinition;
-    expect(() => localizeFormDefinition(odd, 'en-US')).toThrow(/unsupported field type/);
+    const { fields } = localizeFormDefinition(odd, 'en-US');
+    expect(fields[0]).toMatchObject({ id: definition.fields[0]!.id, type: 'text' });
+    expect(fields[1]?.type).toBe(definition.fields[0]!.type);
   });
 
   it('carries phone and consent fields through', () => {
@@ -227,7 +229,7 @@ describe('forms.definition', () => {
     await vi.waitFor(() => expect(result.pending.value).toBe(false));
 
     expect(requests.map((request) => request.url)).toEqual([
-      'https://api.example.test/api/site/v1/forms/contact',
+      'https://api.example.test/api/site/v1/forms/contact?fieldTypes=date',
     ]);
     expect(result.data.value?.fields[0]?.label).toBe('Email address');
   });

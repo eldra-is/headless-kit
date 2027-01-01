@@ -45,15 +45,13 @@ export function safeRedirect(target: string): string | null {
   }
 }
 
-/** Every per-locale text resolved for `locale`; throws on a field type it cannot draw. */
+/** Every per-locale text resolved for `locale`. A field type from a newer platform is drawn as text. */
 export function localizeSiteForm(raw: EldraFormDefinition, locale: string): SiteFormDefinition {
   const fields = raw.fields.map((field): SiteFormField => {
-    if (!FIELD_TYPES.has(field.type)) {
-      throw new Error(`form "${raw.key}": unsupported field type "${String(field.type)}"`);
-    }
+    const isKnown = FIELD_TYPES.has(field.type);
     const out: SiteFormField = {
       id: field.id,
-      type: field.type,
+      type: isKnown ? field.type : 'text',
       required: field.required,
       label: pickLocalized(field.label, locale),
     };
@@ -61,6 +59,7 @@ export function localizeSiteForm(raw: EldraFormDefinition, locale: string): Site
     if (placeholder !== '') out.placeholder = placeholder;
     const helpText = pickLocalized(field.helpText, locale);
     if (helpText !== '') out.helpText = helpText;
+    if (!isKnown) return out;
     if (field.prefill !== undefined) out.prefill = field.prefill;
     if (field.options !== undefined) {
       out.options = field.options.map((option) => ({

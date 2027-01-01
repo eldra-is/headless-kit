@@ -40,6 +40,12 @@ function limitRule(limits: Record<string, number>) {
   };
 }
 
+/** Asks for a date, with one written as the field itself takes it: 12/24/2027, or 24.12.2027. */
+export const invalidDate = (t: Translate, locale: string): string =>
+  t('form.invalidDate', {
+    date: formatDate('2027-12-24', locale, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  });
+
 /** A date is no earlier than the merchant allows, nor than the day in the field it follows. */
 function dateRule(
   field: StorefrontFormField,
@@ -52,7 +58,7 @@ function dateRule(
     { form = {} }: { form?: Record<string, unknown> } = {}
   ): true | string => {
     if (typeof value !== 'string' || value === '') return true;
-    if (!isIsoDate(value)) return t('form.invalidDate');
+    if (!isIsoDate(value)) return invalidDate(t, locale);
     const earliest = formEarliestDate(field.validation);
     if (earliest !== undefined && value < earliest) {
       return t('form.dateTooEarly', {

@@ -141,6 +141,14 @@ function syncUnreadable(): void {
   if (typedInvalid.value && !focused.value) sync();
 }
 
+/** A day refused for its bounds is read again when they move. */
+watch(
+  () => [props.min, props.max].map((day) => day && isoOf({ date: day })).join(),
+  () => {
+    if (reason.value === 'outOfRange') commit();
+  }
+);
+
 function readTime(current: string): PickedDate | undefined {
   const t = /^(\d{1,2}):(\d{2})$/.exec(current);
   if (!t) return undefined;

@@ -1,4 +1,4 @@
-import { formEarliestDate, isIsoDate } from '@eldrajs/sdk';
+import { formDateMin, formEarliestDate, isIsoDate } from '@eldrajs/sdk';
 import { numberFormat } from '@eldrajs/sdk/format';
 import { dateTimeFormat } from '@eldrajs/sdk/format/date';
 import type { UiMessages } from '../../messages/en-US';
@@ -113,6 +113,20 @@ function dateRefusal(
   return other !== undefined && typeof from === 'string' && isIsoDate(from) && text < from
     ? messages.formDateBefore(other.label)
     : null;
+}
+
+/** Why a day before a date field's `min` is refused: the day it must not be before, or the earliest. */
+export function dateOutOfRange(
+  field: SiteFormField,
+  messages: ValidationMessages,
+  { fields = [], values = {}, locale = 'en-US' }: SiteFormCheckContext
+): string {
+  const min = formDateMin(field.validation, values);
+  if (min === undefined) return messages.datePickerInvalid;
+  const other = fields.find(({ id }) => id === field.validation?.onOrAfter);
+  return other !== undefined && min !== formEarliestDate(field.validation)
+    ? messages.formDateBefore(other.label)
+    : messages.formDateTooEarly(writtenDay(min, locale));
 }
 
 /** The first reason the platform would refuse `value`, by its rules in its order, or `null`. */

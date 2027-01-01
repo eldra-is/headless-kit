@@ -713,6 +713,9 @@ export interface VolatileSnapshot {
   /** `available` and `stock` are absent when the refresh could not say: what the page shows stays. */
   available?: boolean;
   stock?: StorefrontProductListItem['stock'];
+  /** A card's versions now; `variantIds` is absent from a copy that does not name them. */
+  variantCount?: number;
+  variantIds?: string[];
   inventory?: number | null;
 }
 

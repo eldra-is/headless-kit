@@ -14,6 +14,7 @@ import {
 import { useMessages } from '../../composables/useMessages';
 import type { UiMessages } from '../../messages/en-US';
 import { isBooleanField, localizeSiteForm } from './localize';
+import type { DatePickerInvalidReason } from '../date-picker/types';
 import { useTurnstile } from './turnstile';
 import type {
   SiteFormClient,
@@ -25,7 +26,8 @@ import type {
   SiteFormSuccess,
   SiteFormValue,
 } from './types';
-import { validateSiteFormValue } from './validate';
+import { useLocationSearch } from './useLocationSearch';
+import { dateOutOfRange, validateSiteFormValue } from './validate';
 
 export interface UseSiteFormOptions {
   /** A definition already read; when absent the form reads `formKey` in the browser. */
@@ -55,8 +57,11 @@ export interface UseSiteFormReturn {
   submitting: Ref<boolean>;
   success: Ref<SiteFormSuccess | null>;
   setValue(id: string, value: SiteFormValue): void;
-  /** Whether a date field's typed text is a date (`DatePicker`'s `update:valid`); `false` stops a submit. */
-  setReadable(id: string, readable: boolean): void;
+  /**
+   * Whether a date field's typed text is a date it takes (`DatePicker`'s `update:valid`), and why not
+   * (its `invalidReason`). `false` shows the reason and stops a submit.
+   */
+  setReadable(id: string, readable: boolean, reason?: DatePickerInvalidReason | null): void;
   submit(): Promise<SiteFormSubmitOutcome>;
   /** Back to an empty form, after a success too. */
   reset(): void;
@@ -136,9 +141,15 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
     );
   });
 
+  const address = useLocationSearch();
+  watch(
+    () => toValue(options.pagePath),
+    () => mounted.value && address.read(),
+    { flush: 'post' }
+  );
   const prefill = computed(() =>
     formPrefill(form.value?.fields ?? [], {
-      search: mounted.value ? window.location.search : '',
+      search: address.search.value,
       pageTitle: toValue(options.pageTitle),
     })
   );
@@ -158,7 +169,7 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
 
   const startValue = (field: SiteFormField): SiteFormValue =>
     prefill.value[field.id] ?? emptyValue(field);
-  const unreadable = new Set<string>();
+  const unreadable = new Map<string, DatePickerInvalidReason>();
 
   function clear(): void {
     submissionId += 1;
@@ -191,33 +202,51 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
     { immediate: true }
   );
 
-  // The address is read once the page is in a browser: a page made once has no query.
-  watch(mounted, () => {
-    for (const [id, value] of Object.entries(prefill.value)) {
-      if (values[id] === '') values[id] = value;
+  // Only an empty answer, or the one last filled in, follows the address: what the visitor wrote stays.
+  watch(prefill, (next, before) => {
+    for (const [id, value] of Object.entries(next)) {
+      if (values[id] !== '' && values[id] !== before[id]) continue;
+      if (values[id] !== value) setValue(id, value);
     }
   });
 
-  function setReadable(id: string, readable: boolean): void {
-    if (readable) unreadable.delete(id);
-    else unreadable.add(id);
+  function check(definition: SiteFormDefinition, field: SiteFormField): string | null {
+    const reason = unreadable.get(field.id);
+    const context = { fields: definition.fields, values, locale: toValue(options.locale) };
+    if (reason === 'notADate') return m.value.datePickerInvalid;
+    if (reason === 'outOfRange') return dateOutOfRange(field, m.value, context);
+    return validateSiteFormValue(field, values[field.id], m.value, context);
+  }
+
+  function setReadable(
+    id: string,
+    readable: boolean,
+    reason: DatePickerInvalidReason | null = null
+  ): void {
+    if (readable) {
+      if (unreadable.delete(id)) errors[id] = undefined;
+      return;
+    }
+    unreadable.set(id, reason ?? 'notADate');
+    const field = form.value?.fields.find((candidate) => candidate.id === id);
+    if (field) errors[id] = check(form.value!, field) ?? undefined;
   }
 
   function setValue(id: string, value: SiteFormValue): void {
     values[id] = value;
     errors[id] = undefined;
+    // A day refused beside this one is judged again.
+    for (const field of form.value?.fields ?? []) {
+      if (field.validation?.onOrAfter === id && errors[field.id] !== undefined) {
+        errors[field.id] = check(form.value!, field) ?? undefined;
+      }
+    }
   }
 
   function validate(definition: SiteFormDefinition): boolean {
     let valid = true;
     for (const field of definition.fields) {
-      const message = unreadable.has(field.id)
-        ? m.value.datePickerInvalid
-        : validateSiteFormValue(field, values[field.id], m.value, {
-            fields: definition.fields,
-            values,
-            locale: toValue(options.locale),
-          });
+      const message = check(definition, field);
       errors[field.id] = message ?? undefined;
       if (message !== null) valid = false;
     }

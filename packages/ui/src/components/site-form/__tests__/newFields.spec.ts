@@ -55,11 +55,11 @@ const STAY: EldraFormDefinition = {
   kinds: ['store'],
 };
 
-function mountStay() {
+function mountStay(locale = 'en-US') {
   const submit = vi.fn(async () => ({ status: 'ok' as const, pending: false }));
   const wrapper = mount(SiteForm, {
     attachTo: document.body,
-    props: { definition: STAY, locale: 'en-US', client: { forms: { get: vi.fn(), submit } } },
+    props: { definition: STAY, locale, client: { forms: { get: vi.fn(), submit } } },
   });
   return { wrapper, submit };
 }
@@ -108,16 +108,103 @@ describe('SiteForm: dates, help, number limits and prefill', () => {
     );
   });
 
-  it('never sends text that is not a date', async () => {
-    const { wrapper, submit } = mountStay();
-    const arrival = wrapper.findAllComponents(DatePicker)[0]!;
-    arrival.vm.$emit('update:modelValue', '2027-06-10');
-    arrival.vm.$emit('update:valid', false);
-    await wrapper.get('input[name="guests"]').setValue('2');
-    await wrapper.get('form').trigger('submit');
+  const dateInput = (name: string): HTMLInputElement =>
+    document.querySelector<HTMLInputElement>(`[id$="-${name}"]`)!;
+  async function typeDate(name: string, text: string): Promise<void> {
+    const input = dateInput(name);
+    input.focus();
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     await flushPromises();
+    input.blur();
+    await flushPromises();
+  }
+  async function pressSend(): Promise<void> {
+    document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await flushPromises();
+  }
+  const sentenceOf = (name: string): string | undefined =>
+    document.getElementById(`${dateInput(name).id}-error`)?.textContent?.trim();
+
+  it('says why typed text stops the press, whatever else is missing', async () => {
+    const { wrapper, submit } = mountStay();
+    await typeDate('arrival', '06/10/2027');
+    await typeDate('departure', '06/08/2027');
+    expect(sentenceOf('departure')).toBe(enUS.formDateBefore('Arrival'));
+    await pressSend();
     expect(submit).not.toHaveBeenCalled();
-    expect(wrapper.text()).toContain(enUS.datePickerInvalid);
+    expect(sentenceOf('departure')).toBe(enUS.formDateBefore('Arrival'));
+    expect(wrapper.text()).toContain(enUS.formRequired);
+
+    await typeDate('departure', 'soon');
+    await pressSend();
+    expect(sentenceOf('departure')).toBe(enUS.datePickerInvalid);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('lets a departure through once the arrival it waited for has moved', async () => {
+    const { wrapper, submit } = mountStay();
+    await wrapper.get('input[name="guests"]').setValue('2');
+    await typeDate('arrival', '06/10/2027');
+    await typeDate('departure', '06/08/2027');
+    await pressSend();
+    expect(submit).not.toHaveBeenCalled();
+
+    await typeDate('arrival', '06/01/2027');
+    expect(sentenceOf('departure')).toBeUndefined();
+    expect(dateInput('departure').getAttribute('aria-invalid')).toBeNull();
+    await pressSend();
+    expect(submit).toHaveBeenCalledWith(
+      'stay',
+      expect.objectContaining({
+        values: expect.objectContaining({ arrival: '2027-06-01', departure: '2027-06-08' }),
+      })
+    );
+  });
+
+  it('lets a departure through that an arrival raised past it and lowered again', async () => {
+    const { wrapper, submit } = mountStay();
+    await wrapper.get('input[name="guests"]').setValue('2');
+    await typeDate('arrival', '06/01/2027');
+    await typeDate('departure', '06/08/2027');
+    await typeDate('arrival', '06/10/2027');
+    await pressSend();
+    expect(sentenceOf('departure')).toBe(enUS.formDateBefore('Arrival'));
+    await typeDate('arrival', '06/02/2027');
+    expect(sentenceOf('departure')).toBeUndefined();
+    await pressSend();
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads and shows dates as its own locale writes them', async () => {
+    const { wrapper, submit } = mountStay('is-IS');
+    expect(dateInput('arrival').placeholder).toBe('dd.mm.yyyy');
+    await wrapper.get('input[name="guests"]').setValue('2');
+    await typeDate('arrival', '06.01.2027');
+    await pressSend();
+    expect(submit).toHaveBeenCalledWith(
+      'stay',
+      expect.objectContaining({ values: expect.objectContaining({ arrival: '2027-01-06' }) })
+    );
+  });
+
+  it('follows an address that changes, and leaves what the visitor wrote', async () => {
+    window.history.replaceState(null, '', '/ask?room=Sea+room');
+    const { wrapper } = mountStay();
+    await flushPromises();
+    const room = wrapper.get<HTMLInputElement>('input[name="room"]');
+    const goTo = async (address: string): Promise<void> => {
+      window.history.pushState(null, '', address);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await flushPromises();
+    };
+    await goTo('/ask?room=Garden+room#ask');
+    expect(room.element.value).toBe('Garden room');
+    await goTo('/ask#top');
+    expect(room.element.value).toBe('Garden room');
+    await room.setValue('The quiet one');
+    await goTo('/ask?room=Sea+room#ask');
+    expect(room.element.value).toBe('The quiet one');
   });
 
   it('starts a marked field on what the address says', async () => {

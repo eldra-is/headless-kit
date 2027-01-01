@@ -101,7 +101,7 @@ import {
   selectorSlug,
 } from '../../app/storefront/collectionSelector';
 import type { CatalogFacets, StorefrontCollectionSelector } from '../../app/storefront/types';
-import { canonicalAvailabilityValues } from '../../app/storefront/facets';
+import { canonicalAvailabilityValues, cleanBounds } from '../../app/storefront/facets';
 import { CATALOGUE_PATH } from '../../app/storefront/categories';
 import { categoryHref, safeHref } from '../../app/utils/links';
 import {
@@ -457,7 +457,9 @@ function filterSelectionFromRoute(
         ? canonicalAvailabilityValues(values)
         : toggleKeyOf(source) !== null
           ? ['1']
-          : [...values];
+          : rangeKeyOf(source) !== null
+            ? [cleanBounds(values[0]) ?? ''].filter((bounds) => bounds !== '')
+            : [...values];
     if (next.length > 0) out[source] = next;
   }
   return out;

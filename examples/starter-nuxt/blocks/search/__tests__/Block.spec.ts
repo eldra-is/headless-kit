@@ -5,6 +5,7 @@ import { nextTick, ref, watch, type Ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
+import PopularChips from '../PopularChips.vue';
 import mock from '../mock.json';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { STOREFRONT_KEY } from '../../../app/storefront/types';
@@ -764,6 +765,34 @@ describe('search block', () => {
 });
 
 describe('categories', () => {
+  it('shows two categories of one name, each with its own link', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(PopularChips, {
+      props: {
+        heading: 'Categories',
+        items: [
+          { label: 'Bags', href: '/categories/bags' },
+          { label: 'Shoes', href: '/categories/women/shoes' },
+          { label: 'Shoes', href: '/categories/men/shoes' },
+        ],
+      },
+    });
+    await wrapper.setProps({
+      items: [
+        { label: 'Shoes', href: '/categories/men/shoes' },
+        { label: 'Shoes', href: '/categories/kids/shoes' },
+        { label: 'Coats', href: '/categories/coats' },
+      ],
+    });
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/categories/men/shoes',
+      '/categories/kids/shoes',
+      '/categories/coats',
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('links the categories a search found above the results, and answers with them alone', async () => {
     const storefront = createDemoStorefront({ query: 'ceramics' });
     const base = mountOptions({ entry: { id: 'search', data: { ...mock } } });

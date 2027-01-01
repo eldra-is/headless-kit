@@ -1717,12 +1717,14 @@ describe('createGatewayStorefront', () => {
         price: { amount: 79, compareAt: 128, from: true },
         available: true,
         stock: 'in',
+        variantCount: 1,
       },
       {
         id: 'p-2',
         price: { amount: 1000, compareAt: null, from: false },
         available: false,
         stock: 'out',
+        variantCount: 1,
       },
     ]);
     // No `inventory` key at all: the products list carries none, and absent means "unknown".

@@ -34,7 +34,12 @@ import {
 import { toMinorUnits } from '@eldrajs/ui';
 import { fromMinorUnits, roundMoney } from './money';
 import { chunkIds, collectVolatileTargets } from './volatile';
-import { canonicalAvailabilityValues, OPTION_SOURCE_PREFIX, RANGE_SOURCE_PREFIX } from './facets';
+import {
+  canonicalAvailabilityValues,
+  cleanBounds,
+  OPTION_SOURCE_PREFIX,
+  RANGE_SOURCE_PREFIX,
+} from './facets';
 import { platformHas } from './platformVersion';
 
 const TOGGLE_SOURCE_PREFIX = 'toggle:';
@@ -2074,7 +2079,8 @@ async function catalogFilterQuery(
     }
     if (source.startsWith(RANGE_SOURCE_PREFIX)) {
       const key = source.slice(RANGE_SOURCE_PREFIX.length);
-      if (fieldKeys.has(key) && selected[0]) extRange.push(`${key}:${selected[0]}`);
+      const bounds = cleanBounds(selected[0]);
+      if (fieldKeys.has(key) && bounds !== null) extRange.push(`${key}:${bounds}`);
       continue;
     }
     if (source === 'category') {
@@ -2388,7 +2394,13 @@ async function volatileSnapshots(
     const unknown = asksStock && available && raw.inStock === undefined;
     // Deliberately no `inventory`: the products list carries none, and an absent key means
     // "unknown, keep what the page already shows" rather than "nothing left".
-    return { id: productId, price, ...(unknown ? {} : { available, stock }) };
+    return {
+      id: productId,
+      price,
+      ...(unknown ? {} : { available, stock }),
+      variantCount: raw.totalVariants,
+      ...(raw.variantIds ? { variantIds: raw.variantIds } : {}),
+    };
   });
 }
 

@@ -410,6 +410,38 @@ describe('collection-grid block', () => {
     });
   });
 
+  describe('"+ Add" on a card whose only variant is gone', () => {
+    const notFound = {
+      message: '',
+      errorId: 'CART_INVALID_VARIANT_ID',
+      code: 'BAD_REQUEST',
+      status: 400,
+    };
+    const press = async (answers: Array<typeof notFound | null>) => {
+      const { source } = createStub([{ ...PRODUCTS[0]!, variantIds: ['replaced'] }]);
+      const add = vi.spyOn(source.cart, 'add');
+      for (const answer of answers) add.mockResolvedValueOnce(answer);
+      const wrapper = mountGrid(mock, { source });
+      await flushPromises();
+      await wrapper.get('button[data-part="quickAdd"]').trigger('click');
+      await flushPromises();
+      return add.mock.calls.map(([line]) => line.variantId);
+    };
+
+    it('reads the product and adds the variant it has now', async () => {
+      const added = await press([notFound, null]);
+      expect(added).toHaveLength(2);
+      expect(added[0]).toBe('replaced');
+      expect(added[1]).not.toBe('replaced');
+    });
+
+    it('asks once when the cart refuses for another reason', async () => {
+      expect(await press([{ ...notFound, errorId: 'CART_INSUFFICIENT_STOCK' }])).toEqual([
+        'replaced',
+      ]);
+    });
+  });
+
   describe("the store's own number fields", () => {
     const facets = {
       ...FACETS,
@@ -438,6 +470,18 @@ describe('collection-grid block', () => {
       expect(stub.requests.at(-1)?.filters).toBeUndefined();
       expect(setQuery.mock.calls.at(-1)?.[0]).toMatchObject({ 'specs.weight': null });
     });
+
+    it.each(['10', '5..2', 'a..b', '..', '1..2..3', '1e9999..', '<b>..4'])(
+      'asks for nothing when the address says %s',
+      async (bounds) => {
+        const stub = createStub(PRODUCTS, { facets, filteredCount: 0 });
+        stub.source.route.filters = { 'specs.weight': [bounds] };
+        const wrapper = mountGrid(mock, { source: stub.source });
+        await flushPromises();
+        expect(stub.requests.every(({ filters }) => filters === undefined)).toBe(true);
+        expect(cards(wrapper).length).toBeGreaterThan(0);
+      }
+    );
 
     it('reads the bounds from a shared address once the store has named the field', async () => {
       const stub = createStub(PRODUCTS, { facets, filteredCount: 2 });

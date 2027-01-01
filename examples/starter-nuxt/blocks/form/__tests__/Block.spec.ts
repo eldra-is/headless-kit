@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
 import mock from '../mock.json';
@@ -315,6 +315,89 @@ describe('form block', () => {
       );
     });
 
+    const inputOf = (wrapper: VueWrapper, name: string): HTMLInputElement =>
+      wrapper
+        .findAllComponents({ name: 'DatePicker' })
+        .find((picker) => picker.props('name') === name)!
+        .get<HTMLInputElement>('input[type="text"]').element;
+    const sentenceOf = (wrapper: VueWrapper, name: string): string =>
+      (inputOf(wrapper, name).getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent ?? '')
+        .join(' ');
+    const press = async (wrapper: VueWrapper): Promise<void> => {
+      wrapper.get<HTMLButtonElement>('button[type="submit"]').element.click();
+      await flushPromises();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await flushPromises();
+    };
+
+    it('says why a day is refused, and lets it through once the other day has moved', async () => {
+      const send = ok();
+      const wrapper = await mountForm(mock, { fields: STAY, submit: send });
+      await wrapper.get('input[name="guests"]').setValue('2');
+      await type(wrapper, 'arrival', '06/10/2027');
+      await type(wrapper, 'departure', '06/08/2027');
+      await press(wrapper);
+      expect(send).not.toHaveBeenCalled();
+      expect(sentenceOf(wrapper, 'departure')).toContain('Choose the same day as in “Arrival”');
+
+      await type(wrapper, 'arrival', '06/01/2027');
+      await press(wrapper);
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(send).mock.calls[0]![1].values).toMatchObject({
+        arrival: '2027-06-01',
+        departure: '2027-06-08',
+      });
+    });
+
+    it('asks for a date as the field takes it', async () => {
+      const wrapper = await mountForm(mock, { fields: STAY });
+      await type(wrapper, 'arrival', 'soon');
+      await press(wrapper);
+      const hint = /like ([\d./]+)/.exec(sentenceOf(wrapper, 'arrival'))?.[1];
+      await type(wrapper, 'arrival', hint ?? '');
+      expect(wrapper.findComponent({ name: 'DatePicker' }).props('modelValue')).toBe('2027-12-24');
+    });
+
+    it('follows an address that changes, and leaves what the visitor wrote', async () => {
+      const page = reactive({ title: '', path: '/ask', publishedAt: null, search: '' });
+      window.history.replaceState(null, '', '/ask?note=Sea');
+      const base = mountOptions({ entry: { id: 'e1', data: mock } });
+      const fields: StorefrontFormField[] = [
+        { id: 'note', type: 'text', required: false, label: 'Note', prefill: 'query' },
+        { id: 'more', type: 'text', required: false, label: 'More' },
+      ];
+      const wrapper = mount(Block, {
+        ...base,
+        attachTo: document.body,
+        global: {
+          ...base.global,
+          provide: {
+            ...base.global.provide,
+            [STOREFRONT_KEY]: withForms({ fields }),
+            [CURRENT_PAGE_KEY]: page,
+          },
+        },
+      });
+      trackedWrappers.push(wrapper);
+      await flushPromises();
+      const note = () => wrapper.get<HTMLInputElement>('input[name="note"]');
+      const goTo = async (query: string): Promise<void> => {
+        window.history.pushState(null, '', `/ask${query}#ask`);
+        page.search = query;
+        await flushPromises();
+      };
+      expect(note().element.value).toBe('Sea');
+      await wrapper.get('input[name="more"]').setValue('Two nights');
+      await goTo('?note=Garden');
+      expect(note().element.value).toBe('Garden');
+      expect(wrapper.get<HTMLInputElement>('input[name="more"]').element.value).toBe('Two nights');
+      await note().setValue('Mine');
+      await goTo('?note=Sea');
+      expect(note().element.value).toBe('Mine');
+    });
+
     it('starts on what the address and the page say', async () => {
       window.history.replaceState(null, '', '/rooms/sea?arrival=2027-07-01&guests=3');
       const base = mountOptions({ entry: { id: 'e1', data: mock } });
@@ -326,7 +409,12 @@ describe('form block', () => {
           provide: {
             ...base.global.provide,
             [STOREFRONT_KEY]: withForms({ fields: STAY }),
-            [CURRENT_PAGE_KEY]: { title: 'Sea room', path: '/rooms/sea', publishedAt: null },
+            [CURRENT_PAGE_KEY]: {
+              title: 'Sea room',
+              path: '/rooms/sea',
+              publishedAt: null,
+              search: '',
+            },
           },
         },
       });

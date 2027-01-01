@@ -82,6 +82,14 @@ describe('readFormDefinitions', () => {
     ).toBeNull();
   });
 
+  it('keeps a form with a field type it does not know, that answer as text', () => {
+    const label = { 'en-US': 'Sign here' };
+    const signature = { id: 'sign', type: 'signature', required: true, label, options: 'ink' };
+    expect(
+      toFormDefinition({ ...contact, fields: [signature, contact.fields[0]] }, 'contact')?.fields
+    ).toEqual([{ id: 'sign', type: 'text', required: true, label }, contact.fields[0]]);
+  });
+
   it('reads a repeated key once', async () => {
     const get = vi.fn(async () => contact);
 
@@ -108,7 +116,7 @@ describe('readFormDefinitions', () => {
 
   it('leaves out an unusable response and says so', async () => {
     const warn = vi.fn();
-    const broken = { ...contact, fields: [{ id: 'x', type: 'carrier-pigeon' }] };
+    const broken = { ...contact, fields: [{ id: 'x', type: 'text' }] };
 
     const result = await readFormDefinitions(
       reader((async () => broken) as never),

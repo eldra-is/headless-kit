@@ -491,8 +491,8 @@ const { data: contact } = await useAsyncData('form:contact', () => eldra.forms.g
 - **Definition or key.** Pass `definition` (read in your data loader, so the form is in the
   server-rendered HTML), or only `formKey`, and the form reads it with `client.forms.get` in the
   browser, showing `formLoading` until it arrives and `formLoadFailed` (`role="alert"`) if it
-  cannot. A definition with a field type this version does not know is refused whole, with the
-  same notice, rather than drawn with the wrong control. A `null` definition with no `formKey`
+  cannot. A field type this version does not know is drawn as a text field with its label,
+  placeholder, help and `required`, so a type the platform adds later never takes the form away. A `null` definition with no `formKey`
   reads as a form that cannot be shown, so with a loader that is still reading
   (`useLazyAsyncData`) render `SiteForm` once the definition is there (`v-if`). `client` is
   anything with the SDK's `forms.get` and `forms.submit` (`SiteFormClient`).

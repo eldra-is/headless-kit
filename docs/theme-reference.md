@@ -1017,11 +1017,14 @@ Field types are `text`, `email`, `phone`, `textarea`, `select` (with `options`),
 on a `number`, and on a `date` `earliest` (`'today'` or a day) and `onOrAfter` (the id of the date
 field it may not be before). Any field takes a `helpText` per locale (300 characters), shown under
 it. `prefill: 'query'` starts a field on the address's `?<id>=value`, so a link can name the room it
-asks about, and `prefill: 'pageTitle'` on the title of the page the form is on. A seed that uses any
+asks about, and `prefill: 'pageTitle'` on the title of the page the form is on. A link on the same
+page (`?room=sea#ask`) fills it in too, but never over what the visitor has typed. A seed that uses any
 of these needs a platform that knows them: an older one refuses the whole manifest. `confirm` and `subscribe` need an
 email field. `subscribe.consentText` is validated like Core (a locale map, 500 characters each, plain text). Core creates a seeded form only when its key is absent and never over a merchant's edits
 (an unedited seeded form is refreshed on a theme version bump). The starter's seeds are
-`examples/starter-nuxt/app/formSeeds.ts`.
+`examples/starter-nuxt/app/formSeeds.ts`. A type a site's build does not know is drawn as a text
+field, never a reason to leave the form out. The SDK reads a form with `fieldTypes=date`, which tells
+the platform the site draws dates; a site built before that gets a date as `text`.
 
 A seed cannot name an email template: `notify`, `confirm` and `subscribe` are flags, and Core maps each to
 its own form design (`form_notification`, `form_confirmation`, `form_subscribe_confirm`). A visitor can

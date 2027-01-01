@@ -71,7 +71,7 @@ import type {
   StorefrontFormField,
   StorefrontFormSubmitResult,
 } from '../../app/storefront/formTypes';
-import { formFieldMessages, formFieldRules } from './validate';
+import { formFieldMessages, formFieldRules, invalidDate } from './validate';
 
 const props = defineProps<{ entry: EldraBlockEntry<'form'> }>();
 const { data, entryId } = useBlockData(props, 'form');
@@ -114,8 +114,14 @@ const search = ref('');
 onMounted(() => {
   mounted.value = true;
   search.value = window.location.search;
-  if (Object.keys(prefilled.value).length > 0) round.value += 1;
 });
+watch(
+  () => page.search,
+  () => {
+    if (mounted.value) search.value = window.location.search;
+  },
+  { flush: 'post' }
+);
 const isLoading = computed(
   () => definition.pending.value || (!mounted.value && form.value === null)
 );
@@ -194,6 +200,21 @@ const initialValues = computed<FormValues>(() =>
       isBoolean(field) ? false : (prefilled.value[field.id] ?? (field.type === 'date' ? null : '')),
     ])
   )
+);
+
+const formRoot = ref<InstanceType<typeof Form> | null>(null);
+// Only an empty answer, or the one last filled in, follows the address: what the visitor wrote stays.
+watch(
+  prefilled,
+  (next, before) => {
+    const context = formRoot.value?.form;
+    for (const [id, value] of Object.entries(next)) {
+      const current = context?.values[id];
+      if (current === value || (current && current !== before[id])) continue;
+      context?.setFieldValue(id, value, false);
+    }
+  },
+  { flush: 'post' }
 );
 
 /** Starts over when the definition arrives, or the form it names changes. */
@@ -295,7 +316,10 @@ function dateMessages(field: StorefrontFormField, values: FormValues): Record<st
       : t('form.dateTooEarly', {
           date: min === undefined ? '' : formatDate(min, formatLocale.value, LONG_DAY),
         });
-  return { datePickerInvalid: t('form.invalidDate'), datePickerOutOfRange: outOfRange };
+  return {
+    datePickerInvalid: invalidDate(t, formatLocale.value),
+    datePickerOutOfRange: outOfRange,
+  };
 }
 
 function autocompleteFor(field: StorefrontFormField): string | undefined {
@@ -486,6 +510,7 @@ const successTitle = computed(
 
           <Form
             v-else-if="!succeeded"
+            ref="formRoot"
             :key="`${form.key}-${round}`"
             :layout="layout"
             :aria-label="form.name"

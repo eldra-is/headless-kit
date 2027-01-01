@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 import { factText } from '../../app/storefront/facts';
 import { createGatewayStorefront } from '../../app/storefront/gateway';
+import { applyVolatileSnapshots } from '../../app/storefront/volatile';
 import type { StorefrontRoute } from '../../app/storefront/types';
 
 /** What web contract 6.65.0 adds to the lists, through the real SDK, and a platform without it. */
@@ -130,6 +131,36 @@ describe('a product row of contract 6.65.0', () => {
     expect(soldOut).toMatchObject({ available: false, stock: 'out' });
     const [old] = await shopOn('6.64.0', rows).storefront.catalog.volatileByIds(['id-unknown']);
     expect(old).toMatchObject({ available: true, stock: 'in' });
+  });
+});
+
+describe('the versions a page built earlier shows', () => {
+  const built = (variantIds: string[]) => [
+    {
+      productId: 'id-mug',
+      handle: 'mug',
+      price: { amount: 1000 },
+      variantCount: variantIds.length,
+      variantIds,
+    },
+  ];
+  const refreshed = async (over: Record<string, unknown>) => {
+    const { storefront } = shopOn('6.65.0', [row('mug', { inStock: true, ...over })]);
+    const snapshots = await storefront.catalog.volatileByIds(['id-mug']);
+    return applyVolatileSnapshots(built(['old']), snapshots)[0];
+  };
+
+  it('become the ones the shop has now', async () => {
+    expect(await refreshed({ variantIds: ['new'] })).toMatchObject({ variantIds: ['new'] });
+    expect(await refreshed({ totalVariants: 2, variantIds: ['old', 'new'] })).toMatchObject({
+      variantCount: 2,
+      variantIds: ['old', 'new'],
+    });
+  });
+
+  it('are forgotten when a copy that does not name them has another number of them', async () => {
+    expect((await refreshed({ totalVariants: 2 }))?.variantIds).toBeUndefined();
+    expect((await refreshed({}))?.variantIds).toEqual(['old']);
   });
 });
 

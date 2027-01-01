@@ -44,23 +44,18 @@ const FORM_FIELD_TYPES: ReadonlySet<string> = new Set<StorefrontFormFieldType>([
 
 /**
  * A definition as the platform serves it, with every per-locale text resolved for `locale`.
- * Throws on a field type this theme cannot render: a form with a field it would show as the wrong
- * control (a `consent` as a text box) is refused whole, so the block shows its load-failed state
- * instead of collecting values the platform would reject.
+ * A field type from a newer platform is shown as a text field, so that one new field never costs a
+ * site its form.
  */
 export function localizeFormDefinition(
   raw: EldraFormDefinition,
   locale: string | undefined
 ): StorefrontFormDefinition {
-  for (const field of raw.fields) {
-    if (!FORM_FIELD_TYPES.has(field.type)) {
-      throw new Error(`form “${raw.key}”: unsupported field type “${String(field.type)}”`);
-    }
-  }
   const fields = raw.fields.map((field): StorefrontFormField => {
+    const isKnown = FORM_FIELD_TYPES.has(field.type);
     const out: StorefrontFormField = {
       id: field.id,
-      type: field.type,
+      type: isKnown ? field.type : 'text',
       required: field.required,
       label: pickLocalized(field.label, locale),
     };
@@ -70,6 +65,7 @@ export function localizeFormDefinition(
     }
     const helpText = pickLocalized(field.helpText, locale);
     if (helpText !== '') out.helpText = helpText;
+    if (!isKnown) return out;
     if (field.prefill !== undefined) out.prefill = field.prefill;
     if (field.options !== undefined) {
       out.options = field.options.map((option) => ({

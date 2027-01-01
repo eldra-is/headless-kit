@@ -124,7 +124,8 @@ Site forms work for a headless app that has no theme and no page builder:
   (a 422 resolves as field-keyed errors). Render the honeypot field the definition names off-screen
   and send it as `hp`. When the definition carries a Turnstile site key, your app must render the
   Cloudflare Turnstile widget and send its token as `turnstileToken`; the SDK does not render it.
-- **Dates, help and first answers.** A `date` field takes a day as `YYYY-MM-DD`; `isIsoDate`,
+- **Dates, help and first answers.** `forms.get` asks with `fieldTypes=date`; a caller that leaves
+  it out is answered a date field as `text`. Draw a type you do not know as a text field. A `date` field takes a day as `YYYY-MM-DD`; `isIsoDate`,
   `formEarliestDate(validation)` and `formDateMin(validation, values)` answer the earliest day it may
   be (the merchant's own limit, or the day in the field it follows). `helpText` is a sentence for
   under the field, per locale. `formPrefill(fields, { search: location.search, pageTitle })` answers

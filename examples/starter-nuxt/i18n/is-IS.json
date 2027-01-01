@@ -232,7 +232,7 @@
     "invalidEmail": "Sláðu inn fullt netfang, eins og nafn{'@'}example.is",
     "invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
     "invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
-    "invalidDate": "Sláðu inn dagsetningu, t.d. 24.12.2027",
+    "invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
     "dateTooEarly": "Veldu {date} eða seinni dag.",
     "dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
     "numberTooSmall": "Sláðu inn {min} eða hærri tölu.",

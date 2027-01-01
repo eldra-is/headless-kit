@@ -57,6 +57,7 @@ provideCurrentPage({
   entry,
   path: () => route.path,
   home: () => contentLocale.path('/'),
+  search: () => /\?[^#]*/.exec(route.fullPath)?.[0] ?? '',
 });
 usePageSeo({ page, template, entry, catalog, isNotFound, blocks });
 

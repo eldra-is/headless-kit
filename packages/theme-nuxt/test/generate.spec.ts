@@ -875,8 +875,8 @@ describe('theme-nuxt nuxi generate', () => {
         timeout: 300_000,
       });
 
-      expect(scenarioGateway.requests).toContain('/site/v1/forms/contact');
-      expect(scenarioGateway.requests).toContain('/site/v1/forms/newsletter');
+      expect(scenarioGateway.requests).toContain('/site/v1/forms/contact?fieldTypes=date');
+      expect(scenarioGateway.requests).toContain('/site/v1/forms/newsletter?fieldTypes=date');
       const html = readFileSync(output('index.html'), 'utf8');
       expect(html).toContain('Baked email label');
       expect(html).toContain('honeypotField:"website"');

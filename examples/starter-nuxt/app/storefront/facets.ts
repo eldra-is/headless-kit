@@ -34,6 +34,16 @@ export const OPTION_SOURCE_PREFIX = 'option:';
 
 /** The `filters` key of a number field's `<min>..<max>`, either end empty for no bound. */
 export const RANGE_SOURCE_PREFIX = 'range:';
+
+const BOUND = /^(?:-?\d{1,12}(?:\.\d+)?)?$/;
+
+/** `"<min>..<max>"` as the platform takes it, or `null` for an address's text that is no such range. */
+export function cleanBounds(raw: string | undefined): string | null {
+  const [from, to, ...more] = (raw ?? '').split('..').map((bound) => bound.trim());
+  if (from === undefined || to === undefined || more.length > 0) return null;
+  if (!BOUND.test(from) || !BOUND.test(to) || (from === '' && to === '')) return null;
+  return from !== '' && to !== '' && Number(from) > Number(to) ? null : `${from}..${to}`;
+}
 /** The one option key whose values a product *card* already carries (`item.colours`). */
 export const COLOUR_OPTION_KEY = 'colour';
 

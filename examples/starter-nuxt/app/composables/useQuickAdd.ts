@@ -5,7 +5,7 @@ import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useProductRead } from './useProductRead';
 import { useStorefront } from './useStorefront';
 import { useStorefrontFeedback } from './useStorefrontFeedback';
-import { CART_ADD_TOAST_ID } from '../storefront/feedback';
+import { CART_ADD_TOAST_ID, isNoLongerSold, type StorefrontFailure } from '../storefront/feedback';
 import type { StorefrontProduct } from '../storefront/types';
 
 type QuickAddItem = Pick<StorefrontProduct, 'handle'> &
@@ -34,41 +34,48 @@ export function useQuickAdd(): {
   const readProduct = useProductRead();
   const busy = ref(false);
 
+  function report(failure: StorefrontFailure | null): void {
+    if (failure !== null) {
+      feedback.report(failure, { id: CART_ADD_TOAST_ID });
+      return;
+    }
+    const cart = storefront.cart;
+    toast.show({
+      id: CART_ADD_TOAST_ID,
+      title: t('cart.added'),
+      action: cart.drawerAvailable.value
+        ? {
+            label: t('cart.viewCart'),
+            onActivate: () => {
+              cart.drawerOpen.value = true;
+            },
+          }
+        : { label: t('cart.viewCart'), href: activeLocale.path('/cart') },
+    });
+  }
+
   async function add(item: QuickAddItem): Promise<void> {
     if (busy.value) return;
     busy.value = true;
     try {
+      const cart = storefront.cart;
+      const addOne = ({ productId, variantId }: { productId: string; variantId: string }) =>
+        cart.add({ productId, variantId, quantity: 1 });
       const only = item.variantIds?.length === 1 ? item.variantIds[0] : undefined;
-      const product =
-        only !== undefined && item.productId
-          ? { productId: item.productId, variantId: only }
-          : await readProduct(item.handle);
+      if (only !== undefined && item.productId) {
+        const failure = await addOne({ productId: item.productId, variantId: only });
+        // A card built earlier can name a variant that has been replaced since.
+        if (!isNoLongerSold(failure)) {
+          report(failure);
+          return;
+        }
+      }
+      const product = await readProduct(item.handle);
       if (product === null || product.variantId === '') {
         feedback.report(null, { id: CART_ADD_TOAST_ID });
         return;
       }
-      const cart = storefront.cart;
-      const failure = await cart.add({
-        productId: product.productId,
-        variantId: product.variantId,
-        quantity: 1,
-      });
-      if (failure !== null) {
-        feedback.report(failure, { id: CART_ADD_TOAST_ID });
-        return;
-      }
-      toast.show({
-        id: CART_ADD_TOAST_ID,
-        title: t('cart.added'),
-        action: cart.drawerAvailable.value
-          ? {
-              label: t('cart.viewCart'),
-              onActivate: () => {
-                cart.drawerOpen.value = true;
-              },
-            }
-          : { label: t('cart.viewCart'), href: activeLocale.path('/cart') },
-      });
+      report(await addOne(product));
     } finally {
       busy.value = false;
     }
