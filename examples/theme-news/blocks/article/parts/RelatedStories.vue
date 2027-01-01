@@ -45,7 +45,7 @@ const related = computed(() => {
     :aria-labelledby="id"
     :class="
       kind === 'people'
-        ? 'bg-surface mid:mt-28 mid:pt-20 mid:pb-22 mt-18 pt-14 pb-15'
+        ? 'people-band bg-surface mid:mt-28 mid:pt-20 mid:pb-22 mt-18 pt-14 pb-15'
         : 'mid:pt-26 mid:pb-28 pt-18 pb-18'
     "
   >
@@ -71,7 +71,7 @@ const related = computed(() => {
       </div>
       <div
         v-else-if="kind === 'people'"
-        class="mid:gap-x-6 mid:gap-y-10 mid:grid-cols-2 broad:grid-cols-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-8"
+        class="people-tiles mid:gap-x-6 mid:gap-y-10 mid:grid-cols-2 broad:grid-cols-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-8"
       >
         <PersonTile v-for="story in related" :key="story.id" :story="story" level="h3" />
       </div>

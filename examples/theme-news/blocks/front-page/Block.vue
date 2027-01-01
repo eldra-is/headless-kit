@@ -55,11 +55,11 @@ const fewColumns = computed(
       {{ page.siteName ? t('front.title', { brand: page.siteName }) : t('front.allNews') }}
     </h1>
 
-    <Container width="wide" class="mid:pb-28 pb-18">
+    <Container width="wide" class="front-top part-end">
       <LeadStory v-if="front.lead" :story="front.lead" />
       <div
         v-else
-        class="bg-surface mid:min-h-130 mid:p-14 flex min-h-100 flex-col justify-end rounded-lg px-6 py-7"
+        class="lead-panel bg-surface mid:min-h-130 mid:p-14 flex min-h-100 flex-col justify-end rounded-lg px-6 py-7"
       >
         <h2 class="type-panel max-w-[11em]">{{ t('front.emptyTitle') }}</h2>
         <p class="text-stand mid:mt-5 mt-3 max-w-[28em]">{{ t('front.emptyText') }}</p>
@@ -75,10 +75,14 @@ const fewColumns = computed(
 
       <div
         v-if="front.tiles.length + front.latest.length > 0"
-        class="mid:mt-22 mid:grid-cols-3 mid:gap-6 mt-14 grid grid-cols-1 gap-12"
+        class="front-tiles mid:mt-22 mid:grid-cols-3 mid:gap-6 mt-14 grid grid-cols-1 gap-12"
       >
         <StoryTile v-for="story in front.tiles" :key="story.id" :story="story" />
-        <section v-if="front.latest.length > 0" :aria-labelledby="`latest-${uid}`" class="mid:pl-6">
+        <section
+          v-if="front.latest.length > 0"
+          :aria-labelledby="`latest-${uid}`"
+          class="front-latest mid:pl-6"
+        >
           <h2 :id="`latest-${uid}`" class="type-tile">
             {{ authorText(data.latestHeading) || t('front.latest') }}
           </h2>
@@ -104,7 +108,7 @@ const fewColumns = computed(
     <section
       v-if="front.people.length > 0"
       :aria-labelledby="`people-${uid}`"
-      class="bg-surface mid:mb-28 mid:pt-20 mid:pb-22 mb-18 pt-14 pb-15"
+      class="people-band bg-surface mid:mb-28 mid:pt-20 mid:pb-22 mb-18 pt-14 pb-15"
     >
       <Container width="wide">
         <SectionBar
@@ -114,20 +118,20 @@ const fewColumns = computed(
           :more-href="pages.ofSection('people')"
         />
         <div
-          class="mid:gap-x-6 mid:gap-y-10 mid:grid-cols-2 broad:grid-cols-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-8"
+          class="people-tiles mid:gap-x-6 mid:gap-y-10 mid:grid-cols-2 broad:grid-cols-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-3.5 gap-y-8"
         >
           <PersonTile v-for="story in front.people" :key="story.id" :story="story" level="h3" />
         </div>
       </Container>
     </section>
 
-    <Container v-if="front.large.length > 0" width="wide" class="mid:pb-28 pb-18">
-      <div class="mid:grid-cols-2 mid:gap-6 grid grid-cols-1 gap-12">
+    <Container v-if="front.large.length > 0" width="wide" class="part-end">
+      <div class="front-large mid:grid-cols-2 mid:gap-6 grid grid-cols-1 gap-12">
         <StoryTile v-for="story in front.large" :key="story.id" :story="story" large />
       </div>
     </Container>
 
-    <Container v-if="front.opinion.length > 0" width="wide" class="mid:pb-28 pb-18">
+    <Container v-if="front.opinion.length > 0" width="wide" class="part-end">
       <section :aria-labelledby="`opinion-${uid}`">
         <SectionBar
           :id="`opinion-${uid}`"

@@ -27,7 +27,7 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
 
 <template>
   <Section v-if="visible" spacing="none" :labelled-by="heading ? headingId : undefined">
-    <Container width="narrow" class="mid:pb-28 pb-18">
+    <Container width="narrow" class="part-end">
       <div ref="root" class="mid:gap-8 flex flex-col gap-5">
         <component
           :is="isPageTitle ? 'h1' : 'h2'"

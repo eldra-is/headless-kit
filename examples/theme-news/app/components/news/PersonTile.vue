@@ -9,7 +9,7 @@ defineProps<{ story: Story; level: 'h2' | 'h3'; large?: boolean }>();
 
 <template>
   <article
-    class="relative"
+    class="person-tile relative"
     :class="
       !story.image &&
       'bg-surface-strong mid:min-h-80 mid:p-8 flex min-h-48 flex-col justify-end rounded-lg p-5'

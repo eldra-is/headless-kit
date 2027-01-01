@@ -10,7 +10,7 @@ defineProps<{ story: Story; upright: boolean }>();
 
 <template>
   <article
-    class="relative grid grid-cols-1"
+    class="first-story relative grid grid-cols-1"
     :class="
       upright
         ? 'mid:grid-cols-2 mid:items-center mid:gap-x-10 broad:gap-x-18 gap-6'

@@ -11,7 +11,7 @@ defineProps<{ name: string; logo?: EldraMedia | null; small?: boolean }>();
     href="/"
     :as="EldraRouterLink"
     :underline="false"
-    class="font-heading inline-flex min-h-11 min-w-0 items-center leading-none font-bold tracking-[-0.035em] wrap-break-word hover:no-underline"
+    class="brand-name font-heading inline-flex min-h-11 min-w-0 items-center leading-none font-bold tracking-[-0.035em] wrap-break-word hover:no-underline"
     :class="small ? 'text-[1.625rem]' : 'mid:text-[2rem] text-[1.75rem]'"
   >
     <img
