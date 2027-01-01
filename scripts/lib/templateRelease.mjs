@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { compareVersions, versionsOf } from '../../packages/theme-cli/src/siteTemplates.mjs';
@@ -116,7 +116,7 @@ export async function checkTemplate({
   if (publishedCommit(published, id, version) !== undefined) {
     const changes = changedSincePublished(openPublished(git, published, id, version), {
       template,
-      files: writtenFiles(dir),
+      files: writtenFiles(dir, template),
     });
     if (changes.length > 0) throw new Error(notRaised(template, changes));
     const said = `${version} is published, and nothing it says or shows has changed`;
@@ -142,24 +142,42 @@ export async function checkTemplate({
     const { startLookGateway, compareLook } = await support.load('templateLook.ts');
     const gateway = await startLookGateway();
     try {
-      const sites = [];
-      for (const [side, opened] of Object.entries({ before, after })) {
+      const failures = join(themeDir, LOOK_FAILURES, id);
+      rmSync(failures, { recursive: true, force: true });
+      const projects = Object.entries({ before, after }).map(([side, opened]) => {
         const project = join(work, side);
         if (existsSync(project)) throw new Error(`${project} is there already`);
         mkdirSync(project, { recursive: true });
         writeFiles(opened.theme, project);
         run('pnpm', ['install', '--frozen-lockfile'], project);
-        gateway.serve(opened.manifest);
-        sites.push(await generate(project, gateway, { ELDRA_BUILD_TARGET: 'production' }));
-        log(`${id}: ${side} built`);
+        return { side, project, manifest: opened.manifest };
+      });
+      let pages = 0;
+      const differences = [];
+      // A patch has the looks of the version before it (`patchRefusals`), and may change none of them.
+      for (const look of after.manifest.looks?.looks.map((entry) => entry.id) ?? [null]) {
+        const sites = [];
+        for (const { side, project, manifest } of projects) {
+          gateway.serve(manifest);
+          const site = join(work, `${side}-site`);
+          rmSync(site, { recursive: true, force: true });
+          const env = {
+            ELDRA_BUILD_TARGET: 'production',
+            ...(look === null ? {} : { ELDRA_LOOK: look }),
+          };
+          cpSync(await generate(project, gateway, env), site, { recursive: true });
+          sites.push(site);
+          log(`${id}: ${side} built${look === null ? '' : ` in ${look}`}`);
+        }
+        const shots = look === null ? failures : join(failures, look);
+        const compared = await compareLook(...sites, shots);
+        pages += compared.pages;
+        differences.push(...compared.differences.map((difference) => ({ ...difference, look })));
       }
-      const failures = join(themeDir, LOOK_FAILURES, id);
-      rmSync(failures, { recursive: true, force: true });
-      const { pages, differences } = await compareLook(...sites, failures);
       if (differences.length > 0) {
         const where = differences.map(
-          ({ path, width, differing, size, region }) =>
-            `  ${path} at ${width}: ${differing} pixels (${region ?? size})`
+          ({ path, width, differing, size, region, look }) =>
+            `  ${path} at ${width}${look === null ? '' : ` in ${look}`}: ${differing} pixels (${region ?? size})`
         );
         throw new Error(
           `${version} is a patch, which reaches every shop by itself, but it is not drawn as ` +

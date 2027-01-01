@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildDependenciesOnly,
   copiedIntoTemplate,
+  lookErrors,
   patchRefusals,
   pictureErrors,
   publishedTemplate,
@@ -24,6 +25,8 @@ const template = (change = {}) => ({
   ...change,
 });
 
+const shown = (id) => ({ id, picture: `picture-${id}.webp` });
+
 describe('templateErrors', () => {
   it('accepts a template', () => {
     expect(templateErrors(template())).toEqual([]);
@@ -32,6 +35,7 @@ describe('templateErrors', () => {
     expect(templateErrors(template({ demo: { products: 0, pages: 5 } }))).toEqual([]);
     expect(templateErrors(template({ id: 'a', withdrawn: ['0.9.0'] }))).toEqual([]);
     expect(templateErrors(template({ id: 'a'.repeat(40) }))).toEqual([]);
+    expect(templateErrors(template({ looks: [shown('bold'), shown('calm')] }))).toEqual([]);
   });
 
   it.each([
@@ -57,9 +61,22 @@ describe('templateErrors', () => {
     ['a feature that is no feature', { features: ['shop'] }, /features/],
     ['a demo address that is not https', { demoUrl: 'http://x.test' }, /demoUrl/],
     ['demo data it does not count', { demo: { products: 8 } }, /demo/],
+    ['a look twice', { looks: [shown('calm'), shown('calm')] }, /looks must list/],
+    ['another picture name', { looks: [{ id: 'calm', picture: 'calm.webp' }] }, /looks must list/],
+    ['a look with more', { looks: [{ ...shown('calm'), name: 'Calm' }] }, /looks must list/],
     ['a demo with nothing in it', { demo: { products: 0, pages: 0 } }, /demo/],
   ])('refuses %s', (_name, change, message) => {
     expect(templateErrors(template(change)).join('\n')).toMatch(message);
+  });
+});
+
+describe('lookErrors', () => {
+  it('asks for every look of the theme, and no other', () => {
+    expect(lookErrors({}, [])).toEqual([]);
+    expect(lookErrors({ looks: [shown('bold'), shown('calm')] }, ['bold', 'calm'])).toEqual([]);
+    expect(lookErrors({}, ['bold', 'calm'])).toHaveLength(2);
+    expect(lookErrors({ looks: [shown('bold')] }, ['bold', 'calm']).join()).toMatch(/have calm/);
+    expect(lookErrors({ looks: [shown('bold')] }, []).join()).toMatch(/has bold, which.*not/);
   });
 });
 
@@ -188,6 +205,36 @@ describe('patchRefusals', () => {
     ...change,
   });
   const block = (change) => ({ blocks: [{ ...theme().blocks[0], ...change }] });
+
+  const looks = (ids, first = ids[0], more = {}) => ({
+    default: first,
+    looks: ids.map((id) => ({ id, name: { 'en-US': id }, ...more })),
+  });
+  it('lets a fix change what a look is called and its values', () => {
+    const before = theme({ looks: looks(['bold', 'calm']) });
+    const tokens = { colors: { primary: '#fff' } };
+    const after = theme({
+      looks: looks(['bold', 'calm'], 'bold', { name: { 'en-US': 'x' }, tokens }),
+    });
+    expect(patchRefusals(before, after)).toEqual([]);
+  });
+  it.each([
+    [['bold', 'calm'], 'bold', ['bold', 'calm', 'loud'], 'bold', ['look loud added']],
+    [['bold', 'calm', 'loud'], 'bold', ['bold', 'calm'], 'bold', ['look loud removed']],
+    [['bold', 'calm'], 'bold', ['bold', 'calm'], 'calm', ['default look changed']],
+  ])('refuses a fix from %j (%s) to %j (%s)', (from, first, to, last, refusals) => {
+    const change = [theme({ looks: looks(from, first) }), theme({ looks: looks(to, last) })];
+    expect(patchRefusals(...change)).toEqual(refusals);
+  });
+  it('refuses looks a fix brings or takes away', () => {
+    const having = theme({ looks: looks(['bold', 'calm']) });
+    expect(patchRefusals(theme(), having)).toEqual([
+      'look bold added',
+      'look calm added',
+      'default look changed',
+    ]);
+    expect(patchRefusals(having, theme())).toHaveLength(3);
+  });
 
   it('takes the same release, whatever order its keys are in', () => {
     const reversed = Object.fromEntries(Object.entries(theme()).reverse());

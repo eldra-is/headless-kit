@@ -65,6 +65,9 @@ for (const id of ids) {
       ? []
       : [
           ['Storybook', own('build-storybook', '--quiet')],
+          ...(existsSync(join(themeDirOf(id), 'looks.json'))
+            ? [['every page and block in every look', script('check-looks', id)]]
+            : []),
           [
             'the template packs and builds',
             script('publish-templates', 'pack', '--local', '--only', id, '--out', packed),
