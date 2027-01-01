@@ -186,6 +186,23 @@ describe('[...slug].vue — a reusable placement inside a route template', () =>
     expect(wrapper.text()).toContain('Product: Ash glaze mug');
   });
 
+  it.each([
+    ['preview', { projection }],
+    ['public', { layout: publicLayout }],
+  ])('draws the header outside <main> on a %s read', async (_, read) => {
+    stubTemplateRoute(read);
+
+    const wrapper = mount(SlugPage, { global: mountOptions({ entry: headerEntry }).global });
+    await settle();
+
+    expect(wrapper.element.querySelectorAll('main')).toHaveLength(1);
+    const main = wrapper.get('main#main').element;
+    const header = wrapper.get('header').element;
+    expect(main.contains(header)).toBe(false);
+    expect(header.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(main.textContent).toContain('Product: Ash glaze mug');
+  });
+
   it('fails the template closed when the header placement has no projection', async () => {
     stubTemplateRoute();
 

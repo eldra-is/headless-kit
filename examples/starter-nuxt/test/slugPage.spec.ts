@@ -27,7 +27,10 @@ import isIS from '../i18n/is-IS.json';
 // needing a real block component; `getBlockSchemaApiId` is the real thing's
 // own behaviour, reimplemented in one line.
 vi.mock('@eldrajs/theme-vue', () => ({
-  EldraLayout: { template: '<div data-eldra-layout />' },
+  EldraLayout: {
+    props: ['landmarks'],
+    template: '<main data-eldra-layout :id="landmarks.main" />',
+  },
   EldraBlockZone: {
     props: ['blocks'],
     template:
@@ -177,12 +180,9 @@ describe('[...slug].vue not-found vs. error branch priority', () => {
     expect(wrapper.element.querySelectorAll('[data-block]')).toHaveLength(blocks.length);
   });
 
-  // A layout-driven page is the documented exception: `EldraLayout` arranges the same flat block
-  // list through an authored layout tree whose nodes reference block ids, so nothing can be split
-  // out of it without breaking the layout. The header/footer blocks then stay inside `<main>` and
-  // the page has no `banner`/`contentinfo` — see `docs/starter-kit.md`, "Page structure and
-  // landmarks". This asserts the *no double render* half of that: the header/footer zones must not
-  // also render the blocks `EldraLayout` is already rendering.
+  // `EldraLayout` draws every block of an authored layout, and the page's `<main>` with it (its
+  // `landmarks`): only it can tell which nodes start and end the page. The route must then draw
+  // neither a zone nor a second `<main>`. What is cut where is `slugPageTemplate.spec.ts`'s.
   it('renders a layout-driven page through EldraLayout alone, with no extra zones', () => {
     vi.stubGlobal('useRoute', () => ({ path: '/' }));
     vi.stubGlobal('useEldraSeo', () => {});
@@ -208,8 +208,8 @@ describe('[...slug].vue not-found vs. error branch priority', () => {
     const wrapper = mount(SlugPage, { global: mountGlobal });
 
     expect(wrapper.element.querySelectorAll('.zone')).toHaveLength(0);
-    expect(wrapper.find('[data-eldra-layout]').exists()).toBe(true);
-    expect(wrapper.get('main#main').element.querySelector('[data-eldra-layout]')).not.toBeNull();
+    expect(wrapper.findAll('main')).toHaveLength(1);
+    expect(wrapper.find('main#main[data-eldra-layout]').exists()).toBe(true);
   });
 });
 

@@ -1198,6 +1198,53 @@ describe('prerendered commerce data on the generated static site', () => {
   });
 
   /**
+   * Every page Studio makes has a layout, and its header and footer are two of the layout's nodes.
+   * The page's `<main>` is drawn between them, so they are landmarks and the skip link passes the
+   * header, and it may not move a thing: taking it away again leaves every node where it was.
+   */
+  it.each([HOME_PAGE_PATH, productPage])(
+    'draws the header and footer of %s beside <main>, and nothing moves for it',
+    async (path) => {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      try {
+        await page.goto(`${statics.origin}${path}`, { waitUntil: 'load' });
+        expect(await page.getByRole('main').count()).toBe(1);
+        expect(await page.getByRole('banner').count()).toBe(1);
+        expect(await page.getByRole('contentinfo').count()).toBe(1);
+        expect(await page.locator('main#main :is(header, footer)').count()).toBe(0);
+        expect(await page.locator('main#main h1').count()).toBe(1);
+
+        const moved = await page.evaluate(() => {
+          const boxes = () =>
+            [...document.querySelectorAll('[data-eldra-layout-node]')].map((node) => {
+              const { x, y, width, height } = node.getBoundingClientRect();
+              return [node.getAttribute('data-eldra-layout-node'), x, y, width, height].join(' ');
+            });
+          const before = boxes();
+          const main = document.querySelector('main')!;
+          main.replaceWith(...main.childNodes);
+          const after = boxes();
+          return { nodes: before.length, moved: before.filter((box, at) => box !== after[at]) };
+        });
+        expect(moved.nodes).toBeGreaterThan(3);
+        expect(moved.moved).toEqual([]);
+
+        await page.reload({ waitUntil: 'load' });
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        expect(
+          await page.evaluate(() =>
+            document.querySelector('main')!.contains(document.activeElement)
+          )
+        ).toBe(true);
+      } finally {
+        await page.close();
+      }
+    }
+  );
+
+  /**
    * The header's bag, on a generated site, in a real browser. Two reported defects meet here: "the
    * cart does not seem to work, it just redirects to /cart" (the bag named a path nothing in the
    * theme answered, so the catch-all asked the gateway for a CMS page called "cart", found none, and
