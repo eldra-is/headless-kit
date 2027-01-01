@@ -59,11 +59,10 @@ html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
   color: var(--color-primary-contrast);
 }
 
-/* The header is the page's own ground, and over the opening photo it has none. */
+/* The low bar is a step lighter than the page it floats on. */
 html[data-eldra-look='bold']
-  :is(.site-header:not([data-compact])::after, .site-header [data-part^='drawer']),
-html[data-eldra-look='bold'] .site-header:has([data-part='toggle'][aria-expanded='true'])::after {
-  background: var(--color-background);
+  .site-header[data-compact]:not(:has([data-part='toggle'][aria-expanded='true']))::after {
+  background: var(--color-surface);
 }
 html[data-eldra-look='bold'] .site-name {
   font-size: 1.875rem;

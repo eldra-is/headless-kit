@@ -75,12 +75,12 @@ const MENU_CLASSES = {
   link: 'text-body min-h-11 px-0 font-normal hover:bg-transparent hover:underline hover:underline-offset-[0.45em] aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-[0.45em]',
   toggle:
     'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @mid:hidden compact:inline-flex compact:@big:hidden',
-  drawer: 'bg-surface border-t-0',
+  drawer: 'bg-background border-t-0',
   drawerBody: 'px-4 @tablet:px-[var(--eldra-gutter-tablet)]',
   drawerItem: 'border-t border-b-0 border-border',
   drawerLink: 'font-heading min-h-16 py-2 text-[1.875rem] font-normal',
   drawerFooter:
-    'mt-0 items-start gap-3 bg-surface pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
+    'mt-0 items-start gap-3 bg-background pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
 };
 </script>
 
@@ -103,6 +103,7 @@ const MENU_CLASSES = {
           variant="standalone"
           :underline="false"
           class="site-name compact:whitespace-nowrap font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
+          :class="!data.brandLogo?.url && '-ml-[0.08em]'"
         >
           <UiImage
             v-if="data.brandLogo?.url"

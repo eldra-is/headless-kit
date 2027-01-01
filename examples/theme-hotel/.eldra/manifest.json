@@ -2987,13 +2987,13 @@
       },
       "border": {
         "label": "Border",
-        "value": "#bcc8cf",
+        "value": "#d8d4cb",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "border-strong": {
         "label": "Border strong",
-        "value": "#66757e",
+        "value": "#716c62",
         "group": "Surface",
         "allowSiteOverride": true
       },
@@ -3017,7 +3017,7 @@
       },
       "muted": {
         "label": "Muted",
-        "value": "#4b5a63",
+        "value": "#55595a",
         "group": "Content",
         "allowSiteOverride": true
       },
@@ -3047,13 +3047,13 @@
       },
       "surface": {
         "label": "Surface",
-        "value": "#dfe7ec",
+        "value": "#f6f4f0",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "surface-strong": {
         "label": "Surface strong",
-        "value": "#cbd7de",
+        "value": "#e5e1d9",
         "group": "Surface",
         "allowSiteOverride": true
       },
