@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **A not-found page in every language (WS-2675).** A theme that prerenders `/404` has it prerendered under each other language's prefix too, and written to `<locale>/404.html`. A host that answers with the nearest `404.html`, as Cloudflare does, then answers in the language of the address.
 - **Looks (WS-2675).** A theme with `looks.json` is built in the look the site was given in Studio, or its default: `data-eldra-look` on `<html>` in every document, the look's tokens under the merchant's own, `useEldraLook()` auto-imported. `ELDRA_LOOK` or `eldra.look` names the look of a build with no platform to ask; a build whose read of the design failed says which look the site is in. A draft preview session shows the saved look. Nothing changes for a theme without looks.
 - A form with a `date` field, `helpText`, `prefill` or the new limits is baked into the site as it is, where the build used to leave the form out, and a field type the build does not know is kept as a text field (WS-2670).
 - **A site without a shop builds without a shop's warnings (WS-2669).** When the organisation says its `ECOMMERCE` feature is off, the missing currency is not warned about, nor the refused read of the delivery thresholds (403 `FEATURE_DISABLED`). An organisation that does not say, and a read that fails for any other reason, still print their warning.
