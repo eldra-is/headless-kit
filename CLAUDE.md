@@ -526,8 +526,9 @@ installs it every run. `packages/ui` needs the same Chromium for
 `src/components/tabs/__tests__/tabsRing.browser.spec.ts`, which compiles the package's own Tailwind
 entry over the component's server-rendered markup and measures a focused tab's ring in pixels after
 a real `Tab` press — the kind of defect (a scroll container clipping a ring; `:focus-visible` not
-being what `element.focus()` produces) that no class or declaration assertion can see. `src/composables/__tests__/useDialog.browser.spec.ts` uses the same Chromium to unmount a
-dialog between `close()` and its native `close` event, which happy-dom fires at once. Both declare
+being what `element.focus()` produces) that no class or declaration assertion can see. `src/vee-validate/__tests__/lostClick.browser.spec.ts` presses a
+form's button with a real mouse and a real tap while a field is being left. `src/composables/__tests__/useDialog.browser.spec.ts` uses the same Chromium to unmount a
+dialog between `close()` and its native `close` event, which happy-dom fires at once. They declare
 `environment: node` per file, as does `src/components/select/__tests__/teleportSsr.spec.ts`, which
 server-renders with no DOM at all:
 under the package's default happy-dom, closing Playwright's browser raises an unhandled

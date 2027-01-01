@@ -1298,6 +1298,10 @@ Three boolean props on every `Field*` decide it, field by field:
 
 Submitting the form always validates every field and shows every result, whatever the props say.
 
+A field left by a press, on the submit button or anywhere else, validates when the press ends: as its
+click is sent, or as the pointer is let go of when there is none. A message that appeared, or went,
+while the button was held would move it out from under the pointer, and the click would be lost.
+
 `validateOnValueUpdate` has two defaults, by the kind of control:
 
 | Kind   | Components                                                                                                                                               | `validateOnValueUpdate` | Why                                                                                                                                                               |
