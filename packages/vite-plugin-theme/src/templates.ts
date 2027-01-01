@@ -68,7 +68,7 @@ const REGION_TYPES = { header: '@header', footer: '@footer' } as const;
  * `bindings` belong to a template seed's block node, which resolves them
  * against the object its route matched; a page matches no object.
  */
-const PAGE_SEED_KEYS = new Set(['page', 'title', 'blocks', 'audience']);
+const PAGE_SEED_KEYS = new Set(['page', 'title', 'titles', 'blocks', 'audience']);
 const PAGE_SEED_BLOCK_KEYS = new Set(['apiId', 'data', 'required']);
 const PAGE_SEED_REGION_KEYS = new Set(['role']);
 /** Why a key a page seed cannot take exists at all, where there is an answer —
@@ -472,14 +472,41 @@ export function validatePageSeeds(
       });
     }
     const audience = checkedPageAudience(`${at}.audience`, entry.audience, errors);
+    const titles = checkedTitles(`${at}.titles`, entry.titles, errors);
     normalized.push({
       slug,
       title,
+      ...(titles !== null ? { titles } : {}),
       blocks: normalizedBlocks,
       ...(audience !== null ? { audience } : {}),
     });
   }
   return normalized;
+}
+
+const LOCALE_TAG_PATTERN = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+
+/** A page's title per language, each held to what `title` is; null when none is declared. */
+function checkedTitles(
+  at: string,
+  value: unknown,
+  errors: string[]
+): Record<string, string> | null {
+  if (value === undefined) return null;
+  if (!isRecord(value) || Object.keys(value).length === 0) {
+    errors.push(`${at} — must map at least one locale tag to a title`);
+    return null;
+  }
+  const titles: Record<string, string> = {};
+  for (const [locale, text] of Object.entries(value)) {
+    const title = stripPlainTextControls(text).trim();
+    if (!LOCALE_TAG_PATTERN.test(locale)) {
+      errors.push(`${at}.${locale} — not a locale tag (expected something like "en-US")`);
+    } else if (codePointLength(title) < 1 || codePointLength(title) > MAX_TITLE_LENGTH) {
+      errors.push(`${at}.${locale} — must contain 1..${MAX_TITLE_LENGTH} characters`);
+    } else titles[locale] = title;
+  }
+  return titles;
 }
 
 const PAGE_AUDIENCES = new Set(['EVERYONE', 'SIGNED_OUT', 'SIGNED_IN']);

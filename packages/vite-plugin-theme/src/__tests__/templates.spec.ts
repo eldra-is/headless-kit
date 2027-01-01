@@ -848,6 +848,17 @@ describe('validatePageSeeds', () => {
     expect(Object.keys(pageSeeds[1]!)).toEqual(['slug', 'title', 'blocks']);
   });
 
+  it('carries a page title per language, and refuses one Core would refuse', () => {
+    const titles = { 'en-US': 'Cart', 'is-IS': 'Karfa' };
+    const declared = (value: unknown) =>
+      validateSeeds([{ ...cartSeed(), titles: value } as unknown as DeclaredSeed]);
+    expect(declared(titles).pageSeeds[0]!.titles).toEqual(titles);
+    expect(validateSeeds([cartSeed()]).pageSeeds[0]).not.toHaveProperty('titles');
+    expect(declared({}).errors.join()).toContain('.titles');
+    expect(declared({ 'is-IS': ' ' }).errors.join()).toContain('.titles.is-IS');
+    expect(declared({ icelandic: 'Karfa' }).errors.join()).toContain('not a locale tag');
+  });
+
   it('refuses an audience Core would refuse', () => {
     const at = (audience: unknown) =>
       validateSeeds([{ ...cartSeed(), audience } as unknown as DeclaredSeed]).errors;

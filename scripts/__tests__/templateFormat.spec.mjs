@@ -29,6 +29,7 @@ describe('templateErrors', () => {
     expect(templateErrors(template())).toEqual([]);
     expect(templateErrors(template({ demo: { products: 8, pages: 5 } }))).toEqual([]);
     expect(templateErrors(template({ demo: { products: 8, pages: 0 } }))).toEqual([]);
+    expect(templateErrors(template({ demo: { products: 0, pages: 5 } }))).toEqual([]);
     expect(templateErrors(template({ id: 'a', withdrawn: ['0.9.0'] }))).toEqual([]);
     expect(templateErrors(template({ id: 'a'.repeat(40) }))).toEqual([]);
   });
@@ -56,7 +57,7 @@ describe('templateErrors', () => {
     ['a feature that is no feature', { features: ['shop'] }, /features/],
     ['a demo address that is not https', { demoUrl: 'http://x.test' }, /demoUrl/],
     ['demo data it does not count', { demo: { products: 8 } }, /demo/],
-    ['a demo with nothing in it', { demo: { products: 0, pages: 5 } }, /demo/],
+    ['a demo with nothing in it', { demo: { products: 0, pages: 0 } }, /demo/],
   ])('refuses %s', (_name, change, message) => {
     expect(templateErrors(template(change)).join('\n')).toMatch(message);
   });

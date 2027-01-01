@@ -11,6 +11,22 @@ const OPTION_KINDS = ['none', 'color', 'custom'];
 const MAX_IMAGES = 18;
 const MAX_IMAGE_BYTES = 512 * 1024;
 const MAX_PAGE_SEEDS = 16;
+const MAX_DOC_BYTES = 64 * 1024;
+const DOC_NODES = new Set([
+  'doc',
+  'paragraph',
+  'heading',
+  'text',
+  'bulletList',
+  'orderedList',
+  'listItem',
+  'table',
+  'tableRow',
+  'tableHeader',
+  'tableCell',
+  'hardBreak',
+]);
+const DOC_MARKS = new Set(['bold', 'italic']);
 
 /** What an `assetId` of `seeds.json` starts with until the photo has been imported. */
 const PHOTO = 'demo-photo:';
@@ -125,6 +141,7 @@ export function catalogErrors(catalog, images, credits) {
       'slug',
       'title',
       'description',
+      'descriptionDoc',
       'brand',
       'categories',
       'weightGrams',
@@ -135,6 +152,11 @@ export function catalogErrors(catalog, images, credits) {
     (product, at) => {
       texts(`${at}.title`, product.title, 100);
       texts(`${at}.description`, product.description, 1000);
+      if (product.descriptionDoc !== undefined) {
+        for (const error of docErrors(product.descriptionDoc, locales)) {
+          say(`${at}.descriptionDoc`, error);
+        }
+      }
       if (product.brand !== undefined) refers(at, 'brands', product.brand);
       if (list(product.categories).length === 0) say(at, 'needs a category');
       for (const key of list(product.categories)) refers(at, 'categories', key);
@@ -201,6 +223,33 @@ export function catalogErrors(catalog, images, credits) {
     }
   }
   return errors;
+}
+
+/** What is wrong with a formatted description: a document per language, of what an editor writes. */
+function docErrors(docs, locales) {
+  if (!isRecord(docs) || Object.keys(docs).sort().join() !== [...locales].sort().join()) {
+    return [`needs a document in ${locales.join(' and ')}`];
+  }
+  const errors = new Set();
+  const check = (node) => {
+    if (!isRecord(node) || !DOC_NODES.has(node.type)) {
+      errors.add(`has a ${node?.type ?? 'part'}, which a demo description cannot have`);
+      return;
+    }
+    if (node.type === 'text' && (typeof node.text !== 'string' || node.text === '')) {
+      errors.add('has a text with nothing in it');
+    }
+    for (const mark of list(node.marks)) {
+      if (!DOC_MARKS.has(mark?.type)) errors.add(`has the mark ${mark?.type}`);
+    }
+    for (const child of list(node.content)) check(child);
+  };
+  for (const doc of Object.values(docs)) {
+    if (doc?.type !== 'doc' || list(doc.content).length === 0) errors.add('is not a document');
+    check(doc);
+    if (Buffer.byteLength(JSON.stringify(doc)) > MAX_DOC_BYTES) errors.add('is larger than 64 KB');
+  }
+  return [...errors];
 }
 
 const isWhole = (value, least) => Number.isSafeInteger(value) && value >= least;

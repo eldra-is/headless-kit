@@ -89,6 +89,8 @@ export type ManifestPageSeedEntry = ManifestPageSeedBlock | ManifestPageSeedRegi
 export interface ManifestPageSeed {
   slug: string;
   title: string;
+  /** The title per language, beside `title`; emitted only when the theme declares it. */
+  titles?: Record<string, string>;
   blocks: ManifestPageSeedEntry[];
   /** Who may see the page; emitted only when it is not everyone, so a seed for
    * everyone keeps the shape it had before audiences existed. */
@@ -183,6 +185,9 @@ export interface ManifestTemplateRoles {
 export interface DeclaredPageSeed {
   page: PageSeedTarget;
   title: string;
+  /** The title per locale tag, for a site in several languages (contract 6.65.0). Languages the site
+   * does not have are left out. */
+  titles?: Record<string, string>;
   blocks: DeclaredPageSeedEntry[];
   /** Who may see the page; absent is everyone. */
   audience?: PageSeedAudience;

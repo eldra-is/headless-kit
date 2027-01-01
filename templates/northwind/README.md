@@ -115,7 +115,14 @@ does not know; a member is added or taken away only with a new one.
 - **`categories`** has at least one, the first is the main one, and all are at the top level: their
   page is `/categories/<slug>`. `images` has at least one, the first is the one on the product card.
 - The order of every list is the order to show it in. `stock` may be 0.
-- Optional: `image` anywhere, a product's `brand`, a variant's `compareAtPrices`. The rest is always
+- **`descriptionDoc`** is a product's formatted description, a TipTap document for every locale, beside
+  `description`, which stays the plain text. Its nodes are `doc`, `paragraph`, `heading`, `text`,
+  `bulletList`, `orderedList`, `listItem`, `table`, `tableRow`, `tableHeader`, `tableCell` and
+  `hardBreak`, its marks `bold` and `italic`, and each document is at most 64 KB. A platform before
+  contract 6.65.0 shows `description`.
+- A site that sells nothing has empty `brands`, `categories`, `products` and `collections`, and
+  `images` holds the pictures of its pages.
+- Optional: `image` anywhere, a product's `brand` and `descriptionDoc`, a variant's `compareAtPrices`. The rest is always
   there. Every slug starts with `demo-` and every SKU with `DEMO-`.
 
 ### `demo/seeds.json`
@@ -177,4 +184,4 @@ does not know; a member is added or taken away only with a new one.
 - **`contentPages`** are the pages that are the demo's own, by slug. The other page seeds are the
   theme's and belong to the site with or without the demo.
 - **`pageTitles`** has every page's title in every locale. `title` in a page seed is one text, in
-  English; the title in the shop's main language is put in its place.
+  English; the page gets its title in every language the shop has.

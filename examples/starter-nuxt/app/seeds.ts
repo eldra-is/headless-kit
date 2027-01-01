@@ -105,6 +105,7 @@ function pageSeeds(declared: SeedDeclaration): DeclaredPageSeed[] {
     return {
       page: { slug: fixture.page.slug },
       title: fixture.title,
+      ...(fixture.titles ? { titles: fixture.titles } : {}),
       ...(seed.audience ? { audience: seed.audience } : {}),
       blocks: fixture.blocks.map((block) => {
         const role = roleOf(block.apiId);
@@ -253,6 +254,8 @@ interface PageFixture {
    * slug it is created at (`cart` → `/cart`). */
   page?: { slug: string };
   title: string;
+  /** The title per language, for the page a site starts with; needs a platform on contract 6.65.0. */
+  titles?: Record<string, string>;
   blocks: PageFixtureBlock[];
 }
 

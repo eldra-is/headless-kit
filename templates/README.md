@@ -26,8 +26,8 @@ them.
 - **Withdraw a version:** add it to `withdrawn` in its `template.json`
   (`"withdrawn": ["1.0.1"]`), and keep it there; taking it out offers the version again.
 - **Take a template away:** remove its folder. Its versions leave the list, and their tags stay.
-- **Demo data** is optional: `demo/`, in the form [Northwind's README](northwind/README.md) gives. Core
-  takes none without a product, so a template without a shop has none.
+- **Demo data** is optional: `demo/`, in the form [Northwind's README](northwind/README.md) gives. A
+  template without a shop has no `products`, and its `images` are the pictures its pages show.
 - **Try it:** `pnpm build && pnpm template-smoke --only <id>` packs the template from the working copy and
   builds it, as Eldra does; without `--only` it takes every one. The proof is the front page and every
   page the theme starts a site with, and a product page when it needs a shop.
