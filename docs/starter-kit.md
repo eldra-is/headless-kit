@@ -682,6 +682,9 @@ and a version the platform says is no longer sold is looked up again before the 
 merchant marked for a card ("180 g", "Oak"), at most six. `toProductCard()` hands them to the card,
 written by `useFactText()` (`app/storefront/facts.ts`), which puts a number in the page's own format:
 "13,3 kg" on an Icelandic site.
+The platform lists at most 50 variant ids on a row. A theme that builds its own version picker on a card
+takes the list as complete only when its length is the number of variants (`totalVariants` in the
+contract, `variantCount` on the starter's card), and reads the product otherwise.
 
 **Comparing products.** `useCompare()` keeps up to four products in the visitor's browser, all of one
 top category because their facts are the same ones, and says why when one is not taken.
