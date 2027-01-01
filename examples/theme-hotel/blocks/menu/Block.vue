@@ -47,7 +47,7 @@ const courses = computed(() => {
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="@mid:pt-30 pt-18">
+    <Container width="wide" class="part">
       <div class="@mid:grid @mid:grid-cols-3 @mid:items-start gap-2">
         <UiImageSlot
           :picture="data.picture"

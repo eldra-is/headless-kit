@@ -34,7 +34,7 @@ const button = computed(() => authorLink(data.value.button, data.value.buttonLab
       <h2
         v-if="heading"
         :id="headingId"
-        class="@big:text-[clamp(2.5rem,6cqw,4.5rem)] text-[2.5rem]"
+        class="ask-heading @big:text-[clamp(2.5rem,6cqw,4.5rem)] text-[2.5rem]"
       >
         {{ heading }}
       </h2>

@@ -34,7 +34,7 @@ const facts = computed(() =>
 
 <template>
   <Section v-if="facts.length > 0 || editing" spacing="none" :labelled-by="headingId">
-    <Container width="wide" class="@mid:pt-30 pt-18">
+    <Container width="wide" class="part">
       <h2 :id="headingId" class="sr-only">{{ t('facts.heading') }}</h2>
       <EditorPlaceholder
         v-if="facts.length === 0"
@@ -45,7 +45,7 @@ const facts = computed(() =>
       <dl v-else class="@mid:gap-8 @big:grid-cols-4 grid grid-cols-2 gap-x-4 gap-y-7">
         <div v-for="(fact, index) in facts" :key="index">
           <dt class="text-muted">{{ fact.label }}</dt>
-          <dd class="text-figure @mid:text-[2rem] mt-1.5 text-[1.625rem]">{{ fact.value }}</dd>
+          <dd class="fact text-figure @mid:text-[2rem] mt-1.5 text-[1.625rem]">{{ fact.value }}</dd>
         </div>
       </dl>
     </Container>

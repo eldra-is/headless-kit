@@ -42,7 +42,9 @@ const facts = ({ guests, size, bed, viewLabel }: Room['data']): string[] =>
             sizes="(min-width: 43.8125rem) 33vw, 100vw"
             class="@mid:aspect-4/5 col-span-full aspect-3/2"
           />
-          <h2 class="@mid:text-[1.625rem] @big:text-[2rem] col-span-full mt-5 mb-3 text-[1.75rem]">
+          <h2
+            class="room-name @mid:text-[1.625rem] @big:text-[2rem] col-span-full mt-5 mb-3 text-[1.75rem]"
+          >
             <Link
               :href="room.path"
               :as="EldraRouterLink"

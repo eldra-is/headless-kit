@@ -6,6 +6,8 @@
 @import '@eldrajs/ui/components.css';
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
+/* The bold look, last of the files: `looks.json` has its colours. */
+@import './looks/bold.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
@@ -75,7 +77,13 @@
   --eldra-shadow-sm: none;
   --eldra-shadow-md: none;
   --eldra-shadow-float: none;
-  /* Every block's `Container` pads by these, so a change of the gutters in Studio reaches them. */
+  --part-small: 4.5rem;
+  --part-large: 7.5rem;
+  /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
+  --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
+  --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 84rem);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1rem);
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1.5rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
 }
@@ -113,6 +121,14 @@
   svg,
   video {
     @apply block max-w-full;
+  }
+}
+
+/* The space over a part of a page. */
+@utility part {
+  padding-top: var(--part-small);
+  @container (width >= 43.8125rem) {
+    padding-top: var(--part-large);
   }
 }
 
@@ -174,6 +190,10 @@
 /* The carried form block's heading, in the size of a panel's. Outside the layers, above its classes. */
 [id^='form-heading-'] {
   font-size: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
+}
+/* “(optional)” is grey, which is too little on a section in the brand's or the accent's colour. */
+[data-section] [data-part='optionalText'] {
+  color: inherit;
 }
 [data-part='fields'] {
   row-gap: 1.375rem;

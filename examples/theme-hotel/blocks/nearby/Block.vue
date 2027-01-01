@@ -11,6 +11,7 @@ import { usePublishedBlocks } from '../../app/composables/usePublishedBlocks';
 import { useUiId } from '../../app/composables/useUiId';
 import { anchorOf } from '../../app/utils/anchor';
 import { authorText } from '../../app/utils/authorText';
+import { useWideSizes } from '../../app/composables/useWideSizes';
 
 const props = defineProps<{ entry: EldraBlockEntry<'nearby'> }>();
 const { data, entryId } = useBlockData(props, 'nearby');
@@ -35,6 +36,7 @@ const firstThree = computed(() =>
   }))
 );
 const picture = computed(() => data.value.picture ?? places.value[0]?.picture);
+const wideSizes = useWideSizes();
 </script>
 
 <template>
@@ -43,18 +45,18 @@ const picture = computed(() => data.value.picture ?? places.value[0]?.picture);
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="@mid:pt-30 pt-18">
-      <div class="@mid:grid-cols-3 grid grid-cols-1 gap-2">
+    <Container width="wide" class="part">
+      <div class="nearby @mid:grid-cols-3 grid grid-cols-1 gap-2">
         <UiImageSlot
           :picture="picture"
           empty="ridges"
-          sizes="(min-width: 43.8125rem) 66vw, 100vw"
-          class="@mid:col-span-2 @mid:aspect-auto @mid:h-auto @mid:min-h-[420px] @big:min-h-[540px] aspect-3/2"
+          :sizes="wideSizes"
+          class="nearby-photo @mid:col-span-2 @mid:aspect-auto @mid:h-auto @mid:min-h-[420px] @big:min-h-[540px] aspect-3/2"
           :entry-id="data.picture ? entryId : undefined"
           :field-path="data.picture ? 'picture' : undefined"
         />
         <div
-          class="bg-surface @mid:min-h-[420px] @mid:p-6 @big:min-h-[540px] @big:p-10 flex flex-col justify-between gap-5 rounded-md px-5 py-7"
+          class="nearby-panel bg-surface @mid:min-h-[420px] @mid:p-6 @big:min-h-[540px] @big:p-10 flex flex-col justify-between gap-5 rounded-md px-5 py-7"
         >
           <h2 v-if="heading" :id="headingId" class="text-panel">{{ heading }}</h2>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />

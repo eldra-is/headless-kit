@@ -54,6 +54,6 @@ defineProps<{ kind: 'ridges' | 'sky' | 'bed' | 'plate' }>();
 
 <style scoped>
 .ridge {
-  fill: color-mix(in srgb, var(--eldra-color-primary) 32%, var(--eldra-color-surface));
+  fill: color-mix(in srgb, var(--color-primary) 32%, var(--color-surface));
 }
 </style>

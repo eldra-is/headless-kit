@@ -24,6 +24,7 @@ const text = computed(() => authorText(data.value.text));
     background="surface"
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
+    class="page-intro"
   >
     <Container width="wide" class="@mid:pt-10 @mid:pb-15 pt-6 pb-10">
       <h1 v-if="heading" :id="headingId" class="text-h1">{{ heading }}</h1>

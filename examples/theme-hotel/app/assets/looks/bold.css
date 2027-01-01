@@ -1,0 +1,452 @@
+/* Bold: the same pages by night. Photos from edge to edge, large letters on a dark page and the window hung
+   on the room. The colours and the width of the page are in `looks.json`, where the merchant's own still win. */
+html[data-eldra-look='bold'] {
+  --eldra-radius-sm: 0;
+  --eldra-radius-md: 0;
+  --eldra-radius-lg: 0;
+  --eldra-radius-xl: 0;
+  --eldra-text-h1-size: clamp(4rem, 10vw, 9.5rem);
+  --eldra-text-h1-line: 0.9;
+  --eldra-text-h1-tracking: -0.02em;
+  --eldra-text-h2-size: clamp(3.5rem, 7.6vw, 8rem);
+  --eldra-text-h2-line: 0.96;
+  --eldra-text-h2-tracking: -0.015em;
+  --eldra-text-h3-size: 2.5rem;
+  --eldra-text-body-lg-size: 1.5rem;
+  --eldra-control-height-lg: 3.75rem;
+  --eldra-button-font-size-lg: 1.125rem;
+  --part-small: 6rem;
+  --part-large: 10rem;
+  /* Under words on a photo: dark enough for them on a white one. */
+  --veil: color-mix(in srgb, var(--color-background) 66%, transparent);
+  --veil-4: color-mix(in srgb, var(--color-background) 58%, transparent);
+  --veil-3: color-mix(in srgb, var(--color-background) 40%, transparent);
+  --veil-2: color-mix(in srgb, var(--color-background) 20%, transparent);
+  --veil-1: color-mix(in srgb, var(--color-background) 6%, transparent);
+  --screen: clamp(36rem, 100svh, 68rem);
+  --wide-photo: clamp(32rem, 92svh, 64rem);
+
+  @media (width < 43.8125rem) {
+    --eldra-text-h1-size: min(4.5rem, 17vw);
+    --eldra-text-h2-size: min(3.75rem, 15vw);
+    --eldra-text-body-lg-size: 1.1875rem;
+  }
+}
+
+/* The package's buttons and marks are light on the dark page. The theme's own panels keep the brand colour,
+   and what stands on one of them is drawn in its pair. */
+html[data-eldra-look='bold'] body {
+  --eldra-color-primary: var(--color-text);
+  --eldra-color-primary-contrast: var(--color-background);
+}
+html[data-eldra-look='bold'] [data-section='primary'] {
+  --eldra-color-primary: var(--color-primary);
+  --eldra-color-primary-contrast: var(--color-primary-contrast);
+}
+html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
+  --eldra-color-primary: var(--color-primary-contrast);
+  --eldra-color-primary-contrast: var(--color-primary);
+  --eldra-color-text: var(--color-primary-contrast);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+/* The header is the page's own ground, and over the opening photo it has none. */
+html[data-eldra-look='bold'] :is(.site-header, .site-header [data-part^='drawer']) {
+  background: var(--color-background);
+}
+html[data-eldra-look='bold'] .site-header {
+  z-index: 10;
+}
+html[data-eldra-look='bold'] .site-name {
+  font-size: 1.875rem;
+}
+html[data-eldra-look='bold']:has(
+    #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
+  )
+  .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  &:not(:has([aria-expanded='true'])) {
+    background: none;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -9rem;
+    z-index: -1;
+    background: linear-gradient(
+      var(--veil) calc(100% - 9.5rem),
+      var(--veil-4) calc(100% - 8rem),
+      var(--veil-3) calc(100% - 6.25rem),
+      var(--veil-2) calc(100% - 4rem),
+      var(--veil-1) calc(100% - 2rem),
+      transparent
+    );
+    pointer-events: none;
+  }
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .site-header > * {
+    min-height: 6.5rem;
+  }
+  html[data-eldra-look='bold'] .site-name {
+    font-size: 2.25rem;
+  }
+}
+
+/* The opening: a photo as large as the screen and the name of the place at its foot. */
+html[data-eldra-look='bold'] .opening {
+  position: relative;
+  display: grid;
+  min-height: var(--screen);
+  &.opening-low {
+    min-height: calc(var(--screen) * 0.72);
+  }
+}
+html[data-eldra-look='bold'] .opening-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+html[data-eldra-look='bold'] .opening-words {
+  position: relative;
+  display: block;
+  align-self: end;
+  padding-block: 11rem 2rem;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 50cqw);
+    z-index: 0;
+    width: 100cqw;
+    background: linear-gradient(
+      transparent,
+      var(--veil-1) 1.5rem,
+      var(--veil-2) 4rem,
+      var(--veil-3) 6.5rem,
+      var(--veil-4) 8.5rem,
+      var(--veil) 10.5rem
+    );
+  }
+  & > * {
+    position: relative;
+  }
+  & h1 {
+    font-size: min(25cqw, 9rem);
+    line-height: 0.84;
+    letter-spacing: -0.025em;
+  }
+  & h1 + div {
+    margin-top: 1.5rem;
+  }
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .opening-words {
+    padding-block: 13rem 4rem;
+    & h1 {
+      margin-left: -0.04em;
+      font-size: clamp(4.5rem, 14.2cqw, 17rem);
+    }
+    & h1 + div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem 3rem;
+      margin-top: 2.25rem;
+    }
+    & p {
+      max-width: 30rem;
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* A page without an opening photo starts on the page's own ground too. */
+html[data-eldra-look='bold'] .page-intro {
+  background: none;
+  & > * {
+    padding-bottom: 1.5rem;
+  }
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .page-intro > * {
+    padding-block: 4rem 2.5rem;
+  }
+}
+
+/* A picture from edge to edge, out of the page's margins. */
+html[data-eldra-look='bold']
+  :is(.rooms > * > .room-photo, .room-top > .room-photo, .food-large, .nearby-photo, .panel-photo) {
+  grid-column: 1 / -1;
+  width: 100cqw;
+  margin-left: calc(50% - 50cqw);
+  aspect-ratio: 4 / 5;
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold']
+    :is(
+      .rooms > * > .room-photo,
+      .room-top > .room-photo,
+      .food-large,
+      .nearby-photo,
+      .panel-photo
+    ) {
+    height: auto;
+    min-height: var(--wide-photo);
+    aspect-ratio: auto;
+  }
+}
+
+/* The rooms: the room fills the screen and the window hangs on it. */
+html[data-eldra-look='bold'] .rooms {
+  row-gap: 4rem;
+  & > article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  & .room-photo {
+    grid-area: 1 / 1;
+  }
+  & .room-info {
+    grid-area: 2 / 1;
+    padding-block: 1.25rem 0;
+  }
+}
+html[data-eldra-look='bold'] :is(.rooms > *, .room-top) > .window-wall {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: end;
+  justify-self: end;
+  gap: 0.5rem;
+  width: 8.25rem;
+  height: auto;
+  margin-bottom: 1rem;
+  padding: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  & > .window {
+    width: 100%;
+    border-width: 6px;
+  }
+}
+html[data-eldra-look='bold'] .room-top > .room-photo {
+  grid-row: 1;
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .rooms {
+    row-gap: 0;
+    column-gap: 0;
+    margin-top: 3rem;
+    & .room-photo {
+      grid-column: 1 / -1;
+    }
+    & .room-info {
+      grid-area: auto;
+      gap: 1.25rem;
+      margin-top: 0;
+      padding: 2rem 1.25rem 0 0;
+      border-color: var(--color-border);
+      &:has([aria-pressed='true']) {
+        padding-top: 1.75rem;
+        border-top-width: 5px;
+        border-color: var(--color-text);
+      }
+    }
+    & .room-name {
+      font-size: 2rem;
+    }
+  }
+  html[data-eldra-look='bold'] :is(.rooms > *, .room-top) > .window-wall {
+    grid-area: 1 / 3;
+    gap: 1.25rem;
+    width: min(100%, 25rem);
+    margin-bottom: 3rem;
+    padding: 2.25rem 1.75rem 1.75rem;
+    font-size: inherit;
+    line-height: inherit;
+    & > .window {
+      width: min(100%, 15.625rem);
+      border-width: 10px;
+    }
+  }
+}
+@container (width >= 62.5625rem) {
+  html[data-eldra-look='bold'] .rooms .room-name {
+    font-size: 2.5rem;
+  }
+}
+html[data-eldra-look='bold'] .room {
+  padding-top: 0;
+}
+
+/* Dinner: the dining room first, then the plate over its edge, beside the words. */
+html[data-eldra-look='bold'] .food-photos {
+  gap: 0;
+}
+html[data-eldra-look='bold'] .food-small {
+  z-index: 1;
+  justify-self: end;
+  width: 62%;
+  margin-top: -4.5rem;
+  aspect-ratio: 1;
+}
+html[data-eldra-look='bold'] .food-words p {
+  max-width: 30rem;
+  font-size: var(--eldra-text-body-lg-size);
+  line-height: 1.4;
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .food {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
+  html[data-eldra-look='bold'] .food > * {
+    display: contents;
+  }
+  html[data-eldra-look='bold'] .food-large {
+    grid-row: 1;
+  }
+  html[data-eldra-look='bold'] .food-small {
+    grid-area: 2 / 1 / 4 / 6;
+    justify-self: stretch;
+    width: auto;
+    height: auto;
+    margin-top: -7.5rem;
+    aspect-ratio: 3 / 4;
+  }
+  html[data-eldra-look='bold'] .food-words > * {
+    grid-column: 6 / -1;
+    margin: 0;
+    padding-top: 3.5rem;
+  }
+  html[data-eldra-look='bold'] .food-words > div {
+    grid-row: 3;
+    padding-top: 1.75rem;
+  }
+}
+
+/* Words that stood in a panel beside a picture stand on the page under it, in large letters. */
+html[data-eldra-look='bold'] :is(.nearby-panel, .panel-words) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 1rem 3rem;
+  min-height: 0;
+  padding: 2.25rem 0 0;
+  background: none;
+  & > h2 {
+    font-size: min(3.25rem, 14cqw);
+    line-height: 1;
+  }
+  & > p {
+    margin: 0;
+  }
+}
+html[data-eldra-look='bold'] .nearby-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 1.25rem;
+  & > a {
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] :is(.nearby-panel, .panel-words) {
+    padding-top: 4.5rem;
+    & > h2 {
+      font-size: clamp(3rem, 5.2cqw, 5.5rem);
+    }
+  }
+  html[data-eldra-look='bold'] .panel-words {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    & > h2 {
+      grid-row: 1 / span 2;
+    }
+    & > p {
+      grid-column: 2;
+    }
+  }
+}
+@container (width >= 62.5625rem) {
+  html[data-eldra-look='bold'] .nearby-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    & li:first-child {
+      padding-top: 0.25rem;
+      border-top: 0;
+    }
+    & li {
+      padding-block: 1.75rem;
+    }
+    & li > a {
+      font-size: clamp(2.25rem, 4.4cqw, 4.5rem);
+    }
+  }
+}
+
+html[data-eldra-look='bold'] .fact {
+  font-size: min(1.75rem, 8.5cqw);
+  line-height: 1.1;
+}
+html[data-eldra-look='bold'] .place-name {
+  font-size: 2.5rem;
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .fact {
+    font-size: clamp(2.25rem, 3.9cqw, 3.125rem);
+  }
+  html[data-eldra-look='bold'] .place-name {
+    font-size: 3rem;
+  }
+}
+
+/* The question is a panel in the brand's colour, and the footer is the page again. */
+html[data-eldra-look='bold'] [data-hotel-ask] {
+  margin-top: var(--part-small);
+  padding-block: 1.5rem 5.5rem;
+  & h2 {
+    font-size: min(18cqw, 6rem);
+    line-height: 0.9;
+  }
+  & p {
+    margin-block: 1.75rem 2.25rem;
+    font-size: var(--eldra-text-body-lg-size);
+  }
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .ask-heading {
+    font-size: clamp(3.5rem, 11.5cqw, 9.75rem);
+  }
+}
+html[data-eldra-look='bold'] [data-hotel-footer] {
+  padding-top: 3.5rem;
+  background: var(--color-background);
+}
+
+/* The page that is not there. */
+html[data-eldra-look='bold'] [data-eldra-not-found][data-part='root'] {
+  display: grid;
+  align-content: center;
+  min-height: max(36rem, 100svh);
+  & h1 {
+    font-size: min(5.5rem, 16vw);
+    font-weight: 400;
+    line-height: 0.95;
+  }
+  & p {
+    color: inherit;
+  }
+}
