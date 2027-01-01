@@ -24,6 +24,9 @@ export interface NewsClock {
 }
 export const CLOCK_KEY: InjectionKey<NewsClock> = Symbol('news-clock');
 
+/** Puts what is searched for into the address of the page, in place of what stood there. */
+export const ASK_KEY: InjectionKey<(query: string) => unknown> = Symbol('news-ask');
+
 export interface NewsArchive {
   /** Reads what the search page was built with, so that the header searches without asking the site. */
   warm(searchPath: string): Promise<void>;

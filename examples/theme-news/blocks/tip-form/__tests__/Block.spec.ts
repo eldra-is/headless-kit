@@ -129,6 +129,17 @@ describe('a tip that is sent', () => {
     expect((field(wrapper, 'message').element as HTMLTextAreaElement).value).toBe('A whale');
   });
 
+  it('no longer says so once something else is to be put right', async () => {
+    const wrapper = draw(async () => ({ ok: false, reason: 'unavailable' }));
+    await field(wrapper, 'message').setValue('A whale');
+    await send(wrapper);
+    expect(wrapper.get('[role="alert"]').text()).toContain('We could not send your tip');
+    await field(wrapper, 'email').setValue('name@');
+    await send(wrapper);
+    expect(wrapper.get('[role="alert"]').text()).toContain('Correct the email address');
+    expect(wrapper.get('[role="alert"]').text()).not.toContain('We could not send your tip');
+  });
+
   it('shows what the platform says of a field at the field', async () => {
     const wrapper = draw(async () => ({
       ok: false,

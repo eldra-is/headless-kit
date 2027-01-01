@@ -10,10 +10,10 @@ import MarkedText from '../../app/components/news/MarkedText.vue';
 import SearchField from '../../app/components/news/SearchField.vue';
 import StoryRow from '../../app/components/news/StoryRow.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
-import { useListPages, useThisPage } from '../../app/composables/useNews';
+import { useListPages, useOtherPages, useThisPage } from '../../app/composables/useNews';
 import { useSearch } from '../../app/composables/useSearch';
 import { useUiId } from '../../app/composables/useUiId';
-import { ARCHIVE_KEY } from '../../app/news/keys';
+import { ARCHIVE_KEY, ASK_KEY } from '../../app/news/keys';
 import { SEARCH_PATH } from '../../app/utils/links';
 import OlderStories from './parts/OlderStories.vue';
 import { authorText } from '../../app/utils/authorText';
@@ -24,6 +24,8 @@ const { t } = useI18n();
 const page = useThisPage();
 const pages = useListPages();
 const archive = inject(ARCHIVE_KEY, null);
+const ask = inject(ASK_KEY, null);
+const others = useOtherPages();
 const latestId = `latest-${useUiId()}`;
 
 const field = ref('');
@@ -47,18 +49,15 @@ watch([query, hasOlder], async ([asked, hasMore]) => {
   if (asked === '' || !hasMore) return;
   const answer = (await archive?.older(asked).catch(() => [])) ?? [];
   if (asked !== query.value) return;
-  const shown = new Set(stories.value.map(({ path }) => path));
-  older.value = answer.filter(({ path }) => !shown.has(path));
+  const known = new Set([...others.value, ...stories.value.map(({ path }) => path)]);
+  older.value = answer.filter(({ path }) => !known.has(path));
 });
 
 function onSubmit(event: Event): void {
   event.preventDefault();
   const asked = field.value.trim();
   query.value = asked;
-  const address = new URL(window.location.href);
-  address.search = asked === '' ? '' : `?q=${encodeURIComponent(asked)}`;
-  // The router keeps its own state in the entry, so the entry keeps it too.
-  window.history.replaceState(window.history.state, '', address);
+  ask?.(asked);
 }
 
 const count = computed(() => found.value.length + older.value.length);

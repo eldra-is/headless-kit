@@ -4,7 +4,7 @@ import { reactive } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { ARCHIVE_KEY, PAGE_KEY, type NewsArchive } from '../../../app/news/keys';
+import { ARCHIVE_KEY, ASK_KEY, PAGE_KEY, type NewsArchive } from '../../../app/news/keys';
 import { PUBLISHED_PAGES_KEY } from '@eldrajs/theme-vue';
 import { demoPagesSource } from '../../../stories/support/demoProvides';
 import { newsSite } from '../../../stories/support/newsSite';
@@ -13,8 +13,16 @@ import Block from '../Block.vue';
 const open: VueWrapper[] = [];
 afterEach(() => {
   open.splice(0).forEach((wrapper) => wrapper.unmount());
-  window.history.replaceState(null, '', '/');
 });
+
+/** The pages of the sample site that are no articles. */
+const others = (locale: string) =>
+  newsSite(locale).filter(
+    ({ data }) =>
+      !(data.blocks as Array<{ schemaApiId: string }>).some(
+        ({ schemaApiId }) => schemaApiId === 'article'
+      )
+  );
 
 async function draw(query = '', options: { older?: NewsArchive['older']; articles?: number } = {}) {
   const page = reactive({
@@ -27,6 +35,8 @@ async function draw(query = '', options: { older?: NewsArchive['older']; article
   });
   const { props, global } = mountOptions({ entry: { id: 'search', data: {} } });
   global.provide[PAGE_KEY] = page;
+  const ask = vi.fn((asked: string) => void (page.query = asked));
+  global.provide[ASK_KEY] = ask;
   if (options.older) global.provide[ARCHIVE_KEY] = { warm: async () => {}, older: options.older };
   if (options.articles) {
     global.provide[PUBLISHED_PAGES_KEY] = demoPagesSource((locale) => {
@@ -36,13 +46,13 @@ async function draw(query = '', options: { older?: NewsArchive['older']; article
         ...last,
         id: `page-${at}`,
         data: { ...last.data, slug: `page-${at}` },
-      }));
+      })).concat(others(locale));
     });
   }
   const wrapper = mount(Block, { props, global, attachTo: document.body });
   open.push(wrapper);
   await flushPromises();
-  return { wrapper, page };
+  return { wrapper, page, ask };
 }
 const headlines = (wrapper: VueWrapper, level = 'h2') =>
   wrapper.findAll(`li ${level}`).map((heading) => heading.text());
@@ -66,14 +76,14 @@ describe('the search page', () => {
   });
 
   it('searches again in place, and the address says so', async () => {
-    const { wrapper } = await draw('harbour');
+    const { wrapper, ask } = await draw('harbour');
     const field = wrapper.get('input');
     (field.element as HTMLInputElement).focus();
-    await field.setValue('pool');
+    await field.setValue(' pool ');
     await wrapper.get('form').trigger('submit');
     expect(headlines(wrapper)).toEqual(['The pool reopens on Saturday']);
     expect(wrapper.get('[role="status"]').text()).toBe('1 story found');
-    expect(window.location.search).toBe('?q=pool');
+    expect(ask.mock.calls).toEqual([['pool']]);
     expect(document.activeElement).toBe(field.element);
   });
 
@@ -104,6 +114,19 @@ describe('the search page', () => {
     expect(older).toHaveBeenCalledWith('dark');
     expect(wrapper.get('[role="status"]').text()).toBe('301 stories found');
     expect(headlines(wrapper).at(-1)).toBe('An old dark winter');
+  });
+
+  it('does not take the other pages of the site for stories', async () => {
+    const { wrapper } = await draw('a', {
+      articles: 301,
+      older: async () =>
+        ['/town', '/privacy', '/tips', '/newsroom', '/', '/search', '/an-old-story'].map(
+          (path) => ({ title: `Page ${path}`, path })
+        ),
+    });
+    expect(headlines(wrapper).filter((text) => text.startsWith('Page'))).toEqual([
+      'Page /an-old-story',
+    ]);
   });
 
   it('shows what it has when the platform cannot be asked', async () => {

@@ -1,10 +1,18 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, h, nextTick } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
+import {
+  createStaticPublishedPages,
+  PUBLISHED_PAGES_KEY,
+  type PublishedPagesRead,
+} from '@eldrajs/theme-vue';
+import type { PublishedPagesAnswer } from '@eldrajs/theme-core';
 import { PAGE_KEY } from '../../../app/news/keys';
+import { demoPagesSource } from '../../../stories/support/demoProvides';
+import { newsSite } from '../../../stories/support/newsSite';
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import preview from '../preview.json';
@@ -12,7 +20,11 @@ import preview from '../preview.json';
 const open: VueWrapper[] = [];
 afterEach(() => open.splice(0).forEach((wrapper) => wrapper.unmount()));
 
-function draw(data: Record<string, unknown> = {}, page: Record<string, unknown> = {}) {
+function draw(
+  data: Record<string, unknown> = {},
+  page: Record<string, unknown> = {},
+  source = demoPagesSource()
+) {
   const { global } = mountOptions({ entry: { id: 'header', data: {} } });
   global.provide[PAGE_KEY] = {
     siteName: '',
@@ -22,6 +34,7 @@ function draw(data: Record<string, unknown> = {}, page: Record<string, unknown> 
     query: '',
     ...page,
   };
+  global.provide[PUBLISHED_PAGES_KEY] = source;
   const wrapper = mount(
     defineComponent(() => () => [
       h(Block, { entry: { id: 'header', data: { ...mock, ...preview, ...data } } as never }),
@@ -86,8 +99,8 @@ describe('the menu', () => {
 });
 
 describe('the search under the header', () => {
-  async function search(query: string) {
-    const drawn = draw();
+  async function search(query: string, source?: ReturnType<typeof demoPagesSource>) {
+    const drawn = draw({}, {}, source);
     await drawn.button('Search').trigger('click');
     await expect.poll(() => drawn.wrapper.find('header input').exists()).toBe(true);
     await flushPromises();
@@ -110,6 +123,26 @@ describe('the search under the header', () => {
     expect(wrapper.get('header [role="status"]').text()).toBe('');
     await wrapper.get('header input').setValue('spaceship');
     expect(wrapper.text()).toContain('Nothing found for “spaceship”');
+  });
+
+  it('does not say that nothing is found while the stories are being read', async () => {
+    const whole = demoPagesSource();
+    const answer = ref<PublishedPagesAnswer | null>(null);
+    const pending = ref(true);
+    const late: PublishedPagesRead = { answer, pending };
+    const { wrapper } = await search('spaceship', {
+      read: (query) => (query().block === 'article' ? late : whole.read(query)),
+    });
+    expect(wrapper.text()).not.toContain('Nothing found');
+    expect(wrapper.get('header [role="status"]').text()).toBe('');
+
+    answer.value = createStaticPublishedPages(newsSite('en-US')).read(() => ({
+      block: 'article',
+    })).answer.value;
+    pending.value = false;
+    await flushPromises();
+    expect(wrapper.text()).toContain('Nothing found for “spaceship”');
+    expect(wrapper.get('header [role="status"]').text()).toBe('0 stories found');
   });
 
   it('takes the place of the menu, and gives the focus back to its own button', async () => {

@@ -1,7 +1,15 @@
 import { createEldraClient, type EldraRetryOptions } from '@eldrajs/sdk';
-import { defineNuxtPlugin, loadPayload, onNuxtReady, useRuntimeConfig, useState } from 'nuxt/app';
+import {
+  defineNuxtPlugin,
+  loadPayload,
+  onNuxtReady,
+  useRouter,
+  useRuntimeConfig,
+  useState,
+} from 'nuxt/app';
 import { computed, ref } from 'vue';
-import { ARCHIVE_KEY, CLOCK_KEY } from '../news/keys';
+import { ARCHIVE_KEY, ASK_KEY, CLOCK_KEY } from '../news/keys';
+import { olderPages, type PlatformSearch } from '../news/olderPages';
 
 /** What the blocks of this theme ask the site for: the time, and the articles the search reads. */
 export default defineNuxtPlugin({
@@ -18,6 +26,12 @@ export default defineNuxtPlugin({
       now,
       today: computed(() => (inBrowser.value ? now.value : null)),
     });
+
+    // Through the router: it must know the address, or going back from a result returns to the old one.
+    const router = useRouter();
+    nuxtApp.vueApp.provide(ASK_KEY, (query) =>
+      router.replace({ query: query === '' ? {} : { q: query } })
+    );
 
     const { eldra } = useRuntimeConfig().public as unknown as {
       eldra?: { orgId?: string; siteId?: string; retry?: EldraRetryOptions | null };
@@ -36,14 +50,13 @@ export default defineNuxtPlugin({
         Object.assign(nuxtApp.static.data, payload?.data);
       },
       async older(query) {
-        const answer = (await client.catalog.search(query, {
-          types: ['CMS_ENTRY'],
-          schemas: ['page'],
-          limit: 50,
-          locale: locale.active ?? undefined,
-        })) as { results: Array<{ title: string; targetUrl?: string }> | null };
-        return (answer.results ?? []).flatMap(({ title, targetUrl }) =>
-          targetUrl ? [{ title, path: targetUrl }] : []
+        return olderPages(
+          (await client.catalog.search(query, {
+            types: ['CMS_ENTRY'],
+            schemas: ['page'],
+            limit: 50,
+            locale: locale.active ?? undefined,
+          })) as PlatformSearch
         );
       },
     });

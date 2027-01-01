@@ -78,6 +78,31 @@ describe('the text of an article', () => {
     expect(figures[1]!.get('blockquote').text()).not.toContain('Ragnheiður');
   });
 
+  it('names nobody under a quote that does not end with a paragraph', () => {
+    const line = (text: string) => ({
+      type: 'paragraph',
+      content: text === '' ? [] : [{ type: 'text', text }],
+    });
+    const list = {
+      type: 'bulletList',
+      content: [{ type: 'listItem', content: [line('In the list')] }],
+    };
+    const quoted = (...content: unknown[]) => {
+      const body = { type: 'doc', content: [{ type: 'blockquote', content }] };
+      const text = draw({ body }).get('.prose-eldra');
+      return {
+        quote: text.get('blockquote').text(),
+        by: text.find('figcaption').exists() ? text.get('figcaption').text() : null,
+      };
+    };
+    expect(quoted(line('Words'), line('Anna'), line(''), line(' '))).toEqual({
+      quote: 'Words',
+      by: 'Anna',
+    });
+    expect(quoted(line('Words'), line(''))).toEqual({ quote: 'Words', by: null });
+    expect(quoted(line('Words'), list)).toEqual({ quote: 'WordsIn the list', by: null });
+  });
+
   it('draws no link that could run a script', () => {
     const body = {
       type: 'doc',
@@ -117,6 +142,17 @@ describe('the looks', () => {
     expect(wrapper.findAll('h1')).toHaveLength(1);
     expect(await axe(wrapper.element.parentElement!)).toHaveNoViolations();
   });
+
+  it.each(['town', 'people', 'opinion'])(
+    'says what is in the picture and who took it, in %s',
+    (section) => {
+      const data = { section, imageCaption: 'The pier at dawn', imageCredit: 'Anna' };
+      expect(draw(data).text()).toContain('The pier at dawn Photo: Anna');
+      expect(draw({ ...data, section: 'opinion', image: undefined }).text()).not.toContain(
+        'pier at'
+      );
+    }
+  );
 
   it('says whose view an opinion is', () => {
     const wrapper = draw({ section: 'opinion', authorNote: 'Njörður lives in town.' });

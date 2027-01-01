@@ -55,6 +55,19 @@ export function useListPages() {
   };
 }
 
+/** The pages that hold no article, known by the blocks that have the heading of a page. */
+export function useOtherPages(): ComputedRef<ReadonlySet<string>> {
+  const lists = [
+    ...['front-page', 'story-list', 'search', 'tip-form', 'contact-panel'].map((block) => ({
+      block,
+    })),
+    { block: 'rich-text', where: { level: 'page-title' } },
+  ].map((query) => usePublishedPages({ ...query, fields: [] }).items);
+  return computed(
+    () => new Set(['/', ...lists.flatMap(({ value }) => value.map(({ path }) => path))])
+  );
+}
+
 const NO_PAGE: ThisPage = {
   siteName: '',
   title: '',

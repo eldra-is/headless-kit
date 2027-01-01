@@ -15,11 +15,25 @@ function picture(image: RichTextRenderNode): VNodeChild {
   return h('figure', [h('img', attrs), h('figcaption', String(title))]);
 }
 
-/** The last paragraph of a quote, after at least one more, is who said it. */
+const isParagraph = (child: RichTextRenderChild): child is RichTextRenderNode =>
+  isNode(child) && child.tag === 'p';
+const isEmpty = (child: RichTextRenderChild): boolean =>
+  isNode(child)
+    ? child.tag === 'br' || (isParagraph(child) && child.children.every(isEmpty))
+    : child.trim() === '';
+
+/** The last paragraph of a quote, after something else, is who said it. */
 function quote(blockquote: RichTextRenderNode): VNodeChild {
+  const content = blockquote.children.slice(
+    0,
+    blockquote.children.findLastIndex((child) => !isEmpty(child)) + 1
+  );
+  const last = content.at(-1);
+  if (content.length < 2 || last === undefined || !isParagraph(last))
+    return h('blockquote', content.map(draw));
   return h('figure', [
-    h('blockquote', blockquote.children.slice(0, -1).map(draw)),
-    h('figcaption', (blockquote.children.at(-1) as RichTextRenderNode).children.map(draw)),
+    h('blockquote', content.slice(0, -1).map(draw)),
+    h('figcaption', last.children.map(draw)),
   ]);
 }
 
@@ -28,6 +42,6 @@ export const drawArticle = (children: readonly RichTextRenderChild[]): VNodeChil
   children.map((child) => {
     if (!isNode(child)) return child;
     if (child.tag === 'img' && child.attrs.title) return picture(child);
-    if (child.tag === 'blockquote' && child.children.length > 1) return quote(child);
+    if (child.tag === 'blockquote') return quote(child);
     return draw(child);
   });

@@ -57,6 +57,12 @@ const todos = (errors: Readonly<Record<string, string>>) =>
     .filter(({ id }) => errors[id])
     .map((field) => ({ id: idOf(field), text: fieldTodo(field, t) }));
 
+/** What is wrong with the fields now, and no longer why the last one was not sent. */
+function onInvalid(): Promise<void> {
+  failures.value = [];
+  return showErrors();
+}
+
 async function showErrors(): Promise<void> {
   attempted.value = true;
   await nextTick();
@@ -122,7 +128,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
     :focus-on-invalid="false"
     :classes="{ fields: 'grid grid-cols-1 gap-6.5' }"
     @submit="onSubmit"
-    @invalid="showErrors"
+    @invalid="onInvalid"
   >
     <template #default="{ errors }">
       <TipErrors

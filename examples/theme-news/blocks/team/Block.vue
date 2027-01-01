@@ -24,13 +24,14 @@ function initials(name: string): string {
 }
 
 const people = computed(() =>
-  (data.value.people ?? []).flatMap((person) => {
+  (data.value.people ?? []).flatMap((person, row) => {
     const name = authorText(person.name);
     return name === ''
       ? []
       : [
           {
             ...person,
+            row,
             name,
             initials: initials(plainText(name)),
             role: authorText(person.role),
@@ -49,8 +50,8 @@ const people = computed(() =>
       </h2>
       <ul class="mid:grid-cols-2 mid:gap-x-6 mid:gap-y-10 grid grid-cols-1 gap-5">
         <li
-          v-for="(person, index) in people"
-          :key="index"
+          v-for="person in people"
+          :key="person.row"
           class="mid:grid-cols-[148px_minmax(0,1fr)] mid:gap-6 grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4"
         >
           <UiImage
@@ -59,7 +60,7 @@ const people = computed(() =>
             alt=""
             :framing="person.photo.framing ?? DEFAULT_IMAGE_FRAMING"
             :entry-id="entryId"
-            :field-path="`people.${index}.photo`"
+            :field-path="`people.${person.row}.photo`"
             sizes="(min-width: 801px) 148px, 96px"
             :classes="{ frame: 'bg-surface aspect-square rounded-lg' }"
           />

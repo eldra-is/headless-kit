@@ -19,6 +19,7 @@ import ArticleFacts from './parts/ArticleFacts.vue';
 import ArticleNotes from './parts/ArticleNotes.vue';
 import ArticlePicture from './parts/ArticlePicture.vue';
 import Byline from './parts/Byline.vue';
+import PictureText from './parts/PictureText.vue';
 import RelatedStories from './parts/RelatedStories.vue';
 import SectionLink from './parts/SectionLink.vue';
 
@@ -80,9 +81,11 @@ const credit = computed(() => authorText(data.value.imageCredit));
             sizes="(min-width: 1280px) 1200px, 100vw"
             class="mid:mx-0 mid:aspect-[1200/620] mid:rounded-lg -mx-5 aspect-6/5 rounded-none"
           />
-          <p v-if="caption || credit" class="text-muted mid:text-base mt-3 text-[0.9375rem]">
-            {{ caption }} {{ credit ? t('article.photo', { name: credit }) : '' }}
-          </p>
+          <PictureText
+            :caption="caption"
+            :credit="credit"
+            class="mid:text-base mt-3 text-[0.9375rem]"
+          />
           <div class="mid:mt-11 mx-auto mt-6 max-w-[47.5rem]">
             <SectionLink :section="section" />
             <h1 :id="headlineId" class="type-title mt-2.5">{{ headline }}</h1>
@@ -105,13 +108,19 @@ const credit = computed(() => authorText(data.value.imageCredit));
               {{ standfirst }}
             </p>
           </div>
-          <ArticlePicture
-            v-if="image"
-            :image="image"
-            :entry-id="entryId"
-            sizes="(min-width: 1280px) 1200px, 100vw"
-            class="mid:mt-6 mt-3.5 aspect-[1200/620]"
-          />
+          <template v-if="image">
+            <ArticlePicture
+              :image="image"
+              :entry-id="entryId"
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              class="mid:mt-6 mt-3.5 aspect-[1200/620]"
+            />
+            <PictureText
+              :caption="caption"
+              :credit="credit"
+              class="mid:text-base mt-3 text-[0.9375rem]"
+            />
+          </template>
           <div class="mid:mt-9 mx-auto mt-6 max-w-[47.5rem]">
             <p v-if="look === 'words' && standfirst" class="text-stand mid:mb-5.5 mb-4">
               {{ standfirst }}
@@ -122,9 +131,12 @@ const credit = computed(() => authorText(data.value.imageCredit));
       </Container>
 
       <Container width="narrow" :class="look === 'person' ? 'mid:mt-18 mt-7' : 'mid:mt-9 mt-7'">
-        <p v-if="look === 'person' && (caption || credit)" class="text-muted mb-7 text-base">
-          {{ caption }} {{ credit ? t('article.photo', { name: credit }) : '' }}
-        </p>
+        <PictureText
+          v-if="look === 'person'"
+          :caption="caption"
+          :credit="credit"
+          class="mb-7 text-base"
+        />
         <EditorPlaceholder v-if="editing && !data.body" :label="t('article.bodyHint')" />
         <ArticleBody v-else :doc="data.body" :entry-id="entryId" />
         <ArticleNotes

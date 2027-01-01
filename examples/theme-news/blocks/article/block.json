@@ -102,7 +102,7 @@
       "fieldId": "publishedAt",
       "name": "Published",
       "type": "datetime",
-      "helpText": "Leave empty to use the time you publish."
+      "helpText": "Leave empty to use the time you publish. A future date does not schedule the story: it is out as soon as you publish the page. Dagsetning fram í tímann tímasetur ekki fréttina: hún birtist um leið og síðan er birt."
     },
     {
       "fieldId": "image",

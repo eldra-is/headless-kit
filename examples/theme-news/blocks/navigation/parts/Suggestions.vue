@@ -14,7 +14,7 @@ const emit = defineEmits<{ leave: [] }>();
 const { t } = useI18n();
 const { day } = useNewsDate();
 const typed = computed(() => props.query.trim());
-const { found, countText } = useSearch(() => (typed.value.length < 2 ? '' : typed.value));
+const { found, pending, countText } = useSearch(() => (typed.value.length < 2 ? '' : typed.value));
 
 const suggestions = computed(() => found.value.slice(0, 4));
 const allHref = computed(() => `${props.searchPath}?q=${encodeURIComponent(typed.value)}`);
@@ -25,7 +25,9 @@ const onClick = (event: MouseEvent): void => {
 
 <template>
   <div @click="onClick">
-    <VisuallyHidden as="p" role="status">{{ typed.length < 2 ? '' : countText }}</VisuallyHidden>
+    <VisuallyHidden as="p" role="status">{{
+      typed.length < 2 || pending ? '' : countText
+    }}</VisuallyHidden>
     <ul v-if="suggestions.length > 0" class="mt-5.5 mb-3.5">
       <li v-for="story in suggestions" :key="story.id" class="border-border not-first:border-t">
         <Link
@@ -49,7 +51,7 @@ const onClick = (event: MouseEvent): void => {
     <MoreLink v-if="found.length > 4" :href="allHref">{{
       t('search.seeAll', { count: found.length })
     }}</MoreLink>
-    <p v-else-if="typed.length >= 2 && found.length === 0" class="text-muted mt-5.5">
+    <p v-else-if="typed.length >= 2 && !pending && found.length === 0" class="text-muted mt-5.5">
       {{ t('search.none', { query: typed }) }}
     </p>
   </div>
