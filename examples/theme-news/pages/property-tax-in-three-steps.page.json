@@ -1,0 +1,481 @@
+{
+  "page": {
+    "slug": "property-tax-in-three-steps"
+  },
+  "title": "Fasteignaskattur hækkar í þremur skrefum",
+  "publishedAt": "2027-01-14T11:05:00.000Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "property-tax-in-three-steps-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    {
+      "apiId": "article",
+      "id": "property-tax-in-three-steps-article",
+      "data": {
+        "headline": {
+          "en-US": "Property tax goes up in three steps",
+          "is-IS": "Fasteignaskattur hækkar í þremur skrefum"
+        },
+        "standfirst": {
+          "en-US": "The owner of an average house will pay about 1,500 krónur more a month once all of it is in place.",
+          "is-IS": "Eigandi meðalstórs húss greiðir um 1.500 krónum meira á mánuði þegar hækkunin er öll komin fram."
+        },
+        "section": "town",
+        "front": "normal",
+        "authorName": "Hallveig Tindfells",
+        "body": {
+          "en-US": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Tindavík town council agreed last night to raise property tax on homes in three steps. The first takes effect at the start of next month, the last at the beginning of 2029."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "For streets and pavements"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The money is meant for road repairs. Work begins on Bryggjugata in spring and Skólastígur in autumn."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The discount for pensioners and disabled people stays as it is, and there is no need to apply for it."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Bills come in February"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Tax bills will be on the town's website in early February. There are still ten due dates, the first on 15 February."
+                  }
+                ]
+              }
+            ]
+          },
+          "is-IS": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Bæjarstjórn Tindavíkur samþykkti í gærkvöldi að hækka fasteignaskatt á íbúðarhúsnæði í þremur áföngum. Sá fyrsti tekur gildi um næstu mánaðamót og sá síðasti í ársbyrjun 2029."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Fer í götur og gangstéttir"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Tekjurnar eiga að renna í viðhald gatna. Byrjað verður á Bryggjugötu í vor og Skólastíg í haust."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Afsláttur eldri borgara og öryrkja helst óbreyttur og ekki þarf að sækja sérstaklega um hann."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Álagningin kemur í febrúar"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Álagningarseðlar birtast á vef bæjarins í byrjun febrúar. Gjalddagar verða áfram tíu, sá fyrsti 15. febrúar."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "factsHeading": {
+          "en-US": "Tax on a house valued at 60 million",
+          "is-IS": "Skattur af húsi sem er metið á 60 milljónir"
+        },
+        "facts": [
+          {
+            "label": {
+              "en-US": "Today",
+              "is-IS": "Í dag"
+            },
+            "value": {
+              "en-US": "150,000 kr. a year",
+              "is-IS": "150.000 kr. á ári"
+            }
+          },
+          {
+            "label": {
+              "en-US": "2027",
+              "is-IS": "2027"
+            },
+            "value": {
+              "en-US": "156,000 kr. a year",
+              "is-IS": "156.000 kr. á ári"
+            }
+          },
+          {
+            "label": {
+              "en-US": "2028",
+              "is-IS": "2028"
+            },
+            "value": {
+              "en-US": "162,000 kr. a year",
+              "is-IS": "162.000 kr. á ári"
+            }
+          },
+          {
+            "label": {
+              "en-US": "2029",
+              "is-IS": "2029"
+            },
+            "value": {
+              "en-US": "168,000 kr. a year",
+              "is-IS": "168.000 kr. á ári"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "property-tax-in-three-steps-footer",
+      "data": {
+        "brandText": "Steinsnar",
+        "address": "Bryggjugata 4, 999 Tindavík",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  ]
+}

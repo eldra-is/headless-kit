@@ -1,0 +1,217 @@
+<script setup lang="ts">
+/**
+ * The form itself, drawn from its definition in Studio. What is wrong is said over the form, as links
+ * to the fields, and at each field; nothing a reader has typed is lost when sending fails.
+ */
+import { computed, nextTick, ref, toRef } from 'vue';
+import { Button, FieldWrapper, Link } from '@eldrajs/ui';
+import {
+  FieldCheckbox,
+  FieldInput,
+  FieldSelect,
+  FieldTextarea,
+  Form,
+  type FormValues,
+} from '@eldrajs/ui/vee-validate';
+import { useEldraLink } from '@eldrajs/theme-vue';
+import { useI18n } from 'vue-i18n';
+import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
+import FormHoneypot from '../../../app/components/FormHoneypot.vue';
+import { useForms } from '../../../app/composables/useForms';
+import { useFormSpam } from '../../../app/composables/useFormSpam';
+import { useUiId } from '../../../app/composables/useUiId';
+import type {
+  StorefrontFormField,
+  StorefrontFormSubmitResult,
+} from '../../../app/storefront/formTypes';
+import { isInternalHref } from '../../../app/utils/links';
+import { fieldInput, fieldMessages, fieldRules, fieldTodo, isBox } from '../fields';
+import TipErrors from './TipErrors.vue';
+import TipSent from './TipSent.vue';
+
+const props = defineProps<{ formKey: string; successTitle?: string; privacyLink?: EldraLink }>();
+const { t } = useI18n();
+const forms = useForms();
+const spam = useFormSpam(toRef(props, 'formKey'));
+const { definition, honeypot, honeypotField, siteKey, turnstileRoot, consentSentence } = spam;
+const resolveLink = useEldraLink();
+
+const uid = useUiId();
+const idOf = (field: StorefrontFormField) => `tip-${uid}-${field.id}`;
+const fields = computed(() => definition.value?.fields ?? []);
+const initialValues = computed<FormValues>(() =>
+  Object.fromEntries(fields.value.map((field) => [field.id, isBox(field) ? false : '']))
+);
+const privacyHref = computed(() => resolveLink(props.privacyLink)?.href ?? null);
+
+const sending = ref(false);
+const sent = ref(false);
+/** The platform's answers about single fields, and about the form as a whole. */
+const refusals = ref<Record<string, string>>({});
+const failures = ref<string[]>([]);
+const attempted = ref(false);
+const summary = ref<InstanceType<typeof TipErrors> | null>(null);
+
+const todos = (errors: Readonly<Record<string, string>>) =>
+  fields.value
+    .filter(({ id }) => errors[id])
+    .map((field) => ({ id: idOf(field), text: fieldTodo(field, t) }));
+
+async function showErrors(): Promise<void> {
+  attempted.value = true;
+  await nextTick();
+  summary.value?.focus();
+}
+
+function failureOf(result: Extract<StorefrontFormSubmitResult, { ok: false }>): string[] {
+  if (result.reason === 'rate-limited') return [t('form.rateLimited')];
+  if (result.reason !== 'invalid') return [t('form.unavailable')];
+  const unknown = Object.entries(result.errors)
+    .filter(([id]) => !fields.value.some((field) => field.id === id))
+    .flatMap(([, messages]) => messages);
+  return [...result.form, ...unknown];
+}
+
+async function onSubmit(typed: FormValues): Promise<void> {
+  if (sending.value) return;
+  refusals.value = {};
+  const challenge = spam.challenge();
+  failures.value = challenge === null ? [] : [challenge];
+  if (challenge !== null) return showErrors();
+
+  const values = Object.fromEntries(
+    fields.value.map((field) => [
+      field.id,
+      isBox(field) ? typed[field.id] === true : String(typed[field.id] ?? '').trim(),
+    ])
+  );
+  sending.value = true;
+  const result = await forms.submit(props.formKey, { values, ...spam.signals() });
+  sending.value = false;
+  if (result.ok) {
+    sent.value = true;
+    return;
+  }
+  spam.reset();
+  failures.value = failureOf(result);
+  if (result.reason === 'invalid') {
+    refusals.value = Object.fromEntries(
+      Object.entries(result.errors).flatMap(([id, [message]]) => (message ? [[id, message]] : []))
+    );
+  }
+  await showErrors();
+}
+</script>
+
+<template>
+  <TipSent
+    v-if="sent"
+    :title="successTitle || t('form.sentTitle')"
+    :text="definition?.successMessage || t('form.sentText')"
+  />
+  <Form
+    v-else-if="definition"
+    novalidate
+    :aria-label="definition.name"
+    :initial-values="initialValues"
+    :submitting="sending"
+    :api-errors="refusals"
+    :summary="false"
+    :focus-on-invalid="false"
+    :classes="{ fields: 'grid grid-cols-1 gap-6.5' }"
+    @submit="onSubmit"
+    @invalid="showErrors"
+  >
+    <template #default="{ errors }">
+      <TipErrors
+        v-if="attempted && (failures.length > 0 || todos(errors).length > 0)"
+        ref="summary"
+        :failures="failures"
+        :todos="todos(errors)"
+      />
+      <template v-for="field in fields" :key="field.id">
+        <FieldCheckbox
+          v-if="isBox(field)"
+          :id="idOf(field)"
+          :name="field.id"
+          :rules="fieldRules(field)"
+          :rule-messages="fieldMessages(field, t)"
+          :validate-on-blur="false"
+          :validate-on-value-update="attempted"
+          size="lg"
+          class="min-h-11 items-center"
+          :classes="{ label: 'text-body' }"
+          >{{ field.label }}</FieldCheckbox
+        >
+        <FieldWrapper
+          v-else
+          :id="idOf(field)"
+          :label="field.label"
+          :optional="!field.required"
+          :required-mark="false"
+          :error="errors[field.id]"
+          :classes="{
+            label: 'mb-1',
+            optionalText: 'font-normal',
+            error: 'mt-1 gap-2 text-body font-medium',
+            errorIcon: 'size-5.5 mt-0.5',
+          }"
+        >
+          <FieldTextarea
+            v-if="field.type === 'textarea'"
+            :name="field.id"
+            :rules="fieldRules(field)"
+            :rule-messages="fieldMessages(field, t)"
+            :validate-on-blur="false"
+            :validate-on-value-update="attempted"
+            min-height="10.625rem"
+            :classes="{ control: 'px-4 py-3' }"
+          />
+          <FieldSelect
+            v-else-if="field.type === 'select'"
+            :name="field.id"
+            :rules="fieldRules(field)"
+            :rule-messages="fieldMessages(field, t)"
+            :options="field.options ?? []"
+            :validate-on-blur="false"
+            :validate-on-value-update="attempted"
+          />
+          <FieldInput
+            v-else
+            v-bind="fieldInput(field)"
+            :name="field.id"
+            :rules="fieldRules(field)"
+            :rule-messages="fieldMessages(field, t)"
+            :validate-on-blur="false"
+            :validate-on-value-update="attempted"
+            :classes="{ control: 'px-4' }"
+          />
+        </FieldWrapper>
+      </template>
+      <FormHoneypot v-model="honeypot" :name="honeypotField" />
+      <div v-if="siteKey" ref="turnstileRoot" />
+      <div>
+        <Button
+          type="submit"
+          variant="primary"
+          class="w-full px-7 min-[50.0625rem]:w-auto"
+          :label="t('form.submitting')"
+          >{{ t('form.submit') }}</Button
+        >
+        <p v-if="consentSentence" class="text-muted mt-4.5">{{ consentSentence }}</p>
+        <p class="text-muted mt-4.5">
+          {{ t('form.privacy') }}
+          <Link
+            v-if="privacyHref"
+            :href="privacyHref"
+            :as="isInternalHref(privacyHref) ? EldraRouterLink : undefined"
+            tone="muted"
+            class="decoration-current"
+            >{{ t('form.privacyLink') }}</Link
+          >
+        </p>
+      </div>
+    </template>
+  </Form>
+  <p v-else class="text-muted" role="status">{{ t('form.notReady') }}</p>
+</template>

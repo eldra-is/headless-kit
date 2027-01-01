@@ -1,0 +1,25 @@
+{
+  "address": "Bryggjugata 4, 999 Tindavík",
+  "links": [
+    {
+      "kind": "url",
+      "url": "/news",
+      "label": "All news"
+    },
+    {
+      "kind": "url",
+      "url": "/newsroom",
+      "label": "Newsroom"
+    },
+    {
+      "kind": "url",
+      "url": "/tips",
+      "label": "Send a tip"
+    },
+    {
+      "kind": "url",
+      "url": "/privacy",
+      "label": "Privacy"
+    }
+  ]
+}

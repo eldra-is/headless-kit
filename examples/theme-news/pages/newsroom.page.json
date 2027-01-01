@@ -1,0 +1,423 @@
+{
+  "page": {
+    "slug": "newsroom"
+  },
+  "title": "Ritstjórn",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "newsroom-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    {
+      "apiId": "contact-panel",
+      "id": "newsroom-contact-panel",
+      "data": {
+        "heading": {
+          "en-US": "Newsroom",
+          "is-IS": "Ritstjórn"
+        },
+        "label": {
+          "en-US": "Get in touch",
+          "is-IS": "Hafðu samband"
+        },
+        "email": "frettir@steinsnar.example",
+        "phone": "999 0140",
+        "text": {
+          "en-US": "We answer on weekdays, 8:00 - 16:00. The coffee is hot at Bryggjugata 4.",
+          "is-IS": "Við svörum virka daga kl. 8:00 - 16:00. Kaffið er heitt á Bryggjugötu 4."
+        },
+        "buttonLabel": {
+          "en-US": "Send a tip",
+          "is-IS": "Senda ábendingu"
+        },
+        "button": {
+          "en-US": {
+            "kind": "url",
+            "url": "/tips",
+            "label": "Send a tip"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/tips",
+            "label": "Senda ábendingu"
+          }
+        }
+      }
+    },
+    {
+      "apiId": "team",
+      "id": "newsroom-team",
+      "data": {
+        "heading": {
+          "en-US": "The newsroom",
+          "is-IS": "Fólkið á ritstjórn"
+        },
+        "people": [
+          {
+            "name": "Hallveig Tindfells",
+            "role": {
+              "en-US": "Editor",
+              "is-IS": "Ritstjóri"
+            },
+            "email": "hallveig@steinsnar.example"
+          },
+          {
+            "name": "Ketill Marbakki",
+            "role": {
+              "en-US": "Town and schools",
+              "is-IS": "Bærinn og skólar"
+            },
+            "email": "ketill@steinsnar.example"
+          },
+          {
+            "name": "Sóley Hraunmar",
+            "role": {
+              "en-US": "Harbour and sport",
+              "is-IS": "Höfnin og íþróttir"
+            },
+            "email": "soley@steinsnar.example"
+          },
+          {
+            "name": "Þorlákur Bjargs",
+            "role": {
+              "en-US": "Photographer",
+              "is-IS": "Ljósmyndari"
+            },
+            "email": "thorlakur@steinsnar.example"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "about",
+      "id": "newsroom-about",
+      "data": {
+        "heading": {
+          "en-US": "About Steinsnar",
+          "is-IS": "Um Steinsnar"
+        },
+        "text": {
+          "en-US": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Steinsnar reports the news from Tindavík. We write about what happens within walking distance and talk to the people it touches."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "If we get something wrong, we correct it in the story itself and say so."
+                  }
+                ]
+              }
+            ]
+          },
+          "is-IS": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Steinsnar segir fréttir úr Tindavík. Við skrifum um það sem gerist í göngufæri og tölum við fólkið sem það snertir."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ef eitthvað er rangt hjá okkur leiðréttum við það í fréttinni sjálfri og segjum frá því."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "newsroom-footer",
+      "data": {
+        "brandText": "Steinsnar",
+        "address": "Bryggjugata 4, 999 Tindavík",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  ]
+}

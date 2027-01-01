@@ -1,50 +1,44 @@
 <script setup lang="ts">
-/** The end of every page, with the site's other languages when it has more than one. */
+/** The end of every page: the name and the address, and the way to the rest of the site. */
 import { computed } from 'vue';
-import { Container, Link } from '@eldrajs/ui';
-import { useEldraLink, useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
-import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
+import BrandName from '../../app/components/news/BrandName.vue';
+import SiteLinks from '../../app/components/news/SiteLinks.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
-import { isInternalHref } from '../../app/utils/links';
+import { useLinks } from '../../app/composables/useLinks';
+import { useOtherLanguages } from '../../app/composables/useOtherLanguages';
 
 const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
 const { data } = useBlockData(props, 'footer');
 const { t } = useI18n();
-const locales = useEldraLocale();
-const resolveLink = useEldraLink();
+const resolveLinks = useLinks();
+const languages = useOtherLanguages();
 
-const links = computed(() =>
-  (data.value.links ?? []).flatMap((value) => {
-    const link = resolveLink(value);
-    return link?.href && link.label ? [{ href: link.href, label: link.label }] : [];
-  })
+const links = computed(() => resolveLinks(data.value.links));
+const showLocale = computed(() => data.value.showLocale !== false);
+const hasLinks = computed(
+  () => links.value.length > 0 || (showLocale.value && languages.value.length > 0)
 );
-const otherLocales = computed(() => locales.supported.filter((tag) => tag !== locales.active));
 </script>
 
 <template>
-  <footer class="border-border border-t py-10">
-    <Container width="wide" class="flex flex-col gap-6">
-      <nav v-if="links.length > 0" :aria-label="t('footer.nav')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          <li v-for="link in links" :key="link.href">
-            <Link :href="link.href" :as="isInternalHref(link.href) ? EldraRouterLink : undefined">{{
-              link.label
-            }}</Link>
-          </li>
+  <footer class="border-border @container border-t">
+    <div
+      class="mid:px-10 mid:pt-14 mid:pb-16 mx-auto flex max-w-[80rem] flex-wrap items-start justify-between gap-x-16 gap-y-8 px-5 pt-10 pb-12"
+    >
+      <div class="min-w-0">
+        <BrandName small class="-mt-2.25" :name="data.brandText || t('breadcrumbs.home')" />
+        <p v-if="data.address" class="text-muted mt-0.75">{{ data.address }}</p>
+      </div>
+      <nav
+        v-if="hasLinks"
+        :aria-label="t('nav.about')"
+        class="mid:basis-[23rem] min-w-0 shrink grow-0 basis-full"
+      >
+        <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(10rem,100%),1fr))] gap-x-6">
+          <SiteLinks :links="links" :show-locale="showLocale" link-class="mid:min-h-9 min-h-11" />
         </ul>
       </nav>
-      <nav v-if="otherLocales.length > 0" :aria-label="t('header.language')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          <li v-for="tag in otherLocales" :key="tag">
-            <Link :href="locales.switchPath(tag)" :lang="tag" :hreflang="tag">{{
-              locales.name(tag)
-            }}</Link>
-          </li>
-        </ul>
-      </nav>
-      <p v-if="data.legalText" class="text-muted text-sm">{{ data.legalText }}</p>
-    </Container>
+    </div>
   </footer>
 </template>

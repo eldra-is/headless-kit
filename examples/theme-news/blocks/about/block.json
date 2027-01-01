@@ -1,0 +1,32 @@
+{
+  "apiId": "about",
+  "name": "About",
+  "description": "A heading, and a short text beside it.",
+  "icon": "info-circle",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "rich-text",
+      "localized": true,
+      "validators": {
+        "required": true
+      },
+      "metadata": {
+        "toolbar": ["bold", "italic", "link", "undo", "redo"]
+      }
+    }
+  ]
+}

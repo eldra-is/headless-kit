@@ -1,0 +1,50 @@
+{
+  "apiId": "front-page",
+  "name": "Front page",
+  "description": "Chooses its stories by itself, from the published articles. Put a story at the top in the article.",
+  "icon": "news",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "peopleHeading",
+      "name": "Interviews, heading",
+      "type": "string",
+      "localized": true,
+      "helpText": "Leave empty for the theme's own words.",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "opinionHeading",
+      "name": "Opinion, heading",
+      "type": "string",
+      "localized": true,
+      "helpText": "Leave empty for the theme's own words.",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "latestHeading",
+      "name": "Latest, heading",
+      "type": "string",
+      "localized": true,
+      "helpText": "Leave empty for the theme's own words.",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "showPeople",
+      "name": "Show interviews",
+      "type": "bool"
+    },
+    {
+      "fieldId": "showOpinion",
+      "name": "Show opinion",
+      "type": "bool"
+    }
+  ]
+}

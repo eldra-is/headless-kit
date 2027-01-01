@@ -5,6 +5,7 @@ import { Button, Container, Section } from '@eldrajs/ui';
 import EldraRouterLink from '../components/EldraRouterLink.vue';
 import { useI18n } from 'vue-i18n';
 import { partitionPageBlocks } from '../utils/pageStructure';
+import { useNewsPage } from '../composables/useNewsPage';
 import { usePageSeo } from '../composables/usePageSeo';
 
 const {
@@ -41,7 +42,8 @@ const isNotFound = computed(
   () => isNotFoundRoute.value || (page.value === null && template.value === null)
 );
 
-usePageSeo({ page, template, entry, catalog, isNotFound });
+const newsPage = useNewsPage(page, blocks);
+usePageSeo({ page: newsPage, template, entry, catalog, isNotFound });
 
 /**
  * The page's flat block list, cut into the three landmark regions — see

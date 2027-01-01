@@ -1,0 +1,11 @@
+{
+  "email": "frettir@steinsnar.example",
+  "phone": "999 0140",
+  "text": "We answer on weekdays, 8:00 - 16:00. The coffee is hot at Bryggjugata 4.",
+  "buttonLabel": "Send a tip",
+  "button": {
+    "kind": "url",
+    "url": "/tips",
+    "label": "Send a tip"
+  }
+}

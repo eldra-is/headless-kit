@@ -1,0 +1,61 @@
+{
+  "apiId": "rich-text",
+  "name": "Text",
+  "description": "A heading and a formatted text, for what is not an article: a policy, a notice, the rules of a competition.",
+  "icon": "text-caption",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "level",
+      "name": "Heading is",
+      "type": "select",
+      "helpText": "Each page has one page title.",
+      "metadata": {
+        "options": [
+          {
+            "value": "section",
+            "label": "A heading on the page"
+          },
+          {
+            "value": "page-title",
+            "label": "The title of the page"
+          }
+        ]
+      },
+      "validators": {
+        "required": true
+      }
+    },
+    {
+      "fieldId": "body",
+      "name": "Text",
+      "type": "rich-text",
+      "localized": true,
+      "metadata": {
+        "toolbar": [
+          "heading",
+          "bold",
+          "italic",
+          "link",
+          "bulletList",
+          "orderedList",
+          "blockquote",
+          "undo",
+          "redo"
+        ]
+      }
+    }
+  ]
+}

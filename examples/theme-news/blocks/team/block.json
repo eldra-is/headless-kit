@@ -1,0 +1,75 @@
+{
+  "apiId": "team",
+  "name": "People",
+  "description": "The people of the newsroom, two in a row.",
+  "icon": "users",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "people",
+      "name": "People",
+      "type": "list",
+      "helpText": "At most 24. Somebody with no photo gets initials.",
+      "metadata": {
+        "item": {
+          "fieldId": "person",
+          "name": "Person",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "photo",
+                "name": "Photo",
+                "type": "media",
+                "helpText": "Square, at least 400 px.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true,
+                  "framingAspectRatio": "1/1"
+                }
+              },
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "required": true,
+                  "maxLength": 80
+                }
+              },
+              {
+                "fieldId": "role",
+                "name": "Role",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 80
+                }
+              },
+              {
+                "fieldId": "email",
+                "name": "Email",
+                "type": "string",
+                "allowPrices": false,
+                "validators": {
+                  "maxLength": 120
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

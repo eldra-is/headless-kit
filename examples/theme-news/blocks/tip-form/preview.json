@@ -1,0 +1,9 @@
+{
+  "photoNote": "Pictures are best sent to",
+  "photoEmail": "frettir@steinsnar.example",
+  "privacyLink": {
+    "kind": "url",
+    "url": "/privacy",
+    "label": "Privacy"
+  }
+}

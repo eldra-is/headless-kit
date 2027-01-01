@@ -1,5 +1,9 @@
 {
   "shop": false,
-  "own": {},
-  "carry": []
+  "own": {
+    "app/pages/[...slug].vue": "An article shows its page's title as its headline and the page's publish time, which a block cannot read: the page file provides them, and gives the search engines the article's standfirst and picture.",
+    "stories/support/blockComponents.ts": "The sample pages say everything in both languages, as the seeds do, and the platform answers one: a block in a story or a test gets the text of the language it is drawn in, and the page it stands on.",
+    "stories/support/demoProvides.ts": "The lists of a news site are made from its published articles, so stories and tests have a small archive of them, a clock that stands still and a search."
+  },
+  "carry": ["blocks/image", "blocks/quote"]
 }

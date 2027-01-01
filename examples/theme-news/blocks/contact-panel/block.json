@@ -1,0 +1,76 @@
+{
+  "apiId": "contact-panel",
+  "name": "Newsroom contact",
+  "description": "The email address and the phone number of the newsroom, in large letters.",
+  "icon": "mail",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Page heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "label",
+      "name": "Label",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "email",
+      "name": "Email",
+      "type": "string",
+      "allowPrices": false,
+      "validators": {
+        "maxLength": 120
+      }
+    },
+    {
+      "fieldId": "phone",
+      "name": "Phone",
+      "type": "string",
+      "allowPrices": false,
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "helpText": "When somebody answers, and where.",
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 30
+      }
+    },
+    {
+      "fieldId": "button",
+      "name": "Button link",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    }
+  ]
+}

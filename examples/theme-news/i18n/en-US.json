@@ -1,33 +1,113 @@
 {
   "notFound": {
     "eyebrow": "404",
-    "title": "Page not found",
-    "body": "The page you're looking for doesn't exist or has moved.",
-    "back": "Back to home"
+    "title": "This page does not exist",
+    "body": "It has moved, or the address is not right.",
+    "back": "To the front page"
   },
   "loading": "Loading…",
   "error": "Something went wrong",
   "nav": {
-    "skipToContent": "Skip to content"
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
+    "sections": "Sections",
+    "close": "Close",
+    "search": "Search",
+    "closeSearch": "Close search",
+    "about": "About this site"
   },
   "breadcrumbs": {
-    "home": "Home"
-  },
-  "footer": {
-    "nav": "Footer"
-  },
-  "header": {
-    "primary": "Primary navigation",
-    "language": "Language"
+    "home": "Front page"
   },
   "form": {
+    "submit": "Send tip",
+    "submitting": "Sending…",
+    "required": "Fill in “{field}”.",
+    "tooShort": "Use at least {min} characters.",
+    "tooLong": "Shorten the text to {max} characters.",
+    "rateLimited": "Too many tips came at once. Try again in a moment.",
+    "unavailable": "We could not send your tip. Try again in a moment.",
     "turnstileRequired": "Please complete the spam check before sending.",
-    "turnstileFailed": "The spam check could not load. Reload the page and try again."
+    "turnstileFailed": "The spam check could not load. Reload the page and try again.",
+    "errorTitle": "Your tip has not been sent yet",
+    "messageLink": "Tell us what happened",
+    "message": "Tell us what happened, one sentence is enough.",
+    "emailLink": "Correct the email address",
+    "email": "Enter the whole address, for example name{'@'}example.com",
+    "fieldLink": "Correct “{field}”",
+    "url": "Enter the whole address, for example https://example.com",
+    "notReady": "The form appears here when the site has been published.",
+    "sentTitle": "Thank you, we have it",
+    "sentText": "We read every tip. If you left an email address or a phone number we may get in touch.",
+    "home": "Back to the front page",
+    "privacy": "We use this only to follow up on your tip.",
+    "privacyLink": "More about privacy"
+  },
+  "quote": {
+    "headingFor": "Quote from {name}",
+    "quoteHintLabel": "Add a quote",
+    "quoteHintHelp": "Then the name and role or source.",
+    "nameHintLabel": "Add a name"
+  },
+  "imageBlock": {
+    "hintLabel": "Choose an image",
+    "hintHelp": "JPG, PNG or WebP, at least 2400 px wide for full width",
+    "captionHintLabel": "Add a caption (optional)"
   },
   "richTextBlock": {
     "headingHintLabel": "Add a heading",
     "headingHintHelp": "Optional",
+    "bodyHintLabel": "Start writing",
+    "bodyHintHelp": "Type / for headings, lists, quotes and links.",
     "richTextTableLabel": "Table"
+  },
+  "search": {
+    "title": "Search for “{query}”",
+    "idleTitle": "What are you looking for?",
+    "label": "Search the news",
+    "submit": "Search",
+    "one": "{count} story found",
+    "many": "{count} stories found",
+    "seeAll": "See all {count} stories",
+    "none": "Nothing found for “{query}”",
+    "noneHelp": "Try a shorter word, or read the latest."
+  },
+  "section": {
+    "town": "Town",
+    "harbour": "Harbour",
+    "schools": "Schools",
+    "culture": "Culture",
+    "sport": "Sport",
+    "business": "Business",
+    "nature": "Nature",
+    "opinion": "Opinion",
+    "people": "People in town"
+  },
+  "front": {
+    "title": "{brand}, news from town",
+    "latest": "Latest",
+    "allNews": "All news",
+    "allPeople": "All interviews",
+    "allOpinion": "All opinion",
+    "emptyTitle": "The first story is on its way",
+    "emptyText": "Stories appear here as soon as they are published."
+  },
+  "article": {
+    "at": "{date}, {time}",
+    "photo": "Photo: {name}",
+    "corrected": "Corrected {at}.",
+    "opinionNote": "This is the writer's view, not the newsroom's.",
+    "more": "More from town",
+    "moreOpinion": "More opinion",
+    "morePeople": "More people",
+    "bodyHint": "Start writing"
+  },
+  "list": {
+    "showMore": "Show more stories",
+    "added": "{count} more stories shown",
+    "addedOne": "{count} more story shown",
+    "emptyTitle": "Nothing here yet",
+    "emptyText": "Have a look at the latest news meanwhile."
   },
   "ui": {
     "clear": "Clear",
@@ -71,7 +151,7 @@
     "noImage": "No image",
     "noImageAvailable": "No image available",
     "stockistSite": " (stockist site)",
-    "stockIn": "In stock, ships in 1–2 days",
+    "stockIn": "In stock, ships in 1 - 2 days",
     "salePrice": "Sale price",
     "regularPrice": "Regular price",
     "from": "From",

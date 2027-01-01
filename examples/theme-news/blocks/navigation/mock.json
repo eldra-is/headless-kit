@@ -1,1 +1,7 @@
-{ "brandText": "Steinsnar", "links": [] }
+{
+  "brandText": "Steinsnar",
+  "links": [],
+  "menuLinks": [],
+  "moreLinks": [],
+  "showSearch": true
+}

@@ -40,19 +40,104 @@ declare global {
   }
 
   interface EldraBlockData {
+    about: {
+      heading?: string;
+      text: RichTextNode;
+    };
+    article: {
+      headline?: string;
+      standfirst?: string;
+      section: string;
+      front?: string;
+      publishedAt?: string;
+      image?: EldraMedia;
+      imageCaption?: string;
+      imageCredit?: string;
+      authorName?: string;
+      authorNote?: string;
+      body: RichTextNode;
+      factsHeading?: string;
+      facts?: Array<{ label: string; value: string }>;
+      correction?: string;
+      correctedAt?: string;
+    };
+    'contact-panel': {
+      heading: string;
+      label?: string;
+      email?: string;
+      phone?: string;
+      text?: string;
+      buttonLabel?: string;
+      button?: EldraLink;
+    };
     footer: {
+      brandText?: string;
+      address?: string;
       links?: Array<EldraLink>;
-      legalText?: string;
+      showLocale?: boolean;
+    };
+    'front-page': {
+      peopleHeading?: string;
+      opinionHeading?: string;
+      latestHeading?: string;
+      showPeople?: boolean;
+      showOpinion?: boolean;
+    };
+    image: {
+      image?: EldraMedia;
+      decorative?: boolean;
+      aspect: 'auto' | '1x1' | '4x3' | '3x2' | '16x9' | '3x4';
+      width: 'narrow' | 'content' | 'wide' | 'full';
+      caption?: string;
+      captionAlign?: 'start' | 'center';
+      linkLabel?: string;
+      linkHref?: string;
     };
     navigation: {
       brandText: string;
+      brandLogo?: EldraMedia;
       links?: Array<EldraLink>;
+      menuLinks?: Array<EldraLink>;
+      moreLinks?: Array<EldraLink>;
+      showSearch?: boolean;
     };
-    text: {
+    quote: {
+      variant: 'centered' | 'with-image';
+      quote: string;
+      name: string;
+      role?: string;
+      avatar?: EldraMedia;
+      image?: EldraMedia;
+      sourceLinkLabel?: string;
+      sourceLinkHref?: string;
+      sectionBackground?: 'none' | 'surface' | 'surface-strong' | 'primary' | 'accent';
+    };
+    'rich-text': {
       heading: string;
-      level: 'section' | 'page-title';
+      level: string;
       body?: RichTextNode;
-      link?: EldraLink;
+    };
+    search: {
+      heading?: string;
+    };
+    'story-list': {
+      heading?: string;
+      variant: string;
+      section?: string;
+      perStep?: '6' | '12' | '24';
+    };
+    team: {
+      heading?: string;
+      people?: Array<{ photo?: EldraMedia; name: string; role?: string; email?: string }>;
+    };
+    'tip-form': {
+      heading: string;
+      text?: string;
+      formKey?: string;
+      photoNote?: string;
+      photoEmail?: string;
+      successTitle?: string;
+      privacyLink?: EldraLink;
     };
   }
 
@@ -63,7 +148,7 @@ declare global {
 
   /** The theme's own message keys (`i18n/<tag>.json`'s default locale),
    *  flattened to dotted paths — vue-i18n's `t()` argument. */
-  type MessageKey = 'breadcrumbs.home' | 'error' | 'footer.nav' | 'form.turnstileFailed' | 'form.turnstileRequired' | 'header.language' | 'header.primary' | 'loading' | 'nav.skipToContent' | 'notFound.back' | 'notFound.body' | 'notFound.eyebrow' | 'notFound.title' | 'richTextBlock.headingHintHelp' | 'richTextBlock.headingHintLabel' | 'richTextBlock.richTextTableLabel' | 'ui.breadcrumbLabel' | 'ui.cancel' | 'ui.clear' | 'ui.clearRecent' | 'ui.clearSearch' | 'ui.close' | 'ui.closeLightbox' | 'ui.closeSearch' | 'ui.currencyPickerLabel' | 'ui.decrease' | 'ui.dismissNotification' | 'ui.done' | 'ui.error' | 'ui.filterPanelApplied' | 'ui.filterPanelClearAll' | 'ui.filterPanelLabel' | 'ui.filterPanelMax' | 'ui.filterPanelMin' | 'ui.filterPanelNoneAvailable' | 'ui.filterPanelOrMore' | 'ui.filterPanelShowFewer' | 'ui.filterPanelShowProducts' | 'ui.filterPanelSizeGuide' | 'ui.filterPanelTitle' | 'ui.from' | 'ui.increase' | 'ui.learnMore' | 'ui.lightboxImages' | 'ui.listPrice' | 'ui.loadMore' | 'ui.loading' | 'ui.loadingProduct' | 'ui.maximum' | 'ui.minimum' | 'ui.multiSelectPlaceholder' | 'ui.newBadge' | 'ui.next' | 'ui.nextImage' | 'ui.nextPage' | 'ui.noImage' | 'ui.noImageAvailable' | 'ui.noResults' | 'ui.noReviews' | 'ui.noneSelected' | 'ui.notifications' | 'ui.opensInNewTab' | 'ui.optional' | 'ui.pagination' | 'ui.pause' | 'ui.play' | 'ui.popularSearches' | 'ui.previous' | 'ui.previousImage' | 'ui.previousPage' | 'ui.quantity' | 'ui.quickAddLabel' | 'ui.recentSearches' | 'ui.regularPrice' | 'ui.required' | 'ui.salePrice' | 'ui.search' | 'ui.searchAdvice' | 'ui.searchCollections' | 'ui.searchEscHint' | 'ui.searchJournal' | 'ui.searchLoading' | 'ui.searchMoveHint' | 'ui.searchOpenHint' | 'ui.searchProducts' | 'ui.searchSuggestions' | 'ui.searchTheShop' | 'ui.selectPlaceholder' | 'ui.selected' | 'ui.shortcutHint' | 'ui.slideInstructions' | 'ui.slides' | 'ui.soldOut' | 'ui.stockIn' | 'ui.stockistSite' | 'ui.to' | 'ui.tryAgain' | 'ui.updatingPrice' | 'ui.updatingStock' | 'ui.yourPrice';
+  type MessageKey = 'article.at' | 'article.bodyHint' | 'article.corrected' | 'article.more' | 'article.moreOpinion' | 'article.morePeople' | 'article.opinionNote' | 'article.photo' | 'breadcrumbs.home' | 'error' | 'form.email' | 'form.emailLink' | 'form.errorTitle' | 'form.fieldLink' | 'form.home' | 'form.message' | 'form.messageLink' | 'form.notReady' | 'form.privacy' | 'form.privacyLink' | 'form.rateLimited' | 'form.required' | 'form.sentText' | 'form.sentTitle' | 'form.submit' | 'form.submitting' | 'form.tooLong' | 'form.tooShort' | 'form.turnstileFailed' | 'form.turnstileRequired' | 'form.unavailable' | 'form.url' | 'front.allNews' | 'front.allOpinion' | 'front.allPeople' | 'front.emptyText' | 'front.emptyTitle' | 'front.latest' | 'front.title' | 'imageBlock.captionHintLabel' | 'imageBlock.hintHelp' | 'imageBlock.hintLabel' | 'list.added' | 'list.addedOne' | 'list.emptyText' | 'list.emptyTitle' | 'list.showMore' | 'loading' | 'nav.about' | 'nav.close' | 'nav.closeSearch' | 'nav.menu' | 'nav.search' | 'nav.sections' | 'nav.skipToContent' | 'notFound.back' | 'notFound.body' | 'notFound.eyebrow' | 'notFound.title' | 'quote.headingFor' | 'quote.nameHintLabel' | 'quote.quoteHintHelp' | 'quote.quoteHintLabel' | 'richTextBlock.bodyHintHelp' | 'richTextBlock.bodyHintLabel' | 'richTextBlock.headingHintHelp' | 'richTextBlock.headingHintLabel' | 'richTextBlock.richTextTableLabel' | 'search.idleTitle' | 'search.label' | 'search.many' | 'search.none' | 'search.noneHelp' | 'search.one' | 'search.seeAll' | 'search.submit' | 'search.title' | 'section.business' | 'section.culture' | 'section.harbour' | 'section.nature' | 'section.opinion' | 'section.people' | 'section.schools' | 'section.sport' | 'section.town' | 'ui.breadcrumbLabel' | 'ui.cancel' | 'ui.clear' | 'ui.clearRecent' | 'ui.clearSearch' | 'ui.close' | 'ui.closeLightbox' | 'ui.closeSearch' | 'ui.currencyPickerLabel' | 'ui.decrease' | 'ui.dismissNotification' | 'ui.done' | 'ui.error' | 'ui.filterPanelApplied' | 'ui.filterPanelClearAll' | 'ui.filterPanelLabel' | 'ui.filterPanelMax' | 'ui.filterPanelMin' | 'ui.filterPanelNoneAvailable' | 'ui.filterPanelOrMore' | 'ui.filterPanelShowFewer' | 'ui.filterPanelShowProducts' | 'ui.filterPanelSizeGuide' | 'ui.filterPanelTitle' | 'ui.from' | 'ui.increase' | 'ui.learnMore' | 'ui.lightboxImages' | 'ui.listPrice' | 'ui.loadMore' | 'ui.loading' | 'ui.loadingProduct' | 'ui.maximum' | 'ui.minimum' | 'ui.multiSelectPlaceholder' | 'ui.newBadge' | 'ui.next' | 'ui.nextImage' | 'ui.nextPage' | 'ui.noImage' | 'ui.noImageAvailable' | 'ui.noResults' | 'ui.noReviews' | 'ui.noneSelected' | 'ui.notifications' | 'ui.opensInNewTab' | 'ui.optional' | 'ui.pagination' | 'ui.pause' | 'ui.play' | 'ui.popularSearches' | 'ui.previous' | 'ui.previousImage' | 'ui.previousPage' | 'ui.quantity' | 'ui.quickAddLabel' | 'ui.recentSearches' | 'ui.regularPrice' | 'ui.required' | 'ui.salePrice' | 'ui.search' | 'ui.searchAdvice' | 'ui.searchCollections' | 'ui.searchEscHint' | 'ui.searchJournal' | 'ui.searchLoading' | 'ui.searchMoveHint' | 'ui.searchOpenHint' | 'ui.searchProducts' | 'ui.searchSuggestions' | 'ui.searchTheShop' | 'ui.selectPlaceholder' | 'ui.selected' | 'ui.shortcutHint' | 'ui.slideInstructions' | 'ui.slides' | 'ui.soldOut' | 'ui.stockIn' | 'ui.stockistSite' | 'ui.to' | 'ui.tryAgain' | 'ui.updatingPrice' | 'ui.updatingStock' | 'ui.yourPrice';
 }
 
 export {};

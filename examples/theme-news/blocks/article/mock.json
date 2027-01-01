@@ -1,0 +1,21 @@
+{
+  "section": "town",
+  "front": "normal",
+  "headline": "A headline says what happened",
+  "standfirst": "One sentence on why it matters to the reader.",
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Begin with what is new. The rest of the story follows from it."
+          }
+        ]
+      }
+    ]
+  },
+  "facts": []
+}

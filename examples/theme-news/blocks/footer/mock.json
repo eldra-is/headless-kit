@@ -1,1 +1,5 @@
-{ "links": [], "legalText": "Steinsnar" }
+{
+  "brandText": "Steinsnar",
+  "links": [],
+  "showLocale": true
+}
