@@ -25,6 +25,9 @@ const own = Object.values(
 
 const { t } = useI18n();
 const brandText = useSiteProfile().name;
+const config = useRuntimeConfig();
+/** What the organisation says of itself: a theme with a shop may stand on a site that sells nothing. */
+const shop = (config.public.eldra as { sellsNothing?: true }).sellsNothing !== true;
 const header = computed(
   () =>
     ({
@@ -42,7 +45,7 @@ const footer = computed(
 );
 
 const router = useRouter();
-const inLanguageOf = useNotFoundInLanguageOf();
+const inLanguageOf = useNotFoundInLanguageOf(config.app.baseURL);
 // The document the host answered with, and not a dead link followed on the site.
 const opened = useNuxtApp().isHydrating;
 onMounted(() => {
@@ -53,7 +56,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <NavigationBlock :entry="header" />
+  <NavigationBlock :entry="header" v-bind="shop ? {} : { shop }" />
   <main id="main" class="grid min-h-[70svh] content-center">
     <Section spacing="lg" labelled-by="not-found-title" data-eldra-not-found class="text-center">
       <Container width="narrow">

@@ -8,8 +8,12 @@ import { mountOptions } from './support/mountBlock';
 const replace = vi.fn();
 
 /** The page as a build writes it in one language, opened at `address` or reached on the site. */
-async function open(active: string, { address = '/', hydrating = true } = {}) {
+async function open(
+  active: string,
+  { address = '/', hydrating = true, baseURL = '/', eldra = {} as object } = {}
+) {
   vi.stubGlobal('useSiteProfile', () => ({ name: 'A shop' }));
+  vi.stubGlobal('useRuntimeConfig', () => ({ app: { baseURL }, public: { eldra } }));
   vi.stubGlobal('useRouter', () => ({ replace }));
   vi.stubGlobal('useNuxtApp', () => ({ isHydrating: hydrating }));
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
@@ -53,6 +57,24 @@ describe('the page that is not there', () => {
     expect(wrapper.get('#main a').attributes('href')).toBe(locale === 'en-US' ? '/' : '/is-IS/');
     expect(wrapper.text()).not.toMatch(/notFound\./);
     expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
+  it.each([
+    ['offers the account, the saved items and the cart in a shop', {}, 1],
+    ['offers none of them on a site that sells nothing', { sellsNothing: true }, 0],
+  ])('%s', async (_what, eldra, each) => {
+    const wrapper = await open('en-US', { eldra });
+    await wrapper.get('header button[aria-haspopup="dialog"]').trigger('click');
+    await flushPromises();
+    for (const href of ['/account', '/wishlist', '/cart']) {
+      expect(document.querySelectorAll(`[href="${href}"]`).length >= 1, href).toBe(each === 1);
+    }
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+  });
+
+  it('reads the language past the address the app is served under', async () => {
+    await open('en-US', { address: '/shop/is-IS/gone', baseURL: '/shop/' });
+    expect(replace).toHaveBeenCalledWith('/is-IS/404');
   });
 
   it('opens in the language of the address when the host has one file for all', async () => {

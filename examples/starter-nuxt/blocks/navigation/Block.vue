@@ -41,7 +41,14 @@ import { markCurrent } from './parts/currentItem';
 
 import blockJson from './block.json';
 
-const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
+const props = withDefaults(
+  defineProps<{
+    entry: EldraBlockEntry<'navigation'>;
+    /** `false` leaves out what only a shop has: the account, the saved items and the cart. */
+    shop?: boolean;
+  }>(),
+  { shop: true }
+);
 const { data } = useBlockData(props, 'navigation');
 
 /** Currency names are words in the page's language; prices follow the regional format instead. */
@@ -379,7 +386,9 @@ const hasCta = computed(() => Boolean(ctaLabel.value && ctaHref.value));
  *  accounts shows no dead button. */
 const accountLink = computed(() => resolveLink(data.value.account));
 const accountHref = computed(() =>
-  storefront.account.signInUnavailable.value ? undefined : (accountLink.value?.href ?? undefined)
+  !props.shop || storefront.account.signInUnavailable.value
+    ? undefined
+    : (accountLink.value?.href ?? undefined)
 );
 const accountLinkAs = computed(() => toLinkAs(accountHref.value));
 /**
@@ -668,6 +677,7 @@ function onCartClick(): void {
 const wishlist = useWishlist();
 const wishlistCount = wishlist.count;
 const wishlistHref = '/wishlist';
+const showsSaved = computed(() => props.shop && variant.value !== 'minimal');
 /** The bag's three forms, with a plainer empty one: nothing saved reads as just "Saved" — the
  *  tool's own visible label, no count to read out — where the bag says "Cart, empty", which is worth
  *  saying about a bag a visitor may have just filled and says nothing about a list they have never
@@ -1510,7 +1520,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                among them) and, under a rule, the currency as a labelled select. -->
           <template #drawerFooter="{ close }">
             <ul
-              v-if="accountHref || variant !== 'minimal' || infoEndLinks.length > 0"
+              v-if="accountHref || showsSaved || infoEndLinks.length > 0"
               data-eldra-header-drawer-links
               class="m-0 grid list-none gap-3 p-0"
             >
@@ -1528,7 +1538,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
                   <EldraIcon name="user" size="md" />{{ accountLabel }}
                 </Link>
               </li>
-              <li v-if="variant !== 'minimal'">
+              <li v-if="showsSaved">
                 <Link
                   :href="wishlistHref"
                   :as="EldraRouterLink"
@@ -1562,7 +1572,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
               data-eldra-header-drawer-currency
               :class="[
                 'grid gap-4',
-                accountHref || variant !== 'minimal' || infoEndLinks.length > 0
+                accountHref || showsSaved || infoEndLinks.length > 0
                   ? 'border-border border-t pt-3'
                   : '',
               ]"
@@ -1675,7 +1685,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
           <!-- In every header but `minimal`, prerendered ones included: see `wishlist` in the
                script above. `EldraRouterLink` because `/wishlist` is this theme's own route — it
                should route, not reload the document. -->
-          <span v-if="variant !== 'minimal'" class="relative inline-flex">
+          <span v-if="showsSaved" class="relative inline-flex">
             <Button
               variant="ghost"
               size="sm"
@@ -1701,15 +1711,16 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
               :class="COUNT_PILL_CLASSES"
             />
           </span>
-          <!-- `minimal` has no Saved tool; this keeps its two sides the same width. -->
+          <!-- `minimal` has no Saved tool, nor has a site without a shop; this keeps its two sides the same width. -->
+          <span v-else aria-hidden="true" data-eldra-header-spacer-tool :class="toolSpacerClass" />
+
           <span
-            v-else
+            v-if="!shop"
             aria-hidden="true"
             data-eldra-header-spacer-tool
-            :class="TOOL_WIDTH_CLASSES"
+            :class="toolSpacerClass"
           />
-
-          <span class="relative inline-flex">
+          <span v-else class="relative inline-flex">
             <Button
               variant="ghost"
               size="sm"
