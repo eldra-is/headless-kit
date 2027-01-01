@@ -22,8 +22,9 @@ them.
   when it reaches `main`, and `ready` stays `false` until merchants may choose it.
 - **Change one:** raise `version` and write `notes`, in both languages, for the merchants on it. A
   change to the theme alone reaches no site until then. A patch is a fix: it is refused when it changes
-  what a site's content is stored against, or one pixel of a page. Anything a merchant could see as a
-  change is a minor version.
+  what a site's content is stored against, which looks there are or which is the default, or one pixel
+  of a page in any look. A look's name and description may change, and so may a value that draws nothing
+  differently. Anything a merchant could see as a change is a minor version.
 - **Withdraw a version:** add it to `withdrawn` in its `template.json`
   (`"withdrawn": ["1.0.1"]`), and keep it there; taking it out offers the version again.
 - **Take a template away:** remove its folder. Its versions leave the list, and their tags stay.

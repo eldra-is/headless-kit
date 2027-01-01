@@ -45,6 +45,8 @@ let root: string;
 let browser: Browser;
 let studio: Served;
 const servers: Server[] = [];
+/** What each build printed. */
+const printed = new Map<string, string>();
 
 beforeAll(async () => {
   browser = await chromium.launch();
@@ -102,6 +104,7 @@ async function generate(
       all: true,
     });
     expect(built.exitCode, built.all).toBe(0);
+    printed.set(name, built.all);
     const site = join(root, 'sites', name);
     cpSync(join(root, '.output', 'public'), site, { recursive: true });
     return site;
@@ -168,6 +171,18 @@ describe('a theme with looks', () => {
     expect(manifest.looks).toEqual(JSON.parse(readFileSync(join(root, 'looks.json'), 'utf8')));
   }, 240_000);
 
+  it('says which look a failed read of the design left the site in', async () => {
+    const said = (name: string) =>
+      /could not read which look was chosen in Studio: this site is built in "([^"]+)", (the [^,]+),/
+        .exec(printed.get(name) ?? '')
+        ?.slice(1);
+    expect(said('bold')).toEqual(['bold', 'the theme’s default look']);
+    await generate('named', {}, { ELDRA_LOOK: 'calm' });
+    expect(said('named')).toEqual(['calm', 'the look this build names']);
+    await generate('read', { designTokens: resolved(MERCHANT_COLOUR), look: 'calm' });
+    expect(said('read')).toBeUndefined();
+  }, 240_000);
+
   it('is in the look a build without a platform asks for, with that look’s tokens', async () => {
     const site = await generate('calm', {}, { ELDRA_LOOK: 'calm' });
     expect(await withoutScripts(site, drawn)).toEqual(CALM);
@@ -229,6 +244,40 @@ describe('a theme with looks', () => {
       await page.close();
     }
   }, 120_000);
+
+  it('goes back to the look before, and keeps it when Studio connects again', async () => {
+    const { origin } = await serveSite(join(root, 'sites', 'bold'));
+    const page = await browser.newPage();
+    const push = (revision: number, look: string, primary: string) =>
+      send(page, 'editor:design-tokens', { revision, resolved: resolved(primary), look });
+    try {
+      const frame = await openInStudio(page, origin);
+      await push(8, 'calm', '#dbe4ee');
+      await expect.poll(() => frame.evaluate(drawn)).toEqual(CALM);
+      await push(9, 'bold', '#4f46e5');
+      await expect.poll(() => frame.evaluate(drawn)).toEqual(BOLD);
+      await push(10, 'calm', '#dbe4ee');
+      await expect.poll(() => frame.evaluate(drawn)).toEqual(CALM);
+
+      // Studio opens the connection again, and an older push of its arrives late.
+      await forgetReady(page);
+      await hello(page);
+      expect(await capabilities(page)).toContain('looks');
+      await push(9, 'bold', '#4f46e5');
+      await page.waitForTimeout(300);
+      expect(await frame.evaluate(drawn)).toEqual(CALM);
+
+      // Loaded again, the page opens in the look it was built in until Studio's first push.
+      await forgetReady(page);
+      await frame.goto(origin);
+      await hello(page);
+      expect(await frame.evaluate(drawn)).toEqual(BOLD);
+      await push(10, 'calm', '#dbe4ee');
+      await expect.poll(() => frame.evaluate(drawn)).toEqual(CALM);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
 });
 
 type Hosted = Window & { ready?: { capabilities: string[] } };
@@ -242,14 +291,19 @@ async function openInStudio(page: Page, theme: string): Promise<Frame> {
     });
     document.querySelector<HTMLIFrameElement>('#theme')!.src = src;
   }, theme);
-  await expect
+  await hello(page);
+  return page.frames().find((frame) => frame.url().startsWith(theme))!;
+}
+
+const hello = (page: Page) =>
+  expect
     .poll(async () => {
       await send(page, 'editor:hello', { capabilities: [] });
       return (await capabilities(page)).length;
     })
     .toBeGreaterThan(0);
-  return page.frames().find((frame) => frame.url().startsWith(theme))!;
-}
+
+const forgetReady = (page: Page) => page.evaluate(() => void delete (window as Hosted).ready);
 
 const capabilities = (page: Page) =>
   page.evaluate(() => (window as Hosted).ready?.capabilities ?? []);

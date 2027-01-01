@@ -229,9 +229,10 @@ const SEEDS = ['templates', 'templateRoles', 'pageSeeds', 'formSeeds', 'dataType
 
 /**
  * What a patch of a template may not do: it reaches every shop by itself, so it changes nothing a shop's
- * content or design is stored against, and starts no page or form. Words an editor reads, a block's
- * example content and its picture may change. Both are a manifest with the theme's `breakpoints`,
- * which are in `template.json` because a manifest may not have them.
+ * content or design is stored against, and starts no page or form. Words an editor reads, a look's name
+ * and description, a block's example content and its picture may change. That it draws no page
+ * differently, in any look, is `templateRelease.mjs`'s to check. Both are a manifest with the theme's
+ * `breakpoints`, which are in `template.json` because a manifest may not have them.
  */
 export function patchRefusals(previous, next) {
   return [

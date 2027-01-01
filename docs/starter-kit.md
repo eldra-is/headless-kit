@@ -2509,16 +2509,26 @@ what a theme without a shop has in place of the shop's, and `new/` what `new-the
 [Two looks in one theme](themes/looks.md) says how a look is made. In this repository:
 
 1. Write `looks.json` and `app/assets/looks/<id>.css`, and import the stylesheet in `main.css`.
-   `test/theme/looks.spec.ts` refuses a rule that reaches outside its own look, and a colour or a container
-   width written in the stylesheet.
+   `test/theme/looks.spec.ts` refuses a rule that reaches outside its own look, an `@import`, a container
+   width, and a colour written anywhere in the stylesheet, a `var()`'s fallback too. Use the theme's
+   variables, `color-mix()` over them, `transparent`, `currentColor` or `inherit`.
 2. Look at it: `pnpm --filter <id>-theme storybook`, with the **Look** switch.
 3. `pnpm template-pictures <id>` draws the picture merchants pick each look by, the top of the front page,
    and lists them in `template.json` as `looks`. Raise the template's version: a look is at least a
-   minor one. A patch may change a look's name and values, never which looks there are or which is the
-   default.
+   minor one. A patch may change a look's name and description, or a value that draws nothing
+   differently: never which looks there are, which is the default, or one pixel of a page.
 4. `pnpm check-themes <id>` runs the page and block tests in every look, and then draws every page and
-   every block, in every option, in every look: axe with the real styles, no sideways scroll at 320 px, and no
-   text cut at 200%. `node scripts/check-looks.mjs <id>` is that part alone, on a built Storybook.
+   every block, in every option, in every look: axe with the real styles, no sideways scroll, and no
+   text cut: as it is, with text at 200%, and at 320 px. `node scripts/check-looks.mjs <id>` is that part
+   alone, on a built Storybook.
+
+   An ellipsis or a line clamp passes only where the whole text can be reached: it is in a link or in a card
+   with one, has the text in `title` or `aria-label`, is unfolded by its own button (`aria-controls`), or
+   the same text stands whole elsewhere on the page.
+
+5. Look at the text over pictures yourself. axe cannot measure contrast over a picture or a gradient, so the
+   check passes and prints a `note:` for each look and story with such text. Look at it in each look, with
+   the lightest and the darkest picture a merchant may choose.
 
 Block previews are drawn in the default look.
 
