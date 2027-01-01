@@ -7,6 +7,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'page-intro'> }>();
 const { data } = useBlockData(props, 'page-intro');
@@ -27,7 +28,9 @@ const text = computed(() => authorText(data.value.text));
     class="page-intro"
   >
     <Container width="wide" class="@mid:pt-10 @mid:pb-15 pt-6 pb-10">
-      <h1 v-if="heading" :id="headingId" class="text-h1">{{ heading }}</h1>
+      <h1 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h1">
+        {{ heading }}
+      </h1>
       <EditorPlaceholder v-else inline :label="t('editor.heading')" />
       <p v-if="text" class="text-body-lg @mid:mt-4 mt-3 max-w-[34rem] text-balance">{{ text }}</p>
     </Container>

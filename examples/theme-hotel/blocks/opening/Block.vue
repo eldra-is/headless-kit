@@ -9,6 +9,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'opening'> }>();
 const { data, entryId } = useBlockData(props, 'opening');
@@ -69,7 +70,14 @@ const WIDE = '(min-width: 43.8125rem)';
       width="wide"
       class="opening-words @mid:grid @mid:grid-cols-3 @mid:items-end @mid:gap-x-2 @mid:pt-10 pt-6"
     >
-      <h1 v-if="heading" :id="headingId" class="text-display @mid:col-span-2">{{ heading }}</h1>
+      <h1
+        v-if="heading"
+        :id="headingId"
+        :style="longWord(heading)"
+        class="text-display @mid:col-span-2"
+      >
+        {{ heading }}
+      </h1>
       <EditorPlaceholder v-else inline class="@mid:col-span-2" :label="t('editor.heading')" />
       <div v-if="text || button">
         <p v-if="text" class="text-body-lg @mid:mt-0 mt-3 mb-5 text-balance">{{ text }}</p>

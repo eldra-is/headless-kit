@@ -132,6 +132,62 @@
   }
 }
 
+/* No heading is larger than lets its longest word stay whole: `longWord()` counts the letters. */
+:is(.text-h1, .text-h2, .text-display, .ask-heading, .room-name)[style] {
+  font-size: min(
+    var(--size),
+    (var(--line, 100cqw - 2 * var(--eldra-gutter-mobile))) / (var(--letters, 1) * 0.54)
+  );
+}
+@container (width >= 43.8125rem) {
+  :is(.text-h1, .text-h2, .text-display, .ask-heading)[style] {
+    --line: 100cqw - 4rem;
+  }
+}
+.text-display {
+  --size: var(--eldra-text-display-size);
+}
+.text-h1 {
+  --size: var(--eldra-text-h1-size);
+}
+.text-h2 {
+  --size: var(--eldra-text-h2-size);
+}
+.room-name {
+  --size: var(--eldra-text-h3-size);
+}
+.ask-heading {
+  --size: 2.5rem;
+  @container (width >= 62.5625rem) {
+    --size: clamp(2.5rem, 6cqw, 4.5rem);
+  }
+}
+.rooms > article {
+  --window: clamp(
+    6rem,
+    100cqw - 2 * var(--eldra-gutter-mobile) - 1rem - var(--letters, 1) * 0.805rem,
+    140px
+  );
+}
+/* A room's name beside a small picture: smaller for a long word, and under the picture when that is not
+   enough. Its letters are narrower than a heading's measure, and it is never smaller than its panel's. */
+.rooms .room-name {
+  font-size: max(1.375rem, min(var(--size), (var(--line)) / (var(--letters, 1) * 0.46)));
+  --line: 100cqw - 2 * var(--eldra-gutter-mobile) - 7rem;
+}
+@container (width >= 43.8125rem) {
+  .rooms .room-name {
+    --size: 1.5rem;
+    --line: (100cqw - 4rem) / 3 - 6rem;
+  }
+}
+@container (width >= 62.5625rem) {
+  .rooms .room-name {
+    --size: 1.75rem;
+    --line: (100cqw - 7rem) / 3 - 7.75rem;
+  }
+}
+
 /* A large figure: a time, a size, a price. */
 @utility text-figure {
   font-family: var(--eldra-font-heading);
@@ -190,10 +246,6 @@
 /* The carried form block's heading, in the size of a panel's. Outside the layers, above its classes. */
 [id^='form-heading-'] {
   font-size: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
-}
-/* “(optional)” is grey, which is too little on a section in the brand's or the accent's colour. */
-[data-section] [data-part='optionalText'] {
-  color: inherit;
 }
 [data-part='fields'] {
   row-gap: 1.375rem;

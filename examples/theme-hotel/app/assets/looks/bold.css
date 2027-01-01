@@ -33,6 +33,13 @@ html[data-eldra-look='bold'] {
   }
 }
 
+/* The large headings keep to their longest word too: the rule is in `main.css`. */
+@container (width >= 43.8125rem) {
+  /* Where a picture or a price stands beside the heading. */
+  html[data-eldra-look='bold'] :is(.food, .room, .menu-list) :is(.text-h1, .text-h2) {
+    --line: 56cqw - 2rem;
+  }
+}
 /* The package's buttons and marks are light on the dark page. The theme's own panels keep the brand colour,
    and what stands on one of them is drawn in its pair. */
 html[data-eldra-look='bold'] body {
@@ -135,7 +142,7 @@ html[data-eldra-look='bold'] .opening-words {
     position: relative;
   }
   & h1 {
-    font-size: min(25cqw, 9rem);
+    --size: min(25cqw, 9rem);
     line-height: 0.84;
     letter-spacing: -0.025em;
   }
@@ -148,7 +155,7 @@ html[data-eldra-look='bold'] .opening-words {
     padding-block: 13rem 4rem;
     & h1 {
       margin-left: -0.04em;
-      font-size: clamp(4.5rem, 14.2cqw, 17rem);
+      --size: clamp(4.5rem, 14.2cqw, 17rem);
     }
     & h1 + div {
       display: flex;
@@ -215,6 +222,9 @@ html[data-eldra-look='bold'] .rooms {
     grid-area: 2 / 1;
     padding-block: 1.25rem 0;
   }
+  & .room-name {
+    --line: 100cqw - 2 * var(--eldra-gutter-mobile);
+  }
 }
 html[data-eldra-look='bold'] :is(.rooms > *, .room-top) > .window-wall {
   grid-area: 1 / 1;
@@ -257,7 +267,8 @@ html[data-eldra-look='bold'] .room-top > .room-photo {
       }
     }
     & .room-name {
-      font-size: 2rem;
+      --size: 2rem;
+      --line: (100cqw - 4rem) / 3 - 8rem;
     }
   }
   html[data-eldra-look='bold'] :is(.rooms > *, .room-top) > .window-wall {
@@ -276,7 +287,8 @@ html[data-eldra-look='bold'] .room-top > .room-photo {
 }
 @container (width >= 62.5625rem) {
   html[data-eldra-look='bold'] .rooms .room-name {
-    font-size: 2.5rem;
+    --size: 2.5rem;
+    --line: (100cqw - 6rem) / 3 - 8.5rem;
   }
 }
 html[data-eldra-look='bold'] .room {
@@ -418,7 +430,7 @@ html[data-eldra-look='bold'] [data-hotel-ask] {
   margin-top: var(--part-small);
   padding-block: 1.5rem 5.5rem;
   & h2 {
-    font-size: min(18cqw, 6rem);
+    --size: min(18cqw, 6rem);
     line-height: 0.9;
   }
   & p {
@@ -433,8 +445,8 @@ html[data-eldra-look='bold'] [data-hotel-ask] {
   }
 }
 @container (width >= 43.8125rem) {
-  html[data-eldra-look='bold'] .ask-heading {
-    font-size: clamp(3.5rem, 11.5cqw, 9.75rem);
+  html[data-eldra-look='bold'] [data-hotel-ask] .ask-heading {
+    --size: clamp(3.5rem, 11.5cqw, 9.75rem);
   }
 }
 html[data-eldra-look='bold'] [data-hotel-footer] {
@@ -446,7 +458,7 @@ html[data-eldra-look='bold'] [data-hotel-footer] {
 html[data-eldra-look='bold'] [data-eldra-not-found][data-part='root'] {
   display: grid;
   align-content: center;
-  min-height: max(36rem, 100svh);
+  min-height: max(36rem, 70svh);
   & h1 {
     font-size: min(5.5rem, 16vw);
     font-weight: 400;
@@ -455,4 +467,7 @@ html[data-eldra-look='bold'] [data-eldra-not-found][data-part='root'] {
   & p {
     color: inherit;
   }
+}
+html[data-eldra-look='bold'] #main:has([data-eldra-not-found]) + [data-hotel-footer] {
+  margin-top: 0;
 }

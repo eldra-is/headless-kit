@@ -8,6 +8,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'menu'> }>();
 const { data, entryId } = useBlockData(props, 'menu');
@@ -57,8 +58,10 @@ const courses = computed(() => {
           :entry-id="entryId"
           field-path="picture"
         />
-        <div class="@mid:col-span-2 @mid:pt-0 @mid:pl-6 @big:pl-14 pt-9">
-          <h2 v-if="heading" :id="headingId" class="text-h2">{{ heading }}</h2>
+        <div class="menu-list @mid:col-span-2 @mid:pt-0 @mid:pl-6 @big:pl-14 pt-9">
+          <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h2">
+            {{ heading }}
+          </h2>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />
           <p v-if="hours" class="text-body-lg mt-2">{{ hours }}</p>
           <EditorPlaceholder

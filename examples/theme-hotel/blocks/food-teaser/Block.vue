@@ -10,6 +10,7 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { useWideSizes } from '../../app/composables/useWideSizes';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'food-teaser'> }>();
 const { data, entryId } = useBlockData(props, 'food-teaser');
@@ -46,7 +47,14 @@ const wideSizes = useWideSizes();
         />
       </div>
       <div class="food-words @mid:mt-8 @mid:grid @mid:grid-cols-3 @mid:items-start mt-5 gap-2">
-        <h2 v-if="heading" :id="headingId" class="text-h2 @mid:col-span-2">{{ heading }}</h2>
+        <h2
+          v-if="heading"
+          :id="headingId"
+          :style="longWord(heading)"
+          class="text-h2 @mid:col-span-2"
+        >
+          {{ heading }}
+        </h2>
         <EditorPlaceholder v-else inline class="@mid:col-span-2" :label="t('editor.heading')" />
         <div class="@mid:mt-0 mt-3">
           <p v-if="text" class="@mid:mb-3 mb-1.5 max-w-[26rem]">{{ text }}</p>

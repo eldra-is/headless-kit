@@ -8,6 +8,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'ask'> }>();
 const { data } = useBlockData(props, 'ask');
@@ -31,11 +32,7 @@ const button = computed(() => authorLink(data.value.button, data.value.buttonLab
     class="mt-18 min-[43.8125rem]:mt-30"
   >
     <Container width="wide" class="@mid:pt-24 pt-16 text-center">
-      <h2
-        v-if="heading"
-        :id="headingId"
-        class="ask-heading @big:text-[clamp(2.5rem,6cqw,4.5rem)] text-[2.5rem]"
-      >
+      <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="ask-heading">
         {{ heading }}
       </h2>
       <EditorPlaceholder v-else inline :label="t('editor.heading')" />

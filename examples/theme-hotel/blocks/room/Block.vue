@@ -15,6 +15,7 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { useWideSizes } from '../../app/composables/useWideSizes';
+import { longWord } from '../../app/utils/longWord';
 
 const props = defineProps<{ entry: EldraBlockEntry<'room'> }>();
 const { data, entryId } = useBlockData(props, 'room');
@@ -63,7 +64,7 @@ const wideSizes = useWideSizes('62.5625rem');
 
       <div class="@mid:grid @mid:grid-cols-3 @mid:items-start @mid:pt-9 gap-x-2 pt-7">
         <div class="@mid:col-span-2">
-          <h1 v-if="name" :id="headingId" class="text-h1">{{ name }}</h1>
+          <h1 v-if="name" :id="headingId" :style="longWord(name)" class="text-h1">{{ name }}</h1>
           <EditorPlaceholder v-else inline :label="t('editor.heading')" />
           <p v-if="text" class="text-body-lg @mid:mt-5 mt-3 max-w-[34rem] text-balance">
             {{ text }}
