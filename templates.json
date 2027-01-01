@@ -5,6 +5,11 @@
       "id": "northwind",
       "versions": [
         {
+          "version": "1.1.0",
+          "commit": "5f0ef467f6dad565b9fbe4971eec4e71b3007e62",
+          "releasedAt": "2027-01-01T00:15:52Z"
+        },
+        {
           "version": "1.0.0",
           "commit": "cf41aedc15ca0347f2c682b9d05c69b8f29587b4",
           "releasedAt": "2026-12-31T15:20:14Z"
