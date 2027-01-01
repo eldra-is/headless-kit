@@ -1,0 +1,16 @@
+{
+  "button": {
+    "kind": "url",
+    "url": "/spyrja"
+  },
+  "picture": {
+    "assetId": "demo-hero",
+    "url": "/images/hero.webp",
+    "altText": "A waterfall runs over a ledge, autumn colours on the heath and snow on the mountain above"
+  },
+  "phonePicture": {
+    "assetId": "demo-hero-phone",
+    "url": "/images/hero-phone.webp",
+    "altText": "A waterfall runs over a ledge, autumn colours on the heath and snow on the mountain above"
+  }
+}

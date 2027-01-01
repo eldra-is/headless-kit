@@ -1,0 +1,134 @@
+{
+  "page": {
+    "slug": "litid-herbergi"
+  },
+  "title": "Lítið herbergi",
+  "publishedAt": "2026-12-01T10:01:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "litid-herbergi-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "room",
+      "id": "litid-herbergi-room",
+      "data": {
+        "name": "Small room",
+        "position": 1,
+        "text": "A warm room for one, with a lamp by the bed and a window to the glacier.",
+        "guests": "Sleeps 1",
+        "size": "12 m²",
+        "bed": "Single bed",
+        "viewLabel": "Faces the glacier",
+        "price": "ISK 19,900",
+        "priceNote": "Breakfast included",
+        "facts": [
+          {
+            "label": "Guests",
+            "value": "1"
+          },
+          {
+            "label": "Size",
+            "value": "12 m²"
+          },
+          {
+            "label": "Bed",
+            "value": "Single bed"
+          },
+          {
+            "label": "Floor",
+            "value": "Downstairs"
+          }
+        ],
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "picture": {
+          "assetId": "demo-room-small",
+          "url": "/images/room-small.webp",
+          "altText": "A single bed by a window, long curtains and a floor lamp"
+        },
+        "view": {
+          "assetId": "demo-view-glacier",
+          "url": "/images/view-glacier.webp",
+          "altText": "A glacier and a bank of clouds under a blue sky"
+        }
+      }
+    },
+    {
+      "apiId": "other-rooms",
+      "id": "litid-herbergi-other-rooms",
+      "data": {
+        "heading": "The other rooms"
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "litid-herbergi-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "litid-herbergi-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

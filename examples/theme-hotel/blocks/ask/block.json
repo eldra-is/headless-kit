@@ -1,0 +1,50 @@
+{
+  "apiId": "ask",
+  "name": "Question at the end",
+  "description": "Asks when the guest would like to come, and links to the form or to a booking page.",
+  "icon": "message-question",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "validators": {
+        "maxLength": 90
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "button",
+      "name": "Button link",
+      "type": "link",
+      "localized": true,
+      "helpText": "A booking page elsewhere can go here too.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    }
+  ]
+}

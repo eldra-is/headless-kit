@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "hotel",
+  "version": "1.0.0",
+  "themeId": "hotel",
+  "source": "../../examples/theme-hotel",
+  "ready": false,
+  "name": {
+    "is-IS": "Nónfell",
+    "en-US": "Nónfell"
+  },
+  "description": {
+    "is-IS": "Fyrir hótel og gistiheimili. Herbergin borin saman, útsýnið úr glugganum, matseðill, nágrennið og fyrirspurn um lausar nætur.",
+    "en-US": "For hotels and guesthouses. Rooms side by side, the view from the window, a menu, the area and a form to ask about free nights."
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": [],
+  "notes": {
+    "is-IS": "Fyrsta útgáfa.",
+    "en-US": "The first version."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "apiId": "find-us",
+  "name": "Contact and the way here",
+  "description": "Telephone, email and how to get to the hotel.",
+  "icon": "route",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "phone",
+      "name": "Telephone",
+      "type": "string",
+      "allowPrices": false,
+      "helpText": "The footer has its own: change both.",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "email",
+      "name": "Email",
+      "type": "string",
+      "allowPrices": false,
+      "helpText": "The footer has its own: change both.",
+      "validators": {
+        "maxLength": 120
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "mapLabel",
+      "name": "Map link text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 24
+      }
+    },
+    {
+      "fieldId": "mapHref",
+      "name": "Map link",
+      "type": "string",
+      "allowPrices": false,
+      "helpText": "The address of the hotel in a map service, copied from there.",
+      "validators": {
+        "maxLength": 300
+      }
+    },
+    {
+      "fieldId": "routes",
+      "name": "Ways here",
+      "type": "list",
+      "helpText": "Four at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "route",
+          "name": "Way",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "name",
+                "name": "From",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 32
+                }
+              },
+              {
+                "fieldId": "time",
+                "name": "How long",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 32
+                }
+              },
+              {
+                "fieldId": "text",
+                "name": "Text",
+                "type": "text",
+                "localized": true,
+                "validators": {
+                  "maxLength": 140
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

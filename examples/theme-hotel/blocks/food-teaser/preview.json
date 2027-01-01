@@ -1,0 +1,16 @@
+{
+  "link": {
+    "kind": "url",
+    "url": "/matur"
+  },
+  "smallPicture": {
+    "assetId": "demo-dish",
+    "url": "/images/dish.webp",
+    "altText": "Baked root vegetables on a white plate"
+  },
+  "largePicture": {
+    "assetId": "demo-dining",
+    "url": "/images/dining.webp",
+    "altText": "A dining room with dark blue walls, wooden tables and a large window to a snowy mountain"
+  }
+}

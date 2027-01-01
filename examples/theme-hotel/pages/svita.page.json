@@ -1,0 +1,134 @@
+{
+  "page": {
+    "slug": "svita"
+  },
+  "title": "Svíta",
+  "publishedAt": "2026-12-01T10:03:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "svita-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "room",
+      "id": "svita-room",
+      "data": {
+        "name": "Suite",
+        "position": 3,
+        "text": "A living room and a bedroom for family or friends, with a view over the fjord.",
+        "guests": "Sleeps 4",
+        "size": "42 m²",
+        "bed": "Double bed and sofa bed",
+        "viewLabel": "Faces the sea",
+        "price": "ISK 52,900",
+        "priceNote": "Breakfast included",
+        "facts": [
+          {
+            "label": "Guests",
+            "value": "4"
+          },
+          {
+            "label": "Size",
+            "value": "42 m²"
+          },
+          {
+            "label": "Bed",
+            "value": "Double bed and sofa bed"
+          },
+          {
+            "label": "Floor",
+            "value": "Upstairs"
+          }
+        ],
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "picture": {
+          "assetId": "demo-room-suite",
+          "url": "/images/room-suite.webp",
+          "altText": "A bright living room with a blue sofa, a rocking chair and a large window"
+        },
+        "view": {
+          "assetId": "demo-view-sea",
+          "url": "/images/view-sea.webp",
+          "altText": "A fjord and a snowy slope"
+        }
+      }
+    },
+    {
+      "apiId": "other-rooms",
+      "id": "svita-other-rooms",
+      "data": {
+        "heading": "The other rooms"
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "svita-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "svita-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

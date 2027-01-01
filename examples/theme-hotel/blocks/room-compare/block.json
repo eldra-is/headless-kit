@@ -1,0 +1,21 @@
+{
+  "apiId": "room-compare",
+  "name": "All rooms side by side",
+  "description": "Every room with its facts on the same lines. They are read from the rooms' own pages.",
+  "icon": "columns-3",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "linkLabel",
+      "name": "Link text",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "\"See the room\" when empty.",
+      "validators": {
+        "maxLength": 28
+      }
+    }
+  ]
+}

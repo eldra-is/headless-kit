@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+@font-face {
+  font-family: Belleza;
+  src: url('./fonts/belleza-latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Albert Sans';
+  src: url('./fonts/albert-sans-latin-400.woff2') format('woff2');
+  font-display: swap;
+}
+/* 500 too: the field errors ask for it, and a missing weight would fall back to 400. */
+@font-face {
+  font-family: 'Albert Sans';
+  src: url('./fonts/albert-sans-latin-600.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* The design's two steps, one pixel past 700 and 1000: `@mid:` and `@big:` in the blocks. */
+@theme {
+  --container-mid: 43.8125rem;
+  --container-big: 62.5625rem;
+}
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  color-scheme: light;
+  --eldra-font-heading: Belleza, 'Gill Sans', sans-serif;
+  --eldra-font-body: 'Albert Sans', system-ui, sans-serif;
+  --eldra-text-display-size: clamp(3.25rem, 9vw, 8rem);
+  --eldra-text-display-line: 0.98;
+  --eldra-text-display-weight: 400;
+  --eldra-text-display-tracking: -0.01em;
+  --eldra-text-h1-size: clamp(3.25rem, 6.8vw, 5.75rem);
+  --eldra-text-h1-line: 0.98;
+  --eldra-text-h1-weight: 400;
+  --eldra-text-h1-tracking: -0.01em;
+  --eldra-text-h2-size: 3.25rem;
+  --eldra-text-h2-line: 1.08;
+  --eldra-text-h2-weight: 400;
+  --eldra-text-h2-tracking: -0.005em;
+  --eldra-text-h3-size: 1.75rem;
+  --eldra-text-h3-line: 1.08;
+  --eldra-text-h3-weight: 400;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-body-lg-size: 1.3125rem;
+  --eldra-text-body-lg-line: 1.4;
+  --eldra-text-body-size: 1.0625rem;
+  --eldra-text-body-line: 1.55;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-caption-size: 0.9375rem;
+  --eldra-text-caption-tracking: 0;
+  --eldra-text-label-size: 1.0625rem;
+  --eldra-section-md: clamp(3rem, 2.4rem + 2.6vw, 4.5rem);
+  --eldra-control-font-size: 1rem;
+  --eldra-control-height: 3rem;
+  --eldra-control-height-lg: 3.25rem;
+  --eldra-radius-sm: 0.375rem;
+  --eldra-radius-md: 0.375rem;
+  --eldra-radius-lg: 0.375rem;
+  --eldra-radius-xl: 0.375rem;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  /* Every block's `Container` pads by these, so a change of the gutters in Studio reaches them. */
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1.5rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
+}
+@media (max-width: 62.5rem) {
+  :root {
+    --eldra-text-h2-size: 2.5rem;
+  }
+}
+@media (max-width: 43.75rem) {
+  :root {
+    --eldra-text-display-size: min(3.5rem, 15vw);
+    --eldra-text-h2-size: min(2.5rem, 19vw);
+    --eldra-text-body-lg-size: 1.125rem;
+    --eldra-text-body-size: 1rem;
+    --eldra-text-label-size: 1rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body antialiased;
+    /* Belleza has one weight, and a carried block asks for a bolder one. */
+    font-synthesis-weight: none;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-balance;
+    font-weight: 400;
+    line-height: 1.08;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* A large figure: a time, a size, a price. */
+@utility text-figure {
+  font-family: var(--eldra-font-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  font-feature-settings: 'lnum';
+}
+
+/* A heading on a panel. */
+@utility text-panel {
+  font-size: min(2.25rem, 10cqw);
+  @container (width >= 43.8125rem) {
+    font-size: 2rem;
+  }
+  @container (width >= 62.5625rem) {
+    font-size: 2.5rem;
+  }
+}
+
+/* A link that stands alone. */
+@utility text-link {
+  display: inline-block;
+  padding-block: 0.375rem;
+  font-weight: 600;
+  text-decoration: underline 1px currentColor;
+  text-underline-offset: 0.35em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A button whose words may take two lines rather than leave their column. */
+@utility button-fits {
+  height: auto;
+  min-height: var(--eldra-control-height-lg);
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  & span {
+    white-space: normal;
+  }
+  @container (width >= 62.5625rem) {
+    padding-inline: 1.75rem;
+  }
+}
+
+/* Every block leaves the space above it, and the last one the footer's, so the carried ones do too. */
+[data-section-bg='none'] {
+  padding-bottom: 0;
+}
+
+/* The carried form block's heading, in the size of a panel's. Outside the layers, above its classes. */
+[id^='form-heading-'] {
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
+}
+[data-part='fields'] {
+  row-gap: 1.375rem;
+}
+
+@layer components {
+  /* `ask` and the footer share one ground: what stands between them is the footer's own padding. */
+  [data-hotel-footer] {
+    margin-top: 4.5rem;
+    padding-block: 2.5rem 2rem;
+  }
+  :has([data-hotel-ask]) + [data-hotel-footer],
+  :has([data-hotel-ask]) + * [data-hotel-footer] {
+    margin-top: 0;
+    padding-top: 3.5rem;
+  }
+  @media (min-width: 43.8125rem) {
+    [data-hotel-footer] {
+      margin-top: 7.5rem;
+      padding-block: 3.5rem 2.5rem;
+    }
+    :has([data-hotel-ask]) + [data-hotel-footer],
+    :has([data-hotel-ask]) + * [data-hotel-footer] {
+      padding-top: 6rem;
+    }
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  .prose-eldra {
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    scroll-margin-top: 1.5rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.75rem;
+  }
+  .prose-eldra :where(h3) {
+    font-size: 1.5rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 2em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.625rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-4;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(blockquote) {
+    @apply border-border-strong border-l-2;
+    padding-left: 1.25rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface border-border overflow-x-auto rounded-md border p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}

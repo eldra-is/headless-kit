@@ -1,0 +1,28 @@
+{
+  "button": {
+    "kind": "url",
+    "url": "/spyrja"
+  },
+  "picture": {
+    "assetId": "demo-room-large",
+    "url": "/images/room-large.webp",
+    "altText": "A made bed with striped wool cushions and a wooden headboard"
+  },
+  "view": {
+    "assetId": "demo-view-mountain",
+    "url": "/images/view-mountain.webp",
+    "altText": "Snow on the top of the mountain and autumn colours below"
+  },
+  "morePictures": [
+    {
+      "assetId": "demo-room-large-3",
+      "url": "/images/room-large-3.webp",
+      "altText": "A dark wooden headboard, a pale panelled wall and a knitted cushion"
+    },
+    {
+      "assetId": "demo-room-large-2",
+      "url": "/images/room-large-2.webp",
+      "altText": "A travel bag on a wooden floor by a chair"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "apiId": "stay-facts",
+  "name": "Hours",
+  "description": "When guests arrive and leave, and other hours. Write them once and show them on more pages.",
+  "icon": "clock",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "source",
+      "name": "Hours from",
+      "type": "select",
+      "helpText": "own: written here. contact-page: read from the page where they are written.",
+      "metadata": {
+        "options": ["own", "contact-page"]
+      },
+      "validators": {
+        "required": true
+      }
+    },
+    {
+      "fieldId": "items",
+      "name": "Hours",
+      "type": "list",
+      "helpText": "Four at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "fact",
+          "name": "Line",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "What",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 32
+                }
+              },
+              {
+                "fieldId": "value",
+                "name": "When",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 20
+                }
+              }
+            ]
+          }
+        }
+      },
+      "showWhen": {
+        "field": "source",
+        "in": ["own"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "apiId": "checklist",
+  "name": "List in two columns",
+  "description": "A heading beside a plain list, for example what every room has.",
+  "icon": "list-check",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "items",
+      "name": "Lines",
+      "type": "list",
+      "helpText": "Twelve at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Line",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 48
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "apiId": "menu",
+  "name": "Menu",
+  "description": "What is served, in courses, with prices.",
+  "icon": "notes",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "hours",
+      "name": "Hours",
+      "type": "string",
+      "localized": true,
+      "helpText": "For example \"18:00 - 21:00\".",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "items",
+      "name": "Dishes",
+      "type": "list",
+      "helpText": "Forty at most.",
+      "metadata": {
+        "item": {
+          "fieldId": "dish",
+          "name": "Dish",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "course",
+                "name": "Course",
+                "type": "string",
+                "localized": true,
+                "helpText": "Dishes next to each other with the same course share one heading.",
+                "validators": {
+                  "required": true,
+                  "maxLength": 24
+                }
+              },
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 48
+                }
+              },
+              {
+                "fieldId": "text",
+                "name": "With",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 80
+                }
+              },
+              {
+                "fieldId": "price",
+                "name": "Price",
+                "type": "string",
+                "localized": true,
+                "allowPrices": false,
+                "validators": {
+                  "maxLength": 16
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "note",
+      "name": "Note under the menu",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 120
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "Shown upright, at least 1200 pixels wide. The description from the asset library is read out to those who cannot see it.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    }
+  ]
+}

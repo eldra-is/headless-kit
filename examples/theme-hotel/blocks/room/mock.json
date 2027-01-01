@@ -1,0 +1,30 @@
+{
+  "name": "Large room",
+  "position": 2,
+  "text": "A double room upstairs. You see the mountain from the bed, and there is plenty of space for your bags.",
+  "guests": "Sleeps 2",
+  "size": "26 m²",
+  "bed": "Double bed",
+  "viewLabel": "Faces the mountain",
+  "price": "ISK 34,900",
+  "priceNote": "Breakfast included",
+  "facts": [
+    {
+      "label": "Guests",
+      "value": "2"
+    },
+    {
+      "label": "Size",
+      "value": "26 m²"
+    },
+    {
+      "label": "Bed",
+      "value": "Double bed"
+    },
+    {
+      "label": "Floor",
+      "value": "Upstairs"
+    }
+  ],
+  "buttonLabel": "Ask about free nights"
+}
