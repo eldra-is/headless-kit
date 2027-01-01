@@ -109,13 +109,15 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
     <header
       ref="root"
       v-bind="barAttributes"
-      class="site-header mid:px-[var(--gut)] mid:py-3.5 tiny:gap-x-0 compact:pt-2.5 compact:pb-0.5 compact:mid:pt-3.5 compact:mid:pb-1.5 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2 py-1.5 pr-1 pl-2"
+      class="site-header mid:py-3.5 tiny:gap-x-0 compact:pt-2.5 compact:pb-0.5 compact:mid:pt-3.5 compact:mid:pb-1.5 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2 py-1.5"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
       <ShopWordSource :name="data.brandText" />
-      <nav :aria-label="t('nav.primary')">
-        <ul class="mid:flex compact:h-11 compact:overflow-hidden hidden flex-wrap gap-x-7">
+      <nav class="header-lead" :aria-label="t('nav.primary')">
+        <ul
+          class="mid:flex compact:-m-1 compact:h-[calc(2.75rem+8px)] compact:overflow-hidden compact:p-1 hidden flex-wrap gap-x-7"
+        >
           <li v-for="(department, index) in departments" :key="index">
             <Link
               v-if="!mounted || !opensMenu(department)"
@@ -153,7 +155,7 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
         :logo-url="data.brandLogo?.url"
         :light-logo-url="data.brandLogoLight?.url"
       />
-      <div class="mid:gap-1 flex justify-end">
+      <div class="header-tail mid:gap-1 flex justify-end">
         <Button
           variant="ghost"
           icon-only
