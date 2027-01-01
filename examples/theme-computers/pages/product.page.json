@@ -71,15 +71,15 @@
             },
             "picture": {
               "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/controller.webp",
+              "url": "/images/webcam.webp",
               "altText": ""
             },
             "allLabel": "All games",
             "links": [
               {
                 "kind": "url",
-                "url": "/categories/games/controllers",
-                "label": "Controllers"
+                "url": "/categories/games/web-cameras",
+                "label": "Web cameras"
               },
               {
                 "kind": "url",

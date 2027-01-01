@@ -7,8 +7,8 @@
       "key": "knit-coat",
       "file": "images/knit-coat.webp",
       "altText": {
-        "en-US": "A woman in a light brown knitted coat with a hood, in snow",
-        "is-IS": "Kona í ljósbrúnni prjónakápu með hettu í snjó"
+        "en-US": "A light brown knitted coat and white mittens, in snow",
+        "is-IS": "Ljósbrún prjónakápa og hvítir vettlingar í snjó"
       }
     },
     {
@@ -63,16 +63,16 @@
       "key": "the-look",
       "file": "images/the-look.webp",
       "altText": {
-        "en-US": "A woman in a sweater with large rust and white diamonds, by a mountain lake",
-        "is-IS": "Kona í peysu með stórum ryðrauðum og hvítum tíglum við fjallavatn"
+        "en-US": "A sweater with large rust and white diamonds over light shorts, by a mountain lake",
+        "is-IS": "Peysa með stórum ryðrauðum og hvítum tíglum við ljósar stuttbuxur, við fjallavatn"
       }
     },
     {
       "key": "waffle-knit",
       "file": "images/waffle-knit.webp",
       "altText": {
-        "en-US": "A woman in a grey sweater with her arms in front of her face",
-        "is-IS": "Kona í grárri peysu með handleggina fyrir andlitinu"
+        "en-US": "A grey blue sweater in a waffle knit, up close",
+        "is-IS": "Gráblá peysa í vöffluprjóni, séð af stuttu færi"
       }
     },
     {
@@ -95,8 +95,8 @@
       "key": "dunes",
       "file": "images/dunes.webp",
       "altText": {
-        "en-US": "A woman in a moss brown wool coat among lyme grass",
-        "is-IS": "Kona í mosabrúnni ullarkápu í melgresi"
+        "en-US": "A moss brown wool coat from the side, among lyme grass",
+        "is-IS": "Mosabrún ullarkápa séð frá hlið í melgresi"
       }
     },
     {
@@ -135,8 +135,8 @@
       "key": "men",
       "file": "images/men.webp",
       "altText": {
-        "en-US": "A man in a brown coat on a square",
-        "is-IS": "Maður í brúnni kápu á torgi"
+        "en-US": "A man in a brown coat and grey trousers walks across a square",
+        "is-IS": "Maður í brúnni kápu og gráum buxum gengur yfir torg"
       }
     },
     {

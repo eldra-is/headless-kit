@@ -40,10 +40,10 @@ const SIZES: Record<string, [number, number]> = {
   'knit-coat': [1920, 1277],
   'look-boots': [600, 852],
   'look-shorts': [580, 826],
-  men: [1920, 1398],
+  men: [1920, 1372],
   rucksack: [1614, 1280],
   'shop-rail': [1920, 1280],
-  'the-look': [1280, 1925],
+  'the-look': [1280, 1856],
   'waffle-knit': [1920, 1280],
   'weekend-bag': [1920, 1280],
   'wool-jacket': [1920, 1080],
@@ -145,7 +145,7 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     'coats',
     ['Camel', 'White', 'Charcoal'],
     LETTERS,
-    [['knit-coat', 'A woman in a light brown knitted coat with a hood, in snow']],
+    [['knit-coat', 'A light brown knitted coat and white mittens, in snow']],
     'A thick wool coat with a large hood. Cut wide, so a sweater fits under it.',
     '80% wool, 20% polyamide. Dry clean.'
   ),
@@ -223,7 +223,10 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     ['Rust', 'Charcoal'],
     LETTERS,
     [
-      ['the-look', 'A woman in a sweater with large rust and white diamonds, by a mountain lake'],
+      [
+        'the-look',
+        'A sweater with large rust and white diamonds over light shorts, by a mountain lake',
+      ],
       ['look-shorts', 'The sweater over light shorts'],
       ['look-boots', 'The whole outfit with high boots'],
     ],
@@ -260,7 +263,7 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     'sweaters',
     ['Grey', 'Linen', 'Midnight'],
     LETTERS,
-    [['waffle-knit', 'A woman in a grey sweater with her arms in front of her face']],
+    [['waffle-knit', 'A grey blue sweater in a waffle knit, up close']],
     'A long sweater in a waffle knit with long sleeves.',
     '50% wool, 50% cotton. Hand wash at 30 degrees.'
   ),
@@ -294,7 +297,7 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     'coats',
     ['Moss', 'Black'],
     LETTERS,
-    [['dunes', 'A woman in a moss brown wool coat among lyme grass']],
+    [['dunes', 'A moss brown wool coat from the side, among lyme grass']],
     'A straight coat that reaches the thigh. The wool is felted and stops the wind.',
     '90% wool, 10% cashmere. Dry clean.'
   ),

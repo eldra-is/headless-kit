@@ -44,11 +44,11 @@
       }
     },
     {
-      "key": "controller",
-      "file": "images/controller.webp",
+      "key": "webcam",
+      "file": "images/webcam.webp",
       "altText": {
-        "en-US": "A black game controller",
-        "is-IS": "Svartur stýripinni"
+        "en-US": "A round black web camera on a stand",
+        "is-IS": "Kringlótt svört vefmyndavél á fæti"
       }
     },
     {
@@ -92,19 +92,19 @@
       }
     },
     {
-      "key": "speaker-orange",
-      "file": "images/speaker-orange.webp",
+      "key": "speakers-wood",
+      "file": "images/speakers-wood.webp",
       "altText": {
-        "en-US": "A round red speaker",
-        "is-IS": "Kringlóttur rauður hátalari"
+        "en-US": "Two speakers in wooden boxes, side by side",
+        "is-IS": "Tveir hátalarar í viðarkössum, hlið við hlið"
       }
     },
     {
-      "key": "speaker-dark",
-      "file": "images/speaker-dark.webp",
+      "key": "network-cable",
+      "file": "images/network-cable.webp",
       "altText": {
-        "en-US": "A flat black speaker",
-        "is-IS": "Flatur svartur hátalari"
+        "en-US": "A green network cable in a coil",
+        "is-IS": "Græn netsnúra í hönk"
       }
     },
     {
@@ -163,8 +163,8 @@
       "slug": "demo-norrin",
       "name": "Norrin",
       "description": {
-        "en-US": "Laptops and controllers for games.",
-        "is-IS": "Fartölvur og stýripinnar í leiki."
+        "en-US": "Laptops and web cameras.",
+        "is-IS": "Fartölvur og vefmyndavélar."
       }
     },
     {
@@ -239,10 +239,10 @@
         "is-IS": "Leikir"
       },
       "description": {
-        "en-US": "Controllers, keyboards and mice.",
-        "is-IS": "Stýripinnar, lyklaborð og mýs."
+        "en-US": "Web cameras, keyboards and mice.",
+        "is-IS": "Vefmyndavélar, lyklaborð og mýs."
       },
-      "image": "controller"
+      "image": "webcam"
     },
     {
       "key": "sound",
@@ -310,17 +310,17 @@
       "image": "laptop"
     },
     {
-      "key": "controllers",
-      "slug": "demo-controllers",
+      "key": "web-cameras",
+      "slug": "demo-web-cameras",
       "title": {
-        "en-US": "Controllers",
-        "is-IS": "Stýripinnar"
+        "en-US": "Web cameras",
+        "is-IS": "Vefmyndavélar"
       },
       "description": {
-        "en-US": "Controllers with and without a wire.",
-        "is-IS": "Stýripinnar með snúru og þráðlausir."
+        "en-US": "For streaming, for meetings and for calls home.",
+        "is-IS": "Fyrir streymi, fundi og símtöl heim."
       },
-      "image": "controller"
+      "image": "webcam"
     },
     {
       "key": "keyboards-and-mice",
@@ -399,6 +399,19 @@
         "is-IS": "Snúrur með réttum endum."
       },
       "image": "cable"
+    },
+    {
+      "key": "network",
+      "slug": "demo-network",
+      "title": {
+        "en-US": "Network",
+        "is-IS": "Netsnúrur"
+      },
+      "description": {
+        "en-US": "Cables for the home network.",
+        "is-IS": "Snúrur fyrir heimanetið."
+      },
+      "image": "network-cable"
     }
   ],
   "products": [
@@ -879,20 +892,20 @@
       ]
     },
     {
-      "key": "norrin-gp4",
-      "slug": "demo-norrin-gp4",
+      "key": "norrin-v4",
+      "slug": "demo-norrin-v4",
       "title": {
-        "en-US": "Norrin GP4 controller",
-        "is-IS": "Norrin GP4 stýripinni"
+        "en-US": "Norrin V4 web camera",
+        "is-IS": "Norrin V4 vefmyndavél"
       },
       "description": {
-        "en-US": "Sits well in the hand and lasts 20 hours on one charge.",
-        "is-IS": "Fer vel í hendi og endist í 20 tíma á einni hleðslu."
+        "en-US": "A clear picture, also when the room is dark.",
+        "is-IS": "Skýr mynd, líka þegar dimmt er í herberginu."
       },
       "brand": "norrin",
-      "categories": ["games", "controllers"],
+      "categories": ["games", "web-cameras"],
       "weightGrams": 220,
-      "images": ["controller"],
+      "images": ["webcam"],
       "options": [
         {
           "key": "connection",
@@ -903,10 +916,10 @@
           },
           "values": [
             {
-              "key": "wireless",
+              "key": "wired",
               "name": {
-                "en-US": "Wireless",
-                "is-IS": "Þráðlaus"
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
               }
             }
           ]
@@ -923,7 +936,7 @@
               "key": "black",
               "name": {
                 "en-US": "Black",
-                "is-IS": "Svartur"
+                "is-IS": "Svört"
               }
             }
           ]
@@ -931,9 +944,9 @@
       ],
       "variants": [
         {
-          "sku": "DEMO-NORRIN-GP4",
+          "sku": "DEMO-NORRIN-V4",
           "options": {
-            "connection": "wireless",
+            "connection": "wired",
             "colour": "black"
           },
           "prices": {
@@ -1326,17 +1339,17 @@
       "key": "omur-s3",
       "slug": "demo-omur-s3",
       "title": {
-        "en-US": "Ómur S3 speaker",
-        "is-IS": "Ómur S3 hátalari"
+        "en-US": "Ómur S3 speakers",
+        "is-IS": "Ómur S3 hátalarar"
       },
       "description": {
-        "en-US": "Plays in every direction, so it can stand in the middle of the table.",
-        "is-IS": "Spilar í allar áttir og má því standa á miðju borði."
+        "en-US": "Two speakers in wooden boxes, for the shelf or the desk.",
+        "is-IS": "Tveir hátalarar í viðarkössum, á hilluna eða skrifborðið."
       },
       "brand": "omur",
       "categories": ["sound", "speakers"],
-      "weightGrams": 540,
-      "images": ["speaker-orange"],
+      "weightGrams": 4200,
+      "images": ["speakers-wood"],
       "options": [
         {
           "key": "connection",
@@ -1347,10 +1360,10 @@
           },
           "values": [
             {
-              "key": "bluetooth",
+              "key": "wired",
               "name": {
-                "en-US": "Bluetooth",
-                "is-IS": "Bluetooth"
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
               }
             }
           ]
@@ -1364,10 +1377,10 @@
           },
           "values": [
             {
-              "key": "red",
+              "key": "oak",
               "name": {
-                "en-US": "Red",
-                "is-IS": "Rauður"
+                "en-US": "Oak",
+                "is-IS": "Eik"
               }
             }
           ]
@@ -1377,8 +1390,8 @@
         {
           "sku": "DEMO-OMUR-S3",
           "options": {
-            "connection": "bluetooth",
-            "colour": "red"
+            "connection": "wired",
+            "colour": "oak"
           },
           "prices": {
             "ISK": 24990,
@@ -1388,77 +1401,6 @@
             "DKK": 128900,
             "SEK": 188900,
             "NOK": 201900
-          },
-          "stock": 12
-        }
-      ]
-    },
-    {
-      "key": "omur-r2",
-      "slug": "demo-omur-r2",
-      "title": {
-        "en-US": "Ómur R2 speaker",
-        "is-IS": "Ómur R2 hátalari"
-      },
-      "description": {
-        "en-US": "Put one in each room and play the same song in all of them.",
-        "is-IS": "Hafðu einn í hverju herbergi og spilaðu sama lagið í þeim öllum."
-      },
-      "brand": "omur",
-      "categories": ["sound", "speakers"],
-      "weightGrams": 420,
-      "images": ["speaker-dark"],
-      "options": [
-        {
-          "key": "connection",
-          "kind": "none",
-          "name": {
-            "en-US": "Connection",
-            "is-IS": "Tenging"
-          },
-          "values": [
-            {
-              "key": "wi-fi",
-              "name": {
-                "en-US": "Wi-Fi",
-                "is-IS": "Wi-Fi"
-              }
-            }
-          ]
-        },
-        {
-          "key": "colour",
-          "kind": "none",
-          "name": {
-            "en-US": "Colour",
-            "is-IS": "Litur"
-          },
-          "values": [
-            {
-              "key": "black",
-              "name": {
-                "en-US": "Black",
-                "is-IS": "Svartur"
-              }
-            }
-          ]
-        }
-      ],
-      "variants": [
-        {
-          "sku": "DEMO-OMUR-R2",
-          "options": {
-            "connection": "wi-fi",
-            "colour": "black"
-          },
-          "prices": {
-            "ISK": 16990,
-            "EUR": 11900,
-            "USD": 13900,
-            "GBP": 9990,
-            "DKK": 87900,
-            "SEK": 128900,
-            "NOK": 136900
           },
           "stock": 12
         }
@@ -1616,6 +1558,77 @@
       ]
     },
     {
+      "key": "ternik-n5",
+      "slug": "demo-ternik-n5",
+      "title": {
+        "en-US": "Ternik N5 network cable",
+        "is-IS": "Ternik N5 netsnúra"
+      },
+      "description": {
+        "en-US": "For a connection that holds when the whole home is online.",
+        "is-IS": "Fyrir samband sem heldur þegar allt heimilið er á netinu."
+      },
+      "brand": "ternik",
+      "categories": ["cables", "network"],
+      "weightGrams": 180,
+      "images": ["network-cable"],
+      "options": [
+        {
+          "key": "ends",
+          "kind": "none",
+          "name": {
+            "en-US": "Ends",
+            "is-IS": "Endar"
+          },
+          "values": [
+            {
+              "key": "rj45",
+              "name": {
+                "en-US": "RJ45",
+                "is-IS": "RJ45"
+              }
+            }
+          ]
+        },
+        {
+          "key": "length",
+          "kind": "none",
+          "name": {
+            "en-US": "Length",
+            "is-IS": "Lengd"
+          },
+          "values": [
+            {
+              "key": "5-m",
+              "name": {
+                "en-US": "5 m",
+                "is-IS": "5 m"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-N5",
+          "options": {
+            "ends": "rj45",
+            "length": "5-m"
+          },
+          "prices": {
+            "ISK": 3490,
+            "EUR": 2390,
+            "USD": 2790,
+            "GBP": 1990,
+            "DKK": 17900,
+            "SEK": 25900,
+            "NOK": 27900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
       "key": "voldar-g12",
       "slug": "demo-voldar-g12",
       "title": {
@@ -1714,7 +1727,7 @@
         "ternik-ht70",
         "omur-s3",
         "lumvik-geisli-6",
-        "norrin-gp4",
+        "norrin-v4",
         "norrin-vari-14",
         "ternik-c10"
       ]
@@ -1744,8 +1757,8 @@
         "en-US": "Speakers, headphones and a microphone.",
         "is-IS": "Hátalarar, heyrnartól og hljóðnemi."
       },
-      "image": "speaker-orange",
-      "products": ["ternik-ht20", "omur-r2", "omur-v9", "ternik-ht70", "omur-s1", "omur-s3"]
+      "image": "speakers-wood",
+      "products": ["ternik-ht20", "omur-v9", "ternik-ht70", "omur-s1", "omur-s3"]
     },
     {
       "key": "goes-well-with",
@@ -1759,7 +1772,7 @@
         "is-IS": "Smáhlutir sem eiga heima á sama borði."
       },
       "image": "mouse",
-      "products": ["ternik-mt5", "ternik-kt80", "ternik-ht20", "omur-r2", "omur-v9", "norrin-gp4"]
+      "products": ["ternik-mt5", "ternik-kt80", "ternik-ht20", "ternik-n5", "omur-v9", "norrin-v4"]
     },
     {
       "key": "home-office",
@@ -1773,7 +1786,7 @@
         "is-IS": "Allt fyrir gott skrifborð heima."
       },
       "image": "study",
-      "products": ["norrin-vari-14", "ternik-kt80", "ternik-mt5", "omur-r2", "ternik-c10"]
+      "products": ["norrin-vari-14", "ternik-kt80", "ternik-mt5", "ternik-n5", "ternik-c10"]
     },
     {
       "key": "laptops-for-school",
@@ -1801,7 +1814,7 @@
         "is-IS": "Fyrir þá sem hlusta vel."
       },
       "image": "sound",
-      "products": ["ternik-ht70", "omur-s3", "omur-r2", "omur-v9", "ternik-ht20"]
+      "products": ["ternik-ht70", "omur-s3", "omur-s1", "omur-v9", "ternik-ht20"]
     }
   ]
 }

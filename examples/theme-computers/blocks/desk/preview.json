@@ -46,29 +46,29 @@
     {
       "product": {
         "kind": "url",
-        "url": "/products/norrin-gp4"
+        "url": "/products/norrin-v4"
       },
-      "label": "Controller",
+      "label": "Web camera",
       "picture": {
         "assetId": "00000000-0000-4000-8000-000000000001",
-        "url": "/images/controller.webp",
+        "url": "/images/webcam.webp",
         "altText": ""
       },
-      "place": "back-right",
+      "place": "back-centre-left",
       "onDesk": true
     },
     {
       "product": {
         "kind": "url",
-        "url": "/products/omur-s1"
+        "url": "/products/omur-s3"
       },
-      "label": "Speaker",
+      "label": "Speakers",
       "picture": {
         "assetId": "00000000-0000-4000-8000-000000000001",
-        "url": "/images/speaker-round.webp",
+        "url": "/images/speakers-wood.webp",
         "altText": ""
       },
-      "place": "back-centre-left",
+      "place": "back-right",
       "onDesk": true
     },
     {

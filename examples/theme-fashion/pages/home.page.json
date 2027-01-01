@@ -58,7 +58,7 @@
                   "url": "/images/knit-coat.webp",
                   "altText": "",
                   "framing": {
-                    "x": 0.43,
+                    "x": 0.49,
                     "y": 0.5,
                     "zoom": 1
                   }
@@ -276,7 +276,7 @@
           "url": "/images/dunes.webp",
           "altText": "",
           "framing": {
-            "x": 0.5,
+            "x": 0.46,
             "y": 0.4,
             "zoom": 1
           }
@@ -350,8 +350,8 @@
               "url": "/images/men.webp",
               "altText": "",
               "framing": {
-                "x": 0.67,
-                "y": 0.6,
+                "x": 0.57,
+                "y": 0.5,
                 "zoom": 1
               }
             }
@@ -367,10 +367,10 @@
         "image": {
           "assetId": "00000000-0000-4000-8000-000000000001",
           "url": "/images/the-look.webp",
-          "altText": "A woman in a diamond sweater, light shorts and high boots by a mountain lake",
+          "altText": "A diamond sweater, light shorts and high boots by a mountain lake",
           "framing": {
-            "x": 0.5,
-            "y": 0.6,
+            "x": 0.45,
+            "y": 0.5,
             "zoom": 1
           }
         },
@@ -380,23 +380,23 @@
               "_type": "product",
               "slug": "tigull-sweater"
             },
-            "x": 44,
-            "y": 40
+            "x": 42,
+            "y": 24
           },
           {
             "product": {
               "_type": "product",
               "slug": "sandur-shorts"
             },
-            "x": 44,
-            "y": 62
+            "x": 42,
+            "y": 50
           },
           {
             "product": {
               "_type": "product",
               "slug": "ryd-leather-boots"
             },
-            "x": 46,
+            "x": 38,
             "y": 86
           }
         ]

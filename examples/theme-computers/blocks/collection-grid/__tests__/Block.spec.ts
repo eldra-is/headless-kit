@@ -41,7 +41,7 @@ describe('the products of a category', () => {
 
   it('is narrowed by a maker from the keyboard, and the address keeps it', async () => {
     const { grid, storefront } = await mountGrid();
-    expect(names(grid)).toHaveLength(6);
+    expect(names(grid)).toHaveLength(5);
     const ternik = beside(grid, 'Ternik').get<HTMLInputElement>('input');
     ternik.element.focus();
     expect(document.activeElement).toBe(ternik.element);
@@ -74,7 +74,7 @@ describe('the products of a category', () => {
     )!;
     box.click();
     await flushPromises();
-    expect(names(grid)).toHaveLength(6);
+    expect(names(grid)).toHaveLength(5);
     const show = [...drawer.querySelectorAll('button')].find((one) =>
       /^Show \d+ items$/.test(one.textContent!.trim())
     )!;
@@ -91,6 +91,6 @@ describe('the products of a category', () => {
     expect(grid.text()).toContain('Nothing matches all of this.');
     const clear = grid.findAll('button').find((one) => one.text() === 'Clear filters')!;
     await clear.trigger('click');
-    await vi.waitFor(() => expect(names(grid)).toHaveLength(6));
+    await vi.waitFor(() => expect(names(grid)).toHaveLength(5));
   });
 });

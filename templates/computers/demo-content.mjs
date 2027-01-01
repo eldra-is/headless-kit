@@ -10,7 +10,7 @@ import {
 } from '../../examples/theme-computers/app/templates.ts';
 
 /** Sub-categories of the theme's own demo shop that hold nothing here. */
-const EMPTY = /\/(bags-and-charging|cases|chargers|memory|drives|network)$/;
+const EMPTY = /\/(bags-and-charging|cases|chargers|memory|drives)$/;
 /** The demo has a category and a list of products of this name, and no two things share a key. */
 const COLLECTION_SLUGS = { sound: 'all-sound' };
 

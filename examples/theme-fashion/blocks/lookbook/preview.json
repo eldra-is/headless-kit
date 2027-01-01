@@ -8,12 +8,12 @@
           "url": "/images/dunes.webp",
           "altText": "",
           "framing": {
-            "x": 0.49,
+            "x": 0.46,
             "y": 0.5,
             "zoom": 1
           }
         },
-        "alt": "A woman in a moss brown wool coat among lyme grass",
+        "alt": "A moss brown wool coat from the side, among lyme grass",
         "products": [
           {
             "_type": "product",
@@ -27,12 +27,12 @@
           "url": "/images/knit-coat.webp",
           "altText": "",
           "framing": {
-            "x": 0.41,
+            "x": 0.49,
             "y": 0.5,
             "zoom": 1
           }
         },
-        "alt": "A woman in a light brown knitted coat with a hood",
+        "alt": "A light brown knitted coat and white mittens",
         "products": [
           {
             "_type": "product",
@@ -50,11 +50,11 @@
           "altText": "",
           "framing": {
             "x": 0.5,
-            "y": 0.45,
+            "y": 0.4,
             "zoom": 1
           }
         },
-        "alt": "A woman in a long grey sweater with her arms in front of her face",
+        "alt": "A grey blue sweater in a waffle knit, up close",
         "products": [
           {
             "_type": "product",

@@ -61,12 +61,12 @@ describe('the desk', () => {
 
   it('follows each press with the total, and remembers it while the visit lasts', async () => {
     const { desk } = await mountDesk();
-    expect(desk.get('[aria-live]').text()).toContain('91,940');
+    expect(desk.get('[aria-live]').text()).toContain('107,940');
     const mouse = shelf(desk)[1]!;
     expect(mouse.attributes('aria-pressed')).toBe('true');
     await mouse.trigger('click');
     expect(mouse.attributes('aria-pressed')).toBe('false');
-    expect(desk.get('[aria-live]').text()).toContain('84,950');
+    expect(desk.get('[aria-live]').text()).toContain('100,950');
     desk.unmount();
     const again = await mountDesk();
     expect(shelf(again.desk)[1]!.attributes('aria-pressed')).toBe('false');
@@ -152,7 +152,7 @@ describe('the desk', () => {
       },
     });
     expect(desk.text()).not.toContain('Mouse');
-    expect(desk.get('[aria-live]').text()).toContain('84,950');
+    expect(desk.get('[aria-live]').text()).toContain('100,950');
   });
 
   it('is shapes and a way to the products when nobody has set it up', async () => {

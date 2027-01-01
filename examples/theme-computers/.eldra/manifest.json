@@ -1050,7 +1050,7 @@
         }
       ],
       "mock": {
-        "brandText": "Gagnavík",
+        "brandText": "Your shop",
         "columns": [
           {
             "links": [
@@ -1527,10 +1527,24 @@
               "localized": true
             }
           }
+        },
+        {
+          "fieldId": "shopsLink",
+          "name": "Link to your shops",
+          "type": "link",
+          "helpText": "Beside the wishlist, with a pin. A link to the Shops page names itself in every language. Empty: no such link.",
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
         }
       ],
       "mock": {
-        "brandText": "Gagnavík",
+        "brandText": "Your shop",
         "menuItems": [],
         "menuLinks": [
           {
@@ -1545,7 +1559,11 @@
             "kind": "url",
             "url": "/help"
           }
-        ]
+        ],
+        "shopsLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       },
       "previewImage": ".eldra/previews/navigation.png"
     },
@@ -1716,13 +1734,13 @@
       "mock": {
         "variant": "default",
         "processingTitle": "We're packing your order",
-        "processingText": "We send you a link as soon as it is on its way.",
+        "processingText": "",
         "shippedTitle": "On its way",
         "deliveredTitle": "Delivered on {date}",
-        "deliveredText": "Is something wrong with it? Write to us and we will put it right.",
+        "deliveredText": "Is something wrong with it? Write to us.",
         "delayedTitle": "Running a little late",
         "cancelledTitle": "This order was cancelled",
-        "returnLinkLabel": "Start a return",
+        "returnLinkLabel": "About returns",
         "returnLinkHref": "/help#returns",
         "shopAgainLinkLabel": "Shop again",
         "shopAgainLinkHref": "/products",
@@ -2099,6 +2117,20 @@
               "redo"
             ]
           }
+        },
+        {
+          "fieldId": "askLink",
+          "name": "Where to ask",
+          "type": "link",
+          "helpText": "A delivery, returns, warranty, terms or privacy text that is not written yet says so, with this link. Empty: no link.",
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
         }
       ],
       "mock": {
@@ -2274,21 +2306,7 @@
       "mock": {
         "heading": "",
         "variant": "short",
-        "shops": [
-          {
-            "hours": [
-              {
-                "time": "10:00 - 18:00"
-              },
-              {
-                "time": "11:00 - 16:00"
-              },
-              {
-                "time": ""
-              }
-            ]
-          }
-        ]
+        "shops": []
       },
       "previewImage": ".eldra/previews/shop-hours.png"
     },
@@ -2801,19 +2819,7 @@
           "data": {
             "heading": "",
             "variant": "short",
-            "shops": [
-              {
-                "hours": [
-                  {
-                    "time": "10:00 - 18:00"
-                  },
-                  {
-                    "time": "11:00 - 16:00"
-                  },
-                  {}
-                ]
-              }
-            ]
+            "shops": []
           }
         }
       ],
@@ -2882,7 +2888,10 @@
     "header": {
       "apiId": "navigation",
       "data": {
-        "brandText": "Gagnavík",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "menuItems": [],
         "menuLinks": [
           {
@@ -2897,13 +2906,20 @@
             "kind": "url",
             "url": "/help"
           }
-        ]
+        ],
+        "shopsLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       }
     },
     "footer": {
       "apiId": "footer",
       "data": {
-        "brandText": "Gagnavík",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "columns": [
           {
             "links": [
@@ -3137,19 +3153,7 @@
           "data": {
             "heading": "",
             "variant": "full",
-            "shops": [
-              {
-                "hours": [
-                  {
-                    "time": "10:00 - 18:00"
-                  },
-                  {
-                    "time": "11:00 - 16:00"
-                  },
-                  {}
-                ]
-              }
-            ]
+            "shops": []
           },
           "required": true
         },
@@ -3180,7 +3184,11 @@
           "type": "rich-text",
           "data": {
             "topic": "help",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3188,7 +3196,11 @@
           "type": "rich-text",
           "data": {
             "topic": "delivery",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3196,7 +3208,11 @@
           "type": "rich-text",
           "data": {
             "topic": "returns",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3204,7 +3220,11 @@
           "type": "rich-text",
           "data": {
             "topic": "warranty",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3224,7 +3244,11 @@
           "type": "rich-text",
           "data": {
             "topic": "terms",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3244,7 +3268,11 @@
           "type": "rich-text",
           "data": {
             "topic": "privacy",
-            "heading": ""
+            "heading": "",
+            "askLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
           },
           "required": true
         },
@@ -3697,7 +3725,7 @@
         "form.loadFailed": "This form can't be shown right now.",
         "form.required": "{field} is required.",
         "form.requiredCheckbox": "Tick the box: {field}",
-        "form.invalidEmail": "The email address is not complete, for example jona{'@'}example.com",
+        "form.invalidEmail": "Enter a whole email address, for example jona{'@'}example.com",
         "form.invalidNumber": "Enter a number, like 12 or 3.5",
         "form.invalidUrl": "Enter a full web address, like https://example.com",
         "form.tooShort": "Use at least {min} characters.",
@@ -3794,6 +3822,7 @@
         "cart.shipping": "Delivery",
         "cart.shippingFree": "Free",
         "cart.shippingPending": "Choose in the next step",
+        "cart.subtotal": "Subtotal",
         "cart.total": "Total",
         "cart.checkout": "Check out",
         "cart.drawerHintLabel": "The cart drawer opens from the header",
@@ -3913,7 +3942,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.stockIn": "In stock",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Was",
         "ui.from": "From",
@@ -4259,7 +4288,7 @@
         "hours.hintLabel": "Add a shop",
         "hours.hintHelp": "Its name, where it is and when it is open.",
         "pageTop.hintLabel": "Add a heading",
-        "pageTop.hintHelp": "It is the title of the page, on a blue ground.",
+        "pageTop.hintHelp": "It is the title of the page.",
         "collection.titleHintLabel": "The name of the category",
         "collection.titleHintHelp": "It comes from the category or the collection of the page.",
         "collection.subcategories": "Categories under this one",
@@ -4346,7 +4375,7 @@
         "form.loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
         "form.required": "Fylltu út reitinn „{field}“.",
         "form.requiredCheckbox": "Hakaðu í reitinn: {field}",
-        "form.invalidEmail": "Netfangið vantar endinn, t.d. jona{'@'}daemi.is",
+        "form.invalidEmail": "Skrifaðu allt netfangið, til dæmis jona{'@'}daemi.is",
         "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
         "form.invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
         "form.tooShort": "Notaðu að minnsta kosti {min} stafi.",
@@ -4443,6 +4472,7 @@
         "cart.shipping": "Sending",
         "cart.shippingFree": "Frítt",
         "cart.shippingPending": "Veldu í næsta skrefi",
+        "cart.subtotal": "Vörur samtals",
         "cart.total": "Samtals",
         "cart.checkout": "Ganga frá kaupum",
         "cart.drawerHintLabel": "Karfan opnast úr hausnum",
@@ -4562,7 +4592,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.stockIn": "Til á lager",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Áður",
         "ui.from": "Frá",
@@ -4908,7 +4938,7 @@
         "hours.hintLabel": "Bættu við verslun",
         "hours.hintHelp": "Nafn hennar, hvar hún er og hvenær er opið.",
         "pageTop.hintLabel": "Bættu við fyrirsögn",
-        "pageTop.hintHelp": "Hún er titill síðunnar, á bláum grunni.",
+        "pageTop.hintHelp": "Hún er titill síðunnar.",
         "collection.titleHintLabel": "Heiti flokksins",
         "collection.titleHintHelp": "Það kemur úr flokki eða safni síðunnar.",
         "collection.subcategories": "Undirflokkar",

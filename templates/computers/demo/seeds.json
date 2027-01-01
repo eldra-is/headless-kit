@@ -424,7 +424,7 @@
                   }
                 },
                 "picture": {
-                  "assetId": "demo-photo:speaker-orange"
+                  "assetId": "demo-photo:speakers-wood"
                 }
               }
             ]
@@ -489,7 +489,7 @@
                   }
                 },
                 "picture": {
-                  "assetId": "demo-photo:controller"
+                  "assetId": "demo-photo:webcam"
                 }
               },
               {
@@ -896,7 +896,7 @@
               }
             },
             "picture": {
-              "assetId": "demo-photo:controller"
+              "assetId": "demo-photo:webcam"
             },
             "allLabel": {
               "en-US": "All games",
@@ -906,13 +906,13 @@
               {
                 "en-US": {
                   "kind": "url",
-                  "url": "/categories/demo-controllers",
-                  "label": "Controllers"
+                  "url": "/categories/demo-web-cameras",
+                  "label": "Web cameras"
                 },
                 "is-IS": {
                   "kind": "url",
-                  "url": "/categories/demo-controllers",
-                  "label": "Stýripinnar"
+                  "url": "/categories/demo-web-cameras",
+                  "label": "Vefmyndavélar"
                 }
               },
               {
@@ -1060,6 +1060,18 @@
                   "kind": "url",
                   "url": "/categories/demo-usb",
                   "label": "USB"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-network",
+                  "label": "Network"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-network",
+                  "label": "Netsnúrur"
                 }
               }
             ]
@@ -1444,12 +1456,12 @@
               },
               {
                 "picture": {
-                  "assetId": "demo-photo:speaker-orange"
+                  "assetId": "demo-photo:speakers-wood"
                 }
               },
               {
                 "picture": {
-                  "assetId": "demo-photo:controller"
+                  "assetId": "demo-photo:webcam"
                 }
               }
             ]

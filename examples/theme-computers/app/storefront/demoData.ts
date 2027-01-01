@@ -33,7 +33,6 @@ export const DEMO_STORE = {
 
 const SIZES: Record<string, [number, number]> = {
   cable: [820, 470],
-  controller: [820, 333],
   graphics: [900, 574],
   'headphones-tan': [420, 290],
   headphones: [680, 760],
@@ -43,12 +42,13 @@ const SIZES: Record<string, [number, number]> = {
   laptop: [1000, 703],
   microphone: [324, 700],
   mouse: [640, 530],
+  'network-cable': [900, 781],
   phone: [539, 674],
   sound: [960, 614],
-  'speaker-dark': [900, 744],
-  'speaker-orange': [900, 865],
   'speaker-round': [290, 290],
+  'speakers-wood': [693, 528],
   study: [1800, 1079],
+  webcam: [480, 904],
   work: [1500, 850],
 };
 
@@ -222,14 +222,14 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     ]
   ),
   product(
-    'norrin-gp4',
-    'Norrin GP4 controller',
-    'controller',
-    'controllers',
+    'norrin-v4',
+    'Norrin V4 web camera',
+    'webcam',
+    'web-cameras',
     9990,
-    [option('Connection', 'Wireless'), option('Colour', 'Black')],
-    'Sits well in the hand and lasts 20 hours on one charge.',
-    SOUND_FACTS('Bluetooth or USB-C', '220 g')
+    [option('Connection', 'Wired'), option('Colour', 'Black')],
+    'A clear picture, also when the room is dark.',
+    SOUND_FACTS('USB-C', '220 g')
   ),
   product(
     'ternik-kt80',
@@ -285,23 +285,13 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
   ),
   product(
     'omur-s3',
-    'Ómur S3 speaker',
-    'speaker-orange',
+    'Ómur S3 speakers',
+    'speakers-wood',
     'speakers',
     24990,
-    [option('Connection', 'Bluetooth'), option('Colour', 'Red')],
-    'Plays in every direction, so it can stand in the middle of the table.',
-    SOUND_FACTS('Bluetooth 5.3', '540 g')
-  ),
-  product(
-    'omur-r2',
-    'Ómur R2 speaker',
-    'speaker-dark',
-    'speakers',
-    16990,
-    [option('Connection', 'Wi-Fi'), option('Colour', 'Black')],
-    'Put one in each room and play the same song in all of them.',
-    SOUND_FACTS('Wi-Fi 5', '420 g')
+    [option('Connection', 'Wired'), option('Colour', 'Oak')],
+    'Two speakers in wooden boxes, for the shelf or the desk.',
+    SOUND_FACTS('Speaker wire', '4.2 kg')
   ),
   product(
     'omur-v9',
@@ -323,6 +313,16 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     [option('Ends', 'USB-C to USB-A'), option('Length', '1 m')],
     'A cable for charging and for files.',
     SOUND_FACTS('USB-C to USB-A', '30 g')
+  ),
+  product(
+    'ternik-n5',
+    'Ternik N5 network cable',
+    'network-cable',
+    'network',
+    3490,
+    [option('Ends', 'RJ45'), option('Length', '5 m')],
+    'For a connection that holds when the whole home is online.',
+    SOUND_FACTS('RJ45 to RJ45', '180 g')
   ),
   product(
     'voldar-g12',
@@ -422,7 +422,7 @@ export const DEMO_CATEGORIES: readonly CategoryRow[] = [
   category('bags-and-charging', 'Bags and charging', 'laptops'),
   category('phones', 'Phones'),
   category('games', 'Games'),
-  category('controllers', 'Controllers', 'games'),
+  category('web-cameras', 'Web cameras', 'games'),
   category('keyboards-and-mice', 'Keyboards and mice', 'games'),
   category('sound', 'Sound'),
   category('speakers', 'Speakers', 'sound'),
@@ -432,6 +432,7 @@ export const DEMO_CATEGORIES: readonly CategoryRow[] = [
   category('graphics-cards', 'Graphics cards', 'parts'),
   category('cables', 'Cables'),
   category('usb', 'USB', 'cables'),
+  category('network', 'Network', 'cables'),
 ];
 
 export const RELATED_HANDLES = [
@@ -450,23 +451,23 @@ export const COLLECTION_PRODUCTS: Record<string, string[]> = {
     'ternik-ht70',
     'omur-s3',
     'lumvik-geisli-6',
-    'norrin-gp4',
+    'norrin-v4',
     'norrin-vari-14',
     'ternik-c10',
   ],
   offers: ['voldar-g12', 'skerva-blaer-13', 'omur-v9', 'ternik-mt5', 'omur-s1'],
-  sound: ['ternik-ht20', 'omur-r2', 'omur-v9', 'ternik-ht70', 'omur-s1', 'omur-s3'],
+  sound: ['ternik-ht20', 'omur-v9', 'ternik-ht70', 'omur-s1', 'omur-s3'],
   'goes-well-with': [
     'ternik-mt5',
     'ternik-kt80',
     'ternik-ht20',
-    'omur-r2',
+    'ternik-n5',
     'omur-v9',
-    'norrin-gp4',
+    'norrin-v4',
   ],
-  'home-office': ['norrin-vari-14', 'ternik-kt80', 'ternik-mt5', 'omur-r2', 'ternik-c10'],
+  'home-office': ['norrin-vari-14', 'ternik-kt80', 'ternik-mt5', 'ternik-n5', 'ternik-c10'],
   'laptops-for-school': ['skerva-blaer-13', 'norrin-vari-14', 'ternik-ht20', 'ternik-mt5'],
-  'better-sound': ['omur-s3', 'ternik-ht70', 'omur-r2', 'omur-v9'],
+  'better-sound': ['omur-s3', 'ternik-ht70', 'omur-s1', 'omur-v9'],
 };
 export const BEST_SELLER_HANDLES = COLLECTION_PRODUCTS['new-in']!;
 

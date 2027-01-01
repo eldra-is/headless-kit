@@ -316,7 +316,7 @@
               "picture": {
                 "assetId": "demo-photo:dunes",
                 "framing": {
-                  "x": 0.5,
+                  "x": 0.46,
                   "y": 0.3,
                   "zoom": 1
                 }
@@ -420,7 +420,7 @@
               "picture": {
                 "assetId": "demo-photo:dunes",
                 "framing": {
-                  "x": 0.5,
+                  "x": 0.46,
                   "y": 0.3,
                   "zoom": 1
                 }
@@ -504,7 +504,7 @@
             "image": {
               "assetId": "demo-photo:dunes",
               "framing": {
-                "x": 0.5,
+                "x": 0.46,
                 "y": 0.4,
                 "zoom": 1
               }
@@ -616,8 +616,8 @@
                 "picture": {
                   "assetId": "demo-photo:men",
                   "framing": {
-                    "x": 0.67,
-                    "y": 0.6,
+                    "x": 0.57,
+                    "y": 0.5,
                     "zoom": 1
                   }
                 }
@@ -636,22 +636,22 @@
             "image": {
               "assetId": "demo-photo:the-look",
               "framing": {
-                "x": 0.5,
-                "y": 0.6,
+                "x": 0.45,
+                "y": 0.5,
                 "zoom": 1
               }
             },
             "items": [
               {
-                "x": 44,
-                "y": 40
+                "x": 42,
+                "y": 24
               },
               {
-                "x": 44,
-                "y": 62
+                "x": 42,
+                "y": 50
               },
               {
-                "x": 46,
+                "x": 38,
                 "y": 86
               }
             ],
@@ -962,7 +962,7 @@
                 "picture": {
                   "assetId": "demo-photo:knit-coat",
                   "framing": {
-                    "x": 0.43,
+                    "x": 0.49,
                     "y": 0.5,
                     "zoom": 1
                   }
@@ -1519,7 +1519,7 @@
               "picture": {
                 "assetId": "demo-photo:dunes",
                 "framing": {
-                  "x": 0.5,
+                  "x": 0.46,
                   "y": 0.3,
                   "zoom": 1
                 }
@@ -1599,14 +1599,14 @@
                   "image": {
                     "assetId": "demo-photo:dunes",
                     "framing": {
-                      "x": 0.49,
+                      "x": 0.46,
                       "y": 0.5,
                       "zoom": 1
                     }
                   },
                   "alt": {
-                    "en-US": "A woman in a moss brown wool coat among lyme grass",
-                    "is-IS": "Kona í mosabrúnni ullarkápu í melgresi"
+                    "en-US": "A moss brown wool coat from the side, among lyme grass",
+                    "is-IS": "Mosabrún ullarkápa séð frá hlið í melgresi"
                   },
                   "products": []
                 },
@@ -1614,14 +1614,14 @@
                   "image": {
                     "assetId": "demo-photo:knit-coat",
                     "framing": {
-                      "x": 0.41,
+                      "x": 0.49,
                       "y": 0.5,
                       "zoom": 1
                     }
                   },
                   "alt": {
-                    "en-US": "A woman in a light brown knitted coat with a hood",
-                    "is-IS": "Kona í ljósbrúnni prjónakápu með hettu"
+                    "en-US": "A light brown knitted coat and white mittens",
+                    "is-IS": "Ljósbrún prjónakápa og hvítir vettlingar"
                   },
                   "products": []
                 }
@@ -1633,13 +1633,13 @@
                     "assetId": "demo-photo:waffle-knit",
                     "framing": {
                       "x": 0.5,
-                      "y": 0.45,
+                      "y": 0.4,
                       "zoom": 1
                     }
                   },
                   "alt": {
-                    "en-US": "A woman in a long grey sweater with her arms in front of her face",
-                    "is-IS": "Kona í síðri grárri peysu með handleggina fyrir andlitinu"
+                    "en-US": "A grey blue sweater in a waffle knit, up close",
+                    "is-IS": "Gráblá peysa í vöffluprjóni, séð af stuttu færi"
                   },
                   "products": []
                 }
@@ -1650,14 +1650,14 @@
                   "image": {
                     "assetId": "demo-photo:the-look",
                     "framing": {
-                      "x": 0.5,
-                      "y": 0.6,
+                      "x": 0.45,
+                      "y": 0.5,
                       "zoom": 1
                     }
                   },
                   "alt": {
-                    "en-US": "A woman in a diamond sweater, light shorts and high boots by a mountain lake",
-                    "is-IS": "Kona í tíglapeysu, ljósum stuttbuxum og háum stígvélum við fjallavatn"
+                    "en-US": "A diamond sweater, light shorts and high boots by a mountain lake",
+                    "is-IS": "Tíglapeysa, ljósar stuttbuxur og há stígvél við fjallavatn"
                   },
                   "products": []
                 },

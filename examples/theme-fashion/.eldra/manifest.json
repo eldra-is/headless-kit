@@ -774,7 +774,7 @@
         }
       ],
       "mock": {
-        "brandText": "Rökkva",
+        "brandText": "Your shop",
         "showNewsletter": true,
         "newsletterHeading": "",
         "formKey": "newsletter",
@@ -1391,7 +1391,7 @@
         }
       ],
       "mock": {
-        "brandText": "Rökkva",
+        "brandText": "Your shop",
         "menuItems": [
           {
             "link": {
@@ -1597,14 +1597,14 @@
       "mock": {
         "variant": "default",
         "processingTitle": "We're packing your order",
-        "processingText": "We send you a link as soon as it is on its way.",
+        "processingText": "",
         "shippedTitle": "On its way",
         "deliveredTitle": "Delivered on {date}",
-        "deliveredText": "Is something wrong with it? Write to us and we will put it right.",
+        "deliveredText": "Is something wrong with it? Write to us.",
         "delayedTitle": "Running a little late",
         "cancelledTitle": "This order was cancelled",
-        "returnLinkLabel": "Start a return",
-        "returnLinkHref": "/help#returns",
+        "returnLinkLabel": "About returns",
+        "returnLinkHref": "/help#skil",
         "shopAgainLinkLabel": "Shop again",
         "shopAgainLinkHref": "/products",
         "helpLinks": [
@@ -1615,7 +1615,7 @@
           },
           {
             "label": "Contact",
-            "href": "/shops",
+            "href": "/verslun",
             "icon": "mail"
           }
         ]
@@ -2339,19 +2339,7 @@
       ],
       "mock": {
         "address": "",
-        "hours": [
-          {
-            "days": "Weekdays",
-            "time": "10:00 - 18:00"
-          },
-          {
-            "days": "Saturdays",
-            "time": "11:00 - 16:00"
-          },
-          {
-            "days": "Sundays"
-          }
-        ]
+        "hours": []
       },
       "previewImage": ".eldra/previews/shop-info.png"
     },
@@ -2376,7 +2364,7 @@
         }
       ],
       "mock": {
-        "text": "Wool that stops the wind."
+        "text": "One sentence about the clothes of this season."
       },
       "previewImage": ".eldra/previews/statement.png"
     },
@@ -2808,7 +2796,10 @@
     "header": {
       "apiId": "navigation",
       "data": {
-        "brandText": "Rökkva",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "menuItems": [
           {
             "link": {
@@ -2849,7 +2840,10 @@
     "footer": {
       "apiId": "footer",
       "data": {
-        "brandText": "Rökkva",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "showNewsletter": true,
         "newsletterHeading": "",
         "formKey": "newsletter",
@@ -3037,34 +3031,7 @@
           "data": {
             "address": "",
             "mapLink": "",
-            "hours": [
-              {
-                "days": {
-                  "en-US": "Weekdays",
-                  "is-IS": "Virka daga"
-                },
-                "time": {
-                  "en-US": "11:00 - 18:00",
-                  "is-IS": "11:00 - 18:00"
-                }
-              },
-              {
-                "days": {
-                  "en-US": "Saturdays",
-                  "is-IS": "Laugardaga"
-                },
-                "time": {
-                  "en-US": "11:00 - 16:00",
-                  "is-IS": "11:00 - 16:00"
-                }
-              },
-              {
-                "days": {
-                  "en-US": "Sundays",
-                  "is-IS": "Sunnudaga"
-                }
-              }
-            ],
+            "hours": [],
             "phone": "",
             "email": ""
           },
@@ -3665,7 +3632,7 @@
         "form.loadFailed": "This form can't be shown right now.",
         "form.required": "{field} is required.",
         "form.requiredCheckbox": "Tick the box: {field}",
-        "form.invalidEmail": "The email address is not complete, for example jona{'@'}example.com",
+        "form.invalidEmail": "Enter a whole email address, for example jona{'@'}example.com",
         "form.invalidNumber": "Enter a number, like 12 or 3.5",
         "form.invalidUrl": "Enter a full web address, like https://example.com",
         "form.tooShort": "Use at least {min} characters.",
@@ -3756,6 +3723,7 @@
         "cart.shipping": "Delivery",
         "cart.shippingFree": "Free",
         "cart.shippingPending": "Choose in the next step",
+        "cart.subtotal": "Subtotal",
         "cart.total": "Total",
         "cart.checkout": "Check out",
         "cart.drawerHintLabel": "The cart drawer opens from the header",
@@ -3875,7 +3843,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.stockIn": "In stock",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Was",
         "ui.from": "From",
@@ -4190,7 +4158,7 @@
         "newsletter.heading": "New collections by email",
         "newsletter.email": "Email",
         "newsletter.send": "Sign me up",
-        "newsletter.invalidEmail": "The email address is not complete, for example jona{'@'}example.com.",
+        "newsletter.invalidEmail": "Enter a whole email address, for example jona{'@'}example.com.",
         "newsletter.failed": "That did not work. Try again in a moment.",
         "newsletter.sent": "Check your inbox to confirm.",
         "outfit.chooseSize": "Choose a size",
@@ -4274,7 +4242,7 @@
         "form.loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
         "form.required": "Fylltu út reitinn „{field}“.",
         "form.requiredCheckbox": "Hakaðu í reitinn: {field}",
-        "form.invalidEmail": "Netfangið vantar endinn, t.d. jona{'@'}daemi.is",
+        "form.invalidEmail": "Skrifaðu allt netfangið, til dæmis jona{'@'}daemi.is",
         "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
         "form.invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
         "form.tooShort": "Notaðu að minnsta kosti {min} stafi.",
@@ -4365,6 +4333,7 @@
         "cart.shipping": "Sending",
         "cart.shippingFree": "Frítt",
         "cart.shippingPending": "Veldu í næsta skrefi",
+        "cart.subtotal": "Vörur samtals",
         "cart.total": "Samtals",
         "cart.checkout": "Ganga frá kaupum",
         "cart.drawerHintLabel": "Karfan opnast úr hausnum",
@@ -4484,7 +4453,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.stockIn": "Til á lager",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Áður",
         "ui.from": "Frá",
@@ -4799,7 +4768,7 @@
         "newsletter.heading": "Nýjar línur, beint í póstinn",
         "newsletter.email": "Netfang",
         "newsletter.send": "Skrá mig",
-        "newsletter.invalidEmail": "Netfangið vantar endinn, til dæmis jona{'@'}daemi.is.",
+        "newsletter.invalidEmail": "Skrifaðu allt netfangið, til dæmis jona{'@'}daemi.is.",
         "newsletter.failed": "Þetta tókst ekki. Reyndu aftur eftir smástund.",
         "newsletter.sent": "Kíktu í pósthólfið til að staðfesta.",
         "outfit.chooseSize": "Veldu stærð",
