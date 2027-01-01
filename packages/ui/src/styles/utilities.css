@@ -4,7 +4,8 @@
 
 /* A coloured section (Section, or an app's own element with `data-section="primary|accent"`): its
    descendants' inversions. Keyed on the attribute alone, so an app's section needs no class of the
-   package's. A nearer element with another `data-section` (`none` on a light card) stops it; the
+   package's. A nearer element with another `data-section` (`none` on a light card) stops it, for all it
+   holds: a coloured panel of the same kind inside that card is not inverted again. The
    `:where` keeps the specificity the `group-data-*` form had. */
 @custom-variant section-primary (&:is([data-section='primary'] *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) *)));
 @custom-variant section-accent (&:is([data-section='accent'] *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) *)));
