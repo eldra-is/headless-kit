@@ -195,7 +195,8 @@ module.exports = [
     // opening a written-out price on the first click, to 34.06 kB;
     // the read behind lists of published pages (WS-2665), to 34.71 kB.
     // An article's structured data, and captions kept out of a text's positions (WS-2672), take it to 35.23 kB.
-    limit: '35.4 kB',
+    // A look's token values and the preview's switch of look (WS-2675): 35.4 kB and 2 bytes.
+    limit: '35.7 kB',
   },
   {
     name: '@eldrajs/theme-core — overlay runtime',
