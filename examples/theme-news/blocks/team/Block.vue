@@ -1,17 +1,21 @@
 <script setup lang="ts">
 /** The people of the newsroom, two in a row: a small picture or their initials, and how to reach them. */
 import { computed } from 'vue';
-import { Container, Section } from '@eldrajs/ui';
+import { Container, EditorPlaceholder, Section } from '@eldrajs/ui';
+import { useI18n } from 'vue-i18n';
 import { DEFAULT_IMAGE_FRAMING } from '@eldrajs/theme-vue';
 import MoreLink from '../../app/components/news/MoreLink.vue';
 import UiImage from '../../app/components/ui/UiImage.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { plainText } from '../../app/utils/plainText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'team'> }>();
 const { data, entryId } = useBlockData(props, 'team');
+const { t } = useI18n();
+const editing = useEditing();
 const headingId = `team-${useUiId()}`;
 
 const heading = computed(() => authorText(data.value.heading));
@@ -85,4 +89,5 @@ const people = computed(() =>
       </ul>
     </Container>
   </Section>
+  <EditorPlaceholder v-else-if="editing" :label="t('team.hint')" />
 </template>

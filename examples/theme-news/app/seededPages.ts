@@ -15,7 +15,7 @@ export const SEEDED_PAGE_SLUGS: readonly string[] = [
   'tips',
   'search',
   'privacy',
-  'school-starts-at-nine',
-  'benches-facing-the-sea',
-  'the-horse-that-goes-shopping',
+  'first-story',
+  'first-opinion',
+  'first-interview',
 ];

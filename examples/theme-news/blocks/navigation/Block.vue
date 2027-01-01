@@ -71,7 +71,7 @@ const TOOL =
           class="broad:order-none broad:basis-auto mid:block order-3 hidden flex-1 basis-full"
         >
           <ul class="flex flex-wrap gap-x-7.5 gap-y-1.5">
-            <li v-for="link in links" :key="link.href">
+            <li v-for="(link, nth) in links" :key="nth">
               <Link
                 :href="link.href"
                 :as="isInternalHref(link.href) ? EldraRouterLink : undefined"

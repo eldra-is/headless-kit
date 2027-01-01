@@ -46,8 +46,12 @@
     "invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
     "dateTooEarly": "Veldu {date} eða seinni dag.",
     "dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+    "invalidNumber": "Sláðu inn tölu.",
     "numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
     "numberTooLarge": "Sláðu inn {max} eða lægri tölu."
+  },
+  "team": {
+    "hint": "Bættu við fólkinu á ritstjórninni"
   },
   "quote": {
     "headingFor": "Tilvitnun frá {name}",

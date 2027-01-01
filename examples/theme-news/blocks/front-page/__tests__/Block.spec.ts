@@ -70,9 +70,9 @@ describe('the front page', () => {
     const wrapper = draw({}, { site: newSite });
     expect(headings(wrapper)).toEqual([
       'Steinsnar, news from town',
-      'School starts at nine this winter',
-      'Turn the benches to the sea',
-      'The horse follows her to the shop',
+      'Your first story',
+      'Your first opinion piece',
+      'Your first interview',
     ]);
     expect(wrapper.find('img').exists()).toBe(false);
     expect(await axe(wrapper.element.parentElement!)).toHaveNoViolations();

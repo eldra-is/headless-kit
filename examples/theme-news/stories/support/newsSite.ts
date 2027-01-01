@@ -1,5 +1,6 @@
 import type { EntryDoc } from '@eldrajs/theme-core';
 import type { PageFixture } from './pageBlocks';
+import { newData, newPage } from '../../app/newSite';
 import articles from './articles.json';
 
 const LOCALES = ['en-US', 'is-IS'];
@@ -74,9 +75,15 @@ export function newsSite(locale: string): EntryDoc[] {
 export function newSite(locale: string): EntryDoc[] {
   return fixtures
     .filter(({ page }) => page !== undefined && page.slug !== 'property-tax-in-three-steps')
-    .map((fixture) =>
-      samplePage({ ...fixture, blocks: fixture.blocks.map(withoutPicture) }, locale)
-    );
+    .map((fixture) => {
+      const { slug } = fixture.page!;
+      const { slug: newSlug, title } = newPage(slug, fixture.title);
+      const blocks = fixture.blocks.map(withoutPicture).map((block) => ({
+        ...block,
+        data: newData(slug, block.apiId, block.data),
+      }));
+      return samplePage({ ...fixture, page: { slug: newSlug }, title, blocks }, locale);
+    });
 }
 
 const withoutPicture = <T extends { data: Record<string, unknown> }>(block: T): T => {

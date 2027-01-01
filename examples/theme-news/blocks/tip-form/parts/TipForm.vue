@@ -7,6 +7,7 @@ import { computed, nextTick, ref, toRef } from 'vue';
 import { Button, FieldWrapper, Link } from '@eldrajs/ui';
 import {
   FieldCheckbox,
+  FieldDatePicker,
   FieldInput,
   FieldSelect,
   FieldTextarea,
@@ -18,6 +19,7 @@ import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
 import FormHoneypot from '../../../app/components/FormHoneypot.vue';
 import { useForms } from '../../../app/composables/useForms';
+import { useFormatLocale } from '../../../app/composables/useRegionalFormat';
 import { useFormSpam } from '../../../app/composables/useFormSpam';
 import { useUiId } from '../../../app/composables/useUiId';
 import type {
@@ -25,7 +27,8 @@ import type {
   StorefrontFormSubmitResult,
 } from '../../../app/storefront/formTypes';
 import { isInternalHref, safeHref } from '../../../app/utils/links';
-import { fieldInput, fieldMessages, fieldRules, fieldTodo, isBox } from '../fields';
+import { formDateMin } from '../../../app/utils/fieldRules';
+import { dateMessages, fieldInput, fieldMessages, fieldRules, fieldTodo, isBox } from '../fields';
 import TipErrors from './TipErrors.vue';
 import TipSent from './TipSent.vue';
 
@@ -39,8 +42,28 @@ const resolveLink = useEldraLink();
 const uid = useUiId();
 const idOf = (field: StorefrontFormField) => `tip-${uid}-${field.id}`;
 const fields = computed(() => definition.value?.fields ?? []);
+const formatLocale = useFormatLocale();
+const context = computed(() => ({ t, fields: fields.value, locale: formatLocale.value }));
+/** Each field with its checks and their words, made once: a new list is a new check of the field. */
+const checks = computed(
+  () =>
+    new Map(
+      fields.value.map((field) => [
+        field.id,
+        {
+          rules: fieldRules(field, context.value),
+          ruleMessages: fieldMessages(field, context.value),
+        },
+      ])
+    )
+);
 const initialValues = computed<FormValues>(() =>
-  Object.fromEntries(fields.value.map((field) => [field.id, isBox(field) ? false : '']))
+  Object.fromEntries(
+    fields.value.map((field) => [
+      field.id,
+      isBox(field) ? false : field.type === 'date' ? null : '',
+    ])
+  )
 );
 const privacyHref = computed(() => resolveLink(props.privacyLink)?.href ?? null);
 
@@ -130,7 +153,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
     @submit="onSubmit"
     @invalid="onInvalid"
   >
-    <template #default="{ errors }">
+    <template #default="{ errors, values }">
       <TipErrors
         v-if="attempted && (failures.length > 0 || todos(errors).length > 0)"
         ref="summary"
@@ -142,8 +165,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
           v-if="isBox(field)"
           :id="idOf(field)"
           :name="field.id"
-          :rules="fieldRules(field)"
-          :rule-messages="fieldMessages(field, t)"
+          v-bind="checks.get(field.id)"
           validate-on-value-update
           size="lg"
           class="min-h-11 items-center"
@@ -167,8 +189,7 @@ async function onSubmit(typed: FormValues): Promise<void> {
           <FieldTextarea
             v-if="field.type === 'textarea'"
             :name="field.id"
-            :rules="fieldRules(field)"
-            :rule-messages="fieldMessages(field, t)"
+            v-bind="checks.get(field.id)"
             validate-on-value-update
             min-height="10.625rem"
             :classes="{ control: 'px-4 py-3' }"
@@ -176,17 +197,23 @@ async function onSubmit(typed: FormValues): Promise<void> {
           <FieldSelect
             v-else-if="field.type === 'select'"
             :name="field.id"
-            :rules="fieldRules(field)"
-            :rule-messages="fieldMessages(field, t)"
+            v-bind="checks.get(field.id)"
             :options="field.options ?? []"
             validate-on-value-update
           />
+          <FieldDatePicker
+            v-else-if="field.type === 'date'"
+            :name="field.id"
+            v-bind="checks.get(field.id)"
+            :messages="dateMessages(field, values, context)"
+            :min="formDateMin(field.validation, values)"
+            value-format="iso"
+            :clearable="!field.required"
+          />
           <FieldInput
             v-else
-            v-bind="fieldInput(field)"
+            v-bind="{ ...fieldInput(field), ...checks.get(field.id) }"
             :name="field.id"
-            :rules="fieldRules(field)"
-            :rule-messages="fieldMessages(field, t)"
             validate-on-value-update
             :classes="{ control: 'px-4' }"
           />

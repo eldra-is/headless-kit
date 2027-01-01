@@ -37,9 +37,11 @@ const ways = computed(() =>
         {{ heading }}
       </h1>
       <div
-        class="bg-surface mid:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] mid:items-end mid:gap-x-18 mid:px-14 mid:py-13 grid grid-cols-1 gap-7 rounded-lg px-6 py-7.5"
+        v-if="ways.length > 0 || text || button"
+        class="bg-surface mid:items-end mid:gap-x-18 mid:px-14 mid:py-13 grid grid-cols-1 gap-7 rounded-lg px-6 py-7.5"
+        :class="ways.length > 0 && 'mid:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'"
       >
-        <div>
+        <div v-if="ways.length > 0">
           <h2 v-if="label" class="type-tile mb-2.5 leading-normal!">{{ label }}</h2>
           <p
             v-for="way in ways"

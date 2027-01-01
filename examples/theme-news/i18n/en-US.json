@@ -46,8 +46,12 @@
     "invalidDate": "Enter a date, like {date}",
     "dateTooEarly": "Choose {date} or a later day.",
     "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "invalidNumber": "Enter a number.",
     "numberTooSmall": "Enter {min} or more.",
     "numberTooLarge": "Enter {max} or less."
+  },
+  "team": {
+    "hint": "Add the people of the newsroom"
   },
   "quote": {
     "headingFor": "Quote from {name}",

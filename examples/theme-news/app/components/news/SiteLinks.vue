@@ -11,7 +11,7 @@ const languages = useOtherLanguages();
 </script>
 
 <template>
-  <li v-for="link in links" :key="link.href">
+  <li v-for="(link, nth) in links" :key="nth">
     <Link
       :href="link.href"
       :as="isInternalHref(link.href) ? EldraRouterLink : undefined"

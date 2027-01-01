@@ -32,7 +32,7 @@ const onClick = (event: MouseEvent): void => {
       :style="rows"
       class="mid:grid-flow-col mid:grid-cols-2 mid:grid-rows-[repeat(var(--rows),auto)] mid:gap-x-10 mid:gap-y-1 grid min-w-0 grid-cols-1"
     >
-      <li v-for="link in large" :key="link.href" class="min-w-0">
+      <li v-for="(link, nth) in large" :key="nth" class="min-w-0">
         <Link
           :href="link.href"
           :as="isInternalHref(link.href) ? EldraRouterLink : undefined"

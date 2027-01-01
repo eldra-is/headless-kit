@@ -7,6 +7,7 @@ import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { demoFormDefinition } from '../../../app/storefront/demoForms';
 import type {
+  StorefrontFormField,
   StorefrontForms,
   StorefrontFormSubmitResult,
 } from '../../../app/storefront/formTypes';
@@ -25,12 +26,13 @@ afterEach(() => open.splice(0).forEach((wrapper) => wrapper.unmount()));
 
 function draw(
   submit: StorefrontForms['submit'] = async () => ({ ok: true, pending: false }),
-  turnstileSiteKey: string | null = null
+  turnstileSiteKey: string | null = null,
+  fields: StorefrontFormField[] = demoFormDefinition('tip', 'en-US', '')!.fields
 ) {
   const options = mountOptions({ entry: { id: 'tips', data: { ...mock, ...preview } } });
   options.global.provide[FORMS_KEY] = {
     definition: () => ({
-      data: ref({ ...demoFormDefinition('tip', 'en-US', '')!, turnstileSiteKey }),
+      data: ref({ ...demoFormDefinition('tip', 'en-US', '')!, fields, turnstileSiteKey }),
       pending: ref(false),
       error: ref(null),
       refresh: async () => {},
@@ -48,6 +50,16 @@ async function send(wrapper: VueWrapper) {
   await flushPromises();
 }
 const field = (wrapper: VueWrapper, name: string) => wrapper.get(`[name="${name}"]`);
+/** Types an answer: a day as an English page takes it. */
+async function type(wrapper: VueWrapper, name: string, text: string) {
+  const picker = wrapper
+    .findAllComponents({ name: 'DatePicker' })
+    .find((candidate) => candidate.props('name') === name);
+  const input = picker?.get('input[type="text"]') ?? field(wrapper, name);
+  await input.setValue(text);
+  await input.trigger('blur');
+  await flushPromises();
+}
 const focused = () => document.activeElement as HTMLElement;
 
 describe('a tip that is not ready', () => {
@@ -92,6 +104,55 @@ describe('a tip that is not ready', () => {
       .map((label) => label.text().replace(/\s+/g, ' '));
     expect(labels[0]).toBe('What is happening?');
     expect(labels.filter((label) => label.includes('(optional)'))).toHaveLength(3);
+  });
+});
+
+describe('a date and a number the newsroom asks for', () => {
+  const asked = [
+    {
+      id: 'from',
+      type: 'date',
+      required: true,
+      label: 'From',
+      validation: { earliest: '2027-02-01' },
+    },
+    { id: 'to', type: 'date', required: false, label: 'To', validation: { onOrAfter: 'from' } },
+    {
+      id: 'boats',
+      type: 'number',
+      required: false,
+      label: 'Boats',
+      validation: { min: 1, max: 9 },
+    },
+  ] as const satisfies readonly StorefrontFormField[];
+
+  it.each([
+    ['01/31/2027', '', '', /Choose February 1, 2027 or a later day/],
+    ['02/03/2027', '02/02/2027', '', /same day as in “From” or a later one/],
+    ['soon', '', '', /Enter a date, like 12\/24\/2027/],
+    ['02/03/2027', '', 'two', /Enter a number/],
+    ['02/03/2027', '', '10', /Enter 9 or less/],
+  ])('refuses "%s", "%s" and "%s"', async (from, to, boats, text) => {
+    const submit = vi.fn<StorefrontForms['submit']>();
+    const wrapper = draw(submit, null, [...asked]);
+    await type(wrapper, 'from', from);
+    await type(wrapper, 'to', to);
+    await type(wrapper, 'boats', boats);
+    await send(wrapper);
+    expect(wrapper.text()).toMatch(text);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('sends the days as the platform reads them', async () => {
+    const submit = vi.fn<StorefrontForms['submit']>(async () => ({ ok: true, pending: false }));
+    const wrapper = draw(submit, null, [...asked]);
+    await type(wrapper, 'from', '02/03/2027');
+    await type(wrapper, 'to', '02/03/2027');
+    await type(wrapper, 'boats', '2,5');
+    await send(wrapper);
+    expect(submit).toHaveBeenCalledWith('tip', {
+      values: { from: '2027-02-03', to: '2027-02-03', boats: '2,5' },
+    });
   });
 });
 
