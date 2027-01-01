@@ -76,8 +76,6 @@ export { DEMO_CART_LINES, DEMO_COMMERCE, DEMO_STORE_AMOUNTS } from './demoData';
  * Money is major units throughout — see `types.ts`.
  */
 
-const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, flatShipping: FLAT_SHIPPING } = DEMO_STORE;
-
 // ---------------------------------------------------------------------------------------------
 // Catalogue
 // ---------------------------------------------------------------------------------------------
@@ -579,20 +577,36 @@ function demoWishlistAccount(account: StorefrontAccount): WishlistAccount {
   };
 }
 
+/** The demo store's one gift card, for a story or a test that pays with it. */
+export const DEMO_GIFT_CARD = { code: 'GC-DEMO1-00X9K', last4: '0X9K', balance: 50 };
+
 function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
   let lines: StorefrontCartLine[] = seedLines.map((line) => ({ ...line }));
   let discount: { code: string; amount: number } | null = null;
+  let giftCard = false;
   let nextLineId = lines.length + 1;
   let cartId: string | null = 'demo-cart';
   const checkoutUrl = ref<string | null>(null);
 
   function computeTotals(): StorefrontCartTotals {
     const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.lineTotal, 0));
-    const shipping =
-      subtotal === 0 ? null : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING;
-    const discountAmount = discount?.amount ?? 0;
-    const total = roundMoney(Math.max(0, subtotal - discountAmount + (shipping ?? 0)));
-    return { subtotal, discount, shipping, tax: null, total };
+    const total = roundMoney(Math.max(0, subtotal - (discount?.amount ?? 0)));
+    const paid = Math.min(DEMO_GIFT_CARD.balance, total);
+    // A cart never knows what delivery costs: that is the checkout's to say.
+    return {
+      subtotal,
+      discount,
+      shipping: null,
+      tax: null,
+      total,
+      codes: [
+        ...(discount ? [{ id: discount.code, kind: 'discount' as const, ...discount }] : []),
+        ...(giftCard
+          ? [{ id: 'gift-card', kind: 'giftCard' as const, code: DEMO_GIFT_CARD.last4, amount: paid }]
+          : []),
+      ],
+      ...(giftCard ? { amountDue: roundMoney(total - paid) } : {}),
+    };
   }
 
   function snapshot(): CartSnapshot {
@@ -648,13 +662,18 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       return snapshot();
     },
     async applyDiscount(code) {
+      if (code === DEMO_GIFT_CARD.code) {
+        giftCard = true;
+        return { ack: { ok: true }, snapshot: snapshot() };
+      }
       if (code !== 'WINTER15') return { ack: { ok: false, reason: 'invalid' } };
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
       discount = { code, amount: roundMoney(subtotal * 0.1) };
       return { ack: { ok: true }, snapshot: snapshot() };
     },
-    async removeDiscount() {
-      discount = null;
+    async removeDiscount(id) {
+      if (id === 'gift-card') giftCard = false;
+      else discount = null;
       return snapshot();
     },
     checkoutUrl,
@@ -665,6 +684,7 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       if (id === null) {
         lines = [];
         discount = null;
+        giftCard = false;
       }
     },
   };

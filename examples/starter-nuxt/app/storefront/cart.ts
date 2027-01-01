@@ -68,8 +68,10 @@ export interface CartStore {
   setQuantity(lineId: string, quantity: number): Promise<StorefrontFailure | null>;
   remove(lineId: string): Promise<StorefrontFailure | null>;
   undoRemove(): Promise<StorefrontFailure | null>;
+  /** Puts a discount code or a gift card on the cart, after those it has. */
   applyDiscount(code: string): Promise<StorefrontAck>;
-  removeDiscount(code: string): Promise<StorefrontFailure | null>;
+  /** Takes one off: the `id` of an entry of the totals' `codes`, else the discount's `code`. */
+  removeDiscount(id: string): Promise<StorefrontFailure | null>;
   /** The cart's currency, or `undefined` before there is a cart. */
   currency: Ref<string | undefined>;
   /** Lines with no price in the cart's currency. While there are any, `checkoutUrl` is `null`. */
@@ -172,7 +174,7 @@ export interface CartOps {
   setQuantity(lineId: string, quantity: number): Promise<CartSnapshot>;
   remove(lineId: string): Promise<CartSnapshot>;
   applyDiscount(code: string): Promise<{ ack: StorefrontAck; snapshot?: CartSnapshot }>;
-  removeDiscount(): Promise<CartSnapshot>;
+  removeDiscount(id: string): Promise<CartSnapshot>;
   /** Reprices the cart in `code`. Absent: the backend cannot change a cart's currency. */
   setCurrency?(code: string): Promise<CartSnapshot>;
   /** Reactive so a cart id assigned after the first `add()` updates the link immediately. */
@@ -528,9 +530,7 @@ export function createCartStore(ops: CartOps): CartStore {
         },
         () => ({ ok: false, reason: 'failed' }) as StorefrontAck
       ),
-    // `code` identifies which applied-discount chip the caller removed; a cart only ever carries
-    // one discount today, so `ops.removeDiscount()` itself needs no argument.
-    removeDiscount: (_code) => run(() => ops.removeDiscount()),
+    removeDiscount: (id) => run(() => ops.removeDiscount(id)),
     currency,
     notSold,
     setCurrency: moveCurrency,

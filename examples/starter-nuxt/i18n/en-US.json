@@ -501,7 +501,7 @@
     "added": "Added to cart",
     "awayFromFree": "You're {amount} away from free shipping",
     "freeUnlocked": "Free shipping unlocked",
-    "discountCode": "Discount code",
+    "discountCode": "Discount code or gift card",
     "discountPlaceholder": "Enter code",
     "apply": "Apply",
     "applied": "Applied:",
@@ -530,7 +530,21 @@
     "leftOutUnavailable": "No longer for sale: {items}.",
     "leftOutStock": "Not enough in stock: {items}.",
     "leftOutCurrency": "Not sold in this cart's currency: {items}.",
-    "leftOutOther": "Could not be added: {items}."
+    "leftOutOther": "Could not be added: {items}.",
+    "removeGiftCard": "Remove gift card ending in {last4}",
+    "giftCard": "Gift card ending in {last4}",
+    "amountDue": "Left to pay",
+    "codeChangesNothing": "{code} changes nothing on this order.",
+    "codeErrors": {
+      "CART_GIFT_CARD_EXHAUSTED": "This gift card has no balance left.",
+      "CART_GIFT_CARD_ALREADY_APPLIED": "This gift card is already in your cart. Its balance has been updated.",
+      "CART_GIFT_CARD_UNAVAILABLE": "We couldn't check the gift card just now. Try again in a moment.",
+      "CART_DISCOUNT_EXHAUSTED": "This discount code has been used up.",
+      "CART_DISCOUNT_ALREADY_APPLIED": "This discount code is already in your cart.",
+      "CART_DISCOUNT_NOT_COMBINABLE": "This code can't be combined with {code}. Remove {code} first to use it.",
+      "CART_DISCOUNT_CODES_LIMIT_REACHED": "You can use up to {limit} discount codes on one order.",
+      "CART_DISCOUNT_TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again."
+    }
   },
   "wishlist": {
     "saved": "Saved to wishlist",

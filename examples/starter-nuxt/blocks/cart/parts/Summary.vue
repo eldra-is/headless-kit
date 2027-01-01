@@ -4,10 +4,12 @@
  * icons (spec `02-blocks.md` "Cart" → Layout, "Summary"). An `<aside>` labelled by its own `h2`,
  * sticky beside the items from 64rem of container width.
  *
- * **Discount states.** Applied is a `role="status"` line — a check icon, "Applied:" and a removable
- * `Chip` whose remove button is renamed through the package's own `messages.removeTag` so it reads
- * "Remove discount code WINTER15" rather than the generic "Remove WINTER15" — plus a
- * "Discount (WINTER15) −$21.00" row in `success` among the totals. A refused code marks the `Input`
+ * **Codes.** One field takes a discount code or a gift card; the platform says which it is. What is on
+ * the cart is a `role="status"` line: a check icon, "Applied:" and a removable `Chip` each, whose
+ * remove button says what it removes ("Remove discount code WINTER15"). Each discount code has a row
+ * of its own among the totals, and each gift card one under the total, before what is left to pay. The
+ * field stays, since a cart holds several; a platform that holds one discount code only (no
+ * `totals.codes`) hides it while one is applied. A refused code marks the `Input`
  * invalid — but only when the backend actually refused the *code*; a request that failed or a
  * backend with no discount support gets its own message and leaves the field alone (see
  * `DiscountRefusal`). Either way it is a `role="alert"` linked by `aria-describedby`: the error is the block's
@@ -27,15 +29,8 @@
  * open in a new tab. With no checkout URL from the store there is nothing to link to, and a button
  * that goes nowhere is worse than none, so the row renders nothing at all until the store has one.
  */
-import { computed, inject, ref } from 'vue';
-import {
-  Button,
-  Chip,
-  FieldWrapper,
-  MESSAGES_KEY,
-  Price,
-  provideEldraUiMessages,
-} from '@eldrajs/ui';
+import { computed, ref } from 'vue';
+import { Button, Chip, FieldWrapper, Price } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import { useStorefrontFeedback } from '../../../app/composables/useStorefrontFeedback';
@@ -44,6 +39,7 @@ import { useUiId } from '../../../app/composables/useUiId';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import { useMoney } from '../../../app/storefront/money';
 import CheckoutButton from './CheckoutButton.vue';
+import type { StorefrontAck, StorefrontCartCode } from '../../../app/storefront/types';
 import type { ThemeIconName } from '../../../app/icons';
 
 const props = withDefaults(
@@ -63,25 +59,33 @@ const money = useMoney();
 const cart = useStorefront().cart;
 const feedback = useStorefrontFeedback();
 
-/**
- * `Chip` names its remove button from `messages.removeTag` ("Remove WINTER15") and takes no
- * `messages` prop of its own, so the spec's "Remove discount code WINTER15" is set by providing the
- * overridden message to this subtree — the inherited set spread back in first, so the rest of the
- * package's strings stay whatever the app (and its content locale) provided. The label the chip
- * passes in *is* the code, and `t` reads the active locale on every call, so one static provide
- * covers every code and every locale.
- */
-const inheritedUiMessages = inject(MESSAGES_KEY, undefined);
-provideEldraUiMessages({
-  ...inheritedUiMessages,
-  removeTag: (label: string) => t('cart.removeCode', { code: label }),
-});
-
 const uid = useUiId();
 const errorId = `cart-discount-error-${uid}`;
 
 const totals = computed(() => cart.totals.value);
 const discount = computed(() => totals.value?.discount ?? null);
+const codes = computed((): StorefrontCartCode[] => {
+  if (totals.value?.codes) return totals.value.codes;
+  const only = discount.value;
+  return only === null ? [] : [{ id: only.code, kind: 'discount', ...only }];
+});
+const discountCodes = computed(() => codes.value.filter((code) => code.kind === 'discount'));
+const giftCards = computed(() => codes.value.filter((code) => code.kind === 'giftCard'));
+const showEntry = computed(() => totals.value?.codes !== undefined || codes.value.length === 0);
+
+const codeName = (code: StorefrontCartCode): string =>
+  code.kind === 'giftCard' ? t('cart.giftCard', { last4: code.code }) : code.code;
+const removeName = (code: StorefrontCartCode): string =>
+  code.kind === 'giftCard'
+    ? t('cart.removeGiftCard', { last4: code.code })
+    : t('cart.removeCode', { code: code.code });
+
+/** One row per code that takes something off. */
+const discountRows = computed(() =>
+  discountCodes.value
+    .filter((code) => code.amount > 0)
+    .map((code) => ({ label: t('cart.discount', { code: code.code }), amount: code.amount }))
+);
 
 const applying = ref(false);
 /** A new, empty entry after a code is applied: the form is re-keyed. */
@@ -98,21 +102,50 @@ const round = ref(0);
  */
 type DiscountRefusal =
   | { reason: 'invalid'; code: string }
+  | { reason: 'refused'; message: string }
   | { reason: 'failed' | 'unsupported' | 'customerPrices' };
 
 const refusal = ref<DiscountRefusal | null>(null);
 /** A refused code, on the field (the `Form`'s `apiErrors`), so the field reads invalid. */
 const codeRefusal = computed((): Record<string, string> =>
-  refusal.value?.reason === 'invalid' ? { discountCode: refusalMessage.value } : {}
+  refusal.value?.reason === 'invalid' || refusal.value?.reason === 'refused'
+    ? { discountCode: refusalMessage.value }
+    : {}
 );
 
 const refusalMessage = computed(() => {
   const current = refusal.value;
   if (current === null) return '';
+  if (current.reason === 'refused') return current.message;
   if (current.reason === 'invalid') return t('cart.invalidCode', { code: current.code });
   if (current.reason === 'customerPrices') return t('cart.codeNotWithYourPrices');
   return current.reason === 'unsupported' ? t('cart.applyUnsupported') : t('cart.applyFailed');
 });
+
+/** The sentence for a refusal the platform names (`errorId`), or `null` for one without its own. */
+function refusedWith(ack: StorefrontAck): string | null {
+  const values = { code: ack.blockingCode ?? '', limit: ack.limit ?? 6 };
+  switch (ack.errorId) {
+    case 'CART_GIFT_CARD_EXHAUSTED':
+      return t('cart.codeErrors.CART_GIFT_CARD_EXHAUSTED');
+    case 'CART_GIFT_CARD_ALREADY_APPLIED':
+      return t('cart.codeErrors.CART_GIFT_CARD_ALREADY_APPLIED');
+    case 'CART_GIFT_CARD_UNAVAILABLE':
+      return t('cart.codeErrors.CART_GIFT_CARD_UNAVAILABLE');
+    case 'CART_DISCOUNT_EXHAUSTED':
+      return t('cart.codeErrors.CART_DISCOUNT_EXHAUSTED');
+    case 'CART_DISCOUNT_ALREADY_APPLIED':
+      return t('cart.codeErrors.CART_DISCOUNT_ALREADY_APPLIED');
+    case 'CART_DISCOUNT_NOT_COMBINABLE':
+      return values.code === '' ? null : t('cart.codeErrors.CART_DISCOUNT_NOT_COMBINABLE', values);
+    case 'CART_DISCOUNT_CODES_LIMIT_REACHED':
+      return t('cart.codeErrors.CART_DISCOUNT_CODES_LIMIT_REACHED', values);
+    case 'CART_DISCOUNT_TOO_MANY_ATTEMPTS':
+      return t('cart.codeErrors.CART_DISCOUNT_TOO_MANY_ATTEMPTS');
+    default:
+      return null;
+  }
+}
 
 async function onApply(values: FormValues): Promise<void> {
   if (applying.value) return;
@@ -123,9 +156,12 @@ async function onApply(values: FormValues): Promise<void> {
   applying.value = true;
   try {
     const ack = await cart.applyDiscount(entered);
+    const refused = refusedWith(ack);
     if (ack.ok) {
       round.value += 1;
       refusal.value = null;
+    } else if (refused !== null) {
+      refusal.value = { reason: 'refused', message: refused };
     } else if (
       ack.reason === 'unsupported' ||
       ack.reason === 'failed' ||
@@ -141,17 +177,11 @@ async function onApply(values: FormValues): Promise<void> {
 }
 
 /**
- * Taking an applied code back off is a cart mutation like any other, and the chip's remove button
- * has no field to annotate a refusal next to: the inline `refusal` row above belongs to the entry
- * form, which is not even mounted while a code is applied (it is this chip's `v-else`). So a
- * refused removal is reported the way every other cart mutation's is, under its own toast id so it
- * never replaces a line-level message.
+ * A refused removal is reported the way every other cart mutation's is, under its own toast id so it
+ * never replaces a line-level message: the inline `refusal` is about what was typed in the field.
  */
-async function onRemoveCode(): Promise<void> {
-  const applied = discount.value?.code;
-  // Only the chip raises this, and the chip only exists while a code is applied.
-  if (applied === undefined) return;
-  const failure = await cart.removeDiscount(applied);
+async function onRemoveCode(id: string): Promise<void> {
+  const failure = await cart.removeDiscount(id);
   if (failure !== null) feedback.report(failure, { id: 'cart-discount' });
 }
 
@@ -181,7 +211,7 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
 
     <template v-if="props.showDiscount">
       <div
-        v-if="discount"
+        v-if="codes.length > 0"
         role="status"
         class="text-body-sm flex flex-wrap items-center gap-x-2 gap-y-2"
       >
@@ -189,11 +219,25 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
           <EldraIcon name="circle-check" size="sm" class="shrink-0" />
           {{ t('cart.applied') }}
         </span>
-        <Chip size="sm" removable :label="discount.code" @remove="() => void onRemoveCode()" />
+        <Chip
+          v-for="code in codes"
+          :key="code.id"
+          size="sm"
+          removable
+          :label="codeName(code)"
+          :messages="{ removeTag: () => removeName(code) }"
+          @remove="() => void onRemoveCode(code.id)"
+        />
+        <span
+          v-for="code in codes.filter((one) => one.amount === 0)"
+          :key="`nothing-${code.id}`"
+          class="text-muted basis-full"
+          >{{ t('cart.codeChangesNothing', { code: codeName(code) }) }}</span
+        >
       </div>
 
       <Form
-        v-else
+        v-if="showEntry"
         :key="round"
         layout="inline"
         :aria-label="t('cart.discountCode')"
@@ -234,11 +278,11 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
           <Price :amount="money.minor(totals.subtotal)" size="sm" class="inline" />
         </dd>
       </div>
-      <div v-if="discount" :class="ROW_CLASS">
-        <dt :class="LABEL_CLASS">{{ t('cart.discount', { code: discount.code }) }}</dt>
+      <div v-for="row in discountRows" :key="row.label" :class="ROW_CLASS">
+        <dt :class="LABEL_CLASS">{{ row.label }}</dt>
         <dd :class="VALUE_CLASS">
           <Price
-            :amount="money.minor(-discount.amount)"
+            :amount="money.minor(-row.amount)"
             size="sm"
             class="inline"
             :classes="{ current: 'text-success' }"
@@ -259,6 +303,25 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
           <Price :amount="money.minor(totals.total)" class="inline" />
         </dd>
       </div>
+      <template v-if="giftCards.length > 0 && totals.amountDue !== undefined">
+        <div v-for="card in giftCards" :key="card.id" :class="ROW_CLASS">
+          <dt :class="LABEL_CLASS">{{ codeName(card) }}</dt>
+          <dd :class="VALUE_CLASS">
+            <Price
+              :amount="money.minor(-card.amount)"
+              size="sm"
+              class="inline"
+              :classes="{ current: 'text-success' }"
+            />
+          </dd>
+        </div>
+        <div class="text-text flex items-baseline justify-between gap-4 text-base font-semibold">
+          <dt>{{ t('cart.amountDue') }}</dt>
+          <dd class="tabular-nums">
+            <Price :amount="money.minor(totals.amountDue)" class="inline" />
+          </dd>
+        </div>
+      </template>
     </dl>
     <p v-if="cart.notSold.value.length > 0" class="text-muted text-body-sm" data-eldra-not-included>
       {{

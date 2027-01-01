@@ -501,7 +501,7 @@
     "added": "Sett í körfu",
     "awayFromFree": "Þú ert {amount} frá fríri sendingu",
     "freeUnlocked": "Frí sending tryggð",
-    "discountCode": "Afsláttarkóði",
+    "discountCode": "Afsláttarkóði eða gjafakort",
     "discountPlaceholder": "Sláðu inn kóða",
     "apply": "Virkja",
     "applied": "Virkjað:",
@@ -530,7 +530,21 @@
     "leftOutUnavailable": "Ekki lengur til sölu: {items}.",
     "leftOutStock": "Ekki nóg til á lager: {items}.",
     "leftOutCurrency": "Ekki til sölu í gjaldmiðli körfunnar: {items}.",
-    "leftOutOther": "Ekki hægt að bæta við: {items}."
+    "leftOutOther": "Ekki hægt að bæta við: {items}.",
+    "removeGiftCard": "Fjarlægja gjafakort sem endar á {last4}",
+    "giftCard": "Gjafakort sem endar á {last4}",
+    "amountDue": "Eftir að greiða",
+    "codeChangesNothing": "{code} breytir engu í þessari körfu.",
+    "codeErrors": {
+      "CART_GIFT_CARD_EXHAUSTED": "Engin inneign er eftir á þessu gjafakorti.",
+      "CART_GIFT_CARD_ALREADY_APPLIED": "Þetta gjafakort er þegar í körfunni. Inneignin á því hefur verið uppfærð.",
+      "CART_GIFT_CARD_UNAVAILABLE": "Ekki tókst að athuga gjafakortið í augnablikinu. Reyndu aftur eftir smástund.",
+      "CART_DISCOUNT_EXHAUSTED": "Þessi afsláttarkóði hefur þegar verið fullnýttur.",
+      "CART_DISCOUNT_ALREADY_APPLIED": "Þessi afsláttarkóði er þegar í körfunni.",
+      "CART_DISCOUNT_NOT_COMBINABLE": "Ekki er hægt að nota þennan kóða með {code}. Fjarlægðu {code} fyrst til að nota þennan.",
+      "CART_DISCOUNT_CODES_LIMIT_REACHED": "Þú getur notað allt að {limit} afsláttarkóða á einni pöntun.",
+      "CART_DISCOUNT_TOO_MANY_ATTEMPTS": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur."
+    }
   },
   "wishlist": {
     "saved": "Vistað á óskalista",

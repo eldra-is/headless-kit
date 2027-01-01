@@ -47,6 +47,7 @@ import type { VolatileRefreshEntry } from './refresh';
 import type {
   CatalogFacets,
   StorefrontAck,
+  StorefrontCartCode,
   StorefrontCartLine,
   StorefrontCartTotals,
   StorefrontCatalog,
@@ -386,6 +387,11 @@ interface RawCart {
   items?: RawCartItem[] | null;
   totals: RawCartTotals;
   discountCode?: string;
+  /** Contract 6.9.0, in the order added. */
+  discountCodes?: Array<{ code: string; amount: number }> | null;
+  /** Contract 6.8.0, in the order added, with `amountDue` for the cart. */
+  giftCards?: Array<{ entryId: string; last4: string; applied: number }> | null;
+  amountDue?: number;
   /** Contract 6.60.0; absent from every cart no paid order left lines in. */
   keptAfterOrder?: { at: string };
 }
@@ -776,6 +782,32 @@ function mapCartLine(raw: RawCartItem): StorefrontCartLine {
   };
 }
 
+/** Before a gift card's entry id in a code's `id`, so that it is never taken for a discount code. */
+const GIFT_CARD_ID = 'gift-card:';
+
+function mapCartCodes(raw: RawCart): Pick<StorefrontCartTotals, 'codes' | 'amountDue'> {
+  if (!Array.isArray(raw.discountCodes) && !Array.isArray(raw.giftCards)) return {};
+  const giftCards = raw.giftCards ?? [];
+  return {
+    codes: [
+      ...(raw.discountCodes ?? []).map(
+        ({ code, amount }): StorefrontCartCode => ({ id: code, kind: 'discount', code, amount })
+      ),
+      ...giftCards.map(
+        ({ entryId, last4, applied }): StorefrontCartCode => ({
+          id: `${GIFT_CARD_ID}${entryId}`,
+          kind: 'giftCard',
+          code: last4,
+          amount: applied,
+        })
+      ),
+    ],
+    ...(giftCards.length > 0 && typeof raw.amountDue === 'number'
+      ? { amountDue: raw.amountDue }
+      : {}),
+  };
+}
+
 function mapCartTotals(raw: RawCartTotals, discountCode: string | undefined): StorefrontCartTotals {
   return {
     subtotal: raw.subtotal,
@@ -790,7 +822,7 @@ function mapCartTotals(raw: RawCartTotals, discountCode: string | undefined): St
 function mapCart(raw: RawCart): CartSnapshot {
   return {
     lines: (raw.items ?? []).map(mapCartLine),
-    totals: mapCartTotals(raw.totals, raw.discountCode),
+    totals: { ...mapCartTotals(raw.totals, raw.discountCode), ...mapCartCodes(raw) },
     ...(raw.currency ? { currency: raw.currency } : {}),
     ...(raw.keptAfterOrder ? { keptAfterOrder: true } : {}),
   };
@@ -1555,8 +1587,22 @@ function createGatewayCartOps(
     },
     async applyDiscount(code) {
       if (!cartId) return { ack: { ok: false, reason: 'invalid' } };
+      const asked = cartId;
       try {
-        const result = await client.cart.applyDiscount(cartId, code);
+        const raw = (await client.cart.applyCode(asked, code)) as unknown as RawCart;
+        return { ack: { ok: true }, snapshot: mapCart(raw) };
+      } catch (caught) {
+        if (!isMissingRoute(caught)) {
+          const ack = codeRefusal(caught);
+          // The refusal of a card already on the cart reads its balance again.
+          if (ack.errorId !== 'CART_GIFT_CARD_ALREADY_APPLIED') return { ack };
+          const raw = await client.cart.get(asked).catch(() => null);
+          return raw === null ? { ack } : { ack, snapshot: mapCart(raw as unknown as RawCart) };
+        }
+      }
+      // A platform older than web contract 6.7.0 takes discount codes only, one at a time.
+      try {
+        const result = await client.cart.applyDiscount(asked, code);
         const applied = (result as unknown as { applied: boolean }).applied;
         const raw = (result as unknown as { cart: RawCart }).cart;
         if (!applied) return { ack: { ok: false, reason: 'invalid' } };
@@ -1565,14 +1611,19 @@ function createGatewayCartOps(
         return { ack: discountApplyFailure(caught) };
       }
     },
-    async removeDiscount() {
+    async removeDiscount(id) {
       if (!cartId)
         return {
           lines: [],
           totals: { subtotal: 0, discount: null, shipping: null, tax: null, total: 0 },
         };
-      const raw = (await client.cart.removeDiscount(cartId)) as unknown as RawCart;
-      return mapCart(raw);
+      const raw = id.startsWith(GIFT_CARD_ID)
+        ? await client.cart.removeGiftCardEntry(cartId, id.slice(GIFT_CARD_ID.length))
+        : await client.cart.removeDiscountEntry(cartId, id).catch((caught: unknown) => {
+            if (!isMissingRoute(caught)) throw caught;
+            return client.cart.removeDiscount(cartId!);
+          });
+      return mapCart(raw as unknown as RawCart);
     },
     checkoutUrl,
     cartId: () => cartId,
@@ -2565,6 +2616,32 @@ export function discountApplyFailure(caught: unknown): StorefrontAck {
     return { ok: false, reason: 'customerPrices' };
   }
   return { ok: false, reason: 'failed' };
+}
+
+/** An address the platform does not know, which its own refusals (`CART_…`) never are. */
+function isMissingRoute(caught: unknown): boolean {
+  return (
+    caught instanceof EldraHttpError &&
+    (caught.status === 404 || caught.status === 405) &&
+    !(caught.errorId ?? '').startsWith('CART_')
+  );
+}
+
+/** What the one code route refused, with what its sentence names. */
+export function codeRefusal(caught: unknown): StorefrontAck {
+  const { ok, reason } = discountApplyFailure(caught);
+  if (!(caught instanceof EldraHttpError) || reason === 'customerPrices') return { ok, reason };
+  const errorId =
+    caught.errorId ?? (caught.status === 429 ? 'CART_DISCOUNT_TOO_MANY_ATTEMPTS' : undefined);
+  const blockingCode = caught.errors?.blockingCode;
+  const limit = caught.errors?.limit;
+  return {
+    ok: false,
+    reason: errorId === 'CART_CODE_INVALID' ? 'invalid' : 'failed',
+    ...(errorId === undefined ? {} : { errorId }),
+    ...(typeof blockingCode === 'string' && blockingCode !== '' ? { blockingCode } : {}),
+    ...(typeof limit === 'number' ? { limit } : {}),
+  };
 }
 
 export function createGatewayStorefront(

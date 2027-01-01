@@ -562,6 +562,23 @@ export interface StorefrontCartTotals {
   tax?: number | null;
   /** Major units. */
   total: number;
+  /**
+   * Every code on the cart: its discount codes and gift cards, each in the order added. Absent from a
+   * platform that holds one discount code and no gift card; `discount` is then all there is.
+   */
+  codes?: StorefrontCartCode[];
+  /** Major units: `total` less what the cart's gift cards pay. Absent when none is on it. */
+  amountDue?: number;
+}
+
+export interface StorefrontCartCode {
+  /** What `cart.removeDiscount` takes to take this one off. */
+  id: string;
+  kind: 'discount' | 'giftCard';
+  /** The discount code, or a gift card's last four characters: its whole code is never shown again. */
+  code: string;
+  /** Major units: what it takes off, or what the card pays. `0` when it changes nothing now. */
+  amount: number;
 }
 
 export type StorefrontOrderStatus =
@@ -618,6 +635,12 @@ export interface StorefrontAck {
    * the signed-in customer's own prices, which codes never combine with.
    */
   reason?: 'unsupported' | 'invalid' | 'failed' | 'customerPrices';
+  /** The platform's own name for the refusal of a code, such as `CART_GIFT_CARD_EXHAUSTED`. */
+  errorId?: string;
+  /** With `CART_DISCOUNT_NOT_COMBINABLE`: the code on the cart it cannot be used with. */
+  blockingCode?: string;
+  /** With `CART_DISCOUNT_CODES_LIMIT_REACHED`: how many discount codes one cart holds. */
+  limit?: number;
 }
 
 /**
