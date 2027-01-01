@@ -7,6 +7,7 @@ import FieldError from '../field-wrapper/FieldError.vue';
 import Checkbox from './Checkbox.vue';
 import type { CheckboxGroupProps } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -68,6 +69,7 @@ const ROOT =
 /** The same type style as a `FieldWrapper` label, with a `<legend>`'s default padding removed. */
 const legendClass = computed(() => [
   'eldra:text-label eldra:text-text eldra:mb-2 eldra:block eldra:w-fit eldra:p-0',
+  SECTION_TEXT,
   props.classes?.legend,
 ]);
 

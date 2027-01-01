@@ -322,12 +322,13 @@ export const enUS = {
   updatingStock: 'Updating stock',
   /**
    * `Rating`'s one accessible sentence (spec "Rating" → Accessibility: "the wrapper has `role="img"`
-   * and `aria-label="Rated 4.5 out of 5, 128 reviews"`"), reused verbatim as the linked variant's
-   * `aria-label` too — see `Rating.vue`'s own comment for why both forms share one sentence rather
-   * than the spec's separately worded linked hidden text. `value` is the already-rounded rating.
+   * and `aria-label="Rated 4.5 out of 5, 128 reviews"`"). `value` is the already-rounded rating.
    */
   rating: (value: number, count: number) =>
     `Rated ${value.toFixed(1)} out of 5, ${count} ${reviewsWord(count)}`,
+  /** What a linked `Rating` reads after the value and count it shows: "4.5 128 reviews, rated 4.5 out
+   * of 5" (spec "Rating" → Accessibility). The name then holds the visible text, WCAG 2.5.3. */
+  ratedOutOf: (value: number) => `rated ${value.toFixed(1)} out of 5`,
   /** `Rating`'s no-reviews state (spec "Rating" → Variants, "No reviews" row): "count = 0 renders
    * the no-reviews state ... never '0.0'." Read as normal text, not an `aria-label`. */
   noReviews: 'No reviews yet',

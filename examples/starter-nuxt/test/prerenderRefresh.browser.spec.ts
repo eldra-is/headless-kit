@@ -662,6 +662,56 @@ describe('prerendered commerce data on the generated static site', () => {
     expect(english).not.toContain('Canada · Français');
   });
 
+  /** One file serves every address the site does not have, so it is built whole, once per language. */
+  it('builds the not-found page in each language, between the header and the footer', () => {
+    for (const [path, lang, texts] of [
+      ['404.html', DEFAULT_LOCALE, enUS],
+      [`${PREFIXED_LOCALE}/404.html`, PREFIXED_LOCALE, isIS],
+    ] as const) {
+      const html = readFileSync(output(path), 'utf8');
+      expect(html).toMatch(new RegExp(`<html[^>]*\\slang="${lang}"`));
+      expect(html).toContain('name="robots" content="noindex');
+      const body = html.slice(html.indexOf('<body'));
+      expect(body).toMatch(
+        /<header[\s\S]*<main id="main"[\s\S]*data-eldra-not-found[\s\S]*<footer/
+      );
+      expect(body).toContain(texts.notFound.title);
+      const home = lang === DEFAULT_LOCALE ? '/' : `/${lang}`;
+      const main = body.slice(body.indexOf('<main'), body.indexOf('</main>'));
+      const links = [...main.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
+      expect(links).toEqual([home, `${home === '/' ? '' : home}/search`]);
+    }
+  });
+
+  it.each(['nearest', 'first'] as const)(
+    'answers a missing address with status 404 in the language it asks for, on a host that serves the %s page',
+    async (notFound) => {
+      const host = await startStaticServer(join(root, '.output', 'public'), { notFound });
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', ({ message }) => errors.push(message));
+      try {
+        for (const [path, texts, home] of [
+          [`/${PREFIXED_LOCALE}/gone/`, isIS, `/${PREFIXED_LOCALE}`],
+          ['/gone/', enUS, '/'],
+        ] as const) {
+          const response = await page.goto(`${host.origin}${path}`, { waitUntil: 'networkidle' });
+          expect(response?.status()).toBe(404);
+          const shown = page.locator('[data-eldra-not-found]');
+          await shown.getByText(texts.notFound.title).waitFor({ timeout: 10_000 });
+          expect(await shown.getByRole('link').first().getAttribute('href')).toBe(home);
+          expect(await page.locator('header').count()).toBeGreaterThan(0);
+          expect(await page.locator('footer').count()).toBe(1);
+        }
+        expect(errors).toEqual([]);
+      } finally {
+        await page.close();
+        await host.close();
+      }
+    },
+    60_000
+  );
+
   /**
    * The post-hydration refresh is the storefront's, and on a prefixed page it has to re-read the
    * catalog **in that locale** — otherwise the page would be built in Icelandic and corrected into

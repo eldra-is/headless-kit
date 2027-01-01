@@ -221,7 +221,7 @@ const PANEL_CLASS = 'px-5 py-8 @min-[47.5625rem]:p-12';
 const PRIMARY_PANEL_CLASS = `${PANEL_CLASS} bg-primary text-primary-contrast`;
 const outerClass = computed(() =>
   isSplit.value
-    ? 'bg-surface-strong grid overflow-hidden rounded-xl @min-[60.0625rem]:grid-cols-2'
+    ? 'bg-surface-strong text-text grid overflow-hidden rounded-xl @min-[60.0625rem]:grid-cols-2'
     : 'mx-auto max-w-[36rem] text-center'
 );
 /** `split` with a help panel: the copy and the form share the primary panel. */
@@ -344,7 +344,8 @@ async function onSubmit(values: FormValues): Promise<void> {
   <Section :background="sectionBackground" spacing="md" :labelled-by="headingId">
     <Container :width="isSplit ? 'wide' : 'content'">
       <div :class="outerClass">
-        <div v-if="hasHelp" :class="PANEL_CLASS">
+        <!-- The light half has a ground of its own, whatever the section's is (`data-section`). -->
+        <div v-if="hasHelp" :class="PANEL_CLASS" data-section="none">
           <h2 :id="helpHeadingId" :class="headingClass">{{ helpHeading }}</h2>
           <p v-if="helpText" class="text-muted mt-3">{{ helpText }}</p>
           <ul v-if="contacts.length > 0" role="list" class="mt-5 grid gap-3">
@@ -374,7 +375,7 @@ async function onSubmit(values: FormValues): Promise<void> {
         </div>
 
         <div :class="sharedPanelClass" :data-section="sharedPanelSection">
-          <div :class="copyClass">
+          <div :class="copyClass" :data-section="isSplit && !hasHelp ? 'none' : undefined">
             <h2 v-if="heading" :id="headingId" :class="headingClass">
               {{ heading }}
             </h2>

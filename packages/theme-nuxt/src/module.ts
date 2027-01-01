@@ -85,6 +85,7 @@ import { readStoreRegion, type StoreRegion } from './runtime/region';
 import { readStoreAmounts } from './runtime/storeAmounts';
 import type { StoreAmounts } from '@eldrajs/sdk';
 import { readDesignTokens } from './runtime/designTokens';
+import { NOT_FOUND_PATH, writeNotFoundPages } from './runtime/notFoundPages';
 import { resolveLook, unreadLookWarning } from './runtime/look';
 import { readFormDefinitions, type FormDefinitions } from './runtime/forms';
 import { buildSiteIconOutput, type GeneratedIconFile } from './runtime/siteIconAssets';
@@ -563,6 +564,12 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     let redirectsSetting: RedirectsSetting | null = null;
 
     nuxt.hook('prerender:routes', async (ctx) => {
+      // A theme that prerenders its not-found page has it in every language: `writeNotFoundPages`.
+      if (ctx.routes.has(NOT_FOUND_PATH)) {
+        for (const prefixed of localeRouting.prefixed) {
+          ctx.routes.add(localePathFor(NOT_FOUND_PATH, prefixed, localeRouting));
+        }
+      }
       if (options.gatewayUrl === '' || options.orgId === '') {
         console.warn('[eldra] ELDRA_GATEWAY_URL / ELDRA_ORG_ID not set — prerendering "/" only');
         ctx.routes.add('/');
@@ -853,6 +860,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           const publicDir = nitro.options.output.publicDir;
           mkdirSync(publicDir, { recursive: true });
           copyGeneratedManifest(nuxt.options.rootDir, publicDir);
+          writeNotFoundPages(publicDir, localeRouting);
           liveIds.write(publicDir);
           audiences.write(publicDir);
           // Re-generation can retain the prior static output: a build without copies removes the file.

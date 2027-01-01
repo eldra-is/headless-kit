@@ -277,6 +277,7 @@ const footerClass = computed(() => [
   <dialog
     ref="dialogEl"
     data-eldra-ui
+    data-section="none"
     :data-eldra-scope="eldra.scope"
     data-part="root"
     :class="rootClass"

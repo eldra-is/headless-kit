@@ -1,0 +1,4 @@
+{
+  "navigation": { "account": { "kind": "url", "url": "/account" } },
+  "footer": { "background": "dark", "showLocale": true, "showCurrency": true }
+}
