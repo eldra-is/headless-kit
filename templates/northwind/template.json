@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "northwind",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "themeId": "northwind",
   "source": "../../examples/starter-nuxt",
   "ready": false,
@@ -10,8 +10,8 @@
     "en-US": "Northwind"
   },
   "description": {
-    "is-IS": "Vefverslun með rólegu og nútímalegu útliti. Vörusíður, leit, karfa og Mínar síður eru tilbúnar.",
-    "en-US": "A web shop with a calm, modern look. Product pages, search, cart and customer accounts are ready."
+    "is-IS": "Róleg og nútímaleg vefverslun. Vörusíður, leit, karfa og Mínar síður eru tilbúnar.",
+    "en-US": "A calm, modern web shop. Product pages, search, cart and customer accounts are ready."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],
@@ -20,7 +20,7 @@
     "pages": 5
   },
   "notes": {
-    "is-IS": "Forsíða nýs vefs vísar aðeins á síður sem eru til. Kaflar um flokka, vörusöfn og greinar eru ekki lengur á henni nema sýnigögnin séu sett inn.",
-    "en-US": "A new site's front page links only to pages that exist. The sections about categories, collections and articles are on it only with the demo data."
+    "is-IS": "Ný mynd og styttri lýsing í vali á útliti. Vefurinn sjálfur breytist ekki.",
+    "en-US": "A new picture and a shorter description where designs are picked. The site itself does not change."
   }
 }
