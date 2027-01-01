@@ -387,6 +387,8 @@ const successTitle = computed(
 </script>
 
 <template>
+  <!-- A message that comes when a field is left would move the button from under the pointer, so a press
+       on it leaves the focus where it was. -->
   <Section
     :background="sectionBackground"
     spacing="md"
@@ -528,6 +530,7 @@ const successTitle = computed(
               <Button
                 v-if="isInlineRow"
                 type="submit"
+                @mousedown.prevent
                 variant="primary"
                 size="lg"
                 class="@two-col:w-auto w-full"
@@ -565,6 +568,7 @@ const successTitle = computed(
               <div v-if="consentSentence" class="grid w-full gap-2">
                 <Button
                   type="submit"
+                  @mousedown.prevent
                   variant="primary"
                   size="lg"
                   class="@two-col:w-fit w-full px-7 font-bold"
@@ -585,6 +589,7 @@ const successTitle = computed(
               <Button
                 v-else
                 type="submit"
+                @mousedown.prevent
                 variant="primary"
                 size="lg"
                 class="px-7 font-bold"

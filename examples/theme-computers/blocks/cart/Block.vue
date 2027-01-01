@@ -94,7 +94,7 @@ watch(isEmpty, async (empty) => {
       :title="t('pages.cart')"
       width="min(30rem, 100vw)"
       :classes="{
-        panel: 'max-mid:rounded-none',
+        panel: 'overflow-clip mid:rounded-l-xl max-mid:rounded-none',
         header: 'border-b-0',
         body: 'pt-0',
         footer: 'grid justify-items-center gap-3 border-border border-t',

@@ -136,7 +136,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
       >
         <h1
           :id="headingId"
-          class="text-poster wide:pt-10 wide:pl-11 mid:px-7 mid:pt-8 wide:pr-0 max-w-full px-5 pt-7 break-words"
+          class="text-poster wide:-mr-10 wide:max-w-none wide:pt-10 wide:pl-11 mid:px-7 mid:pt-8 wide:pr-0 max-w-full px-5 pt-7 break-words"
         >
           {{ authorText(data.heading) || t('desk.heading') }}
         </h1>

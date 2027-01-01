@@ -3,6 +3,7 @@ import { encodeStega } from '@eldrajs/theme-core/stega';
 import { pageName } from '../app/composables/useThemeLinks';
 import { describe as describeProduct } from '../app/storefront/specs';
 import { createShopReads, stockWord } from '../app/storefront/shopReads';
+import { languageName } from '../app/utils/languageName';
 import { highlight } from '../app/utils/highlight';
 import { optionLine } from '../app/utils/optionLine';
 import { plainText } from '../app/utils/plainText';
@@ -135,4 +136,10 @@ describe('what the theme reads of the shop', () => {
   it('says one is left when one is left', () => {
     expect([0, 1, 2].map(stockWord)).toEqual(['product.soldOut', 'stock.last', 'stock.in']);
   });
+});
+
+it('names a language without its country', () => {
+  expect(languageName('American English', 'en-US')).toBe('English');
+  expect(languageName('íslenska (Ísland)', 'is-IS')).toBe('Íslenska');
+  expect(languageName('deutsch (Österreich)', 'de-AT')).toBe('Deutsch');
 });

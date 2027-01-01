@@ -135,9 +135,8 @@ const OPTION = {
       spacing="none"
       :labelled-by="titleId"
       :aria-busy="refreshing ? 'true' : undefined"
-      class="mid:pt-5 pt-2.5"
     >
-      <Container width="wide" class="pb-[var(--eldra-section-md)]">
+      <Container width="wide" class="mid:pt-4 pt-2 pb-[var(--eldra-section-md)]">
         <div
           class="wide:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] wide:gap-14 mid:gap-10 grid items-start gap-6"
         >

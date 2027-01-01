@@ -1107,7 +1107,7 @@ function hrefForPage(page: number): string {
         :title="t('grid.filters')"
         width="min(30rem, 100vw)"
         :classes="{
-          panel: 'max-mid:rounded-none',
+          panel: 'overflow-clip mid:rounded-r-xl max-mid:rounded-none',
           header: 'border-b-0',
           body: 'pt-0',
           footer: 'grid justify-items-center gap-3',

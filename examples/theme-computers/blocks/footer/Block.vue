@@ -9,6 +9,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
+import { languageName } from '../../app/utils/languageName';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
@@ -102,7 +103,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
           :lang="tag"
           :hreflang="tag"
           :class="SMALL"
-          >{{ locales.name(tag) }}</Link
+          >{{ languageName(locales.name(tag), tag) }}</Link
         >
       </div>
     </Container>

@@ -91,7 +91,11 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
 
 <style>
 /* Texts under each other are one page: only the last of them has the gap a section has. */
-div:has(> .text-part):not(:has(+ div > .text-part)) > .text-part {
+.text-part {
   padding-bottom: var(--eldra-section-md);
+}
+.text-part:has(+ .text-part),
+div:has(+ div > .text-part) > .text-part {
+  padding-bottom: 0;
 }
 </style>

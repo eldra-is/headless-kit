@@ -262,3 +262,21 @@ dialog [data-part='close'] svg {
     @apply border-border border-t;
   }
 }
+
+/* The package lets two sections on the same ground share the gap between them. A site draws each block
+   in a box of its own, where that rule does not reach. A block with nothing to show leaves an empty box:
+   up to two of them are passed over. */
+[data-eldra-block]:is(
+    [data-eldra-block]:has(> [data-section-bg='none']) + *,
+    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + *,
+    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + :not(:has(> *)) + *
+  )
+  > [data-section-bg='none']:not(footer),
+[data-eldra-block]:is(
+    [data-eldra-block]:has(> [data-section-bg='surface']) + *,
+    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + *,
+    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + :not(:has(> *)) + *
+  )
+  > [data-section-bg='surface']:not(footer) {
+  padding-top: 0;
+}

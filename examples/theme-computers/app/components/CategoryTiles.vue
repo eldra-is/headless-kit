@@ -30,7 +30,7 @@ defineProps<{ tiles: readonly ShopCategory[] }>();
         </template>
         <span
           v-else
-          class="bg-surface mid:p-[18px] mid:text-2xl flex aspect-square items-end rounded-lg p-3 text-left text-base leading-[1.1]"
+          class="bg-surface mid:p-[18px] mid:text-2xl flex aspect-square items-end rounded-lg px-2 py-3 text-left text-sm leading-[1.1]"
           >{{ link.label }}</span
         >
       </Link>
