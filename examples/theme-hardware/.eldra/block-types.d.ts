@@ -204,6 +204,7 @@ declare global {
       links?: Array<EldraLink>;
       departments?: Array<{ link: EldraLink; picture?: EldraMedia; pegboard?: boolean; links?: Array<EldraLink> }>;
       moreLinks?: Array<EldraLink>;
+      hoursLink?: EldraLink;
       hoursShop?: string;
     };
     'order-status': {
@@ -225,6 +226,7 @@ declare global {
       page: 'contact' | 'delivery' | 'terms' | 'privacy' | 'order-status';
       heading?: string;
       body?: RichTextNode;
+      askLink?: EldraLink;
     };
     'product-carousel': {
       source: 'collection' | 'related';

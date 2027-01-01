@@ -112,12 +112,9 @@
       "mock": {
         "heading": "In every room",
         "items": [
-          "Private bathroom with shower",
-          "Duvets and wool blankets",
-          "Coffee and tea",
-          "Hairdryer and towels",
-          "Wi-Fi",
-          "Use of the hot tub"
+          "The first thing",
+          "The second thing",
+          "The third thing"
         ]
       },
       "previewImage": ".eldra/previews/checklist.png"
@@ -227,25 +224,23 @@
         }
       ],
       "mock": {
-        "phone": "000 0000",
-        "email": "hallo@nonfell.example",
         "heading": "How to find us",
         "mapLabel": "Open map",
         "routes": [
           {
-            "name": "From Reykjavík",
-            "time": "4 h 15 min",
-            "text": "Drive east on the ring road. The turn-off is marked Nónfell."
+            "name": "By car",
+            "time": "how long",
+            "text": "One sentence about the way."
           },
           {
-            "name": "From Hornafjörður airport",
-            "time": "1 h 20 min",
-            "text": "Drive west on the ring road. You can rent a car at the airport."
+            "name": "By air",
+            "time": "how long",
+            "text": "One sentence about the way."
           },
           {
             "name": "By bus",
-            "time": "Stops at the turn-off",
-            "text": "Call ahead and we will pick you up by the road."
+            "time": "how long",
+            "text": "One sentence about the way."
           }
         ]
       },
@@ -323,8 +318,8 @@
         }
       ],
       "mock": {
-        "heading": "Dinner by the window",
-        "text": "Fish from Höfn, lamb and root vegetables from nearby farms.",
+        "heading": "Dinner",
+        "text": "One sentence about the food and where it comes from.",
         "linkLabel": "See the menu"
       },
       "previewImage": ".eldra/previews/food-teaser.png"
@@ -400,10 +395,8 @@
         }
       ],
       "mock": {
-        "brandText": "Hótel Nónfell",
-        "address": "Nónfelli, 785 Öræfi",
-        "phone": "000 0000",
-        "email": "hallo@nonfell.example",
+        "brandText": "Name of the hotel",
+        "address": "Street, postcode and town",
         "links": []
       },
       "previewImage": ".eldra/previews/footer.png"
@@ -622,49 +615,31 @@
       ],
       "mock": {
         "heading": "Dinner",
-        "hours": "18:00 - 21:00",
         "items": [
           {
             "course": "Starters",
-            "name": "Smoked char",
-            "text": "rye bread and horseradish",
-            "price": "ISK 2,900"
+            "name": "The first starter",
+            "text": "what is in it"
           },
           {
             "course": "Starters",
-            "name": "Langoustine soup",
-            "text": "cream and tarragon",
-            "price": "ISK 3,400"
+            "name": "The second starter",
+            "text": "what is in it"
           },
           {
             "course": "Main courses",
-            "name": "Cod from Höfn",
-            "text": "butter, potatoes and dulse",
-            "price": "ISK 5,900"
+            "name": "The first main course",
+            "text": "what is in it"
           },
           {
             "course": "Main courses",
-            "name": "Lamb from a nearby farm",
-            "text": "blueberry sauce and swede",
-            "price": "ISK 7,900"
-          },
-          {
-            "course": "Main courses",
-            "name": "Baked root vegetables",
-            "text": "barley and garden herbs",
-            "price": "ISK 4,600"
+            "name": "The second main course",
+            "text": "what is in it"
           },
           {
             "course": "Desserts",
-            "name": "Skyr cake",
-            "text": "bilberries",
-            "price": "ISK 2,400"
-          },
-          {
-            "course": "Desserts",
-            "name": "Rhubarb and oat tart",
-            "text": "whipped cream",
-            "price": "ISK 1,900"
+            "name": "The first dessert",
+            "text": "what is in it"
           }
         ],
         "note": "Tell us about allergies when you order."
@@ -753,10 +728,9 @@
         }
       ],
       "mock": {
-        "brandText": "Nónfell",
+        "brandText": "Your name",
         "links": [],
-        "ctaLabel": "Ask about free nights",
-        "phone": "000 0000"
+        "ctaLabel": "Ask about free nights"
       },
       "previewImage": ".eldra/previews/navigation.png"
     },
@@ -883,8 +857,8 @@
       ],
       "mock": {
         "size": "large",
-        "heading": "Hótel Nónfell",
-        "text": "A country hotel between mountain and shore, with fourteen rooms and dinner in the house.",
+        "heading": "Name of the hotel",
+        "text": "One sentence about the place, for example where the house is and how many rooms it has.",
         "buttonLabel": "Ask about free nights"
       },
       "previewImage": ".eldra/previews/opening.png"
@@ -945,7 +919,7 @@
       ],
       "mock": {
         "heading": "Rooms",
-        "text": "Fourteen rooms in three sizes. Breakfast is always included."
+        "text": "One sentence about what is on this page."
       },
       "previewImage": ".eldra/previews/page-intro.png"
     },
@@ -1000,8 +974,7 @@
       ],
       "mock": {
         "heading": "Breakfast",
-        "strong": "7:30 - 10:00",
-        "text": "Fresh bread, skyr, cheese and eggs. Included with every room."
+        "text": "One sentence about breakfast."
       },
       "previewImage": ".eldra/previews/picture-panel.png"
     },
@@ -1072,24 +1045,24 @@
       "mock": {
         "items": [
           {
-            "name": "The glacier lagoon",
-            "distance": "35 min drive",
-            "text": "The icebergs drift slowly out to sea. It is calmest early in the morning."
+            "name": "The first place",
+            "distance": "how far",
+            "text": "One sentence about the place."
           },
           {
-            "name": "The waterfall in the gorge",
-            "distance": "50 min walk",
-            "text": "A marked path starts at the house. Wear good shoes."
+            "name": "The second place",
+            "distance": "how far",
+            "text": "One sentence about the place."
           },
           {
-            "name": "The warm river",
-            "distance": "25 min drive",
-            "text": "Bring swimwear, we lend towels."
+            "name": "The third place",
+            "distance": "how far",
+            "text": "One sentence about the place."
           },
           {
-            "name": "The horses next door",
-            "distance": "5 min drive",
-            "text": "Short and long rides from May into September."
+            "name": "The fourth place",
+            "distance": "how far",
+            "text": "One sentence about the place."
           }
         ]
       },
@@ -1168,93 +1141,18 @@
         }
       ],
       "mock": {
-        "heading": "What you tell us",
+        "heading": "A heading",
         "alignment": "left",
         "container": "narrow",
         "body": {
           "type": "doc",
           "content": [
             {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "What we keep"
-                }
-              ]
-            },
-            {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "When you send us an enquiry we keep your name, your email address, the dates and what you write, so that we can answer you."
-                }
-              ]
-            },
-            {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "How long"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "We delete an enquiry when it is no longer needed. A booking is kept as long as the law on accounts requires."
-                }
-              ]
-            },
-            {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Who sees it"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Only the people who work at the hotel. We do not sell your details or use them for anything else."
-                }
-              ]
-            },
-            {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Your rights"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "You can ask to see what we have about you, have it corrected or have it deleted. Write to us or call us."
+                  "text": "Write here what has no place in the other blocks."
                 }
               ]
             }
@@ -1462,33 +1360,13 @@
         }
       ],
       "mock": {
-        "name": "Large room",
+        "name": "Name of the room",
         "position": 2,
-        "text": "A double room upstairs. You see the mountain from the bed, and there is plenty of space for your bags.",
-        "guests": "Sleeps 2",
-        "size": "26 m²",
-        "bed": "Double bed",
-        "viewLabel": "Faces the mountain",
-        "price": "ISK 34,900",
-        "priceNote": "Breakfast included",
-        "facts": [
-          {
-            "label": "Guests",
-            "value": "2"
-          },
-          {
-            "label": "Size",
-            "value": "26 m²"
-          },
-          {
-            "label": "Bed",
-            "value": "Double bed"
-          },
-          {
-            "label": "Floor",
-            "value": "Upstairs"
-          }
-        ],
+        "text": "One or two sentences about the room and the view from it.",
+        "guests": "how many guests",
+        "size": "how big",
+        "bed": "which bed",
+        "facts": [],
         "buttonLabel": "Ask about free nights"
       },
       "previewImage": ".eldra/previews/room.png"
@@ -1644,24 +1522,7 @@
       ],
       "mock": {
         "source": "own",
-        "items": [
-          {
-            "label": "Check-in",
-            "value": "15:00 - 22:00"
-          },
-          {
-            "label": "Check-out",
-            "value": "by 11:00"
-          },
-          {
-            "label": "Breakfast, included",
-            "value": "7:30 - 10:00"
-          },
-          {
-            "label": "Hot tub",
-            "value": "7:00 - 23:00"
-          }
-        ]
+        "items": []
       },
       "previewImage": ".eldra/previews/stay-facts.png"
     }
@@ -1934,8 +1795,7 @@
             "kind": "url",
             "url": "/spyrja"
           }
-        },
-        "phone": "000 0000"
+        }
       }
     },
     "footer": {
@@ -1949,8 +1809,6 @@
           "en-US": "Street, postcode and town",
           "is-IS": "Heimilisfang, póstnúmer og staður"
         },
-        "phone": "000 0000",
-        "email": "email@hotel.example",
         "links": [
           {
             "en-US": {
@@ -2014,28 +1872,16 @@
             },
             "items": [
               {
-                "en-US": "Private bathroom with shower",
-                "is-IS": "Sérbaðherbergi með sturtu"
+                "en-US": "The first thing",
+                "is-IS": "Það fyrsta"
               },
               {
-                "en-US": "Duvets and wool blankets",
-                "is-IS": "Sængur og ullarteppi"
+                "en-US": "The second thing",
+                "is-IS": "Annað"
               },
               {
-                "en-US": "Coffee and tea",
-                "is-IS": "Kaffi og te"
-              },
-              {
-                "en-US": "Hairdryer and towels",
-                "is-IS": "Hárþurrka og handklæði"
-              },
-              {
-                "en-US": "Wi-Fi",
-                "is-IS": "Þráðlaust net"
-              },
-              {
-                "en-US": "Use of the hot tub",
-                "is-IS": "Aðgangur að heita pottinum"
+                "en-US": "The third thing",
+                "is-IS": "Það þriðja"
               }
             ]
           }
@@ -2092,71 +1938,18 @@
               "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
             },
             "guests": {
-              "en-US": "Sleeps 1",
-              "is-IS": "Fyrir 1"
+              "en-US": "how many guests",
+              "is-IS": "hversu margir gestir"
             },
             "size": {
-              "en-US": "12 m²",
-              "is-IS": "12 m²"
+              "en-US": "how big",
+              "is-IS": "hversu stórt"
             },
             "bed": {
-              "en-US": "Single bed",
-              "is-IS": "Einbreitt rúm"
+              "en-US": "which bed",
+              "is-IS": "hvers konar rúm"
             },
-            "viewLabel": {
-              "en-US": "Faces the glacier",
-              "is-IS": "Snýr að jöklinum"
-            },
-            "price": {
-              "en-US": "ISK 19,900",
-              "is-IS": "19.900 kr."
-            },
-            "priceNote": {
-              "en-US": "Breakfast included",
-              "is-IS": "Morgunmatur innifalinn"
-            },
-            "facts": [
-              {
-                "label": {
-                  "en-US": "Guests",
-                  "is-IS": "Gestir"
-                },
-                "value": {
-                  "en-US": "1",
-                  "is-IS": "1"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Size",
-                  "is-IS": "Stærð"
-                },
-                "value": {
-                  "en-US": "12 m²",
-                  "is-IS": "12 m²"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Bed",
-                  "is-IS": "Rúm"
-                },
-                "value": {
-                  "en-US": "Single bed",
-                  "is-IS": "Einbreitt rúm"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Floor",
-                  "is-IS": "Hæð"
-                },
-                "value": {
-                  "en-US": "Downstairs",
-                  "is-IS": "Neðri hæð"
-                }
-              }
-            ],
+            "facts": [],
             "buttonLabel": {
               "en-US": "Ask about free nights",
               "is-IS": "Spyrja um lausar nætur"
@@ -2235,71 +2028,18 @@
               "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
             },
             "guests": {
-              "en-US": "Sleeps 2",
-              "is-IS": "Fyrir 2"
+              "en-US": "how many guests",
+              "is-IS": "hversu margir gestir"
             },
             "size": {
-              "en-US": "26 m²",
-              "is-IS": "26 m²"
+              "en-US": "how big",
+              "is-IS": "hversu stórt"
             },
             "bed": {
-              "en-US": "Double bed",
-              "is-IS": "Hjónarúm"
+              "en-US": "which bed",
+              "is-IS": "hvers konar rúm"
             },
-            "viewLabel": {
-              "en-US": "Faces the mountain",
-              "is-IS": "Snýr að fjallinu"
-            },
-            "price": {
-              "en-US": "ISK 34,900",
-              "is-IS": "34.900 kr."
-            },
-            "priceNote": {
-              "en-US": "Breakfast included",
-              "is-IS": "Morgunmatur innifalinn"
-            },
-            "facts": [
-              {
-                "label": {
-                  "en-US": "Guests",
-                  "is-IS": "Gestir"
-                },
-                "value": {
-                  "en-US": "2",
-                  "is-IS": "2"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Size",
-                  "is-IS": "Stærð"
-                },
-                "value": {
-                  "en-US": "26 m²",
-                  "is-IS": "26 m²"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Bed",
-                  "is-IS": "Rúm"
-                },
-                "value": {
-                  "en-US": "Double bed",
-                  "is-IS": "Hjónarúm"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Floor",
-                  "is-IS": "Hæð"
-                },
-                "value": {
-                  "en-US": "Upstairs",
-                  "is-IS": "Efri hæð"
-                }
-              }
-            ],
+            "facts": [],
             "buttonLabel": {
               "en-US": "Ask about free nights",
               "is-IS": "Spyrja um lausar nætur"
@@ -2378,71 +2118,18 @@
               "is-IS": "Ein eða tvær setningar um herbergið og útsýnið úr því."
             },
             "guests": {
-              "en-US": "Sleeps 4",
-              "is-IS": "Fyrir 4"
+              "en-US": "how many guests",
+              "is-IS": "hversu margir gestir"
             },
             "size": {
-              "en-US": "42 m²",
-              "is-IS": "42 m²"
+              "en-US": "how big",
+              "is-IS": "hversu stórt"
             },
             "bed": {
-              "en-US": "Double bed and sofa bed",
-              "is-IS": "Hjónarúm og svefnsófi"
+              "en-US": "which bed",
+              "is-IS": "hvers konar rúm"
             },
-            "viewLabel": {
-              "en-US": "Faces the sea",
-              "is-IS": "Snýr að sjónum"
-            },
-            "price": {
-              "en-US": "ISK 52,900",
-              "is-IS": "52.900 kr."
-            },
-            "priceNote": {
-              "en-US": "Breakfast included",
-              "is-IS": "Morgunmatur innifalinn"
-            },
-            "facts": [
-              {
-                "label": {
-                  "en-US": "Guests",
-                  "is-IS": "Gestir"
-                },
-                "value": {
-                  "en-US": "4",
-                  "is-IS": "4"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Size",
-                  "is-IS": "Stærð"
-                },
-                "value": {
-                  "en-US": "42 m²",
-                  "is-IS": "42 m²"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Bed",
-                  "is-IS": "Rúm"
-                },
-                "value": {
-                  "en-US": "Double bed and sofa bed",
-                  "is-IS": "Hjónarúm og svefnsófi"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Floor",
-                  "is-IS": "Hæð"
-                },
-                "value": {
-                  "en-US": "Upstairs",
-                  "is-IS": "Efri hæð"
-                }
-              }
-            ],
+            "facts": [],
             "buttonLabel": {
               "en-US": "Ask about free nights",
               "is-IS": "Spyrja um lausar nætur"
@@ -2529,10 +2216,6 @@
               "en-US": "Dinner",
               "is-IS": "Kvöldmatur"
             },
-            "hours": {
-              "en-US": "18:00 - 21:00",
-              "is-IS": "18:00 - 21:00"
-            },
             "items": [
               {
                 "course": {
@@ -2555,7 +2238,7 @@
                 },
                 "name": {
                   "en-US": "The second starter",
-                  "is-IS": "Annar forrétturinn"
+                  "is-IS": "Seinni forrétturinn"
                 },
                 "text": {
                   "en-US": "what is in it",
@@ -2583,7 +2266,7 @@
                 },
                 "name": {
                   "en-US": "The second main course",
-                  "is-IS": "Annar aðalrétturinn"
+                  "is-IS": "Seinni aðalrétturinn"
                 },
                 "text": {
                   "en-US": "what is in it",
@@ -2617,10 +2300,6 @@
             "heading": {
               "en-US": "Breakfast",
               "is-IS": "Morgunmatur"
-            },
-            "strong": {
-              "en-US": "7:30 - 10:00",
-              "is-IS": "7:30 - 10:00"
             },
             "text": {
               "en-US": "One sentence about breakfast.",
@@ -2687,7 +2366,7 @@
               {
                 "name": {
                   "en-US": "The first place",
-                  "is-IS": "Fyrsti staðurinn"
+                  "is-IS": "Fyrsti staður"
                 },
                 "distance": {
                   "en-US": "how far",
@@ -2701,7 +2380,7 @@
               {
                 "name": {
                   "en-US": "The second place",
-                  "is-IS": "Annar staðurinn"
+                  "is-IS": "Annar staður"
                 },
                 "distance": {
                   "en-US": "how far",
@@ -2715,7 +2394,7 @@
               {
                 "name": {
                   "en-US": "The third place",
-                  "is-IS": "Þriðji staðurinn"
+                  "is-IS": "Þriðji staður"
                 },
                 "distance": {
                   "en-US": "how far",
@@ -2729,7 +2408,7 @@
               {
                 "name": {
                   "en-US": "The fourth place",
-                  "is-IS": "Fjórði staðurinn"
+                  "is-IS": "Fjórði staður"
                 },
                 "distance": {
                   "en-US": "how far",
@@ -2845,8 +2524,6 @@
         {
           "type": "find-us",
           "data": {
-            "phone": "000 0000",
-            "email": "email@hotel.example",
             "heading": {
               "en-US": "How to find us",
               "is-IS": "Að rata til okkar"
@@ -2904,49 +2581,7 @@
         {
           "type": "stay-facts",
           "data": {
-            "source": "own",
-            "items": [
-              {
-                "label": {
-                  "en-US": "Check-in",
-                  "is-IS": "Innritun"
-                },
-                "value": {
-                  "en-US": "15:00 - 22:00",
-                  "is-IS": "15:00 - 22:00"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Check-out",
-                  "is-IS": "Brottför"
-                },
-                "value": {
-                  "en-US": "by 11:00",
-                  "is-IS": "til 11:00"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Breakfast, included",
-                  "is-IS": "Morgunmatur, innifalinn"
-                },
-                "value": {
-                  "en-US": "7:30 - 10:00",
-                  "is-IS": "7:30 - 10:00"
-                }
-              },
-              {
-                "label": {
-                  "en-US": "Hot tub",
-                  "is-IS": "Heiti potturinn"
-                },
-                "value": {
-                  "en-US": "7:00 - 23:00",
-                  "is-IS": "7:00 - 23:00"
-                }
-              }
-            ]
+            "source": "own"
           },
           "required": true
         },
@@ -3227,34 +2862,27 @@
         },
         {
           "id": "arrival",
-          "type": "text",
+          "type": "date",
           "required": true,
           "label": {
             "en-US": "Arrival",
             "is-IS": "Komudagur"
           },
-          "placeholder": {
-            "en-US": "e.g. 12 June",
-            "is-IS": "t.d. 12. júní"
-          },
           "validation": {
-            "maxLength": 40
+            "earliest": "today"
           }
         },
         {
           "id": "departure",
-          "type": "text",
+          "type": "date",
           "required": true,
           "label": {
             "en-US": "Departure",
             "is-IS": "Brottfarardagur"
           },
-          "placeholder": {
-            "en-US": "e.g. 14 June",
-            "is-IS": "t.d. 14. júní"
-          },
           "validation": {
-            "maxLength": 40
+            "earliest": "today",
+            "onOrAfter": "arrival"
           }
         },
         {
@@ -3264,6 +2892,9 @@
           "label": {
             "en-US": "Number of guests",
             "is-IS": "Fjöldi gesta"
+          },
+          "validation": {
+            "min": 1
           }
         },
         {
@@ -3321,8 +2952,8 @@
       },
       "success": {
         "message": {
-          "en-US": "We will look at your dates and answer by email. If you do not hear from us, check your spam folder or call us.",
-          "is-IS": "Við skoðum dagana og svörum á netfangið þitt. Ef svarið berst ekki skaltu kíkja í ruslpóstinn eða hringja í okkur."
+          "en-US": "We will look at your dates and answer by email. If you do not hear from us, check your spam folder or get in touch again.",
+          "is-IS": "Við skoðum dagana og svörum á netfangið þitt. Ef svarið berst ekki skaltu kíkja í ruslpóstinn eða hafa aftur samband."
         }
       }
     }
@@ -3502,6 +3133,8 @@
         },
         "tokens": {
           "colors": {
+            "accent": "#e0b084",
+            "accent-contrast": "#0e1d25",
             "background": "#0e1d25",
             "border": "#35505d",
             "border-strong": "#7f97a3",

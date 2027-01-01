@@ -373,18 +373,13 @@
       ],
       "mock": {
         "showHome": true,
-        "homeLabel": "Home",
         "trail": [
           {
-            "label": "Knitwear",
-            "href": "/collections/knitwear"
-          },
-          {
-            "label": "Sweaters",
-            "href": "/collections/mens-sweaters"
+            "label": "Tools",
+            "href": "/products"
           }
         ],
-        "currentTitle": "Merino crew sweater",
+        "currentTitle": "The name of this page",
         "showCurrent": true,
         "container": "wide"
       },
@@ -1031,48 +1026,21 @@
       ],
       "mock": {
         "variant": "split",
-        "heading": "Get in touch",
+        "heading": "Talk to us",
         "hideHeading": false,
-        "intro": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person in Portland will answer.",
-        "address": "1420 SE Tannery Lane\nPortland, OR 97214\nUnited States",
-        "hours": [
-          {
-            "days": "Mon to Fri",
-            "time": "9:00 to 17:30"
-          },
-          {
-            "days": "Saturday",
-            "time": "10:00 to 16:00"
-          },
-          {
-            "days": "Sunday",
-            "time": "Closed"
-          }
-        ],
-        "phone": "+1 503 496 0214",
-        "email": "hello@northwind.example",
-        "mapLinkLabel": "Open in maps",
-        "mapLinkHref": "",
-        "mapNote": "Free parking on Tannery Lane",
+        "intro": "Ask about a tool, a part or an order.",
         "topics": [
           {
-            "label": "An order I've placed"
+            "label": "A tool or a part"
           },
           {
-            "label": "Returns and exchanges"
-          },
-          {
-            "label": "Wholesale and stockists"
-          },
-          {
-            "label": "Press"
+            "label": "An order"
           },
           {
             "label": "Something else"
           }
         ],
-        "showOrderNumber": true,
-        "successText": "We reply within one business day, usually sooner."
+        "showOrderNumber": true
       },
       "previewImage": ".eldra/previews/contact.png"
     },
@@ -1199,13 +1167,13 @@
       ],
       "mock": {
         "variant": "primary",
-        "eyebrow": "Visit the studio",
-        "heading": "Throw your own bowl with our potters",
-        "text": "Two-hour wheel sessions every Saturday in Portland. Clay, glazes and firing included; your bowl ships to you three weeks later.",
-        "primaryCtaLabel": "Book a session",
-        "primaryCtaHref": "",
-        "secondaryCtaLabel": "Plan your visit",
-        "secondaryCtaHref": ""
+        "eyebrow": "",
+        "heading": "Not sure which tool you need?",
+        "text": "Tell us what you are making.",
+        "primaryCtaLabel": "Contact us",
+        "primaryCtaHref": "/contact",
+        "secondaryCtaLabel": "See all products",
+        "secondaryCtaHref": "/products"
       },
       "previewImage": ".eldra/previews/cta.png"
     },
@@ -1473,13 +1441,12 @@
       ],
       "mock": {
         "variant": "one-column",
-        "heading": "Questions, answered",
-        "intro": "Delivery, returns and looking after the things you buy from us.",
+        "heading": "Questions and answers",
+        "intro": "",
         "exclusive": true,
         "items": [
           {
-            "question": "How long does delivery take?",
-            "open": true,
+            "question": "Which screw is the right length?",
             "answer": {
               "type": "doc",
               "content": [
@@ -1488,7 +1455,25 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "US orders leave our Portland studio within 2 business days and arrive 2 to 4 days later. Canadian and EU orders take 5 to 9 business days. Made-to-order knitwear ships in about 3 weeks, and the product page always says so."
+                      "text": "One that goes about two thirds of its length into the piece at the back. Outdoors it should be stainless or galvanised."
+                    }
+                  ]
+                }
+              ]
+            },
+            "open": true
+          },
+          {
+            "question": "Do I have to drill first?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "In hardwood and close to the end of a board, yes. The hole is a little thinner than the screw, so the thread still has wood to hold."
                     }
                   ]
                 }
@@ -1496,7 +1481,7 @@
             }
           },
           {
-            "question": "Can I return something that isn't right?",
+            "question": "What do I need to hang a shelf?",
             "answer": {
               "type": "doc",
               "content": [
@@ -1505,90 +1490,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Yes. You have 30 days to send back anything unused, in its original packaging. US returns are free with the prepaid label in your parcel. Seconds and personalised pieces can't be returned unless they arrive damaged."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "Why does my mug look different from the photo?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Every piece is glazed by hand and fired in small batches, so colour and speckle vary from kiln to kiln. We photograph a typical piece, and the card in your box tells you which batch yours came from."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "How should I wash wool and lambswool?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Air it more, wash it less. When it does need a wash, hand wash cool with a wool detergent, press out the water in a towel and dry flat away from the radiator."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "Are your ceramics dishwasher and microwave safe?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Our stoneware is dishwasher, microwave and oven safe up to 400°F. Pieces with a gold rim or raw clay base are hand wash only, which is noted on the product page."
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "question": "Do you offer gift wrapping?",
-            "answer": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Every order ships in recycled tissue and a plain kraft box. Add a handwritten card at checkout for "
-                    },
-                    {
-                      "type": "price",
-                      "attrs": {
-                        "id": "card",
-                        "amounts": {
-                          "EUR": 400,
-                          "ISK": 600,
-                          "USD": 400
-                        }
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": ", and we leave prices off the packing slip."
+                      "text": "A drill, a spirit level, and plugs and screws that suit the wall. A plug for plasterboard is not the one for concrete."
                     }
                   ]
                 }
@@ -1596,9 +1498,9 @@
             }
           }
         ],
-        "contactText": "Still wondering about something?",
-        "contactLinkLabel": "Ask our customer care team",
-        "contactLinkHref": "",
+        "contactText": "Is there something else you want to know?",
+        "contactLinkLabel": "Contact us",
+        "contactLinkHref": "/contact",
         "sectionBackground": "none"
       },
       "previewImage": ".eldra/previews/faq.png"
@@ -1705,7 +1607,7 @@
         }
       ],
       "mock": {
-        "brandText": "Nagli og fjöl",
+        "brandText": "Your shop",
         "columns": [
           {
             "heading": "",
@@ -1868,7 +1770,7 @@
         "preset": "default",
         "formKey": "contact",
         "heading": "Send us a message",
-        "text": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person will answer.",
+        "text": "Ask about a tool, a part or an order.",
         "buttonLabel": "Send message",
         "consent": {
           "type": "doc",
@@ -1878,7 +1780,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "We only use your details to reply. Read our "
+                  "text": "How we handle what you write is in our "
                 },
                 {
                   "type": "text",
@@ -1886,7 +1788,7 @@
                     {
                       "type": "link",
                       "attrs": {
-                        "href": "/pages/privacy"
+                        "href": "/privacy"
                       }
                     }
                   ],
@@ -2187,7 +2089,7 @@
       "mock": {
         "aspect": "3x2",
         "width": "content",
-        "caption": "Every tea towel is washed twice before it ships, so it arrives soft and already shrunk.",
+        "caption": "Say what is in the picture.",
         "captionAlign": "start",
         "decorative": false
       },
@@ -2342,6 +2244,20 @@
           }
         },
         {
+          "fieldId": "hoursLink",
+          "name": "Link of the opening hours",
+          "type": "link",
+          "helpText": "At the end of the row: the hours of today, and where they lead. Left empty there are none in the header.",
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
+        },
+        {
           "fieldId": "hoursShop",
           "name": "Hours of this shop",
           "type": "string",
@@ -2353,7 +2269,7 @@
         }
       ],
       "mock": {
-        "brandText": "Nagli og fjöl",
+        "brandText": "Your shop",
         "links": [
           {
             "kind": "url",
@@ -2369,7 +2285,11 @@
           }
         ],
         "departments": [],
-        "moreLinks": []
+        "moreLinks": [],
+        "hoursLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       },
       "previewImage": ".eldra/previews/navigation.png"
     },
@@ -2540,31 +2460,26 @@
       "mock": {
         "variant": "default",
         "processingTitle": "We're packing your order",
-        "processingText": "Most orders leave our Portland studio within 2 business days. We'll email your tracking link as soon as it ships.",
+        "processingText": "",
         "shippedTitle": "On its way",
         "deliveredTitle": "Delivered on {date}",
-        "deliveredText": "Something not right? You have 30 days to start a return.",
+        "deliveredText": "Is something wrong with it? Write to us.",
         "delayedTitle": "Running a little late",
         "cancelledTitle": "This order was cancelled",
-        "returnLinkLabel": "Start a return",
-        "returnLinkHref": "",
-        "shopAgainLinkLabel": "Shop again",
-        "shopAgainLinkHref": "",
+        "returnLinkLabel": "Delivery and returns",
+        "returnLinkHref": "/delivery",
+        "shopAgainLinkLabel": "See more tools",
+        "shopAgainLinkHref": "/products",
         "helpLinks": [
           {
             "label": "Contact us",
-            "href": "/pages/contact",
+            "href": "/contact",
             "icon": "mail"
           },
           {
-            "label": "Start a return",
-            "href": "/pages/returns",
-            "icon": "arrow-back-up"
-          },
-          {
-            "label": "Shipping & delivery FAQ",
-            "href": "/pages/shipping",
-            "icon": "info-circle"
+            "label": "Delivery and returns",
+            "href": "/delivery",
+            "icon": "truck"
           }
         ]
       },
@@ -2625,6 +2540,20 @@
               "redo"
             ]
           }
+        },
+        {
+          "fieldId": "askLink",
+          "name": "Where to ask",
+          "type": "link",
+          "helpText": "A page that is not written yet says so, with a button to this link. Left empty there is no button.",
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
         }
       ],
       "mock": {
@@ -2811,9 +2740,9 @@
         }
       ],
       "mock": {
-        "heading": "Made slowly, used daily",
+        "heading": "A heading",
         "alignment": "left",
-        "container": "content",
+        "container": "narrow",
         "body": {
           "type": "doc",
           "content": [
@@ -2822,16 +2751,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Northwind started in 2014 with one wheel in a Portland garage and a simple rule: make fewer things, and make them to last. Today a team of twelve designs every piece in Oregon and works with four family-run workshops across Europe."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "We never run seasonal sales. Instead we price fairly all year, and we repair what we sell."
+                  "text": "Write about the shop, a service or a brand here. A list is easier to read than a long sentence:"
                 }
               ]
             },
@@ -2846,7 +2766,7 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Free repairs on knitwear for the first two years"
+                          "text": "who the text is for"
                         }
                       ]
                     }
@@ -2860,7 +2780,7 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Glaze batch and maker stamped on every ceramic piece"
+                          "text": "what they can do with it"
                         }
                       ]
                     }
@@ -2874,7 +2794,7 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Plastic-free packaging, from tissue to tape"
+                          "text": "where they go next"
                         }
                       ]
                     }
@@ -2887,7 +2807,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Read more about "
+                  "text": "The last line can lead on, for example to "
                 },
                 {
                   "type": "text",
@@ -2895,27 +2815,11 @@
                     {
                       "type": "link",
                       "attrs": {
-                        "href": "/pages/makers"
+                        "href": "/contact"
                       }
                     }
                   ],
-                  "text": "our makers"
-                },
-                {
-                  "type": "text",
-                  "text": " or "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "/pages/pricing"
-                      }
-                    }
-                  ],
-                  "text": "how we set our prices"
+                  "text": "your contact page"
                 },
                 {
                   "type": "text",
@@ -3210,19 +3114,7 @@
       ],
       "mock": {
         "variant": "strip",
-        "items": [
-          {
-            "hours": {
-              "monday": "08:00 - 18:00",
-              "tuesday": "08:00 - 18:00",
-              "wednesday": "08:00 - 18:00",
-              "thursday": "08:00 - 18:00",
-              "friday": "08:00 - 18:00",
-              "saturday": "10:00 - 16:00",
-              "sunday": "12:00 - 16:00"
-            }
-          }
-        ]
+        "items": []
       },
       "previewImage": ".eldra/previews/shops.png"
     },
@@ -3719,19 +3611,7 @@
           "apiId": "shops",
           "data": {
             "variant": "strip",
-            "items": [
-              {
-                "hours": {
-                  "monday": "08:00 - 18:00",
-                  "tuesday": "08:00 - 18:00",
-                  "wednesday": "08:00 - 18:00",
-                  "thursday": "08:00 - 18:00",
-                  "friday": "08:00 - 18:00",
-                  "saturday": "10:00 - 16:00",
-                  "sunday": "12:00 - 16:00"
-                }
-              }
-            ]
+            "items": []
           }
         }
       ],
@@ -3785,7 +3665,10 @@
     "header": {
       "apiId": "navigation",
       "data": {
-        "brandText": "Nagli og fjöl",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "links": [
           {
             "kind": "url",
@@ -3802,13 +3685,20 @@
         ],
         "departments": [],
         "moreLinks": [],
-        "hoursShop": ""
+        "hoursShop": "",
+        "hoursLink": {
+          "kind": "url",
+          "url": "/shops"
+        }
       }
     },
     "footer": {
       "apiId": "footer",
       "data": {
-        "brandText": "Nagli og fjöl",
+        "brandText": {
+          "en-US": "Your shop",
+          "is-IS": "Verslunin þín"
+        },
         "columns": [
           {
             "links": [
@@ -3930,19 +3820,7 @@
           "type": "shops",
           "data": {
             "variant": "page",
-            "items": [
-              {
-                "hours": {
-                  "monday": "08:00 - 18:00",
-                  "tuesday": "08:00 - 18:00",
-                  "wednesday": "08:00 - 18:00",
-                  "thursday": "08:00 - 18:00",
-                  "friday": "08:00 - 18:00",
-                  "saturday": "10:00 - 16:00",
-                  "sunday": "12:00 - 16:00"
-                }
-              }
-            ]
+            "items": []
           },
           "required": true
         },
@@ -3961,7 +3839,11 @@
         {
           "type": "page-text",
           "data": {
-            "page": "contact"
+            "page": "contact",
+            "askLink": {
+              "kind": "url",
+              "url": "/contact"
+            }
           },
           "required": true
         },
@@ -3977,19 +3859,7 @@
           "type": "shops",
           "data": {
             "variant": "strip",
-            "items": [
-              {
-                "hours": {
-                  "monday": "08:00 - 18:00",
-                  "tuesday": "08:00 - 18:00",
-                  "wednesday": "08:00 - 18:00",
-                  "thursday": "08:00 - 18:00",
-                  "friday": "08:00 - 18:00",
-                  "saturday": "10:00 - 16:00",
-                  "sunday": "12:00 - 16:00"
-                }
-              }
-            ]
+            "items": []
           }
         },
         {
@@ -4007,7 +3877,11 @@
         {
           "type": "page-text",
           "data": {
-            "page": "delivery"
+            "page": "delivery",
+            "askLink": {
+              "kind": "url",
+              "url": "/contact"
+            }
           },
           "required": true
         },
@@ -4026,7 +3900,11 @@
         {
           "type": "page-text",
           "data": {
-            "page": "terms"
+            "page": "terms",
+            "askLink": {
+              "kind": "url",
+              "url": "/contact"
+            }
           },
           "required": true
         },
@@ -4045,7 +3923,11 @@
         {
           "type": "page-text",
           "data": {
-            "page": "privacy"
+            "page": "privacy",
+            "askLink": {
+              "kind": "url",
+              "url": "/contact"
+            }
           },
           "required": true
         },
@@ -4064,7 +3946,11 @@
         {
           "type": "page-text",
           "data": {
-            "page": "order-status"
+            "page": "order-status",
+            "askLink": {
+              "kind": "url",
+              "url": "/contact"
+            }
           },
           "required": true
         },
@@ -4566,7 +4452,7 @@
         "contact.detailsHintHelp": "Address, opening hours, phone, email.",
         "contact.mapHintLabel": "Add a map",
         "contact.mapHintHelp": "Paste a map link, an embed URL or choose an image.",
-        "contact.addressLabel": "Workshop & shop",
+        "contact.addressLabel": "Address",
         "contact.hoursLabel": "Opening hours",
         "contact.phoneLabel": "Phone",
         "contact.emailLabel": "Email",
@@ -4584,13 +4470,13 @@
         "contact.messageRequiredError": "Tell us a little about your question.",
         "contact.sendMessage": "Send message",
         "contact.sending": "Sending…",
-        "contact.replyTime": "We reply within one working day.",
+        "contact.replyTime": "We will answer by e-mail.",
         "contact.summaryTitleOne": "One field needs a look",
         "contact.summaryTitleMany": "{count} fields need a look",
         "contact.serverError": "We couldn't send your message. Please email {email} instead.",
         "contact.serverErrorGeneric": "We couldn't send your message. Please try again in a minute.",
         "contact.successTitle": "Thanks! Your message is with us.",
-        "contact.successTextDefault": "We reply within one working day, usually sooner.",
+        "contact.successTextDefault": "We will answer by e-mail.",
         "contact.sendAnother": "Send another message",
         "form.headingHintLabel": "Add a heading",
         "form.formHintLabel": "Choose a form",
@@ -4837,7 +4723,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1 to 2 days",
+        "ui.stockIn": "In stock",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Regular price",
         "ui.from": "From",
@@ -5155,7 +5041,7 @@
         "wall.hintLabel": "Hang products on the wall",
         "wall.hintHelp": "Choose 4 to 8 products. With a cut-out picture on every one they hang straight on the board.",
         "campaign.heading": "Drop by the shop",
-        "campaign.button": "See opening hours",
+        "campaign.button": "See our shops",
         "departments.heading": "Good to know",
         "departments.hintLabel": "Add departments",
         "departments.hintHelp": "Two to six, each with a link. Pictures are optional.",
@@ -5268,7 +5154,7 @@
         "contact.detailsHintHelp": "Heimilisfang, opnunartími, sími, tölvupóstur.",
         "contact.mapHintLabel": "Bættu við korti",
         "contact.mapHintHelp": "Settu inn kortatengil, ívarpsslóð eða veldu mynd.",
-        "contact.addressLabel": "Verkstæði og verslun",
+        "contact.addressLabel": "Heimilisfang",
         "contact.hoursLabel": "Opnunartími",
         "contact.phoneLabel": "Sími",
         "contact.emailLabel": "Tölvupóstur",
@@ -5286,13 +5172,13 @@
         "contact.messageRequiredError": "Segðu okkur aðeins frá spurningunni þinni.",
         "contact.sendMessage": "Senda skilaboð",
         "contact.sending": "Sendi…",
-        "contact.replyTime": "Við svörum innan eins virks dags.",
+        "contact.replyTime": "Við svörum í tölvupósti.",
         "contact.summaryTitleOne": "Einn reit þarf að skoða",
         "contact.summaryTitleMany": "{count} reiti þarf að skoða",
         "contact.serverError": "Ekki tókst að senda skilaboðin. Sendu tölvupóst á {email} í staðinn.",
         "contact.serverErrorGeneric": "Ekki tókst að senda skilaboðin. Reyndu aftur eftir smá stund.",
         "contact.successTitle": "Takk fyrir! Skilaboðin þín hafa borist okkur.",
-        "contact.successTextDefault": "Við svörum innan eins virks dags, oftast fyrr.",
+        "contact.successTextDefault": "Við svörum í tölvupósti.",
         "contact.sendAnother": "Senda önnur skilaboð",
         "form.headingHintLabel": "Bættu við fyrirsögn",
         "form.formHintLabel": "Veldu eyðublað",
@@ -5539,7 +5425,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út innan 1 til 2 daga",
+        "ui.stockIn": "Til á lager",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Fullt verð",
         "ui.from": "Frá",
@@ -5857,7 +5743,7 @@
         "wall.hintLabel": "Hengdu vörur á vegginn",
         "wall.hintHelp": "Veldu 4 til 8 vörur. Ef þær hafa allar útklippta mynd hanga þær beint á spjaldinu.",
         "campaign.heading": "Kíktu við hjá okkur",
-        "campaign.button": "Sjá opnunartíma",
+        "campaign.button": "Skoða verslanirnar",
         "departments.heading": "Gott að vita",
         "departments.hintLabel": "Bættu við deildum",
         "departments.hintHelp": "Tvær til sex, hver með tengil. Myndir eru valfrjálsar.",
@@ -5889,7 +5775,7 @@
         "results.countOne": "{count} vara",
         "results.countMany": "{count} vörur",
         "results.sortBy": "Raða eftir",
-        "results.sortBest": "Besta svörun",
+        "results.sortBest": "Best passar",
         "results.sortLow": "Lægsta verð",
         "results.sortHigh": "Hæsta verð",
         "results.didYouMean": "Áttirðu við {suggestion}?",

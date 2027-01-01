@@ -472,7 +472,7 @@
         }
       ],
       "mock": {
-        "brandText": "Steinsnar",
+        "brandText": "Your newspaper",
         "links": [],
         "showLocale": true
       },
@@ -737,7 +737,7 @@
         }
       ],
       "mock": {
-        "brandText": "Steinsnar",
+        "brandText": "Your newspaper",
         "links": [],
         "menuLinks": [],
         "moreLinks": [],
@@ -848,9 +848,9 @@
       ],
       "mock": {
         "variant": "centered",
-        "quote": "The children did not ask for less school. They asked for daylight.",
-        "name": "Ragnheiður Tindal",
-        "role": "Head teacher",
+        "quote": "What somebody said, word for word.",
+        "name": "First Last",
+        "role": "What they do",
         "sourceLinkLabel": "",
         "sourceLinkHref": "",
         "sectionBackground": "none"
@@ -1304,7 +1304,10 @@
     "header": {
       "apiId": "navigation",
       "data": {
-        "brandText": "Steinsnar",
+        "brandText": {
+          "en-US": "Your newspaper",
+          "is-IS": "Fréttamiðillinn"
+        },
         "links": [
           {
             "en-US": {
@@ -1521,8 +1524,10 @@
     "footer": {
       "apiId": "footer",
       "data": {
-        "brandText": "Steinsnar",
-        "address": "Bryggjugata 4, 999 Tindavík",
+        "brandText": {
+          "en-US": "Your newspaper",
+          "is-IS": "Fréttamiðillinn"
+        },
         "links": [
           {
             "en-US": {
@@ -1755,11 +1760,9 @@
               "en-US": "Get in touch",
               "is-IS": "Hafðu samband"
             },
-            "email": "frettir@steinsnar.example",
-            "phone": "999 0140",
             "text": {
-              "en-US": "We answer on weekdays, 8:00 - 16:00. The coffee is hot at Bryggjugata 4.",
-              "is-IS": "Við svörum virka daga kl. 8:00 - 16:00. Kaffið er heitt á Bryggjugötu 4."
+              "en-US": "Say here how to reach you, and when somebody answers.",
+              "is-IS": "Segðu hér hvernig er best að ná í ykkur og hvenær einhver svarar."
             },
             "buttonLabel": {
               "en-US": "Send a tip",
@@ -1787,48 +1790,15 @@
               "en-US": "The newsroom",
               "is-IS": "Fólkið á ritstjórn"
             },
-            "people": [
-              {
-                "name": "Hallveig Tindfells",
-                "role": {
-                  "en-US": "Editor",
-                  "is-IS": "Ritstjóri"
-                },
-                "email": "hallveig@steinsnar.example"
-              },
-              {
-                "name": "Ketill Marbakki",
-                "role": {
-                  "en-US": "Town and schools",
-                  "is-IS": "Bærinn og skólar"
-                },
-                "email": "ketill@steinsnar.example"
-              },
-              {
-                "name": "Sóley Hraunmar",
-                "role": {
-                  "en-US": "Harbour and sport",
-                  "is-IS": "Höfnin og íþróttir"
-                },
-                "email": "soley@steinsnar.example"
-              },
-              {
-                "name": "Þorlákur Bjargs",
-                "role": {
-                  "en-US": "Photographer",
-                  "is-IS": "Ljósmyndari"
-                },
-                "email": "thorlakur@steinsnar.example"
-              }
-            ]
+            "people": []
           }
         },
         {
           "type": "about",
           "data": {
             "heading": {
-              "en-US": "About Steinsnar",
-              "is-IS": "Um Steinsnar"
+              "en-US": "About us",
+              "is-IS": "Um okkur"
             },
             "text": {
               "en-US": {
@@ -1839,16 +1809,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Steinsnar reports the news from Tindavík. We write about what happens within walking distance and talk to the people it touches."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "If we get something wrong, we correct it in the story itself and say so."
+                        "text": "Say who you are, what you write about and how you put a mistake right."
                       }
                     ]
                   }
@@ -1862,16 +1823,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Steinsnar segir fréttir úr Tindavík. Við skrifum um það sem gerist í göngufæri og tölum við fólkið sem það snertir."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ef eitthvað er rangt hjá okkur leiðréttum við það í fréttinni sjálfri og segjum frá því."
+                        "text": "Segðu hver þið eruð, um hvað þið skrifið og hvernig þið leiðréttið það sem er rangt."
                       }
                     ]
                   }
@@ -1904,11 +1856,6 @@
               "en-US": "Seen something, heard something, or know better than we do?",
               "is-IS": "Sástu eitthvað, heyrðirðu eitthvað eða veistu betur en við?"
             },
-            "photoNote": {
-              "en-US": "Pictures are best sent to",
-              "is-IS": "Myndir er best að senda á"
-            },
-            "photoEmail": "frettir@steinsnar.example",
             "privacyLink": {
               "en-US": {
                 "kind": "url",
@@ -1999,8 +1946,8 @@
       ]
     },
     {
-      "slug": "school-starts-at-nine",
-      "title": "Skólinn byrjar klukkan níu í vetur",
+      "slug": "first-story",
+      "title": "Fyrsta fréttin",
       "blocks": [
         {
           "type": "@header"
@@ -2009,16 +1956,15 @@
           "type": "article",
           "data": {
             "headline": {
-              "en-US": "School starts at nine this winter",
-              "is-IS": "Skólinn byrjar klukkan níu í vetur"
+              "en-US": "Your first story",
+              "is-IS": "Fyrsta fréttin"
             },
             "standfirst": {
-              "en-US": "The children get another hour of sleep in the darkest weeks.",
-              "is-IS": "Krakkarnir fá að sofa klukkutíma lengur í svartasta skammdeginu."
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
             },
-            "section": "schools",
+            "section": "town",
             "front": "lead",
-            "authorName": "Ketill Marbakki",
             "body": {
               "en-US": {
                 "type": "doc",
@@ -2028,84 +1974,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "From Monday the bell at Tindavík school rings at nine instead of eight. The change covers every class and lasts until 1 March."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "The idea came from year ten. The students said nobody was properly awake in the first lesson, and parents agreed to the change at a meeting this week."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Doors open at half past seven"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "The school still opens at 7:30 for those who need to be in early. There will be porridge, board games and a quiet corner for reading."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "The day is no shorter"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Lessons end at three instead of two, and training moves back an hour. The school bus leaves at 8:30."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "blockquote",
-                    "attrs": {
-                      "attribution": "Ragnheiður Tindal, head teacher"
-                    },
-                    "content": [
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "“The children did not ask for less school. They asked for daylight.”"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "At the end of February the school will ask students and parents how it went. That will decide whether next winter is the same."
+                        "text": "Begin with what is new. The rest of the story follows from it."
                       }
                     ]
                   }
@@ -2119,307 +1988,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Frá og með mánudeginum hringir bjallan í Tindavíkurskóla klukkan níu en ekki átta. Breytingin nær til allra bekkja og gildir til 1. mars."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Hugmyndin kom frá tíunda bekk. Nemendur sögðu að enginn væri almennilega vaknaður í fyrsta tíma, og foreldrar samþykktu breytinguna á fundi í vikunni."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Opið hús frá hálfátta"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Skólinn opnar áfram klukkan 7:30 fyrir þau sem þurfa að mæta snemma. Þar verður hafragrautur á borðum, spil og rólegt horn til að lesa í."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Skóladagurinn styttist ekki"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Kennslu lýkur klukkan þrjú í stað tvö og æfingar færast aftur um klukkutíma. Skólabíllinn fer af stað klukkan 8:30."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "blockquote",
-                    "attrs": {
-                      "attribution": "Ragnheiður Tindal, skólastjóri"
-                    },
-                    "content": [
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "„Krakkarnir báðu ekki um minni skóla. Þeir báðu um dagsbirtu.“"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Í lok febrúar spyr skólinn nemendur og foreldra hvernig gekk. Þá kemur í ljós hvort næsti vetur verður eins."
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "factsHeading": {
-              "en-US": "The new school day",
-              "is-IS": "Nýi skóladagurinn"
-            },
-            "facts": [
-              {
-                "label": {
-                  "en-US": "Doors open",
-                  "is-IS": "Skólinn opnar"
-                },
-                "value": "7:30"
-              },
-              {
-                "label": {
-                  "en-US": "Lessons begin",
-                  "is-IS": "Kennsla hefst"
-                },
-                "value": "9:00"
-              },
-              {
-                "label": {
-                  "en-US": "Lunch",
-                  "is-IS": "Hádegismatur"
-                },
-                "value": "12:00"
-              },
-              {
-                "label": {
-                  "en-US": "Lessons end",
-                  "is-IS": "Kennslu lýkur"
-                },
-                "value": "15:00"
-              }
-            ]
-          },
-          "required": true
-        },
-        {
-          "type": "@footer"
-        }
-      ]
-    },
-    {
-      "slug": "the-horse-that-goes-shopping",
-      "title": "Hesturinn eltir hana út í búð",
-      "blocks": [
-        {
-          "type": "@header"
-        },
-        {
-          "type": "article",
-          "data": {
-            "headline": {
-              "en-US": "The horse follows her to the shop",
-              "is-IS": "Hesturinn eltir hana út í búð"
-            },
-            "standfirst": {
-              "en-US": "Blær is 19, knows how the gate works and would like some rye bread.",
-              "is-IS": "Blær er 19 vetra, kann á hliðið og vill helst fá rúgbrauð."
-            },
-            "section": "people",
-            "front": "normal",
-            "authorName": "Sóley Hraunmar",
-            "body": {
-              "en-US": {
-                "type": "doc",
-                "content": [
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "It is just past two and Dagbjört has her coat on. Blær is already at the gate. He opened it himself."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "They walk down to the shop together, she in front and he two steps behind. Nobody is leading anybody."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "It began with a rye loaf"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Three winters ago Dagbjört forgot to shut the gate. When she came out of the shop, Blær was standing outside, waiting. She had rye bread in her bag, and that settled it."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "blockquote",
-                    "attrs": {
-                      "attribution": "Dagbjört, Blær's owner"
-                    },
-                    "content": [
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "“I don't take the horse to the shop. He takes me.”"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Both are welcome at the shop, though one has to wait outside. The trip takes about an hour, because most people want to pat Blær."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "And on Sundays, when the shop is closed? “We go anyway,” says Dagbjört. “He doesn't know what day it is.”"
-                      }
-                    ]
-                  }
-                ]
-              },
-              "is-IS": {
-                "type": "doc",
-                "content": [
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Klukkan er rétt rúmlega tvö og Dagbjört er komin í úlpuna. Blær stendur þegar við hliðið. Hann opnaði það sjálfur."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Þau ganga saman niður að búð, hún á undan og hann tveimur skrefum á eftir. Enginn teymir neinn."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Byrjaði með einu rúgbrauði"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Fyrir þremur vetrum gleymdi Dagbjört að loka hliðinu. Þegar hún kom út úr búðinni stóð Blær fyrir utan og beið. Hún átti rúgbrauð í pokanum og þar með var það ákveðið."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "blockquote",
-                    "attrs": {
-                      "attribution": "Dagbjört, eigandi Blæs"
-                    },
-                    "content": [
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "„Ég fer ekki með hestinn í búðina. Hann fer með mig.“"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Í búðinni er tekið vel á móti þeim báðum, þótt annar þurfi að bíða úti. Ferðin tekur um klukkutíma því flestir vilja klappa Blæ."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Og á sunnudögum, þegar búðin er lokuð? „Þá förum við samt,“ segir Dagbjört. „Hann veit ekki hvaða dagur er.“"
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
                       }
                     ]
                   }
@@ -2435,8 +2004,8 @@
       ]
     },
     {
-      "slug": "benches-facing-the-sea",
-      "title": "Bekkirnir eiga að snúa út á sjó",
+      "slug": "first-interview",
+      "title": "Fyrsta viðtalið",
       "blocks": [
         {
           "type": "@header"
@@ -2445,20 +2014,15 @@
           "type": "article",
           "data": {
             "headline": {
-              "en-US": "Turn the benches to the sea",
-              "is-IS": "Bekkirnir eiga að snúa út á sjó"
+              "en-US": "Your first interview",
+              "is-IS": "Fyrsta viðtalið"
             },
             "standfirst": {
-              "en-US": "The best seats in town are free, but they face the car park.",
-              "is-IS": "Bestu sætin í bænum eru ókeypis, en þau snúa að bílastæðinu."
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
             },
-            "section": "opinion",
+            "section": "people",
             "front": "normal",
-            "authorName": "Njörður Skjaldar",
-            "authorNote": {
-              "en-US": "Njörður Skjaldar lives on Bryggjugata.",
-              "is-IS": "Njörður Skjaldar býr við Bryggjugötu."
-            },
             "body": {
               "en-US": {
                 "type": "doc",
@@ -2468,76 +2032,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "There are eleven benches on Bryggjugata. Nine of them face the car park."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "I have sat on all of them. It took a week last autumn and I recommend it, except for the one by the skips."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "The view costs nothing"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "From the pier you can see the whole fjord, boats coming in and now and then a whale. Yet we sit with our backs to all of it and look at tail lights."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "This needs no working group. Two people with a spanner can do it in a morning."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Start with one"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Turn one bench this winter, say the one by the harbour scales. If people stay longer than they used to, we turn the rest in spring."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "I will bring the spanner."
+                        "text": "Begin with what is new. The rest of the story follows from it."
                       }
                     ]
                   }
@@ -2551,76 +2046,65 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Við Bryggjugötu eru ellefu bekkir. Níu þeirra snúa að bílastæðinu."
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
                       }
                     ]
-                  },
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "first-opinion",
+      "title": "Fyrsti pistillinn",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "article",
+          "data": {
+            "headline": {
+              "en-US": "Your first opinion piece",
+              "is-IS": "Fyrsti pistillinn"
+            },
+            "standfirst": {
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
+            },
+            "section": "opinion",
+            "front": "normal",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
                   {
                     "type": "paragraph",
                     "content": [
                       {
                         "type": "text",
-                        "text": "Ég hef setið á þeim öllum. Það tók viku í haust og ég mæli með því, nema með þeim sem er við gámana."
+                        "text": "Begin with what is new. The rest of the story follows from it."
                       }
                     ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Útsýnið kostar ekkert"
-                      }
-                    ]
-                  },
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
                   {
                     "type": "paragraph",
                     "content": [
                       {
                         "type": "text",
-                        "text": "Af bryggjunni sést allur fjörðurinn, bátar á leið í land og stundum hvalur. Samt sitjum við með bakið í þetta allt og horfum á afturljós."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Það þarf engan starfshóp til að laga þetta. Tvær manneskjur með skiptilykil klára verkið á einum morgni."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Byrjum á einum"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Snúum einum bekk í vetur, til dæmis þeim við hafnarvogina. Ef fólk situr þar lengur en áður snúum við hinum í vor."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ég skal koma með skiptilykilinn."
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
                       }
                     ]
                   }
@@ -2936,8 +2420,10 @@
         "form.invalidDate": "Enter a date, like {date}",
         "form.dateTooEarly": "Choose {date} or a later day.",
         "form.dateBefore": "Choose the same day as in “{field}” or a later one.",
+        "form.invalidNumber": "Enter a number.",
         "form.numberTooSmall": "Enter {min} or more.",
         "form.numberTooLarge": "Enter {max} or less.",
+        "team.hint": "Add the people of the newsroom",
         "quote.headingFor": "Quote from {name}",
         "quote.quoteHintLabel": "Add a quote",
         "quote.quoteHintHelp": "Then the name and role or source.",
@@ -3114,8 +2600,10 @@
         "form.invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
         "form.dateTooEarly": "Veldu {date} eða seinni dag.",
         "form.dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+        "form.invalidNumber": "Sláðu inn tölu.",
         "form.numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
         "form.numberTooLarge": "Sláðu inn {max} eða lægri tölu.",
+        "team.hint": "Bættu við fólkinu á ritstjórninni",
         "quote.headingFor": "Tilvitnun frá {name}",
         "quote.quoteHintLabel": "Bættu við tilvitnun",
         "quote.quoteHintHelp": "Bættu svo við nafni og starfsheiti eða heimild.",
