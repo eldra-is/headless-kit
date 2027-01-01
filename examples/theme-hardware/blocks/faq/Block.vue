@@ -49,6 +49,7 @@ import { Accordion, AccordionItem, Container, EditorPlaceholder, Link, Section }
 import type { SectionBackground } from '@eldrajs/ui';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useI18n } from 'vue-i18n';
@@ -85,13 +86,13 @@ const isTwoColumn = computed(() => variant.value === 'two-column');
 const exclusive = computed(() => data.value.exclusive ?? true);
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => editing.value && !hasHeading.value);
 const headingClass =
   'font-heading text-[1.625rem] leading-[1.15] font-bold tracking-[-0.015em] @tablet:text-h2';
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => editing.value && !hasIntro.value);
 
@@ -105,8 +106,8 @@ function itemOpen(item: FaqItem, index: number): boolean {
   return item.open ?? index === 0;
 }
 
-const contactText = computed(() => (data.value.contactText ?? '').trim());
-const contactLinkLabel = computed(() => (data.value.contactLinkLabel ?? '').trim());
+const contactText = computed(() => authorText(data.value.contactText));
+const contactLinkLabel = computed(() => authorText(data.value.contactLinkLabel));
 const contactHref = computed(() => safeHref(data.value.contactLinkHref));
 const hasContactLink = computed(() => contactLinkLabel.value !== '' && contactHref.value !== null);
 const contactLinkAs = computed(() =>

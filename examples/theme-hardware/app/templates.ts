@@ -27,9 +27,15 @@ const NEW_SITE_SHOPS = [
 ];
 
 /** A new shop has no departments, no offers and no products: the front page leads to its pages instead,
- *  with the links right under the wall. */
+ *  with the links right under the banner. */
 const NEW_SITE_HOME = [
-  { id: 'home-wall', data: { buttonLink: link('/products'), items: [] } },
+  {
+    id: 'home-hero',
+    data: {
+      buttons: [{ link: link('/products') }, { link: link('/contact') }],
+      sides: [{ link: link('/shops') }, { link: link('/delivery') }],
+    },
+  },
   {
     id: 'home-departments',
     data: {

@@ -116,100 +116,62 @@
       }
     },
     {
-      "apiId": "wall",
-      "id": "home-wall",
+      "apiId": "hero",
+      "id": "home-hero",
       "data": {
-        "items": [
+        "heading": "Tools that last",
+        "text": "Pliers, hammers and saws for the workshop and the home.",
+        "buttons": [
           {
-            "product": {
+            "label": "See all tools",
+            "link": {
               "kind": "url",
-              "url": "/products/rubber-mallet"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/mallet.webp",
-              "altText": ""
-            },
-            "long": true
+              "url": "/categories/tools"
+            }
           },
           {
-            "product": {
+            "label": "January offers",
+            "link": {
               "kind": "url",
-              "url": "/products/combination-pliers"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/pliers.webp",
-              "altText": ""
-            },
-            "long": false
-          },
-          {
-            "product": {
-              "kind": "url",
-              "url": "/products/tape-measure"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/tape.webp",
-              "altText": ""
-            },
-            "long": false
-          },
-          {
-            "product": {
-              "kind": "url",
-              "url": "/products/spirit-level"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/level.webp",
-              "altText": ""
-            },
-            "long": true
-          },
-          {
-            "product": {
-              "kind": "url",
-              "url": "/products/water-pump-pliers"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/waterpump.webp",
-              "altText": ""
-            },
-            "long": false
-          },
-          {
-            "product": {
-              "kind": "url",
-              "url": "/products/adjustable-wrench"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/adjustable.webp",
-              "altText": ""
-            },
-            "long": false
-          },
-          {
-            "product": {
-              "kind": "url",
-              "url": "/products/screwdriver"
-            },
-            "picture": {
-              "assetId": "00000000-0000-4000-8000-000000000001",
-              "url": "/images/products/screwdriver.webp",
-              "altText": ""
-            },
-            "long": true
+              "url": "/collections/january-offers"
+            }
           }
         ],
-        "buttonLabel": "See all tools",
-        "buttonLink": {
-          "kind": "url",
-          "url": "/categories/tools"
-        }
+        "picture": {
+          "assetId": "00000000-0000-4000-8000-000000000001",
+          "url": "/images/products/pliers.webp",
+          "altText": ""
+        },
+        "pictureStyle": "cut-out",
+        "pictureAlt": "",
+        "sides": [
+          {
+            "label": "Snow shovels",
+            "small": "Ready for the next snowfall",
+            "link": {
+              "kind": "url",
+              "url": "/categories/garden/snow-shovels"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/products/snowshovel.webp",
+              "altText": ""
+            }
+          },
+          {
+            "label": "Stools and steps",
+            "small": "Reach a little higher",
+            "link": {
+              "kind": "url",
+              "url": "/categories/home/stools-and-steps"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/products/stepstool.webp",
+              "altText": ""
+            }
+          }
+        ]
       }
     },
     {

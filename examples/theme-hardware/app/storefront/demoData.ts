@@ -19,8 +19,6 @@ import type {
 export const DEMO_STORE = {
   name: 'Nagli og fjöl',
   maker: 'Nagli og fjöl',
-  freeShippingThreshold: 15000,
-  flatShipping: 990,
   orderNumber: '10482',
   productHandle: 'snow-shovel',
   collectionHandle: 'january-offers',

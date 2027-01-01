@@ -60,17 +60,44 @@ describe('what the cart says', () => {
     cart.unmount();
   });
 
-  it('moves the focus along when a code takes the place of the field, and back', async () => {
+  it('has the field ready for another code, and the focus in it', async () => {
     const cart = await mountCart('page');
-    await cart.get('input[name=discountCode]').setValue('WINTER15');
+    const field = () => cart.get<HTMLInputElement>('input[name=discountCode]');
+    await field().setValue('WINTER15');
     await cart.get('form').trigger('submit');
     await vi.waitFor(() => expect(cart.find('[data-take-off]').exists()).toBe(true));
     await flushPromises();
-    expect(document.activeElement).toBe(cart.get('[data-take-off]').element);
+    expect(document.activeElement).toBe(field().element);
+    expect(field().element.value).toBe('');
     await cart.get('[data-take-off]').trigger('click');
-    await vi.waitFor(() => expect(cart.find('input[name=discountCode]').exists()).toBe(true));
+    await vi.waitFor(() => expect(cart.find('[data-take-off]').exists()).toBe(false));
     await flushPromises();
-    expect(document.activeElement).toBe(cart.get('input[name=discountCode]').element);
+    expect(document.activeElement).toBe(field().element);
     cart.unmount();
   });
+});
+
+it('takes a discount code and a gift card in one field, and says what is left to pay', async () => {
+  const wrapper = await mountCart('page');
+  const code = async (value: string) => {
+    await wrapper.get('input[name=discountCode]').setValue(value);
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+  };
+  await code('WINTER15');
+  await vi.waitFor(() => expect(wrapper.text()).toContain('WINTER15'));
+  await code('gc-demo1-00x9k');
+  await vi.waitFor(() => expect(wrapper.text()).toContain('Gift card ending in 0X9K'));
+  expect(wrapper.text()).toContain('Left to pay');
+  expect(await axe(wrapper.element.parentElement!)).toHaveNoViolations();
+  await code('NOTHING');
+  await vi.waitFor(() => expect(wrapper.text()).toContain("NOTHING isn't a valid code"));
+  const takeOff = wrapper
+    .findAll<HTMLElement>('button')
+    .find((one) =>
+      `${one.attributes('aria-label') ?? ''}${one.text()}`.includes('Remove gift card')
+    )!;
+  await takeOff.trigger('click');
+  await vi.waitFor(() => expect(wrapper.text()).not.toContain('Left to pay'));
+  wrapper.unmount();
 });

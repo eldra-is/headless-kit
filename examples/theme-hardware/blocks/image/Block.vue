@@ -48,6 +48,7 @@ import { DEFAULT_IMAGE_FRAMING } from '@eldrajs/theme-vue';
 import { Container, EditorPlaceholder, Link, Section } from '@eldrajs/ui';
 import type { ImagePart } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useI18n } from 'vue-i18n';
@@ -100,7 +101,7 @@ const frameClasses = computed<Partial<Record<ImagePart, string>> | undefined>(()
   width.value === 'content' || width.value === 'wide' ? { frame: '@tablet:rounded-xl' } : undefined
 );
 
-const caption = computed(() => (data.value.caption ?? '').trim());
+const caption = computed(() => authorText(data.value.caption));
 const hasCaption = computed(() => caption.value !== '');
 const captionCentered = computed(() => data.value.captionAlign === 'center');
 const captionClass = computed(() => (captionCentered.value ? 'mx-auto text-center' : ''));

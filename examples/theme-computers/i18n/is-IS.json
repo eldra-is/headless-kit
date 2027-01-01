@@ -80,7 +80,12 @@
     "successTitlePending": "Kíktu í pósthólfið",
     "sendAnother": "Senda annað",
     "richTextTableLabel": "Tafla",
-    "writeToUs": "Skrifaðu okkur"
+    "writeToUs": "Skrifaðu okkur",
+    "invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+    "dateTooEarly": "Veldu {date} eða seinni dag.",
+    "dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+    "numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+    "numberTooLarge": "Sláðu inn {max} eða lægri tölu."
   },
   "richTextBlock": {
     "bodyHintLabel": "Byrjaðu að skrifa",
@@ -155,7 +160,7 @@
     "removed": "{title} fjarlægt úr körfunni",
     "undo": "Afturkalla",
     "added": "Sett í körfu",
-    "discountCode": "Afsláttarkóði",
+    "discountCode": "Afsláttarkóði eða gjafakort",
     "apply": "Nota",
     "invalidCode": "{code} er ekki gildur kóði. Athugaðu stafsetninguna og prófaðu aftur.",
     "applyFailed": "Ekki náðist samband við verslunina til að athuga kóðann. Reyndu aftur eftir augnablik.",
@@ -183,7 +188,22 @@
     "remove": "Fjarlægja",
     "pieces": "{count} stk.",
     "empty": "Karfan er tóm.",
-    "notAdded": "{product} komst ekki í körfuna."
+    "notAdded": "{product} komst ekki í körfuna.",
+    "removeGiftCard": "Fjarlægja gjafakort sem endar á {last4}",
+    "giftCard": "Gjafakort sem endar á {last4}",
+    "amountDue": "Eftir að greiða",
+    "codeChangesNothing": "{code} breytir engu í þessari körfu.",
+    "codeErrors": {
+      "giftCardExhausted": "Engin inneign er eftir á þessu gjafakorti.",
+      "giftCardAlreadyApplied": "Þetta gjafakort er þegar í körfunni. Inneignin á því hefur verið uppfærð.",
+      "giftCardUnavailable": "Ekki tókst að athuga gjafakortið í augnablikinu. Reyndu aftur eftir smástund.",
+      "discountExhausted": "Þessi afsláttarkóði hefur þegar verið fullnýttur.",
+      "discountAlreadyApplied": "Þessi afsláttarkóði er þegar í körfunni.",
+      "discountNotCombinable": "Ekki er hægt að nota þennan kóða með {code}. Fjarlægðu {code} fyrst til að nota þennan.",
+      "discountCodesLimitReached": "Þú getur notað allt að {limit} afsláttarkóða á einni pöntun.",
+      "discountTooManyAttempts": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur."
+    },
+    "removeCode": "Fjarlægja afsláttarkóðann {code}"
   },
   "wishlist": {
     "removedNamed": "{title} fjarlægt. {count} á óskalistanum.",
@@ -712,5 +732,11 @@
   },
   "breadcrumbs": {
     "home": "Forsíða"
+  },
+  "hero": {
+    "heading": "Hér er næsta tölvan þín",
+    "sides": "Fleiri leiðir",
+    "hintLabel": "Opnunarborði",
+    "hintHelp": "Skrifaðu fyrirsögn, bættu við mynd og vísaðu gestum áfram með einum eða tveimur hnöppum."
   }
 }

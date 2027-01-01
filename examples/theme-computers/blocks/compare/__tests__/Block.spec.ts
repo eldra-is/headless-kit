@@ -6,9 +6,11 @@ import { encodeStega } from '@eldrajs/theme-core/stega';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront } from '../../../app/storefront/demo';
-import { STOREFRONT_KEY, type StorefrontProduct } from '../../../app/storefront/types';
-import { createDemoShopReads } from '../../../app/storefront/demoShopReads';
-import { SHOP_READS_KEY, type ShopReads } from '../../../app/storefront/shopReads';
+import {
+  STOREFRONT_KEY,
+  type StorefrontProduct,
+  type StorefrontShops,
+} from '../../../app/storefront/types';
 import Block from '../Block.vue';
 
 const LAPTOPS = ['skerva-blaer-15', 'skerva-blaer-13', 'norrin-vari-14'];
@@ -19,15 +21,16 @@ async function mountCompare(
     data = {},
     locale = 'en-US',
     change = (_product: StorefrontProduct) => {},
-    reads = createDemoShopReads(),
+    stock,
   }: {
     data?: Record<string, unknown>;
     locale?: string;
     change?: (product: StorefrontProduct) => void;
-    reads?: ShopReads;
+    stock?: StorefrontShops['stock'];
   } = {}
 ) {
   const storefront = createDemoStorefront({ filters: { p: [handles.join(',')] } });
+  if (stock) storefront.shops.stock = stock;
   const { product } = storefront.catalog;
   storefront.catalog.product = (handle) => {
     const result = product(handle);
@@ -40,7 +43,6 @@ async function mountCompare(
   };
   const options = mountOptions({ entry: { id: 'compare', data } }, { locale });
   options.global.provide[STOREFRONT_KEY] = storefront;
-  options.global.provide[SHOP_READS_KEY] = reads;
   const compare = mount(Block, { ...options, attachTo: document.body });
   await flushPromises();
   await flushPromises();
@@ -154,18 +156,16 @@ describe('products side by side', () => {
       .at(-1)!
       .findAll('td')
       .map((cell) => cell.text());
-  const withStock = (stock: ShopReads['stock']) => ({ ...createDemoShopReads(), stock });
 
   it('says sold out in the row and on the button alike, going by the stock of the moment', async () => {
-    const reads = createDemoShopReads();
+    const { shops } = createDemoStorefront();
     const { compare } = await mountCompare(LAPTOPS, {
-      reads: withStock(async (ids) =>
-        (await reads.stock(ids)).map((one) =>
+      stock: async (ids) =>
+        (await shops.stock(ids)).map((one) =>
           one.variantId.startsWith('skerva-blaer-13')
             ? { ...one, available: false, places: [] }
             : one
-        )
-      ),
+        ),
     });
     const button = compare.findAll('thead th')[1]!.findAll('button').at(-1)!;
     expect(button.text()).toContain('Sold out');
@@ -174,10 +174,10 @@ describe('products side by side', () => {
   });
 
   it('never says in stock before the stock is known, or when it cannot be read', async () => {
-    const waiting = await mountCompare(LAPTOPS, { reads: withStock(() => new Promise(() => {})) });
+    const waiting = await mountCompare(LAPTOPS, { stock: () => new Promise(() => {}) });
     expect(stockRow(waiting.compare)[1]).toBe('Loading');
     waiting.compare.unmount();
-    const failed = await mountCompare(LAPTOPS, { reads: withStock(() => Promise.resolve([])) });
+    const failed = await mountCompare(LAPTOPS, { stock: () => Promise.reject(new Error('x')) });
     expect(stockRow(failed.compare)[1]).toBe('Not given');
   });
 });

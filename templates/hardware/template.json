@@ -10,8 +10,8 @@
     "en-US": "Nagli og fjöl"
   },
   "description": {
-    "is-IS": "Byggingavöruverslun með verkfæravegg. Deildir, tilboð, opnunartímar verslana, leit, karfa og Mínar síður eru tilbúin.",
-    "en-US": "A hardware store with a tool wall. Departments, offers, opening hours, search, cart and customer accounts are ready."
+    "is-IS": "Byggingavöruverslun með stórum opnunarborða og verkfæravegg sem má bæta við. Deildir, tilboð, opnunartímar verslana, leit, karfa og Mínar síður eru tilbúin.",
+    "en-US": "A hardware store with a large opening banner, and a tool wall to add. Departments, offers, opening hours, search, cart and customer accounts are ready."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],

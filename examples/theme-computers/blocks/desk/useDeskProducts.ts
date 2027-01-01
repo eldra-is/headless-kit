@@ -1,6 +1,5 @@
 import { computed, onMounted, ref, watch, type ComputedRef } from 'vue';
 import { useEldraLink } from '@eldrajs/theme-vue';
-import { useShopReads } from '../../app/composables/useShopReads';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { authorText } from '../../app/utils/authorText';
 import { plainText } from '../../app/utils/plainText';
@@ -31,8 +30,7 @@ export function useDeskProducts(items: () => readonly DeskItem[] | null | undefi
   unclear: ComputedRef<string[]>;
   pending: ComputedRef<boolean>;
 } {
-  const { catalog } = useStorefront();
-  const reads = useShopReads();
+  const { catalog, shops } = useStorefront();
   const resolveLink = useEldraLink();
 
   const wanted = computed(() =>
@@ -101,7 +99,8 @@ export function useDeskProducts(items: () => readonly DeskItem[] | null | undefi
     watch(
       ids,
       async (wantedIds) => {
-        const answer = await reads.stock(wantedIds === '' ? [] : wantedIds.split(' '));
+        const answer =
+          wantedIds === '' ? [] : await shops.stock(wantedIds.split(' ')).catch(() => []);
         if (ids.value !== wantedIds) return;
         gone.value = new Set(
           answer.filter(({ available }) => !available).map(({ variantId }) => variantId)

@@ -5,10 +5,11 @@ import { watch } from 'vue';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront } from '../../../app/storefront/demo';
-import { SHOP_STOCK_KEY, type ShopStockReader } from '../../../app/storefront/shopStock';
-import { STOREFRONT_KEY } from '../../../app/storefront/types';
+import { STOREFRONT_KEY, type StorefrontShopStock } from '../../../app/storefront/types';
 import Block from '../Block.vue';
 import StickyBuyBar from '../parts/StickyBuyBar.vue';
+
+type ShopStockReader = (variantId: string) => Promise<StorefrontShopStock[]>;
 
 const SHOVEL = 'snow-shovel';
 
@@ -21,10 +22,17 @@ async function mountProduct(
     { entry: { id: 'product', data: { productHandle: SHOVEL } } },
     { locale }
   );
-  Object.assign(options.global.provide, {
-    [STOREFRONT_KEY]: storefront,
-    ...(readStock && { [SHOP_STOCK_KEY]: readStock }),
-  });
+  if (readStock) {
+    storefront.shops.stock = async (ids) =>
+      Promise.all(
+        ids.map(async (variantId) => ({
+          variantId,
+          available: true,
+          places: await readStock(variantId),
+        }))
+      );
+  }
+  options.global.provide[STOREFRONT_KEY] = storefront;
   const wrapper = mount(Block, { ...options, attachTo: document.body });
   await flushPromises();
   return { wrapper, storefront };
@@ -77,8 +85,8 @@ describe('the product', () => {
 
 describe('what each shop has', () => {
   const SHOPS = [
-    { name: 'Harbour', quantity: 4 },
-    { name: 'Hill', quantity: 0 },
+    { name: 'Harbour', quantity: 4, isDefault: true },
+    { name: 'Hill', quantity: 0, isDefault: false },
   ];
   const isShown = async (read: ShopStockReader) =>
     (await mountProduct(read)).wrapper.text().includes('Harbour');

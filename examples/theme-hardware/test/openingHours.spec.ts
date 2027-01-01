@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupedDays, timesOf, weekdayAt, writtenHours } from '../app/utils/openingHours';
+import { groupedDays, timesOf, weekdayOf, writtenHours } from '../app/utils/openingHours';
 
 describe('opening hours', () => {
   it.each([
@@ -30,9 +30,8 @@ describe('opening hours', () => {
     ]);
   });
 
-  it('takes the weekday where the shop is', () => {
-    const lateSunday = new Date('2026-09-20T23:30:00Z');
-    expect(weekdayAt(lateSunday, 'Atlantic/Reykjavik')).toBe('sunday');
-    expect(weekdayAt(lateSunday, 'Europe/Copenhagen')).toBe('monday');
+  it('knows the weekday of a date', () => {
+    expect(weekdayOf('2026-09-20')).toBe('sunday');
+    expect(weekdayOf('2026-09-21')).toBe('monday');
   });
 });

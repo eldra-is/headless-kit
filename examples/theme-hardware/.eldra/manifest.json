@@ -1905,6 +1905,190 @@
       "previewImage": ".eldra/previews/form.png"
     },
     {
+      "apiId": "hero",
+      "name": "Opening banner",
+      "description": "The opening of the front page: one message with up to two buttons and a picture, and room for two smaller ways in beside it.",
+      "icon": "layout-board",
+      "category": "marketing",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "helpText": "Three to five words look best. Empty: a short greeting in the visitor's language.",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "validators": {
+            "maxLength": 140
+          },
+          "helpText": "One or two sentences under the heading.",
+          "localized": true
+        },
+        {
+          "fieldId": "buttons",
+          "name": "Buttons",
+          "type": "list",
+          "helpText": "None, one or two. The first is the one that stands out.",
+          "metadata": {
+            "item": {
+              "fieldId": "button",
+              "name": "Button",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Words",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 24
+                    },
+                    "helpText": "Empty: the name of what it links to.",
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "kinds": [
+                        "product",
+                        "collection",
+                        "category",
+                        "page",
+                        "entry",
+                        "url"
+                      ]
+                    },
+                    "localized": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "picture",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "Without one the words have the whole banner.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "pictureStyle",
+          "name": "The picture is",
+          "type": "select",
+          "default": "cut-out",
+          "helpText": "A cut-out has a transparent ground and stands on the colour. A photo fills its half of the banner.",
+          "metadata": {
+            "options": [
+              "cut-out",
+              "photo"
+            ]
+          }
+        },
+        {
+          "fieldId": "pictureAlt",
+          "name": "What the picture shows",
+          "type": "string",
+          "validators": {
+            "maxLength": 120
+          },
+          "helpText": "For those who cannot see it. Empty when it only decorates.",
+          "localized": true
+        },
+        {
+          "fieldId": "sides",
+          "name": "Beside the banner",
+          "type": "list",
+          "helpText": "None, one or two smaller ways in. Without any the banner has the full width.",
+          "metadata": {
+            "item": {
+              "fieldId": "side",
+              "name": "Way in",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 24
+                    },
+                    "helpText": "Empty: the name of what it links to.",
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "small",
+                    "name": "Small text above the name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 28
+                    },
+                    "helpText": "For example a price or an offer.",
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "kinds": [
+                        "product",
+                        "collection",
+                        "category",
+                        "page",
+                        "entry",
+                        "url"
+                      ]
+                    },
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Picture",
+                    "type": "media",
+                    "helpText": "A cut-out with a transparent ground looks best. Empty: words only.",
+                    "metadata": {
+                      "multiple": false
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "heading": "",
+        "text": "",
+        "buttons": [],
+        "pictureStyle": "cut-out",
+        "pictureAlt": "",
+        "sides": []
+      },
+      "previewImage": null
+    },
+    {
       "apiId": "image",
       "name": "Image",
       "description": "A single framed photo with an optional caption and link, at a chosen aspect ratio and page width.",
@@ -3456,14 +3640,37 @@
       "title": "Front page",
       "blocks": [
         {
-          "id": "home-wall",
-          "apiId": "wall",
+          "id": "home-hero",
+          "apiId": "hero",
           "data": {
-            "buttonLink": {
-              "kind": "url",
-              "url": "/products"
-            },
-            "items": []
+            "buttons": [
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/products"
+                }
+              },
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/contact"
+                }
+              }
+            ],
+            "sides": [
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/shops"
+                }
+              },
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/delivery"
+                }
+              }
+            ]
           }
         },
         {
@@ -3546,9 +3753,9 @@
               "role": "header"
             },
             {
-              "id": "home-wall",
+              "id": "home-hero",
               "type": "block",
-              "entryId": "home-wall"
+              "entryId": "home-hero"
             },
             {
               "id": "home-departments",
@@ -4379,6 +4586,11 @@
         "form.successTitlePending": "Check your inbox",
         "form.sendAnother": "Send another",
         "form.richTextTableLabel": "Table",
+        "form.invalidDate": "Enter a date, like {date}",
+        "form.dateTooEarly": "Choose {date} or a later day.",
+        "form.dateBefore": "Choose the same day as in “{field}” or a later one.",
+        "form.numberTooSmall": "Enter {min} or more.",
+        "form.numberTooLarge": "Enter {max} or less.",
         "imageBlock.hintLabel": "Choose an image",
         "imageBlock.hintHelp": "JPG, PNG or WebP, at least 2400px wide for full width",
         "imageBlock.captionHintLabel": "Add a caption (optional)",
@@ -4460,7 +4672,7 @@
         "cart.added": "Added to your cart",
         "cart.awayFromFree": "You're {amount} away from free shipping",
         "cart.freeUnlocked": "Free shipping unlocked",
-        "cart.discountCode": "Discount code",
+        "cart.discountCode": "Discount code or gift card",
         "cart.apply": "Apply",
         "cart.applied": "Applied:",
         "cart.removeCode": "Remove discount code {code}",
@@ -4491,6 +4703,18 @@
         "cart.remove": "Remove",
         "cart.vat": "Prices include VAT.",
         "cart.titleCount": "Cart ({count})",
+        "cart.removeGiftCard": "Remove gift card ending in {last4}",
+        "cart.giftCard": "Gift card ending in {last4}",
+        "cart.amountDue": "Left to pay",
+        "cart.codeChangesNothing": "{code} changes nothing on this order.",
+        "cart.codeErrors.giftCardExhausted": "This gift card has no balance left.",
+        "cart.codeErrors.giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+        "cart.codeErrors.giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+        "cart.codeErrors.discountExhausted": "This discount code has been used up.",
+        "cart.codeErrors.discountAlreadyApplied": "This discount code is already in your cart.",
+        "cart.codeErrors.discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+        "cart.codeErrors.discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+        "cart.codeErrors.discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
         "wishlist.saved": "Saved to wishlist",
         "wishlist.removed": "Removed from wishlist",
         "wishlist.view": "View wishlist",
@@ -4939,7 +5163,11 @@
         "empty.button": "See all products",
         "pageText.contact": "Write to us and we will answer by e-mail.",
         "pageText.unwritten": "We are still writing this page. Get in touch if there is something you want to know.",
-        "pageText.orderStatus": "In your account you see all your orders and where they are."
+        "pageText.orderStatus": "In your account you see all your orders and where they are.",
+        "hero.heading": "Good tools for every job",
+        "hero.sides": "More ways in",
+        "hero.hintLabel": "Opening banner",
+        "hero.hintHelp": "Write a heading, add a picture and lead visitors on with one or two buttons."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -5059,6 +5287,11 @@
         "form.successTitlePending": "Kíktu í pósthólfið",
         "form.sendAnother": "Senda annað",
         "form.richTextTableLabel": "Tafla",
+        "form.invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+        "form.dateTooEarly": "Veldu {date} eða seinni dag.",
+        "form.dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+        "form.numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+        "form.numberTooLarge": "Sláðu inn {max} eða lægri tölu.",
         "imageBlock.hintLabel": "Veldu mynd",
         "imageBlock.hintHelp": "JPG, PNG eða WebP, minnst 2400px á breidd fyrir fulla breidd",
         "imageBlock.captionHintLabel": "Bættu við myndatexta (valfrjálst)",
@@ -5140,7 +5373,7 @@
         "cart.added": "Komið í körfuna",
         "cart.awayFromFree": "Þú ert {amount} frá fríri sendingu",
         "cart.freeUnlocked": "Frí sending tryggð",
-        "cart.discountCode": "Afsláttarkóði",
+        "cart.discountCode": "Afsláttarkóði eða gjafakort",
         "cart.apply": "Nota",
         "cart.applied": "Virkjað:",
         "cart.removeCode": "Fjarlægja afsláttarkóðann {code}",
@@ -5171,6 +5404,18 @@
         "cart.remove": "Fjarlægja",
         "cart.vat": "Verð er með virðisaukaskatti.",
         "cart.titleCount": "Karfa ({count})",
+        "cart.removeGiftCard": "Fjarlægja gjafakort sem endar á {last4}",
+        "cart.giftCard": "Gjafakort sem endar á {last4}",
+        "cart.amountDue": "Eftir að greiða",
+        "cart.codeChangesNothing": "{code} breytir engu í þessari körfu.",
+        "cart.codeErrors.giftCardExhausted": "Engin inneign er eftir á þessu gjafakorti.",
+        "cart.codeErrors.giftCardAlreadyApplied": "Þetta gjafakort er þegar í körfunni. Inneignin á því hefur verið uppfærð.",
+        "cart.codeErrors.giftCardUnavailable": "Ekki tókst að athuga gjafakortið í augnablikinu. Reyndu aftur eftir smástund.",
+        "cart.codeErrors.discountExhausted": "Þessi afsláttarkóði hefur þegar verið fullnýttur.",
+        "cart.codeErrors.discountAlreadyApplied": "Þessi afsláttarkóði er þegar í körfunni.",
+        "cart.codeErrors.discountNotCombinable": "Ekki er hægt að nota þennan kóða með {code}. Fjarlægðu {code} fyrst til að nota þennan.",
+        "cart.codeErrors.discountCodesLimitReached": "Þú getur notað allt að {limit} afsláttarkóða á einni pöntun.",
+        "cart.codeErrors.discountTooManyAttempts": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur.",
         "wishlist.saved": "Vistað á óskalista",
         "wishlist.removed": "Fjarlægt af óskalista",
         "wishlist.view": "Skoða óskalista",
@@ -5619,7 +5864,11 @@
         "empty.button": "Skoða allar vörur",
         "pageText.contact": "Skrifaðu okkur og við svörum í tölvupósti.",
         "pageText.unwritten": "Við erum enn að skrifa þessa síðu. Hafðu samband ef það er eitthvað sem þú vilt vita.",
-        "pageText.orderStatus": "Á Mínum síðum sérðu allar pantanirnar þínar og hvar þær eru staddar."
+        "pageText.orderStatus": "Á Mínum síðum sérðu allar pantanirnar þínar og hvar þær eru staddar.",
+        "hero.heading": "Góð verkfæri í hvert verk",
+        "hero.sides": "Fleiri leiðir",
+        "hero.hintLabel": "Opnunarborði",
+        "hero.hintHelp": "Skrifaðu fyrirsögn, bættu við mynd og vísaðu gestum áfram með einum eða tveimur hnöppum."
       }
     }
   },

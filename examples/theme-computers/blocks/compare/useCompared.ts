@@ -1,16 +1,14 @@
 import { computed, onMounted, ref, watch, type ComputedRef } from 'vue';
 import { useCompare } from '../../app/composables/useCompare';
-import { useShopReads } from '../../app/composables/useShopReads';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { handlesIn, MAX_COMPARED } from '../../app/storefront/compare';
-import type { FoundCategory, VariantStock } from '../../app/storefront/shopReads';
 import { describe, type Spec } from '../../app/storefront/specs';
-import type { StorefrontProduct } from '../../app/storefront/types';
+import type { StorefrontProduct, StorefrontVariantStock } from '../../app/storefront/types';
 
 export interface Compared {
   product: StorefrontProduct;
   specs: Spec[];
-  stock: VariantStock | undefined;
+  stock: StorefrontVariantStock | undefined;
 }
 
 /** The products to compare: those the address names, or those this visitor has chosen. */
@@ -19,11 +17,11 @@ export function useCompared(): {
   pending: ComputedRef<boolean>;
   /** Whether the stock is still being asked for. */
   stockPending: ComputedRef<boolean>;
-  category: ComputedRef<FoundCategory | null>;
+  /** The address of the top category they belong under. */
+  category: ComputedRef<string | null>;
   remove(handle: string): void;
 } {
-  const { catalog, route } = useStorefront();
-  const reads = useShopReads();
+  const { catalog, route, shops } = useStorefront();
   const compare = useCompare();
 
   // A built page is the same for everyone, so whose comparison it is comes with the browser.
@@ -38,7 +36,7 @@ export function useCompared(): {
     catalog.product(computed(() => handles.value[index] ?? null))
   );
 
-  const stock = ref<VariantStock[]>([]);
+  const stock = ref<StorefrontVariantStock[]>([]);
   const stockOf = ref('');
   // What has been read stays read, so taking one away leaves the others where they are.
   const known = ref(new Map<string, StorefrontProduct>());
@@ -50,20 +48,15 @@ export function useCompared(): {
   }
   const found = computed(() => handles.value.flatMap((handle) => known.value.get(handle) ?? []));
   const ids = computed(() => found.value.map(({ variantId }) => variantId).join(' '));
-  const category = ref<FoundCategory | null>(null);
   onMounted(() =>
     watch(
       ids,
       async (wanted) => {
         if (wanted === '') return;
-        const [places, department] = await Promise.all([
-          reads.stock(wanted.split(' ')),
-          reads.department(handles.value[0]!),
-        ]);
+        const places = await shops.stock(wanted.split(' ')).catch(() => []);
         if (ids.value !== wanted) return;
         stock.value = places;
         stockOf.value = wanted;
-        category.value = department;
       },
       { immediate: true }
     )
@@ -88,7 +81,7 @@ export function useCompared(): {
         )
     ),
     stockPending: computed(() => stockOf.value !== ids.value),
-    category: computed(() => category.value),
+    category: computed(() => found.value[0]?.categoryTrail[0]?.href ?? null),
     remove(handle) {
       if (handlesIn(route.filters.p).length > 0) {
         const left = handles.value.filter((one) => one !== handle);

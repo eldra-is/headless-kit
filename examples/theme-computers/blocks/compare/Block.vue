@@ -34,7 +34,6 @@ import { CART_ADD_TOAST_ID } from '../../app/storefront/feedback';
 import { useMoney } from '../../app/storefront/money';
 import { plainText } from '../../app/utils/plainText';
 import { authorText } from '../../app/utils/authorText';
-import { categoryHref } from '../../app/utils/links';
 import { useCompared, type Compared } from './useCompared';
 
 const PHONE = '(width < 40rem)';
@@ -273,7 +272,7 @@ watch(
                 </th>
                 <td v-if="canAddMore" role="cell">
                   <Link
-                    :href="category ? categoryHref(category.path) : CATALOGUE_PATH"
+                    :href="category ?? CATALOGUE_PATH"
                     :as="EldraRouterLink"
                     class="border-border-strong underline-hover block h-[220px] rounded-lg border border-dashed font-bold"
                     :classes="{
@@ -308,7 +307,7 @@ watch(
           <NothingHere :text="authorText(data.emptyText) || t('compare.empty')">
             <Button
               variant="primary"
-              :href="category ? categoryHref(category.path) : CATALOGUE_PATH"
+              :href="category ?? CATALOGUE_PATH"
               :as="EldraRouterLink"
               class="underline-hover px-7 font-bold"
               >{{ t('desk.browse') }}</Button

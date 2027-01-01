@@ -5,15 +5,16 @@ import {
   withoutProduct,
   type ComparedProduct,
 } from '../storefront/compare';
-import { useShopReads } from './useShopReads';
+import { useProductRead } from './useProductRead';
 
-export const COMPARED_KEY = 'computers.compare';
+export const COMPARED_KEY = 'eldra.storefront.compare';
 
 /** What stands in the way of the last product ticked: no room, or it is of another kind. */
 export type CompareProblem =
   | { kind: 'full' }
   | { kind: 'other-department'; product: ComparedProduct };
 
+/** Shared by the page's blocks, and written in the browser alone, so no render of another visitor's. */
 const products = ref<ComparedProduct[]>([]);
 /** Without storage the comparison lasts as long as the visit, and what is in memory is all there is. */
 let isStored = true;
@@ -54,7 +55,7 @@ export interface Compare {
 
 /** The products a visitor is comparing, kept in their browser and shared by every block of the page. */
 export function useCompare(): Compare {
-  const reads = useShopReads();
+  const readProduct = useProductRead();
   // A built page is the same for everyone, so what is kept in the browser comes after the first render.
   if (getCurrentInstance() !== null) onMounted(read);
 
@@ -68,7 +69,7 @@ export function useCompare(): Compare {
         keep(withoutProduct(products.value, product.handle));
         return;
       }
-      const department = (await reads.department(product.handle))?.path ?? null;
+      const department = (await readProduct(product.handle))?.categoryTrail[0]?.href ?? null;
       const wanted = { ...product, department };
       const added = addProduct(products.value, wanted);
       if ('products' in added) keep(added.products);

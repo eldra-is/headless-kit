@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Categories side by side: a picture on a tile and a name. Without a picture the name is on the tile. */
 import { Link } from '@eldrajs/ui';
-import type { ShopCategory } from '../storefront/shopReads';
+import type { ShopCategory } from '../composables/useShopMenu';
 import UiImage from './ui/UiImage.vue';
 
 defineProps<{ tiles: readonly ShopCategory[] }>();

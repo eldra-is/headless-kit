@@ -140,7 +140,12 @@
     "successTitle": "Thank you",
     "successTitlePending": "Check your inbox",
     "sendAnother": "Send another",
-    "richTextTableLabel": "Table"
+    "richTextTableLabel": "Table",
+    "invalidDate": "Enter a date, like {date}",
+    "dateTooEarly": "Choose {date} or a later day.",
+    "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooLarge": "Enter {max} or less."
   },
   "imageBlock": {
     "hintLabel": "Choose an image",
@@ -238,7 +243,7 @@
     "added": "Added to your cart",
     "awayFromFree": "You're {amount} away from free shipping",
     "freeUnlocked": "Free shipping unlocked",
-    "discountCode": "Discount code",
+    "discountCode": "Discount code or gift card",
     "apply": "Apply",
     "applied": "Applied:",
     "removeCode": "Remove discount code {code}",
@@ -268,7 +273,21 @@
     "leftOutOther": "Could not be added: {items}.",
     "remove": "Remove",
     "vat": "Prices include VAT.",
-    "titleCount": "Cart ({count})"
+    "titleCount": "Cart ({count})",
+    "removeGiftCard": "Remove gift card ending in {last4}",
+    "giftCard": "Gift card ending in {last4}",
+    "amountDue": "Left to pay",
+    "codeChangesNothing": "{code} changes nothing on this order.",
+    "codeErrors": {
+      "giftCardExhausted": "This gift card has no balance left.",
+      "giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+      "giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+      "discountExhausted": "This discount code has been used up.",
+      "discountAlreadyApplied": "This discount code is already in your cart.",
+      "discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+      "discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+      "discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again."
+    }
   },
   "wishlist": {
     "saved": "Saved to wishlist",
@@ -782,5 +801,11 @@
     "contact": "Write to us and we will answer by e-mail.",
     "unwritten": "We are still writing this page. Get in touch if there is something you want to know.",
     "orderStatus": "In your account you see all your orders and where they are."
+  },
+  "hero": {
+    "heading": "Good tools for every job",
+    "sides": "More ways in",
+    "hintLabel": "Opening banner",
+    "hintHelp": "Write a heading, add a picture and lead visitors on with one or two buttons."
   }
 }

@@ -284,95 +284,104 @@
       "title": "Front page",
       "blocks": [
         {
-          "id": "home-wall",
-          "apiId": "wall",
+          "id": "home-hero",
+          "apiId": "hero",
           "data": {
-            "items": [
+            "heading": {
+              "en-US": "Tools that last",
+              "is-IS": "Verkfæri sem endast"
+            },
+            "text": {
+              "en-US": "Pliers, hammers and saws for the workshop and the home.",
+              "is-IS": "Tangir, hamrar og sagir fyrir verkstæðið og heimilið."
+            },
+            "buttons": [
               {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-rubber-mallet"
+                "label": {
+                  "en-US": "See all tools",
+                  "is-IS": "Skoða öll verkfæri"
                 },
-                "picture": {
-                  "assetId": "demo-photo:mallet"
-                },
-                "long": true
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  }
+                }
               },
               {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-combination-pliers"
+                "label": {
+                  "en-US": "January offers",
+                  "is-IS": "Tilboð í janúar"
                 },
-                "picture": {
-                  "assetId": "demo-photo:pliers"
-                },
-                "long": false
-              },
-              {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-tape-measure"
-                },
-                "picture": {
-                  "assetId": "demo-photo:tape"
-                },
-                "long": false
-              },
-              {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-spirit-level"
-                },
-                "picture": {
-                  "assetId": "demo-photo:level"
-                },
-                "long": true
-              },
-              {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-water-pump-pliers"
-                },
-                "picture": {
-                  "assetId": "demo-photo:waterpump"
-                },
-                "long": false
-              },
-              {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-adjustable-wrench"
-                },
-                "picture": {
-                  "assetId": "demo-photo:adjustable"
-                },
-                "long": false
-              },
-              {
-                "product": {
-                  "kind": "url",
-                  "url": "/products/demo-screwdriver"
-                },
-                "picture": {
-                  "assetId": "demo-photo:screwdriver"
-                },
-                "long": true
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-january-offers"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-january-offers"
+                  }
+                }
               }
             ],
-            "buttonLabel": {
-              "en-US": "See all tools",
-              "is-IS": "Skoða öll verkfæri"
+            "picture": {
+              "assetId": "demo-photo:pliers"
             },
-            "buttonLink": {
-              "en-US": {
-                "kind": "url",
-                "url": "/categories/demo-tools"
+            "pictureStyle": "cut-out",
+            "pictureAlt": "",
+            "sides": [
+              {
+                "label": {
+                  "en-US": "Snow shovels",
+                  "is-IS": "Snjóskóflur"
+                },
+                "small": {
+                  "en-US": "Ready for the next snowfall",
+                  "is-IS": "Klárar í næstu snjókomu"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-snow-shovels"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-snow-shovels"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:snowshovel"
+                }
               },
-              "is-IS": {
-                "kind": "url",
-                "url": "/categories/demo-tools"
+              {
+                "label": {
+                  "en-US": "Stools and steps",
+                  "is-IS": "Kollar og tröppur"
+                },
+                "small": {
+                  "en-US": "Reach a little higher",
+                  "is-IS": "Náðu aðeins hærra"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-stools-and-steps"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-stools-and-steps"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:stepstool"
+                }
               }
-            }
+            ]
           }
         },
         {
@@ -585,9 +594,9 @@
               "role": "header"
             },
             {
-              "id": "home-wall",
+              "id": "home-hero",
               "type": "block",
-              "entryId": "home-wall"
+              "entryId": "home-hero"
             },
             {
               "id": "home-offers",

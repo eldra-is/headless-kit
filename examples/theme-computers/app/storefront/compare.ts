@@ -1,4 +1,8 @@
-import type { Spec } from './specs';
+/** A fact of a product, as a comparison reads it. */
+export interface ComparedFact {
+  label: string;
+  value: string;
+}
 
 /** As many as fit side by side. */
 export const MAX_COMPARED = 4;
@@ -9,7 +13,7 @@ export interface ComparedProduct {
   handle: string;
   title: string;
   image: string | null;
-  /** The path of the top category it belongs under, and null when that could not be told. */
+  /** The address of the top category it belongs under, and null when that could not be told. */
   department: string | null;
 }
 
@@ -83,7 +87,7 @@ const plain = (text: string): string => text.trim().replace(/\s+/g, ' ').toLower
  * order the shop chose, then in the order of the first product that has each.
  */
 export function compareRows(
-  facts: ReadonlyArray<readonly Spec[]>,
+  facts: ReadonlyArray<readonly ComparedFact[]>,
   order: readonly string[] = []
 ): CompareRow[] {
   const labels = new Map<string, string>();

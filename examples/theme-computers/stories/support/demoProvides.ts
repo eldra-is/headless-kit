@@ -1,5 +1,6 @@
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import type { StoryContext } from '@storybook/vue3-vite';
+import { shallowRef } from 'vue';
 import {
   createDemoStorefront,
   DEMO_CART_LINES,
@@ -8,8 +9,7 @@ import {
   type DemoStorefrontOptions,
 } from '../../app/storefront/demo';
 import { DEMO_STORE } from '../../app/storefront/demoData';
-import { SHOP_READS_KEY, type ShopReads } from '../../app/storefront/shopReads';
-import { createDemoShopReads } from '../../app/storefront/demoShopReads';
+import { SHOP_MENU_KEY } from '../../app/composables/useShopMenu';
 import { COMPARED_KEY } from '../../app/composables/useCompare';
 import { STORE_AMOUNTS_KEY } from '../../app/composables/usePriceTokens';
 import {
@@ -37,16 +37,15 @@ export const DEMO_SOURCE_KEY = STOREFRONT_KEY;
 export function demoProvides(
   options: DemoStorefrontOptions & {
     storeAmounts?: StoreAmounts | null;
-    shopReads?: ShopReads;
   } = {}
 ): DemoProvides {
-  const { storeAmounts = DEMO_STORE_AMOUNTS, shopReads = createDemoShopReads(), ...demo } = options;
+  const { storeAmounts = DEMO_STORE_AMOUNTS, ...demo } = options;
   const storefront = createDemoStorefront({ categoryPath: DEMO_STORE.categoryPath, ...demo });
   return {
     provide: {
       [STORE_AMOUNTS_KEY]: storeAmounts,
       [STOREFRONT_KEY]: storefront,
-      [SHOP_READS_KEY]: shopReads,
+      [SHOP_MENU_KEY]: shallowRef([]),
     },
     currency: storefront.commerce?.currency,
   };

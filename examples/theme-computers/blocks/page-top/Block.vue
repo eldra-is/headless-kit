@@ -22,8 +22,8 @@ const headingId = `page-top-${useUiId()}`;
 const heading = computed(() => {
   const own = data.value.heading ?? '';
   if (authorText(own) !== '') return own;
-  if (pageName(route.path) === 'pages.shops') return t('hours.heading');
-  const page = pageName(route.path);
+  const page = pageName(route.path ?? '');
+  if (page === 'pages.shops') return t('hours.heading');
   return page === undefined ? '' : t(page);
 });
 const pictures = computed(() =>

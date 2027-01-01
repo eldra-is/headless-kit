@@ -1,3 +1,4 @@
+import type { EntryDoc } from '@eldrajs/theme-core';
 import { computed, type Ref } from 'vue';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
@@ -11,6 +12,8 @@ export interface PageSeoInput {
   entry: Ref<SeoInputParts['entry']>;
   catalog: Ref<{ kind: 'product' | 'collection' | 'category'; slug: string; path?: string } | null>;
   isNotFound: Ref<boolean>;
+  /** The page's blocks, for what one of them says of the page: an article. */
+  blocks?: Ref<readonly EntryDoc[]>;
 }
 
 /**
@@ -23,7 +26,14 @@ export interface PageSeoInput {
  * Called from `app/pages/[...slug].vue` only, so Nuxt's auto-imports are there. A theme without a shop
  * has its own version of this file, with the same signature.
  */
-export function usePageSeo({ page, template, entry, catalog, isNotFound }: PageSeoInput): void {
+export function usePageSeo({
+  page,
+  template,
+  entry,
+  catalog,
+  isNotFound,
+  blocks,
+}: PageSeoInput): void {
   const { t } = useI18n();
   const route = useRoute();
   const money = useMoney();
@@ -56,6 +66,8 @@ export function usePageSeo({ page, template, entry, catalog, isNotFound }: PageS
   // the same product, price and stock the page renders; a `noindex` page carries none. See
   // `app/composables/usePageStructuredData.ts` and `docs/theme-seo.md`.
   usePageStructuredData({
+    page,
+    blocks,
     catalog,
     isNotFound,
     isHome: computed(() => seo.value.context === 'home'),

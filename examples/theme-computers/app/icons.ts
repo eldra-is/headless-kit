@@ -77,6 +77,7 @@ import searchIcon from '@tabler/icons/outline/search.svg?raw';
 import shieldCheckIcon from '@tabler/icons/outline/shield-check.svg?raw';
 import shirtIcon from '@tabler/icons/outline/shirt.svg?raw';
 import shoppingBagIcon from '@tabler/icons/outline/shopping-bag.svg?raw';
+import layoutBoardIcon from '@tabler/icons/outline/layout-board.svg?raw';
 import speakerphoneIcon from '@tabler/icons/outline/speakerphone.svg?raw';
 import starIcon from '@tabler/icons/outline/star.svg?raw';
 import textCaptionIcon from '@tabler/icons/outline/text-caption.svg?raw';
@@ -185,6 +186,7 @@ const RAW = {
   'shield-check': shieldCheckIcon,
   shirt: shirtIcon,
   'shopping-bag': shoppingBagIcon,
+  'layout-board': layoutBoardIcon,
   speakerphone: speakerphoneIcon,
   star: starIcon,
   'text-caption': textCaptionIcon,

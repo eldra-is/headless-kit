@@ -13,11 +13,9 @@ import { useMarkedWord } from '../../app/composables/useMarkedWord';
 import { useProductCount } from '../../app/composables/useProductCount';
 import { useProductTiles } from '../../app/composables/useProductTiles';
 import { useRevalidating } from '../../app/composables/useRevalidating';
-import { useShopReads } from '../../app/composables/useShopReads';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
-import type { FoundCategory } from '../../app/storefront/shopReads';
-import { categoryHref, safeHref, SEARCH_PATH, searchQueryHref } from '../../app/utils/links';
+import { safeHref, SEARCH_PATH, searchQueryHref } from '../../app/utils/links';
 import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
@@ -26,7 +24,6 @@ const { t } = useI18n();
 const uid = useUiId();
 const headingId = `search-${uid}`;
 const { route, search } = useStorefront();
-const reads = useShopReads();
 const activeLocale = useEldraLocale();
 
 const query = computed(() => (route.query ?? '').trim());
@@ -34,21 +31,9 @@ const result = search.run(query);
 const answer = computed(() =>
   result.data.value?.query === query.value ? result.data.value : null
 );
-const categories = ref<FoundCategory[] | null>(null);
-watch(
-  query,
-  async (word) => {
-    const found = word === '' ? [] : await reads.categories(word);
-    if (query.value === word) categories.value = found;
-  },
-  { immediate: true }
-);
+const categories = computed(() => answer.value?.categories ?? []);
 const settled = computed(
-  () =>
-    query.value !== '' &&
-    answer.value !== null &&
-    categories.value !== null &&
-    !result.loading.value
+  () => query.value !== '' && answer.value !== null && !result.loading.value
 );
 
 const sort = ref('best');
@@ -82,7 +67,7 @@ const kinds = computed(() =>
     {
       id: `categories-${uid}`,
       label: t('searchBar.categories'),
-      count: categories.value?.length ?? 0,
+      count: categories.value.length,
     },
     { id: `pages-${uid}`, label: t('results.pages'), count: pages.value.length },
   ].filter(({ count }) => count > 0)
@@ -199,15 +184,15 @@ watch(query, (word) => (text.value = word));
           <ProductGrid :entries="products" :label="t('nav.products')" :heading-level="3" />
         </section>
         <section
-          v-if="categories?.length"
+          v-if="categories.length > 0"
           :id="`categories-${uid}`"
           :class="products.length > 0 && 'mid:mt-[104px] mt-18'"
           class="scroll-mt-4"
         >
           <h2 class="text-h2 mb-4">{{ t('searchBar.categories') }}</h2>
           <ul class="flex flex-wrap gap-2">
-            <li v-for="category in categories" :key="category.path">
-              <Link :href="categoryHref(category.path)" :as="EldraRouterLink" class="pill">{{
+            <li v-for="category in categories" :key="category.href">
+              <Link :href="category.href" :as="EldraRouterLink" class="pill">{{
                 category.title
               }}</Link>
             </li>

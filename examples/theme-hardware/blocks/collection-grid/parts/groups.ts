@@ -624,7 +624,7 @@ export function panelSelectionFor(
     .map((source) => toggleKeyOf(source))
     .filter((key): key is string => key !== null);
   if (toggleKeys.length > 0) {
-    out.availability = [...(out.availability ?? []), ...toggleKeys];
+    out.availability = [...(selection.availability ?? []), ...toggleKeys];
   }
   if (priceRange.min !== '' || priceRange.max !== '') {
     out.price = sliderValueFor(priceRange, priceSpan);
@@ -660,10 +660,13 @@ export function applyPanelSelection(
     if (facetId === 'price') continue;
     const values = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
     if (facetId === 'availability') {
-      const avail = values.filter((value) => value === IN_STOCK || value === OUT_OF_STOCK);
+      const avail = values.filter(
+        (value): value is typeof IN_STOCK | typeof OUT_OF_STOCK =>
+          value === IN_STOCK || value === OUT_OF_STOCK
+      );
       if (avail.length > 0) selection.availability = avail;
       for (const value of values) {
-        if (avail.includes(value)) continue;
+        if (value === IN_STOCK || value === OUT_OF_STOCK) continue;
         if (context.toggleKeys.has(value)) selection[toggleSourceFor(value)] = ['1'];
       }
       continue;

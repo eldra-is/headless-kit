@@ -52,6 +52,7 @@ import { Button, Container, EditorPlaceholder, Section } from '@eldrajs/ui';
 import type { ContainerWidth, SectionBackground, SectionSpacing } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -85,9 +86,9 @@ const containerWidth = computed<ContainerWidth>(() =>
 
 /** `eyebrow` and `secondaryCta` ("Not shown in `banner`", the field table's own note) both drop
  * out of `banner` regardless of what an editor filled in. */
-const eyebrow = computed(() => (isBanner.value ? '' : (data.value.eyebrow ?? '').trim()));
-const heading = computed(() => (data.value.heading ?? '').trim());
-const text = computed(() => (data.value.text ?? '').trim());
+const eyebrow = computed(() => (isBanner.value ? '' : authorText(data.value.eyebrow)));
+const heading = computed(() => authorText(data.value.heading));
+const text = computed(() => authorText(data.value.text));
 
 /** Eyebrow/text colour: `primary-contrast` on the `primary` band, `accent-contrast` on the
  * `banner` panel (the eyebrow itself never renders there — `eyebrow` is forced empty above — but
@@ -114,12 +115,12 @@ const primaryAs = computed(() => routerLinkAs(primaryHref.value));
 const secondaryAs = computed(() => routerLinkAs(secondaryHref.value));
 
 const hasPrimaryCta = computed(
-  () => (data.value.primaryCtaLabel ?? '').trim() !== '' && primaryHref.value !== null
+  () => authorText(data.value.primaryCtaLabel) !== '' && primaryHref.value !== null
 );
 const hasSecondaryCta = computed(
   () =>
     !isBanner.value &&
-    (data.value.secondaryCtaLabel ?? '').trim() !== '' &&
+    authorText(data.value.secondaryCtaLabel) !== '' &&
     secondaryHref.value !== null
 );
 

@@ -7,12 +7,10 @@ import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import { iconComponent } from '../../../app/composables/iconComponent';
-import { useShopReads } from '../../../app/composables/useShopReads';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import { useMoney } from '../../../app/storefront/money';
-import type { FoundCategory } from '../../../app/storefront/shopReads';
 import { highlight } from '../../../app/utils/highlight';
-import { categoryHref, safeHref, SEARCH_PATH } from '../../../app/utils/links';
+import { safeHref, SEARCH_PATH } from '../../../app/utils/links';
 
 const MIN_LETTERS = 2;
 const WAIT_MS = 200;
@@ -22,23 +20,19 @@ const MAX_PRODUCTS = 3;
 const active = defineModel<boolean>('active', { required: true });
 const { t } = useI18n();
 const storefront = useStorefront();
-const reads = useShopReads();
 const activeLocale = useEldraLocale();
 const money = useMoney();
 
-const text = ref(storefront.route.path.endsWith(SEARCH_PATH) ? (storefront.route.query ?? '') : '');
+const text = ref(
+  storefront.route.path?.endsWith(SEARCH_PATH) ? (storefront.route.query ?? '') : ''
+);
 const query = ref('');
-const categories = ref<FoundCategory[]>([]);
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(text, (value) => {
   clearTimeout(timer);
   const wanted = value.trim();
   if (wanted.length < MIN_LETTERS) query.value = '';
   else timer = setTimeout(() => (query.value = wanted), WAIT_MS);
-});
-watch(query, async (word) => {
-  const found = word === '' ? [] : await reads.categories(word);
-  if (query.value === word) categories.value = found;
 });
 onScopeDispose(() => clearTimeout(timer));
 
@@ -49,7 +43,7 @@ const settled = computed(
 );
 const results = computed<SearchResults | undefined>(() => {
   if (!asked.value || !settled.value) return undefined;
-  const { products, total } = answer.data.value!;
+  const { products, categories = [], total } = answer.data.value!;
   return {
     products: products.slice(0, MAX_PRODUCTS).flatMap((product) => {
       const href = safeHref(product.url);
@@ -67,14 +61,14 @@ const results = computed<SearchResults | undefined>(() => {
         },
       ];
     }),
-    collections: categories.value.map(({ path, title }) => ({
-      id: path,
+    collections: categories.map(({ href, title }) => ({
+      id: href,
       title,
-      href: activeLocale.path(categoryHref(path)),
+      href: activeLocale.path(href),
     })),
     articles: [],
     pages: [],
-    total: total + categories.value.length,
+    total: total + categories.length,
   };
 });
 

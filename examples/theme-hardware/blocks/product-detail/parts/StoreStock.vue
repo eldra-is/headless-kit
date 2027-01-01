@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import { useShopStock } from '../../../app/composables/useShopStock';
 
+/** Stock in one place says nothing a shopper does not see on the button. */
+const MIN_SHOPS = 2;
+
 const props = defineProps<{ variantId: string }>();
 const { t } = useI18n();
-const shops = useShopStock(() => props.variantId);
+const stock = useShopStock(() => props.variantId);
+const shops = computed(() => (stock.value.length >= MIN_SHOPS ? stock.value : []));
 </script>
 
 <template>

@@ -37,7 +37,7 @@ const showCreateAccountNote = computed(() => data.value.showCreateAccountNote ==
 const destination = computed(() =>
   safeReturnTo(
     (mounted.value ? queryReturnTo.value : null) ??
-      (stripStega(data.value.returnTo ?? '').trim() || ACCOUNT_PATHS.profile)
+      (stripStega(authorText(data.value.returnTo)) || ACCOUNT_PATHS.profile)
   )
 );
 const signInHref = computed(() => account.signInHref(destination.value));

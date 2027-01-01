@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue';
-import {
-  Button,
-  Chip,
-  FieldWrapper,
-  MESSAGES_KEY,
-  Price,
-  provideEldraUiMessages,
-} from '@eldrajs/ui';
+import { computed, ref } from 'vue';
+import { Button, Chip, FieldWrapper, Price } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { useCartCodes } from '../../../app/composables/useCartCodes';
 import { useStorefront } from '../../../app/composables/useStorefront';
-import { useStorefrontFeedback } from '../../../app/composables/useStorefrontFeedback';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../../app/composables/useUiId';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
@@ -31,71 +24,19 @@ const { t } = useI18n();
 const money = useMoney();
 const { cart, commerce } = useStorefront();
 const taxIncluded = commerce?.taxInclusivePricing === true;
-const feedback = useStorefrontFeedback();
-
-const inheritedUiMessages = inject(MESSAGES_KEY, undefined);
-provideEldraUiMessages({
-  ...inheritedUiMessages,
-  removeTag: (label: string) => t('cart.removeCode', { code: label }),
-});
 
 const uid = useUiId();
 const errorId = `cart-discount-error-${uid}`;
 
 const totals = computed(() => cart.totals.value);
-const discount = computed(() => totals.value?.discount ?? null);
-
-const applying = ref(false);
+const { discounts, giftCards, showField, applying, refusal, apply, takeOff } = useCartCodes();
+const codes = computed(() => [...discounts.value, ...giftCards.value]);
 const round = ref(0);
-
-type DiscountRefusal =
-  | { reason: 'invalid'; code: string }
-  | { reason: 'failed' | 'unsupported' | 'customerPrices' };
-
-const refusal = ref<DiscountRefusal | null>(null);
-const codeRefusal = computed((): Record<string, string> =>
-  refusal.value?.reason === 'invalid' ? { discountCode: refusalMessage.value } : {}
+const errors = computed((): Record<string, string> =>
+  refusal.value === '' ? {} : { discountCode: refusal.value }
 );
-
-const refusalMessage = computed(() => {
-  const current = refusal.value;
-  if (current === null) return '';
-  if (current.reason === 'invalid') return t('cart.invalidCode', { code: current.code });
-  if (current.reason === 'customerPrices') return t('cart.codeNotWithYourPrices');
-  return current.reason === 'unsupported' ? t('cart.applyUnsupported') : t('cart.applyFailed');
-});
-
 async function onApply(values: FormValues): Promise<void> {
-  if (applying.value) return;
-  const entered = String(values.discountCode ?? '')
-    .trim()
-    .toUpperCase();
-  if (entered === '') return;
-  applying.value = true;
-  try {
-    const ack = await cart.applyDiscount(entered);
-    if (ack.ok) {
-      round.value += 1;
-      refusal.value = null;
-    } else if (
-      ack.reason === 'unsupported' ||
-      ack.reason === 'failed' ||
-      ack.reason === 'customerPrices'
-    ) {
-      refusal.value = { reason: ack.reason };
-    } else {
-      refusal.value = { reason: 'invalid', code: entered };
-    }
-  } finally {
-    applying.value = false;
-  }
-}
-
-async function onRemoveCode(): Promise<void> {
-  const applied = discount.value?.code;
-  if (applied === undefined) return;
-  const failure = await cart.removeDiscount(applied);
-  if (failure !== null) feedback.report(failure, { id: 'cart-discount' });
+  if (await apply(values.discountCode)) round.value += 1;
 }
 
 const ROW_CLASS = 'flex items-baseline justify-between gap-4';
@@ -116,11 +57,15 @@ const AMOUNT = { current: 'text-base font-normal' };
           <Price :amount="money.minor(totals.subtotal)" class="inline" :classes="AMOUNT" />
         </dd>
       </div>
-      <div v-if="discount" :class="ROW_CLASS">
-        <dt>{{ t('cart.discount', { code: discount.code }) }}</dt>
+      <div
+        v-for="code in discounts.filter(({ amount }) => amount > 0)"
+        :key="code.id"
+        :class="ROW_CLASS"
+      >
+        <dt>{{ t('cart.discount', { code: code.code }) }}</dt>
         <dd class="text-right tabular-nums">
           <Price
-            :amount="money.minor(-discount.amount)"
+            :amount="money.minor(-code.amount)"
             class="inline"
             :classes="{ current: 'text-success text-base font-normal' }"
           />
@@ -144,10 +89,32 @@ const AMOUNT = { current: 'text-base font-normal' };
           />
         </dd>
       </div>
+      <template v-if="totals.amountDue !== undefined">
+        <div v-for="card in giftCards" :key="card.id" :class="ROW_CLASS">
+          <dt>{{ card.name }}</dt>
+          <dd class="text-right tabular-nums">
+            <Price
+              :amount="money.minor(-card.amount)"
+              class="inline"
+              :classes="{ current: 'text-success text-base font-normal' }"
+            />
+          </dd>
+        </div>
+        <div :class="ROW_CLASS" class="font-bold">
+          <dt>{{ t('cart.amountDue') }}</dt>
+          <dd class="text-right tabular-nums">
+            <Price
+              :amount="money.minor(totals.amountDue)"
+              class="inline"
+              :classes="{ current: 'text-price text-[1.75rem] leading-none' }"
+            />
+          </dd>
+        </div>
+      </template>
     </dl>
     <template v-if="props.showDiscount">
       <div
-        v-if="discount"
+        v-if="codes.length > 0"
         role="status"
         class="text-body-sm flex flex-wrap items-center gap-x-2 gap-y-2"
       >
@@ -155,37 +122,50 @@ const AMOUNT = { current: 'text-base font-normal' };
           <EldraIcon name="circle-check" size="sm" class="shrink-0" />
           {{ t('cart.applied') }}
         </span>
-        <Chip size="sm" removable :label="discount.code" @remove="() => void onRemoveCode()" />
+        <Chip
+          v-for="code in codes"
+          :key="code.id"
+          size="sm"
+          removable
+          :label="code.name"
+          :messages="{ removeTag: () => code.removeLabel }"
+          @remove="() => void takeOff(code.id)"
+        />
+        <template v-for="code in codes" :key="code.id">
+          <span v-if="code.amount === 0" class="text-muted basis-full">{{
+            t('cart.codeChangesNothing', { code: code.name })
+          }}</span>
+        </template>
       </div>
 
       <Form
-        v-else
+        v-if="showField"
         :key="round"
         layout="inline"
         class="[&_div:has(>label)]:basis-32"
         :aria-label="t('cart.discountCode')"
         :submitting="applying"
         :summary="false"
-        :api-errors="codeRefusal"
+        :api-errors="errors"
         @submit="onApply"
       >
         <FieldWrapper :label="t('cart.discountCode')" class="min-w-0 flex-1 basis-32">
           <FieldInput
             name="discountCode"
             autocomplete="off"
-            :described-by="refusal !== null ? errorId : undefined"
+            :described-by="refusal !== '' ? errorId : undefined"
             :classes="{ control: 'uppercase' }"
-            @update:model-value="refusal = null"
+            @update:model-value="refusal = ''"
           />
         </FieldWrapper>
         <p
-          v-if="refusal !== null"
+          v-if="refusal !== ''"
           :id="errorId"
           role="alert"
           class="text-field-note text-danger flex basis-full items-start gap-1.5 font-medium"
         >
           <EldraIcon name="alert-circle" size="sm" class="shrink-0" />
-          <span>{{ refusalMessage }}</span>
+          <span>{{ refusal }}</span>
         </p>
         <template #actions>
           <Button type="submit" variant="outline" class="border-text">{{ t('cart.apply') }}</Button>

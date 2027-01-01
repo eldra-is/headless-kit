@@ -2,7 +2,7 @@
   "shop": true,
   "own": {
     "app/storefront/demo.ts": "The demo shop sells fifteen products once each, with their own photos, versions and facts.",
-    "stories/support/demoProvides.ts": "Blocks here also read the stock of each shop and the names of the categories.",
+    "stories/support/demoProvides.ts": "The stories of this theme have a header that fills in the shop's menu and a comparison of their own.",
     "test/theme/pages.spec.ts": "The shops page takes its heading from its address, so every page is mounted at its own."
   },
   "carry": [

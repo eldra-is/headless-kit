@@ -46,3 +46,28 @@ describe.each(['page', 'drawer'] as const)('the cart as a %s', (variant) => {
     expect(storefront.cart.lines.value).toEqual([]);
   });
 });
+
+it('takes a discount code and a gift card in one field, and says what is left to pay', async () => {
+  const { wrapper } = await mountCart('page');
+  const code = async (value: string) => {
+    await wrapper.get('input[name=discountCode]').setValue(value);
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+  };
+  await code('WINTER15');
+  await vi.waitFor(() => expect(wrapper.text()).toContain('WINTER15'));
+  await code('gc-demo1-00x9k');
+  await vi.waitFor(() => expect(wrapper.text()).toContain('Gift card ending in 0X9K'));
+  expect(wrapper.text()).toContain('Left to pay');
+  expect(await axe(wrapper.element.parentElement!)).toHaveNoViolations();
+  await code('NOTHING');
+  await vi.waitFor(() => expect(wrapper.text()).toContain("NOTHING isn't a valid code"));
+  const takeOff = wrapper
+    .findAll<HTMLElement>('button')
+    .find((one) =>
+      `${one.attributes('aria-label') ?? ''}${one.text()}`.includes('Remove gift card')
+    )!;
+  await takeOff.trigger('click');
+  await vi.waitFor(() => expect(wrapper.text()).not.toContain('Left to pay'));
+  wrapper.unmount();
+});

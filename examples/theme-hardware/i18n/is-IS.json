@@ -140,7 +140,12 @@
     "successTitle": "Takk fyrir",
     "successTitlePending": "Kíktu í pósthólfið",
     "sendAnother": "Senda annað",
-    "richTextTableLabel": "Tafla"
+    "richTextTableLabel": "Tafla",
+    "invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+    "dateTooEarly": "Veldu {date} eða seinni dag.",
+    "dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+    "numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+    "numberTooLarge": "Sláðu inn {max} eða lægri tölu."
   },
   "imageBlock": {
     "hintLabel": "Veldu mynd",
@@ -238,7 +243,7 @@
     "added": "Komið í körfuna",
     "awayFromFree": "Þú ert {amount} frá fríri sendingu",
     "freeUnlocked": "Frí sending tryggð",
-    "discountCode": "Afsláttarkóði",
+    "discountCode": "Afsláttarkóði eða gjafakort",
     "apply": "Nota",
     "applied": "Virkjað:",
     "removeCode": "Fjarlægja afsláttarkóðann {code}",
@@ -268,7 +273,21 @@
     "leftOutOther": "Ekki hægt að bæta við: {items}.",
     "remove": "Fjarlægja",
     "vat": "Verð er með virðisaukaskatti.",
-    "titleCount": "Karfa ({count})"
+    "titleCount": "Karfa ({count})",
+    "removeGiftCard": "Fjarlægja gjafakort sem endar á {last4}",
+    "giftCard": "Gjafakort sem endar á {last4}",
+    "amountDue": "Eftir að greiða",
+    "codeChangesNothing": "{code} breytir engu í þessari körfu.",
+    "codeErrors": {
+      "giftCardExhausted": "Engin inneign er eftir á þessu gjafakorti.",
+      "giftCardAlreadyApplied": "Þetta gjafakort er þegar í körfunni. Inneignin á því hefur verið uppfærð.",
+      "giftCardUnavailable": "Ekki tókst að athuga gjafakortið í augnablikinu. Reyndu aftur eftir smástund.",
+      "discountExhausted": "Þessi afsláttarkóði hefur þegar verið fullnýttur.",
+      "discountAlreadyApplied": "Þessi afsláttarkóði er þegar í körfunni.",
+      "discountNotCombinable": "Ekki er hægt að nota þennan kóða með {code}. Fjarlægðu {code} fyrst til að nota þennan.",
+      "discountCodesLimitReached": "Þú getur notað allt að {limit} afsláttarkóða á einni pöntun.",
+      "discountTooManyAttempts": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur."
+    }
   },
   "wishlist": {
     "saved": "Vistað á óskalista",
@@ -782,5 +801,11 @@
     "contact": "Skrifaðu okkur og við svörum í tölvupósti.",
     "unwritten": "Við erum enn að skrifa þessa síðu. Hafðu samband ef það er eitthvað sem þú vilt vita.",
     "orderStatus": "Á Mínum síðum sérðu allar pantanirnar þínar og hvar þær eru staddar."
+  },
+  "hero": {
+    "heading": "Góð verkfæri í hvert verk",
+    "sides": "Fleiri leiðir",
+    "hintLabel": "Opnunarborði",
+    "hintHelp": "Skrifaðu fyrirsögn, bættu við mynd og vísaðu gestum áfram með einum eða tveimur hnöppum."
   }
 }

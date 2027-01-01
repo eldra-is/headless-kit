@@ -1,0 +1,158 @@
+{
+  "apiId": "hero",
+  "name": "Opening banner",
+  "description": "The opening of the front page: one message with up to two buttons and a picture, and room for two smaller ways in beside it.",
+  "icon": "layout-board",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Three to five words look best. Empty: a short greeting in the visitor's language.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "validators": {
+        "maxLength": 140
+      },
+      "helpText": "One or two sentences under the heading.",
+      "localized": true
+    },
+    {
+      "fieldId": "buttons",
+      "name": "Buttons",
+      "type": "list",
+      "helpText": "None, one or two. The first is the one that stands out.",
+      "metadata": {
+        "item": {
+          "fieldId": "button",
+          "name": "Button",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Words",
+                "type": "string",
+                "validators": {
+                  "maxLength": 24
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "Without one the words have the whole banner.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "pictureStyle",
+      "name": "The picture is",
+      "type": "select",
+      "default": "cut-out",
+      "helpText": "A cut-out has a transparent ground and stands on the colour. A photo fills its half of the banner.",
+      "metadata": {
+        "options": ["cut-out", "photo"]
+      }
+    },
+    {
+      "fieldId": "pictureAlt",
+      "name": "What the picture shows",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "For those who cannot see it. Empty when it only decorates.",
+      "localized": true
+    },
+    {
+      "fieldId": "sides",
+      "name": "Beside the banner",
+      "type": "list",
+      "helpText": "None, one or two smaller ways in. Without any the banner has the full width.",
+      "metadata": {
+        "item": {
+          "fieldId": "side",
+          "name": "Way in",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 24
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "small",
+                "name": "Small text above the name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "For example a price or an offer.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "A cut-out with a transparent ground looks best. Empty: words only.",
+                "metadata": {
+                  "multiple": false
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

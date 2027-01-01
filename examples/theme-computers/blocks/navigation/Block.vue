@@ -9,7 +9,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import SiteLogo from '../../app/components/SiteLogo.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
-import { useShopReads } from '../../app/composables/useShopReads';
+import { useShopMenu } from '../../app/composables/useShopMenu';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { authorText } from '../../app/utils/authorText';
@@ -45,7 +45,7 @@ const items = computed<MenuItem[]>(() =>
     ];
   })
 );
-const { menu } = useShopReads();
+const menu = useShopMenu();
 watch(items, (now) => (menu.value = now), { immediate: true });
 const more = computed(() => themeLinks(data.value.menuLinks).slice(0, MAX_LINKS));
 

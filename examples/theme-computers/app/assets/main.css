@@ -176,11 +176,34 @@ dialog [data-part='close'] svg {
   /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  /* The opening banner (`blocks/hero`). */
+  --hero-ground: var(--color-primary);
+  --hero-ink: var(--color-primary-contrast);
+  --hero-button: var(--color-primary-contrast);
+  --hero-button-ink: var(--color-primary);
+  --hero-side-ground: var(--color-surface);
+  --hero-side-muted: var(--color-muted);
+  --hero-side-filter: none;
+  --hero-radius: var(--eldra-radius-xl);
+  --hero-gap: 0.5rem;
+  --hero-pad: 2.75rem;
+  --hero-pad-small: 1.25rem;
+  --hero-height: 32.5rem;
+  --hero-height-middle: 27.5rem;
+  --hero-height-words: 24rem;
+  --hero-size: 4rem;
+  --hero-size-small: 3rem;
+  --hero-size-photo: 3.25rem;
+  --hero-size-words: 5.5rem;
+  --hero-weight: 800;
+  --hero-line: 0.95;
+  --hero-tracking: -0.03em;
   @media (width >= 40rem) {
     --eldra-text-display-size: 3.5rem;
     --eldra-text-h1-size: 3.5rem;
     --eldra-text-h2-size: 2.5rem;
     --eldra-radius-xl: 32px;
+    --hero-gap: 1rem;
     --eldra-section-md: 6.5rem;
     --eldra-section-lg: 6.5rem;
   }
@@ -261,22 +284,4 @@ dialog [data-part='close'] svg {
   .prose-eldra :where(hr) {
     @apply border-border border-t;
   }
-}
-
-/* The package lets two sections on the same ground share the gap between them. A site draws each block
-   in a box of its own, where that rule does not reach. A block with nothing to show leaves an empty box:
-   up to two of them are passed over. */
-[data-eldra-block]:is(
-    [data-eldra-block]:has(> [data-section-bg='none']) + *,
-    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + *,
-    [data-eldra-block]:has(> [data-section-bg='none']) + :not(:has(> *)) + :not(:has(> *)) + *
-  )
-  > [data-section-bg='none']:not(footer),
-[data-eldra-block]:is(
-    [data-eldra-block]:has(> [data-section-bg='surface']) + *,
-    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + *,
-    [data-eldra-block]:has(> [data-section-bg='surface']) + :not(:has(> *)) + :not(:has(> *)) + *
-  )
-  > [data-section-bg='surface']:not(footer) {
-  padding-top: 0;
 }

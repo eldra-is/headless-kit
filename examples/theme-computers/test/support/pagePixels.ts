@@ -244,3 +244,18 @@ export async function comparePixels(
   }
   return result;
 }
+
+/**
+ * The last of three comparisons that all found a difference, or null once one found none. On a busy
+ * machine Chromium now and then draws a rounded border a step of anti-aliasing otherwise (WS-1450),
+ * which a fresh draw does not repeat; a change of the theme is there every time.
+ */
+export async function differsEveryTime<T extends { differing: number }>(
+  compare: () => Promise<T>
+): Promise<T | null> {
+  let result = await compare();
+  for (let redraws = 2; redraws > 0 && result.differing !== 0; redraws -= 1) {
+    result = await compare();
+  }
+  return result.differing === 0 ? null : result;
+}

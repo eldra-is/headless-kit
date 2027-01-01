@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /** What a list says when it has nothing in it: one sentence, a way on, and the categories of the menu. */
 import { useI18n } from 'vue-i18n';
-import { useShopReads } from '../composables/useShopReads';
+import { useShopMenu } from '../composables/useShopMenu';
 import CategoryTiles from './CategoryTiles.vue';
 
 defineProps<{ text: string }>();
 const { t } = useI18n();
-const { menu } = useShopReads();
+const menu = useShopMenu();
 </script>
 
 <template>

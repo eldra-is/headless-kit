@@ -66,7 +66,14 @@ const seeds = themeSeeds({
     'collection-grid': { strip: ['collection'] },
   },
   homeData: {
-    'home-desk': { items: [] },
+    // The heading is the block's own words, which every language has.
+    'home-hero': {
+      heading: '',
+      text: '',
+      buttons: tiles('/products', '/compare'),
+      picture: undefined,
+      sides: tiles('/shops', '/help'),
+    },
     'home-category-tiles': {
       items: tiles('/products', '/compare', '/wishlist', '/shops', '/help', '/sign-in'),
     },

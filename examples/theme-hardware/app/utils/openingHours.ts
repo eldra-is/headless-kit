@@ -68,22 +68,5 @@ export function specialDays(
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Which weekday it is where the shop is. */
-export function weekdayAt(date: Date, timeZone: string | undefined): Weekday {
-  const name = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(date);
-  return name.toLowerCase() as Weekday;
-}
-
-/** The date where the shop is, as `YYYY-MM-DD`. */
-export function dateAt(date: Date, timeZone: string | undefined): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
-  const [year, month, day] = ['year', 'month', 'day'].map(
-    (type) => parts.find((part) => part.type === type)?.value
-  );
-  return `${year}-${month}-${day}`;
-}
+export const weekdayOf = (date: string): Weekday =>
+  WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]!;

@@ -141,6 +141,29 @@
   /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  /* The opening banner (`blocks/hero`): the shop's sign, and tools on the wall beside it. */
+  --hero-ground: var(--color-signal);
+  --hero-ink: var(--color-signal-contrast);
+  --hero-button: var(--color-primary);
+  --hero-button-ink: var(--color-primary-contrast);
+  --hero-side-ground: var(--color-surface-strong)
+    radial-gradient(circle, var(--color-peg) 2.6px, transparent 3.1px) 0 0 / 32px 32px;
+  --hero-side-muted: var(--color-text);
+  --hero-side-filter: drop-shadow(5px 6px 0 var(--color-peg));
+  --hero-radius: var(--eldra-radius-lg);
+  --hero-gap: 0.5rem;
+  --hero-pad: 3rem;
+  --hero-pad-small: 1.5rem;
+  --hero-height: 35rem;
+  --hero-height-middle: 28rem;
+  --hero-height-words: 25rem;
+  --hero-size: 4.75rem;
+  --hero-size-small: 3.25rem;
+  --hero-size-photo: 4rem;
+  --hero-size-words: 6rem;
+  --hero-weight: 800;
+  --hero-line: 0.96;
+  --hero-tracking: -0.02em;
   @media (width > 800px) {
     --eldra-text-display-size: 4rem;
     --eldra-text-h1-size: 4rem;

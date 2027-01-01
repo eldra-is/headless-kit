@@ -330,190 +330,104 @@
       "title": "Front page",
       "blocks": [
         {
-          "id": "home-desk",
-          "apiId": "desk",
+          "id": "home-hero",
+          "apiId": "hero",
           "data": {
-            "heading": "",
-            "items": [
+            "heading": {
+              "en-US": "A new laptop for the winter",
+              "is-IS": "Ný fartölva fyrir veturinn"
+            },
+            "text": {
+              "en-US": "Light machines with a battery that lasts the whole school day.",
+              "is-IS": "Léttar vélar með rafhlöðu sem endist allan skóladaginn."
+            },
+            "buttons": [
               {
-                "product": {
+                "label": {
+                  "en-US": "See laptops",
+                  "is-IS": "Skoða fartölvur"
+                },
+                "link": {
                   "en-US": {
                     "kind": "url",
-                    "url": "/products/demo-ternik-kt80"
+                    "url": "/categories/demo-laptops"
                   },
                   "is-IS": {
                     "kind": "url",
-                    "url": "/products/demo-ternik-kt80"
+                    "url": "/categories/demo-laptops"
                   }
-                },
-                "label": {
-                  "en-US": "Keyboard",
-                  "is-IS": "Lyklaborð"
-                },
-                "picture": {
-                  "assetId": "demo-photo:keyboard"
-                },
-                "place": "front-centre",
-                "onDesk": true
+                }
               },
               {
-                "product": {
-                  "en-US": {
-                    "kind": "url",
-                    "url": "/products/demo-ternik-mt5"
-                  },
-                  "is-IS": {
-                    "kind": "url",
-                    "url": "/products/demo-ternik-mt5"
-                  }
-                },
                 "label": {
-                  "en-US": "Mouse",
-                  "is-IS": "Mús"
+                  "en-US": "Compare them",
+                  "is-IS": "Bera saman"
                 },
-                "picture": {
-                  "assetId": "demo-photo:mouse"
-                },
-                "place": "front-right",
-                "onDesk": true
-              },
-              {
-                "product": {
+                "link": {
                   "en-US": {
                     "kind": "url",
-                    "url": "/products/demo-ternik-ht70"
+                    "url": "/compare"
                   },
                   "is-IS": {
                     "kind": "url",
-                    "url": "/products/demo-ternik-ht70"
+                    "url": "/compare"
                   }
-                },
+                }
+              }
+            ],
+            "picture": {
+              "assetId": "demo-photo:laptop-open"
+            },
+            "pictureStyle": "cut-out",
+            "pictureAlt": "",
+            "sides": [
+              {
                 "label": {
                   "en-US": "Headphones",
                   "is-IS": "Heyrnartól"
                 },
+                "small": {
+                  "en-US": "From ⟦price#side1 ISK=14990⟧",
+                  "is-IS": "Frá ⟦price#side1 ISK=14990⟧"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-headphones"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-headphones"
+                  }
+                },
                 "picture": {
                   "assetId": "demo-photo:headphones-tan"
-                },
-                "place": "left",
-                "onDesk": true
+                }
               },
               {
-                "product": {
+                "label": {
+                  "en-US": "Offers",
+                  "is-IS": "Tilboð"
+                },
+                "small": {
+                  "en-US": "Up to 25% off",
+                  "is-IS": "Allt að 25% afsláttur"
+                },
+                "link": {
                   "en-US": {
                     "kind": "url",
-                    "url": "/products/demo-norrin-gp4"
+                    "url": "/collections/demo-offers"
                   },
                   "is-IS": {
                     "kind": "url",
-                    "url": "/products/demo-norrin-gp4"
+                    "url": "/collections/demo-offers"
                   }
                 },
-                "label": {
-                  "en-US": "Controller",
-                  "is-IS": "Stýripinni"
-                },
                 "picture": {
-                  "assetId": "demo-photo:controller"
-                },
-                "place": "back-right",
-                "onDesk": true
-              },
-              {
-                "product": {
-                  "en-US": {
-                    "kind": "url",
-                    "url": "/products/demo-omur-s1"
-                  },
-                  "is-IS": {
-                    "kind": "url",
-                    "url": "/products/demo-omur-s1"
-                  }
-                },
-                "label": {
-                  "en-US": "Speaker",
-                  "is-IS": "Hátalari"
-                },
-                "picture": {
-                  "assetId": "demo-photo:speaker-round"
-                },
-                "place": "back-centre-left",
-                "onDesk": true
-              },
-              {
-                "product": {
-                  "en-US": {
-                    "kind": "url",
-                    "url": "/products/demo-omur-v9"
-                  },
-                  "is-IS": {
-                    "kind": "url",
-                    "url": "/products/demo-omur-v9"
-                  }
-                },
-                "label": {
-                  "en-US": "Microphone",
-                  "is-IS": "Hljóðnemi"
-                },
-                "picture": {
-                  "assetId": "demo-photo:microphone"
-                },
-                "place": "back-centre",
-                "onDesk": true
-              },
-              {
-                "product": {
-                  "en-US": {
-                    "kind": "url",
-                    "url": "/products/demo-lumvik-geisli-6"
-                  },
-                  "is-IS": {
-                    "kind": "url",
-                    "url": "/products/demo-lumvik-geisli-6"
-                  }
-                },
-                "label": {
-                  "en-US": "Phone",
-                  "is-IS": "Sími"
-                },
-                "picture": {
-                  "assetId": "demo-photo:phone"
-                },
-                "place": "back-left",
-                "onDesk": false
-              },
-              {
-                "product": {
-                  "en-US": {
-                    "kind": "url",
-                    "url": "/products/demo-ternik-c10"
-                  },
-                  "is-IS": {
-                    "kind": "url",
-                    "url": "/products/demo-ternik-c10"
-                  }
-                },
-                "label": {
-                  "en-US": "USB cable",
-                  "is-IS": "USB-snúra"
-                },
-                "picture": {
-                  "assetId": "demo-photo:cable"
-                },
-                "place": "far-right",
-                "onDesk": false
+                  "assetId": "demo-photo:speaker-orange"
+                }
               }
-            ],
-            "emptyLink": {
-              "en-US": {
-                "kind": "url",
-                "url": "/products"
-              },
-              "is-IS": {
-                "kind": "url",
-                "url": "/products"
-              }
-            }
+            ]
           }
         },
         {
@@ -840,9 +754,9 @@
               "role": "header"
             },
             {
-              "id": "home-desk",
+              "id": "home-hero",
               "type": "block",
-              "entryId": "home-desk"
+              "entryId": "home-hero"
             },
             {
               "id": "home-category-tiles",

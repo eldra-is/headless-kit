@@ -10,8 +10,8 @@
     "en-US": "Gagnavík"
   },
   "description": {
-    "is-IS": "Tölvuverslun þar sem raðað er á borðið. Samanburður, síur, tæknilýsingar, leit, karfa og Mínar síður eru tilbúin.",
-    "en-US": "A computer store that starts at a desk. Comparison, filters, specifications, search, cart and accounts are ready."
+    "is-IS": "Tölvuverslun með stórum opnunarborða, og skrifborði sem raða má vörum á. Samanburður, síur, tæknilýsingar, leit, karfa og Mínar síður eru tilbúin.",
+    "en-US": "A computer store with a large opening banner, and a desk to set up with products. Comparison, filters, specifications, search, cart and accounts are ready."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],

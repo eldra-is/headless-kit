@@ -1,12 +1,5 @@
 {
-  "Keyboard": "Lyklaborð",
-  "Mouse": "Mús",
   "Headphones": "Heyrnartól",
-  "Controller": "Stýripinni",
-  "Speaker": "Hátalari",
-  "Microphone": "Hljóðnemi",
-  "Phone": "Sími",
-  "USB cable": "USB-snúra",
   "Laptops": "Fartölvur",
   "Phones": "Símar",
   "Games": "Leikir",
@@ -62,5 +55,11 @@
   "Your order": "Pöntunin þín",
   "Your addresses": "Heimilisföngin þín",
   "Your information": "Upplýsingarnar þínar",
-  "allLabel:All sound": "Allt í hljóði"
+  "allLabel:All sound": "Allt í hljóði",
+  "A new laptop for the winter": "Ný fartölva fyrir veturinn",
+  "Light machines with a battery that lasts the whole school day.": "Léttar vélar með rafhlöðu sem endist allan skóladaginn.",
+  "See laptops": "Skoða fartölvur",
+  "From ⟦price#side1 ISK=14990⟧": "Frá ⟦price#side1 ISK=14990⟧",
+  "Up to 25% off": "Allt að 25% afsláttur",
+  "Compare them": "Bera saman"
 }

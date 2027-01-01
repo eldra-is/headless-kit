@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { encodeStega } from '@eldrajs/theme-core/stega';
 import { pageName } from '../app/composables/useThemeLinks';
 import { describe as describeProduct } from '../app/storefront/specs';
-import { createShopReads, stockWord } from '../app/storefront/shopReads';
 import { languageName } from '../app/utils/languageName';
 import { highlight } from '../app/utils/highlight';
 import { optionLine } from '../app/utils/optionLine';
 import { plainText } from '../app/utils/plainText';
 import { productSlugOf } from '../app/utils/productSlug';
+import { stockWord } from '../app/utils/stockWord';
 
 const link = (href: string) => ({ href, label: '', newTab: false }) as never;
 const text = (value: string, bold = false) => ({
@@ -106,36 +106,8 @@ describe('the name of one of the pages of the theme', () => {
   });
 });
 
-describe('what the theme reads of the shop', () => {
-  const rows = [
-    { id: '1', parentId: null, slug: 'sound', title: 'Hljóð', position: 0 },
-    { id: '2', parentId: '1', slug: 'speakers', title: 'Hátalarar', position: 0 },
-  ] as never;
-  const sources = {
-    stock: () => Promise.reject(new Error('no answer')),
-    categories: () => Promise.resolve(rows),
-    categoryOf: () => Promise.resolve('2'),
-  };
-  it('finds a category by a part of its name, and the department of a product', async () => {
-    const reads = createShopReads(sources);
-    expect(await reads.categories('hata')).toEqual([
-      { path: 'sound/speakers', title: 'Hátalarar' },
-    ]);
-    expect(await reads.department('omur-s3')).toEqual({ path: 'sound', title: 'Hljóð' });
-  });
-  it('is nothing when the platform does not answer, and is asked again the next time', async () => {
-    let calls = 0;
-    const reads = createShopReads({
-      ...sources,
-      categories: () => (++calls === 1 ? Promise.reject(new Error('x')) : Promise.resolve(rows)),
-    });
-    expect(await reads.stock(['v'])).toEqual([]);
-    expect(await reads.categories('hata')).toEqual([]);
-    expect(await reads.categories('hata')).toHaveLength(1);
-  });
-  it('says one is left when one is left', () => {
-    expect([0, 1, 2].map(stockWord)).toEqual(['product.soldOut', 'stock.last', 'stock.in']);
-  });
+it('says one is left when one is left', () => {
+  expect([0, 1, 2].map(stockWord)).toEqual(['product.soldOut', 'stock.last', 'stock.in']);
 });
 
 it('names a language without its country', () => {

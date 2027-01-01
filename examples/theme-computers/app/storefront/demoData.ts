@@ -1,7 +1,7 @@
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
 import type { CategoryRow } from './categories';
-import type { PlaceStock } from './shopReads';
 import type {
+  StorefrontShopStock,
   StorefrontCartLine,
   StorefrontCartTotals,
   StorefrontCollectionInfo,
@@ -535,16 +535,16 @@ export const JOURNAL_PAGES: StorefrontSearchResponse['pages'] = [];
 export const SEARCH_TERMS = PRODUCT_DEFS.map(({ title }) => title.toLowerCase());
 
 /** What the places have of a variant: everything, but for two gaps in the largest laptop. */
-export function placesOf(variantId: string): PlaceStock[] {
+export function placesOf(variantId: string): StorefrontShopStock[] {
   const soldOut = PRODUCT_DEFS.some((def) =>
     (optionsOf(def).variants ?? []).some(({ id, buyable }) => id === variantId && !buyable)
   );
   const quantity = (many: number): number => (soldOut ? 0 : many);
   return [
-    { id: 'web', name: 'Warehouse', isDefault: true, quantity: quantity(24) },
-    { id: 'reykjavik', name: 'Reykjavík', isDefault: false, quantity: quantity(6) },
+    { shopId: 'web', name: 'Warehouse', isDefault: true, quantity: quantity(24) },
+    { shopId: 'reykjavik', name: 'Reykjavík', isDefault: false, quantity: quantity(6) },
     {
-      id: 'akureyri',
+      shopId: 'akureyri',
       name: 'Akureyri',
       isDefault: false,
       quantity: variantId.startsWith('skerva-blaer-15') ? 0 : quantity(4),

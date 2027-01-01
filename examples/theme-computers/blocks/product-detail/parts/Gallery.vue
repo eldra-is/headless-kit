@@ -83,7 +83,7 @@ const large = computed(() =>
       v-model="open"
       v-model:index="shown"
       :images="large"
-      :aria-label="t('product.viewer', { title })"
+      :ariaLabel="t('product.viewer', { title })"
       thumbnails
       zoom
     />

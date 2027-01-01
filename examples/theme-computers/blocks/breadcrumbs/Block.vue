@@ -38,7 +38,7 @@ const above = computed<BreadcrumbItem[]>(() => {
 const current = computed(() => {
   const own = authorText(data.value.currentTitle);
   if (own !== '') return own;
-  const page = pageName(route.path);
+  const page = pageName(route.path ?? '');
   return product.value?.title ?? category.value?.title ?? (page === undefined ? '' : t(page));
 });
 const items = computed<BreadcrumbItem[]>(() => [
