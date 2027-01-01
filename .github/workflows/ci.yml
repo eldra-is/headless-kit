@@ -48,10 +48,11 @@ jobs:
 
   # `test:slow`: the draft preview parity gate (WS-1358, two real generates of the starter, about 8
   # minutes) and theme-nuxt's static generate spec (about 4), then `scaffold-smoke`: a theme made by
-  # the packed CLI, installed from npm and started with `nuxi dev`. Then `template-smoke`: every site
-  # template packed, unpacked and built. On a pull request `check-template-release` then holds each
-  # template against its published versions (WS-2598): a published version may not change, and a new
-  # patch version keeps the shape and the pixels of the one before it. Beside `check`, not after it,
+  # the packed CLI, installed from npm and started with `nuxi dev`. Then `template-smoke`: the
+  # starter's site template packed, unpacked and built (the others have `site-theme` below). On a
+  # pull request `check-template-release` then holds it against its published versions (WS-2598): a
+  # published version may not change, and a new patch version keeps the shape and the pixels of the one
+  # before it. Beside `check`, not after it,
   # and on a pull request only when it changes something those specs render through: a theme package, the ui, vue,
   # rich-text or sdk packages, the starter, a template, the lockfile, or this workflow. Otherwise the
   # job still runs and passes in seconds, so it can stay a required check. Every push to main runs
@@ -118,16 +119,16 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: pnpm scaffold-smoke
 
-      - name: Every site template packs and builds
+      - name: The starter's site template packs and builds
         if: steps.scope.outputs.run == 'true'
-        run: pnpm template-smoke --out "$RUNNER_TEMP/templates.bundle"
+        run: pnpm template-smoke --only northwind --out "$RUNNER_TEMP/templates.bundle"
 
       # Only GitHub's own answer says what is published: when it cannot be read, this fails.
       - name: A published template version is unchanged, a new patch is only a fix
         if: github.event_name == 'pull_request' && steps.scope.outputs.run == 'true'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: node scripts/check-template-release.mjs --base "$BASE" --packed "$RUNNER_TEMP/templates.bundle"
+        run: node scripts/check-template-release.mjs --only northwind --base "$BASE" --packed "$RUNNER_TEMP/templates.bundle"
 
       - name: Screenshots of the template pages that changed
         if: failure() && steps.scope.outputs.run == 'true'
@@ -148,3 +149,126 @@ jobs:
           path: examples/starter-nuxt/test-results/preview-parity/
           if-no-files-found: ignore
           retention-days: 14
+
+  # The themes of the other site templates (`examples/theme-<id>`), each in a job of its own, so one
+  # does not wait for another and `check` waits for none. Found, not listed: a new theme needs nothing
+  # here. On a pull request only the themes the change reaches are checked (`scripts/lib/themeScope.mjs`).
+  site-theme-scope:
+    name: Which site themes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.themes.outputs.ids }}
+      fresh: ${{ steps.themes.outputs.fresh }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+
+      - id: themes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          reached="$(node scripts/check-theme.mjs --list ${BASE:+--base "$BASE"})"
+          echo "$reached"
+          echo "ids=$(jq -c .ids <<< "$reached")" >> "$GITHUB_OUTPUT"
+          echo "fresh=$(jq .fresh <<< "$reached")" >> "$GITHUB_OUTPUT"
+
+  site-theme:
+    name: Site theme ${{ matrix.id }}
+    needs: site-theme-scope
+    if: needs.site-theme-scope.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.site-theme-scope.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm build
+
+      - name: Every gate of the theme and its template
+        env:
+          THEME: ${{ matrix.id }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-theme.mjs "$THEME" ${BASE:+--base "$BASE"}
+
+      - name: Screenshots of the template pages that changed
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: template-look-screenshots-${{ matrix.id }}
+          path: examples/theme-${{ matrix.id }}/test-results/template-look/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # What a builder of the next template starts from passes every gate as it is made.
+  new-site-theme:
+    name: A new site theme, shop ${{ matrix.shop }}
+    needs: site-theme-scope
+    if: needs.site-theme-scope.outputs.fresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shop: [true, false]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm build
+
+      - name: Make a theme and check it
+        env:
+          SHOP: ${{ matrix.shop }}
+        run: |
+          if [ "$SHOP" = true ]; then pnpm new-theme trial; else pnpm new-theme trial --no-shop; fi
+          node scripts/check-theme.mjs trial
+
+  # One name for all of them, whatever themes there are, so it can be a required check.
+  site-themes:
+    name: Site themes
+    needs: [site-theme-scope, site-theme, new-site-theme]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case " $RESULTS " in *" failure "* | *" cancelled "*) exit 1 ;; esac

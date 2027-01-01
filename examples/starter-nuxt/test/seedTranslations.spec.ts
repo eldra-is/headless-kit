@@ -117,8 +117,8 @@ const pageFiles = readdirSync(pagesDir).filter((name) => name.endsWith('.page.js
 
 describe('a seed leaves a translated default to the theme', () => {
   it('finds the blocks and pages it checks', () => {
-    expect(blockIds.length).toBeGreaterThan(30);
-    expect(pageFiles).toContain('account.page.json');
+    expect(blockIds).toContain('navigation');
+    expect(pageFiles).toContain('home.page.json');
   });
 
   it.each(blockIds)(

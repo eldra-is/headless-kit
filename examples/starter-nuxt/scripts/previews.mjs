@@ -79,21 +79,32 @@ async function screenshotBlock(page, baseUrl, id) {
     () => (document.getElementById('storybook-root')?.childElementCount ?? 0) > 0
   );
   await page.evaluate(() => document.fonts.ready);
-  // A lazy image inside a closed panel (a mega-menu, a drawer) never loads while it is off
-  // screen, so only eager images gate the screenshot.
-  await page.waitForFunction(() =>
-    Array.from(document.images).every((img) => img.complete || img.loading === 'lazy')
-  );
+  // A lazy image inside a closed panel (a mega-menu, a drawer) or below the fold never loads, so
+  // only the ones on screen gate the screenshot, until they are decoded and drawn.
+  await page.evaluate(async () => {
+    const onScreen = [...document.images].filter((img) => {
+      const { top, bottom, left, right } = img.getBoundingClientRect();
+      const inside = bottom > 0 && right > 0 && top < innerHeight && left < innerWidth;
+      return img.loading !== 'lazy' || (inside && img.checkVisibility());
+    });
+    for (const img of onScreen) img.loading = 'eager';
+    await Promise.all(onScreen.map((img) => img.decode().catch(() => {})));
+  });
 
   // An entrance animation must finish before the frame is captured — the `cart` drawer slides in
-  // from the right, and a screenshot taken mid-slide shows the panel hanging off the edge. Capped,
+  // from the right, and a screenshot taken mid-slide shows the panel hanging off the edge. A photo
+  // fades in only once it has loaded, so the page must stay still for a moment. Capped,
   // and failure is ignored on purpose: a deliberately endless animation (a spinner) must not stop a
   // preview from being written.
   await page
     .waitForFunction(
-      () => document.getAnimations().every((animation) => animation.playState !== 'running'),
+      () => {
+        const moving = document.getAnimations().some(({ playState }) => playState === 'running');
+        if (moving || !window.stillSince) window.stillSince = performance.now();
+        return !moving && performance.now() - window.stillSince > 150;
+      },
       undefined,
-      { timeout: 2000 }
+      { timeout: 3000 }
     )
     .catch(() => {});
 
@@ -144,6 +155,8 @@ async function main() {
   };
   writeFileSync(join(rootDir, '.eldra', 'previews.json'), `${JSON.stringify(previews, null, 2)}\n`);
   console.log('[eldra] wrote .eldra/previews.json');
+  // Also copies the pictures to `.eldra/previews/`, where Studio takes them from.
+  await execa('eldra-theme', ['manifest'], { cwd: rootDir, preferLocal: true, stdio: 'inherit' });
 }
 
 main().catch((error) => {

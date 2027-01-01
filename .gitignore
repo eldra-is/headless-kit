@@ -24,3 +24,6 @@ packages/ui/__screenshots__/
 
 # The draft preview parity spec's screenshots of a failed pixel test.
 test-results/
+
+# Written by each theme's Storybook from its blocks and pages.
+examples/theme-*/stories/generated/

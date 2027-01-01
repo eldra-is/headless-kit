@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EldraClientError, type CatalogDoc, type EldraClient } from '@eldrajs/theme-core';
 import {
   buildCategoryTree,
@@ -660,5 +660,30 @@ describe('category prerender listing', () => {
   it('generates nothing for a reader with no listCategories', async () => {
     const { client } = stubClient({ listCategories: null });
     expect(await listCatalogDocs(client, 'category')).toEqual([]);
+  });
+});
+
+describe('an organisation without the catalogue feature', () => {
+  const refuse = (errorId: string | null) => () => {
+    throw new EldraClientError(403, 'Forbidden', '/catalog/v1/products/list', { errorId });
+  };
+
+  it('has no catalog pages, and the build says so in one line', async () => {
+    const refusal = refuse('FEATURE_DISABLED');
+    const { client } = stubClient({
+      listProducts: refusal,
+      listCollections: refusal,
+      listCategories: refusal,
+    });
+    const warn = vi.fn();
+    for (const kind of ['product', 'collection', 'category'] as const) {
+      expect(await listCatalogDocs(client, kind, undefined, warn)).toEqual([]);
+    }
+    expect(warn.mock.calls).toEqual([[expect.stringContaining('no product catalogue')]]);
+  });
+
+  it('still fails the build on any other refusal', async () => {
+    const { client } = stubClient({ listProducts: refuse(null) });
+    await expect(listCatalogDocs(client, 'product')).rejects.toMatchObject({ status: 403 });
   });
 });

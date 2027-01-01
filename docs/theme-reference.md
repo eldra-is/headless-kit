@@ -883,6 +883,53 @@ the site's own tests) after changing a seed. The starter does all of this in
 [Seeded templates and pages](starter-kit.md#seeded-templates-and-pages) for how it builds its
 template seeds and its page seeds out of the sample page fixtures.
 
+## Lists of published pages
+
+An article, a room or a case study is a page with a block of its kind. `usePublishedPages` lists such
+pages from any block, newest first, with that block's own fields:
+
+```ts
+import { usePublishedPages } from '@eldrajs/theme-vue';
+
+const { items, total, pending } = usePublishedPages<EldraBlockData<'article'>>({
+  block: 'article',
+  where: { section: 'sport' },
+  dateField: 'date',
+  limit: 12,
+  excludeCurrent: true,
+});
+// items.value[0]: { id, path: '/story', title, publishedAt, data: { title, standfirst, image, … } }
+```
+
+| Query            | What it does                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `block`          | The `apiId` a page must hold; the first block of that kind is its `data`              |
+| `where`          | Only pages whose block has these values; a select is matched by its option            |
+| `dateField`      | The block's own date, which wins over the moment of publishing. Default `publishedAt` |
+| `fields`         | Only these fields. Rich text is left out unless named here                            |
+| `limit`/`offset` | A part of the list; `total` counts all of it                                          |
+| `excludeCurrent` | Without the page the block is on                                                      |
+
+The query is a value, a ref or a getter. `path` is the page's own and has no language prefix: draw it
+with the theme's router link, or spell it with `useEldraLocale().path()`.
+
+- **What an author does:** makes a page, puts the block on it, and publishes it. Give the block a date
+  field of its own when the date is shown or sorted by: `publishedAt` is Core's, set the first time a
+  page is published and again when one is unpublished and published anew.
+- **When a list changes:** with the site's next build, which Core starts by itself when a page is
+  published, unpublished or deleted. In the page builder a list is read again at once.
+- **What it costs:** the build reads the pages with their blocks once per language, 50 at a time,
+  however many lists there are. A page's payload carries only what its own lists show, so set a
+  `limit`, and no `fields` a card does not draw.
+- **When the read fails:** the build goes on with one line in its log, and the visitor's browser reads
+  the list instead.
+- A page only some visitors may see is in no list.
+- In Storybook and in tests provide `PUBLISHED_PAGES_KEY` with `createStaticPublishedPages(pages)`; the
+  starter does, from every sample page with a `publishedAt`.
+
+A page that shows a list fills it where the list is: there is no page of articles by section to make
+beyond placing the block with a `where`.
+
 ## Pages only some visitors may see
 
 A page has an **audience**: everyone (the default), signed-out visitors, or signed-in ones. A

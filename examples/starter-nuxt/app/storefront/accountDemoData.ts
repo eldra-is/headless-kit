@@ -1,3 +1,4 @@
+import { DEMO_STORE } from './demoData';
 import {
   DATA_ENTRY_LIMIT,
   type ConsentNotice,
@@ -176,7 +177,7 @@ export const DEMO_RETIRED_FIELDS: Record<string, string[]> = { 'all-fields': ['f
 
 export const DEMO_CONSENT_NOTICE: ConsentNotice = {
   version: 'demo-1',
-  text: 'I agree that Northwind Goods keeps this information to use with my orders. I can remove it at any time.',
+  text: `I agree that ${DEMO_STORE.name} keeps this information to use with my orders. I can remove it at any time.`,
 };
 
 export { DATA_ENTRY_LIMIT };

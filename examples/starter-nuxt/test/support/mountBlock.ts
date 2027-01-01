@@ -22,7 +22,9 @@ import {
   createEldraLinkState,
   createEldraLocaleState,
   createEldraPreviewState,
+  createStaticPublishedPages,
   ELDRA_KEY,
+  PUBLISHED_PAGES_KEY,
   type EldraContext,
   type EldraLinkState,
   type EldraLocaleState,
@@ -31,10 +33,9 @@ import { CURRENCY_KEY, LOCALE_KEY, MESSAGES_KEY, enUS as uiEnUS } from '@eldrajs
 import { isIS as uiIsIS } from '@eldrajs/ui/messages/is-IS';
 import type { StoreRegion } from '@eldrajs/theme-nuxt/region';
 import { REGION_KEY, regionalFormatLocale } from '../../app/composables/useRegionalFormat';
-import { createDemoStorefront, DEMO_STORE_AMOUNTS } from '../../app/storefront/demo';
-import { STORE_AMOUNTS_KEY } from '../../app/composables/usePriceTokens';
+import { demoPages } from '../../stories/support/demoPages';
+import { demoProvides, type DemoCommerce } from '../../stories/support/demoProvides';
 import type { StoreAmounts } from '@eldrajs/sdk/tokens';
-import { STOREFRONT_KEY, type StorefrontCommerce } from '../../app/storefront/types';
 import enUSMessages from '../../i18n/en-US.json';
 import isISMessages from '../../i18n/is-IS.json';
 
@@ -85,7 +86,7 @@ export function mountOptions(
      * storefront's `commerce` and `@eldrajs/ui`'s `CURRENCY_KEY` come from this one value, the
      * same way the two plugins take both from one runtime-config read on a real page.
      */
-    commerce?: StorefrontCommerce | null;
+    commerce?: DemoCommerce | null;
     /**
      * The organisation's regional format, for a spec about how numbers and dates are written:
      * none by default (the content locale formats), as on a site whose build learned none. Wired
@@ -112,7 +113,9 @@ export function mountOptions(
   // over the plain `locale` this mount was given, so a spec that overrides `options.locales.active`
   // (rather than `options.locale`) still gets translated output in that locale.
   const effectiveLocale = context.locales?.active ?? context.preview.locale ?? locale;
-  const storefront = createDemoStorefront({ commerce: options.commerce });
+  // A commerce block reads `useStorefront()`, never the client directly, so every block test sees
+  // the demo storefront instead of a live gateway, as `app/plugins/eldra-storefront.ts` wires it.
+  const demo = demoProvides({ commerce: options.commerce, storeAmounts: options.storeAmounts });
   const i18n = createI18n({
     legacy: false,
     locale: effectiveLocale,
@@ -133,13 +136,9 @@ export function mountOptions(
         [MESSAGES_KEY]: uiMessagesFor(effectiveLocale),
         [LOCALE_KEY]: regionalFormatLocale(options.region ?? null, effectiveLocale),
         [REGION_KEY]: options.region ?? null,
-        [CURRENCY_KEY]: storefront.commerce?.currency,
-        [STORE_AMOUNTS_KEY]:
-          options.storeAmounts === undefined ? DEMO_STORE_AMOUNTS : options.storeAmounts,
-        // The same wiring `app/plugins/eldra-storefront.ts` does on a real page: a commerce block
-        // reads `useStorefront()`, never the client directly, so every block test sees the
-        // Northwind demo catalogue (`app/storefront/demo.ts`) instead of a live gateway.
-        [STOREFRONT_KEY]: storefront,
+        [CURRENCY_KEY]: demo.currency,
+        [PUBLISHED_PAGES_KEY]: createStaticPublishedPages(demoPages),
+        ...demo.provide,
       },
       // `components`, not only `stubs`: blocks route an internal destination
       // through `app/components/EldraRouterLink.vue`, whose template writes

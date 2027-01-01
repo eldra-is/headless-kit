@@ -1,0 +1,95 @@
+/* The rules the theme's own code depends on, whatever it looks like: how the theme looks is
+   `main.css`. Every theme of the kit carries this file as it is. */
+
+/* Hides the native scrollbar on a scroll-snap carousel track while keeping
+   it scrollable by wheel, trackpad, touch and keyboard (the track keeps
+   `tabindex="0"` and its own ArrowLeft/ArrowRight handling — see
+   `useCarousel`); previous/next `Button`s remain the other operable
+   path. Applied in `blocks/testimonials/Block.vue` and
+   `blocks/gallery/Block.vue`. */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* "A fresher result is on its way, the one you are looking at is already stale." A slow breath
+   between 0.7 and 0.9 opacity, `alternate` so it eases both ways with no seam, applied to a
+   commerce block's own results container while a read is in flight — `collection-grid` is the
+   first consumer (its `UPDATING_PULSE`). Nothing is drawn over the results and nothing enters the
+   DOM, so there is no layout shift and nothing for assistive technology to have to ignore: the
+   block's own `aria-busy` and its "Updating…" status line carry the state in words.
+
+   Deliberately *not* `@eldrajs/ui`'s `animate-eldra-pulse`, which is the 0.6↔1 flash a spinner
+   falls back to under reduced motion — far too loud across a whole grid of cards. The duration and
+   easing are written out for the same reason the package writes its own animation timings out:
+   the `--eldra-duration-*` tokens are interaction timings (120–240ms) and the reduced-motion rule
+   in `tokens.css` zeroes them, which would stop this as well.
+
+   Reduced motion is the caller's to add — `motion-reduce:animate-none` beside a steady
+   `motion-reduce:opacity-80` — rather than a media query here, so the still opacity is visible at
+   the call site next to the moving one. */
+@keyframes eldra-pulse-soft {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@utility animate-eldra-pulse-soft {
+  animation: eldra-pulse-soft 1.4s ease-in-out infinite alternate;
+}
+
+/* Arriving at a prerendered listing with a query (WS-2020; the contract is
+   `@eldrajs/theme-core/listing-query`). The page is marked before it paints; while it is, a
+   listing's prerendered results (the unfiltered list, its count, its paging) are hidden and the
+   skeleton prerendered beside them is drawn over the same space, so the list about to be replaced
+   is never seen. The listing removes the mark once its app has mounted and shows its own loading
+   state from there.
+
+   Outside any layer on purpose: the arrival skeleton also carries the grid's own `grid` utility,
+   and an unlayered rule wins over a layered one, so it stays hidden on every unmarked page.
+
+   The 8s backstop is for a page whose app never loads: the results come back and the skeleton
+   goes, with no script involved. `visibility` animates discretely, so the change is a step at 8s. */
+[data-eldra-listing-arrival] {
+  display: none;
+}
+html[data-eldra-listing-query] [data-eldra-listing-arrival] {
+  display: grid;
+  position: absolute;
+  inset-inline: 0;
+  animation: eldra-listing-arrival-end 0s 8s forwards;
+}
+html[data-eldra-listing-query] [data-eldra-listing-results] {
+  visibility: hidden;
+  animation: eldra-listing-arrival-reveal 0s 8s forwards;
+}
+@keyframes eldra-listing-arrival-end {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes eldra-listing-arrival-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* A sentence whose price is hidden is hidden whole (WS-1943). A rich-text
+   `price` node with no amount in the page's currency is a hidden span
+   (`app/composables/usePriceTokens.ts`, `priceNodeResolver`), not a hidden
+   paragraph: the site's router may write the page in a currency that has an
+   amount and show the span, which it can do but cannot show a paragraph. So
+   the paragraph or heading follows its price here, and a sentence never shows
+   with a hole in it. */
+@layer base {
+  [data-eldra-rich-text]
+    :is([data-eldra-node='paragraph'], [data-eldra-node='heading']):has(
+      > [data-eldra-node='price'][hidden]
+    ) {
+    display: none;
+  }
+}

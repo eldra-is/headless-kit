@@ -1,6 +1,6 @@
 import { computed, ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useStorefront } from './useStorefront';
+import { useForms } from './useForms';
 import { useTurnstile } from './useTurnstile';
 
 /**
@@ -18,7 +18,7 @@ import { useTurnstile } from './useTurnstile';
  */
 export function useFormSpam(formKey: Ref<string>) {
   const { t } = useI18n();
-  const definition = useStorefront().forms.definition(formKey);
+  const definition = useForms().definition(formKey);
 
   const honeypot = ref('');
   const turnstileRoot = ref<HTMLElement | null>(null);

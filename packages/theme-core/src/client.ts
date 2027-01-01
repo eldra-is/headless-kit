@@ -91,7 +91,10 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     // out once, for every caller, rather than fought by each of them.
     const res = await fetchWithRetry(doFetch, url.toString(), merged, retryPolicy);
     if (!res.ok) {
-      const error = new EldraClientError(res.status, res.statusText, url.pathname);
+      const error = new EldraClientError(res.status, res.statusText, url.pathname, {
+        // A 403 says which feature or rule refused it, which a build has to tell apart.
+        errorId: res.status === 403 ? await readErrorId(res) : null,
+      });
       if (previewToken === tokenAtRequest) notifyRequestError(error);
       throw error;
     }

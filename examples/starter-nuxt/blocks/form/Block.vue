@@ -54,21 +54,24 @@ import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
-import { useStorefront } from '../../app/composables/useStorefront';
+import { useForms } from '../../app/composables/useForms';
 import { useTurnstile } from '../../app/composables/useTurnstile';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import FormHoneypot from '../../app/components/FormHoneypot.vue';
 import { safeHref } from '../../app/utils/links';
-import type { StorefrontFormField, StorefrontFormSubmitResult } from '../../app/storefront/types';
+import type {
+  StorefrontFormField,
+  StorefrontFormSubmitResult,
+} from '../../app/storefront/formTypes';
 import { formFieldMessages, formFieldRules } from './validate';
 
 const props = defineProps<{ entry: EldraBlockEntry<'form'> }>();
 const { data, entryId } = useBlockData(props, 'form');
 const { t } = useI18n();
 const isEditing = useEditing();
-const storefront = useStorefront();
+const forms = useForms();
 
 const uid = useUiId();
 const headingId = `form-heading-${uid}`;
@@ -93,7 +96,7 @@ const hasConsent = computed(
 const showHeadingHint = computed(() => isEditing.value && heading.value === '');
 const showFormHint = computed(() => isEditing.value && formKey.value === '');
 
-const definition = storefront.forms.definition(formKey);
+const definition = forms.definition(formKey);
 const form = computed(() => definition.data.value);
 
 /** Spec "On primary / accent": text on the section switches to the contrast colour. */
@@ -316,7 +319,7 @@ async function onSubmit(submitted: FormValues): Promise<void> {
   }
 
   isSubmitting.value = true;
-  const result = await storefront.forms.submit(current.key, {
+  const result = await forms.submit(current.key, {
     values,
     ...(turnstile.token.value ? { turnstileToken: turnstile.token.value } : {}),
     ...(honeypot.value ? { hp: honeypot.value } : {}),

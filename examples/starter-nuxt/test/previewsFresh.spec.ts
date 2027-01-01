@@ -28,10 +28,9 @@ describe('block previews', () => {
 
   it.each(ids)('preview for %s is current', (id) => {
     const current = hashBlock(rootDir, id);
-    expect(
-      recorded[id],
-      `preview for ${id} is stale — run pnpm --filter starter-nuxt previews`
-    ).toBe(current);
+    expect(recorded[id], `preview for ${id} is stale — run pnpm previews in this theme`).toBe(
+      current
+    );
   });
 
   // Only the kit's workspace has `@eldrajs/ui`'s source; a copy of the starter resolves the
@@ -39,10 +38,9 @@ describe('block previews', () => {
   // still checks every block it edits above; a new ui release reaches it as a starter sync, which
   // brings the kit's regenerated previews with it.
   it.skipIf(!isUiSourceDigest(currentUi))('previews are current for @eldrajs/ui', () => {
-    expect(
-      recordedUi,
-      'previews are stale for @eldrajs/ui — run pnpm --filter starter-nuxt previews'
-    ).toBe(currentUi);
+    expect(recordedUi, 'previews are stale for @eldrajs/ui — run pnpm previews in this theme').toBe(
+      currentUi
+    );
   });
 
   /**
@@ -67,7 +65,7 @@ describe('block previews', () => {
     expect(
       digest(mirror),
       `.eldra/previews/${id}.png is not the current blocks/${id}/preview.png — ` +
-        'run pnpm --filter starter-nuxt previews, then a theme build (nuxi prepare) to refresh it'
+        'run pnpm previews in this theme, then a theme build (nuxi prepare) to refresh it'
     ).toBe(digest(source));
   });
 });

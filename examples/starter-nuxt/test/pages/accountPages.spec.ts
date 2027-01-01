@@ -167,3 +167,22 @@ describe('the account page seeds', () => {
     }
   });
 });
+
+describe('who the account pages are seeded for', () => {
+  it('are seeded for signed-in visitors only, and /sign-in for everyone', () => {
+    const audiences = Object.fromEntries(
+      starterPages().map((seed) => [seed.page.slug, seed.audience ?? null])
+    );
+    for (const slug of [
+      'account',
+      'account-orders',
+      'account-order',
+      'account-addresses',
+      'account-data',
+    ]) {
+      expect(audiences[slug], slug).toEqual({ audience: 'SIGNED_IN' });
+    }
+    expect(audiences['sign-in']).toBeNull();
+    expect(audiences.cart).toBeNull();
+  });
+});

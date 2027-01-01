@@ -739,6 +739,16 @@ describe('createEldraClient', () => {
     await expect(c.getEntry('page', 'e1')).rejects.toThrow(/401/);
   });
 
+  it("names what refused a 403, and reads no other failure's body", async () => {
+    const problem = (status: number) =>
+      new Response(JSON.stringify({ errorId: 'FEATURE_DISABLED' }), { status });
+    fetchMock.mockResolvedValueOnce(problem(403)).mockResolvedValueOnce(problem(404));
+    await expect(client().catalog.listProducts()).rejects.toMatchObject({
+      errorId: 'FEATURE_DISABLED',
+    });
+    await expect(client().catalog.listProducts()).rejects.toMatchObject({ errorId: null });
+  });
+
   it('exposes bounded status and path metadata for a unique-field 404', async () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 404, statusText: 'Not Found' }));
     const failure = client().getEntryByUniqueField('article', 'slug', 'missing value', {

@@ -196,7 +196,26 @@ async function linkState(
           pages,
           memoScope,
         });
-  return { pages, templates, targets };
+  return {
+    pages: pages.map((entry) => withOnly(entry, ['title', 'slug', 'parent'])),
+    templates: templates.map((entry) =>
+      withOnly(entry, ['title', 'routePattern', 'slugField', 'schemaApiId'])
+    ),
+    targets,
+  };
+}
+
+/**
+ * An entry with what a link is resolved from and nothing more: this is in the payload of every page, and
+ * a site of hundreds of pages would carry the layout of each of them on all of them.
+ */
+function withOnly(entry: EntryDoc, fields: readonly string[]): EntryDoc {
+  return {
+    id: entry.id,
+    data: Object.fromEntries(
+      fields.filter((field) => field in entry.data).map((field) => [field, entry.data[field]])
+    ),
+  };
 }
 
 /**

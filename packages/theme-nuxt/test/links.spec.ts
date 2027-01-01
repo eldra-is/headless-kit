@@ -103,6 +103,27 @@ function stubClient(handlers: Handlers = {}): { client: EldraClient; paths: stri
   return { client, paths };
 }
 
+describe('what a page carries of the others', () => {
+  it("is a page's title and address and a template's pattern, never their layouts", async () => {
+    const { client } = stubClient({
+      entries: {
+        page: [{ id: 'p-home', data: { slug: 'home', title: 'Home', layout: { root: [] } } }],
+        'route-template': [
+          { ...ARTICLE_TEMPLATE, data: { ...ARTICLE_TEMPLATE.data, layout: { root: [] } } },
+        ],
+      },
+      entry: { 'p-home': HOME },
+    });
+    const route = await resolveEldraRoute(client, SCHEMAS, '/');
+    expect(route.links.pages.map(({ data }) => Object.keys(data).sort())).toEqual([
+      ['slug', 'title'],
+    ]);
+    expect(route.links.templates.map(({ data }) => Object.keys(data).sort())).toEqual([
+      ['routePattern', 'schemaApiId', 'slugField'],
+    ]);
+  });
+});
+
 describe('collectLinkTargets', () => {
   it("fills a card's picture and price from the reads it already makes", async () => {
     const { client } = stubClient({

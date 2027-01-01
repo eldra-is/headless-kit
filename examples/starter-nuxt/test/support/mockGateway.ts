@@ -1,9 +1,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { seedLayout } from '@eldrajs/vite-plugin-theme';
 import { starterPages, starterTemplateRoles, starterTemplates } from '../../app/templates';
+import { mockSite } from './mockSite';
 
 /**
- * A mock Eldra gateway for the starter's own `nuxi generate` + static-serve tests — the same
+ * A mock Eldra gateway for the theme's own `nuxi generate` + static-serve tests — the same
  * shape `packages/theme-nuxt/test/mockGateway.ts` takes, extended with the **catalog** endpoints
  * the storefront reads (`app/storefront/gateway.ts`) and with a settable answer delay, so a
  * browser driving the generated site can observe the post-hydration refresh while it is in
@@ -13,7 +14,9 @@ import { starterPages, starterTemplateRoles, starterTemplates } from '../../app/
  * catalog through it, and the **browser** then reads the catalog through the same origin, so the
  * request list a test collects is the whole conversation a real visitor's page has.
  *
- * The route templates are the starter's own (`app/templates.ts`'s `starterTemplates()`, laid out
+ * What one theme's site holds beside its seeds is `./mockSite.ts`; this file is the same in every theme.
+ *
+ * The route templates are the theme's own (`app/templates.ts`'s `starterTemplates()`, laid out
  * by `@eldrajs/vite-plugin-theme`'s `seedLayout`), with the `header`/`footer` role nodes resolved
  * to ordinary block nodes carrying `starterTemplateRoles()`'s data — a role resolves to the site's
  * own reusable component, which a mock gateway has no concept of, and the rendered page must still
@@ -36,6 +39,9 @@ import { starterPages, starterTemplateRoles, starterTemplates } from '../../app/
  *     seed's own order, each `@header`/`@footer` placement resolved to the site's own role
  *     component and each `required` block's node carrying `locked: true` (`pageEntries`).
  */
+
+/** The services an organisation without a shop is refused. */
+const SHOP_READ = /^\/(catalog|inventory|shopping-cart|order|delivery|customer)\//;
 
 export const ORG_ID = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
 
@@ -212,7 +218,7 @@ function categoryChainOf(row: { categoryId: string }): string[] {
   return chain;
 }
 
-const COLLECTIONS = [
+export const COLLECTIONS = [
   {
     id: 'col-winter',
     slug: COLLECTION_HANDLE,
@@ -306,81 +312,6 @@ const listResponse = (
 });
 
 /**
- * The header a **deployed** site holds, rather than the seed a theme ships.
- *
- * The seed ships no links at all — a theme cannot know an organisation's own collections, products
- * or pages, so `pages/*.page.json` leaves the field empty and an author fills it in Studio. These
- * rows are therefore this file's own fixture, not the seed's content, and they are what makes the
- * generate's link resolution observable: a merchant who has authored a header is the only one who
- * has hrefs to bake.
- *
- * What a site stores is a `{_type, id}` target — Core resolves a handle to an id when an author
- * picks a destination — so that is the shape here. Four rows stand for the four answers the
- * resolver can give: a collection this gateway serves, a product it serves, an ordinary URL that
- * needs no catalog at all, and a target it has never heard of, which must render as a label and no
- * anchor.
- *
- * A fifth row carries `children`, which is what makes it a mega-menu trigger rather than a link —
- * the only shape whose geometry can be measured in a real browser. It is last, so the four answers
- * above keep the document order the href assertions read.
- */
-export const LINKED_HEADER_LABELS = {
-  collection: 'The winter edit',
-  product: 'Ash glaze mug',
-  url: 'Journal',
-  missing: 'Discontinued',
-  mega: 'Everything',
-  megaChild: 'All of it',
-} as const;
-
-/**
- * `overrides` is how a single page gets a header state the others do not have. The collection
- * template takes `transparentOverHero`, because what that state does to the bar — and to an open
- * mega-menu's own ground — is a computed colour, answerable only in a real browser and only on a
- * page whose header actually carries the field.
- */
-function linkedHeaderData(
-  data: Record<string, unknown>,
-  overrides: Record<string, unknown> = {}
-): Record<string, unknown> {
-  return {
-    ...data,
-    ...overrides,
-    links: [
-      {
-        kind: 'collection',
-        target: { _type: 'collection', id: COLLECTIONS[0]!.id },
-        label: LINKED_HEADER_LABELS.collection,
-      },
-      {
-        kind: 'product',
-        target: { _type: 'product', id: PRODUCTS[0]!.id },
-        label: LINKED_HEADER_LABELS.product,
-      },
-      { kind: 'url', url: '/journal', label: LINKED_HEADER_LABELS.url },
-      {
-        kind: 'collection',
-        target: { _type: 'collection', id: 'col-deleted' },
-        label: LINKED_HEADER_LABELS.missing,
-      },
-      {
-        kind: 'collection',
-        target: { _type: 'collection', id: COLLECTIONS[0]!.id },
-        label: LINKED_HEADER_LABELS.mega,
-        children: [
-          {
-            kind: 'collection',
-            target: { _type: 'collection', id: COLLECTIONS[0]!.id },
-            group: 'Shop',
-            label: LINKED_HEADER_LABELS.megaChild,
-          },
-        ],
-      },
-    ],
-  };
-}
-
-/**
  * The starter's own seeds, as the CMS route-template entries a deployed site holds.
  *
  * Two shapes differ from `seedLayout`'s output, both because a seed is an *input* Core rewrites
@@ -389,12 +320,6 @@ function linkedHeaderData(
  * `template-block` node naming its `apiId` (an ordinary `block` node takes neither key —
  * `@eldrajs/theme-core`'s layout validator refuses it, and the whole page then renders as
  * `data-eldra-invalid-layout`).
- *
- * The collection template also carries one block the seed does not: a `product-carousel` over the
- * same collection its grid shows, which is an ordinary thing for a merchant to put there and the
- * shape that catches a refresh asking about one product twice — the grid and the carousel are
- * different blocks, so they arrive in different lazily-imported chunks and therefore in different
- * refresh bursts, both about exactly the same products.
  */
 function routeTemplateEntries(): Array<{ id: string; data: Record<string, unknown> }> {
   return starterTemplates()
@@ -402,30 +327,12 @@ function routeTemplateEntries(): Array<{ id: string; data: Record<string, unknow
     .map((seed) => {
       const layout = seedLayout(seed);
       const roles = starterTemplateRoles();
-      const extra =
-        seed.schemaApiId === 'catalog:collection'
-          ? [
-              {
-                id: 'collection-more',
-                apiId: 'product-carousel',
-                data: {
-                  heading: 'More from this edit',
-                  variant: 'collection',
-                  sourceCollection: { _type: 'collection', slug: COLLECTION_HANDLE },
-                  limit: '8',
-                  showSwatches: true,
-                  background: 'none',
-                },
-              },
-            ]
-          : [];
+      const extra = mockSite.extraBlocks(seed.schemaApiId);
       const blocks = [
         {
           id: 'role-header',
           apiId: roles.header.apiId,
-          data: linkedHeaderData(roles.header.data, {
-            transparentOverHero: seed.schemaApiId === 'catalog:collection',
-          }),
+          data: mockSite.headerData(roles.header.data, seed.schemaApiId),
         },
         ...seed.blocks,
         ...extra,
@@ -565,7 +472,11 @@ function pageEntries(): Array<{ id: string; data: Record<string, unknown> }> {
   if (seed === undefined) throw new Error('mockGateway: the starter no longer seeds a home page');
   const roles = starterTemplateRoles();
   const home = [
-    { id: 'role-header', apiId: roles.header.apiId, data: linkedHeaderData(roles.header.data) },
+    {
+      id: 'role-header',
+      apiId: roles.header.apiId,
+      data: mockSite.headerData(roles.header.data, null),
+    },
     ...seed.blocks,
     { id: 'role-footer', apiId: roles.footer.apiId, data: roles.footer.data },
   ];
@@ -573,6 +484,16 @@ function pageEntries(): Array<{ id: string; data: Record<string, unknown> }> {
     // No parent and the slug `home` is the site root — see `resolvePagePath`.
     pageEntry('page-home', seed.title, 'home', home, PAGE_BLOCK_UUID_OFFSET),
     ...seededPageEntries(roles),
+    ...mockSite.pages().map(({ slug, title, publishedAt, blocks }, index) => ({
+      ...pageEntry(
+        `page-${slug}`,
+        title,
+        slug,
+        blocks,
+        PAGE_BLOCK_UUID_OFFSET + 10_000 + 100 * index
+      ),
+      publishedAt,
+    })),
   ];
 }
 
@@ -599,7 +520,7 @@ function seededPageEntries(
         return {
           id: `role-${entry.role}`,
           apiId: role.apiId,
-          data: entry.role === 'header' ? linkedHeaderData(role.data) : role.data,
+          data: entry.role === 'header' ? mockSite.headerData(role.data, null) : role.data,
         };
       }
       return {
@@ -909,7 +830,7 @@ export function startMockGateway(
       if (url.pathname === '/site/v1/site-profile') {
         answer({
           revision: 1,
-          name: 'Northwind Goods',
+          name: mockSite.name,
           logoUrl: null,
           sameAs: ['https://social.example.test/northwind'],
           contact: { email: 'hello@northwind.example.test', telephone: null },
@@ -924,6 +845,12 @@ export function startMockGateway(
 
       if (req.headers['x-org-id'] !== ORG_ID) {
         answer({ error: 'missing org id' }, 400);
+        return;
+      }
+
+      // An organisation without the shop is refused every read of one.
+      if (!mockSite.shop && SHOP_READ.test(url.pathname)) {
+        answer({ status: 403, errorId: 'FEATURE_DISABLED' }, 403);
         return;
       }
 
@@ -947,12 +874,14 @@ export function startMockGateway(
         // symbol differs *and* the minor-unit scale does.
         answer({
           id: ORG_ID,
-          name: 'Northwind Goods',
+          name: mockSite.name,
           features: [
             { feature: 'CMS', enabled: true },
-            { feature: 'ECOMMERCE', enabled: true },
+            { feature: 'ECOMMERCE', enabled: mockSite.shop },
           ],
-          commerce: { currency: 'ISK', taxInclusivePricing: true, defaultTaxRate: 0.24 },
+          ...(mockSite.shop
+            ? { commerce: { currency: 'ISK', taxInclusivePricing: true, defaultTaxRate: 0.24 } }
+            : {}),
           locales: { default: DEFAULT_LOCALE, supported: [DEFAULT_LOCALE, PREFIXED_LOCALE] },
           // How money and dates are written, whatever the content locale (`MOCK_REGION`).
           ...(region === null ? {} : { region }),

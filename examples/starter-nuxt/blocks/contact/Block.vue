@@ -67,7 +67,7 @@ import { EMAIL_RULES } from '../../app/utils/trimmedRule';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { useFormSpam } from '../../app/composables/useFormSpam';
-import { useStorefront } from '../../app/composables/useStorefront';
+import { useForms } from '../../app/composables/useForms';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
 import EldraIcon from '../../app/components/EldraIcon.vue';
@@ -82,7 +82,7 @@ const props = defineProps<{ entry: EldraBlockEntry<'contact'> }>();
 const { data } = useBlockData(props, 'contact');
 const { t } = useI18n();
 const isEditing = useEditing();
-const storefront = useStorefront();
+const forms = useForms();
 
 const uid = useUiId();
 const headingId = `contact-heading-${uid}`;
@@ -340,7 +340,7 @@ async function onSubmit(values: FormValues): Promise<void> {
     payload.orderNumber = text('orderNumber');
   if (hasTopics.value && text('topic') !== '') payload.topic = text('topic');
 
-  const result = await storefront.forms.submit('contact', { values: payload, ...spam.signals() });
+  const result = await forms.submit('contact', { values: payload, ...spam.signals() });
   sending.value = false;
   // A Turnstile token is single-use, whatever the outcome.
   spam.reset();

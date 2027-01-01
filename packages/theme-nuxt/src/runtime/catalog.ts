@@ -1,5 +1,6 @@
 import {
   buildDynamicRoutePath,
+  EldraClientError,
   type CatalogDoc,
   type EldraClient,
   type EntryDoc,
@@ -313,8 +314,43 @@ export async function loadCatalogEntry(
  * The **category** list is optional on the reader (`EldraCatalogReader`), so one
  * that predates it answers no categories at all — which is the same answer as a
  * store with none, and leaves a category template generating nothing rather than
- * failing the build. */
+ * failing the build.
+ *
+ * An organisation **without the catalogue feature** has none either: the gateway answers its reads
+ * 403 `FEATURE_DISABLED`, which is the merchant's setting and not a failure, so the build goes on
+ * with one line about it. Any other refusal still fails the build, because a shop missing its
+ * products must never be deployed. */
 export async function listCatalogDocs(
+  client: EldraClient,
+  kind: CatalogRouteKind,
+  locale?: string,
+  warn: (message: string) => void = (message) => console.warn(message)
+): Promise<CatalogDoc[]> {
+  try {
+    return await readCatalogDocs(client, kind, locale);
+  } catch (cause) {
+    if (!isCatalogDisabled(cause)) throw cause;
+    if (!saidDisabled.has(client)) warn(CATALOG_DISABLED_WARNING);
+    saidDisabled.add(client);
+    return [];
+  }
+}
+
+const CATALOG_DISABLED_WARNING =
+  '[eldra] the organisation has no product catalogue: no product, collection or category page is built';
+
+/** Said once per client, which reads each kind of catalog object on its own. */
+const saidDisabled = new WeakSet<EldraClient>();
+
+export function isCatalogDisabled(cause: unknown): boolean {
+  return (
+    cause instanceof EldraClientError &&
+    cause.status === 403 &&
+    cause.errorId === 'FEATURE_DISABLED'
+  );
+}
+
+async function readCatalogDocs(
   client: EldraClient,
   kind: CatalogRouteKind,
   locale?: string

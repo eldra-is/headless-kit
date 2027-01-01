@@ -14,7 +14,7 @@ import { decodeStega, encodeStega, type StegaPricePart } from '@eldrajs/theme-co
 import { currencyTextAttributes, type CurrencySentence } from '@eldrajs/sdk/live';
 import type { EldraPriceResolver } from '@eldrajs/theme-vue';
 import { formatMoney } from '../storefront/money';
-import { STOREFRONT_KEY } from '../storefront/types';
+import { useShopperCurrency } from './useShopperCurrency';
 
 /**
  * **Price tokens** (WS-1474, WS-1473): a merchant can put a price in any text field of any block —
@@ -65,7 +65,7 @@ export const CURRENCY_SENTENCES_KEY: InjectionKey<Pick<CurrencySentences, 'add'>
 /** The page's collector on the server with more than one currency offered; `null` otherwise. */
 export function useCurrencySentences(): CurrencySentences | null {
   const collector = inject(CURRENCY_SENTENCES_KEY, null);
-  const offered = inject(STOREFRONT_KEY, null)?.currency.offered;
+  const offered = useShopperCurrency()?.offered;
   if (collector === null || offered === undefined) return null;
   return {
     get currencies() {
@@ -102,7 +102,7 @@ export function storeAmountIn(
 export function usePriceTokenOptions(): ComputedRef<ResolveTokensOptions> {
   // The **shopper's** currency — what the picker chose, the one product cards price in — not the
   // store's base currency `CURRENCY_KEY` carries: a shopper in euros reads the euro amount.
-  const shopperCurrency = inject(STOREFRONT_KEY, null)?.currency.active;
+  const shopperCurrency = useShopperCurrency()?.active;
   const storeCurrency = useEldraUiCurrency();
   const locale = useEldraUiLocale();
   const storeAmounts = inject(STORE_AMOUNTS_KEY, null);
@@ -152,7 +152,7 @@ export function priceNodeResolver(
 
 /** The store's offered currencies, for `priceNodeResolver`; `null` outside a storefront. */
 export function useOfferedCurrencies(): Readonly<Ref<readonly string[]>> | null {
-  return inject(STOREFRONT_KEY, null)?.currency.offered ?? null;
+  return useShopperCurrency()?.offered ?? null;
 }
 
 /** One string with its tokens written out; `sentences` collects it in every other currency. */

@@ -10,6 +10,8 @@
 //   node scripts/publish-templates.mjs push --from <file>   pushes them, then the list
 //   node scripts/publish-templates.mjs        all three
 //
+// `--only <id>` packs one template, which is how a theme's own job in CI proves it; it pushes nothing.
+//
 // `.github/workflows/publish-templates.yml` runs the steps in two jobs, so the token that may push
 // (`SITE_TEMPLATES_TOKEN`) is never in the one that installs and builds a theme.
 //
@@ -46,6 +48,7 @@ const { values: options, positionals } = parseArgs({
     remote: { type: 'string' },
     out: { type: 'string' },
     from: { type: 'string' },
+    only: { type: 'string' },
     local: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
   },
@@ -60,11 +63,14 @@ const work = realpathSync(mkdtempSync(join(tmpdir(), 'headless-kit-templates-'))
 try {
   const { templates, errors } = readTemplates();
   if (errors.length > 0) throw new Error(errors.join('\n'));
+  if (options.only !== undefined && (step !== 'pack' || !only(templates).length)) {
+    throw new Error(`--only ${options.only}: it names a template, for the step pack`);
+  }
   const git = scratchRepository(join(work, 'git'), step === 'push' ? token : undefined);
   if (step === 'push') push(git, templates, readPacked(git));
   else if (step === 'plan') await plan(git, templates);
   else if (step === 'pack' || step === 'all') {
-    const packed = await pack(git, templates);
+    const packed = await pack(git, only(templates));
     if (step === 'all' && !onlyTrying) push(git, templates, packed);
   } else throw new Error(`there is no step "${step}": plan, pack or push`);
 } catch (error) {
@@ -72,6 +78,11 @@ try {
   process.exitCode = 1;
 } finally {
   rmSync(work, { recursive: true, force: true });
+}
+
+/** The templates, or the one `--only` names. */
+function only(templates) {
+  return options.only === undefined ? templates : templates.filter(({ id }) => id === options.only);
 }
 
 /** The templates to pack, and the ones that have to wait for a release of the kit. */
