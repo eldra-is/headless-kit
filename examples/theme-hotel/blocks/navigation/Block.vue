@@ -166,6 +166,7 @@ const MENU_CLASSES = {
             v-if="cta"
             v-bind="cta.to"
             variant="primary"
+            size="sm"
             class="compact:@big:inline-flex hidden"
             >{{ cta.label }}</Button
           >
