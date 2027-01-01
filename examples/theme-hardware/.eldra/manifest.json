@@ -4366,25 +4366,25 @@
         "allowSiteOverride": true
       },
       "primary": {
-        "label": "Primary",
+        "label": "Dark panels, and the buttons of the bold look",
         "value": "#1b1d1f",
         "group": "Brand",
         "allowSiteOverride": true
       },
       "primary-contrast": {
-        "label": "Primary contrast",
+        "label": "Text on dark panels and on the buttons of the bold look",
         "value": "#ffffff",
         "group": "Brand",
         "allowSiteOverride": true
       },
       "signal": {
-        "label": "Sign colour",
+        "label": "Sign, and the buttons of the calm look",
         "value": "#ffc814",
         "group": "Brand",
         "allowSiteOverride": true
       },
       "signal-contrast": {
-        "label": "Text on the sign colour",
+        "label": "Text on the sign and on the buttons of the calm look",
         "value": "#1b1d1f",
         "group": "Brand",
         "allowSiteOverride": true
@@ -4505,6 +4505,7 @@
         "notFound.title": "Page not found",
         "notFound.body": "The page you're looking for doesn't exist or has moved.",
         "notFound.back": "Back to home",
+        "notFound.search": "Search",
         "loading": "Loading…",
         "error": "Something went wrong",
         "nav.skipToContent": "Skip to content",
@@ -5206,6 +5207,7 @@
         "notFound.title": "Síða fannst ekki",
         "notFound.body": "Síðan sem þú leitar að er ekki til eða hefur verið færð.",
         "notFound.back": "Til baka á forsíðu",
+        "notFound.search": "Leita",
         "loading": "Hleð…",
         "error": "Eitthvað fór úrskeiðis",
         "nav.skipToContent": "Beint í efni",

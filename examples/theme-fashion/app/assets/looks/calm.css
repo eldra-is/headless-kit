@@ -350,8 +350,10 @@ html[data-eldra-look='calm'] .search-photo {
 }
 
 /* The page that is not there is a light panel within the margins. */
+html[data-eldra-look='calm'] #main:has(> [data-eldra-not-found]) {
+  min-height: 36rem;
+}
 html[data-eldra-look='calm'] [data-eldra-not-found][data-part='root'] {
-  min-height: 32rem;
   margin: 0 var(--gut) var(--part);
   padding: var(--panel-pad);
 }

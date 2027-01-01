@@ -375,7 +375,9 @@
   .site-header .on-picture {
     display: none;
   }
-  :root:has(#main [data-opens-page]:first-child:not(#main :not(:first-child) *)) {
+  :root:has(
+    #main :is([data-opens-page], [data-eldra-not-found]):first-child:not(#main :not(:first-child) *)
+  ) {
     & [data-eldra-schema='navigation'] {
       position: static;
     }
@@ -673,17 +675,21 @@
 }
 
 /* The page that is not there opens with its words, large and low on the colour of the theme. */
+#main:has(> [data-eldra-not-found]) {
+  min-height: 78svh;
+  align-content: stretch;
+}
 [data-eldra-not-found][data-part='root'] {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
   align-items: flex-end;
-  align-content: flex-end;
-  justify-content: space-between;
-  min-height: 78svh;
   padding: 8rem var(--gut) 3rem;
   background: var(--panel);
   color: var(--panel-text);
+  text-align: left;
+  & > [data-part='root'] {
+    max-width: none;
+    padding: 0;
+  }
   & h1 {
     max-width: 8em;
     margin-block: 0.5rem 1rem;
@@ -692,6 +698,21 @@
     line-height: var(--poster-line);
     letter-spacing: var(--poster-tracking);
     overflow-wrap: anywhere;
+  }
+  & p {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+  & a {
+    border-color: transparent;
+    background: var(--panel-button);
+    color: var(--panel-button-text);
+  }
+  & div:has(> a) {
+    justify-content: flex-start;
+    gap: 0.5rem;
   }
 }
 

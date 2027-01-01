@@ -3,7 +3,8 @@
     "eyebrow": "404",
     "title": "Page not found",
     "body": "The page you're looking for doesn't exist or has moved.",
-    "back": "Back to home"
+    "back": "Back to home",
+    "search": "Search"
   },
   "loading": "Loading…",
   "error": "Something went wrong",

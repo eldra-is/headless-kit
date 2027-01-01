@@ -3,7 +3,8 @@
     "eyebrow": "404",
     "title": "This page is gone",
     "body": "The address may be wrong, or what was here is no longer for sale.",
-    "back": "Front page"
+    "back": "Front page",
+    "search": "Search"
   },
   "loading": "Loading…",
   "error": "Something went wrong",

@@ -15,6 +15,7 @@ import {
   TRAILING_STRUCTURE_API_ID,
 } from '../utils/pageStructure';
 import { provideCurrentPage } from '../composables/useCurrentPage';
+import { useIsNotFoundPath } from '../composables/useNotFound';
 import { usePageSeo } from '../composables/usePageSeo';
 
 const {
@@ -30,7 +31,7 @@ const {
 } = useEldraPage();
 const { t } = useI18n();
 
-// `/404` is prerendered (see nitro.prerender.routes) so a styled not-found
+// `/404` is prerendered (see nitro.prerender.routes), in every language, so a styled not-found
 // shell exists for static hosts. Without gateway credentials the page-lookup
 // call in useEldraPage() throws before it can resolve "no match", landing in
 // the *error* branch instead of the not-found one. Treat the `/404` route
@@ -46,7 +47,7 @@ const { t } = useI18n();
 // template === null)`), so `/404` always wins over a real error, while a
 // real content route's error state is left fully reachable and unweakened.
 const route = useRoute();
-const isNotFoundRoute = computed(() => /^(\/[^/]+)?\/404\/*$/.test(route.path));
+const isNotFoundRoute = useIsNotFoundPath(() => route.path);
 const isNotFound = computed(
   () => isNotFoundRoute.value || (page.value === null && template.value === null)
 );
@@ -101,7 +102,7 @@ const showsLayout = computed(() => !pending.value && !error.value && !isNotFound
     :template-entry="entry ?? undefined"
     :landmarks="landmarks"
   />
-  <NotFound v-else-if="isNotFoundRoute || (!pending && isNotFound)" />
+  <NotFound v-else-if="isNotFoundRoute || (!pending && !error && isNotFound)" />
   <template v-else>
     <EldraBlockZone v-if="structure.header.length > 0" :blocks="structure.header" />
     <main id="main">
@@ -110,7 +111,7 @@ const showsLayout = computed(() => !pending.value && !error.value && !isNotFound
           <p aria-busy="true">{{ t('loading') }}</p>
         </Container>
       </Section>
-      <Section v-else-if="error && !isNotFoundRoute" spacing="lg">
+      <Section v-else-if="error" spacing="lg">
         <Container width="content">
           <p role="alert">{{ error }}</p>
         </Container>

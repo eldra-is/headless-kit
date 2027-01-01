@@ -1,87 +1,84 @@
 <script setup lang="ts">
 /**
- * The page that is not there, with the way on: one file for every address and language a built site does
- * not have, so the header and footer lead to the theme's own pages and not to the merchant's menu.
+ * The page that is not there, between the theme's own header and footer. One file serves every address
+ * the site does not have, so the two lead to pages the theme starts a site with and not to the
+ * merchant's menu. What a theme shows in them otherwise is in its `app/notFound.json`: `navigation` and
+ * `footer` are the data of the two blocks, and `search: false` is for a theme without a search page.
  */
 import { computed, onMounted } from 'vue';
-import { useEldraLocale } from '@eldrajs/theme-vue';
-import { Button, Section } from '@eldrajs/ui';
+import { Button, Container, Section } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import FooterBlock from '../../blocks/footer/Block.vue';
-import footerLinks from '../../blocks/footer/mock.json';
 import NavigationBlock from '../../blocks/navigation/Block.vue';
+import { useNotFoundInLanguageOf } from '../composables/useNotFound';
 import { SEARCH_PATH } from '../utils/links';
 import EldraRouterLink from './EldraRouterLink.vue';
 
-const { t } = useI18n();
-const profile = useSiteProfile();
-const to = (url: string) => ({ kind: 'url', url });
+interface NotFoundParts {
+  navigation?: Record<string, unknown>;
+  footer?: Record<string, unknown>;
+  search?: boolean;
+}
+const own = Object.values(
+  import.meta.glob<NotFoundParts>('../notFound.json', { eager: true, import: 'default' })
+)[0];
 
+const { t } = useI18n();
+const brandText = useSiteProfile().name;
 const header = computed(
   () =>
     ({
       id: 'not-found-header',
-      data: {
-        brandText: profile.name,
-        menuItems: ['/products', '/verslun'].map((url) => ({ link: to(url) })),
-        menuLinks: ['/wishlist', '/account', '/help'].map(to),
-        searchLinks: [],
-      },
+      // A shop without a name still has a way home in its header.
+      data: { brandText: brandText || t('notFound.back'), ...own?.navigation },
     }) as unknown as EldraBlockEntry<'navigation'>
 );
 const footer = computed(
   () =>
     ({
       id: 'not-found-footer',
-      data: { ...footerLinks, brandText: profile.name, showNewsletter: false },
+      data: { brandText, showNewsletter: false, ...own?.footer },
     }) as unknown as EldraBlockEntry<'footer'>
 );
 
-/**
- * A host answers every address it does not have with the one `404.html`, which Nuxt opens as `/404`, in the
- * shop's first language. The language of the address that was asked for is read from the browser.
- */
-const locale = useEldraLocale();
 const router = useRouter();
-const first = (path: string) => path.split('/')[1];
+const inLanguageOf = useNotFoundInLanguageOf();
+// The document the host answered with, and not a dead link followed on the site.
+const opened = useNuxtApp().isHydrating;
 onMounted(() => {
-  const asked = performance.getEntriesByType('navigation')[0]?.name;
-  if (!asked) return;
-  const segment = first(new URL(asked).pathname);
-  const language = locale.supported.find((tag) => first(locale.switchPath(tag)) === segment);
-  if (language && language !== locale.active) void router.replace(locale.switchPath(language));
+  const asked = opened && performance.getEntriesByType('navigation')[0]?.name;
+  const path = asked ? inLanguageOf(new URL(asked).pathname) : null;
+  if (path !== null) void router.replace(path);
 });
 </script>
 
 <template>
-  <div :key="locale.active ?? ''" class="flex min-h-full grow flex-col">
-    <NavigationBlock :entry="header" />
-    <main id="main" class="grow">
-      <Section
-        spacing="none"
-        labelled-by="not-found-title"
-        data-eldra-not-found
-        data-opens-page="colour"
-      >
-        <div>
-          <p>{{ t('notFound.eyebrow') }}</p>
-          <h1 id="not-found-title">{{ t('notFound.title') }}</h1>
-          <p>{{ t('notFound.body') }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <Button variant="primary" class="panel-button" href="/" :as="EldraRouterLink">{{
-            t('notFound.back')
-          }}</Button>
+  <NavigationBlock :entry="header" />
+  <main id="main" class="grid min-h-[70svh] content-center">
+    <Section spacing="lg" labelled-by="not-found-title" data-eldra-not-found class="text-center">
+      <Container width="narrow">
+        <p class="text-muted text-sm font-semibold tracking-widest uppercase">
+          {{ t('notFound.eyebrow') }}
+        </p>
+        <h1
+          id="not-found-title"
+          class="font-heading mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          {{ t('notFound.title') }}
+        </h1>
+        <p class="text-muted mt-4 text-lg">{{ t('notFound.body') }}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <Button variant="primary" href="/" :as="EldraRouterLink">{{ t('notFound.back') }}</Button>
           <Button
-            variant="primary"
-            class="panel-button"
+            v-if="own?.search !== false"
+            variant="outline"
             :href="SEARCH_PATH"
             :as="EldraRouterLink"
-            >{{ t('nav.search') }}</Button
+            >{{ t('notFound.search') }}</Button
           >
         </div>
-      </Section>
-    </main>
-    <FooterBlock :entry="footer" />
-  </div>
+      </Container>
+    </Section>
+  </main>
+  <FooterBlock :entry="footer" />
 </template>
