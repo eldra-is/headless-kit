@@ -2258,207 +2258,6 @@
       ]
     },
     {
-      "slug": "benches-facing-the-sea",
-      "title": "Bekkirnir eiga að snúa út á sjó",
-      "blocks": [
-        {
-          "type": "@header"
-        },
-        {
-          "type": "article",
-          "data": {
-            "headline": {
-              "en-US": "Turn the benches to the sea",
-              "is-IS": "Bekkirnir eiga að snúa út á sjó"
-            },
-            "standfirst": {
-              "en-US": "The best seats in town are free, but they face the car park.",
-              "is-IS": "Bestu sætin í bænum eru ókeypis, en þau snúa að bílastæðinu."
-            },
-            "section": "opinion",
-            "front": "normal",
-            "authorName": "Njörður Skjaldar",
-            "authorNote": {
-              "en-US": "Njörður Skjaldar lives on Bryggjugata.",
-              "is-IS": "Njörður Skjaldar býr við Bryggjugötu."
-            },
-            "body": {
-              "en-US": {
-                "type": "doc",
-                "content": [
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "There are eleven benches on Bryggjugata. Nine of them face the car park."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "I have sat on all of them. It took a week last autumn and I recommend it, except for the one by the skips."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "The view costs nothing"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "From the pier you can see the whole fjord, boats coming in and now and then a whale. Yet we sit with our backs to all of it and look at tail lights."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "This needs no working group. Two people with a spanner can do it in a morning."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Start with one"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Turn one bench this winter, say the one by the harbour scales. If people stay longer than they used to, we turn the rest in spring."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "I will bring the spanner."
-                      }
-                    ]
-                  }
-                ]
-              },
-              "is-IS": {
-                "type": "doc",
-                "content": [
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Við Bryggjugötu eru ellefu bekkir. Níu þeirra snúa að bílastæðinu."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ég hef setið á þeim öllum. Það tók viku í haust og ég mæli með því, nema með þeim sem er við gámana."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Útsýnið kostar ekkert"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Af bryggjunni sést allur fjörðurinn, bátar á leið í land og stundum hvalur. Samt sitjum við með bakið í þetta allt og horfum á afturljós."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Það þarf engan starfshóp til að laga þetta. Tvær manneskjur með skiptilykil klára verkið á einum morgni."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "heading",
-                    "attrs": {
-                      "level": 2
-                    },
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Byrjum á einum"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Snúum einum bekk í vetur, til dæmis þeim við hafnarvogina. Ef fólk situr þar lengur en áður snúum við hinum í vor."
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ég skal koma með skiptilykilinn."
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          "required": true
-        },
-        {
-          "type": "@footer"
-        }
-      ]
-    },
-    {
       "slug": "the-horse-that-goes-shopping",
       "title": "Hesturinn eltir hana út í búð",
       "blocks": [
@@ -2645,6 +2444,207 @@
                       {
                         "type": "text",
                         "text": "Og á sunnudögum, þegar búðin er lokuð? „Þá förum við samt,“ segir Dagbjört. „Hann veit ekki hvaða dagur er.“"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "benches-facing-the-sea",
+      "title": "Bekkirnir eiga að snúa út á sjó",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "article",
+          "data": {
+            "headline": {
+              "en-US": "Turn the benches to the sea",
+              "is-IS": "Bekkirnir eiga að snúa út á sjó"
+            },
+            "standfirst": {
+              "en-US": "The best seats in town are free, but they face the car park.",
+              "is-IS": "Bestu sætin í bænum eru ókeypis, en þau snúa að bílastæðinu."
+            },
+            "section": "opinion",
+            "front": "normal",
+            "authorName": "Njörður Skjaldar",
+            "authorNote": {
+              "en-US": "Njörður Skjaldar lives on Bryggjugata.",
+              "is-IS": "Njörður Skjaldar býr við Bryggjugötu."
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "There are eleven benches on Bryggjugata. Nine of them face the car park."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "I have sat on all of them. It took a week last autumn and I recommend it, except for the one by the skips."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The view costs nothing"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "From the pier you can see the whole fjord, boats coming in and now and then a whale. Yet we sit with our backs to all of it and look at tail lights."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "This needs no working group. Two people with a spanner can do it in a morning."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Start with one"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Turn one bench this winter, say the one by the harbour scales. If people stay longer than they used to, we turn the rest in spring."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "I will bring the spanner."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við Bryggjugötu eru ellefu bekkir. Níu þeirra snúa að bílastæðinu."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ég hef setið á þeim öllum. Það tók viku í haust og ég mæli með því, nema með þeim sem er við gámana."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Útsýnið kostar ekkert"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Af bryggjunni sést allur fjörðurinn, bátar á leið í land og stundum hvalur. Samt sitjum við með bakið í þetta allt og horfum á afturljós."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Það þarf engan starfshóp til að laga þetta. Tvær manneskjur með skiptilykil klára verkið á einum morgni."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "attrs": {
+                      "level": 2
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Byrjum á einum"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Snúum einum bekk í vetur, til dæmis þeim við hafnarvogina. Ef fólk situr þar lengur en áður snúum við hinum í vor."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ég skal koma með skiptilykilinn."
                       }
                     ]
                   }

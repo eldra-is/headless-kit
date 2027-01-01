@@ -4,9 +4,10 @@ import { computed, inject, toValue, type ComputedRef, type MaybeRefOrGetter } fr
 import { useI18n } from 'vue-i18n';
 import { PAGE_KEY, type ThisPage } from '../news/keys';
 import { toSection, type Section } from '../news/sections';
+import { resolveBlockTokens, usePriceTokenOptions } from './usePriceTokens';
 import { STORY_FIELDS, toStory, type Story } from '../news/story';
 
-/** The site's own articles, newest first. */
+/** The site's own articles, newest first, with each price in a headline or a standfirst written out. */
 export function useStories(
   query: MaybeRefOrGetter<Omit<PublishedPagesQuery, 'block' | 'fields'>>
 ): {
@@ -14,12 +15,19 @@ export function useStories(
   total: ComputedRef<number>;
   pending: ComputedRef<boolean>;
 } {
+  const prices = usePriceTokenOptions();
   const { items, total, pending } = usePublishedPages(() => ({
     block: 'article',
     fields: STORY_FIELDS,
     ...toValue(query),
   }));
-  return { stories: computed(() => items.value.map(toStory)), total, pending };
+  return {
+    stories: computed(() =>
+      items.value.map((page) => toStory(resolveBlockTokens(page, prices.value)))
+    ),
+    total,
+    pending,
+  };
 }
 
 /** A section's name, in the language of the page. */

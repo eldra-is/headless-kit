@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** An interview: an upright picture and the headline, with nothing between them. */
+/** An interview: an upright picture and the headline, or a panel for it with no picture. */
 import type { Story } from '../../news/story';
 import StoryLink from './StoryLink.vue';
 import StoryPicture from './StoryPicture.vue';
@@ -8,7 +8,13 @@ defineProps<{ story: Story; level: 'h2' | 'h3'; large?: boolean }>();
 </script>
 
 <template>
-  <article class="relative">
+  <article
+    class="relative"
+    :class="
+      !story.image &&
+      'bg-surface-strong mid:min-h-80 mid:p-8 flex min-h-48 flex-col justify-end rounded-lg p-5'
+    "
+  >
     <StoryPicture
       v-if="story.image"
       :image="story.image"

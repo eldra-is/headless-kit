@@ -22,8 +22,8 @@ const seeds = themeSeeds({
     { fixture: 'search', required: 'search' },
     { fixture: 'privacy' },
     { fixture: 'school-starts-at-nine', required: 'article' },
-    { fixture: 'benches-facing-the-sea', required: 'article' },
     { fixture: 'the-horse-that-goes-shopping', required: 'article' },
+    { fixture: 'benches-facing-the-sea', required: 'article' },
   ],
 });
 

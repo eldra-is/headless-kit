@@ -7,6 +7,7 @@ import headingFont from '../assets/fonts/familjen-grotesk-latin.woff2?url';
 import { PAGE_KEY } from '../news/keys';
 import { toSection } from '../news/sections';
 import { authorText } from '../utils/authorText';
+import { resolveBlockTokens, usePriceTokenOptions } from './usePriceTokens';
 
 /**
  * Tells the blocks of a page which page they stand on (`PAGE_KEY`), and answers that page with what
@@ -25,8 +26,12 @@ export function useNewsPage(
 
   const blockData = (apiId: string) =>
     blocks.value.find((block) => getBlockSchemaApiId(block) === apiId)?.data;
+  const prices = usePriceTokenOptions();
   const article = computed(
-    () => blockData('article') as Partial<EldraBlockData['article']> | undefined
+    () =>
+      resolveBlockTokens(blockData('article'), prices.value) as
+        | Partial<EldraBlockData['article']>
+        | undefined
   );
   const path = computed(() => {
     const home = locale.path('/');
