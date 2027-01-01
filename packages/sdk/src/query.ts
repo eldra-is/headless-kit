@@ -12,7 +12,7 @@
  * `filter` has to be in here — a filter token is `[groupIndex:]field:op:value`
  * whose value may itself contain commas (`slug:in:a,b`), so joining several
  * tokens into one parameter runs them together and every token after the first
- * is lost. The catalog product filters (`categoryId`, `collectionId`, `option`,
+ * is lost. The catalog product filters (`categoryId`, `collectionId`, `brandId`, `option`,
  * `ext` on `GET /catalog/v1/products/list` and
  * `GET /catalog/v1/collections/{slug}/products`) are declared the same way, and
  * each is an OR over its values: comma-joined, `categoryId=a,b` is one id the
@@ -23,6 +23,7 @@ const REPEATED_QUERY_KEYS: ReadonlySet<string> = new Set([
   'filter',
   'categoryId',
   'collectionId',
+  'brandId',
   'option',
   'ext',
 ]);
