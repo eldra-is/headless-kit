@@ -9,7 +9,7 @@ import RequiredMark from '../field-wrapper/RequiredMark.vue';
 import VisuallyHidden from '../visually-hidden/VisuallyHidden.vue';
 import type { SwitchProps, SwitchSize, SwitchSlotProps } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
-import { SECTION_TEXT } from '../../utils/sectionText';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -292,7 +292,7 @@ const labelClass = computed(() => [
  */
 const descriptionClass = computed(() => [
   'eldra:text-switch-description eldra:text-muted eldra:col-start-2',
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.description,
 ]);
 </script>

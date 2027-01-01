@@ -4,11 +4,13 @@
 
 /* A coloured section (Section, or an app's own element with `data-section="primary|accent"`): its
    descendants' inversions. Keyed on the attribute alone, so an app's section needs no class of the
-   package's. A nearer element with another `data-section` (`none` on a light card) stops it, for all it
-   holds: a coloured panel of the same kind inside that card is not inverted again. The
-   `:where` keeps the specificity the `group-data-*` form had. */
-@custom-variant section-primary (&:is([data-section='primary'] *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) *)));
-@custom-variant section-accent (&:is([data-section='accent'] *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) *)));
+   package's. The nearest element with a `data-section` decides, whatever its value: `none` on a light
+   card or a dialog ends the inversion, and a coloured panel inside that begins it again. CSS cannot ask
+   for the nearest one, so each variant counts the changes between its own kind and any other, outermost
+   first, to six: three coloured grounds inside each other with another between each. The `:where` keeps
+   the specificity at the one attribute. */
+@custom-variant section-primary (&:is([data-section='primary'] *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] [data-section]:not([data-section='primary']) *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] *):not(:where([data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] [data-section]:not([data-section='primary']) [data-section='primary'] [data-section]:not([data-section='primary']) *)))))));
+@custom-variant section-accent (&:is([data-section='accent'] *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] [data-section]:not([data-section='accent']) *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] *):not(:where([data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] [data-section]:not([data-section='accent']) [data-section='accent'] [data-section]:not([data-section='accent']) *)))))));
 /* `Container`'s own max-width utilities (spec "Container and section" → Sizes). `--eldra-
    container-{narrow,content,wide}` (tokens.css, generated from `layout.container-*`) stay
    `var()`-driven, unlike the `--container-*` breakpoint scale above whose values had to become

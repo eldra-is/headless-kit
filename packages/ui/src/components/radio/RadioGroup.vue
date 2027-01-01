@@ -21,7 +21,7 @@ import {
 } from './recipes';
 import type { RadioGroupOption, RadioGroupProps, RadioGroupSize } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
-import { SECTION_TEXT } from '../../utils/sectionText';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -127,7 +127,7 @@ const ROOT =
 /** `FieldWrapper`'s help type: 0.8125rem / 1.45, weight 400, `muted`. */
 const helpClass = computed(() => [
   'eldra:text-field-note eldra:text-muted eldra:min-w-0 eldra:font-normal',
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.help,
 ]);
 

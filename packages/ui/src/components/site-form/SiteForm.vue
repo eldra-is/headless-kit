@@ -27,7 +27,7 @@ import type {
 import { useSiteForm } from './useSiteForm';
 import { provideEldraUiLocale } from '../../composables/useLocale';
 import { useEldraScope } from '../../composables/useEldraScope';
-import { SECTION_TEXT } from '../../utils/sectionText';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -152,7 +152,7 @@ const spansRow = computed(() => [
 
 const noticeClass = computed(() => [
   'eldra:text-body-sm eldra:text-muted',
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.notice,
 ]);
 const layoutClasses = computed(() => ({
@@ -173,7 +173,7 @@ const controlClasses = computed(() => ({ control: props.classes?.control }));
 const dateClasses = computed(() => ({ control: props.classes?.control }));
 const boxHelpClass = computed(() => [
   'eldra:text-field-note eldra:text-muted',
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.help,
 ]);
 const selectClasses = computed(() => ({ trigger: props.classes?.control }));
@@ -190,7 +190,7 @@ const consentClass = computed(() => [
     'eldra:text-body-sm eldra:text-muted',
     layout.value === 'inline' && 'eldra:order-3 eldra:basis-full',
   ],
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.consentText,
 ]);
 const consentUnderButton = computed(
@@ -211,7 +211,7 @@ const successTitleClass = computed(() => [
 ]);
 const successMessageClass = computed(() => [
   'eldra:text-body eldra:text-muted',
-  SECTION_TEXT,
+  SECTION_QUIET_TEXT,
   props.classes?.successMessage,
 ]);
 
