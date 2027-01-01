@@ -1107,6 +1107,11 @@ describe('createGatewayStorefront', () => {
       expect((await paramsFor({ 'toggle:on_sale': [] })).has('onSale')).toBe(false);
     });
 
+    it('sends the ids of the brands a shopper ticked', async () => {
+      const query = await paramsFor({ brand: ['brand-1', 'brand-2'] });
+      expect(query.getAll('brandId')).toEqual(['brand-1', 'brand-2']);
+    });
+
     it('sends one availability value, never both, and never an unknown one', async () => {
       expect((await paramsFor({ availability: ['in_stock'] })).get('availability')).toBe(
         'in_stock'
@@ -1345,6 +1350,14 @@ describe('createGatewayStorefront', () => {
       // Counts are counts: no unit conversion, no reordering, one entry per bucket.
       expect(facets?.price?.histogram).toEqual(histogram);
       expect(facets?.toggles).toEqual([{ key: 'on_sale', label: 'On sale', count: 3 }]);
+    });
+
+    it('offers the brands of the scope, and no brands at all when the platform names none', async () => {
+      const facets = await facetsFor({
+        brands: [{ id: 'brand-1', slug: 'oak', title: 'Oak', count: 2 }],
+      });
+      expect(facets?.brands).toEqual([{ id: 'brand-1', slug: 'oak', title: 'Oak', count: 2 }]);
+      expect(await facetsFor({ brands: [] })).not.toHaveProperty('brands');
     });
 
     it('offers no histogram and no toggles for a platform that sends none', async () => {
@@ -2172,7 +2185,11 @@ describe('createGatewayStorefront', () => {
         ],
       });
       expect(card?.colours).toEqual([]);
-      expect(card).toMatchObject({ variantCount: 4, firstOptionValues: ['M'] });
+      expect(card).toMatchObject({
+        variantCount: 4,
+        firstOptionValues: ['M'],
+        optionValues: { size: ['M'] },
+      });
     });
 
     it('ignores an option named for a colour that the merchant left on none', async () => {
