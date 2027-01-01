@@ -85,6 +85,13 @@ html[data-eldra-look='calm'] .menu-button {
   color: var(--color-text);
   font-weight: 700;
 }
+/* Without a ground of its own it is the drawing of the icon that ends the small bar. */
+@media (width <= 800px) {
+  html[data-eldra-look='calm'] [data-compact] .menu-button {
+    --eldra-focus-offset: 0px;
+    margin-right: max(-0.8125rem, -4.2vw);
+  }
+}
 html[data-eldra-look='calm'] .search-field {
   & input:not([data-compact] *) {
     height: 3rem;

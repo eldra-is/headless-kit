@@ -251,7 +251,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             variant="ghost"
             aria-haspopup="dialog"
             :class="TOOL"
-            class="mid:hidden compact:-mr-[0.8125rem] inline-flex hover:bg-transparent"
+            class="mid:hidden compact:min-w-11! compact:before:hidden compact:-mr-[0.8125rem] compact:[--eldra-focus-offset:0px] inline-flex min-w-0! px-0! before:absolute before:inset-y-0 before:-right-2.5 before:-left-1 before:content-[''] hover:bg-transparent"
             :classes="INSIDE"
             @click="toggleMenu"
             ><EldraIcon name="menu-2" size="lg" /><span class="compact:sr-only">{{
