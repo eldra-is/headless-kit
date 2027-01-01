@@ -111,13 +111,13 @@ watch(isEmpty, async (empty) => {
       </NothingHere>
       <CartLines v-else compact :lines="lines" />
       <template v-if="!isEmpty" #footer>
-        <p class="flex w-full flex-wrap items-baseline justify-between gap-x-4 pb-3 text-xl">
+        <div class="flex w-full flex-wrap items-baseline justify-between gap-x-4 pb-3 text-xl">
           <span>{{ t('cart.total') }}</span>
           <Price
             :amount="money.minor(cart.totals.value?.subtotal ?? 0, cart.currency.value)"
             :classes="{ current: 'text-xl font-medium text-text' }"
           />
-        </p>
+        </div>
         <div class="w-full"><CheckoutButton /></div>
         <Link
           href="/cart"

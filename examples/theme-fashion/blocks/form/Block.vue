@@ -33,17 +33,20 @@
  * attempt and validates again, so a corrected form, or the same one after a failure that marked no
  * field (every `form`-level message), always reaches the platform.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { formDateMin, formEarliestDate, formPrefill } from '../../app/utils/fieldRules';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
   Button,
   Container,
   EditorPlaceholder,
   FieldWrapper,
+  formatDate,
   Section,
   type SectionBackground,
 } from '@eldrajs/ui';
 import {
   FieldCheckbox,
+  FieldDatePicker,
   FieldInput,
   FieldSelect,
   FieldTextarea,
@@ -52,7 +55,10 @@ import {
 } from '@eldrajs/ui/vee-validate';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
+import { useCurrentPage } from '../../app/composables/useCurrentPage';
 import { useEditing } from '../../app/composables/useEditing';
+import { useFormatLocale } from '../../app/composables/useRegionalFormat';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useForms } from '../../app/composables/useForms';
 import { useTurnstile } from '../../app/composables/useTurnstile';
@@ -65,18 +71,21 @@ import type {
   StorefrontFormField,
   StorefrontFormSubmitResult,
 } from '../../app/storefront/formTypes';
-import { formFieldMessages, formFieldRules } from './validate';
+import { formFieldMessages, formFieldRules, invalidDate } from './validate';
 
 const props = defineProps<{ entry: EldraBlockEntry<'form'> }>();
 const { data, entryId } = useBlockData(props, 'form');
 const { t } = useI18n();
 const isEditing = useEditing();
 const forms = useForms();
+const page = useCurrentPage();
+const formatLocale = useFormatLocale();
 
 const uid = useUiId();
 const headingId = `form-heading-${uid}`;
 const fieldId = (id: string): string => `form-${uid}-${id}`;
 const fieldErrorId = (id: string): string => `form-${uid}-${id}-error`;
+const fieldHelpId = (id: string): string => `form-${uid}-${id}-help`;
 
 const variant = computed<'default' | 'inline'>(() =>
   data.value.preset === 'inline' ? 'inline' : 'default'
@@ -86,15 +95,14 @@ const isInverted = computed(
   () => sectionBackground.value === 'primary' || sectionBackground.value === 'accent'
 );
 
-const formKey = computed(() => (data.value.formKey ?? '').trim());
+const formKey = computed(() => authorText(data.value.formKey));
 /** The form every site starts with has its heading in the visitor's language. */
 const heading = computed(
   () =>
-    (data.value.heading ?? '').trim() ||
-    (data.value.formKey === 'contact' ? t('form.writeToUs') : '')
+    authorText(data.value.heading) || (data.value.formKey === 'contact' ? t('form.writeToUs') : '')
 );
-const text = computed(() => (data.value.text ?? '').trim());
-const buttonLabelText = computed(() => data.value.buttonLabel || t('form.submit'));
+const text = computed(() => authorText(data.value.text));
+const buttonLabelText = computed(() => authorText(data.value.buttonLabel) || t('form.submit'));
 const hasConsent = computed(
   () => Array.isArray(data.value.consent?.content) && data.value.consent.content.length > 0
 );
@@ -103,6 +111,24 @@ const showFormHint = computed(() => isEditing.value && formKey.value === '');
 
 const definition = forms.definition(formKey);
 const form = computed(() => definition.data.value);
+/** A browser reads again what the build could not, so until then a form with no answer is loading. */
+const mounted = ref(false);
+/** The address's query, which only a browser knows: a page made at build time has none. */
+const search = ref('');
+onMounted(() => {
+  mounted.value = true;
+  search.value = window.location.search;
+});
+watch(
+  () => page.search,
+  () => {
+    if (mounted.value) search.value = window.location.search;
+  },
+  { flush: 'post' }
+);
+const isLoading = computed(
+  () => definition.pending.value || (!mounted.value && form.value === null)
+);
 
 /** Spec "On primary / accent": text on the section switches to the contrast colour. */
 const contrastTextClass = computed<string | undefined>(() => {
@@ -143,8 +169,13 @@ const errorChipClass = computed<string | undefined>(() =>
 );
 const fieldWrapperClasses = computed(() => ({
   label: contrastTextClass.value,
+  help: isInverted.value ? mutedToneClass.value : undefined,
   error: errorChipClass.value,
 }));
+const describedBy = (field: StorefrontFormField, hasError: boolean): string | undefined =>
+  [hasError && fieldErrorId(field.id), field.helpText && fieldHelpId(field.id)]
+    .filter(Boolean)
+    .join(' ') || undefined;
 const checkboxClasses = computed(() => ({ label: contrastTextClass.value }));
 
 /* ---------------------------------------------------------------------- */
@@ -161,11 +192,33 @@ const succeeded = ref<{ pending: boolean } | null>(null);
 /** A new, empty form after "Send another", or when the definition names another form. */
 const round = ref(0);
 
-/** What every field starts on: an empty answer, or an unticked box. */
+/** What the merchant lets the address or the page's title fill in; the visitor can change it. */
+const prefilled = computed(() =>
+  formPrefill(form.value?.fields ?? [], { search: search.value, pageTitle: page.title })
+);
+/** What every field starts on: what is filled in for the visitor, an empty answer or an unticked box. */
 const initialValues = computed<FormValues>(() =>
   Object.fromEntries(
-    (form.value?.fields ?? []).map((field) => [field.id, isBoolean(field) ? false : ''])
+    (form.value?.fields ?? []).map((field) => [
+      field.id,
+      isBoolean(field) ? false : (prefilled.value[field.id] ?? (field.type === 'date' ? null : '')),
+    ])
   )
+);
+
+const formRoot = ref<InstanceType<typeof Form> | null>(null);
+// Only an empty answer, or the one last filled in, follows the address: what the visitor wrote stays.
+watch(
+  prefilled,
+  (next, before) => {
+    const context = formRoot.value?.form;
+    for (const [id, value] of Object.entries(next)) {
+      const current = context?.values[id];
+      if (current === value || (current && current !== before[id])) continue;
+      context?.setFieldValue(id, value, false);
+    }
+  },
+  { flush: 'post' }
 );
 
 /** Starts over when the definition arrives, or the form it names changes. */
@@ -180,10 +233,22 @@ watch(
 );
 
 const fieldRules = computed(
-  () => new Map((form.value?.fields ?? []).map((field) => [field.id, formFieldRules(field, t)]))
+  () =>
+    new Map(
+      (form.value?.fields ?? []).map((field) => [
+        field.id,
+        formFieldRules(field, t, { fields: form.value?.fields, locale: formatLocale.value }),
+      ])
+    )
 );
 const fieldMessages = computed(
-  () => new Map((form.value?.fields ?? []).map((field) => [field.id, formFieldMessages(field, t)]))
+  () =>
+    new Map(
+      (form.value?.fields ?? []).map((field) => [
+        field.id,
+        formFieldMessages(field, t, formatLocale.value),
+      ])
+    )
 );
 
 const statusRoot = ref<HTMLElement | null>(null);
@@ -234,6 +299,7 @@ const NUMERIC_INPUT_MODE: Partial<
   number: 'decimal',
   url: 'url',
 };
+const LONG_DAY = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 const AUTOCOMPLETE: Partial<Record<string, string>> = {
   name: 'name',
   email: 'email',
@@ -243,6 +309,23 @@ const AUTOCOMPLETE: Partial<Record<string, string>> = {
 /** A checkbox and a consent are both a boolean control; `required` means it must be checked. */
 function isBoolean(field: StorefrontFormField): boolean {
   return field.type === 'checkbox' || field.type === 'consent';
+}
+
+/** What a typed date the picker refuses is told: not a date, or the reason the day is out of reach. */
+function dateMessages(field: StorefrontFormField, values: FormValues): Record<string, string> {
+  const own = formEarliestDate(field.validation);
+  const min = formDateMin(field.validation, values);
+  const other = form.value?.fields.find(({ id }) => id === field.validation?.onOrAfter);
+  const outOfRange =
+    other !== undefined && min !== undefined && min !== own
+      ? t('form.dateBefore', { field: other.label })
+      : t('form.dateTooEarly', {
+          date: min === undefined ? '' : formatDate(min, formatLocale.value, LONG_DAY),
+        });
+  return {
+    datePickerInvalid: invalidDate(t, formatLocale.value),
+    datePickerOutOfRange: outOfRange,
+  };
 }
 
 function autocompleteFor(field: StorefrontFormField): string | undefined {
@@ -381,7 +464,7 @@ async function onSendAnother(): Promise<void> {
 
 const successTitle = computed(
   () =>
-    data.value.successTitle ||
+    authorText(data.value.successTitle) ||
     (succeeded.value?.pending ? t('form.successTitlePending') : t('form.successTitle'))
 );
 </script>
@@ -416,12 +499,7 @@ const successTitle = computed(
             :help="t('form.formHintHelp')"
           />
 
-          <p
-            v-else-if="definition.pending.value"
-            role="status"
-            class="text-body-sm"
-            :class="mutedToneClass"
-          >
+          <p v-else-if="isLoading" role="status" class="text-body-sm" :class="mutedToneClass">
             {{ t('form.loading') }}
           </p>
 
@@ -436,6 +514,7 @@ const successTitle = computed(
 
           <Form
             v-else-if="!succeeded"
+            ref="formRoot"
             :key="`${form.key}-${round}`"
             :layout="layout"
             :aria-label="form.name"
@@ -451,7 +530,7 @@ const successTitle = computed(
               <p v-for="message in formErrors" :key="message" class="font-medium">{{ message }}</p>
             </template>
 
-            <template #default="{ errors }">
+            <template #default="{ errors, values }">
               <template v-for="field in form.fields" :key="field.id">
                 <div v-if="isBoolean(field)" class="@two-col:col-span-2 grid gap-1">
                   <FieldCheckbox
@@ -459,11 +538,19 @@ const successTitle = computed(
                     :name="field.id"
                     :rules="fieldRules.get(field.id)"
                     :rule-messages="fieldMessages.get(field.id)"
-                    :described-by="errors[field.id] ? fieldErrorId(field.id) : undefined"
+                    :described-by="describedBy(field, Boolean(errors[field.id]))"
                     :classes="checkboxClasses"
                   >
                     {{ field.label }}
                   </FieldCheckbox>
+                  <p
+                    v-if="field.helpText"
+                    :id="fieldHelpId(field.id)"
+                    class="text-field-note"
+                    :class="mutedToneClass"
+                  >
+                    {{ field.helpText }}
+                  </p>
                   <p
                     v-if="errors[field.id]"
                     :id="fieldErrorId(field.id)"
@@ -488,6 +575,7 @@ const successTitle = computed(
                   :required-mark="field.required"
                   :full="field.type === 'textarea'"
                   :error="errors[field.id]"
+                  :help="field.helpText"
                   :classes="fieldWrapperClasses"
                 >
                   <FieldTextarea
@@ -506,6 +594,17 @@ const successTitle = computed(
                     :options="field.options ?? []"
                     :placeholder="field.placeholder ?? t('form.selectPlaceholder')"
                     clearable
+                  />
+                  <FieldDatePicker
+                    v-else-if="field.type === 'date'"
+                    :name="field.id"
+                    :rules="fieldRules.get(field.id)"
+                    :rule-messages="fieldMessages.get(field.id)"
+                    :messages="dateMessages(field, values)"
+                    :min="formDateMin(field.validation, values)"
+                    :placeholder="field.placeholder"
+                    value-format="iso"
+                    :clearable="!field.required"
                   />
                   <FieldInput
                     v-else

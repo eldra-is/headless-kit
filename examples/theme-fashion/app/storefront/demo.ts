@@ -34,7 +34,13 @@ import { createCurrencyStore } from './currency';
 import { createDemoAccount, type DemoAccountMode } from './accountDemo';
 import { createHistoryStore, createWishlistStore } from './history';
 import { startAccountSync } from './accountSync';
-import type { StorefrontAccount } from './account';
+import type {
+  AccountAddress,
+  AccountOrderDetail,
+  AccountProfile,
+  AccountResult,
+  StorefrontAccount,
+} from './account';
 import type { DataType } from './dataTypes';
 import { roundMoney } from './money';
 import {
@@ -43,7 +49,15 @@ import {
   type ProductFacetAttributes,
   type ProductFacetTerm,
 } from './facets';
-import { buildCategoryIndex, categoryTrailFor, isInSubtree, placeCategory } from './categories';
+import {
+  buildCategoryIndex,
+  categoryTrailFor,
+  isInSubtree,
+  pathOf,
+  placeCategory,
+  placedCategories,
+} from './categories';
+import { categoryHref } from '../utils/links';
 import type {
   StorefrontAck,
   StorefrontCartLine,
@@ -61,6 +75,8 @@ import type {
   StorefrontRoute,
   StorefrontSearch,
   StorefrontSearchResponse,
+  StorefrontShop,
+  StorefrontShopStock,
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
@@ -347,6 +363,12 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
   const pages = JOURNAL_PAGES.filter(
     (page) => includesQuery(page.title, q) || includesQuery(page.snippet, q)
   );
+  const categories = DEMO_CATEGORIES.flatMap((category) => {
+    const path = pathOf(CATEGORY_INDEX, category.id);
+    return path === null || !includesQuery(category.title ?? '', q)
+      ? []
+      : [{ title: category.title ?? '', href: categoryHref(path) }];
+  });
   const total = products.length + articles.length + pages.length;
   return {
     query,
@@ -354,7 +376,8 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
     products,
     articles,
     pages,
-    suggestion: total === 0 ? suggestionFor(q) : null,
+    categories,
+    suggestion: total === 0 && categories.length === 0 ? suggestionFor(q) : null,
   };
 }
 function demoWishlistAccount(account: StorefrontAccount): WishlistAccount {
@@ -380,18 +403,41 @@ function demoWishlistAccount(account: StorefrontAccount): WishlistAccount {
     remove: (productId) => account.removeFavourite(productId),
   };
 }
+/** The demo shop's one gift card, for a story or a test that pays with it. */
+export const DEMO_GIFT_CARD = { code: 'GC-DEMO1-00X9K', last4: '0X9K', balance: 10000 };
 function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
   let lines: StorefrontCartLine[] = seedLines.map((line) => ({ ...line }));
   let discount: { code: string; amount: number } | null = null;
+  let giftCard = false;
   let nextLineId = lines.length + 1;
   let cartId: string | null = 'demo-cart';
   const checkoutUrl = ref<string | null>(null);
   function computeTotals(): StorefrontCartTotals {
     const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.lineTotal, 0));
-    const discountAmount = discount?.amount ?? 0;
-    const total = roundMoney(Math.max(0, subtotal - discountAmount));
+    const total = roundMoney(Math.max(0, subtotal - (discount?.amount ?? 0)));
+    const paid = Math.min(DEMO_GIFT_CARD.balance, total);
     // Like the platform's cart, it does not know what the delivery will cost.
-    return { subtotal, discount, shipping: null, tax: null, total };
+    return {
+      subtotal,
+      discount,
+      shipping: null,
+      tax: null,
+      total,
+      codes: [
+        ...(discount ? [{ id: discount.code, kind: 'discount' as const, ...discount }] : []),
+        ...(giftCard
+          ? [
+              {
+                id: 'gift-card',
+                kind: 'giftCard' as const,
+                code: DEMO_GIFT_CARD.last4,
+                amount: paid,
+              },
+            ]
+          : []),
+      ],
+      ...(giftCard ? { amountDue: roundMoney(total - paid) } : {}),
+    };
   }
   function snapshot(): CartSnapshot {
     checkoutUrl.value = lines.length > 0 ? '/checkout/demo-cart' : null;
@@ -446,13 +492,18 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       return snapshot();
     },
     async applyDiscount(code) {
+      if (code === DEMO_GIFT_CARD.code) {
+        giftCard = true;
+        return { ack: { ok: true }, snapshot: snapshot() };
+      }
       if (code !== 'WINTER10') return { ack: { ok: false, reason: 'invalid' } };
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
       discount = { code, amount: roundMoney(subtotal * 0.1) };
       return { ack: { ok: true }, snapshot: snapshot() };
     },
-    async removeDiscount() {
-      discount = null;
+    async removeDiscount(id) {
+      if (id === 'gift-card') giftCard = false;
+      else discount = null;
       return snapshot();
     },
     checkoutUrl,
@@ -462,6 +513,7 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       if (id === null) {
         lines = [];
         discount = null;
+        giftCard = false;
       }
     },
   };
@@ -504,6 +556,9 @@ export interface DemoStorefrontOptions {
   orderStatus?: StorefrontOrderStatus;
   commerce?: StorefrontCommerce | null;
   recentlyViewed?: string[];
+  /** The shop's places, and what each has of any variant. None by default. */
+  shops?: StorefrontShop[];
+  shopStock?: StorefrontShopStock[];
   query?: string;
   collectionHandle?: string;
   productHandle?: string;
@@ -543,6 +598,45 @@ function listOf(
       })),
       toggles: [{ key: 'on_sale', label: 'On offer', count: offers.length }],
     },
+  };
+}
+
+/** The shared demo shopper lives abroad; this shop's own lives in Iceland. */
+const DEMO_HOMES: Record<string, Partial<AccountAddress>> = {
+  'addr-home': {
+    addressLine1: 'Laugavegur 12',
+    addressLine2: '',
+    postalCode: '101',
+    city: 'Reykjavík',
+  },
+  'addr-studio': { addressLine1: 'Hafnarstræti 5', postalCode: '600', city: 'Akureyri' },
+};
+const DEMO_PHONE = '+354 555 0142';
+
+function changed<T>(result: AccountResult<T>, change: (data: T) => T): AccountResult<T> {
+  return result.ok ? { ok: true, data: change(result.data) } : result;
+}
+
+function withIcelandicPhone(profile: AccountProfile): AccountProfile {
+  return profile.phone.startsWith('+1 ') ? { ...profile, phone: DEMO_PHONE } : profile;
+}
+
+function withIcelandicAddress(address: AccountAddress): AccountAddress {
+  if (address.countryCode !== 'US') return address;
+  return {
+    ...address,
+    ...DEMO_HOMES[address.id],
+    countryCode: 'IS',
+    phone: address.phone ? DEMO_PHONE : '',
+  };
+}
+
+function sentInIceland(order: AccountOrderDetail): AccountOrderDetail {
+  if (order.address.length === 0) return order;
+  return {
+    ...order,
+    address: [order.address[0] ?? '', 'Laugavegur 12', '101 Reykjavík'],
+    delivery: { kind: 'HOME', carrier: 'Sendillinn', place: '' },
   };
 }
 
@@ -600,6 +694,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
       createDemoResult([path], () =>
         path.value ? placeCategory(CATEGORY_INDEX, path.value) : null
       ),
+    categories: () => createDemoResult([], () => placedCategories(CATEGORY_INDEX)),
     collectionProducts: (collection, opts) =>
       createDemoResult([collection, opts], () => {
         const handle = demoCollectionHandle(collection.value);
@@ -666,13 +761,31 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     commerce,
     createCartStore(createDemoCartOps(options.cartLines ?? []))
   );
-  const account = createDemoAccount({
+  const demoAccount = createDemoAccount({
     mode: options.account,
     currency: DEMO_COMMERCE.currency,
     lines: ORDER_LINES,
     dataTypes: options.accountDataTypes,
     dataRevealed: options.accountDataRevealed,
   });
+  const account: StorefrontAccount = {
+    ...demoAccount,
+    profile: async () => changed(await demoAccount.profile(), withIcelandicPhone),
+    addresses: async () =>
+      changed(await demoAccount.addresses(), (all) => all.map(withIcelandicAddress)),
+    orders: async (kind, page) => {
+      const result = await demoAccount.orders(kind, page);
+      if (!result.ok) return result;
+      const items = await Promise.all(
+        result.data.items.map(async (item) => {
+          const detail = await demoAccount.order(item.id, kind);
+          return detail.ok ? { ...item, total: detail.data.totals.total } : item;
+        })
+      );
+      return { ok: true, data: { ...result.data, items } };
+    },
+    order: async (id, kind) => changed(await demoAccount.order(id, kind), sentInIceland),
+  };
   const wishlist = createWishlistStore({ account: demoWishlistAccount(account) });
   if (typeof window !== 'undefined') startAccountSync({ account, cart, wishlist });
   return {
@@ -682,6 +795,15 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     catalog,
     cart,
     currency,
+    shops: {
+      list: () => createDemoResult([], () => options.shops ?? []),
+      stock: async (variantIds) =>
+        variantIds.map((variantId) => ({
+          variantId,
+          available: true,
+          places: options.shopStock ?? [],
+        })),
+    },
     search,
     orders,
     forms,

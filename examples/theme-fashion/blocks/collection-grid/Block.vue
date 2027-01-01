@@ -829,10 +829,17 @@ const drawerFacetsShown = computed(() =>
   drawerView.filterFacets.value.map((facet) => ({ ...facet, collapsed: false }))
 );
 
+/** A group of fields has no type of its own in the theme's block types. */
+interface Tile {
+  link?: EldraLink;
+  label?: string;
+  picture?: EldraMedia;
+}
 const { themeLink } = useThemeLinks();
 const tile = computed(() => {
-  const link = themeLink(data.value.tile?.link, data.value.tile?.label);
-  return link === null || link.label === '' ? null : { link, picture: data.value.tile?.picture };
+  const { link: to, label, picture } = (data.value.tile ?? {}) as Tile;
+  const link = themeLink(to, label);
+  return link === null || link.label === '' ? null : { link, picture };
 });
 /** Side by side in one size is what lets a shopper compare, so a chosen order or filter makes all single. */
 const isComposed = computed(

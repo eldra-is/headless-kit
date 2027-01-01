@@ -75,7 +75,12 @@
     "successTitlePending": "Check your inbox",
     "sendAnother": "Send another",
     "richTextTableLabel": "Table",
-    "writeToUs": "Write to us"
+    "writeToUs": "Write to us",
+    "invalidDate": "Enter a date, like {date}",
+    "dateTooEarly": "Choose {date} or a later day.",
+    "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooLarge": "Enter {max} or less."
   },
   "productCard": {
     "add": "Add",
@@ -142,7 +147,7 @@
     "removed": "Removed from your cart: {title}.",
     "undo": "Undo",
     "added": "In your cart.",
-    "discountCode": "Discount code",
+    "discountCode": "Discount code or gift card",
     "apply": "Use",
     "invalidCode": "{code} isn't a valid code. Check the spelling and try again.",
     "applyFailed": "We couldn't reach the store to check that code. Try again in a moment.",
@@ -171,7 +176,22 @@
     "pieces": "{count} pieces",
     "empty": "Your cart is empty",
     "browse": "See new products",
-    "products": "Items"
+    "products": "Items",
+    "removeGiftCard": "Remove gift card ending in {last4}",
+    "giftCard": "Gift card ending in {last4}",
+    "amountDue": "Left to pay",
+    "codeChangesNothing": "{code} changes nothing on this order.",
+    "codeErrors": {
+      "giftCardExhausted": "This gift card has no balance left.",
+      "giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+      "giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+      "discountExhausted": "This discount code has been used up.",
+      "discountAlreadyApplied": "This discount code is already in your cart.",
+      "discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+      "discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+      "discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again."
+    },
+    "removeCode": "Remove discount code {code}"
   },
   "wishlist": {
     "removedNamed": "Removed {title}. {count} in your wishlist.",

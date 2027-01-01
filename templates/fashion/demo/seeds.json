@@ -645,7 +645,10 @@
           "id": "home-accessories",
           "apiId": "picture-tiles",
           "data": {
-            "heading": "",
+            "heading": {
+              "en-US": "Accessories",
+              "is-IS": "Fylgihlutir"
+            },
             "labels": "below",
             "tiles": [
               {

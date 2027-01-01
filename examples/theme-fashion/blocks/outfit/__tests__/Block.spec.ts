@@ -24,7 +24,7 @@ async function mountOutfit(data: Record<string, unknown> = preview) {
   Object.assign(options.global.provide, { [STOREFRONT_KEY]: storefront });
   const wrapper = mount(Block, { ...options, attachTo: document.body });
   await flushPromises();
-  return { wrapper, add: vi.spyOn(storefront.cart, 'add'), cart: storefront.cart };
+  return { wrapper, add: vi.spyOn(storefront.cart, 'addMany'), cart: storefront.cart };
 }
 const sizes = (wrapper: VueWrapper) => wrapper.findAll<HTMLElement>('[role="combobox"]');
 const press = async (wrapper: VueWrapper) => {
@@ -85,47 +85,76 @@ describe('adding', () => {
     cart.drawerAvailable.value = true;
     await chooseAll(wrapper);
     await press(wrapper);
-    expect(add).toHaveBeenCalledTimes(3);
-    expect(add.mock.calls.every(([{ quantity }]) => quantity === 1)).toBe(true);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(add.mock.calls[0]![0].map(({ quantity }) => quantity)).toEqual([1, 1, 1]);
     expect(cart.drawerOpen.value).toBe(true);
     expect(useCartNews().value).toBe('The outfit is in your cart.');
   });
 
-  it('keeps what went in when one is refused, and asks only for that one again', async () => {
+  /** Refuses the sweater, as a platform that adds all or none does, or an older one that keeps the rest. */
+  const refuseSweater = (add: Awaited<ReturnType<typeof mountOutfit>>['add'], added: number) =>
+    add.mockImplementation(async (items) => {
+      const index = items.findIndex(({ productId }) => productId === SWEATER);
+      return index < 0
+        ? { added: items.length, refused: [], failure: null }
+        : { added, refused: [{ index, failure: OUT_OF_STOCK }], failure: OUT_OF_STOCK };
+    });
+
+  it('puts nothing in when one is refused, and all of them once that one is another size', async () => {
     const { wrapper, add } = await mountOutfit();
     await chooseAll(wrapper);
-    add.mockImplementation(async ({ productId }) =>
-      productId === SWEATER ? (OUT_OF_STOCK as never) : null
-    );
+    refuseSweater(add, 0);
     await press(wrapper);
-    expect(add).toHaveBeenCalledTimes(3);
     expect(wrapper.text()).toContain('Sold out in this size');
-    expect(wrapper.text().match(/In your cart\./g)).toHaveLength(2);
+    expect(wrapper.text()).not.toContain('In your cart.');
     expect(document.activeElement).toBe(sizes(wrapper)[0]!.element);
     expect(await axe(wrapper.element)).toHaveNoViolations();
 
     await pick(wrapper, 0, 2);
     add.mockClear();
-    add.mockResolvedValue(null);
+    add.mockResolvedValue({ added: 3, refused: [], failure: null });
     await press(wrapper);
-    expect(add.mock.calls.map(([{ productId }]) => productId)).toEqual([SWEATER]);
+    expect(add.mock.calls[0]![0]).toHaveLength(3);
     expect(useCartNews().value).toBe('The outfit is in your cart.');
   });
 
-  it('is done when the refused piece is left out', async () => {
+  it('asks only for the refused one again where the others are in already', async () => {
     const { wrapper, add } = await mountOutfit();
     await chooseAll(wrapper);
-    add.mockImplementation(async ({ productId }) =>
-      productId === SWEATER ? (OUT_OF_STOCK as never) : null
-    );
+    refuseSweater(add, 2);
+    await press(wrapper);
+    expect(wrapper.text().match(/In your cart\./g)).toHaveLength(2);
+    await pick(wrapper, 0, 2);
+    add.mockClear();
+    add.mockResolvedValue({ added: 1, refused: [], failure: null });
+    await press(wrapper);
+    expect(add.mock.calls[0]![0].map(({ productId }) => productId)).toEqual([SWEATER]);
+    expect(useCartNews().value).toBe('The outfit is in your cart.');
+  });
+
+  it('puts the others in when the refused piece is left out', async () => {
+    const { wrapper, add } = await mountOutfit();
+    await chooseAll(wrapper);
+    refuseSweater(add, 0);
     await press(wrapper);
     await wrapper
       .findAll('button')
       .find((button) => button.text().startsWith('Leave out'))!
       .trigger('click');
     await flushPromises();
-    expect(add).toHaveBeenCalledTimes(3);
+    await press(wrapper);
+    expect(add.mock.calls.at(-1)![0]).toHaveLength(2);
     expect(useCartNews().value).toBe('The outfit is in your cart.');
+  });
+
+  it('marks no piece when the shop does not answer', async () => {
+    const { wrapper, add } = await mountOutfit();
+    await chooseAll(wrapper);
+    const failure = { status: null, errorId: null, code: null, message: '' } as never;
+    add.mockResolvedValue({ added: 0, refused: [], failure });
+    await press(wrapper);
+    expect(wrapper.text()).not.toContain('Sold out in this size');
+    expect(useCartNews().value).toBe('');
   });
 });
 

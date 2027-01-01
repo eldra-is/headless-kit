@@ -9,13 +9,14 @@ interface Photographed {
 const isWide = ({ featuredImage }: Photographed): boolean =>
   (featuredImage?.width ?? 0) > WIDE * (featuredImage?.height ?? Infinity);
 
-/** In a row that is swiped there is no edge to fit, and no two wide ones stand together. */
+/** In a row that is swiped no two wide ones stand together, and the third is never one: the edge of the
+ *  window would cut off its price and its heart. */
 export function wideInRow(products: readonly Photographed[]): boolean[] {
   let wide = 0;
   let last = -2;
   return products.map((product, index) => {
-    if (!isWide(product) || index - last < 2 || wide + 1 > Math.floor((index + 2) / 3))
-      return false;
+    if (!isWide(product) || index === 2 || index - last < 2) return false;
+    if (wide + 1 > Math.floor((index + 2) / 3)) return false;
     wide += 1;
     last = index;
     return true;

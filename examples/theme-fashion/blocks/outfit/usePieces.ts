@@ -36,7 +36,7 @@ export interface Piece {
 /** The pieces that can be shown, each with what the shopper has chosen of it. */
 export function usePieces(
   written: () => readonly WrittenPiece[] | undefined,
-  collection: () => unknown
+  collection: () => EldraCollectionReference | null | undefined
 ) {
   const { catalog } = useStorefront();
   const { t } = useI18n();

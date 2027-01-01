@@ -21,7 +21,7 @@ const lines = computed(() =>
   )
 );
 const button = computed(() => {
-  const { link, label } = data.value.button ?? {};
+  const { link, label } = (data.value.button ?? {}) as { link?: EldraLink; label?: string };
   return [{ link, label: authorText(label) || t('shop.see') }];
 });
 </script>

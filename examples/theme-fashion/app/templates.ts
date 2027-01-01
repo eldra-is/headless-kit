@@ -64,7 +64,7 @@ const seeds = themeSeeds({
   homeData: {
     'home-hero': { heading: text('The new line', 'Nýja línan'), buttons: tiles('/products') },
     'home-departments': { tiles: tiles('/products', '/vetur') },
-    'home-accessories': { tiles: tiles('/products', '/wishlist', '/help') },
+    'home-accessories': { heading: '', tiles: tiles('/products', '/wishlist', '/help') },
   },
 });
 

@@ -66,7 +66,7 @@ function enlarge(index: number): void {
       v-model="open"
       v-model:index="shown"
       :images="pictures"
-      :aria-label="t('product.viewer', { title })"
+      :ariaLabel="t('product.viewer', { title })"
       zoom
     />
   </div>

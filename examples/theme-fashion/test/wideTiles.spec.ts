@@ -5,6 +5,10 @@ const tall = { featuredImage: { width: 800, height: 1100 } };
 const wide = { featuredImage: { width: 1600, height: 1000 } };
 
 describe('a row', () => {
+  it('keeps the third at the width of the others, whose price would be cut off at the edge', () => {
+    expect(wideInRow([tall, tall, wide, wide])).toEqual([false, false, false, true]);
+  });
+
   it('never has two wide pictures together, or more than one in three', () => {
     const answer = wideInRow([wide, wide, wide, wide, wide, wide, wide, wide]);
     expect(answer.some((one, index) => one && answer[index + 1])).toBe(false);

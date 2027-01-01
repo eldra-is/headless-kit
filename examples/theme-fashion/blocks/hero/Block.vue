@@ -25,7 +25,7 @@ const picture = computed(() => (data.value.image?.url ? data.value.image : null)
 /** A page always has a name for those who hear it, also while an author has not written one. */
 const heading = computed(() => {
   if (authorText(data.value.heading) !== '') return data.value.heading;
-  const page = pageName(route.path);
+  const page = pageName(route.path ?? '');
   return page === undefined || page === 'pages.home' ? '' : t(page);
 });
 const TINT = { light: 'tint-28', medium: 'tint-48' };

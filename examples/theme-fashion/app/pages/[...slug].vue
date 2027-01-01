@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { EldraBlockZone, EldraLayout, getBlockSchemaApiId } from '@eldrajs/theme-vue';
-import { Button, Container, Section } from '@eldrajs/ui';
-import EldraRouterLink from '../components/EldraRouterLink.vue';
+import {
+  EldraBlockZone,
+  EldraLayout,
+  getBlockSchemaApiId,
+  useEldraLocale,
+} from '@eldrajs/theme-vue';
+import { Container, Section } from '@eldrajs/ui';
+import NotFound from '../components/NotFound.vue';
 import { useI18n } from 'vue-i18n';
 import {
   LEADING_STRUCTURE_API_IDS,
   partitionPageBlocks,
   TRAILING_STRUCTURE_API_ID,
 } from '../utils/pageStructure';
+import { provideCurrentPage } from '../composables/useCurrentPage';
 import { usePageSeo } from '../composables/usePageSeo';
 
 const {
@@ -40,12 +46,20 @@ const { t } = useI18n();
 // template === null)`), so `/404` always wins over a real error, while a
 // real content route's error state is left fully reachable and unweakened.
 const route = useRoute();
-const isNotFoundRoute = computed(() => route.path.replace(/\/+$/, '') === '/404');
+const isNotFoundRoute = computed(() => /^(\/[^/]+)?\/404\/*$/.test(route.path));
 const isNotFound = computed(
   () => isNotFoundRoute.value || (page.value === null && template.value === null)
 );
 
-usePageSeo({ page, template, entry, catalog, isNotFound });
+const contentLocale = useEldraLocale();
+provideCurrentPage({
+  page,
+  entry,
+  path: () => route.path,
+  home: () => contentLocale.path('/'),
+  search: () => /\?[^#]*/.exec(route.fullPath)?.[0] ?? '',
+});
+usePageSeo({ page, template, entry, catalog, isNotFound, blocks });
 
 /**
  * The page's flat block list, cut into the three landmark regions — see
@@ -87,6 +101,7 @@ const showsLayout = computed(() => !pending.value && !error.value && !isNotFound
     :template-entry="entry ?? undefined"
     :landmarks="landmarks"
   />
+  <NotFound v-else-if="isNotFoundRoute || (!pending && isNotFound)" />
   <template v-else>
     <EldraBlockZone v-if="structure.header.length > 0" :blocks="structure.header" />
     <main id="main">
@@ -98,31 +113,6 @@ const showsLayout = computed(() => !pending.value && !error.value && !isNotFound
       <Section v-else-if="error && !isNotFoundRoute" spacing="lg">
         <Container width="content">
           <p role="alert">{{ error }}</p>
-        </Container>
-      </Section>
-      <Section
-        v-else-if="isNotFound"
-        spacing="lg"
-        labelled-by="not-found-title"
-        data-eldra-not-found
-        class="text-center"
-      >
-        <Container width="narrow">
-          <p class="text-muted text-sm font-semibold tracking-widest uppercase">
-            {{ t('notFound.eyebrow') }}
-          </p>
-          <h1
-            id="not-found-title"
-            class="font-heading mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            {{ t('notFound.title') }}
-          </h1>
-          <p class="text-muted mt-4 text-lg">{{ t('notFound.body') }}</p>
-          <!-- `/` is always same-site, so it always routes: `Button`'s `as` hands the href to
-               `EldraRouterLink` as `to`, exactly as a `Link` does. -->
-          <Button variant="primary" class="mt-8" href="/" :as="EldraRouterLink">{{
-            t('notFound.back')
-          }}</Button>
         </Container>
       </Section>
       <EldraBlockZone v-else :blocks="structure.main" />

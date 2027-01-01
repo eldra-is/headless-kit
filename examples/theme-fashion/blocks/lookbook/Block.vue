@@ -22,15 +22,23 @@ const { t } = useI18n();
 const editing = useEditing();
 const money = useMoney();
 
+/** A group of fields has no type of its own in the theme's block types. */
+interface LookPicture {
+  image?: EldraMedia;
+  alt?: string;
+  products?: unknown[];
+}
 const rows = computed(() =>
   (data.value.rows ?? []).slice(0, MAX_ROWS).map(({ layout, first, second }) => ({
     layout: layout ?? 'large-left',
-    pictures: (layout === 'one-wide' ? [first] : [first, second]).map((picture) => ({
-      ...picture,
-      slugs: (picture?.products ?? [])
-        .slice(0, MAX_PRODUCTS)
-        .flatMap((product) => productReferenceSlug(product) ?? []),
-    })),
+    pictures: (layout === 'one-wide' ? [first] : [first, second]).map(
+      (picture: LookPicture | undefined) => ({
+        ...picture,
+        slugs: (picture?.products ?? [])
+          .slice(0, MAX_PRODUCTS)
+          .flatMap((product) => productReferenceSlug(product) ?? []),
+      })
+    ),
   }))
 );
 const handles = computed(() => [

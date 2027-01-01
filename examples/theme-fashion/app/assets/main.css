@@ -530,12 +530,13 @@
   }
 }
 
-/* In no layer, since the package closes the space between two sections on one ground in none. */
+/* Important, since the package closes the space between two sections on one ground by a long selector. */
 .part[data-part='root'][data-section-bg] {
-  padding-top: var(--part);
+  padding-top: var(--part) !important;
 }
 .text-part[data-part='root'][data-section-bg] {
   padding: 3rem var(--gut) 0;
+  padding-top: 3rem !important;
 }
 #main .part[data-part='root']:last-child:not(#main :not(:last-child) *) {
   padding-bottom: var(--part);
@@ -547,7 +548,7 @@
   }
 }
 
-/* The account pages are the starter's: their heading and column are set here, not in the blocks. */
+/* The account pages are the starter's: their open page, headings and boxes are set here, not in the blocks. */
 #main [data-part='root']:has(> h1.font-bold, > .mb-6 > h1.font-bold) {
   max-width: none;
   padding-inline: var(--gut);
@@ -559,43 +560,118 @@
     letter-spacing: var(--poster-tracking);
     overflow-wrap: anywhere;
   }
-  & > :not(h1, :has(> h1), [class*='sr-only']) {
-    width: min(100%, 38rem);
-    margin-inline-start: auto;
-  }
   & > h1,
   & > :has(> h1) {
-    margin-bottom: 3rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  & h2 {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--eldra-color-text);
+  }
+  & nav:has(> ul) {
+    margin-bottom: clamp(3rem, 6vw, 5.5rem);
+    border: 0;
+  }
+  & .rounded-lg.border {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & li.flex,
+  & li.grid {
+    padding: 1.5rem 0;
+  }
+  & button {
+    max-width: 100%;
+    & [data-part='label'] {
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+  & .grid.gap-10 {
+    gap: clamp(4rem, 7vw, 6.5rem);
+  }
+  & .rounded-md.border {
+    padding: 1.25rem 0;
+    border-width: 0 0 1px;
   }
 }
 
-/* The page that is not there is the app's own: the whole ground is the accent, as an empty opening. */
+#main [data-account-profile] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3.5rem, 7vw, 6.5rem);
+  & > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#main [data-account-order] {
+  gap: 4rem var(--gut);
+  & > * {
+    gap: clamp(2.5rem, 4vw, 4rem);
+  }
+  & li {
+    gap: 1.5rem;
+    border: 0;
+  }
+  & li .size-16 {
+    width: min(7.5rem, 26vw);
+    height: auto;
+    border-radius: 0;
+  }
+}
+
+#main [data-part='root'] ul[role='list']:has(> .rounded-lg.border) {
+  gap: 4rem var(--gut);
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 64rem) {
+  #main [data-account-order] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The name of each part stands in the left half and its words and fields in the right half. */
+  #main [data-account-profile] > section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 var(--gut);
+    & > :first-child {
+      grid-row: 1 / span 12;
+      align-content: start;
+      align-self: start;
+    }
+    & > :not(:first-child) {
+      grid-column: 2;
+    }
+    & > :nth-child(n + 3) {
+      margin-top: 1.5rem;
+    }
+  }
+}
+
+/* The page that is not there opens with its words, large and low on the colour of the theme. */
 [data-eldra-not-found][data-part='root'] {
-  display: grid;
-  align-items: end;
-  min-height: 100svh;
-  padding: 2rem var(--gut);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-end;
+  align-content: flex-end;
+  justify-content: space-between;
+  min-height: 78svh;
+  padding: 8rem var(--gut) 3rem;
   background: var(--panel);
   color: var(--panel-text);
-  text-align: start;
-  & > div {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
   & h1 {
     max-width: 8em;
+    margin-block: 0.5rem 1rem;
     font-size: var(--poster);
     font-weight: 400;
     line-height: var(--poster-line);
     letter-spacing: var(--poster-tracking);
-  }
-  & p {
-    color: inherit;
-  }
-  & a[data-part] {
-    background: var(--panel-button);
-    color: var(--panel-button-text);
+    overflow-wrap: anywhere;
   }
 }
 

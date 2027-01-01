@@ -17,7 +17,7 @@ const editing = useEditing();
 const { route } = useStorefront();
 const heading = computed(() => {
   if (authorText(data.value.heading) !== '') return data.value.heading;
-  const page = pageName(route.path);
+  const page = pageName(route.path ?? '');
   return page === undefined ? '' : t(page);
 });
 </script>

@@ -5,8 +5,8 @@ import { Button, FieldWrapper, Price } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
+import { useCartCodes } from '../../../app/composables/useCartCodes';
 import { useStorefront } from '../../../app/composables/useStorefront';
-import { useStorefrontFeedback } from '../../../app/composables/useStorefrontFeedback';
 import { useMoney } from '../../../app/storefront/money';
 import CheckoutButton from './CheckoutButton.vue';
 
@@ -16,54 +16,37 @@ defineProps<{ headingId: string; showCode: boolean; note: string }>();
 const { t } = useI18n();
 const money = useMoney();
 const { cart, commerce } = useStorefront();
-const feedback = useStorefrontFeedback();
 
 const totals = computed(() => cart.totals.value);
-const discount = computed(() => totals.value?.discount ?? null);
 const withVat = computed(() => commerce?.taxInclusivePricing === true);
 
-/** The field and the code take each other's place, so the focus goes along. */
+const { discounts, giftCards, showField, applying, refusal, apply, takeOff } = useCartCodes();
+/** The button of a code goes with it, and so does the field an older platform takes away. */
 const root = ref<HTMLElement | null>(null);
-async function focusOn(selector: string): Promise<void> {
+async function focusOn(...selectors: string[]): Promise<void> {
   await nextTick();
-  root.value?.querySelector<HTMLElement>(selector)?.focus();
+  for (const selector of selectors) {
+    const found = root.value?.querySelector<HTMLElement>(selector);
+    if (found) return found.focus();
+  }
 }
-const applying = ref(false);
+const FIELD_BOX = `input[name=${FIELD}]`;
 /** The form is drawn again, empty, once a code has been taken. */
 const round = ref(0);
-const refusal = ref('');
 const errors = computed((): Record<string, string> =>
   refusal.value === '' ? {} : { [FIELD]: refusal.value }
 );
 async function use(values: FormValues): Promise<void> {
-  const code = String(values[FIELD] ?? '')
-    .trim()
-    .toUpperCase();
-  if (applying.value || code === '') return;
-  applying.value = true;
-  const answer = await cart.applyDiscount(code);
-  applying.value = false;
-  if (answer.ok) {
-    round.value += 1;
-    refusal.value = '';
-    await focusOn('[data-take-off]');
-    return;
-  }
-  const WHY: Partial<Record<NonNullable<typeof answer.reason>, string>> = {
-    unsupported: t('cart.applyUnsupported'),
-    failed: t('cart.applyFailed'),
-    customerPrices: t('cart.codeNotWithYourPrices'),
-  };
-  refusal.value = WHY[answer.reason ?? 'invalid'] ?? t('cart.invalidCode', { code });
+  if (!(await apply(values[FIELD]))) return;
+  round.value += 1;
+  await focusOn(FIELD_BOX, '[data-take-off]');
 }
-async function takeOff(): Promise<void> {
-  if (discount.value === null) return;
-  const failure = await cart.removeDiscount(discount.value.code);
-  if (failure !== null) feedback.report(failure, { id: 'cart-discount' });
-  else await focusOn(`input[name=${FIELD}]`);
+async function remove(id: string): Promise<void> {
+  if (await takeOff(id)) await focusOn(FIELD_BOX);
 }
 
 const ROW = 'flex flex-wrap justify-between gap-x-4 py-1';
+const TAKE_OFF = 'ml-2 h-auto min-h-6 p-0 font-normal';
 const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
 </script>
 
@@ -78,7 +61,7 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
       <h2 :id="headingId" class="text-panel">{{ t('cart.total') }}</h2>
 
       <Form
-        v-if="showCode && !discount"
+        v-if="showCode && showField"
         :key="round"
         :aria-label="t('cart.discountCode')"
         :submitting="applying"
@@ -119,20 +102,26 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
           <dt>{{ t('cart.products') }}</dt>
           <dd><Price :amount="money.minor(totals.subtotal)" :classes="ROW_PRICE" /></dd>
         </div>
-        <div v-if="discount" :class="ROW">
+        <div v-for="code in discounts" :key="code.id" :class="ROW">
           <dt>
-            {{ t('cart.discount', { code: discount.code }) }}
+            {{ t('cart.discount', { code: code.code }) }}
             <Button
               type="button"
               variant="link"
               size="sm"
               data-take-off
-              class="ml-2 h-auto min-h-6 p-0 font-normal"
-              @click="takeOff"
-              >{{ t('cart.remove') }}<span class="sr-only">: {{ discount.code }}</span></Button
+              :class="TAKE_OFF"
+              @click="remove(code.id)"
+              ><span aria-hidden="true">{{ t('cart.remove') }}</span
+              ><span class="sr-only">{{ code.removeLabel }}</span></Button
             >
+            <span v-if="code.amount === 0" class="block">{{
+              t('cart.codeChangesNothing', { code: code.name })
+            }}</span>
           </dt>
-          <dd><Price :amount="money.minor(-discount.amount)" :classes="ROW_PRICE" /></dd>
+          <dd v-if="code.amount > 0">
+            <Price :amount="money.minor(-code.amount)" :classes="ROW_PRICE" />
+          </dd>
         </div>
         <div :class="ROW">
           <dt>{{ t('cart.shipping') }}</dt>
@@ -150,7 +139,7 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
             : t('currency.notIncludedMany', { count: cart.notSold.value.length })
         }}
       </p>
-      <p
+      <div
         v-if="totals"
         class="text-h2 flex flex-wrap justify-between gap-x-4 pt-4 pb-6"
         aria-live="polite"
@@ -160,7 +149,42 @@ const ROW_PRICE = { current: 'text-body font-normal text-inherit!' };
           :amount="money.minor(totals.total)"
           :classes="{ current: 'text-h2 font-normal text-inherit!' }"
         />
-      </p>
+      </div>
+      <dl v-if="totals && giftCards.length > 0" class="-mt-2 pb-6">
+        <div v-for="card in giftCards" :key="card.id" :class="ROW">
+          <dt>
+            {{ card.name }}
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              data-take-off
+              :class="TAKE_OFF"
+              @click="remove(card.id)"
+              ><span aria-hidden="true">{{ t('cart.remove') }}</span
+              ><span class="sr-only">{{ card.removeLabel }}</span></Button
+            >
+            <span v-if="card.amount === 0" class="block">{{
+              t('cart.codeChangesNothing', { code: card.name })
+            }}</span>
+          </dt>
+          <dd v-if="card.amount > 0">
+            <Price :amount="money.minor(-card.amount)" :classes="ROW_PRICE" />
+          </dd>
+        </div>
+        <div
+          v-if="totals.amountDue !== undefined"
+          class="text-h2 flex flex-wrap justify-between gap-x-4 pt-4"
+        >
+          <dt>{{ t('cart.amountDue') }}</dt>
+          <dd>
+            <Price
+              :amount="money.minor(totals.amountDue)"
+              :classes="{ current: 'text-h2 font-normal text-inherit!' }"
+            />
+          </dd>
+        </div>
+      </dl>
       <CheckoutButton on-panel />
       <p v-if="note" class="mt-4">{{ note }}</p>
     </div>

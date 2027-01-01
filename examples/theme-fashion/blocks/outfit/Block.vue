@@ -86,7 +86,7 @@ async function add(): Promise<void> {
   if (first) return focusPiece(first);
   const wanted = [...counted.value];
   adding.value = true;
-  const { added, refused } = await addTogether(
+  const { added, gone, failure } = await addTogether(
     wanted.map(({ product, variantId }) => ({
       productId: product.productId,
       variantId: variantId!,
@@ -94,13 +94,10 @@ async function add(): Promise<void> {
   );
   adding.value = false;
   for (const index of added) states[wanted[index]!.product.handle] = 'added';
-  for (const { index, soldOut } of refused)
-    if (soldOut) states[wanted[index]!.product.handle] = 'refused';
-  const other = refused.find(({ soldOut }) => !soldOut);
-  if (other) feedback.report(other.failure, { id: 'outfit' });
-  const again = refused[0];
-  if (again) return focusPiece(wanted[again.index]!);
-  done();
+  for (const index of gone) states[wanted[index]!.product.handle] = 'refused';
+  if (failure) feedback.report(failure, { id: 'outfit' });
+  if (gone.length > 0) return focusPiece(wanted[gone[0]!]!);
+  if (!failure) done();
 }
 async function leaveOut(piece: Piece): Promise<void> {
   states[piece.product.handle] = 'left-out';
@@ -204,9 +201,10 @@ const PRICE = {
                 >
               </p>
               <p v-else-if="piece.soldOut" class="mt-2">{{ t('product.soldOut') }}</p>
-              <p v-else-if="piece.sizes.length === 0" class="mt-2">{{ piece.oneSize }}</p>
               <template v-else>
+                <p v-if="piece.sizes.length === 0" class="mt-2">{{ piece.oneSize }}</p>
                 <Select
+                  v-else
                   :model-value="chosen[piece.product.handle]"
                   :options="sizeOptions(piece)"
                   :placeholder="t('outfit.chooseSize')"
@@ -244,7 +242,7 @@ const PRICE = {
                 </p>
               </template>
             </div>
-            <p class="max-@sm:pt-1 col-start-2 @sm:col-start-auto">
+            <div class="max-@sm:pt-1 col-start-2 @sm:col-start-auto">
               <Price
                 :amount="money.minor(piece.price.amount, piece.price.currency)"
                 :compare-at="
@@ -255,7 +253,7 @@ const PRICE = {
                 :currency="piece.price.currency"
                 :classes="PRICE"
               />
-            </p>
+            </div>
           </li>
         </ul>
         <p role="alert" class="not-empty:pt-2">

@@ -150,6 +150,9 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
 </template>
 
 <style scoped>
+ul {
+  container: cart-lines / inline-size;
+}
 .line {
   display: grid;
   gap: 0 1.1rem;
@@ -199,6 +202,21 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
 @media (width <= 340px) {
   .line .price {
     grid-column: 2;
+  }
+}
+/* Text set twice as large: in rem, so it follows the size of the text and not only the window. */
+@container cart-lines (width < 15rem) {
+  .small .line,
+  .big .line {
+    grid-template-columns: 28% minmax(0, 1fr);
+  }
+  .line .price {
+    grid-column: 2;
+  }
+  .line .picture {
+    grid-row: 1 / 3;
+    height: 9rem;
+    min-height: 0;
   }
 }
 </style>
