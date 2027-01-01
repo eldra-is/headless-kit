@@ -316,6 +316,9 @@
   --eldra-shadow-sm: none;
   --eldra-shadow-md: none;
   --eldra-shadow-float: none;
+  /* The low bar that floats on a page that is scrolled: the only round and lifted thing of the theme. */
+  --bar-radius: 0.75rem;
+  --bar-shadow: 0 10px 36px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 6%);
   --eldra-section-sm: 1.5rem;
   --eldra-section-md: var(--part);
   --eldra-section-lg: var(--part);
@@ -380,13 +383,19 @@
     @media (prefers-reduced-motion: no-preference) {
       transition:
         inset var(--eldra-duration-base) ease-out,
+        border-radius var(--eldra-duration-base) ease-out,
+        box-shadow var(--eldra-duration-base) ease-out,
         background-color var(--eldra-duration-base) ease-out;
     }
   }
   .site-header[data-compact] {
     &::after {
       inset: 0.5rem max(0.25rem, var(--gut) - 0.75rem) 0;
-      border-color: var(--color-border);
+      border-radius: var(--bar-radius);
+      box-shadow: var(--bar-shadow);
+    }
+    & .header-icon {
+      border-radius: calc(var(--bar-radius) - 0.25rem);
     }
   }
   .site-header .on-picture {
@@ -413,24 +422,28 @@
       }
     }
   }
-  /* The only gradient of the theme, and it is for reading: white words stand out on a white photo too. */
+  /* The only gradient of the theme, and it is for reading: with the photo's own tint under it, white words
+     reach 4.5:1 on a white photo too. It is even behind the header, however tall large text makes it, and
+     runs out below it. */
   :root:not([data-eldra-look='calm']):has(
       #main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *)
     )
     .site-header:not([data-compact])::before {
     content: '';
+    --run: min(18rem, 40vh);
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0 0 calc(1.5rem - var(--run));
     z-index: -1;
-    height: 18rem;
     pointer-events: none;
-    --shade: var(--color-text);
     background: linear-gradient(
-      color-mix(in srgb, var(--shade) 50%, transparent),
-      color-mix(in srgb, var(--shade) 48%, transparent) 4rem,
-      color-mix(in srgb, var(--shade) 26%, transparent) 8rem,
-      color-mix(in srgb, var(--shade) 10%, transparent) 12rem,
-      color-mix(in srgb, var(--shade) 3%, transparent) 15rem,
+      rgb(0 0 0 / 46%) calc(100% - 1 * var(--run)),
+      rgb(0 0 0 / 44.9%) calc(100% - 0.9 * var(--run)),
+      rgb(0 0 0 / 41.6%) calc(100% - 0.8 * var(--run)),
+      rgb(0 0 0 / 33.4%) calc(100% - 0.65 * var(--run)),
+      rgb(0 0 0 / 23%) calc(100% - 0.5 * var(--run)),
+      rgb(0 0 0 / 12.6%) calc(100% - 0.35 * var(--run)),
+      rgb(0 0 0 / 4.4%) calc(100% - 0.2 * var(--run)),
+      rgb(0 0 0 / 1.1%) calc(100% - 0.1 * var(--run)),
       transparent
     );
   }
