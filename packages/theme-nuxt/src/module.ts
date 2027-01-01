@@ -24,6 +24,8 @@ import {
   catalogRouteTarget,
   createEldraClient,
   EldraClientError,
+  applyLookDesignTokens,
+  ELDRA_LOOK_ATTRIBUTE,
   normalizeThemeDesignTokens,
   parseDynamicRoutePattern,
   resolvePagePath,
@@ -54,6 +56,7 @@ import eldraTheme, {
 import type { LayoutBreakpoints } from '@eldrajs/theme-core/layout';
 import { listingQueryHeadScript } from '@eldrajs/theme-core/listing-query';
 import { catalogDocRouteRefs, listCatalogDocs, type CatalogRouteKind } from './runtime/catalog';
+import { readThemeLooks } from '@eldrajs/vite-plugin-theme/scan';
 import { resolveBuildTarget } from './buildTarget';
 import { addKitTranspile } from './kitTranspile';
 import { resolveAnalyticsConfig, type AnalyticsOption } from './runtime/analytics';
@@ -82,6 +85,7 @@ import { readStoreRegion, type StoreRegion } from './runtime/region';
 import { readStoreAmounts } from './runtime/storeAmounts';
 import type { StoreAmounts } from '@eldrajs/sdk';
 import { readDesignTokens } from './runtime/designTokens';
+import { resolveLook } from './runtime/look';
 import { readFormDefinitions, type FormDefinitions } from './runtime/forms';
 import { buildSiteIconOutput, type GeneratedIconFile } from './runtime/siteIconAssets';
 import { normalizeLocale } from './runtime/locale';
@@ -160,6 +164,12 @@ export interface ModuleOptions {
    * manifest (`virtual:eldra/manifest`), the one resolved value every
    * consumer reads. */
   breakpoints?: LayoutBreakpoints;
+  /**
+   * The look (`looks.json`) to draw a build in that has no platform to ask, such as `nuxi dev`
+   * without credentials: the theme's default when unset. `ELDRA_LOOK` sets it too. A site's own
+   * design always wins.
+   */
+  look?: string;
   /**
    * How hard every gateway read tries again when the gateway says "not now" —
    * a `429` from its rate limit, a `503` while it restarts, a dropped
@@ -298,6 +308,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     routeTemplateSchema: 'route-template',
     tailwind: false,
     siteUrl: process.env.ELDRA_SITE_URL ?? '',
+    look: process.env.ELDRA_LOOK || undefined,
   },
   async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url);
@@ -512,6 +523,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // through one `inject` with no Nuxt around it (a Storybook story, a unit mount), and this
       // module is what fills it from the route.
       { name: 'useEldraLocale', from: '@eldrajs/theme-vue' },
+      { name: 'useEldraLook', from: '@eldrajs/theme-vue' },
       { name: 'useEldraEntry', from: '@eldrajs/theme-vue' },
       { name: 'useEldraPreview', from: '@eldrajs/theme-vue' },
       // A read a theme makes outside Nuxt's async data, started while a draft preview session is
@@ -949,7 +961,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       region,
       storeAmounts,
       platformMessages,
-      platformDesignTokens,
+      platformDesign,
       platformSiteIcons,
       platformSeo,
       platformSiteProfile,
@@ -1002,6 +1014,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       storeAmounts: StoreAmounts | null;
       currencyPages: CurrencyPages | null;
       designTokens: ThemeDesignTokens | null;
+      look?: string;
       siteProfile: ResolvedSiteProfile | null;
       forms: FormDefinitions;
       contractVersion: string | null;
@@ -1015,7 +1028,30 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // The app is told only of copies: a `router` build has none, and its pages start in the
     // currency the router wrote them in (`./runtime/currencyPagesPlugin.ts`).
     runtimeEldra.currencyPages = currencyMode === 'copies' ? currencyPlan : null;
-    runtimeEldra.designTokens = platformDesignTokens;
+    const looks = readThemeLooks(nuxt.options.rootDir);
+    const look = resolveLook(looks, platformDesign === null ? options.look : platformDesign.look);
+    if (platformDesign === null && options.look !== undefined && look !== options.look) {
+      console.warn(
+        `[eldra] this theme has no look "${options.look}"${look === null ? '' : `, drawing "${look}"`}`
+      );
+    }
+    /** The tokens of a build that has no answer from the platform. */
+    const ownTokens: NonNullable<EldraThemeOptions['resolveTokens']> = (tokens, manifestLooks) =>
+      applyLookDesignTokens(tokens, manifestLooks?.looks.find(({ id }) => id === look)?.tokens);
+    if (look !== null) {
+      // In the document itself, and only in a theme with looks: every page, and the shell a page
+      // without a prerender starts from, opens in its look.
+      runtimeEldra.look = look;
+      nuxt.options.app.head.htmlAttrs = {
+        ...nuxt.options.app.head.htmlAttrs,
+        [ELDRA_LOOK_ATTRIBUTE]: look,
+      };
+    }
+    runtimeEldra.designTokens =
+      platformDesign?.tokens ??
+      (looks === undefined || look === looks.default
+        ? null
+        : ownTokens(readThemeTokens(nuxt.options.rootDir), looks));
     runtimeEldra.forms = platformForms;
     (
       nuxt.options.runtimeConfig.public.eldraSeo as {
@@ -1035,7 +1071,7 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       siteName:
         platformSeoName(platformSeo) || siteName(nuxt.options.app.head.title, nuxt.options.rootDir),
       primaryToken:
-        platformDesignTokens?.colors.primary?.value ?? themePrimaryToken(nuxt.options.rootDir),
+        runtimeEldra.designTokens?.colors.primary?.value ?? themePrimaryToken(nuxt.options.rootDir),
     });
     const siteIcons =
       resolvedSiteIcons === null
@@ -1074,8 +1110,9 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // unlike messages, there is nothing to merge per key, the platform's `resolved` field already
     // **is** the whole catalog — falling back to the manifest's own tokens, normalized exactly as a
     // credential-less build already does, when it did not.
-    themeOptions.resolveTokens = (manifestTokens) =>
-      platformDesignTokens ?? normalizeThemeDesignTokens(manifestTokens);
+    // Those have the look's values in them, which the theme's own get here.
+    themeOptions.resolveTokens = (manifestTokens, manifestLooks) =>
+      platformDesign?.tokens ?? ownTokens(manifestTokens, manifestLooks);
   },
 });
 
@@ -1173,13 +1210,18 @@ function siteName(title: unknown, rootDir: string): string | null {
 /** The theme's own primary colour, for a build whose platform design-token read failed. */
 function themePrimaryToken(rootDir: string): string | null {
   try {
-    const tokens = normalizeThemeDesignTokens(
-      JSON.parse(readFileSync(join(rootDir, 'tokens.json'), 'utf8'))
-    );
-    return tokens.colors.primary?.value ?? null;
+    return readThemeTokens(rootDir).colors.primary?.value ?? null;
   } catch {
     return null;
   }
+}
+
+/** The theme's own `tokens.json`, as it is before a scan. */
+function readThemeTokens(rootDir: string): ThemeDesignTokens {
+  const path = join(rootDir, 'tokens.json');
+  return normalizeThemeDesignTokens(
+    existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { colors: {} }
+  );
 }
 
 function copyGeneratedManifest(rootDir: string, publicDir: string): void {

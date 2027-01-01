@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyLookDesignTokens,
   DesignTokenValidationError,
   applyDesignTokenOverrides,
   designTokenRevisionHash,
@@ -125,5 +126,30 @@ describe('design tokens', () => {
     const cyclic: Record<string, unknown> = { colors: {}, containers: {} };
     cyclic.colors = cyclic;
     expect(() => normalizeThemeDesignTokens(cyclic)).toThrow(DesignTokenValidationError);
+  });
+});
+
+describe('a look’s tokens', () => {
+  it('change values over the theme’s and nothing else, whether the merchant may change them or not', () => {
+    const own = theme();
+    const locked = Object.keys(own.colors).find((id) => own.colors[id]!.allowSiteOverride !== true);
+    const id = locked ?? Object.keys(own.colors)[0]!;
+    const wide = { maxWidth: '90rem', gutter: { normal: '4rem' } };
+    const drawn = applyLookDesignTokens(own, {
+      colors: { [id]: '#102030' },
+      containers: { wide },
+    });
+    expect(drawn.colors[id]).toEqual({ ...own.colors[id], value: '#102030' });
+    expect(drawn.containers.wide).toEqual({ ...own.containers.wide, ...wide });
+    expect(applyLookDesignTokens(own)).toEqual(own);
+  });
+
+  it.each([
+    [{ colors: { nothing: '#102030' } }, /colors\/nothing.*TOKEN_NOT_FOUND/],
+    [{ colors: { nothing: 'red;}' }, x: 1 }, /UNKNOWN_KEY/],
+    [{ containers: { wide: { maxWidth: '90rem' } } }, /gutter.*REQUIRED/],
+    [{ containers: { full: { maxWidth: '90rem', gutter: { normal: '0px' } } } }, /full\/maxWidth/],
+  ])('are refused when %j', (tokens, message) => {
+    expect(() => applyLookDesignTokens(theme(), tokens)).toThrow(message);
   });
 });

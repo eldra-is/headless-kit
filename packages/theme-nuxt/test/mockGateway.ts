@@ -468,6 +468,8 @@ export function startMockGateway(
      *  contract shape's `resolved` field — or absent, which 404s the route exactly like a site
      *  with no published overrides, proving the build-time read's fail-soft fallback. */
     designTokens?: Record<string, unknown>;
+    /** The look the merchant chose, beside `resolved`; absent when nobody chose. */
+    look?: string;
     /** The profile `/site/v1/site-profile` answers with, in the public shape. Absent, the route
      *  404s like a Core that predates it (the build's fail-soft Organization). */
     siteProfile?: Record<string, unknown>;
@@ -638,7 +640,9 @@ export function startMockGateway(
           res.statusCode = 404;
           res.end('{}');
         } else {
-          res.end(JSON.stringify({ revision: 7, resolved: options.designTokens }));
+          res.end(
+            JSON.stringify({ revision: 7, resolved: options.designTokens, look: options.look })
+          );
         }
       } else if (url.pathname.startsWith('/site/v1/forms/')) {
         const form =

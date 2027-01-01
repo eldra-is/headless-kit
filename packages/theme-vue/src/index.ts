@@ -2,6 +2,7 @@ export {
   ELDRA_KEY,
   createEldraLinkState,
   createEldraLocaleState,
+  createEldraLookState,
   createEldraPreviewState,
   provideEldra,
   useEldra,
@@ -13,6 +14,8 @@ export {
 } from './context';
 export { useEldraLink } from './useEldraLink';
 export { useEldraLocale } from './useEldraLocale';
+export { useEldraLook } from './useEldraLook';
+export { ELDRA_LOOK_ATTRIBUTE, setEldraLook, type EldraLookState } from '@eldrajs/theme-core';
 export { useEldraListingArrival, type EldraListingArrival } from './useEldraListingArrival';
 export {
   linkTargetKeys,

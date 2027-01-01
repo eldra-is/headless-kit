@@ -19,6 +19,11 @@ export interface DraftEntryPayload {
 
 export interface ResolvedDesignTokensPayload {
   revision: number;
+  /**
+   * The look in effect, sent only to a theme that advertised `looks`; `resolved` already has its
+   * values. Absent, or an id the theme does not have, leaves the look on screen as it is.
+   */
+  look?: string;
   resolved: {
     colors: Record<
       string,
@@ -516,7 +521,10 @@ export const EDITOR_CAPABILITIES = [
  * the toolbar; a side that does not advertise it never sends, and must
  * ignore, those messages. `price-tokens-inline` gates editing a plain-text field that holds price
  * tokens on the canvas: the field shows each price as a chip, `theme:price-clicked` and
- * `editor:insert-price`. Without it such a field stays selectable but not editable in place. */
+ * `editor:insert-price`. Without it such a field stays selectable but not editable in place.
+ * `looks` is not in this list: a theme advertises it beside these only when it has looks
+ * (`createThemeBridge`'s `looks` option), and only then does the editor send
+ * `editor:design-tokens` a `look`. */
 export const THEME_CAPABILITIES = [
   'design-tokens',
   'block-slots',

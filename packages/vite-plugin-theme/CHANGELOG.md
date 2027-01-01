@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **Looks (WS-2675).** A theme may have a `looks.json` beside `tokens.json`: two to four ways it can appear, each with a name, a description and its own values for the theme's tokens. It is checked by every scan and becomes `looks` in the manifest, which needs a platform that knows looks; a theme without the file has the same manifest as before. `resolveTokens` gets the looks as its second argument, and `@eldrajs/vite-plugin-theme/scan` exports `readThemeLooks(themeDir)`.
 - **A page seed takes `titles` (WS-2672)**, its title by language (`{ 'en-US': 'Cart', 'is-IS': 'Karfa' }`) beside `title`, so a site gets the one in its main language. A platform older than contract 6.65.0 refuses a manifest with one, so leave it out until the platform knows it.
 - **`formSeeds` take `date` fields, `helpText`, `prefill`, `min`, `max`, `earliest` and `onOrAfter` (WS-2670)**, checked as the platform checks them. A platform older than contract 6.65.0 refuses a seed that uses one.
 - A seed may write a localized `link` once per locale (`{ "en-US": {…}, "is-IS": {…} }`), in a `link` field and in a list of them, as Core already took any other localized value; the scan refused it. Each locale's link is checked on its own, and one that names a product or a collection by slug is refused, because Core resolves slugs only in a value that is the same in every locale (WS-2598).

@@ -11,6 +11,7 @@ import {
   generateDesignTokenCss,
   normalizeThemeDesignTokens,
   projectEntryDataLocale,
+  setEldraLook,
   type LayoutBreakpoints,
 } from '@eldrajs/theme-core';
 import { sanitizeLocaleMessages } from '@eldrajs/theme-core/i18n';
@@ -121,6 +122,7 @@ export function startEldraPreview(
     const bridge = createThemeBridge({
       allowedOrigins: opts.allowedOrigins,
       breakpoints: MANIFEST_BREAKPOINTS,
+      looks: (context.look?.ids.length ?? 0) > 0,
       // Editor capabilities are (re)negotiated on every hello, including
       // reconnects. The router forwards the framing and rich-text gates
       // straight to the overlay; `block-slots` is the only one mirrored into
@@ -339,6 +341,7 @@ export function applyResolvedDesignTokens(
     if (resolved.allowCustomColors === true) context.designTokens.allowCustomColors = true;
     else delete context.designTokens.allowCustomColors;
     context.preview.designTokensRevision = update.revision;
+    setEldraLook(context.look, update.look);
     if (typeof document !== 'undefined') {
       syncDesignTokenStyle(context, { colors: removedColors, containers: removedContainers });
     }

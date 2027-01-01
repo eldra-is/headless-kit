@@ -17,12 +17,14 @@ import { migrationChecks, validMigrationFieldShape } from './migrations';
 import { checkSeedData } from './seedData';
 import { validateDataTypeSeeds } from './dataTypeSeeds';
 import { validateFormSeeds } from './formSeeds';
+import { validateLooks } from './looks';
 import { validatePageSeeds, validateTemplateRoles, validateTemplateSeeds } from './templates';
 import { codePointLength, isRecord, resolveDeclared, stripPlainTextControls } from './util';
 import type {
   BlockDefinition,
   EldraThemeOptions,
   LinkKind,
+  ManifestLooks,
   ManifestRoute,
   ScanOptions,
   ScanResult,
@@ -241,6 +243,8 @@ export function scanTheme(opts: ScanOptions): ScanResult {
   const messages = readMessages(themeDir, packageJson, errors);
 
   const themeId = readThemeId(packageJson, errors);
+  const tokens = readTokens(themeDir, errors);
+  const looks = readLooks(themeDir, tokens, errors);
 
   const manifest: ThemeManifest = {
     manifestVersion: 2,
@@ -277,7 +281,8 @@ export function scanTheme(opts: ScanOptions): ScanResult {
     ...(formSeeds.length === 0 ? {} : { formSeeds }),
     // Absent rather than empty for the same reason.
     ...(dataTypeSeeds.length === 0 ? {} : { dataTypeSeeds }),
-    tokens: readTokens(themeDir, errors),
+    tokens,
+    ...(looks === undefined ? {} : { looks }),
     // Absent rather than empty when the theme ships no i18n/ directory, so a
     // theme that declares no texts keeps emitting the manifest shape an
     // older Core already accepts (and today's manifests stay byte-identical).
@@ -1143,6 +1148,27 @@ function readTokens(themeDir: string, errors: string[]): ThemeManifest['tokens']
   }
 }
 
+function readLooks(
+  themeDir: string,
+  tokens: ThemeManifest['tokens'],
+  errors: string[]
+): ManifestLooks | undefined {
+  const path = join(themeDir, 'looks.json');
+  if (!existsSync(path)) return undefined;
+  const parsed = readJsonObject(path, themeDir, errors);
+  return parsed === null ? undefined : validateLooks(parsed, tokens, errors);
+}
+
+/**
+ * The theme's looks before any scan, for an adapter that needs them while it is set up. `undefined`
+ * when the theme has none or `looks.json` is wrong, which the scan then refuses the build for.
+ */
+export function readThemeLooks(themeDir: string): ManifestLooks | undefined {
+  const errors: string[] = [];
+  const looks = readLooks(themeDir, readTokens(themeDir, errors), errors);
+  return errors.length === 0 ? looks : undefined;
+}
+
 function sortedStringRecord(value: unknown): Record<string, string> {
   if (!isRecord(value)) return {};
   return Object.fromEntries(
@@ -1383,6 +1409,7 @@ function toRelative(themeDir: string, path: string): string {
 export type {
   DeclaredTemplateSeed,
   EldraThemeOptions,
+  ManifestLooks,
   ManifestRoute,
   ManifestTemplateSeed,
   ScanOptions,

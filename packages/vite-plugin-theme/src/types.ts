@@ -1,4 +1,4 @@
-import type { ThemeDesignTokens } from '@eldrajs/theme-core/design-tokens';
+import type { LookDesignTokens, ThemeDesignTokens } from '@eldrajs/theme-core/design-tokens';
 import type { LayoutBreakpoints } from '@eldrajs/theme-core/layout';
 
 export interface ManifestRoute {
@@ -439,6 +439,9 @@ export interface ThemeManifest {
    * the manifest stays the shape an older Core accepts. */
   dataTypeSeeds?: ManifestDataTypeSeed[];
   tokens: ThemeDesignTokens | LegacyThemeTokens;
+  /** The theme's looks (`looks.json`). Absent when it has none, so the manifest stays the shape an
+   *  older Core accepts. */
+  looks?: ManifestLooks;
   /** The theme's own message catalogue, read from `i18n/<tag>.json` and
    *  flattened to dotted keys. Absent rather than empty when the theme ships
    *  no `i18n/` directory, so a theme that declares no texts keeps emitting
@@ -474,6 +477,27 @@ export interface ThemeManifest {
 export interface ThemeManifestCapabilities {
   draftPreview?: 1;
   liveValues?: 1;
+}
+
+/**
+ * The ways one theme can appear: the same pages, blocks, content and reading order, with other sizes,
+ * spacing, panel colours or another place for the header.
+ */
+export interface ManifestLooks {
+  /** The look of a site that never chose one. `tokens.json` has its values. */
+  default: string;
+  /** Two to four. */
+  looks: ManifestLook[];
+}
+
+export interface ManifestLook {
+  /** `^[a-z][a-z0-9-]{0,30}$`; `data-eldra-look` on `<html>`, and stored with the site. */
+  id: string;
+  /** What the merchant picks by, in each language, e.g. `{ 'is-IS': 'Rólegt', 'en-US': 'Calm' }`. */
+  name: Record<string, string>;
+  description: Record<string, string>;
+  /** The design tokens this look gives another value; never on the default look. */
+  tokens?: LookDesignTokens;
 }
 
 export interface LegacyThemeTokens {
@@ -714,7 +738,7 @@ export interface EldraThemeOptions {
   resolveMessages?: (themeMessages: ThemeMessages) => ThemeMessages;
   /**
    * Transforms `virtual:eldra/tokens.css`'s content before it is served — called with the
-   * manifest's own `tokens` block (the theme's raw, as-authored `tokens.json`) and returning the
+   * manifest's own `tokens` and `looks` (the theme's, as authored) and returning the
    * `ThemeDesignTokens` the virtual module renders into generic `--eldra-color-*`/
    * `--eldra-container-*` CSS. Absent, the module keeps rendering
    * `normalizeThemeDesignTokens(manifest.tokens)` unchanged.
@@ -728,5 +752,8 @@ export interface EldraThemeOptions {
    * at construction time, and Nuxt's own module `setup()` always finishes — platform read included
    * — before Vite's build hooks run.
    */
-  resolveTokens?: (manifestTokens: ThemeDesignTokens | LegacyThemeTokens) => ThemeDesignTokens;
+  resolveTokens?: (
+    manifestTokens: ThemeDesignTokens | LegacyThemeTokens,
+    manifestLooks: ManifestLooks | undefined
+  ) => ThemeDesignTokens;
 }

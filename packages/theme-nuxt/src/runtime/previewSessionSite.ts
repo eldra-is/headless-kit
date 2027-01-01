@@ -1,8 +1,9 @@
-import type { EldraClient, EldraSiteReadPath } from '@eldrajs/theme-core';
+import { setEldraLook, type EldraClient, type EldraSiteReadPath } from '@eldrajs/theme-core';
 import { EMPTY_THEME_MESSAGES, type ThemeMessages } from '@eldrajs/theme-core/i18n';
 import type { EldraContext } from '@eldrajs/theme-vue';
-import { toResolvedDesignTokens, type ThemeDesignTokens } from './designTokens';
+import { toChosenLook, toResolvedDesignTokens, type ThemeDesignTokens } from './designTokens';
 import type { StoreLocales } from './locales';
+import { resolveLook, type ThemeLooks } from './look';
 import { resolveSiteMessages, toThemeMessages } from './messages';
 
 /**
@@ -12,7 +13,7 @@ import { resolveSiteMessages, toThemeMessages } from './messages';
  * carries whatever was saved when it was built. Once the published prerender is hydrated the session
  * reads both again, through the router like its CMS reads (`getSiteSetting`), and puts them where
  * the build put its own: the tokens into `context.designTokens` (which `EldraLayout`'s
- * `<style data-eldra-design-token-styles>` renders), the texts, resolved exactly as the build
+ * `<style data-eldra-design-token-styles>` renders) together with the look the site is in, the texts, resolved exactly as the build
  * resolves them, into `context.messages` (which the theme's i18n reads). Before the veil comes
  * down, inside the same bounded settle.
  *
@@ -26,6 +27,8 @@ import { resolveSiteMessages, toThemeMessages } from './messages';
 export interface SessionSiteSettingsOptions {
   /** The theme's own catalogue (`virtual:eldra/manifest`'s `messages`), as the build merged over. */
   themeMessages: ThemeMessages | undefined;
+  /** The theme's own looks (`virtual:eldra/manifest`'s `looks`). */
+  looks?: ThemeLooks;
   /** The organisation's locales the build resolved the texts over (`null`: unknown). */
   locales: StoreLocales | null;
   /**
@@ -45,7 +48,7 @@ export interface SessionSiteSettingsOptions {
 
 export async function readSessionSiteSettings(
   client: Pick<EldraClient, 'getSiteSetting'>,
-  context: Pick<EldraContext, 'designTokens' | 'messages'>,
+  context: Pick<EldraContext, 'designTokens' | 'messages' | 'look'>,
   options: SessionSiteSettingsOptions
 ): Promise<void> {
   if (typeof client.getSiteSetting !== 'function') return;
@@ -74,7 +77,9 @@ export async function readSessionSiteSettings(
         await applyAfter;
         const resolved = toResolvedDesignTokens(answer);
         if (resolved === null) throw new Error('the platform published an unusable response');
-        if (isOpen()) assignDesignTokens(context.designTokens, resolved);
+        if (!isOpen()) return;
+        assignDesignTokens(context.designTokens, resolved);
+        setEldraLook(context.look, resolveLook(options.looks, toChosenLook(answer)));
       })
       .catch(failed('design tokens')),
     read('/site/v1/theme-messages')

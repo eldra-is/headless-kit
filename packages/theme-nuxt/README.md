@@ -431,6 +431,14 @@ const formatLocale = region?.formatLocale ?? useEldraLocale().active ?? 'en-US';
 record whose tag or zone `Intl` would refuse, and for a read that failed (only that last one prints a
 warning). With `null`, format in the content locale, as before.
 
+## Which look the site is in
+
+A theme with `looks.json` is built in the look the site was given in Studio, or in the theme's default when
+it was given none the theme has. `<html>` carries it as `data-eldra-look` in every document, `useEldraLook()`
+(auto-imported) answers it, and the look's design tokens stand under the merchant's own. `ELDRA_LOOK`, or
+`eldra.look`, names the look of a build that has no platform to ask. A theme without the file is built as
+before. How to make one: [Two looks in one theme](../../docs/themes/looks.md).
+
 ## Locale-prefixed routing
 
 With two or more locales the site serves the default locale at `/` and every other supported

@@ -7,6 +7,7 @@ import {
   type DesignTokensReader,
   type ThemeDesignTokens,
 } from '../src/runtime/designTokens';
+import { resolveLook } from '../src/runtime/look';
 
 /** An SDK client narrowed to the one method this read calls. */
 function reader(request: DesignTokensReader['request']): DesignTokensReader {
@@ -27,6 +28,21 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('resolveLook', () => {
+  const looks = { default: 'bold', looks: [{ id: 'bold' }, { id: 'calm' }] };
+  it.each([
+    ['calm', 'calm'],
+    [null, 'bold'],
+    ['loud', 'bold'],
+    [undefined, 'bold'],
+  ])('with %s chosen draws %s', (chosen, drawn) => {
+    expect(resolveLook(looks, chosen)).toBe(drawn);
+  });
+  it('is nothing in a theme without looks', () => {
+    expect(resolveLook(undefined, 'calm')).toBeNull();
+  });
+});
+
 describe('readDesignTokens', () => {
   it('passes the platform’s resolved catalog through, normalized', async () => {
     const warn = vi.fn();
@@ -36,8 +52,15 @@ describe('readDesignTokens', () => {
         reader(async () => ({ revision: 3, resolved: RESOLVED })),
         warn
       )
-    ).resolves.toEqual(RESOLVED);
+    ).resolves.toEqual({ tokens: RESOLVED, look: null });
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('answers the look the merchant chose as it is stored, and the tokens whatever it is', async () => {
+    const read = (look: unknown) =>
+      readDesignTokens(reader(async () => ({ revision: 3, resolved: RESOLVED, look })));
+    await expect(read('calm')).resolves.toEqual({ tokens: RESOLVED, look: 'calm' });
+    await expect(read(7)).resolves.toEqual({ tokens: RESOLVED, look: null });
   });
 
   it('warns once and answers null with no client at all', async () => {

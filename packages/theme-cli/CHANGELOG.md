@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **Looks (WS-2675).** `eldra-theme validate` checks a theme's `looks.json`, and `eldra-theme manifest` writes it. The scaffolded starter's Storybook has a switch for the looks of a theme that has them.
 - The scaffolded starter's header and footer are landmarks beside `<main>` on every page (WS-2669), and "Skip to content" passes the header. On a page with a layout, which every page made in Studio has, both were inside `<main>`. Nothing on the page moves.
 - The scaffolded starter says nothing a shop has not (WS-2669). A sold-out product said "We restock knitwear every 6 to 8 weeks"; the line (`product.restockNoteOnly`) is empty until the shop writes one under Theme texts, and "Other options are in stock." (`product.restockNote`) shows only when that is known. The sample consent of a new `newsletter` or `form` block no longer links to a privacy page the site does not have.
 - The scaffolded starter's Icelandic form message for an empty field, "Fylltu út reitinn „{field}“.", fits any label (WS-2669).
