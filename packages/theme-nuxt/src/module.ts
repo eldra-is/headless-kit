@@ -85,7 +85,7 @@ import { readStoreRegion, type StoreRegion } from './runtime/region';
 import { readStoreAmounts } from './runtime/storeAmounts';
 import type { StoreAmounts } from '@eldrajs/sdk';
 import { readDesignTokens } from './runtime/designTokens';
-import { resolveLook } from './runtime/look';
+import { resolveLook, unreadLookWarning } from './runtime/look';
 import { readFormDefinitions, type FormDefinitions } from './runtime/forms';
 import { buildSiteIconOutput, type GeneratedIconFile } from './runtime/siteIconAssets';
 import { normalizeLocale } from './runtime/locale';
@@ -1034,6 +1034,14 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       console.warn(
         `[eldra] this theme has no look "${options.look}"${look === null ? '' : `, drawing "${look}"`}`
       );
+    }
+    if (
+      platformClient !== null &&
+      platformDesign === null &&
+      looks !== undefined &&
+      look !== null
+    ) {
+      console.warn(unreadLookWarning(look, looks));
     }
     /** The tokens of a build that has no answer from the platform. */
     const ownTokens: NonNullable<EldraThemeOptions['resolveTokens']> = (tokens, manifestLooks) =>

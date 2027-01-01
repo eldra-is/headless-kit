@@ -13,3 +13,12 @@ export function resolveLook(looks: ThemeLooks | undefined, chosen: unknown): str
   if (looks === undefined) return null;
   return looks.looks.some(({ id }) => id === chosen) ? (chosen as string) : looks.default;
 }
+
+/**
+ * What the build says when it asked for the merchant's design and got no answer: it goes on, as with
+ * every read, but the whole site is then drawn in another look than the one chosen, which a warning
+ * about tokens does not tell.
+ */
+export const unreadLookWarning = (look: string, looks: ThemeLooks): string =>
+  `[eldra] could not read which look was chosen in Studio: this site is built in "${look}", ` +
+  `${look === looks.default ? 'the theme’s default look' : 'the look this build names'}, whatever was chosen`;

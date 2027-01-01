@@ -436,7 +436,8 @@ warning). With `null`, format in the content locale, as before.
 A theme with `looks.json` is built in the look the site was given in Studio, or in the theme's default when
 it was given none the theme has. `<html>` carries it as `data-eldra-look` in every document, `useEldraLook()`
 (auto-imported) answers it, and the look's design tokens stand under the merchant's own. `ELDRA_LOOK`, or
-`eldra.look`, names the look of a build that has no platform to ask. A theme without the file is built as
+`eldra.look`, names the look of a build that has no platform to ask. When the platform does not answer, the
+build goes on in that look or the default, and its warning names the look. A theme without the file is built as
 before. How to make one: [Two looks in one theme](../../docs/themes/looks.md).
 
 ## Locale-prefixed routing
