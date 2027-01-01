@@ -992,7 +992,7 @@ function hrefForPage(page: number): string {
             <FieldWrapper
               v-if="hasSort"
               :label="t('grid.sortBy')"
-              class="mid:w-[210px] mid:flex-none min-w-0 flex-1"
+              class="mid:w-[210px] mid:flex-none min-w-[9.5rem] flex-1"
               :classes="{ label: 'sr-only' }"
             >
               <Select
@@ -1097,7 +1097,7 @@ function hrefForPage(page: number): string {
         side="left"
         :title="t('grid.filters')"
         width="min(30rem, 100vw)"
-        :classes="{ footer: 'grid justify-items-center gap-3' }"
+        :classes="{ panel: 'max-mid:rounded-none', header: 'border-b-0', body: 'pt-0', footer: 'grid justify-items-center gap-3' }"
       >
         <FilterPanel
           mode="drawer"

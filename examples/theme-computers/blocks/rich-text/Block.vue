@@ -52,10 +52,9 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
     as="section"
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
-    class="scroll-mt-4"
-    :class="isTitle ? 'mid:pt-9 pt-5' : 'pt-9'"
+    class="text-part scroll-mt-4"
   >
-    <Container width="narrow">
+    <Container width="narrow" :class="isTitle ? 'mid:pt-9 pt-5' : 'pt-9'">
       <component
         :is="isTitle ? 'h1' : 'h2'"
         v-if="heading"
@@ -89,3 +88,10 @@ useRichTextScrollRegions(root, (caption) => caption ?? t('richTextBlock.richText
     :help="t('richTextBlock.bodyHintHelp')"
   />
 </template>
+
+<style>
+/* Texts under each other are one page: only the last of them has the gap a section has. */
+div:has(> .text-part):not(:has(+ div > .text-part)) > .text-part {
+  padding-bottom: var(--eldra-section-md);
+}
+</style>

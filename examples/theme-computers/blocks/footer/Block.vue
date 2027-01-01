@@ -50,7 +50,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
   >
     <Container width="wide">
       <div
-        class="mid:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-8"
+        class="mid:grid-cols-[minmax(0,1fr)_repeat(3,auto)] wide:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-8"
       >
         <SiteLogo
           :name="data.brandText"

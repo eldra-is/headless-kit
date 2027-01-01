@@ -43,9 +43,9 @@
 }
 
 /* The widths the design changes at. */
-@custom-variant mid (@media (width >= 640px));
-@custom-variant wide (@media (width > 1100px));
-@custom-variant tiny (@media (width <= 340px));
+@custom-variant mid (@media (width >= 40rem));
+@custom-variant wide (@media (width > 68.75rem));
+@custom-variant tiny (@media (width <= 21.25rem));
 
 /* A lighter piece of the blue, for what lies on it. */
 @theme {
@@ -63,10 +63,10 @@
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.03em;
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     font-size: 4.5rem;
   }
-  @media (width <= 340px) {
+  @media (width <= 21.25rem) {
     font-size: 2.875rem;
   }
 }
@@ -109,6 +109,12 @@
   }
 }
 
+/* A drawer's cross is as large as the icons of the header. */
+dialog [data-part='close'] svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 ::highlight(found) {
   color: var(--color-primary);
 }
@@ -140,7 +146,8 @@
   --eldra-text-caption-size: 0.875rem;
   --eldra-text-label-size: 1rem;
   --eldra-text-label-line: 1.5;
-  --eldra-text-drawer-title-size: 2rem;
+  --eldra-drawer-title-size: 1.75rem;
+  --eldra-drawer-title-line: 1.05;
   --eldra-radius-sm: 7px;
   --eldra-radius-md: 16px;
   --eldra-radius-lg: 24px;
@@ -171,7 +178,7 @@
   /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     --eldra-text-display-size: 3.5rem;
     --eldra-text-h1-size: 3.5rem;
     --eldra-text-h2-size: 2.5rem;

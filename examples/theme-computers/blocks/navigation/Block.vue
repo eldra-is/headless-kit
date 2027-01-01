@@ -22,7 +22,7 @@ const MAX_ITEMS = 6;
 const MAX_UNDER = 5;
 const MAX_LINKS = 4;
 /** Below this width the menu fills the screen. */
-const PHONE = '(width < 640px)';
+const PHONE = '(width < 40rem)';
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
 const { data } = useBlockData(props, 'navigation');

@@ -84,7 +84,7 @@ const pictures = computed(() =>
   left: 71%;
   width: 25%;
 }
-@media (width >= 640px) {
+@media (width >= 40rem) {
   .things {
     height: 300px;
   }

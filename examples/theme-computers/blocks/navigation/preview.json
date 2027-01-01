@@ -181,6 +181,10 @@
     {
       "kind": "url",
       "url": "/compare"
+    },
+    {
+      "kind": "url",
+      "url": "/shops"
     }
   ]
 }

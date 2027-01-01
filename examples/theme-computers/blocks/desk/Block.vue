@@ -350,13 +350,13 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
   height: 30%;
   rotate: 3deg;
 }
-@media (width >= 640px) {
+@media (width >= 40rem) {
   .surface {
     aspect-ratio: 15 / 8;
     margin-top: 0;
   }
   .thing {
-    left: var(--left);
+    left: max(1%, var(--left));
     top: var(--top);
     width: var(--width);
   }
@@ -365,11 +365,14 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
     border-radius: 24px;
   }
 }
-@media (width > 1100px) {
+@media (width > 68.75rem) {
   .surface {
     grid-area: 1 / 2 / 3 / 3;
     aspect-ratio: auto;
     height: 480px;
+  }
+  .thing {
+    left: var(--left);
   }
 }
 @media (prefers-reduced-motion: reduce) {

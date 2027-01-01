@@ -36,7 +36,7 @@ import { authorText } from '../../app/utils/authorText';
 import { categoryHref } from '../../app/utils/links';
 import { useCompared, type Compared } from './useCompared';
 
-const PHONE = '(width < 640px)';
+const PHONE = '(width < 40rem)';
 const ON_A_PHONE = 2;
 
 const props = defineProps<{ entry: EldraBlockEntry<'compare'> }>();
@@ -218,7 +218,7 @@ async function take(handle: string, index: number): Promise<void> {
                       "
                       :currency="compared.product.price.currency"
                       class="mt-2 mb-3.5"
-                      :classes="{ current: 'text-amount text-text mid:text-[1.75rem] text-[1.375rem]' }"
+                      :classes="{ current: 'text-amount text-text wide:text-[1.75rem] whitespace-nowrap text-[1.375rem]' }"
                     />
                     <Button
                       type="button"
@@ -328,10 +328,10 @@ async function take(handle: string, index: number): Promise<void> {
   color: var(--color-muted);
   font-weight: 400;
 }
-@media (width >= 640px) {
+@media (width >= 40rem) {
   .cmp {
     display: table;
-    min-width: 800px;
+    min-width: 900px;
     table-layout: fixed;
   }
   .cmp thead {
@@ -355,7 +355,7 @@ async function take(handle: string, index: number): Promise<void> {
     font-size: 1rem;
   }
 }
-@media (width > 1100px) {
+@media (width > 68.75rem) {
   .cmp {
     min-width: 0;
   }

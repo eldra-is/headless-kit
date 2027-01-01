@@ -201,7 +201,7 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
   grid-column: 2;
   justify-self: start;
 }
-@media (width >= 640px) {
+@media (width >= 40rem) {
   .big .line {
     grid-template-columns: 128px minmax(0, 1fr) auto minmax(120px, auto);
     gap: 8px 24px;
@@ -217,7 +217,7 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
     grid-column: auto;
   }
 }
-@media (width <= 340px) {
+@media (width <= 21.25rem) {
   .big .line {
     grid-template-columns: 72px minmax(0, 1fr);
   }

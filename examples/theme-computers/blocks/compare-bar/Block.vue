@@ -24,7 +24,7 @@ const message = computed(() => {
   return count === 1 ? t('compare.chosenOne') : t('compare.chosenMany', { count });
 });
 
-// The bar has a place of its own under the list. While that place is below the window the bar is at
+// The bar has a place of its own under the list. Until all of that place is in the window the bar is at
 // the window's foot, and what is focused by Tab must not end up behind it.
 const ROOM = '7.5rem';
 const place = ref<HTMLElement | null>(null);
@@ -33,10 +33,13 @@ let observer: IntersectionObserver | undefined;
 function follow(): void {
   observer?.disconnect();
   if (place.value === null || typeof IntersectionObserver === 'undefined') return;
-  observer = new IntersectionObserver((entries) => {
-    const entry = entries.at(-1)!;
-    floats.value = !entry.isIntersecting && entry.boundingClientRect.top > 0;
-  });
+  observer = new IntersectionObserver(
+    (entries) => {
+      const { boundingClientRect, rootBounds } = entries.at(-1)!;
+      floats.value = rootBounds !== null && boundingClientRect.bottom > rootBounds.bottom;
+    },
+    { rootMargin: '0px 0px -16px', threshold: [0, 1] }
+  );
   observer.observe(place.value);
 }
 onMounted(() => watch(place, () => void nextTick(follow), { immediate: true }));
@@ -113,7 +116,7 @@ onBeforeUnmount(() => {
 
 <style>
 /* Beside the filters the bar is as wide as the products. */
-@media (width > 1100px) {
+@media (width > 68.75rem) {
   body:has([data-filters-beside]) .bar {
     margin-left: 288px;
   }

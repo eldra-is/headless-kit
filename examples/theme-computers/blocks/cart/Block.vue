@@ -95,6 +95,8 @@ watch(isEmpty, async (empty) => {
       width="min(30rem, 100vw)"
       :classes="{
         panel: 'max-mid:rounded-none',
+        header: 'border-b-0',
+        body: 'pt-0',
         footer: 'grid justify-items-center gap-3 border-border border-t',
       }"
     >

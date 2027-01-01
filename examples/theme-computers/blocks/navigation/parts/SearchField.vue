@@ -86,6 +86,11 @@ watch(
   () => inside.value && asked.value && !dismissed.value,
   (isOpen) => (active.value = isOpen)
 );
+/** On the page of a search the field already holds a word, which is looked up once it is wanted. */
+function onFocusIn(): void {
+  inside.value = true;
+  if (asked.value) query.value = text.value.trim();
+}
 function onFocusOut(event: FocusEvent): void {
   if (!root.value?.contains(event.relatedTarget as Node | null)) inside.value = false;
 }
@@ -98,9 +103,9 @@ function submit(): void {
 
 const CLASSES: Partial<Record<SearchBarPart, string>> = {
   leadingIcon: 'hidden',
-  field: 'h-13 bg-background ps-6 pe-24 font-body placeholder:text-muted focus:border-primary',
+  field: 'h-13 bg-background ps-6 pe-28 font-body placeholder:text-muted focus:border-primary',
   clearButton: 'end-13 size-9',
-  busy: 'end-15',
+  busy: 'end-23',
   panel: 'search-panel',
 };
 </script>
@@ -109,7 +114,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
   <div
     ref="root"
     class="flex items-center gap-2"
-    @focusin="inside = true"
+    @focusin="onFocusIn"
     @focusout="onFocusOut"
     @keydown.esc="close"
   >
@@ -136,7 +141,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
         :label="t('searchBar.label')"
         :placeholder="t('searchBar.placeholder')"
         :results="results"
-        :loading="asked && !settled"
+        :loading="active && !settled"
         :shortcut="false"
         :show-recent="false"
         :result-types="['products', 'collections']"
@@ -201,6 +206,10 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
   border: 0;
   border-radius: 0 0 var(--eldra-radius-xl) var(--eldra-radius-xl);
   animation: none;
+  @media (width < 40rem) {
+    min-height: calc(100dvh - 5.5rem);
+    border-radius: 0;
+  }
 }
 .search-panel [data-part='listbox'] {
   display: flex;
@@ -260,7 +269,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
   border-top: 1px solid var(--color-border);
   border-radius: 0;
 }
-@media (width > 1100px) {
+@media (width > 68.75rem) {
   .search-panel[data-part='panel'] {
     padding-inline: var(--eldra-gutter-desktop);
   }
