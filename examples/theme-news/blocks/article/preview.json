@@ -57,7 +57,8 @@
         "attrs": {
           "src": "/images/coat.webp",
           "alt": "A child in a red coat sits on a stone in the snow with their back to the camera",
-          "title": "It is now light by the first break. Photo: archive"
+          "caption": "It is now light by the first break.",
+          "credit": "Photo: archive"
         }
       },
       {
@@ -83,6 +84,9 @@
       },
       {
         "type": "blockquote",
+        "attrs": {
+          "attribution": "Ragnheiður Tindal, head teacher"
+        },
         "content": [
           {
             "type": "paragraph",
@@ -90,15 +94,6 @@
               {
                 "type": "text",
                 "text": "“The children did not ask for less school. They asked for daylight.”"
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Ragnheiður Tindal, head teacher"
               }
             ]
           }

@@ -41,7 +41,12 @@
     "sentText": "Við lesum allar ábendingar. Ef þú skildir eftir netfang eða síma gætum við haft samband.",
     "home": "Aftur á forsíðu",
     "privacy": "Við notum upplýsingarnar bara til að vinna úr ábendingunni.",
-    "privacyLink": "Nánar um persónuvernd"
+    "privacyLink": "Nánar um persónuvernd",
+    "invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+    "dateTooEarly": "Veldu {date} eða seinni dag.",
+    "dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+    "numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+    "numberTooLarge": "Sláðu inn {max} eða lægri tölu."
   },
   "quote": {
     "headingFor": "Tilvitnun frá {name}",

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { EldraBlockZone, EldraLayout, getBlockSchemaApiId } from '@eldrajs/theme-vue';
+import {
+  EldraBlockZone,
+  EldraLayout,
+  getBlockSchemaApiId,
+  useEldraLocale,
+} from '@eldrajs/theme-vue';
 import { Button, Container, Section } from '@eldrajs/ui';
 import EldraRouterLink from '../components/EldraRouterLink.vue';
 import { useI18n } from 'vue-i18n';
@@ -9,6 +14,7 @@ import {
   partitionPageBlocks,
   TRAILING_STRUCTURE_API_ID,
 } from '../utils/pageStructure';
+import { provideCurrentPage } from '../composables/useCurrentPage';
 import { useNewsPage } from '../composables/useNewsPage';
 import { usePageSeo } from '../composables/usePageSeo';
 
@@ -46,8 +52,15 @@ const isNotFound = computed(
   () => isNotFoundRoute.value || (page.value === null && template.value === null)
 );
 
-const newsPage = useNewsPage(page, blocks);
-usePageSeo({ page: newsPage, template, entry, catalog, isNotFound });
+const contentLocale = useEldraLocale();
+provideCurrentPage({
+  page,
+  entry,
+  path: () => route.path,
+  home: () => contentLocale.path('/'),
+  search: () => /\?[^#]*/.exec(route.fullPath)?.[0] ?? '',
+});
+usePageSeo({ page: useNewsPage(page, blocks), template, entry, catalog, isNotFound, blocks });
 
 /**
  * The page's flat block list, cut into the three landmark regions — see

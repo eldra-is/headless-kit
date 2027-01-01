@@ -166,6 +166,10 @@
 [data-section-bg='none'] {
   padding-bottom: 0;
 }
+/* Important, since the package closes the space between two sections on one ground by a long selector. */
+:is([data-eldra-schema='form'], [data-eldra-schema='rich-text']) > [data-section-bg='none'] {
+  padding-top: var(--eldra-section-md) !important;
+}
 
 /* The carried form block's heading, in the size of a panel's. Outside the layers, above its classes. */
 [id^='form-heading-'] {

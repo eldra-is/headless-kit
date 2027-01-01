@@ -50,7 +50,12 @@
     "successTitle": "Thank you",
     "successTitlePending": "Check your inbox",
     "sendAnother": "Send another enquiry",
-    "richTextTableLabel": "Table"
+    "richTextTableLabel": "Table",
+    "invalidDate": "Enter a date, like {date}",
+    "dateTooEarly": "Choose {date} or a later day.",
+    "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooLarge": "Enter {max} or less."
   },
   "richTextBlock": {
     "headingHintLabel": "Add a heading",

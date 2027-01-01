@@ -292,6 +292,9 @@
               },
               {
                 "type": "blockquote",
+                "attrs": {
+                  "attribution": "Dagbjört, Blær's owner"
+                },
                 "content": [
                   {
                     "type": "paragraph",
@@ -299,15 +302,6 @@
                       {
                         "type": "text",
                         "text": "“I don't take the horse to the shop. He takes me.”"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Dagbjört, Blær's owner"
                       }
                     ]
                   }
@@ -377,6 +371,9 @@
               },
               {
                 "type": "blockquote",
+                "attrs": {
+                  "attribution": "Dagbjört, eigandi Blæs"
+                },
                 "content": [
                   {
                     "type": "paragraph",
@@ -384,15 +381,6 @@
                       {
                         "type": "text",
                         "text": "„Ég fer ekki með hestinn í búðina. Hann fer með mig.“"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Dagbjört, eigandi Blæs"
                       }
                     ]
                   }

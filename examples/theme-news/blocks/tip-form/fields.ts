@@ -1,5 +1,5 @@
-import type { FieldRules } from '@eldrajs/ui/vee-validate';
 import type { StorefrontFormField } from '../../app/storefront/formTypes';
+import type { FieldChecks } from '../../app/utils/fieldRules';
 import { trimmed } from '../../app/utils/trimmedRule';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
@@ -13,7 +13,7 @@ const SHAPES: Partial<Record<StorefrontFormField['type'], Record<string, unknown
 };
 
 /** A field's rules, from what the newsroom set on it in Studio. */
-export function fieldRules(field: StorefrontFormField): FieldRules {
+export function fieldRules(field: StorefrontFormField): FieldChecks {
   const { minLength, maxLength } = field.validation ?? {};
   const shape = {
     ...SHAPES[field.type],

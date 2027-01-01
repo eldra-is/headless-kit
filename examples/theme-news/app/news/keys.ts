@@ -1,16 +1,11 @@
 import type { InjectionKey, Ref } from 'vue';
 import type { Section } from './sections';
 
-/** The page a block stands on, which a block cannot read itself (`app/pages/[...slug].vue`). */
+/** What this theme tells its blocks of their page beside `useCurrentPage()`. */
 export interface ThisPage {
   siteName: string;
-  title: string;
-  publishedAt: string | null;
-  path: string;
   /** The section of the article on it. */
   section: Section | null;
-  /** What is searched for, from the address. */
-  query: string;
 }
 export const PAGE_KEY: InjectionKey<Readonly<ThisPage>> = Symbol('news-page');
 

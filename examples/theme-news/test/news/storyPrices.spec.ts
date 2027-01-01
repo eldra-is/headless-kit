@@ -8,7 +8,7 @@ import Article from '../../blocks/article/Block.vue';
 import FrontPage from '../../blocks/front-page/Block.vue';
 import Search from '../../blocks/search/Block.vue';
 import StoryList from '../../blocks/story-list/Block.vue';
-import { PAGE_KEY } from '../../app/news/keys';
+import { CURRENT_PAGE_KEY } from '../../app/composables/useCurrentPage';
 import { demoPagesSource } from '../../stories/support/demoProvides';
 import { mountOptions } from '../support/mountBlock';
 
@@ -40,14 +40,7 @@ async function text(block: Component, data: Record<string, unknown>, currency?: 
   Object.assign(global.provide, {
     [PUBLISHED_PAGES_KEY]: priced,
     [CURRENCY_KEY]: currency,
-    [PAGE_KEY]: {
-      siteName: '',
-      title: '',
-      publishedAt: null,
-      path: '/',
-      section: null,
-      query: 'swim',
-    },
+    [CURRENT_PAGE_KEY]: { title: '', publishedAt: null, path: '/', search: '?q=swim' },
   });
   const wrapper = mount(block, { props, global } as never);
   await nextTick();

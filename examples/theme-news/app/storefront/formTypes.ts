@@ -1,3 +1,4 @@
+import type { EldraFormField } from '@eldrajs/sdk';
 import type { Ref } from 'vue';
 
 /** The field types a form definition carries (the platform's `site/v1/forms` contract). */
@@ -10,7 +11,8 @@ export type StorefrontFormFieldType =
   | 'checkbox'
   | 'consent'
   | 'number'
-  | 'url';
+  | 'url'
+  | 'date';
 
 /**
  * A form field with its text already resolved to the active content locale (`pickLocalized` in
@@ -24,7 +26,11 @@ export interface StorefrontFormField {
   label: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
-  validation?: { minLength?: number; maxLength?: number; pattern?: string };
+  validation?: EldraFormField['validation'];
+  /** The merchant's sentence under the field. */
+  helpText?: string;
+  /** Where its first answer comes from: the address, or the title of the page. */
+  prefill?: EldraFormField['prefill'];
 }
 
 /** A form as the platform serves it (`GET /site/v1/forms/{key}`), localized for the page. */

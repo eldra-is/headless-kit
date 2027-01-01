@@ -3,7 +3,7 @@
  * The top of every page: the name, the main sections, and two buttons that each open a panel under the
  * header, the search and the whole menu. It does not follow the page down.
  */
-import { computed, defineAsyncComponent, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, toRefs, watch } from 'vue';
 import { Button, Link } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
@@ -13,6 +13,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useHeaderPanel } from '../../app/composables/useHeaderPanel';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useLinks } from '../../app/composables/useLinks';
+import { useCurrentPage } from '../../app/composables/useCurrentPage';
 import { useListPages, useThisPage } from '../../app/composables/useNews';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
@@ -26,7 +27,8 @@ const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
 const locale = useEldraLocale();
 const resolveLinks = useLinks();
-const page = useThisPage();
+const page = useCurrentPage();
+const { section } = toRefs(useThisPage());
 const pages = useListPages();
 const uid = useUiId();
 
@@ -36,8 +38,8 @@ const hasSearch = computed(() => data.value.showSearch !== false && pages.search
 
 /** The section a page is in is marked too, on the articles of it. */
 function current(href: string): { 'aria-current'?: 'page' | 'true' } {
-  if (page.path !== '' && href === locale.path(page.path)) return { 'aria-current': 'page' };
-  const list = pages.ofSection(page.section);
+  if (href === locale.path(page.path)) return { 'aria-current': 'page' };
+  const list = pages.ofSection(section.value);
   return list !== null && href === locale.path(list) ? { 'aria-current': 'true' } : {};
 }
 

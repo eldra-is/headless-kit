@@ -4,7 +4,8 @@ import { reactive } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { ARCHIVE_KEY, ASK_KEY, PAGE_KEY, type NewsArchive } from '../../../app/news/keys';
+import { CURRENT_PAGE_KEY } from '../../../app/composables/useCurrentPage';
+import { ARCHIVE_KEY, ASK_KEY, type NewsArchive } from '../../../app/news/keys';
 import { PUBLISHED_PAGES_KEY } from '@eldrajs/theme-vue';
 import { demoPagesSource } from '../../../stories/support/demoProvides';
 import { newsSite } from '../../../stories/support/newsSite';
@@ -24,18 +25,18 @@ const others = (locale: string) =>
       )
   );
 
+const asSearch = (query: string): string => `?${new URLSearchParams({ q: query })}`;
+
 async function draw(query = '', options: { older?: NewsArchive['older']; articles?: number } = {}) {
   const page = reactive({
-    siteName: '',
     title: 'Leit',
     publishedAt: null,
     path: '/search',
-    section: null,
-    query,
+    search: asSearch(query),
   });
   const { props, global } = mountOptions({ entry: { id: 'search', data: {} } });
-  global.provide[PAGE_KEY] = page;
-  const ask = vi.fn((asked: string) => void (page.query = asked));
+  global.provide[CURRENT_PAGE_KEY] = page;
+  const ask = vi.fn((asked: string) => void (page.search = asSearch(asked)));
   global.provide[ASK_KEY] = ask;
   if (options.older) global.provide[ARCHIVE_KEY] = { warm: async () => {}, older: options.older };
   if (options.articles) {
@@ -89,7 +90,7 @@ describe('the search page', () => {
 
   it('follows the address when the visitor goes back', async () => {
     const { wrapper, page } = await draw('harbour');
-    page.query = 'pool';
+    page.search = '?q=pool';
     await flushPromises();
     expect(headlines(wrapper)).toEqual(['The pool reopens on Saturday']);
   });

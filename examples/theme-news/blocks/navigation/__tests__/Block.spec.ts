@@ -10,6 +10,7 @@ import {
   type PublishedPagesRead,
 } from '@eldrajs/theme-vue';
 import type { PublishedPagesAnswer } from '@eldrajs/theme-core';
+import { CURRENT_PAGE_KEY } from '../../../app/composables/useCurrentPage';
 import { PAGE_KEY } from '../../../app/news/keys';
 import { demoPagesSource } from '../../../stories/support/demoProvides';
 import { newsSite } from '../../../stories/support/newsSite';
@@ -26,12 +27,12 @@ function draw(
   source = demoPagesSource()
 ) {
   const { global } = mountOptions({ entry: { id: 'header', data: {} } });
-  global.provide[PAGE_KEY] = {
-    siteName: '',
+  global.provide[PAGE_KEY] = { siteName: '', section: null, ...page };
+  global.provide[CURRENT_PAGE_KEY] = {
     title: '',
     path: '/',
-    section: null,
-    query: '',
+    publishedAt: null,
+    search: '',
     ...page,
   };
   global.provide[PUBLISHED_PAGES_KEY] = source;

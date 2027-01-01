@@ -2,11 +2,11 @@
 /** A list with no story in it yet. */
 import { useI18n } from 'vue-i18n';
 import MoreLink from '../../../app/components/news/MoreLink.vue';
-import { useThisPage } from '../../../app/composables/useNews';
+import { useCurrentPage } from '../../../app/composables/useCurrentPage';
 
 defineProps<{ allNews: string | null }>();
 const { t } = useI18n();
-const page = useThisPage();
+const page = useCurrentPage();
 </script>
 
 <template>

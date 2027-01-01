@@ -2085,6 +2085,9 @@
                   },
                   {
                     "type": "blockquote",
+                    "attrs": {
+                      "attribution": "Ragnheiður Tindal, head teacher"
+                    },
                     "content": [
                       {
                         "type": "paragraph",
@@ -2092,15 +2095,6 @@
                           {
                             "type": "text",
                             "text": "“The children did not ask for less school. They asked for daylight.”"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "Ragnheiður Tindal, head teacher"
                           }
                         ]
                       }
@@ -2182,6 +2176,9 @@
                   },
                   {
                     "type": "blockquote",
+                    "attrs": {
+                      "attribution": "Ragnheiður Tindal, skólastjóri"
+                    },
                     "content": [
                       {
                         "type": "paragraph",
@@ -2189,15 +2186,6 @@
                           {
                             "type": "text",
                             "text": "„Krakkarnir báðu ekki um minni skóla. Þeir báðu um dagsbirtu.“"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "Ragnheiður Tindal, skólastjóri"
                           }
                         ]
                       }
@@ -2323,6 +2311,9 @@
                   },
                   {
                     "type": "blockquote",
+                    "attrs": {
+                      "attribution": "Dagbjört, Blær's owner"
+                    },
                     "content": [
                       {
                         "type": "paragraph",
@@ -2330,15 +2321,6 @@
                           {
                             "type": "text",
                             "text": "“I don't take the horse to the shop. He takes me.”"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "Dagbjört, Blær's owner"
                           }
                         ]
                       }
@@ -2408,6 +2390,9 @@
                   },
                   {
                     "type": "blockquote",
+                    "attrs": {
+                      "attribution": "Dagbjört, eigandi Blæs"
+                    },
                     "content": [
                       {
                         "type": "paragraph",
@@ -2415,15 +2400,6 @@
                           {
                             "type": "text",
                             "text": "„Ég fer ekki með hestinn í búðina. Hann fer með mig.“"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "paragraph",
-                        "content": [
-                          {
-                            "type": "text",
-                            "text": "Dagbjört, eigandi Blæs"
                           }
                         ]
                       }
@@ -2924,6 +2900,11 @@
         "form.home": "Back to the front page",
         "form.privacy": "We use this only to follow up on your tip.",
         "form.privacyLink": "More about privacy",
+        "form.invalidDate": "Enter a date, like {date}",
+        "form.dateTooEarly": "Choose {date} or a later day.",
+        "form.dateBefore": "Choose the same day as in “{field}” or a later one.",
+        "form.numberTooSmall": "Enter {min} or more.",
+        "form.numberTooLarge": "Enter {max} or less.",
         "quote.headingFor": "Quote from {name}",
         "quote.quoteHintLabel": "Add a quote",
         "quote.quoteHintHelp": "Then the name and role or source.",
@@ -3096,6 +3077,11 @@
         "form.home": "Aftur á forsíðu",
         "form.privacy": "Við notum upplýsingarnar bara til að vinna úr ábendingunni.",
         "form.privacyLink": "Nánar um persónuvernd",
+        "form.invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+        "form.dateTooEarly": "Veldu {date} eða seinni dag.",
+        "form.dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+        "form.numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+        "form.numberTooLarge": "Sláðu inn {max} eða lægri tölu.",
         "quote.headingFor": "Tilvitnun frá {name}",
         "quote.quoteHintLabel": "Bættu við tilvitnun",
         "quote.quoteHintHelp": "Bættu svo við nafni og starfsheiti eða heimild.",

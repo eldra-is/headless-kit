@@ -10,7 +10,8 @@ import MarkedText from '../../app/components/news/MarkedText.vue';
 import SearchField from '../../app/components/news/SearchField.vue';
 import StoryRow from '../../app/components/news/StoryRow.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
-import { useListPages, useOtherPages, useThisPage } from '../../app/composables/useNews';
+import { useCurrentPage } from '../../app/composables/useCurrentPage';
+import { useListPages, useOtherPages } from '../../app/composables/useNews';
 import { useSearch } from '../../app/composables/useSearch';
 import { useUiId } from '../../app/composables/useUiId';
 import { ARCHIVE_KEY, ASK_KEY } from '../../app/news/keys';
@@ -21,7 +22,7 @@ import { authorText } from '../../app/utils/authorText';
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
 const { data } = useBlockData(props, 'search');
 const { t } = useI18n();
-const page = useThisPage();
+const page = useCurrentPage();
 const pages = useListPages();
 const archive = inject(ARCHIVE_KEY, null);
 const ask = inject(ASK_KEY, null);
@@ -36,7 +37,7 @@ const older = ref<Array<{ title: string; path: string }>>([]);
 
 onMounted(() => {
   watch(
-    () => page.query,
+    () => new URLSearchParams(page.search).get('q') ?? '',
     (asked) => {
       field.value = asked;
       query.value = asked.trim();

@@ -4,7 +4,7 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { PAGE_KEY } from '../../../app/news/keys';
+import { CURRENT_PAGE_KEY } from '../../../app/composables/useCurrentPage';
 import { demoPagesSource } from '../../../stories/support/demoProvides';
 import Block from '../Block.vue';
 import mock from '../mock.json';
@@ -18,13 +18,11 @@ function draw(data: Record<string, unknown> = {}, { alone = false, locale = 'en-
     { entry: { id: 'article', data: { ...mock, ...preview, ...data } } },
     { locale }
   );
-  global.provide[PAGE_KEY] = {
-    siteName: '',
+  global.provide[CURRENT_PAGE_KEY] = {
     title: 'The title of the page',
     publishedAt: '2027-01-14T09:00:00.000Z',
     path: '/school-starts-at-nine',
-    section: null,
-    query: '',
+    search: '',
   };
   global.provide[PUBLISHED_PAGES_KEY] = alone
     ? demoPagesSource(() => [])
@@ -68,39 +66,12 @@ describe('what an article says of itself', () => {
 });
 
 describe('the text of an article', () => {
-  it('has the title of a picture under it, and the last line of a quote as who said it', () => {
-    const figures = draw().findAll('.prose-eldra figure');
-    expect(figures.map((figure) => figure.get('figcaption').text())).toEqual([
-      'It is now light by the first break. Photo: archive',
-      'Ragnheiður Tindal, head teacher',
-    ]);
-    expect(figures[0]!.get('img').attributes('title')).toBeUndefined();
-    expect(figures[1]!.get('blockquote').text()).not.toContain('Ragnheiður');
-  });
-
-  it('names nobody under a quote that does not end with a paragraph', () => {
-    const line = (text: string) => ({
-      type: 'paragraph',
-      content: text === '' ? [] : [{ type: 'text', text }],
-    });
-    const list = {
-      type: 'bulletList',
-      content: [{ type: 'listItem', content: [line('In the list')] }],
-    };
-    const quoted = (...content: unknown[]) => {
-      const body = { type: 'doc', content: [{ type: 'blockquote', content }] };
-      const text = draw({ body }).get('.prose-eldra');
-      return {
-        quote: text.get('blockquote').text(),
-        by: text.find('figcaption').exists() ? text.get('figcaption').text() : null,
-      };
-    };
-    expect(quoted(line('Words'), line('Anna'), line(''), line(' '))).toEqual({
-      quote: 'Words',
-      by: 'Anna',
-    });
-    expect(quoted(line('Words'), line(''))).toEqual({ quote: 'Words', by: null });
-    expect(quoted(line('Words'), list)).toEqual({ quote: 'WordsIn the list', by: null });
+  it('has the caption and the credit of a picture under it, and who said a quote', () => {
+    const text = draw().get('.prose-eldra');
+    expect(text.get('figcaption').text()).toBe(
+      'It is now light by the first break. Photo: archive'
+    );
+    expect(text.get('blockquote cite').text()).toBe('Ragnheiður Tindal, head teacher');
   });
 
   it('draws no link that could run a script', () => {

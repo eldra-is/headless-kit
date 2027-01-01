@@ -70,11 +70,7 @@ export function useOtherPages(): ComputedRef<ReadonlySet<string>> {
 
 const NO_PAGE: ThisPage = {
   siteName: '',
-  title: '',
-  publishedAt: null,
-  path: '',
   section: null,
-  query: '',
 };
 
 export const useThisPage = (): Readonly<ThisPage> => inject(PAGE_KEY, NO_PAGE);

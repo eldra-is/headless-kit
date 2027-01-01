@@ -261,11 +261,11 @@
   .prose-eldra > :where(figure, blockquote, img) + * {
     margin-top: 2.5rem;
   }
-  .prose-eldra > :where(figure:has(blockquote), blockquote),
-  .prose-eldra > :where(figure:has(blockquote), blockquote) + * {
+  .prose-eldra > :where(blockquote),
+  .prose-eldra > :where(blockquote) + * {
     margin-top: 2.75rem;
   }
-  .prose-eldra :where(figcaption, blockquote > p:last-child:not(:only-child)) {
+  .prose-eldra :where(figcaption, cite) {
     @apply text-muted;
     margin-top: 0.75rem;
     font-family: var(--eldra-font-body);
@@ -273,7 +273,11 @@
     font-weight: 400;
     line-height: 1.45;
     letter-spacing: 0;
+    font-style: normal;
     text-indent: 0;
+  }
+  .prose-eldra :where(small) {
+    font-size: inherit;
   }
   .prose-eldra :where(blockquote) {
     font-family: var(--eldra-font-heading);
@@ -283,7 +287,8 @@
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
-  .prose-eldra :where(blockquote + figcaption, blockquote > p:last-child:not(:only-child)) {
+  .prose-eldra :where(cite) {
+    display: block;
     margin-top: 1.125rem;
     font-size: 1.0625rem;
   }
@@ -311,8 +316,8 @@
     .prose-eldra > :where(figure, blockquote, img) + * {
       margin-top: 3.25rem;
     }
-    .prose-eldra > :where(figure:has(blockquote), blockquote),
-    .prose-eldra > :where(figure:has(blockquote), blockquote) + * {
+    .prose-eldra > :where(blockquote),
+    .prose-eldra > :where(blockquote) + * {
       margin-top: 3.5rem;
     }
     .prose-eldra > :where(h2, h3, h4) + * {

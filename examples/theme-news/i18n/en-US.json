@@ -41,7 +41,12 @@
     "sentText": "We read every tip. If you left an email address or a phone number we may get in touch.",
     "home": "Back to the front page",
     "privacy": "We use this only to follow up on your tip.",
-    "privacyLink": "More about privacy"
+    "privacyLink": "More about privacy",
+    "invalidDate": "Enter a date, like {date}",
+    "dateTooEarly": "Choose {date} or a later day.",
+    "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooLarge": "Enter {max} or less."
   },
   "quote": {
     "headingFor": "Quote from {name}",

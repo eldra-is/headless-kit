@@ -1,6 +1,7 @@
 import { PUBLISHED_PAGES_KEY } from '@eldrajs/theme-vue';
 import { defineComponent, h, inject, provide, type Component, type PropType } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { CURRENT_PAGE_KEY } from '../../app/composables/useCurrentPage';
 import { PAGE_KEY } from '../../app/news/keys';
 import { toSection } from '../../app/news/sections';
 import { demoPagesSource, SITE_KEY } from './demoProvides';
@@ -29,11 +30,13 @@ const onItsPage = (block: Component): Component =>
         const path = fixture.page === undefined ? '/' : `/${fixture.page.slug}`;
         provide(PAGE_KEY, {
           siteName: 'Steinsnar',
+          section: toSection(fixture.blocks.find(({ apiId }) => apiId === 'article')?.data.section),
+        });
+        provide(CURRENT_PAGE_KEY, {
           title: fixture.title,
           publishedAt: fixture.publishedAt ?? null,
           path,
-          section: toSection(fixture.blocks.find(({ apiId }) => apiId === 'article')?.data.section),
-          query: '',
+          search: '',
         });
         provide(PUBLISHED_PAGES_KEY, demoPagesSource(inject(SITE_KEY, undefined), path));
       }

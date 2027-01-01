@@ -8,6 +8,7 @@ import {
 import type { StoryContext } from '@storybook/vue3-vite';
 import { ref, watch, type InjectionKey } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { CURRENT_PAGE_KEY } from '../../app/composables/useCurrentPage';
 import { ARCHIVE_KEY, CLOCK_KEY, PAGE_KEY, type NewsArchive } from '../../app/news/keys';
 import { demoFormDefinition, demoFormSubmit } from '../../app/storefront/demoForms';
 import type { StorefrontForms } from '../../app/storefront/formTypes';
@@ -69,14 +70,8 @@ export function demoProvides(
       [PUBLISHED_PAGES_KEY]: demoPagesSource(),
       [CLOCK_KEY]: { now: ref(DEMO_NOW), today: ref(DEMO_NOW) },
       [ARCHIVE_KEY]: demoArchive,
-      [PAGE_KEY]: {
-        siteName: 'Steinsnar',
-        title: 'Steinsnar',
-        publishedAt: DEMO_NOW,
-        path: '/',
-        section: null,
-        query: '',
-      },
+      [PAGE_KEY]: { siteName: 'Steinsnar', section: null },
+      [CURRENT_PAGE_KEY]: { title: 'Steinsnar', publishedAt: DEMO_NOW, path: '/', search: '' },
     },
     currency: undefined,
   };

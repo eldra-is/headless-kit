@@ -313,6 +313,9 @@
               },
               {
                 "type": "blockquote",
+                "attrs": {
+                  "attribution": "Ragnheiður Tindal, head teacher"
+                },
                 "content": [
                   {
                     "type": "paragraph",
@@ -320,15 +323,6 @@
                       {
                         "type": "text",
                         "text": "“The children did not ask for less school. They asked for daylight.”"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ragnheiður Tindal, head teacher"
                       }
                     ]
                   }
@@ -410,6 +404,9 @@
               },
               {
                 "type": "blockquote",
+                "attrs": {
+                  "attribution": "Ragnheiður Tindal, skólastjóri"
+                },
                 "content": [
                   {
                     "type": "paragraph",
@@ -417,15 +414,6 @@
                       {
                         "type": "text",
                         "text": "„Krakkarnir báðu ekki um minni skóla. Þeir báðu um dagsbirtu.“"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "paragraph",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Ragnheiður Tindal, skólastjóri"
                       }
                     ]
                   }
