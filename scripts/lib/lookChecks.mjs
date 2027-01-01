@@ -145,6 +145,7 @@ function tooWide() {
 /**
  * Texts of which an ancestor hides a part. Hidden on purpose, and so no finding:
  * - an ellipsis or a line clamp whose whole text can be reached (`reachable`),
+ * - letters in a hidden `<svg>`, which are a drawing and whose boxes are larger than their ink,
  * - text for screen readers only, and a panel its own button says is closed,
  * - what a scroller holds outside its box, and a carousel's slide that is off to the side.
  */
@@ -217,6 +218,7 @@ function cutTexts() {
     const text = plain(node.textContent);
     const from = node.parentElement;
     if (text === '' || !shown(from)) continue;
+    if (from.closest('svg[aria-hidden="true"]') !== null) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const hidden = [...range.getClientRects()]

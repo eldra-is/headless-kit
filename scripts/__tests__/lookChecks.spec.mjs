@@ -23,6 +23,7 @@ const MORE = {
     '<div class="track"><div role="group" aria-roledescription="slide">One</div><div role="group" aria-roledescription="slide"><p>Words of the second slide</p></div></div>',
     '<p class="tight">Agjy</p>',
     `<div role="combobox" aria-expanded="false" aria-controls="none" aria-label="Sort" tabindex="0"><p class="short">${LONG} 8</p></div>`,
+    '<svg aria-hidden="true" width="40" height="10"><text y="9" font-size="40">SHOP</text></svg>',
     `<a href="/c" class="unseen" style="padding:12px;clip-path:inset(50%)">Skip it</a>`,
   ].join(''),
   gradient: '<p class="picture">Words over a picture</p>',
@@ -47,7 +48,7 @@ body { margin: 0; background: #fff; color: #222; font-family: sans-serif }
 </style></head><body><div id="storybook-root"></div><script>
 const query = new URLSearchParams(location.search);
 document.documentElement.dataset.eldraLook = query.get('globals').replace('look:', '');
-document.querySelector('#storybook-root').innerHTML =
+document.querySelector('#storybook-root').innerHTML = query.get('id') === 'nothing' ? '<!-- -->' :
   '<main class="' + query.get('id') + '"><h1>Title</h1><p>Some words</p>' +
   '<div class="label">A label</div>' + (${JSON.stringify(MORE)}[query.get('id')] ?? '') + '</main>';
 </script></body></html>`;
@@ -113,6 +114,11 @@ describe('checkLooks', () => {
       'bold: over a gradient: “Words over a picture”, in gradient',
       'calm: over a gradient: “Words over a picture”, in gradient',
     ]);
+  }, 60_000);
+
+  it('passes a block that draws nothing', async () => {
+    stories('nothing');
+    expect((await checkLooks(theme)).wrong).toEqual([]);
   }, 60_000);
 
   it('refuses a theme with looks whose Storybook is empty', async () => {

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "fashion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "themeId": "fashion",
   "source": "../../examples/theme-fashion",
   "ready": false,
@@ -10,8 +10,8 @@
     "en-US": "Rökkva"
   },
   "description": {
-    "is-IS": "Fataverslun þar sem myndin er búðin. Heil dress, stærðir, stærðatafla, síur, karfa og óskalisti eru tilbúin.",
-    "en-US": "A clothing store where the photo is the shop. Whole outfits, sizes, a size guide, filters, cart and wishlist are ready."
+    "is-IS": "Fataverslun þar sem myndin er búðin. Heil dress, stærðatafla, síur, karfa og óskalisti eru tilbúin. Tvö útlit, djarft og rólegt.",
+    "en-US": "A clothing store where the photo is the shop. Whole outfits, a size guide, filters, cart and wishlist are ready. Two looks, bold and calm."
   },
   "languages": ["en-US", "is-IS"],
   "features": ["ECOMMERCE"],
@@ -20,7 +20,7 @@
     "pages": 0
   },
   "notes": {
-    "is-IS": "Fyrsta útgáfa.",
-    "en-US": "The first version."
+    "is-IS": "Rólegt útlit bættist við.",
+    "en-US": "A calm look was added."
   }
 }
