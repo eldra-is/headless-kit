@@ -1,0 +1,632 @@
+{
+  "manifestVersion": 2,
+  "theme": {
+    "id": "news",
+    "name": "news-theme",
+    "version": "0.1.0",
+    "framework": "nuxt",
+    "sdk": {
+      "core": "0.0.0",
+      "vitePlugin": "0.0.0"
+    }
+  },
+  "blocks": [
+    {
+      "apiId": "footer",
+      "name": "Footer",
+      "description": "The end of every page: links and the legal line.",
+      "icon": "layout-bottombar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "legalText",
+          "name": "Legal line",
+          "type": "string",
+          "isTitle": true,
+          "localized": true
+        }
+      ],
+      "mock": {
+        "links": [],
+        "legalText": "Steinsnar"
+      },
+      "previewImage": ".eldra/previews/footer.png"
+    },
+    {
+      "apiId": "navigation",
+      "name": "Header",
+      "description": "The top of every page: the name and the main links.",
+      "icon": "layout-navbar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Steinsnar",
+        "links": []
+      },
+      "previewImage": ".eldra/previews/navigation.png"
+    },
+    {
+      "apiId": "text",
+      "name": "Text",
+      "description": "A heading, a formatted text and a link.",
+      "icon": "text-caption",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "level",
+          "name": "Heading is",
+          "type": "select",
+          "helpText": "Each page has one page title.",
+          "metadata": {
+            "options": [
+              "section",
+              "page-title"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "body",
+          "name": "Text",
+          "type": "rich-text",
+          "localized": true,
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "A heading for this section",
+        "level": "section",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write what a visitor should know here."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "previewImage": ".eldra/previews/text.png"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "/:path(.*)*",
+      "kind": "page"
+    }
+  ],
+  "customPages": [],
+  "templates": [
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Home",
+      "blocks": [
+        {
+          "id": "home-text",
+          "apiId": "text",
+          "data": {
+            "heading": "Steinsnar",
+            "level": "page-title",
+            "body": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Write what a visitor should know here."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-text",
+              "type": "block",
+              "entryId": "home-text"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": []
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "links": [],
+        "legalText": "Steinsnar"
+      }
+    }
+  },
+  "tokens": {
+    "colors": {
+      "accent": {
+        "label": "Accent",
+        "value": "#3f3f46",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "accent-contrast": {
+        "label": "Accent contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "background": {
+        "label": "Background",
+        "value": "#ffffff",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border": {
+        "label": "Border",
+        "value": "#d4d4d8",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border-strong": {
+        "label": "Border strong",
+        "value": "#71717a",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "danger": {
+        "label": "Danger",
+        "value": "#b91c1c",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "focus": {
+        "label": "Focus ring",
+        "value": "#18181b",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "focus-inner": {
+        "label": "Focus ring infill",
+        "value": "#ffffff",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "muted": {
+        "label": "Muted",
+        "value": "#52525b",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "overlay": {
+        "label": "Overlay",
+        "value": "#18181bb3",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "primary": {
+        "label": "Primary",
+        "value": "#27272a",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "primary-contrast": {
+        "label": "Primary contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "success": {
+        "label": "Success",
+        "value": "#166534",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "surface": {
+        "label": "Surface",
+        "value": "#f4f4f5",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "surface-strong": {
+        "label": "Surface strong",
+        "value": "#e4e4e7",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "text": {
+        "label": "Text",
+        "value": "#18181b",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "warning": {
+        "label": "Warning",
+        "value": "#854d0e",
+        "group": "State",
+        "allowSiteOverride": true
+      }
+    },
+    "containers": {
+      "content": {
+        "label": "Content",
+        "maxWidth": "64rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "full": {
+        "label": "Full",
+        "maxWidth": "none",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "narrow": {
+        "label": "Narrow",
+        "maxWidth": "40rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      },
+      "wide": {
+        "label": "Wide",
+        "maxWidth": "78rem",
+        "gutter": {
+          "normal": "1rem",
+          "tablet": "1rem",
+          "mobile": "1rem"
+        },
+        "allowSiteOverride": true
+      }
+    },
+    "allowCustomColors": true
+  },
+  "messages": {
+    "defaultLocale": "en-US",
+    "locales": {
+      "en-US": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Page not found",
+        "notFound.body": "The page you're looking for doesn't exist or has moved.",
+        "notFound.back": "Back to home",
+        "loading": "Loading…",
+        "error": "Something went wrong",
+        "nav.skipToContent": "Skip to content",
+        "breadcrumbs.home": "Home",
+        "footer.nav": "Footer",
+        "header.primary": "Primary navigation",
+        "header.language": "Language",
+        "form.turnstileRequired": "Please complete the spam check before sending.",
+        "form.turnstileFailed": "The spam check could not load. Reload the page and try again.",
+        "richTextBlock.headingHintLabel": "Add a heading",
+        "richTextBlock.headingHintHelp": "Optional",
+        "richTextBlock.richTextTableLabel": "Table",
+        "ui.clear": "Clear",
+        "ui.close": "Close",
+        "ui.closeSearch": "Close search",
+        "ui.cancel": "Cancel",
+        "ui.clearSearch": "Clear search",
+        "ui.dismissNotification": "Dismiss notification",
+        "ui.notifications": "Notifications",
+        "ui.loading": "Loading",
+        "ui.optional": "optional",
+        "ui.required": "Required",
+        "ui.search": "Search",
+        "ui.selectPlaceholder": "Select",
+        "ui.multiSelectPlaceholder": "Any",
+        "ui.noResults": "No results",
+        "ui.selected": "Selected",
+        "ui.noneSelected": "None selected",
+        "ui.done": "Done",
+        "ui.decrease": "Decrease",
+        "ui.increase": "Increase",
+        "ui.quantity": "Quantity",
+        "ui.minimum": "Minimum",
+        "ui.maximum": "Maximum",
+        "ui.to": "to",
+        "ui.opensInNewTab": "(opens in a new tab)",
+        "ui.previous": "Previous slide",
+        "ui.next": "Next slide",
+        "ui.pause": "Pause",
+        "ui.play": "Play",
+        "ui.slides": "Slides",
+        "ui.slideInstructions": "Use the left and right arrow keys to move between slides. Press Tab to move within the current slide.",
+        "ui.closeLightbox": "Close image viewer",
+        "ui.previousImage": "Previous image",
+        "ui.nextImage": "Next image",
+        "ui.lightboxImages": "Images",
+        "ui.soldOut": "Sold out",
+        "ui.newBadge": "New",
+        "ui.quickAddLabel": "Quick add",
+        "ui.loadingProduct": "Loading product",
+        "ui.noImage": "No image",
+        "ui.noImageAvailable": "No image available",
+        "ui.stockistSite": " (stockist site)",
+        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.salePrice": "Sale price",
+        "ui.regularPrice": "Regular price",
+        "ui.from": "From",
+        "ui.yourPrice": "Your price",
+        "ui.listPrice": "List price",
+        "ui.updatingPrice": "Updating price",
+        "ui.updatingStock": "Updating stock",
+        "ui.noReviews": "No reviews yet",
+        "ui.searchTheShop": "Search the shop",
+        "ui.searchSuggestions": "Search suggestions",
+        "ui.searchProducts": "Products",
+        "ui.searchCollections": "Collections",
+        "ui.searchJournal": "Journal and help",
+        "ui.searchAdvice": "Check the spelling, or try one of these.",
+        "ui.recentSearches": "Recent searches",
+        "ui.popularSearches": "Popular searches",
+        "ui.clearRecent": "Clear recent searches",
+        "ui.searchLoading": "Searching…",
+        "ui.shortcutHint": "Press / to search",
+        "ui.searchMoveHint": "to move",
+        "ui.searchOpenHint": "to open",
+        "ui.searchEscHint": "to clear or close",
+        "ui.error": "Error",
+        "ui.tryAgain": "Try again",
+        "ui.learnMore": "Learn more",
+        "ui.breadcrumbLabel": "Breadcrumb",
+        "ui.pagination": "Pagination",
+        "ui.previousPage": "Previous page",
+        "ui.nextPage": "Next page",
+        "ui.loadMore": "Show more",
+        "ui.filterPanelTitle": "Filters",
+        "ui.filterPanelLabel": "Product filters",
+        "ui.filterPanelClearAll": "Clear all",
+        "ui.filterPanelApplied": "Active filters",
+        "ui.filterPanelShowFewer": "Show fewer",
+        "ui.filterPanelNoneAvailable": ", none available",
+        "ui.filterPanelSizeGuide": "Size guide",
+        "ui.filterPanelMin": "Min",
+        "ui.filterPanelMax": "Max",
+        "ui.filterPanelOrMore": " or more",
+        "ui.filterPanelShowProducts": "Show products",
+        "ui.currencyPickerLabel": "Currency"
+      },
+      "is-IS": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Síða fannst ekki",
+        "notFound.body": "Síðan sem þú leitar að er ekki til eða hefur verið færð.",
+        "notFound.back": "Til baka á forsíðu",
+        "loading": "Hleð…",
+        "error": "Eitthvað fór úrskeiðis",
+        "nav.skipToContent": "Fara í efni",
+        "breadcrumbs.home": "Heim",
+        "footer.nav": "Fótur",
+        "header.primary": "Aðalvalmynd",
+        "header.language": "Tungumál",
+        "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "richTextBlock.headingHintLabel": "Bættu við fyrirsögn",
+        "richTextBlock.headingHintHelp": "Valfrjálst",
+        "richTextBlock.richTextTableLabel": "Tafla",
+        "ui.clear": "Hreinsa",
+        "ui.close": "Loka",
+        "ui.closeSearch": "Loka leit",
+        "ui.cancel": "Hætta við",
+        "ui.clearSearch": "Hreinsa leit",
+        "ui.dismissNotification": "Loka tilkynningu",
+        "ui.notifications": "Tilkynningar",
+        "ui.loading": "Hleð",
+        "ui.optional": "valfrjálst",
+        "ui.required": "Nauðsynlegt",
+        "ui.search": "Leita",
+        "ui.selectPlaceholder": "Velja",
+        "ui.multiSelectPlaceholder": "Allt",
+        "ui.noResults": "Engar niðurstöður",
+        "ui.selected": "Valið",
+        "ui.noneSelected": "Ekkert valið",
+        "ui.done": "Lokið",
+        "ui.decrease": "Minnka",
+        "ui.increase": "Auka",
+        "ui.quantity": "Magn",
+        "ui.minimum": "Lágmark",
+        "ui.maximum": "Hámark",
+        "ui.to": "til",
+        "ui.opensInNewTab": "(opnast í nýjum flipa)",
+        "ui.previous": "Fyrri skyggna",
+        "ui.next": "Næsta skyggna",
+        "ui.pause": "Hlé",
+        "ui.play": "Spila",
+        "ui.slides": "Skyggnur",
+        "ui.slideInstructions": "Notaðu vinstri og hægri örvatakka til að fara á milli skyggna. Ýttu á Tab til að fara innan núverandi skyggnu.",
+        "ui.closeLightbox": "Loka myndaskoðara",
+        "ui.previousImage": "Fyrri mynd",
+        "ui.nextImage": "Næsta mynd",
+        "ui.lightboxImages": "Myndir",
+        "ui.soldOut": "Uppselt",
+        "ui.newBadge": "Nýtt",
+        "ui.quickAddLabel": "Setja í körfu",
+        "ui.loadingProduct": "Hleð vöru",
+        "ui.noImage": "Engin mynd",
+        "ui.noImageAvailable": "Engin mynd í boði",
+        "ui.stockistSite": " (síða söluaðila)",
+        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.salePrice": "Tilboðsverð",
+        "ui.regularPrice": "Fullt verð",
+        "ui.from": "Frá",
+        "ui.yourPrice": "Þitt verð",
+        "ui.listPrice": "Listaverð",
+        "ui.updatingPrice": "Uppfæri verð",
+        "ui.updatingStock": "Uppfæri lagerstöðu",
+        "ui.noReviews": "Engar umsagnir enn",
+        "ui.searchTheShop": "Leitaðu í búðinni",
+        "ui.searchSuggestions": "Leitartillögur",
+        "ui.searchProducts": "Vörur",
+        "ui.searchCollections": "Vöruflokkar",
+        "ui.searchJournal": "Greinar og hjálp",
+        "ui.searchAdvice": "Athugaðu stafsetninguna eða prófaðu eitt af þessu.",
+        "ui.recentSearches": "Nýlegar leitir",
+        "ui.popularSearches": "Vinsælar leitir",
+        "ui.clearRecent": "Hreinsa nýlegar leitir",
+        "ui.searchLoading": "Leita…",
+        "ui.shortcutHint": "Ýttu á / til að leita",
+        "ui.searchMoveHint": "til að fara á milli",
+        "ui.searchOpenHint": "til að opna",
+        "ui.searchEscHint": "til að hreinsa eða loka",
+        "ui.error": "Villa",
+        "ui.tryAgain": "Reyna aftur",
+        "ui.learnMore": "Skoða nánar",
+        "ui.breadcrumbLabel": "Leiðarslóð",
+        "ui.pagination": "Síðuskipting",
+        "ui.previousPage": "Fyrri síða",
+        "ui.nextPage": "Næsta síða",
+        "ui.loadMore": "Hlaða meira",
+        "ui.filterPanelTitle": "Síur",
+        "ui.filterPanelLabel": "Vörusíur",
+        "ui.filterPanelClearAll": "Hreinsa allt",
+        "ui.filterPanelApplied": "Valdar síur",
+        "ui.filterPanelShowFewer": "Sýna færri",
+        "ui.filterPanelNoneAvailable": ", ekkert til",
+        "ui.filterPanelSizeGuide": "Stærðartafla",
+        "ui.filterPanelMin": "Lágm.",
+        "ui.filterPanelMax": "Hám.",
+        "ui.filterPanelOrMore": " eða meira",
+        "ui.filterPanelShowProducts": "Sýna vörur",
+        "ui.currencyPickerLabel": "Gjaldmiðill"
+      }
+    }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
+  }
+}

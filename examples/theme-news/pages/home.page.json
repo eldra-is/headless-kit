@@ -1,0 +1,44 @@
+{
+  "template": "home",
+  "title": "Steinsnar",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "home-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": []
+      }
+    },
+    {
+      "apiId": "text",
+      "id": "home-text",
+      "data": {
+        "heading": "Steinsnar",
+        "level": "page-title",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write what a visitor should know here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "home-footer",
+      "data": {
+        "links": [],
+        "legalText": "Steinsnar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "news",
+  "version": "1.0.0",
+  "themeId": "news",
+  "source": "../../examples/theme-news",
+  "ready": false,
+  "name": {
+    "is-IS": "Steinsnar",
+    "en-US": "Steinsnar"
+  },
+  "description": {
+    "is-IS": "Steinsnar",
+    "en-US": "Steinsnar"
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": [],
+  "notes": {
+    "is-IS": "Steinsnar",
+    "en-US": "Steinsnar"
+  }
+}
