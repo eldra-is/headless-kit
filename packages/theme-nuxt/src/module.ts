@@ -273,11 +273,14 @@ declare module '@nuxt/schema' {
   }
 }
 
+/** A route as Nitro hands it to `prerender:generate`, before it counts an `error` as a failed one. */
+type GeneratedRoute = PrerenderedRoute & { error?: { statusCode: number }; skip?: boolean };
+
 /** The slice of Nitro's runtime context this module reads from `nitro:init`. */
 interface NitroInitContext {
   hooks: {
     hook: ((name: 'prerender:init' | 'prerender:done' | 'compiled', callback: () => void) => void) &
-      ((name: 'prerender:generate', callback: (route: PrerenderedRoute) => void) => void);
+      ((name: 'prerender:generate', callback: (route: GeneratedRoute) => void) => void);
   };
   options: { output: { publicDir: string } };
 }
@@ -565,17 +568,24 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     /** `null` in a theme without pages, where every address renders its `app.vue`. */
     let themePages: readonly NuxtPage[] | null = null;
+    /** The not-found pages this module asked for, and not the theme. */
+    const addedNotFound = new Set<string>();
     nuxt.hook('pages:resolved', (resolved) => {
       themePages = resolved;
     });
 
     nuxt.hook('prerender:routes', async (ctx) => {
       // A theme that prerenders its not-found page has it in every language its pages answer in
-      // (`writeNotFoundPages`): a route none of them matches would fail the build.
+      // (`writeNotFoundPages`): a route none of them matches would fail the build, and so would one a
+      // matching page answers with a 404 (`prerender:generate` below).
       if (ctx.routes.has(NOT_FOUND_PATH)) {
         for (const prefixed of localeRouting.prefixed) {
           const path = localePathFor(NOT_FOUND_PATH, prefixed, localeRouting);
-          if (themePages === null || matchesPage(path, themePages)) ctx.routes.add(path);
+          if (ctx.routes.has(path)) continue;
+          if (themePages === null || matchesPage(path, themePages)) {
+            ctx.routes.add(path);
+            addedNotFound.add(path);
+          }
         }
       }
       if (options.gatewayUrl === '' || options.orgId === '') {
@@ -862,6 +872,11 @@ const eldraModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         // Every prerendered page's live value markers, for `.eldra/live-ids.json`.
         // A currency copy carries the same ids as its page: the router looks them up by the visitor's path.
         nitro.hooks.hook('prerender:generate', (route) => {
+          if (route.error?.statusCode === 404 && addedNotFound.has(route.route)) {
+            delete route.error;
+            route.skip = true;
+            return;
+          }
           if (!route.route.startsWith(CURRENCY_PAGES_PREFIX)) liveIds.add(route);
         });
         nitro.hooks.hook('prerender:done', () => {
