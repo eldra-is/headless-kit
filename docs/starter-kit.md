@@ -682,6 +682,12 @@ merchant marked for a card ("180 g", "Oak"), at most six. `toProductCard()` hand
 written by `useFactText()` (`app/storefront/facts.ts`), which puts a number in the page's own format:
 "13,3 kg" on an Icelandic site.
 
+**Comparing products.** `useCompare()` keeps up to four products in the visitor's browser, all of one
+top category because their facts are the same ones, and says why when one is not taken.
+`compareRows()` (`app/storefront/compare.ts`) puts their facts side by side, and `compareHref()` is a
+link to send to someone. The starter draws no comparison; a theme that does brings the box, the bar
+and the page.
+
 **The shops.** `useStorefront().shops.list()` answers the places the merchant shows on the website,
 with their addresses, time zone and opening hours; `openingOn(hours, date)` and `openingNow(shop)`
 from `@eldrajs/sdk` read the hours, special days and nights past midnight included. `useShopStock(()

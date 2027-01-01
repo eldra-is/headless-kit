@@ -1,7 +1,8 @@
-import { nextTick, ref, watch, type Ref } from 'vue';
+import { ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
+import { useProductRead } from './useProductRead';
 import { useStorefront } from './useStorefront';
 import { useStorefrontFeedback } from './useStorefrontFeedback';
 import { CART_ADD_TOAST_ID } from '../storefront/feedback';
@@ -30,33 +31,8 @@ export function useQuickAdd(): {
   const feedback = useStorefrontFeedback();
   const activeLocale = useEldraLocale();
 
-  /** `null` until a button is pressed, so the read asks for nothing on the server or on load. */
-  const handle = ref<string | null>(null);
-  const result = storefront.catalog.product(handle);
+  const readProduct = useProductRead();
   const busy = ref(false);
-
-  /** Resolves once the read for `wanted` has settled: the product, or `null` when it failed. */
-  async function readProduct(wanted: string): Promise<StorefrontProduct | null> {
-    handle.value = wanted;
-    await nextTick();
-    const settled = (): boolean =>
-      !result.loading.value &&
-      (result.data.value?.handle === wanted || result.error.value !== null);
-    if (!settled()) {
-      await new Promise<void>((resolve) => {
-        const stop = watch(
-          () => [result.loading.value, result.data.value, result.error.value],
-          () => {
-            if (!settled()) return;
-            stop();
-            resolve();
-          }
-        );
-      });
-    }
-    const product = result.data.value;
-    return product !== null && product.handle === wanted ? product : null;
-  }
 
   async function add(item: QuickAddItem): Promise<void> {
     if (busy.value) return;
