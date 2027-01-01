@@ -1,4 +1,4 @@
-import type { EldraFormDefinition } from '@eldrajs/sdk';
+import { formPrefill, type EldraFormDefinition } from '@eldrajs/sdk';
 import {
   computed,
   onMounted,
@@ -35,6 +35,8 @@ export interface UseSiteFormOptions {
   locale: MaybeRefOrGetter<string>;
   /** Defaults to `location.pathname` at submit time. */
   pagePath?: MaybeRefOrGetter<string | undefined>;
+  /** The title of the page the form is on, for a field the merchant fills in from it. */
+  pageTitle?: MaybeRefOrGetter<string | undefined>;
   messages?: MaybeRefOrGetter<Partial<UiMessages> | undefined>;
 }
 
@@ -53,6 +55,8 @@ export interface UseSiteFormReturn {
   submitting: Ref<boolean>;
   success: Ref<SiteFormSuccess | null>;
   setValue(id: string, value: SiteFormValue): void;
+  /** Whether a date field's typed text is a date (`DatePicker`'s `update:valid`); `false` stops a submit. */
+  setReadable(id: string, readable: boolean): void;
   submit(): Promise<SiteFormSubmitOutcome>;
   /** Back to an empty form, after a success too. */
   reset(): void;
@@ -132,6 +136,12 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
     );
   });
 
+  const prefill = computed(() =>
+    formPrefill(form.value?.fields ?? [], {
+      search: mounted.value ? window.location.search : '',
+      pageTitle: toValue(options.pageTitle),
+    })
+  );
   const values = reactive<Record<string, SiteFormValue>>({});
   const errors = reactive<Record<string, string | undefined>>({});
   const formErrors = ref<string[]>([]);
@@ -146,11 +156,16 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
   );
   const turnstile = useTurnstile(turnstileKey, turnstileRoot);
 
+  const startValue = (field: SiteFormField): SiteFormValue =>
+    prefill.value[field.id] ?? emptyValue(field);
+  const unreadable = new Set<string>();
+
   function clear(): void {
     submissionId += 1;
     submitting.value = false;
     for (const id of Object.keys(values)) delete values[id];
     for (const id of Object.keys(errors)) delete errors[id];
+    unreadable.clear();
     formErrors.value = [];
     honeypot.value = '';
     success.value = null;
@@ -169,12 +184,24 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
         const current = values[field.id];
         const wantsBoolean = isBooleanField(field);
         if (current === undefined || (typeof current === 'boolean') !== wantsBoolean) {
-          values[field.id] = emptyValue(field);
+          values[field.id] = startValue(field);
         }
       }
     },
     { immediate: true }
   );
+
+  // The address is read once the page is in a browser: a page made once has no query.
+  watch(mounted, () => {
+    for (const [id, value] of Object.entries(prefill.value)) {
+      if (values[id] === '') values[id] = value;
+    }
+  });
+
+  function setReadable(id: string, readable: boolean): void {
+    if (readable) unreadable.delete(id);
+    else unreadable.add(id);
+  }
 
   function setValue(id: string, value: SiteFormValue): void {
     values[id] = value;
@@ -184,7 +211,13 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
   function validate(definition: SiteFormDefinition): boolean {
     let valid = true;
     for (const field of definition.fields) {
-      const message = validateSiteFormValue(field, values[field.id], m.value);
+      const message = unreadable.has(field.id)
+        ? m.value.datePickerInvalid
+        : validateSiteFormValue(field, values[field.id], m.value, {
+            fields: definition.fields,
+            values,
+            locale: toValue(options.locale),
+          });
       errors[field.id] = message ?? undefined;
       if (message !== null) valid = false;
     }
@@ -264,7 +297,7 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
   function reset(): void {
     const fields = form.value?.fields ?? [];
     clear();
-    for (const field of fields) values[field.id] = emptyValue(field);
+    for (const field of fields) values[field.id] = startValue(field);
   }
 
   return {
@@ -278,6 +311,7 @@ export function useSiteForm(options: UseSiteFormOptions): UseSiteFormReturn {
     submitting,
     success,
     setValue,
+    setReadable,
     submit,
     reset,
   };

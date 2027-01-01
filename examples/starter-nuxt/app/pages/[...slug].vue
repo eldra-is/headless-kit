@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { EldraBlockZone, EldraLayout, getBlockSchemaApiId } from '@eldrajs/theme-vue';
+import {
+  EldraBlockZone,
+  EldraLayout,
+  getBlockSchemaApiId,
+  useEldraLocale,
+} from '@eldrajs/theme-vue';
 import { Button, Container, Section } from '@eldrajs/ui';
 import EldraRouterLink from '../components/EldraRouterLink.vue';
 import { useI18n } from 'vue-i18n';
@@ -9,6 +14,7 @@ import {
   partitionPageBlocks,
   TRAILING_STRUCTURE_API_ID,
 } from '../utils/pageStructure';
+import { provideCurrentPage } from '../composables/useCurrentPage';
 import { usePageSeo } from '../composables/usePageSeo';
 
 const {
@@ -45,6 +51,13 @@ const isNotFound = computed(
   () => isNotFoundRoute.value || (page.value === null && template.value === null)
 );
 
+const contentLocale = useEldraLocale();
+provideCurrentPage({
+  page,
+  entry,
+  path: () => route.path,
+  home: () => contentLocale.path('/'),
+});
 usePageSeo({ page, template, entry, catalog, isNotFound });
 
 /**

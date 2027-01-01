@@ -1,3 +1,6 @@
+import { formEarliestDate, isIsoDate } from '@eldrajs/sdk';
+import { numberFormat } from '@eldrajs/sdk/format';
+import { dateTimeFormat } from '@eldrajs/sdk/format/date';
 import type { UiMessages } from '../../messages/en-US';
 import { isBooleanField } from './localize';
 import type { SiteFormField, SiteFormValue } from './types';
@@ -13,6 +16,11 @@ type ValidationMessages = Pick<
   | 'formInvalidFormat'
   | 'formTooShort'
   | 'formTooLong'
+  | 'formDateTooEarly'
+  | 'formDateBefore'
+  | 'ruleMinValue'
+  | 'ruleMaxValue'
+  | 'datePickerInvalid'
 >;
 
 // eslint-disable-next-line no-control-regex
@@ -74,17 +82,52 @@ function compilePattern(pattern: string): RegExp | null {
   }
 }
 
+/** What a check beside the field's own value needs: the other answers, and how a date is written. */
+export interface SiteFormCheckContext {
+  fields?: readonly SiteFormField[];
+  values?: Readonly<Record<string, SiteFormValue | undefined>>;
+  locale?: string;
+}
+
+const writtenDay = (iso: string, locale: string): string =>
+  dateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${iso}T00:00:00Z`));
+
+function dateRefusal(
+  field: SiteFormField,
+  text: string,
+  messages: ValidationMessages,
+  { fields = [], values = {}, locale = 'en-US' }: SiteFormCheckContext
+): string | null {
+  if (!isIsoDate(text)) return messages.datePickerInvalid;
+  const earliest = formEarliestDate(field.validation);
+  if (earliest !== undefined && text < earliest) {
+    return messages.formDateTooEarly(writtenDay(earliest, locale));
+  }
+  const other = fields.find(({ id }) => id === field.validation?.onOrAfter);
+  const from = other === undefined ? undefined : values[other.id];
+  return other !== undefined && typeof from === 'string' && isIsoDate(from) && text < from
+    ? messages.formDateBefore(other.label)
+    : null;
+}
+
 /** The first reason the platform would refuse `value`, by its rules in its order, or `null`. */
 export function validateSiteFormValue(
   field: SiteFormField,
   value: SiteFormValue | undefined,
-  messages: ValidationMessages
+  messages: ValidationMessages,
+  context: SiteFormCheckContext = {}
 ): string | null {
   if (isBooleanField(field)) {
     return field.required && value !== true ? messages.formRequiredCheckbox : null;
   }
   const text = normalizeSiteFormText(field, typeof value === 'string' ? value : '');
   if (text === '') return field.required ? messages.formRequired : null;
+  if (field.type === 'date') return dateRefusal(field, text, messages, context);
 
   const length = Array.from(text).length;
   const ceiling = DEFAULT_MAX_LENGTH[field.type] ?? DEFAULT_TEXT_MAX_LENGTH;
@@ -95,7 +138,15 @@ export function validateSiteFormValue(
   if (field.type === 'email' && (text.length > 254 || !EMAIL.test(text))) {
     return messages.formInvalidEmail;
   }
-  if (field.type === 'number' && !isNumber(text)) return messages.formInvalidNumber;
+  if (field.type === 'number') {
+    if (!isNumber(text)) return messages.formInvalidNumber;
+    const amount = Number(text.replace(',', '.'));
+    const written = (limit: number): string =>
+      numberFormat(context.locale ?? 'en-US').format(limit);
+    const { min, max: most } = field.validation ?? {};
+    if (min !== undefined && amount < min) return messages.ruleMinValue(written(min));
+    if (most !== undefined && amount > most) return messages.ruleMaxValue(written(most));
+  }
   if (field.type === 'url' && !isHttpUrl(text)) return messages.formInvalidUrl;
   if (field.type === 'select' && !(field.options ?? []).some((option) => option.value === text)) {
     return messages.formInvalidOption;

@@ -1379,11 +1379,17 @@ see "Forms without a theme" in `sdk-reference.md`.
   `blocks/form/validate.ts` makes from the definition, checked on the trimmed value) shows under its
   field once the field is left and on submit, a `422` lands under the field it names (`apiErrors`),
   and focus moves to the first invalid control; messages about the form as a whole go in the
-  form's `role="alert"` summary. The honeypot field the definition names is rendered off-screen and
+  form's `role="alert"` summary. A `date` field is a `FieldDatePicker` bounded by the merchant's
+  earliest day and by the field it follows; help texts sit under their fields; a field marked to be
+  filled in starts on the address's query or the page's title. The honeypot field the definition names is rendered off-screen and
   `inert`, and sent as `hp`; when the merchant turned on Cloudflare Turnstile the widget is rendered
   (`app/composables/useTurnstile.ts`) and its token sent — a site without it loads nothing
   third-party. Success replaces the form with a focused `role="status"` panel; a merchant-set
   redirect (checked with `safeHref`) sends the visitor on instead, outside the editor.
+- **The page a block stands on.** `useCurrentPage()` answers `{ title, path, publishedAt }`: the
+  name of the product, collection or entry shown, else the page's own title; the address without the
+  language's prefix; and when it was first published. `app/pages/[...slug].vue` provides it, a block
+  only injects it, and in a story or a test that provides none it is empty.
 - **The consent sentence.** A form that subscribes the visitor publishes `consentText`, a sentence
   per locale with the shop name already filled in; `localizeFormDefinition` resolves it to
   `StorefrontFormDefinition.consentText` (`''` otherwise). The `form` block shows it under the submit

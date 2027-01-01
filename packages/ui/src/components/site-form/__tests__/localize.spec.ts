@@ -55,8 +55,8 @@ describe('localizeSiteForm', () => {
   it('refuses a field type it cannot draw', () => {
     const future = {
       ...raw,
-      fields: [{ ...raw.fields[0]!, type: 'date' as never }],
+      fields: [{ ...raw.fields[0]!, type: 'signature' as never }],
     };
-    expect(() => localizeSiteForm(future, 'is-IS')).toThrow(/unsupported field type "date"/);
+    expect(() => localizeSiteForm(future, 'is-IS')).toThrow(/unsupported field type "signature"/);
   });
 });

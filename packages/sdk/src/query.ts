@@ -26,6 +26,7 @@ const REPEATED_QUERY_KEYS: ReadonlySet<string> = new Set([
   'brandId',
   'option',
   'ext',
+  'extRange',
 ]);
 
 export function appendQueryValue(searchParams: URLSearchParams, key: string, value: unknown): void {

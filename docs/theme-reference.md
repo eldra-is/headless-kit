@@ -1005,7 +1005,13 @@ formSeeds: [
 ```
 
 Field types are `text`, `email`, `phone`, `textarea`, `select` (with `options`), `checkbox`, `consent`
-(a checkbox whose `required` means it must be checked), `number` and `url`; `validation` takes `minLength`, `maxLength` and a `pattern`. `confirm` and `subscribe` need an
+(a checkbox whose `required` means it must be checked), `number`, `url` and `date` (a day, sent as
+`YYYY-MM-DD`). `validation` takes `minLength`, `maxLength` and a `pattern` on text, `min` and `max`
+on a `number`, and on a `date` `earliest` (`'today'` or a day) and `onOrAfter` (the id of the date
+field it may not be before). Any field takes a `helpText` per locale (300 characters), shown under
+it. `prefill: 'query'` starts a field on the address's `?<id>=value`, so a link can name the room it
+asks about, and `prefill: 'pageTitle'` on the title of the page the form is on. A seed that uses any
+of these needs a platform that knows them: an older one refuses the whole manifest. `confirm` and `subscribe` need an
 email field. `subscribe.consentText` is validated like Core (a locale map, 500 characters each, plain text). Core creates a seeded form only when its key is absent and never over a merchant's edits
 (an unedited seeded form is refreshed on a theme version bump). The starter's seeds are
 `examples/starter-nuxt/app/formSeeds.ts`.
@@ -1024,8 +1030,8 @@ only the first paint and the prerendered HTML: a definition is **live** on the p
 when a merchant edits a form), so the starter's storefront re-reads it in the browser and replaces
 the baked one, which is what renders a field added in Studio and the spam-check widget when
 Turnstile was turned on after the build. Seeds are validated exactly as Core validates them (field
-types `text`, `email`, `phone`, `textarea`, `select`, `checkbox`, `consent`; `validation` only on
-text-like fields; RE2 patterns with no lookaround or backreferences; ids compared ignoring case,
+types as above; `validation` only on
+text-like, number and date fields; RE2 patterns with no lookaround or backreferences; ids compared ignoring case,
 `all` reserved; lengths up to 8000; a success redirect is a `/` path or an http(s) URL), because
 Core refuses a whole manifest over one bad seed. From code,
 `@eldrajs/sdk`'s `client.forms` (`get`, `submit`, `confirm`, `unsubscribe`) is the same API. Forms

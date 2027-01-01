@@ -90,6 +90,64 @@ describe('validateFormSeeds', () => {
     expect(validate([seed]).errors).toEqual([]);
   });
 
+  describe('dates, help, limits and prefill', () => {
+    const label = { 'en-US': 'Label' };
+    const stay = (...fields: unknown[]) => [
+      { ...contactSeed(), key: 'stay', actions: { notify: true, confirm: false }, fields },
+    ];
+    const date = (id: string, validation?: unknown) => ({
+      id,
+      type: 'date',
+      required: true,
+      label,
+      ...(validation === undefined ? {} : { validation }),
+    });
+
+    it('keeps them as they are', () => {
+      const seeds = stay(
+        { ...date('arrival', { earliest: 'today' }), helpText: { 'en-US': 'From 3 pm.' } },
+        {
+          ...date('departure', { earliest: '2027-01-02', onOrAfter: 'arrival' }),
+          prefill: 'query',
+        },
+        {
+          id: 'guests',
+          type: 'number',
+          required: true,
+          label,
+          validation: { min: 0.5, max: 6 },
+        },
+        { id: 'room', type: 'text', required: false, label, prefill: 'pageTitle' }
+      );
+      const { normalized, errors } = validate(seeds);
+      expect(errors).toEqual([]);
+      expect(normalized).toEqual(seeds);
+    });
+
+    it.each([
+      [[date('a', { earliest: 'tomorrow' })], '.validation.earliest'],
+      [[date('a', { earliest: '2027-02-30' })], '.validation.earliest'],
+      [[date('a', { onOrAfter: 'a' })], 'not another date field'],
+      [[date('a', { onOrAfter: 'b' })], 'not another date field'],
+      [[date('a', { onOrAfter: 'b' }), date('b', { onOrAfter: 'a' })], 'leads back'],
+      [[date('a', { minLength: 1 })], 'not for a date field'],
+      [[date('a', { min: 1 })], 'only for a number field'],
+      [
+        [{ id: 'n', type: 'number', required: true, label, validation: { min: 3, max: 2 } }],
+        'min exceeds max',
+      ],
+      [
+        [{ id: 'n', type: 'number', required: true, label, validation: { earliest: 'today' } }],
+        'only for a date field',
+      ],
+      [[{ id: 'e', type: 'phone', required: true, label, prefill: 'query' }], '.prefill'],
+      [[{ ...date('a'), prefill: 'pageTitle' }], '.prefill'],
+      [[{ ...date('a'), helpText: { 'en-US': 'x'.repeat(301) } }], '.helpText'],
+    ])('refuses what Core refuses (%#)', (fields, reason) => {
+      expect(validate(stay(...fields)).errors.join('\n')).toContain(reason);
+    });
+  });
+
   it('accepts a subscribe form with a list', () => {
     const seed = {
       ...contactSeed(),
@@ -223,7 +281,7 @@ describe('validateFormSeeds', () => {
       },
     ];
     it.each([
-      ['an unknown field type', { type: 'date' }, '.type'],
+      ['an unknown field type', { type: 'signature' }, '.type'],
       ['the reserved id "all"', { type: 'text', id: 'All' }, 'reserved'],
       [
         'validation on a select',

@@ -498,16 +498,21 @@ const { data: contact } = await useAsyncData('form:contact', () => eldra.forms.g
   anything with the SDK's `forms.get` and `forms.submit` (`SiteFormClient`).
 - **Fields.** `text`, `email`, `phone` (`type="tel"`), `number` (a text field with the decimal
   keypad, so a decimal comma survives), `url`, `textarea`, `select` (`Select`, clearable when
-  optional), `checkbox` and `consent` (`Checkbox`; a required one must be ticked). Labels,
-  placeholders and option labels are picked for `locale`: the exact tag, then the same language,
+  optional), `date` (`DatePicker`; the value is `YYYY-MM-DD`), `checkbox` and `consent`
+  (`Checkbox`; a required one must be ticked). Labels, placeholders, help texts and option labels are picked for `locale`: the exact tag, then the same language,
   then the first tag, as the platform picks them. Every required field carries native `required`,
   and a required field with a label of its own (not a box) the `*` mark; in a form of more than
   one field the optional ones say "(optional)".
+- **Help and first answers.** A field's `helpText` is shown under it and tied to its control. A
+  field the merchant marked starts filled in: from the address (`?room=Sea+room` for a field
+  `room`), or from the title of the page, which you pass as `pageTitle`. The visitor sees it and can
+  change it, and a value the field would refuse is left out.
 - **Checks.** On submit every field is checked by the platform's own rules in the platform's order
   (required; the per-type length ceiling, 254 for an email, 50 for a phone, 8000 for a textarea
   and 500 otherwise, lowered by `maxLength`; the email, number, URL and option shape; `minLength`;
   `pattern` against the whole value, an email lowercased and a number with a decimal point, as
-  the platform matches it), on the value the platform will see (control characters dropped, Go's
+  the platform matches it; a number's `min` and `max`; a date's `earliest` day, and that it is not
+  before the field `onOrAfter` names, which also bounds the calendar), on the value the platform will see (control characters dropped, Go's
   whitespace collapsed outside a textarea, trimmed), with the platform's wording, except that a
   required box says `formRequiredCheckbox`. A pattern that does not compile as a `u` RegExp, and a
   value holding a character RE2 and JavaScript read differently, are left to the platform rather
@@ -539,7 +544,7 @@ const { data: contact } = await useAsyncData('form:contact', () => eldra.forms.g
 - **Styling.** `classes` takes the parts in `SiteFormPart`: `root`, `notice`, `success`,
   `successTitle`, `successMessage`, `consentText` and `turnstile` are its own; `form`, `heading`,
   `errorSummary`, `fields` and `actions` reach `FormLayout`; `field`, `label`, `requiredMark`,
-  `optionalText` and `error` reach every field's `FieldWrapper`; `control` reaches each `Input` and
+  `optionalText`, `help` and `error` reach every field's `FieldWrapper`; `control` reaches each `Input` and
   `Textarea` element and the `Select` trigger; `checkbox` each `Checkbox`; `submit` the `Button`.
   Slots: `submit` (`{ label, submitting, describedBy }`, a `type="submit"` control of your own;
   bind `describedBy` to its `aria-describedby`, the consent sentence when there is one), `success`

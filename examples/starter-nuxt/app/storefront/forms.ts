@@ -39,6 +39,7 @@ const FORM_FIELD_TYPES: ReadonlySet<string> = new Set<StorefrontFormFieldType>([
   'consent',
   'number',
   'url',
+  'date',
 ]);
 
 /**
@@ -67,6 +68,9 @@ export function localizeFormDefinition(
       const placeholder = pickLocalized(field.placeholder, locale);
       if (placeholder !== '') out.placeholder = placeholder;
     }
+    const helpText = pickLocalized(field.helpText, locale);
+    if (helpText !== '') out.helpText = helpText;
+    if (field.prefill !== undefined) out.prefill = field.prefill;
     if (field.options !== undefined) {
       out.options = field.options.map((option) => ({
         value: option.value,

@@ -34,6 +34,9 @@ export type {
   EldraContractQuery,
   EldraContractResponse,
 } from './contract';
+export { formDateMin, formEarliestDate, isIsoDate } from './formDates';
+export { formPrefill } from './formPrefill';
+export type { EldraFormPrefillField, EldraFormPrefillSource } from './formPrefill';
 export {
   captureCampaignAttribution,
   clearCampaignAttribution,
@@ -223,6 +226,7 @@ export type {
   EldraFormActionKind,
   EldraFormDefinition,
   EldraFormField,
+  EldraFormFieldValidation,
   EldraFormFieldOption,
   EldraFormFieldType,
   EldraFormLocalized,

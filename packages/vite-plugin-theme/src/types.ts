@@ -513,7 +513,8 @@ export type ManifestFormSeedFieldType =
   | 'checkbox'
   | 'consent'
   | 'number'
-  | 'url';
+  | 'url'
+  | 'date';
 
 export interface ManifestFormSeedField {
   id: string;
@@ -522,9 +523,24 @@ export interface ManifestFormSeedField {
   /** One entry per locale tag, e.g. `{ 'en-US': 'Email', 'is-IS': 'Netfang' }`. */
   label: Record<string, string>;
   placeholder?: Record<string, string>;
+  /** A sentence under the field, per locale. */
+  helpText?: Record<string, string>;
+  /** What the field starts on: the address's `?<id>=value`, or the title of the page the form is on. */
+  prefill?: 'query' | 'pageTitle';
   /** A `select` field's options; absent on every other type. */
   options?: Array<{ value: string; label: Record<string, string> }>;
-  validation?: { minLength?: number; maxLength?: number; pattern?: string };
+  validation?: {
+    minLength?: number;
+    maxLength?: number;
+    pattern?: string;
+    /** A `number` field's limits. */
+    min?: number;
+    max?: number;
+    /** The earliest day a `date` field takes: `today` or `YYYY-MM-DD`. */
+    earliest?: string;
+    /** The id of another `date` field this day may not be before. */
+    onOrAfter?: string;
+  };
 }
 
 /**

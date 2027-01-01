@@ -24,6 +24,7 @@ const FIELD_TYPES: ReadonlySet<string> = new Set<EldraFormFieldType>([
   'consent',
   'number',
   'url',
+  'date',
 ]);
 
 export function isBooleanField(field: Pick<SiteFormField, 'type'>): boolean {
@@ -58,6 +59,9 @@ export function localizeSiteForm(raw: EldraFormDefinition, locale: string): Site
     };
     const placeholder = pickLocalized(field.placeholder, locale);
     if (placeholder !== '') out.placeholder = placeholder;
+    const helpText = pickLocalized(field.helpText, locale);
+    if (helpText !== '') out.helpText = helpText;
+    if (field.prefill !== undefined) out.prefill = field.prefill;
     if (field.options !== undefined) {
       out.options = field.options.map((option) => ({
         value: option.value,

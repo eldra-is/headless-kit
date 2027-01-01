@@ -1,4 +1,7 @@
+import { formEarliestDate, isIsoDate } from '@eldrajs/sdk';
+import { formatDate, formatNumber } from '@eldrajs/ui';
 import type { FieldRules } from '@eldrajs/ui/vee-validate';
+import { validate } from 'vee-validate';
 import type { StorefrontFormField } from '../../app/storefront/formTypes';
 import { trimmed } from '../../app/utils/trimmedRule';
 
@@ -28,6 +31,42 @@ function numberRule(message: string) {
   };
 }
 
+/** A number's limits, by the kit's own rules, on the number a decimal comma writes. */
+function limitRule(limits: Record<string, number>) {
+  return async (value: unknown): Promise<true | string> => {
+    const text = typeof value === 'string' ? value.trim().replace(',', '.') : '';
+    const result = await validate(text, limits);
+    return result.valid || (result.errors[0] ?? 'invalid');
+  };
+}
+
+/** A date is no earlier than the merchant allows, nor than the day in the field it follows. */
+function dateRule(
+  field: StorefrontFormField,
+  fields: readonly StorefrontFormField[],
+  t: Translate,
+  locale: string
+) {
+  return (
+    value: unknown,
+    { form = {} }: { form?: Record<string, unknown> } = {}
+  ): true | string => {
+    if (typeof value !== 'string' || value === '') return true;
+    if (!isIsoDate(value)) return t('form.invalidDate');
+    const earliest = formEarliestDate(field.validation);
+    if (earliest !== undefined && value < earliest) {
+      return t('form.dateTooEarly', {
+        date: formatDate(earliest, locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+      });
+    }
+    const other = fields.find(({ id }) => id === field.validation?.onOrAfter);
+    const from = other === undefined ? undefined : form[other.id];
+    return other !== undefined && typeof from === 'string' && isIsoDate(from) && value < from
+      ? t('form.dateBefore', { field: other.label })
+      : true;
+  };
+}
+
 /**
  * The definition's pattern, matched against the whole (trimmed) value as the platform matches it
  * (`^(?:…)$`). `undefined` for a pattern this browser cannot compile: that one is the platform's to
@@ -49,19 +88,24 @@ function wholeValue(pattern: string): RegExp | undefined {
  */
 export function formFieldRules(
   field: StorefrontFormField,
-  t: Translate
+  t: Translate,
+  {
+    fields = [],
+    locale = 'en-US',
+  }: { fields?: readonly StorefrontFormField[]; locale?: string } = {}
 ): FieldRules<string | boolean> | undefined {
   if (field.type === 'checkbox' || field.type === 'consent') {
     return field.required ? 'required' : undefined;
   }
   const required = field.required ? 'required' : {};
+  if (field.type === 'date') return [required, dateRule(field, fields, t, locale)];
   const shape: Record<string, unknown> = {};
   if (field.type === 'email') shape.email = true;
   if (field.type === 'url') shape.url = { pattern: HTTP_URL };
   if (field.type === 'select' && field.options) {
     shape.one_of = field.options.map((option) => option.value);
   }
-  const { minLength, maxLength, pattern } = field.validation ?? {};
+  const { minLength, maxLength, pattern, min, max } = field.validation ?? {};
   const rest: Record<string, unknown> = {};
   if (minLength !== undefined) rest.min = minLength;
   if (maxLength !== undefined) rest.max = maxLength;
@@ -71,7 +115,16 @@ export function formFieldRules(
   const checks = (named: Record<string, unknown>) =>
     Object.keys(named).length === 0 ? [] : [trimmed(named)];
   if (field.type === 'number') {
-    return [required, numberRule(t('form.invalidNumber')), ...checks(rest)];
+    const limits = {
+      ...(min === undefined ? {} : { min_value: min }),
+      ...(max === undefined ? {} : { max_value: max }),
+    };
+    return [
+      required,
+      numberRule(t('form.invalidNumber')),
+      ...(Object.keys(limits).length === 0 ? [] : [limitRule(limits)]),
+      ...checks(rest),
+    ];
   }
   return [required, ...checks({ ...shape, ...rest })];
 }
@@ -79,9 +132,10 @@ export function formFieldRules(
 /** The theme's own words for each of a field's rules, in the visitor's language. */
 export function formFieldMessages(
   field: StorefrontFormField,
-  t: Translate
+  t: Translate,
+  locale = 'en-US'
 ): Record<string, string> {
-  const { minLength, maxLength } = field.validation ?? {};
+  const { minLength, maxLength, min, max } = field.validation ?? {};
   const isBox = field.type === 'checkbox' || field.type === 'consent';
   return {
     required: isBox
@@ -93,6 +147,10 @@ export function formFieldMessages(
     one_of: t('form.required', { field: field.label }),
     min: t('form.tooShort', { min: minLength }),
     max: t('form.tooLong', { max: maxLength }),
+    min_value:
+      min === undefined ? '' : t('form.numberTooSmall', { min: formatNumber(min, { locale }) }),
+    max_value:
+      max === undefined ? '' : t('form.numberTooLarge', { max: formatNumber(max, { locale }) }),
     regex: t('form.invalidFormat'),
   };
 }

@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- A form with a `date` field, `helpText`, `prefill` or the new limits is baked into the site as it is, where the build used to leave the form out (WS-2670).
 - **A site without a shop builds without a shop's warnings (WS-2669).** When the organisation says its `ECOMMERCE` feature is off, the missing currency is not warned about, nor the refused read of the delivery thresholds (403 `FEATURE_DISABLED`). An organisation that does not say, and a read that fails for any other reason, still print their warning.
 - **Lists of pages (WS-2665).** The module provides what `@eldrajs/theme-vue`'s `usePublishedPages` lists from. A build reads the published pages with their blocks once per language, each page's payload carries only what its own lists show, and a failed read leaves the list for the visitor's browser with one line in the build log.
 - **A site without a shop builds (WS-2665).** An organisation without the catalogue feature (403 `FEATURE_DISABLED` on the catalog reads) gets no product, collection or category page and one line in the build log, where the build failed before. Any other refusal still fails it.

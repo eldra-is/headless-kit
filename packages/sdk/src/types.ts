@@ -1192,7 +1192,8 @@ export type EldraFormLocalized = Record<string, string>;
 /**
  * The field types a form definition can carry. `checkbox` and `consent` both carry a boolean;
  * `required` on a `consent` field means it must be checked. `number` and `url` carry text the
- * platform validates (a finite number, an absolute http(s) URL).
+ * platform validates (a finite number, an absolute http(s) URL). `date` (contract 6.65.0) carries
+ * `YYYY-MM-DD`.
  */
 export type EldraFormFieldType =
   | 'text'
@@ -1203,7 +1204,21 @@ export type EldraFormFieldType =
   | 'checkbox'
   | 'consent'
   | 'number'
-  | 'url';
+  | 'url'
+  | 'date';
+
+export interface EldraFormFieldValidation {
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  /** A `number` field's smallest and largest number. */
+  min?: number;
+  max?: number;
+  /** A `date` field's earliest day: `today`, or `YYYY-MM-DD`. */
+  earliest?: string;
+  /** A `date` field: the id of the date field it may not be before, checked when both are filled in. */
+  onOrAfter?: string;
+}
 
 export interface EldraFormFieldOption {
   value: string;
@@ -1217,8 +1232,15 @@ export interface EldraFormField {
   required: boolean;
   label: EldraFormLocalized;
   placeholder?: EldraFormLocalized;
+  /** Shown under the field, and there while the visitor types. Contract 6.65.0, as `prefill` is. */
+  helpText?: EldraFormLocalized;
   options?: EldraFormFieldOption[];
-  validation?: { minLength?: number; maxLength?: number; pattern?: string };
+  validation?: EldraFormFieldValidation;
+  /**
+   * What the merchant lets the field start on: `query`, the address's `?<id>=value`, or `pageTitle`.
+   * The platform only says so; the page fills it in (`formPrefill`), shown and free to change.
+   */
+  prefill?: 'query' | 'pageTitle';
 }
 
 /** The actions a submission triggers; the merchant's notify/confirm targets are never published. */

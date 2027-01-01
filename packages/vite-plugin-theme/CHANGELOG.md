@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **`formSeeds` take `date` fields, `helpText`, `prefill`, `min`, `max`, `earliest` and `onOrAfter` (WS-2670)**, checked as the platform checks them. A platform older than contract 6.65.0 refuses a seed that uses one.
 - A seed may write a localized `link` once per locale (`{ "en-US": {…}, "is-IS": {…} }`), in a `link` field and in a list of them, as Core already took any other localized value; the scan refused it. Each locale's link is checked on its own, and one that names a product or a collection by slug is refused, because Core resolves slugs only in a value that is the same in every locale (WS-2598).
 - The refusal of an unreadable build history names its file, `.eldra/manifest.json`, the manifest version it found, and what to do (WS-2594).
 - `dataTypeSeeds` (WS-1950): a theme declares the data types its shop asks buyers for (a prescription, a pet), at most 16, each `{ key, name, usedOn, entries?, fields }` with eight field types, labels and help per locale, options, `min`/`max`/`pattern` and a `sensitive` flag. The scan validates them against Core's rules (`validateDataTypeSeeds`, exported, with the types `ManifestDataTypeSeed`, `ManifestDataTypeField`, `ManifestDataTypeFieldType`, `ManifestDataTypeUse`, `DeclaredDataTypeSeed`) and writes them to the manifest, absent when the theme declares none. Core creates a type when its key is absent and refreshes it while the merchant has not edited it, as with `formSeeds`. Needs a Core that accepts the key.

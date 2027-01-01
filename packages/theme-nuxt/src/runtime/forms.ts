@@ -28,6 +28,7 @@ const FIELD_TYPES = new Set([
   'consent',
   'number',
   'url',
+  'date',
 ]);
 const ACTION_KINDS = new Set(['store', 'notify', 'confirm', 'subscribe']);
 
@@ -120,6 +121,12 @@ function toField(value: unknown): EldraFormField | null {
     if (placeholder === null) return null;
     field.placeholder = placeholder;
   }
+  if (value.helpText !== undefined) {
+    const helpText = toLocalized(value.helpText);
+    if (helpText === null) return null;
+    field.helpText = helpText;
+  }
+  if (value.prefill === 'query' || value.prefill === 'pageTitle') field.prefill = value.prefill;
   if (value.options !== undefined) {
     if (!Array.isArray(value.options)) return null;
     const options: NonNullable<EldraFormField['options']> = [];
@@ -133,19 +140,18 @@ function toField(value: unknown): EldraFormField | null {
   }
   if (value.validation !== undefined) {
     if (!isRecord(value.validation)) return null;
-    const { minLength, maxLength, pattern } = value.validation;
     const validation: NonNullable<EldraFormField['validation']> = {};
-    if (minLength !== undefined) {
-      if (typeof minLength !== 'number') return null;
-      validation.minLength = minLength;
+    for (const key of ['minLength', 'maxLength', 'min', 'max'] as const) {
+      const limit = value.validation[key];
+      if (limit === undefined) continue;
+      if (typeof limit !== 'number') return null;
+      validation[key] = limit;
     }
-    if (maxLength !== undefined) {
-      if (typeof maxLength !== 'number') return null;
-      validation.maxLength = maxLength;
-    }
-    if (pattern !== undefined) {
-      if (typeof pattern !== 'string') return null;
-      validation.pattern = pattern;
+    for (const key of ['pattern', 'earliest', 'onOrAfter'] as const) {
+      const rule = value.validation[key];
+      if (rule === undefined) continue;
+      if (typeof rule !== 'string') return null;
+      validation[key] = rule;
     }
     field.validation = validation;
   }

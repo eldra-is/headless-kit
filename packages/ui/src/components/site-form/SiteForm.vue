@@ -4,6 +4,7 @@ import { provideEldraUiMessages, useMessages } from '../../composables/useMessag
 import type { UiMessages } from '../../messages/en-US';
 import { useUiId } from '../../utils/id';
 import Button from '../button/Button.vue';
+import { formDateMin } from '@eldrajs/sdk';
 import Checkbox from '../checkbox/Checkbox.vue';
 import FieldError from '../field-wrapper/FieldError.vue';
 import FieldWrapper from '../field-wrapper/FieldWrapper.vue';
@@ -12,6 +13,7 @@ import FormLayout from '../form-layout/FormLayout.vue';
 import type { FormLayoutSubmitPayload, FormLayoutVariant } from '../form-layout/types';
 import Input from '../input/Input.vue';
 import type { InputType } from '../input/types';
+import DatePicker from '../date-picker/DatePicker.vue';
 import Select from '../select/Select.vue';
 import Textarea from '../textarea/Textarea.vue';
 import { isBooleanField } from './localize';
@@ -31,6 +33,7 @@ const props = withDefaults(defineProps<SiteFormProps>(), {
   definition: undefined,
   formKey: undefined,
   pagePath: undefined,
+  pageTitle: undefined,
   layout: 'single',
   heading: undefined,
   headingLevel: 2,
@@ -63,6 +66,7 @@ const site = useSiteForm({
   client: () => props.client,
   locale: () => props.locale,
   pagePath: () => props.pagePath,
+  pageTitle: () => props.pageTitle,
   messages: () => props.messages,
 });
 const { form, status, values, errors, formErrors, honeypot, submitting, success } = site;
@@ -73,6 +77,11 @@ const setTurnstileRoot = (element: Element | ComponentPublicInstance | null): vo
 const uid = useUiId('site-form');
 const fieldId = (id: string): string => `${uid.value}-${id}`;
 const errorId = (id: string): string => `${fieldId(id)}-error`;
+const helpId = (id: string): string => `${fieldId(id)}-help`;
+const describedBy = (field: SiteFormField): string | undefined =>
+  [errors[field.id] && errorId(field.id), field.helpText && helpId(field.id)]
+    .filter(Boolean)
+    .join(' ') || undefined;
 const consentId = computed(() => `${uid.value}-consent`);
 
 const isInlineRow = computed(() => {
@@ -146,12 +155,18 @@ const layoutClasses = computed(() => ({
 }));
 const fieldClasses = computed(() => ({
   label: props.classes?.label,
+  help: props.classes?.help,
   requiredMark: props.classes?.requiredMark,
   optionalText: props.classes?.optionalText,
   error: props.classes?.error,
 }));
 const errorClasses = computed(() => ({ error: props.classes?.error }));
 const controlClasses = computed(() => ({ control: props.classes?.control }));
+const dateClasses = computed(() => ({ control: props.classes?.control }));
+const boxHelpClass = computed(() => [
+  'eldra:text-field-note eldra:text-muted',
+  props.classes?.help,
+]);
 const selectClasses = computed(() => ({ trigger: props.classes?.control }));
 const booleanFieldClass = computed(() => [
   ['eldra:grid eldra:gap-1', spansRow.value],
@@ -308,12 +323,21 @@ async function sendAnother(): Promise<void> {
             :name="field.id"
             :required="field.required"
             :invalid="Boolean(errors[field.id])"
-            :described-by="errors[field.id] ? errorId(field.id) : undefined"
+            :described-by="describedBy(field)"
             :class="classes?.checkbox"
             @update:model-value="setValue(field.id, $event)"
           >
             {{ field.label }}
           </Checkbox>
+          <p
+            v-if="field.helpText"
+            :id="helpId(field.id)"
+            :data-eldra-scope="eldra.scope"
+            data-part="help"
+            :class="boxHelpClass"
+          >
+            {{ field.helpText }}
+          </p>
           <FieldError v-if="errors[field.id]" :id="errorId(field.id)" :classes="errorClasses">
             {{ errors[field.id] }}
           </FieldError>
@@ -327,6 +351,7 @@ async function sendAnother(): Promise<void> {
           :optional="!field.required && form.fields.length > 1"
           :full="field.type === 'textarea'"
           :error="errors[field.id]"
+          :help="field.helpText"
           :class="classes?.field"
           :classes="fieldClasses"
         >
@@ -347,6 +372,18 @@ async function sendAnother(): Promise<void> {
             :clearable="!field.required"
             :classes="selectClasses"
             @update:model-value="setValue(field.id, $event)"
+          />
+          <DatePicker
+            v-else-if="field.type === 'date'"
+            :model-value="textOf(field.id) || null"
+            value-format="iso"
+            :min="formDateMin(field.validation, values)"
+            :name="field.id"
+            :clearable="!field.required"
+            :messages="messages"
+            :classes="dateClasses"
+            @update:model-value="setValue(field.id, typeof $event === 'string' ? $event : '')"
+            @update:valid="site.setReadable(field.id, $event)"
           />
           <Input
             v-else

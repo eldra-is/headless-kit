@@ -619,7 +619,7 @@ describe('SiteForm: reading by key', () => {
     const { client } = fakeClient();
     const definition = {
       ...CONTACT,
-      fields: [{ id: 'when', type: 'date', required: true, label: { 'en-US': 'When' } }],
+      fields: [{ id: 'when', type: 'signature', required: true, label: { 'en-US': 'When' } }],
     } as unknown as EldraFormDefinition;
     const wrapper = mountForm({ definition, client });
 

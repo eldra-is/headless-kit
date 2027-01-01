@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- `EldraLayout` marks a container whose blocks stand under each other with `data-eldra-stacked`, which the section spacing of `@eldrajs/ui` reads (WS-2673).
 - **`EldraLayout` draws the page's landmarks when asked (WS-2669).** The new optional `landmarks` prop, `{ main: 'main', header: ['announcement-bar', 'navigation'], footer: ['footer'] }` (`EldraLayoutLandmarks`), makes it draw `<main id="main">` around everything but the header blocks that start the page and the footer blocks that end it, so their `<header>` and `<footer>` are the page's landmarks and a skip link passes them. Nothing on the page moves. A theme that wraps `EldraLayout` in its own `<main>` and passes no `landmarks` is unchanged.
 - **Lists of pages (WS-2665).** `usePublishedPages({ block, where, limit, offset, fields, dateField, excludeCurrent })` gives a block the site's published pages that hold a named block, newest first, with that block's own fields. It reads `PUBLISHED_PAGES_KEY`: `@eldrajs/theme-nuxt` provides the site's pages, `createStaticPublishedPages(pages)` provides fixtures for stories and tests.
 - `EldraLayout` leaves out a route template's block it cannot build and draws the rest of the page, and warns in the console (the build log, for a prerendered page) with the block, the entry and the reason. A layout that cannot be drawn at all is still an empty page, but now says why (WS-2597).

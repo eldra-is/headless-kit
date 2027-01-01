@@ -19,6 +19,7 @@ export const EVERY = [
   'app/composables/iconComponent.ts',
   'app/composables/iconFetcher.ts',
   'app/composables/useBlockData.ts',
+  'app/composables/useCurrentPage.ts',
   'app/composables/useEditing.ts',
   'app/composables/useEldraIcon.ts',
   'app/composables/useFormSpam.ts',

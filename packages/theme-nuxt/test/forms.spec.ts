@@ -48,6 +48,40 @@ describe('readFormDefinitions', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('keeps a date, a help text, limits and a prefill, and leaves out a prefill it does not know', () => {
+    const label = { 'en-US': 'Label' };
+    const fields = [
+      {
+        id: 'arrival',
+        type: 'date',
+        required: true,
+        label,
+        helpText: { 'en-US': 'From 3 pm.' },
+        validation: { earliest: 'today' },
+        prefill: 'query',
+      },
+      {
+        id: 'departure',
+        type: 'date',
+        required: true,
+        label,
+        validation: { onOrAfter: 'arrival' },
+      },
+      { id: 'guests', type: 'number', required: true, label, validation: { min: 1, max: 6 } },
+    ];
+    expect(toFormDefinition({ ...contact, fields }, 'contact')?.fields).toEqual(fields);
+    expect(
+      toFormDefinition({ ...contact, fields: [{ ...fields[2], prefill: 'cookie' }] }, 'contact')
+        ?.fields[0]
+    ).toEqual(fields[2]);
+    expect(
+      toFormDefinition(
+        { ...contact, fields: [{ ...fields[2], validation: { min: 'one' } }] },
+        'contact'
+      )
+    ).toBeNull();
+  });
+
   it('reads a repeated key once', async () => {
     const get = vi.fn(async () => contact);
 
