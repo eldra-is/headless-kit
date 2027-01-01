@@ -200,6 +200,8 @@ export interface StorefrontProduct extends StorefrontProductListItem {
    */
   variantId: string;
   images: StorefrontMedia[];
+  /** Pictures that show one value of an option (a colour), by the option's `name` and the value's `value`. */
+  optionImages?: Array<{ option: string; value: string; images: StorefrontMedia[] }>;
   options: StorefrontProductOption[];
   categoryTrail: Array<{ label: string; href: string }>;
   description: string;

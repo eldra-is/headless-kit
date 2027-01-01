@@ -2980,3 +2980,33 @@ describe('createGatewayStorefront', () => {
     expect(result.revalidating.value.size).toBe(0);
   });
 });
+
+describe('the pictures of a product', () => {
+  it("carry their size and the option value they show, in the merchant's order", async () => {
+    const media = (url: string, sortOrder: number, size = {}) => ({ url, sortOrder, ...size });
+    const { client } = recordingClient([], {
+      product: {
+        id: 'p1',
+        slug: 'mug',
+        title: 'Mug',
+        variants: [],
+        mediaLinks: [media('b', 2), media('a', 1, { width: 800, height: 600 })],
+        mediaByOptionValue: [
+          { optionKey: 'colour', optionValueKey: 'red', media: [media('a', 1)] },
+          { optionKey: 'colour', optionValueKey: 'blue', media: [] },
+        ],
+      },
+    });
+    const product = createGatewayStorefront(client, { route: fakeRoute() }).catalog.product(
+      ref('mug')
+    );
+    await vi.waitFor(() => expect(product.data.value).not.toBeNull());
+    expect(product.data.value!.images).toEqual([
+      { src: 'a', alt: 'Mug', width: 800, height: 600 },
+      { src: 'b', alt: 'Mug' },
+    ]);
+    expect(product.data.value!.optionImages).toEqual([
+      { option: 'colour', value: 'red', images: [{ src: 'a', alt: 'Mug' }] },
+    ]);
+  });
+});
