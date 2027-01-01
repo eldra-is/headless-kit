@@ -23,8 +23,8 @@ const shown = computed(() =>
 <template>
   <div v-if="shown.length > 0" class="link-buttons max-mid:*:flex-1 flex flex-wrap gap-2">
     <Button
-      v-for="button in shown"
-      :key="button.href + button.label"
+      v-for="(button, nth) in shown"
+      :key="nth"
       variant="primary"
       :href="button.href"
       :as="button.as"

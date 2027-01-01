@@ -13,6 +13,7 @@ import { useProductTiles } from '../../../app/composables/useProductTiles';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
 import { isInternalHref, safeHref } from '../../../app/utils/links';
+import { productsFound } from '../../../app/utils/searchResults';
 import { useMoney } from '../../../app/storefront/money';
 import type { ProductCardEntry } from '../../../app/storefront/toProductCard';
 
@@ -75,7 +76,7 @@ const sentence = computed(() => {
   return found.value?.products.length === 0 && links.value.length === 0 ? t('searchBar.none') : '';
 });
 const status = computed(
-  () => sentence.value || (found.value?.products.length ? countOf(found.value.products.length) : '')
+  () => sentence.value || (found.value?.products.length ? countOf(productsFound(found.value)) : '')
 );
 
 const priceOf = ({ item: { price } }: ProductCardEntry): string =>
@@ -111,7 +112,7 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
       :class="links.length > 0 && 'mid:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]'"
     >
       <ul v-if="links.length > 0" class="pl-[var(--gut)]">
-        <li v-for="link in links" :key="link.href + link.label">
+        <li v-for="(link, nth) in links" :key="nth">
           <Link
             :href="link.href"
             :as="link.as"

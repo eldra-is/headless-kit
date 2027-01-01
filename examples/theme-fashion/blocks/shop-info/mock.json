@@ -1,16 +1,4 @@
 {
   "address": "",
-  "hours": [
-    {
-      "days": "Weekdays",
-      "time": "10:00 - 18:00"
-    },
-    {
-      "days": "Saturdays",
-      "time": "11:00 - 16:00"
-    },
-    {
-      "days": "Sundays"
-    }
-  ]
+  "hours": []
 }

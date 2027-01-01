@@ -101,7 +101,7 @@ const ICON = 'relative size-11 text-inherit hover:bg-transparent';
     <ShopWordSource :name="data.brandText" />
     <nav :aria-label="t('nav.primary')">
       <ul class="mid:flex hidden flex-wrap gap-x-7">
-        <li v-for="(department, index) in departments" :key="department.link.href">
+        <li v-for="(department, index) in departments" :key="index">
           <Link
             v-if="!mounted || !opensMenu(department)"
             :href="department.link.href"

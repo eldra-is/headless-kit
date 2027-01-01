@@ -278,7 +278,17 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "We send all over the country and delivery is free over 15,000 kr. You have 30 days to return or exchange."
+                  "text": "We send all over the country. Delivery is free over "
+                },
+                {
+                  "type": "price",
+                  "attrs": {
+                    "setting": "freeShippingThreshold"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ". You have 30 days to return or exchange."
                 }
               ]
             }

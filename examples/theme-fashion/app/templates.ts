@@ -93,11 +93,7 @@ const NEW_SITE_DATA: Readonly<Record<string, Record<string, unknown>>> = {
   'shop-info': {
     address: '',
     mapLink: '',
-    hours: [
-      { days: text('Weekdays', 'Virka daga'), time: text('11:00 - 18:00', '11:00 - 18:00') },
-      { days: text('Saturdays', 'Laugardaga'), time: text('11:00 - 16:00', '11:00 - 16:00') },
-      { days: text('Sundays', 'Sunnudaga') },
-    ],
+    hours: [],
     phone: '',
     email: '',
   },
@@ -131,12 +127,15 @@ export const starterPages: typeof seeds.pages = () =>
     blocks: seed.blocks.map((block) => asNew(block, seed.page.slug)),
   }));
 
+const NAME = text('Your shop', 'Verslunin þín');
 const NEW_SITE_HEADER = {
+  brandText: NAME,
   menuItems: tiles('/products', '/vetur', '/verslun'),
   menuLinks: links('/wishlist', '/account', '/verslun'),
   searchLinks: [],
 };
 const NEW_SITE_FOOTER = {
+  brandText: NAME,
   columns: [
     { links: links('/products', '/vetur', '/wishlist') },
     { links: links('/help#staerdir', '/help#afhending', '/help#skil') },

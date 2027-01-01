@@ -63,7 +63,7 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
       <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
         <h2 class="mb-2 text-base leading-[1.45] font-medium">{{ column.heading }}</h2>
         <ul :style="longWord(column.links.map(({ label }) => label).join(' '))">
-          <li v-for="link in column.links" :key="link.href + link.label" class="word-room">
+          <li v-for="(link, nth) in column.links" :key="nth" class="word-room">
             <Link :href="link.href" :as="link.as" :external="link.external" :class="LINK">{{
               link.label
             }}</Link>
@@ -72,7 +72,7 @@ const LINK = 'underline-hover inline-flex min-h-9 items-center [overflow-wrap:an
       </nav>
     </div>
     <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-1">
-      <Link v-for="link in legal" :key="link.href" :href="link.href" :as="link.as" :class="LINK">{{
+      <Link v-for="(link, nth) in legal" :key="nth" :href="link.href" :as="link.as" :class="LINK">{{
         link.label
       }}</Link>
       <Link

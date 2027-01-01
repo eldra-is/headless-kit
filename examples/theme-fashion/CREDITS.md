@@ -1,6 +1,6 @@
 # Photo and font credits
 
-The pictures are in `public/images/`. They are only in the theme's own stories, tests and previews, and in the demo data of its site template.
+The pictures are in `public/images/`. They are shown in the theme's own stories, tests and previews, and its site template has copies for the demo data. A new site shows none of them.
 
 18 pictures, all CC0 1.0 according to their Wikimedia Commons entry (published as CC0 through Unsplash before June 2017). No attribution is required; credited anyway. Checked 1 January 2027. Resized and saved as WebP without metadata.
 

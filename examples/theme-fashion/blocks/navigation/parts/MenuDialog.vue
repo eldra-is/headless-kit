@@ -40,7 +40,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
           :aria-label="t('nav.departments')"
           class="max-mid:order-3 max-mid:col-span-2 max-mid:gap-x-5 max-mid:pt-4 flex flex-wrap gap-x-7"
         >
-          <template v-for="(one, index) in departments" :key="one.link.href">
+          <template v-for="(one, index) in departments" :key="index">
             <Button
               v-if="opensMenu(one)"
               type="button"
@@ -73,7 +73,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
       >
         <nav :aria-label="department.link.label" class="pl-[var(--gut)]">
           <ul>
-            <li v-for="link in department.links" :key="link.href + link.label">
+            <li v-for="(link, nth) in department.links" :key="nth">
               <Link
                 :href="link.href"
                 :as="link.as"
@@ -111,7 +111,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
         </ul>
       </div>
       <ul class="mt-auto flex flex-wrap gap-x-7 px-[var(--gut)] py-3">
-        <li v-for="link in more" :key="link.href">
+        <li v-for="(link, nth) in more" :key="nth">
           <Link :href="link.href" :as="link.as" :class="SMALL">{{ link.label }}</Link>
         </li>
         <li v-for="tag in otherLocales" :key="tag">
