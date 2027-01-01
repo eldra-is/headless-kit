@@ -222,12 +222,24 @@ describe('categories and shops', () => {
           items: [
             {
               variantId: 'v1',
+              available: true,
               allLocations: {
                 locations: [
-                  { name: 'Harbour', availableQuantity: 3, organizationLocationId: 'l1' },
-                  { name: 'Warehouse', availableQuantity: 9 },
+                  {
+                    name: 'Harbour',
+                    isDefault: true,
+                    availableQuantity: 3,
+                    organizationLocationId: 'l1',
+                  },
+                  { name: 'Warehouse', availableQuantity: -1 },
                 ],
               },
+            },
+            {
+              variantId: 'v2',
+              available: true,
+              tracked: false,
+              allLocations: { locations: [{ name: 'Harbour', availableQuantity: 0 }] },
             },
           ],
         }),
@@ -235,9 +247,16 @@ describe('categories and shops', () => {
     const shops = storefront.shops.list();
     await flushPromises();
     expect(shops.data.value).toEqual([{ id: 'l1', name: 'Harbour' }]);
-    expect(await storefront.shops.stock('v1')).toEqual([
-      { shopId: 'l1', name: 'Harbour', quantity: 3 },
-      { name: 'Warehouse', quantity: 9 },
+    expect(await storefront.shops.stock(['v1', 'v2'])).toEqual([
+      {
+        variantId: 'v1',
+        available: true,
+        places: [
+          { shopId: 'l1', name: 'Harbour', quantity: 3, isDefault: true },
+          { name: 'Warehouse', quantity: 0, isDefault: false },
+        ],
+      },
+      { variantId: 'v2', available: true, places: [] },
     ]);
   });
 });

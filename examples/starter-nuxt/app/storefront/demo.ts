@@ -1015,7 +1015,12 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     currency,
     shops: {
       list: () => createDemoResult([], () => options.shops ?? []),
-      stock: async () => options.shopStock ?? [],
+      stock: async (variantIds) =>
+        variantIds.map((variantId) => ({
+          variantId,
+          available: true,
+          places: options.shopStock ?? [],
+        })),
     },
     search,
     orders,

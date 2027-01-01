@@ -1048,13 +1048,24 @@ export interface StorefrontShopStock {
   shopId?: string;
   name: string;
   quantity: number;
+  /** The place orders from the site are sent from. */
+  isDefault: boolean;
+}
+
+/** One variant's stock, place by place. */
+export interface StorefrontVariantStock {
+  variantId: string;
+  /** Whether a shopper can buy it now. */
+  available: boolean;
+  /** Empty when the store does not count this variant. */
+  places: StorefrontShopStock[];
 }
 
 export interface StorefrontShops {
   /** The places shown on the website, by name; `[]` when there are none, or the platform is too old. */
   list(): StorefrontResult<StorefrontShop[]>;
-  /** What each place has of a variant now: one read, for the browser (`useShopStock`). */
-  stock(variantId: string): Promise<StorefrontShopStock[]>;
+  /** What each place has of these variants now, up to 100: one read, for the browser (`useShopStock`). */
+  stock(variantIds: readonly string[]): Promise<StorefrontVariantStock[]>;
 }
 
 export interface StorefrontSource {

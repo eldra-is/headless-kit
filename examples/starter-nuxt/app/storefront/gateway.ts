@@ -232,17 +232,16 @@ interface RawProductFacets {
   }> | null;
 }
 
-interface RawShopStock {
-  items?: Array<{
-    allLocations?: {
-      locations?: Array<{
-        name: string;
-        availableQuantity: number;
-        /** From web contract 6.65.0: the shop's `id` among the shown places. */
-        organizationLocationId?: string;
-      }> | null;
-    };
-  }>;
+interface RawShopStock extends RawStockAvailability {
+  allLocations?: {
+    locations?: Array<{
+      name: string;
+      isDefault?: boolean;
+      availableQuantity: number;
+      /** From web contract 6.65.0: the shop's `id` among the shown places. */
+      organizationLocationId?: string;
+    }> | null;
+  };
 }
 
 interface RawMediaItem {
@@ -3255,14 +3254,25 @@ export function createGatewayStorefront(
         async (signal) => (isCurrent ? client.features.getLocations(undefined, { signal }) : []),
         { method: 'shops.list', runtime, locale }
       ),
-    stock: async (variantId) => {
-      const raw = (await client.inventory.availability([{ variantId }], undefined, {
-        includeAllLocations: true,
-      })) as unknown as RawShopStock | null;
-      return (raw?.items?.[0]?.allLocations?.locations ?? []).map((place) => ({
-        ...(place.organizationLocationId ? { shopId: place.organizationLocationId } : {}),
-        name: place.name,
-        quantity: place.availableQuantity,
+    stock: async (variantIds) => {
+      if (variantIds.length === 0) return [];
+      const raw = (await client.inventory.availability(
+        variantIds.map((variantId) => ({ variantId })),
+        undefined,
+        { includeAllLocations: true }
+      )) as unknown as { items?: RawShopStock[] | null } | null;
+      return (raw?.items ?? []).map((item) => ({
+        variantId: item.variantId,
+        available: item.available || item.allowBackorder,
+        places:
+          item.tracked === false
+            ? []
+            : (item.allLocations?.locations ?? []).map((place) => ({
+                ...(place.organizationLocationId ? { shopId: place.organizationLocationId } : {}),
+                name: place.name,
+                quantity: Math.max(place.availableQuantity, 0),
+                isDefault: place.isDefault === true,
+              })),
       }));
     },
   };
