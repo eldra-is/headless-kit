@@ -5,6 +5,7 @@ import { EMPTY_THEME_MESSAGES, type ThemeMessages } from '@eldrajs/theme-core/i1
 import {
   normalizeThemeDesignTokens,
   type EldraClient,
+  type EldraLookState,
   type PageLike,
   type RichTextFieldIdentity,
   type RouteTemplateLike,
@@ -81,6 +82,11 @@ export interface EldraLocaleState {
 export interface EldraContext {
   client: EldraClient;
   links: EldraLinkState;
+  /**
+   * Filled by the adapter from the build, changed by Studio's preview, read by `useEldraLook()`.
+   * Optional like `locales`: its absence is a theme without looks.
+   */
+  look?: EldraLookState;
   /**
    * Optional so a context assembled before locales existed still type-checks and still renders:
    * every reader treats its absence as "one unprefixed site, no switcher", which is what such a
@@ -221,6 +227,14 @@ export function createEldraLocaleState(): EldraLocaleState {
   });
 }
 
+/** The look state of a page; without arguments that of a theme without looks. */
+export function createEldraLookState(
+  active: string | null = null,
+  ids: readonly string[] = []
+): EldraLookState {
+  return reactive({ active, ids });
+}
+
 export function createEldraLinkState(): EldraLinkState {
   return reactive({ pages: [], templates: [], targets: new Map<string, LinkTargetInfo>() });
 }
@@ -233,12 +247,15 @@ export function provideEldra(opts: {
    * does. An adapter with a real build (`@eldrajs/theme-nuxt`'s runtime plugin) passes the
    * resolved `virtual:eldra/messages` content instead. */
   messages?: ThemeMessages;
+  /** The look the theme is drawn in (`createEldraLookState`); none by default. */
+  look?: EldraLookState;
 }): EldraContext {
   const context: EldraContext = {
     client: opts.client,
     designTokens: reactive(normalizeThemeDesignTokens(opts.designTokens ?? { colors: {} })),
     messages: reactive(opts.messages ?? EMPTY_THEME_MESSAGES) as ThemeMessages,
     links: createEldraLinkState(),
+    look: opts.look ?? createEldraLookState(),
     // The one-unprefixed-site state. A provider with real routing behind it (an adapter's own
     // plugin) replaces it; a story or a test keeps it, and every block then renders the same
     // markup it does on a single-locale site.

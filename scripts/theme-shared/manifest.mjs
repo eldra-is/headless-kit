@@ -62,6 +62,7 @@ export const EVERY = [
   'test/support/axe.ts',
   'test/support/dialog.ts',
   'test/support/i18nText.ts',
+  'test/support/looks.ts',
   'test/support/mockGateway.ts',
   'test/support/mountBlock.ts',
   'test/support/mountPage.ts',

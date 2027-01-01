@@ -22,6 +22,14 @@ export interface DesignTokensReader {
   request: EldraClient['request'];
 }
 
+/** What the platform says of a site's design. */
+export interface SiteDesign {
+  /** The theme's tokens with the look's and the merchant's values in them. */
+  tokens: ThemeDesignTokens;
+  /** The look the merchant chose, as stored (`./look.ts`'s `resolveLook` decides with it). */
+  look: string | null;
+}
+
 /**
  * The one line a build prints when it could not read the platform's design-token overrides. Said
  * unconditionally whenever the read comes back `null` — absent gateway credentials included — the
@@ -41,7 +49,8 @@ export const DESIGN_TOKENS_WARNING =
 export const READ_TIMEOUT_MS = 10_000;
 
 /**
- * The platform's resolved design-token catalog for the build-time merge, or `null`.
+ * The platform's design for the build: the resolved design-token catalog and the look the merchant
+ * chose, or `null`.
  *
  * Fail-soft by construction, exactly like `readThemeMessages`: a gateway that cannot be reached, a
  * read that times out, a response that is not the shape the gateway documents and a site built with
@@ -51,18 +60,18 @@ export const READ_TIMEOUT_MS = 10_000;
 export async function readDesignTokens(
   reader: DesignTokensReader | null,
   warn: (message: string) => void = console.warn
-): Promise<ThemeDesignTokens | null> {
-  const read = reader === null ? { tokens: null, cause: null } : await readOrNull(reader);
-  if (read.tokens === null) {
+): Promise<SiteDesign | null> {
+  const read = reader === null ? { design: null, cause: null } : await readOrNull(reader);
+  if (read.design === null) {
     warn(read.cause === null ? DESIGN_TOKENS_WARNING : `${DESIGN_TOKENS_WARNING} (${read.cause})`);
     return null;
   }
-  return read.tokens;
+  return read.design;
 }
 
 async function readOrNull(
   reader: DesignTokensReader
-): Promise<{ tokens: ThemeDesignTokens | null; cause: string | null }> {
+): Promise<{ design: SiteDesign | null; cause: string | null }> {
   const controller = new AbortController();
   const timer = setTimeout(
     () => controller.abort(new Error(`timed out after ${READ_TIMEOUT_MS}ms`)),
@@ -74,12 +83,11 @@ async function readOrNull(
       signal: controller.signal,
     });
     const tokens = toResolvedDesignTokens(response);
-    return {
-      tokens,
-      cause: tokens === null ? 'the platform published an unusable response' : null,
-    };
+    return tokens === null
+      ? { design: null, cause: 'the platform published an unusable response' }
+      : { design: { tokens, look: toChosenLook(response) }, cause: null };
   } catch (error) {
-    return { tokens: null, cause: describe(error) };
+    return { design: null, cause: describe(error) };
   } finally {
     clearTimeout(timer);
   }
@@ -103,6 +111,12 @@ export function toResolvedDesignTokens(value: unknown): ThemeDesignTokens | null
   } catch {
     return null;
   }
+}
+
+/** The merchant's choice beside `resolved`; `null` when nobody chose, or the platform is older. */
+export function toChosenLook(value: unknown): string | null {
+  const look = (value as { look?: unknown } | null)?.look;
+  return typeof look === 'string' ? look : null;
 }
 
 /**

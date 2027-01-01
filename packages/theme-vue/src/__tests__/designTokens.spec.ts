@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createEldraLinkState, type EldraContext } from '../context';
+import { createEldraLinkState, createEldraLookState, type EldraContext } from '../context';
 import { applyResolvedDesignTokens } from '../useEldraPreview';
 
 const containers = {
@@ -37,6 +37,37 @@ function context(): EldraContext {
 describe('live design-token catalogs', () => {
   beforeEach(() => {
     document.head.innerHTML = '<style data-eldra-layout-styles nonce="request-nonce"></style>';
+  });
+
+  it('draws the page in the look named beside the tokens, and in no other', () => {
+    const target = { ...context(), look: createEldraLookState('bold', ['bold', 'calm']) };
+    const html = document.documentElement;
+    const resolved = { colors: {}, containers };
+    const apply = (revision: number, look?: unknown) =>
+      applyResolvedDesignTokens(target, { revision, resolved, look } as never);
+
+    expect(apply(2, 'calm')).toBe(true);
+    expect([target.look.active, html.getAttribute('data-eldra-look')]).toEqual(['calm', 'calm']);
+    // An editor older than looks names none; a look of another version of the theme is none of ours.
+    for (const [revision, look] of [
+      [3, undefined],
+      [4, 'loud'],
+      [5, { id: 'bold' }],
+    ] as const) {
+      expect(apply(revision, look)).toBe(true);
+      expect(target.look.active).toBe('calm');
+    }
+    // A late one changes nothing at all.
+    expect(apply(5, 'bold')).toBe(false);
+    expect(html.getAttribute('data-eldra-look')).toBe('calm');
+    html.removeAttribute('data-eldra-look');
+  });
+
+  it('gives a theme without looks none', () => {
+    const target = context();
+    const update = { revision: 2, resolved: { colors: {}, containers }, look: 'calm' };
+    expect(applyResolvedDesignTokens(target, update)).toBe(true);
+    expect(document.documentElement.hasAttribute('data-eldra-look')).toBe(false);
   });
 
   it('atomically applies a newer closed catalog through nonce-bearing generic CSS', () => {

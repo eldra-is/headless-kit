@@ -79,7 +79,7 @@ export async function packTemplate(entry, { git, commit, published, work, local 
   writeJson(join(folder, 'template.json'), publishedTemplate(template, commit, breakpoints));
   writeFileSync(join(folder, 'manifest.json'), manifest);
   if (existsSync(join(dir, 'demo'))) await checkDemo(id, join(dir, 'demo'), themeDir);
-  for (const [path, content] of writtenFiles(dir)) {
+  for (const [path, content] of writtenFiles(dir, template)) {
     mkdirSync(dirname(join(folder, path)), { recursive: true });
     writeFileSync(join(folder, path), content);
   }

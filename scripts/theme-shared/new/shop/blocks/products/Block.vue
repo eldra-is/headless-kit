@@ -60,7 +60,10 @@ function turnTo(next: number): void {
   <Section spacing="md" :labelled-by="headingId">
     <Container width="wide" class="flex flex-col gap-8">
       <h1 :id="headingId" ref="heading" tabindex="-1" class="text-h1">{{ title }}</h1>
-      <ul v-if="cards.length > 0" class="@tablet:grid-cols-4 grid grid-cols-2 gap-6">
+      <ul
+        v-if="cards.length > 0"
+        class="@tablet:grid-cols-4 grid grid-cols-1 gap-6 @min-[32rem]:grid-cols-2"
+      >
         <li v-for="card in cards" :key="card.product.url">
           <ProductCard
             :product="card.product"

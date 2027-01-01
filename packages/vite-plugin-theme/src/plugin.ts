@@ -136,7 +136,7 @@ export default function eldraTheme(options: EldraThemeOptions = {}): Plugin {
         // theme's own tokens with the site's overrides applied — in place of the theme's raw
         // `tokens.json`; see `EldraThemeOptions['resolveTokens']`'s own doc comment.
         const tokens = options.resolveTokens
-          ? options.resolveTokens(scan.manifest.tokens)
+          ? options.resolveTokens(scan.manifest.tokens, scan.manifest.looks)
           : normalizeThemeDesignTokens(scan.manifest.tokens);
         return generateDesignTokenCss(tokens);
       }
@@ -153,6 +153,7 @@ export default function eldraTheme(options: EldraThemeOptions = {}): Plugin {
         !/^blocks\/[^/]+\/(block\.json|mock\.json|preview\.png)$/.test(file) &&
         !/^i18n\/[^/]+\.json$/.test(file) &&
         file !== 'tokens.json' &&
+        file !== 'looks.json' &&
         file !== 'package.json'
       )
         return;

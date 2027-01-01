@@ -17,7 +17,8 @@ them.
   [Themes of this repository](../docs/starter-kit.md#themes-of-this-repository) says what to do then.
   `template.json` describes it to merchants, in both languages; `features` names `ECOMMERCE` exactly
   when the theme has a shop; `picture.webp` is the top of the front page, a WebP of
-  640 by 800 and at most 60 KB. Its first version is published
+  640 by 800 and at most 60 KB. A theme with [looks](../docs/themes/looks.md) has one more picture for each,
+  `picture-<look>.webp`, listed in `looks`: `pnpm template-pictures <id>` draws them all. Its first version is published
   when it reaches `main`, and `ready` stays `false` until merchants may choose it.
 - **Change one:** raise `version` and write `notes`, in both languages, for the merchants on it. A
   change to the theme alone reaches no site until then. A patch is a fix: it is refused when it changes

@@ -16,6 +16,10 @@ const TAKEN_THEME_IDS = new Set(['catalog', 'starter']);
 const TEXT_LOCALES = ['is-IS', 'en-US'];
 const TEXT_LIMITS = { name: 80, description: 500, notes: 500 };
 const MAX_PICTURE_BYTES = 60 * 1024;
+const LOOK_ID = /^[a-z][a-z0-9-]{0,30}$/;
+
+/** The picture merchants pick a look by, beside `picture.webp`. */
+export const lookPicture = (id) => `picture-${id}.webp`;
 
 /** What is wrong with `templates/<id>/template.json`, one sentence each. */
 export function templateErrors(template) {
@@ -60,6 +64,9 @@ export function templateErrors(template) {
   if (template.demo !== undefined && !isDemo(template.demo)) {
     errors.push('demo must say how many products and pages the demo data has');
   }
+  if (template.looks !== undefined && !areLooks(template.looks)) {
+    errors.push('looks must list each look as { "id", "picture": "picture-<id>.webp" }');
+  }
   return errors;
 }
 
@@ -77,19 +84,45 @@ function isDemo(demo) {
   );
 }
 
+const areLooks = (looks) =>
+  Array.isArray(looks) &&
+  looks.length > 0 &&
+  new Set(looks.map((look) => look?.id)).size === looks.length &&
+  looks.every(
+    (look) =>
+      Object.keys(look ?? {})
+        .sort()
+        .join() === 'id,picture' &&
+      LOOK_ID.test(look.id) &&
+      look.picture === lookPicture(look.id)
+  );
+
+/** The looks a template shows against the ones its theme has: every one, once, and no other. */
+export function lookErrors({ looks = [] }, themeLooks = []) {
+  const shown = Array.isArray(looks) ? looks.map((look) => look?.id) : [];
+  return [
+    ...themeLooks
+      .filter((id) => !shown.includes(id))
+      .map((id) => `looks must have ${id}, which the theme has: pnpm template-pictures draws it`),
+    ...shown
+      .filter((id) => !themeLooks.includes(id))
+      .map((id) => `looks has ${id}, which the theme has not`),
+  ];
+}
+
 function isListOf(value, pattern, mayBeEmpty = false) {
   if (!Array.isArray(value) || value.length > 20 || (value.length === 0 && !mayBeEmpty))
     return false;
   return value.every((entry) => typeof entry === 'string' && pattern.test(entry));
 }
 
-export function pictureErrors(bytes) {
+export function pictureErrors(bytes, name = 'picture.webp') {
   const isWebP =
     bytes.length > 12 &&
     bytes.toString('latin1', 0, 4) === 'RIFF' &&
     bytes.toString('latin1', 8, 12) === 'WEBP';
-  if (!isWebP) return ['picture.webp is not a WebP image'];
-  return bytes.length > MAX_PICTURE_BYTES ? ['picture.webp is larger than 60 KB'] : [];
+  if (!isWebP) return [`${name} is not a WebP image`];
+  return bytes.length > MAX_PICTURE_BYTES ? [`${name} is larger than 60 KB`] : [];
 }
 
 export const tooManyTemplates = (count) =>
@@ -112,7 +145,7 @@ export function changedSincePublished(published, source) {
     .filter((key) => canonical(before[key]) !== canonical(after[key]))
     .sort();
   const paths = [...new Set([...published.files.keys(), ...source.files.keys()])]
-    .filter((path) => path === 'picture.webp' || path.startsWith('demo/'))
+    .filter((path) => /^picture(-[a-z0-9-]+)?\.webp$/.test(path) || path.startsWith('demo/'))
     .filter((path) => !same(published.files.get(path)?.content, source.files.get(path)))
     .sort();
   return [...(keys.length > 0 ? [`template.json (${keys.join(', ')})`] : []), ...paths];
@@ -204,6 +237,8 @@ export function patchRefusals(previous, next) {
   return [
     ...differences(blockShapes(previous), blockShapes(next)),
     ...differences(tokenIds(previous), tokenIds(next)),
+    ...differences(lookIds(previous), lookIds(next)),
+    ...(previous.looks?.default === next.looks?.default ? [] : ['default look changed']),
     ...['breakpoints', ...SEEDS]
       .filter((part) => canonical(previous[part]) !== canonical(next[part]))
       .map((part) => `${part} changed`),
@@ -244,6 +279,8 @@ function tokenIds({ tokens = {} }) {
     )
   );
 }
+
+const lookIds = ({ looks }) => new Map((looks?.looks ?? []).map(({ id }) => [`look ${id}`, '']));
 
 const withoutWords = (value) =>
   value === undefined

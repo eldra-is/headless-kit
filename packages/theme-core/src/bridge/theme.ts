@@ -14,6 +14,8 @@ export function createThemeBridge(opts: {
    * and defaults this — @eldrajs/theme-core's resolveLayoutBreakpoints — before
    * it ever reaches here; the bridge itself does no validation. */
   breakpoints?: BridgePayloads['theme:ready']['breakpoints'];
+  /** The theme has looks (`looks.json`): advertised as the capability `looks`. */
+  looks?: boolean;
 }): {
   post<T extends BridgeMessageType>(type: T, payload: BridgePayloads[T]): void;
   readonly connected: boolean;
@@ -43,7 +45,7 @@ export function createThemeBridge(opts: {
         themeVersion: readMeta('eldra-theme-version'),
         sdkVersion: readMeta('eldra-sdk-version'),
         path: window.location.pathname,
-        capabilities: [...THEME_CAPABILITIES],
+        capabilities: [...THEME_CAPABILITIES, ...(opts.looks === true ? ['looks'] : [])],
         ...(opts.breakpoints === undefined ? {} : { breakpoints: opts.breakpoints }),
       })
     );

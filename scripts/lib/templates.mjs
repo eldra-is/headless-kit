@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { catalogErrors, seedErrors } from './demoFormat.mjs';
 import { readJson, ROOT } from './localPackages.mjs';
 import { readSettings } from './sharedFiles.mjs';
-import { pictureErrors, templateErrors, tooManyTemplates } from './templateFormat.mjs';
+import { lookErrors, pictureErrors, templateErrors, tooManyTemplates } from './templateFormat.mjs';
 import { STARTER, themeDirOf } from './themes.mjs';
 
 const TEMPLATES_DIR = join(ROOT, 'templates');
@@ -34,13 +34,29 @@ export function readTemplate(id) {
     }
   }
   errors.push(...themeErrors(id, template, themeDir));
-  const picture = join(dir, 'picture.webp');
-  errors.push(
-    ...(existsSync(picture) ? pictureErrors(readFileSync(picture)) : ['picture.webp is missing'])
-  );
+  errors.push(...lookErrors(template, lookIds(themeDir)));
+  for (const name of pictureNames(template)) {
+    const picture = join(dir, name);
+    errors.push(
+      ...(existsSync(picture) ? pictureErrors(readFileSync(picture), name) : [`${name} is missing`])
+    );
+  }
   errors.push(...demoErrors(dir, template.demo));
   return { dir, themeDir, template, errors };
 }
+
+/** The looks a theme has (`looks.json`), in its order; none without the file. */
+export function lookIds(themeDir) {
+  const file = join(themeDir, 'looks.json');
+  return existsSync(file) ? (readJson(file).looks ?? []).map(({ id }) => id) : [];
+}
+
+const pictureNames = ({ looks }) => [
+  'picture.webp',
+  ...(Array.isArray(looks) ? looks.map((look) => look?.picture) : []).filter(
+    (name) => typeof name === 'string' && /^picture-[a-z0-9-]+\.webp$/.test(name)
+  ),
+];
 
 /** The theme a template is made from: Northwind's is the starter, every other has one of its own. */
 function themeErrors(id, { features = [] }, themeDir) {
@@ -64,7 +80,7 @@ export function readTemplates() {
 }
 
 /** The files of a template that are published as they are here, by their path in its folder. */
-export function writtenFiles(dir) {
+export function writtenFiles(dir, template) {
   const demo = existsSync(join(dir, 'demo'))
     ? [
         ...['catalog.json', 'seeds.json', 'CREDITS.md'].map((name) => `demo/${name}`),
@@ -72,7 +88,10 @@ export function writtenFiles(dir) {
       ]
     : [];
   return new Map(
-    ['picture.webp', 'README.md', ...demo].map((path) => [path, readFileSync(join(dir, path))])
+    [...pictureNames(template), 'README.md', ...demo].map((path) => [
+      path,
+      readFileSync(join(dir, path)),
+    ])
   );
 }
 

@@ -13,6 +13,7 @@ import '../app/assets/main.css';
 import 'virtual:eldra/tokens.css';
 import { withEldraContext } from './eldra';
 import { storybookI18n } from './i18n';
+import { lookToolbar } from './looks';
 import { NuxtLinkStub } from './nuxt-link-stub';
 
 // Mirrors the runtime plugin: register block field metadata once so
@@ -39,6 +40,7 @@ setup((app) => {
 });
 
 const preview: Preview = {
+  ...lookToolbar,
   decorators: [withEldraContext],
   parameters: {
     // Storybook pads `#storybook-root` by 1rem unless a story is `fullscreen`. Every block here is

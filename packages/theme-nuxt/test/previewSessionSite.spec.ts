@@ -2,7 +2,11 @@
  * A draft preview session shows the site's saved design tokens and theme texts (WS-1394): read
  * through the session after hydration and put where the build put its own, never fatally.
  */
-import { normalizeThemeDesignTokens, type EldraClient } from '@eldrajs/theme-core';
+import {
+  normalizeThemeDesignTokens,
+  type EldraClient,
+  type EldraLookState,
+} from '@eldrajs/theme-core';
 import { resolveMessageCatalogue, type ThemeMessages } from '@eldrajs/theme-core/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
@@ -92,6 +96,26 @@ describe('readSessionSiteSettings', () => {
     expect(ctx.messages.locales['en-US']).toEqual({ 'header.menu': 'Browse' });
     expect(ctx.messages.locales['is-IS']).toEqual({ 'header.menu': 'Valmynd' });
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the look the merchant chose', 'calm', 'calm'],
+    ['the theme’s default when it has no such look', 'loud', 'bold'],
+    ['the theme’s default when nobody chose', undefined, 'bold'],
+  ])('puts the page in %s, together with the tokens', async (_what, look, drawn) => {
+    const state: EldraLookState = { active: 'bold', ids: ['bold', 'calm'] };
+    const ctx = { ...context(), look: state };
+    const looks = { default: 'bold', looks: [{ id: 'bold' }, { id: 'calm' }] };
+    await readSessionSiteSettings(
+      client({
+        '/site/v1/design-tokens': async () => ({ revision: 3, resolved: SAVED, look }),
+        '/site/v1/theme-messages': async () => SITE_MESSAGES_ANSWER,
+      }),
+      ctx,
+      { ...options(), looks }
+    );
+    expect(ctx.look.active).toBe(drawn);
+    expect(ctx.designTokens.colors.primary?.value).toBe('#0b57d0');
   });
 
   it('keeps the build’s values when a read fails or answers something unusable', async () => {

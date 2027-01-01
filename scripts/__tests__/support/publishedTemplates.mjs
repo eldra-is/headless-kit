@@ -14,7 +14,11 @@ export const about = (id, version, change = {}) => ({
 });
 
 /** The files of a published version, small. */
-export const versionFiles = (id, version, { from = 'a', fields = [], template = {} } = {}) => ({
+export const versionFiles = (
+  id,
+  version,
+  { from = 'a', fields = [], template = {}, files = {} } = {}
+) => ({
   'template.json': JSON.stringify({
     ...about(id, version, template),
     commit: from.repeat(40),
@@ -30,6 +34,7 @@ export const versionFiles = (id, version, { from = 'a', fields = [], template = 
   'demo/images/mug.webp': WEBP,
   'theme/package.json': JSON.stringify({ name: id, eldra: { themeId: id } }),
   'theme/made-from.txt': from,
+  ...files,
 });
 
 export function writeTree(dir, files) {
