@@ -1,0 +1,13 @@
+{
+  "variant": "results-page",
+  "placeholder": "Search knitwear, ceramics, journal…",
+  "types": [{ "type": "products" }, { "type": "journal" }, { "type": "pages" }],
+  "suggestionsPerGroup": "3",
+  "popularSearches": [
+    { "label": "Merino" },
+    { "label": "Mugs" },
+    { "label": "Tea towels" },
+    { "label": "Gift cards" }
+  ],
+  "noResultsCollection": "best-sellers"
+}

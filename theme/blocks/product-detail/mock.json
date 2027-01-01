@@ -1,0 +1,193 @@
+{
+  "productHandle": "merino-crew-sweater",
+  "variant": "gallery-left",
+  "showRating": true,
+  "showQuantity": true,
+  "showWishlist": true,
+  "lowStockThreshold": "3",
+  "perks": [
+    {
+      "icon": "truck",
+      "title": "Free delivery",
+      "text": "on orders over ⟦store freeShippingThreshold⟧"
+    },
+    {
+      "icon": "building-store",
+      "title": "Collect for free",
+      "text": "from our Portland studio, usually the next day"
+    },
+    {
+      "icon": "arrow-back-up",
+      "title": "30-day returns",
+      "text": "on unworn items, with tags"
+    }
+  ],
+  "tabs": [
+    {
+      "label": "Details",
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ],
+                        "text": "Material"
+                      },
+                      {
+                        "type": "text",
+                        "text": " 100% extra-fine Merino wool, 17.5 micron"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ],
+                        "text": "Fit"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Relaxed; the model is 180 cm and wears M"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ],
+                        "text": "Weight"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Midweight, 12-gauge knit"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ],
+                        "text": "Made in"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Biella, Italy, in a family mill"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Care",
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hand wash cold or use a wool cycle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Dry flat, away from direct heat"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Delivery and returns",
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "US orders leave our Portland studio within 2 business days and arrive 2 to 4 days later; delivery costs are shown before you pay. Send anything unworn back within 30 days with the prepaid label in your parcel."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "sizeGuideHref": "",
+  "stickyBar": true,
+  "showCategory": true
+}

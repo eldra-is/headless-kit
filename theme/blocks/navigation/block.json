@@ -1,0 +1,262 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The store's top bar: an optional info strip, brand, primary links with optional mega-menus, search, saved items, cart and one call to action.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 6,
+  "groups": [
+    {
+      "groupId": "brand",
+      "name": "Brand"
+    },
+    {
+      "groupId": "navigation",
+      "name": "Navigation"
+    },
+    {
+      "groupId": "actions",
+      "name": "Actions"
+    },
+    {
+      "groupId": "info",
+      "name": "Info strip"
+    }
+  ],
+  "migrations": [
+    {
+      "version": 2,
+      "renames": [
+        {
+          "from": "brand",
+          "to": "brandText"
+        },
+        {
+          "from": "logo",
+          "to": "brandLogo"
+        }
+      ]
+    },
+    {
+      "version": 3,
+      "renames": [],
+      "convertToLink": [
+        {
+          "from": "links",
+          "to": "links",
+          "shape": "list",
+          "label": "label",
+          "url": "href",
+          "children": {
+            "from": "menuLinks",
+            "group": "group"
+          }
+        },
+        {
+          "from": "ctaHref",
+          "to": "cta",
+          "shape": "string",
+          "label": "ctaLabel"
+        }
+      ]
+    },
+    {
+      "version": 5,
+      "groupsToSections": [
+        {
+          "field": "links"
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "fieldId": "variant",
+      "name": "Variant",
+      "type": "select",
+      "groupId": "navigation",
+      "metadata": {
+        "options": ["default", "centered", "minimal"]
+      },
+      "validators": {
+        "required": true
+      },
+      "helpText": "default: brand, inline links and actions. centered: brand centred with links on a second row. minimal: brand, search, cart and a Menu button at every width."
+    },
+    {
+      "fieldId": "brandText",
+      "name": "Brand",
+      "type": "string",
+      "groupId": "brand",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 20
+      },
+      "helpText": "Shown as the wordmark when no logo is set. Keep it under 20 characters — it never wraps."
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "groupId": "brand",
+      "metadata": {
+        "multiple": false
+      },
+      "helpText": "SVG, PNG or WebP of any shape. Replaces the wordmark. Sized by height (2.25rem, 2rem on phones) and capped at 15rem wide, so a wide logo gets smaller rather than crowding the bar. A logo wider than 4:1 with no mark shows the store name instead on small phones."
+    },
+    {
+      "fieldId": "brandMark",
+      "name": "Square mark",
+      "type": "media",
+      "groupId": "brand",
+      "metadata": {
+        "multiple": false
+      },
+      "helpText": "Optional square symbol (an initial, a monogram). Shown beside the wordmark when there is no logo, and in place of the logo or wordmark on phones narrower than 400px."
+    },
+    {
+      "fieldId": "links",
+      "name": "Links",
+      "type": "list",
+      "groupId": "navigation",
+      "helpText": "Primary links. 3 to 6 recommended; more than 6 may overflow at 64–80rem. Give a link a panel to turn it into a mega-menu: up to 4 columns, each with a heading, its links and a See all link. A column can hold up to 2 product or collection cards, a picture with a title and a price.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "tree": {
+              "depth": 2,
+              "sections": {
+                "max": 4,
+                "headingLink": true,
+                "seeAll": true
+              },
+              "cards": {
+                "kinds": ["product", "collection"],
+                "max": 2,
+                "aspect": "4:5"
+              }
+            },
+            "kinds": ["product", "collection", "category", "page", "entry", "url", "none"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "drawerLayout",
+      "name": "Phone menu layout",
+      "type": "select",
+      "groupId": "navigation",
+      "metadata": {
+        "options": ["accordion", "sections"]
+      },
+      "helpText": "How the Menu drawer shows a link's panel. accordion (default): each panel folds into a row that opens. sections: every panel listed open under its heading."
+    },
+    {
+      "fieldId": "account",
+      "name": "Account link",
+      "type": "link",
+      "groupId": "actions",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "helpText": "Where the Account button goes, usually /account. It shows whether the visitor is signed in, and hides on a shop where nobody can sign in. Leave empty to hide the button."
+    },
+    {
+      "fieldId": "showSearch",
+      "name": "Show search",
+      "type": "bool",
+      "groupId": "actions",
+      "default": true,
+      "helpText": "Opens Search (also on / and ⌘K / Ctrl+K)."
+    },
+    {
+      "fieldId": "ctaLabel",
+      "name": "Button label",
+      "type": "string",
+      "groupId": "actions",
+      "localized": true
+    },
+    {
+      "fieldId": "cta",
+      "name": "Button link",
+      "type": "link",
+      "groupId": "actions",
+      "localized": true,
+      "metadata": {
+        "kinds": ["product", "collection", "category", "entry", "page", "url"]
+      }
+    },
+    {
+      "fieldId": "sticky",
+      "name": "Stick to top on scroll",
+      "type": "bool",
+      "groupId": "actions",
+      "default": true
+    },
+    {
+      "fieldId": "transparentOverHero",
+      "name": "Transparent over hero",
+      "type": "bool",
+      "groupId": "actions",
+      "default": false,
+      "helpText": "Only takes effect when the next block is a Hero with the image-background variant."
+    },
+    {
+      "fieldId": "infoItems",
+      "name": "Info strip",
+      "type": "list",
+      "groupId": "info",
+      "helpText": "A thin strip above the bar: delivery, returns and opening hours at the start, help links and a phone number at the end. Up to 3 per side. Empty hides the strip. Phones show only the first item.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Item",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "text",
+                "name": "Text",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 40
+                }
+              },
+              {
+                "fieldId": "icon",
+                "name": "Icon",
+                "type": "tabler-icon",
+                "helpText": "For example truck, arrow-back-up or clock."
+              },
+              {
+                "fieldId": "href",
+                "name": "Link URL",
+                "type": "string",
+                "allowPrices": false,
+                "helpText": "Optional. A page path, a full URL or tel:/mailto:."
+              },
+              {
+                "fieldId": "placement",
+                "name": "Side",
+                "type": "select",
+                "metadata": {
+                  "options": ["start", "end"]
+                },
+                "helpText": "start (default) or end of the strip."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "apiId": "product-carousel",
+  "name": "Product carousel",
+  "description": "A horizontally scrolling row of product cards, such as \"You may also like\" or \"Recently viewed\", with a heading, a view-all link, arrows and a counter.",
+  "icon": "carousel-horizontal",
+  "category": "commerce",
+  "version": 3,
+  "fields": [
+    {
+      "fieldId": "eyebrow",
+      "name": "Eyebrow",
+      "type": "string",
+      "localized": true,
+      "helpText": "A short line above the heading, e.g. \"Just in\". Optional."
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "Rendered as an h2, e.g. \"You may also like\".",
+      "validators": { "required": true }
+    },
+    {
+      "fieldId": "variant",
+      "name": "Variant",
+      "type": "select",
+      "helpText": "related is the default.",
+      "metadata": { "options": ["related", "recently-viewed", "collection"] },
+      "validators": { "required": true }
+    },
+    {
+      "fieldId": "sourceCollection",
+      "name": "Collection",
+      "type": "reference",
+      "relation": { "allowCollections": true },
+      "helpText": "Pick the collection this carousel shows.",
+      "showWhen": { "field": "variant", "in": ["collection"] }
+    },
+    {
+      "fieldId": "limit",
+      "name": "Limit",
+      "type": "select",
+      "helpText": "8 is the default.",
+      "metadata": { "options": ["4", "8", "12"] }
+    },
+    {
+      "fieldId": "viewAllLabel",
+      "name": "View all label",
+      "type": "string",
+      "localized": true,
+      "helpText": "Makes the heading a link; read after the heading by assistive technology, e.g. \"View all\".",
+      "showWhen": { "field": "variant", "in": ["related", "collection"] }
+    },
+    {
+      "fieldId": "viewAllHref",
+      "name": "View all link",
+      "type": "string",
+      "allowPrices": false,
+      "helpText": "Where the heading links to. The collection variant links to the collection you picked instead.",
+      "showWhen": { "field": "variant", "in": ["related"] }
+    },
+    {
+      "fieldId": "layout",
+      "name": "Layout",
+      "type": "select",
+      "helpText": "carousel is the default: one row that scrolls sideways. grid shows every product at once, 4 across on wide screens, 3 on tablets and 2 on phones.",
+      "metadata": { "options": ["carousel", "grid"] }
+    },
+    {
+      "fieldId": "filters",
+      "name": "Filter chips",
+      "type": "list",
+      "helpText": "Grid layout only. Chips above the products that narrow them to one category, after an \"All\" chip. Up to 6.",
+      "showWhen": { "field": "variant", "in": ["collection"] },
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Chip",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Label",
+                "type": "string",
+                "localized": true,
+                "validators": { "required": true }
+              },
+              {
+                "fieldId": "category",
+                "name": "Category",
+                "type": "string",
+                "helpText": "The category's handle, e.g. ceramics.",
+                "validators": { "required": true }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "allFilterLabel",
+      "name": "\"All\" chip label",
+      "type": "string",
+      "localized": true,
+      "helpText": "Defaults to \"All\".",
+      "showWhen": { "field": "variant", "in": ["collection"] }
+    },
+    {
+      "fieldId": "quickAdd",
+      "name": "Quick add",
+      "type": "bool",
+      "default": false,
+      "helpText": "Adds a button on each photo that puts the product straight in the cart. Off in recently-viewed."
+    },
+    {
+      "fieldId": "showSwatches",
+      "name": "Show swatches",
+      "type": "bool",
+      "default": true,
+      "helpText": "Off automatically in recently-viewed."
+    },
+    {
+      "fieldId": "background",
+      "name": "Section background",
+      "type": "select",
+      "helpText": "none is the default (surface recommended for recently-viewed).",
+      "metadata": { "options": ["none", "surface"] }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Packages allowed to run an install script.
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+
+# pnpm waits a day before it takes a new version. Eldra publishes its packages together, so
+# they are taken at once.
+minimumReleaseAgeExclude:
+  - '@eldrajs/*'
+
+# Fixed versions of build tools whose dependents still ask for one with a known advisory.
+overrides:
+  tar@7: ^8.0.2
+  minimatch@10: ^11.0.8
+  glob@13: ^14.0.6
+  fast-uri@3: ^3.1.9
+  node-forge@1: ^1.5.0
+  parse5@8: ^8.1.1
+  terser@5: ^5.51.3
+  'cross-spawn@<7.1.0': ^7.1.2
+  'css-select@6>domutils': ^4.1.0

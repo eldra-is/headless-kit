@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "id": "northwind",
+  "version": "1.1.1",
+  "themeId": "northwind",
+  "ready": false,
+  "name": {
+    "is-IS": "Northwind",
+    "en-US": "Northwind"
+  },
+  "description": {
+    "is-IS": "Róleg og nútímaleg vefverslun. Vörusíður, leit, karfa og Mínar síður eru tilbúnar.",
+    "en-US": "A calm, modern web shop. Product pages, search, cart and customer accounts are ready."
+  },
+  "languages": [
+    "en-US",
+    "is-IS"
+  ],
+  "features": [
+    "ECOMMERCE"
+  ],
+  "demo": {
+    "products": 8,
+    "pages": 5
+  },
+  "notes": {
+    "is-IS": "Ný mynd og styttri lýsing í vali á útliti. Vefurinn sjálfur breytist ekki.",
+    "en-US": "A new picture and a shorter description where designs are picked. The site itself does not change."
+  },
+  "commit": "fdd9aae28442d9c56345ea864cd68c851b4bd624",
+  "breakpoints": {
+    "tablet": 768,
+    "normal": 1024
+  }
+}

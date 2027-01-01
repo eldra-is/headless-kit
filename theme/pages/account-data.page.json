@@ -1,0 +1,50 @@
+{
+  "page": {
+    "slug": "account-data"
+  },
+  "title": "Your saved details",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "account-data-navigation",
+      "data": {
+        "variant": "default",
+        "brandText": "Northwind Goods",
+        "links": [],
+        "drawerLayout": "accordion",
+        "account": {
+          "kind": "url",
+          "url": "/account",
+          "label": "Account"
+        },
+        "showSearch": true,
+        "sticky": true,
+        "transparentOverHero": false
+      }
+    },
+    {
+      "apiId": "account-data",
+      "id": "account-data-account-data",
+      "data": {}
+    },
+    {
+      "apiId": "footer",
+      "id": "account-data-footer",
+      "data": {
+        "variant": "default",
+        "background": "dark",
+        "brandText": "Northwind Goods",
+        "groups": [],
+        "links": [],
+        "showNewsletter": false,
+        "newsletterTitle": "Letters from the workshop",
+        "newsletterText": "New pieces, maker stories and the occasional early sale. Once a month.",
+        "social": [],
+        "legalText": "© 2026 Northwind Goods",
+        "legalLinks": [],
+        "showLocale": true,
+        "showCurrency": true
+      }
+    }
+  ]
+}
