@@ -36,6 +36,7 @@ import {
 } from '@eldrajs/theme-core';
 import { getBlockComponent, getBlockSchemaApiId } from './EldraBlockZone';
 import { ELDRA_KEY, type SlotGeometry } from './context';
+import { landmarkParts, type EldraLayoutLandmarks } from './layoutLandmarks';
 import themeManifest from 'virtual:eldra/manifest';
 import themeBreakpoints from 'virtual:eldra/breakpoints';
 
@@ -295,6 +296,19 @@ function renderNode(
   }
   if (node.type === 'block') return renderBlock(node, entries, markerMode);
 
+  return renderContainer(
+    node,
+    node.children.map((child) => renderNode(child, entries, markerMode))
+  );
+}
+
+function renderContainer(
+  node: Extract<
+    LayoutRenderNode | ReusableLayoutRenderNode | TemplateLayoutRenderNode,
+    { type: 'flex' | 'grid' }
+  >,
+  children: VNode[]
+): VNode {
   return h(
     'div',
     {
@@ -305,7 +319,7 @@ function renderNode(
       'data-eldra-reusable-placement': reusablePlacement(node),
       'data-eldra-layout-container': node.type,
     },
-    node.children.map((child) => renderNode(child, entries, markerMode))
+    children
   );
 }
 
@@ -332,6 +346,17 @@ export const EldraLayout = defineComponent({
     },
     templateEntry: {
       type: null as unknown as PropType<EntryDoc | undefined>,
+      required: false,
+      default: undefined,
+    },
+    /**
+     * Draws the page's `<main>`, around everything but the header blocks that start the page and the
+     * footer blocks that end it, so that their `<header>` and `<footer>` are the page's landmarks and
+     * a skip link to `main` passes them. Nothing moves: the same nodes are drawn in the same places.
+     * Leave it out, as a theme with its own `<main>` around `EldraLayout` does, and none is drawn.
+     */
+    landmarks: {
+      type: Object as PropType<EldraLayoutLandmarks | undefined>,
       required: false,
       default: undefined,
     },
@@ -478,9 +503,26 @@ export const EldraLayout = defineComponent({
 
     return () => {
       const { model, entries } = state.value;
+      const landmarks = props.landmarks;
+      const inMain = (node: VNode): VNode =>
+        landmarks === undefined ? node : h('main', { id: landmarks.main }, [node]);
       if (model === null) {
-        return h('div', { hidden: true, 'data-eldra-invalid-layout': '' });
+        return inMain(h('div', { hidden: true, 'data-eldra-invalid-layout': '' }));
       }
+      const parts =
+        landmarks === undefined
+          ? null
+          : landmarkParts(
+              model.root,
+              landmarks,
+              (entryId) => {
+                const entry = entries.get(entryId);
+                return entry === undefined ? null : getBlockSchemaApiId(entry);
+              },
+              MANIFEST_BREAKPOINTS
+            );
+      const draw = (node: LayoutRenderNode | ReusableLayoutRenderNode | TemplateLayoutRenderNode) =>
+        renderNode(node, entries, markerMode.value);
 
       return h(Fragment, [
         h(
@@ -498,12 +540,22 @@ export const EldraLayout = defineComponent({
             'data-eldra-layout-styles': '',
             nonce: props.nonce,
           },
-          model.css
+          parts === null ? model.css : `${model.css}${parts.css}`
         ),
         markerMode.value
           ? h('style', { 'data-eldra-slot-marker-styles': '', nonce: props.nonce }, SLOT_MARKER_CSS)
           : null,
-        renderNode(model.root, entries, markerMode.value),
+        landmarks === undefined || parts === null
+          ? inMain(draw(model.root))
+          : renderContainer(model.root, [
+              ...parts.header.map(draw),
+              h(
+                'main',
+                { key: 'eldra-main', id: landmarks.main, class: parts.mainClass },
+                parts.main.map(draw)
+              ),
+              ...parts.footer.map(draw),
+            ]),
       ]);
     };
   },
