@@ -206,6 +206,7 @@ interface RawProductFacets {
   price?: { min?: number; max?: number; histogram?: number[] | null } | null;
   categories?: RawFacetTerm[] | null;
   collections?: RawFacetTerm[] | null;
+  brands?: RawFacetTerm[] | null;
   availability?: { in_stock?: number; out_of_stock?: number } | null;
   options?: RawFacetOption[] | null;
   toggles?: Array<{ key?: string; label?: string; count?: number }> | null;
@@ -506,7 +507,12 @@ function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem 
     available: raw.status === 'ACTIVE',
     variantCount: raw.totalVariants,
     ...(raw.options?.[0]
-      ? { firstOptionValues: (raw.options[0].values ?? []).map(({ name }) => name) }
+      ? {
+          firstOptionValues: (raw.options[0].values ?? []).map(({ name }) => name),
+          optionValues: Object.fromEntries(
+            raw.options.map(({ key, values }) => [key, (values ?? []).map(({ name }) => name)])
+          ),
+        }
       : {}),
     productId: raw.id,
   };
@@ -1772,6 +1778,7 @@ interface CatalogFilterQuery {
   maxPrice?: number;
   categoryId?: string[];
   collectionId?: string[];
+  brandId?: string[];
   availability?: string;
   option?: string[];
   /** `onSale=true`, the one boolean parameter the platform has today (`facets.toggles[]`'s `on_sale`). */
@@ -1936,6 +1943,11 @@ async function catalogFilterQuery(
       if (matched.length > 0) query.categoryId = matched;
       continue;
     }
+    // A brand is filtered on by its id, which its facet term carries: there is no list to look a slug up in.
+    if (source === 'brand') {
+      query.brandId = [...selected];
+      continue;
+    }
     if (source.startsWith(OPTION_SOURCE_PREFIX)) {
       const key = source.slice(OPTION_SOURCE_PREFIX.length);
       if (key === '') continue;
@@ -2016,6 +2028,7 @@ function mapFacets(
     categories: mapFacetTerms(raw.categories, placed),
     ...(placed ? { categoryCounts: 'rolled-up' as const } : {}),
     collections: mapFacetTerms(raw.collections),
+    ...(raw.brands?.length ? { brands: mapFacetTerms(raw.brands) } : {}),
     ...(availability === null || availability === undefined
       ? {}
       : {
@@ -2728,7 +2741,10 @@ export function createGatewayStorefront(
         const slug = await scope.slug(signal);
         if (slug === null) return null;
         const { page, pageSize, sort, filters, categoryPath, facets: withFacets } = asked;
-        const gatewaySort = sort === undefined ? undefined : GATEWAY_SORT[sort];
+        // The two lists name the title by their own fields.
+        const byName = slug === false ? 'translations.title' : 'title';
+        const gatewaySort =
+          sort === undefined ? undefined : sort === 'name' ? byName : GATEWAY_SORT[sort];
         // The shopper's facets are the endpoint's own query parameters (contract 3.7.0, see
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
         // and — with `facets=true` — the counts the panel draws its groups from, over the whole

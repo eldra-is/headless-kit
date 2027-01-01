@@ -1,7 +1,4 @@
 {
-  "variant": "drawer",
-  "showShippingBar": true,
-  "showDiscountField": true,
-  "showPaymentIcons": true,
-  "emptyLinkHref": "/products"
+  "variant": "page",
+  "showDiscountField": true
 }

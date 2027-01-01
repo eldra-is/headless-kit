@@ -1,31 +1,129 @@
 {
   "apiId": "footer",
   "name": "Footer",
-  "description": "The end of every page: links and the legal line.",
+  "description": "Links in columns, how to reach the shop, the terms and the other languages.",
   "icon": "layout-bottombar",
   "category": "structure",
   "version": 1,
   "fields": [
     {
-      "fieldId": "links",
-      "name": "Links",
+      "fieldId": "brandText",
+      "name": "Name of the shop",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Shown when there is no logo.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "columns",
+      "name": "Columns",
+      "type": "list",
+      "helpText": "Up to 3.",
+      "metadata": {
+        "item": {
+          "fieldId": "column",
+          "name": "Column",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "heading",
+                "name": "Heading",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Empty: “Shop”, “Help” and “Contact”, in that order.",
+                "localized": true
+              },
+              {
+                "fieldId": "links",
+                "name": "Links",
+                "type": "list",
+                "helpText": "Up to 6.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "metadata": {
+                      "kinds": [
+                        "product",
+                        "collection",
+                        "category",
+                        "page",
+                        "entry",
+                        "url"
+                      ]
+                    },
+                    "localized": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "legalLinks",
+      "name": "Small links",
       "type": "list",
       "metadata": {
         "item": {
           "fieldId": "link",
           "name": "Link",
           "type": "link",
-          "localized": true,
-          "metadata": { "kinds": ["page", "entry", "url"] }
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
         }
       }
     },
     {
-      "fieldId": "legalText",
-      "name": "Legal line",
+      "fieldId": "note",
+      "name": "Small text",
       "type": "string",
-      "isTitle": true,
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "The name of the company, its address and its registration number.",
       "localized": true
+    },
+    {
+      "fieldId": "background",
+      "name": "Background",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "none: white with a line over it. surface: the light tint. primary: the colour of the theme.",
+      "metadata": {
+        "options": [
+          "none",
+          "surface",
+          "primary"
+        ]
+      }
     }
   ]
 }

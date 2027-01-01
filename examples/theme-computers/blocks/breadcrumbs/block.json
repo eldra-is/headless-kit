@@ -1,0 +1,37 @@
+{
+  "apiId": "breadcrumbs",
+  "name": "Breadcrumb",
+  "description": "The way back to the front page.",
+  "icon": "chevrons-right",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "of",
+      "name": "What the page is",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "product and category show the categories above it.",
+      "metadata": {
+        "options": [
+          "page",
+          "product",
+          "category"
+        ]
+      }
+    },
+    {
+      "fieldId": "currentTitle",
+      "name": "Name of this page",
+      "type": "string",
+      "validators": {
+        "maxLength": 80
+      },
+      "helpText": "Empty: the name of the page, the product or the category.",
+      "isTitle": true,
+      "localized": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "shops": [
+    {
+      "name": "Reykjavík",
+      "address": "Straumgata 8, 105 Reykjavík",
+      "hours": [
+        {
+          "time": "10:00 - 18:00"
+        },
+        {
+          "time": "11:00 - 16:00"
+        },
+        {
+          "time": ""
+        }
+      ],
+      "phone": "555 0142",
+      "mapLink": "https://www.openstreetmap.org/search?query=Straumgata%208%2C%20105%20Reykjavík"
+    },
+    {
+      "name": "Akureyri",
+      "address": "Lækjarbakki 3, 600 Akureyri",
+      "hours": [
+        {
+          "time": "10:00 - 18:00"
+        },
+        {
+          "time": "11:00 - 16:00"
+        },
+        {
+          "time": ""
+        }
+      ],
+      "phone": "555 0143",
+      "mapLink": "https://www.openstreetmap.org/search?query=Lækjarbakki%203%2C%20600%20Akureyri"
+    }
+  ]
+}

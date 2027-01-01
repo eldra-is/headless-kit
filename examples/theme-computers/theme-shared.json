@@ -1,9 +1,10 @@
 {
   "shop": true,
-  "own": {},
+  "own": {
+    "app/storefront/demo.ts": "The demo shop sells fifteen products once each, with their own photos, versions and facts.",
+    "stories/support/demoProvides.ts": "Blocks here also read the stock of each shop and the names of the categories."
+  },
   "carry": [
-    "blocks/cart",
-    "blocks/search",
     "blocks/account-sign-in",
     "blocks/account-profile",
     "blocks/account-orders",

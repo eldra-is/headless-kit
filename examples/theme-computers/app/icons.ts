@@ -88,6 +88,16 @@ import usersIcon from '@tabler/icons/outline/users.svg?raw';
 import worldIcon from '@tabler/icons/outline/world.svg?raw';
 import xIcon from '@tabler/icons/outline/x.svg?raw';
 import zoomInIcon from '@tabler/icons/outline/zoom-in.svg?raw';
+import filter2Icon from '@tabler/icons/outline/filter-2.svg?raw';
+import chevronLeftIcon from '@tabler/icons/outline/chevron-left.svg?raw';
+import chevronRightIcon from '@tabler/icons/outline/chevron-right.svg?raw';
+import chevronUpIcon from '@tabler/icons/outline/chevron-up.svg?raw';
+import deviceDesktopIcon from '@tabler/icons/outline/device-desktop.svg?raw';
+import scaleIcon from '@tabler/icons/outline/scale.svg?raw';
+import shoppingCartIcon from '@tabler/icons/outline/shopping-cart.svg?raw';
+import listDetailsIcon from '@tabler/icons/outline/list-details.svg?raw';
+import categoryIcon from '@tabler/icons/outline/category.svg?raw';
+import columns3Icon from '@tabler/icons/outline/columns-3.svg?raw';
 
 /**
  * The two edits every icon needs before it can be styled by the surrounding text: drop the file's
@@ -101,6 +111,16 @@ function toInlineSvg(svg: string): string {
 }
 
 const RAW = {
+  'columns-3': columns3Icon,
+  category: categoryIcon,
+  'list-details': listDetailsIcon,
+  'shopping-cart': shoppingCartIcon,
+  scale: scaleIcon,
+  'device-desktop': deviceDesktopIcon,
+  'chevron-up': chevronUpIcon,
+  'chevron-right': chevronRightIcon,
+  'chevron-left': chevronLeftIcon,
+  'filter-2': filter2Icon,
   adjustments: adjustmentsIcon,
   'alert-circle': alertCircleIcon,
   'alert-triangle': alertTriangleIcon,

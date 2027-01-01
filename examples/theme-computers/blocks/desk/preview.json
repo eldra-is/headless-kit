@@ -1,0 +1,121 @@
+{
+  "heading": "",
+  "items": [
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/ternik-kt80"
+      },
+      "label": "Keyboard",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/keyboard.webp",
+        "altText": ""
+      },
+      "place": "front-centre",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/ternik-mt5"
+      },
+      "label": "Mouse",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/mouse.webp",
+        "altText": ""
+      },
+      "place": "front-right",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/ternik-ht70"
+      },
+      "label": "Headphones",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/headphones-tan.webp",
+        "altText": ""
+      },
+      "place": "left",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/norrin-gp4"
+      },
+      "label": "Controller",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/controller.webp",
+        "altText": ""
+      },
+      "place": "back-right",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/omur-s1"
+      },
+      "label": "Speaker",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/speaker-round.webp",
+        "altText": ""
+      },
+      "place": "back-centre-left",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/omur-v9"
+      },
+      "label": "Microphone",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/microphone.webp",
+        "altText": ""
+      },
+      "place": "back-centre",
+      "onDesk": true
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/lumvik-geisli-6"
+      },
+      "label": "Phone",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/phone.webp",
+        "altText": ""
+      },
+      "place": "back-left",
+      "onDesk": false
+    },
+    {
+      "product": {
+        "kind": "url",
+        "url": "/products/ternik-c10"
+      },
+      "label": "USB cable",
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/cable.webp",
+        "altText": ""
+      },
+      "place": "far-right",
+      "onDesk": false
+    }
+  ],
+  "emptyLink": {
+    "kind": "url",
+    "url": "/products"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "apiId": "desk",
+  "name": "Desk",
+  "description": "The opening of the front page: your own products on a desk. Visitors put them on and take them off, see what it comes to and buy it all at once.",
+  "icon": "device-desktop",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Two or three words look best. Empty: “Set up your desk”.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "items",
+      "name": "Products",
+      "type": "list",
+      "helpText": "3 to 8 products. With fewer, visitors see plain shapes and a button.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Product",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "product",
+                "name": "Product",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "helpText": "A product of the shop.",
+                "metadata": {
+                  "kinds": [
+                    "product",
+                    "url"
+                  ]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "label",
+                "name": "Short name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 14
+                },
+                "helpText": "For example “Keyboard”. Empty: the name of the product.",
+                "localized": true
+              },
+              {
+                "fieldId": "sku",
+                "name": "Version",
+                "type": "string",
+                "validators": {
+                  "maxLength": 64
+                },
+                "helpText": "The product number of the version that lies on the desk. Empty: the first one that can be bought.",
+                "allowPrices": false
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "A picture with a transparent ground lies right on the desk. If you have none, leave this empty and the product's own photo is used on a white tile. All of one kind looks best.",
+                "metadata": {
+                  "multiple": false
+                }
+              },
+              {
+                "fieldId": "place",
+                "name": "Place on the desk",
+                "type": "select",
+                "helpText": "Two products cannot share a place: the second one moves to the next free place.",
+                "metadata": {
+                  "options": [
+                    "front-centre",
+                    "front-right",
+                    "left",
+                    "back-right",
+                    "back-centre-left",
+                    "back-centre",
+                    "back-left",
+                    "far-right"
+                  ]
+                }
+              },
+              {
+                "fieldId": "onDesk",
+                "name": "On the desk at the start",
+                "type": "bool",
+                "default": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Empty: “Add to cart”.",
+      "localized": true
+    },
+    {
+      "fieldId": "emptyLink",
+      "name": "Where the button leads while there are no products",
+      "type": "link",
+      "metadata": {
+        "kinds": [
+          "product",
+          "collection",
+          "category",
+          "page",
+          "entry",
+          "url"
+        ]
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "emptyLabel",
+      "name": "Its words",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Empty: “Browse products”.",
+      "localized": true
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "apiId": "page-top",
+  "name": "Page title on blue",
+  "description": "The title of a page on the colour of the theme, with room for three cut-out pictures.",
+  "icon": "layout-align-top",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Empty: the name of the page.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "pictures",
+      "name": "Pictures",
+      "type": "list",
+      "helpText": "Up to 3.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Picture",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "A picture with a transparent ground.",
+                "metadata": {
+                  "multiple": false
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

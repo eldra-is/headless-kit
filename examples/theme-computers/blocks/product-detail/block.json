@@ -1,0 +1,33 @@
+{
+  "apiId": "product-detail",
+  "name": "Product",
+  "description": "The product of the page: its pictures, price, versions, the button to buy it and where it is in stock.",
+  "icon": "box",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "productHandle",
+      "name": "Product",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "Only on a page of its own: the last part of the product's address. On a product page, leave it empty.",
+      "allowPrices": false
+    },
+    {
+      "fieldId": "showLocations",
+      "name": "Show where it is in stock",
+      "type": "bool",
+      "helpText": "Left out by itself when the shop has one place or does not count its stock.",
+      "default": true
+    },
+    {
+      "fieldId": "showCompare",
+      "name": "It can be compared",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "apiId": "picture-tiles",
+  "name": "Picture tiles",
+  "description": "Three large pictures that lead somewhere. The first one is the largest.",
+  "icon": "photo",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "items",
+      "name": "Pictures",
+      "type": "list",
+      "helpText": "Three look best.",
+      "metadata": {
+        "item": {
+          "fieldId": "tile",
+          "name": "Picture",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": [
+                    "product",
+                    "collection",
+                    "category",
+                    "page",
+                    "entry",
+                    "url"
+                  ]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "Empty: a plain colour.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

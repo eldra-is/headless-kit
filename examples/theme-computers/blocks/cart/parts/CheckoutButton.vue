@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { Button } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import { useStorefront } from '../../../app/composables/useStorefront';
-import EldraIcon from '../../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
 import { useUiId } from '../../../app/composables/useUiId';
 import { isInternalHref, safeHref } from '../../../app/utils/links';
@@ -37,12 +36,10 @@ function checkout(event: MouseEvent): void {
     :href="held ? undefined : (checkoutHref ?? undefined)"
     :as="held ? undefined : checkoutAs"
     :disabled="held"
+    class="underline-hover font-bold"
     :aria-describedby="held ? reasonId : undefined"
     @click="checkout"
   >
-    <template #leadingIcon>
-      <EldraIcon name="lock" size="sm" />
-    </template>
     {{ t('cart.checkout') }}
   </Button>
   <p v-if="held" :id="reasonId" class="text-muted text-body-sm text-center">

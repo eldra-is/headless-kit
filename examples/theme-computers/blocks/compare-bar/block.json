@@ -1,0 +1,20 @@
+{
+  "apiId": "compare-bar",
+  "name": "Comparison bar",
+  "description": "What the visitor has chosen to compare, at the foot of the window. Put it under a product list.",
+  "icon": "scale",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Empty: “Compare”.",
+      "localized": true
+    }
+  ]
+}

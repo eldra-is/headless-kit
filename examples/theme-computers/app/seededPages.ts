@@ -4,8 +4,14 @@
  */
 export const SEEDED_PAGE_SLUGS: readonly string[] = [
   'products',
-  'cart',
+  'compare',
   'search',
+  'cart',
+  'shops',
+  'help',
+  'terms',
+  'privacy',
+  'wishlist',
   'sign-in',
   'account',
   'account-orders',
