@@ -1,3 +1,22 @@
 {
-  "mapHref": "https://www.openstreetmap.org/"
+  "mapHref": "https://www.openstreetmap.org/",
+  "phone": "000 0000",
+  "email": "hallo@nonfell.example",
+  "routes": [
+    {
+      "name": "From Reykjavík",
+      "time": "4 h 15 min",
+      "text": "Drive east on the ring road. The turn-off is marked Nónfell."
+    },
+    {
+      "name": "From Hornafjörður airport",
+      "time": "1 h 20 min",
+      "text": "Drive west on the ring road. You can rent a car at the airport."
+    },
+    {
+      "name": "By bus",
+      "time": "Stops at the turn-off",
+      "text": "Call ahead and we will pick you up by the road."
+    }
+  ]
 }

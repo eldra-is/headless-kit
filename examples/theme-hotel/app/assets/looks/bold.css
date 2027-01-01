@@ -1,6 +1,7 @@
 /* Bold: the same pages by night. Photos from edge to edge, large letters on a dark page and the window hung
    on the room. The colours and the width of the page are in `looks.json`, where the merchant's own still win. */
 html[data-eldra-look='bold'] {
+  color-scheme: dark;
   --eldra-radius-sm: 0;
   --eldra-radius-md: 0;
   --eldra-radius-lg: 0;

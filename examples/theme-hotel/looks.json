@@ -32,6 +32,8 @@
           "overlay": "#0e1d25b3",
           "text": "#f1f5f7",
           "muted": "#b4c3cb",
+          "accent": "#e0b084",
+          "accent-contrast": "#0e1d25",
           "success": "#7cc9ae",
           "warning": "#e5b861",
           "danger": "#f0a29a",

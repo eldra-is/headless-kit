@@ -1,91 +1,16 @@
 {
-  "heading": "What you tell us",
+  "heading": "A heading",
   "alignment": "left",
   "container": "narrow",
   "body": {
     "type": "doc",
     "content": [
       {
-        "type": "heading",
-        "attrs": {
-          "level": 3
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "What we keep"
-          }
-        ]
-      },
-      {
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "When you send us an enquiry we keep your name, your email address, the dates and what you write, so that we can answer you."
-          }
-        ]
-      },
-      {
-        "type": "heading",
-        "attrs": {
-          "level": 3
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "How long"
-          }
-        ]
-      },
-      {
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "We delete an enquiry when it is no longer needed. A booking is kept as long as the law on accounts requires."
-          }
-        ]
-      },
-      {
-        "type": "heading",
-        "attrs": {
-          "level": 3
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "Who sees it"
-          }
-        ]
-      },
-      {
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "Only the people who work at the hotel. We do not sell your details or use them for anything else."
-          }
-        ]
-      },
-      {
-        "type": "heading",
-        "attrs": {
-          "level": 3
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "Your rights"
-          }
-        ]
-      },
-      {
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "You can ask to see what we have about you, have it corrected or have it deleted. Write to us or call us."
+            "text": "Write here what has no place in the other blocks."
           }
         ]
       }

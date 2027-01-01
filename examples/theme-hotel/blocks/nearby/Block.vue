@@ -9,7 +9,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
 import { usePublishedBlocks } from '../../app/composables/usePublishedBlocks';
 import { useUiId } from '../../app/composables/useUiId';
-import { anchorOf } from '../../app/utils/anchor';
+import { anchorsOf } from '../../app/utils/anchor';
 import { authorText } from '../../app/utils/authorText';
 import { useWideSizes } from '../../app/composables/useWideSizes';
 
@@ -28,13 +28,14 @@ const pages = usePublishedBlocks({
 const places = computed(() =>
   (pages.value[0]?.data.items ?? []).filter(({ name }) => authorText(name) !== '')
 );
-const firstThree = computed(() =>
-  places.value.slice(0, 3).map(({ name, distance }) => ({
+const firstThree = computed(() => {
+  const anchors = anchorsOf(places.value.map(({ name }) => name));
+  return places.value.slice(0, 3).map(({ name, distance }, at) => ({
     name: authorText(name),
     distance: authorText(distance),
-    href: `${pages.value[0]!.path}#${anchorOf(name)}`,
-  }))
-);
+    href: `${pages.value[0]!.path}#${anchors[at]}`,
+  }));
+});
 const picture = computed(() => data.value.picture ?? places.value[0]?.picture);
 const wideSizes = useWideSizes();
 </script>

@@ -39,6 +39,15 @@ describe('room-compare', () => {
     ]);
   });
 
+  it('has no line for a fact that no room has', () => {
+    const pages = [1, 2].map((at) =>
+      room(`r${at}`, `Room ${at}`, at, { guests: at === 1 ? 'Sleeps 2' : '', size: '' })
+    );
+    wrapper = mountHotel(Block, {}, { pages });
+    expect(wrapper.findAll('article p').map((p) => p.text())).toEqual(['Sleeps 2', '']);
+    expect(wrapper.find('article > div.border-t').exists()).toBe(false);
+  });
+
   it('is not on the site while no room is published', () => {
     wrapper = mountHotel(Block, {}, { pages: [] });
     expect(wrapper.find('section').exists()).toBe(false);

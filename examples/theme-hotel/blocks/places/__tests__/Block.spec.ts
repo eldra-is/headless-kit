@@ -29,4 +29,13 @@ describe('places', () => {
       'fossinn-i-gilinu',
     ]);
   });
+
+  it('gives two places of one name an address each', () => {
+    wrapper = mountHotel(Block, { items: ['Fossinn', 'Fossinn', '→'].map((name) => ({ name })) });
+    expect(wrapper.findAll('section[id]').map((s) => s.attributes('id'))).toEqual([
+      'fossinn',
+      'fossinn-2',
+      'stadur',
+    ]);
+  });
 });

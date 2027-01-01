@@ -1,7 +1,5 @@
 {
-  "brandText": "Hótel Nónfell",
-  "address": "Nónfelli, 785 Öræfi",
-  "phone": "000 0000",
-  "email": "hallo@nonfell.example",
+  "brandText": "Name of the hotel",
+  "address": "Street, postcode and town",
   "links": []
 }

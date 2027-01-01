@@ -57,7 +57,7 @@ const links = computed(() =>
       </p>
       <nav v-if="links.length > 0" :aria-label="t('footer.nav')">
         <ul>
-          <li v-for="link in links" :key="link.to.href">
+          <li v-for="(link, index) in links" :key="index">
             <Link v-bind="link.to" variant="standalone" :underline="false" class="font-normal">{{
               link.label
             }}</Link>

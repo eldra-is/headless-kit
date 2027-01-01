@@ -70,6 +70,12 @@ describe('what a new site starts with', () => {
     expect(words).not.toMatch(/n[óo]nfell|öræfi|höfn|hornafj/i);
   });
 
+  it('states no hour, price, size or telephone number, which nobody has written yet', () => {
+    expect(seeded.flatMap(({ data }) => stringsOf(data)).filter((text) => /\d/.test(text))).toEqual(
+      []
+    );
+  });
+
   it('has no picture of its own', () => {
     expect(JSON.stringify(seeded)).not.toMatch(/\.webp|assetId/);
   });

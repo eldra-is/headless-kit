@@ -1,16 +1,30 @@
+/** A room the hotel has yet to describe. */
+const NEW_ROOM = {
+  text: 'One or two sentences about the room and the view from it.',
+  guests: 'how many guests',
+  size: 'how big',
+  bed: 'which bed',
+  viewLabel: undefined,
+  price: undefined,
+  priceNote: undefined,
+  facts: [],
+};
+
 /**
  * What a new site says where the sample pages speak as one hotel, by page (`home`, a slug, or `site`
- * for the header and footer) and block. Everything else of a sample page is seeded as it is.
+ * for the header and footer) and block. An hour, a price, a telephone number and what a stay includes
+ * are left empty: nobody has written them yet. Everything else of a sample page is seeded as it is.
  */
 export const NEW_SITE: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, unknown>>>>>
 > = {
   site: {
-    navigation: { brandText: 'Your name' },
+    navigation: { brandText: 'Your name', phone: undefined },
     footer: {
       brandText: 'Name of the hotel',
       address: 'Street, postcode and town',
-      email: 'email@hotel.example',
+      phone: undefined,
+      email: undefined,
     },
   },
   home: {
@@ -18,6 +32,7 @@ export const NEW_SITE: Readonly<
       heading: 'Name of the hotel',
       text: 'One sentence about the place, for example where the house is and how many rooms it has.',
     },
+    'stay-facts': { items: undefined },
     'food-teaser': {
       heading: 'Dinner',
       text: 'One sentence about the food and where it comes from.',
@@ -25,13 +40,17 @@ export const NEW_SITE: Readonly<
   },
   herbergi: {
     'page-intro': { text: 'One sentence about the rooms, for example how many they are.' },
+    checklist: {
+      items: ['The first thing', 'The second thing', 'The third thing'],
+    },
   },
-  'litid-herbergi': { room: { text: 'One or two sentences about the room and the view from it.' } },
-  'stort-herbergi': { room: { text: 'One or two sentences about the room and the view from it.' } },
-  svita: { room: { text: 'One or two sentences about the room and the view from it.' } },
+  'litid-herbergi': { room: NEW_ROOM },
+  'stort-herbergi': { room: NEW_ROOM },
+  svita: { room: NEW_ROOM },
   matur: {
     opening: { text: 'One sentence about the food and who is welcome.' },
     menu: {
+      hours: undefined,
       items: [
         { course: 'Starters', name: 'The first starter', text: 'what is in it' },
         { course: 'Starters', name: 'The second starter', text: 'what is in it' },
@@ -40,7 +59,7 @@ export const NEW_SITE: Readonly<
         { course: 'Desserts', name: 'The first dessert', text: 'what is in it' },
       ],
     },
-    'picture-panel': { text: 'One sentence about breakfast.' },
+    'picture-panel': { strong: undefined, text: 'One sentence about breakfast.' },
   },
   nagrennid: {
     'page-intro': { text: 'Places we recommend to our guests.' },
@@ -52,8 +71,10 @@ export const NEW_SITE: Readonly<
   },
   'hafa-samband': {
     opening: { text: 'Street, postcode and town. When reception is open.' },
+    'stay-facts': { items: undefined },
     'find-us': {
-      email: 'email@hotel.example',
+      phone: undefined,
+      email: undefined,
       mapHref: undefined,
       routes: ['By car', 'By air', 'By bus'].map((name) => ({
         name,
@@ -90,67 +111,33 @@ export const ICELANDIC: Readonly<Record<string, string>> = {
   'One sentence about the food and where it comes from.':
     'Ein setning um matinn og hvaðan hann kemur.',
   'See the menu': 'Skoða matseðilinn',
-  'Check-in': 'Innritun',
-  '15:00 - 22:00': '15:00 - 22:00',
-  'Check-out': 'Brottför',
-  'by 11:00': 'til 11:00',
-  'Breakfast, included': 'Morgunmatur, innifalinn',
-  '7:30 - 10:00': '7:30 - 10:00',
-  'Hot tub': 'Heiti potturinn',
-  '7:00 - 23:00': '7:00 - 23:00',
 
   'One sentence about the rooms, for example how many they are.':
     'Ein setning um herbergin, til dæmis hvað þau eru mörg.',
   'In every room': 'Í öllum herbergjum',
-  'Private bathroom with shower': 'Sérbaðherbergi með sturtu',
-  'Duvets and wool blankets': 'Sængur og ullarteppi',
-  'Coffee and tea': 'Kaffi og te',
-  'Hairdryer and towels': 'Hárþurrka og handklæði',
-  'Wi-Fi': 'Þráðlaust net',
-  'Use of the hot tub': 'Aðgangur að heita pottinum',
+  'The first thing': 'Það fyrsta',
+  'The second thing': 'Annað',
+  'The third thing': 'Það þriðja',
 
   'Small room': 'Lítið herbergi',
   'Large room': 'Stórt herbergi',
   Suite: 'Svíta',
   'One or two sentences about the room and the view from it.':
     'Ein eða tvær setningar um herbergið og útsýnið úr því.',
-  'Sleeps 1': 'Fyrir 1',
-  'Sleeps 2': 'Fyrir 2',
-  'Sleeps 4': 'Fyrir 4',
-  '12 m²': '12 m²',
-  '26 m²': '26 m²',
-  '42 m²': '42 m²',
-  'Single bed': 'Einbreitt rúm',
-  'Double bed': 'Hjónarúm',
-  'Double bed and sofa bed': 'Hjónarúm og svefnsófi',
-  'Faces the glacier': 'Snýr að jöklinum',
-  'Faces the mountain': 'Snýr að fjallinu',
-  'Faces the sea': 'Snýr að sjónum',
-  'ISK 19,900': '19.900 kr.',
-  'ISK 34,900': '34.900 kr.',
-  'ISK 52,900': '52.900 kr.',
-  'Breakfast included': 'Morgunmatur innifalinn',
-  Guests: 'Gestir',
-  '1': '1',
-  '2': '2',
-  '4': '4',
-  Size: 'Stærð',
-  Bed: 'Rúm',
-  Floor: 'Hæð',
-  Downstairs: 'Neðri hæð',
-  Upstairs: 'Efri hæð',
+  'how many guests': 'hversu margir gestir',
+  'how big': 'hversu stórt',
+  'which bed': 'hvers konar rúm',
   'The other rooms': 'Hin herbergin',
 
   'One sentence about the food and who is welcome.':
     'Ein setning um matinn og hverjir eru velkomnir.',
-  '18:00 - 21:00': '18:00 - 21:00',
   Starters: 'Forréttir',
   'Main courses': 'Aðalréttir',
   Desserts: 'Eftirréttir',
   'The first starter': 'Fyrsti forrétturinn',
-  'The second starter': 'Annar forrétturinn',
+  'The second starter': 'Seinni forrétturinn',
   'The first main course': 'Fyrsti aðalrétturinn',
-  'The second main course': 'Annar aðalrétturinn',
+  'The second main course': 'Seinni aðalrétturinn',
   'The first dessert': 'Fyrsti eftirrétturinn',
   'what is in it': 'hvað er í honum',
   'Tell us about allergies when you order.': 'Láttu okkur vita af ofnæmi þegar þú pantar.',
@@ -158,10 +145,10 @@ export const ICELANDIC: Readonly<Record<string, string>> = {
   'One sentence about breakfast.': 'Ein setning um morgunmatinn.',
 
   'Places we recommend to our guests.': 'Staðir sem við mælum með við gestina okkar.',
-  'The first place': 'Fyrsti staðurinn',
-  'The second place': 'Annar staðurinn',
-  'The third place': 'Þriðji staðurinn',
-  'The fourth place': 'Fjórði staðurinn',
+  'The first place': 'Fyrsti staður',
+  'The second place': 'Annar staður',
+  'The third place': 'Þriðji staður',
+  'The fourth place': 'Fjórði staður',
   'how far': 'hversu langt',
   'One sentence about the place.': 'Ein setning um staðinn.',
 

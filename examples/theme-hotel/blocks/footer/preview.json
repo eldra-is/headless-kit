@@ -10,5 +10,9 @@
       "url": "/personuvernd",
       "label": "Privacy"
     }
-  ]
+  ],
+  "brandText": "Hótel Nónfell",
+  "address": "Nónfelli, 785 Öræfi",
+  "phone": "000 0000",
+  "email": "hallo@nonfell.example"
 }

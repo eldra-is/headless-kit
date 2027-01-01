@@ -18,8 +18,12 @@ const editing = useEditing();
 
 const rooms = useRooms();
 const linkLabel = computed(() => authorText(data.value.linkLabel) || t('room.open'));
-const facts = ({ guests, size, bed, viewLabel }: Room['data']): string[] =>
-  [guests, size, bed, viewLabel].map(authorText);
+/** What at least one room says stands on the same line of each of them. */
+const FACTS = ['guests', 'size', 'bed', 'viewLabel'] as const;
+const said = (fact: keyof Room['data']): boolean =>
+  rooms.value.some(({ data: room }) => authorText(room[fact] as string | undefined) !== '');
+const facts = computed(() => FACTS.filter(said));
+const hasPrices = computed(() => said('price'));
 </script>
 
 <template>
@@ -56,14 +60,15 @@ const facts = ({ guests, size, bed, viewLabel }: Room['data']): string[] =>
             >
           </h2>
           <p
-            v-for="(fact, index) in facts(room.data)"
-            :key="index"
+            v-for="fact in facts"
+            :key="fact"
             class="text-muted border-border border-t py-2.75 pr-4"
-            :class="{ '@mid:block hidden': fact === '' }"
+            :class="{ '@mid:block hidden': authorText(room.data[fact]) === '' }"
           >
-            {{ fact }}
+            {{ authorText(room.data[fact]) }}
           </p>
           <div
+            v-if="hasPrices"
             class="border-border @mid:empty:block col-span-full border-t py-2.75 font-semibold empty:hidden"
           >
             <RoomPrice :price="room.data.price" />

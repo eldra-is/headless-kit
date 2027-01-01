@@ -1,6 +1,6 @@
 # Image credits
 
-15 photos, all CC0 1.0 (public domain dedication) as stated on each file's own page on Wikimedia Commons on 2027-01-01. No attribution is needed; credited anyway. Crops are made by `tools/crops.sh`.
+15 photos, all CC0 1.0 (public domain dedication) as stated on each file's own page on Wikimedia Commons on 2027-01-01. No attribution is needed; credited anyway. Cropped, resized and saved as WebP.
 
 | Files                                      | Photo                                                                                                                                                | Author                    | Original  |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |

@@ -26,25 +26,24 @@ export const starterFormSeeds = (): DeclaredFormSeed[] => [
       },
       {
         id: 'arrival',
-        type: 'text',
+        type: 'date',
         required: true,
         label: { 'en-US': 'Arrival', 'is-IS': 'Komudagur' },
-        placeholder: { 'en-US': 'e.g. 12 June', 'is-IS': 't.d. 12. júní' },
-        validation: { maxLength: 40 },
+        validation: { earliest: 'today' },
       },
       {
         id: 'departure',
-        type: 'text',
+        type: 'date',
         required: true,
         label: { 'en-US': 'Departure', 'is-IS': 'Brottfarardagur' },
-        placeholder: { 'en-US': 'e.g. 14 June', 'is-IS': 't.d. 14. júní' },
-        validation: { maxLength: 40 },
+        validation: { earliest: 'today', onOrAfter: 'arrival' },
       },
       {
         id: 'guests',
         type: 'number',
         required: true,
         label: { 'en-US': 'Number of guests', 'is-IS': 'Fjöldi gesta' },
+        validation: { min: 1 },
       },
       {
         id: 'room',
@@ -70,9 +69,9 @@ export const starterFormSeeds = (): DeclaredFormSeed[] => [
     success: {
       message: {
         'en-US':
-          'We will look at your dates and answer by email. If you do not hear from us, check your spam folder or call us.',
+          'We will look at your dates and answer by email. If you do not hear from us, check your spam folder or get in touch again.',
         'is-IS':
-          'Við skoðum dagana og svörum á netfangið þitt. Ef svarið berst ekki skaltu kíkja í ruslpóstinn eða hringja í okkur.',
+          'Við skoðum dagana og svörum á netfangið þitt. Ef svarið berst ekki skaltu kíkja í ruslpóstinn eða hafa aftur samband.',
       },
     },
   },

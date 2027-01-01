@@ -30,20 +30,20 @@ const wideSizes = useWideSizes();
     <Container width="wide" class="food part">
       <div class="food-photos @mid:grid-cols-3 grid grid-cols-1 gap-2">
         <UiImageSlot
-          :picture="data.smallPicture"
-          empty="plate"
-          sizes="(min-width: 43.8125rem) 33vw, 100vw"
-          class="food-small @mid:order-none @mid:aspect-auto @mid:h-[420px] @big:h-[540px] order-2 aspect-3/2"
-          :entry-id="entryId"
-          field-path="smallPicture"
-        />
-        <UiImageSlot
           :picture="data.largePicture"
           empty="plate"
           :sizes="wideSizes"
           class="food-large @mid:col-span-2 @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2"
           :entry-id="entryId"
           field-path="largePicture"
+        />
+        <UiImageSlot
+          :picture="data.smallPicture"
+          empty="plate"
+          sizes="(min-width: 43.8125rem) 33vw, 100vw"
+          class="food-small @mid:aspect-auto @mid:h-[420px] @big:h-[540px] aspect-3/2"
+          :entry-id="entryId"
+          field-path="smallPicture"
         />
       </div>
       <div class="food-words @mid:mt-8 @mid:grid @mid:grid-cols-3 @mid:items-start mt-5 gap-2">

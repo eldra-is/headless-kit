@@ -7,7 +7,7 @@ import PanelRow from '../../app/components/PanelRow.vue';
 import UiImageSlot from '../../app/components/UiImageSlot.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useEditing } from '../../app/composables/useEditing';
-import { anchorOf } from '../../app/utils/anchor';
+import { anchorsOf } from '../../app/utils/anchor';
 import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'places'> }>();
@@ -15,22 +15,20 @@ const { data, entryId } = useBlockData(props, 'places');
 const { t } = useI18n();
 const editing = useEditing();
 
-const places = computed(() =>
-  (data.value.items ?? []).flatMap((item, index) =>
-    authorText(item.name) === ''
-      ? []
-      : [
-          {
-            index,
-            anchor: anchorOf(item.name),
-            name: authorText(item.name),
-            distance: authorText(item.distance),
-            text: authorText(item.text),
-            picture: item.picture,
-          },
-        ]
-  )
-);
+const places = computed(() => {
+  const named = (data.value.items ?? []).flatMap((item, index) =>
+    authorText(item.name) === '' ? [] : [{ item, index }]
+  );
+  const anchors = anchorsOf(named.map(({ item }) => item.name));
+  return named.map(({ item, index }, at) => ({
+    index,
+    anchor: anchors[at]!,
+    name: authorText(item.name),
+    distance: authorText(item.distance),
+    text: authorText(item.text),
+    picture: item.picture,
+  }));
+});
 type Place = (typeof places.value)[number];
 const rows = computed(() => {
   const found: Place[][] = [];

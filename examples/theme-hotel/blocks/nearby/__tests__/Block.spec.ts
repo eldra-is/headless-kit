@@ -20,6 +20,15 @@ describe('nearby', () => {
     ]);
   });
 
+  it('links to each of two places of one name', () => {
+    const twins = ['Fossinn', 'Fossinn'].map((name) => ({ name }));
+    wrapper = mountHotel(Block, mock, { pages: [pageWith('around', 'places', { items: twins })] });
+    expect(wrapper.findAll('li a').map((a) => a.attributes('href'))).toEqual([
+      '/around#fossinn',
+      '/around#fossinn-2',
+    ]);
+  });
+
   it('shows the first place’s picture until it has its own', () => {
     const picture = (url: string) => ({ type: 'image', url, altText: '' });
     const pages = [

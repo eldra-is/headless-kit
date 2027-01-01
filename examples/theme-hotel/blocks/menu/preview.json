@@ -3,5 +3,50 @@
     "assetId": "demo-dish",
     "url": "/images/dish.webp",
     "altText": "Baked root vegetables on a white plate"
-  }
+  },
+  "hours": "18:00 - 21:00",
+  "items": [
+    {
+      "course": "Starters",
+      "name": "Smoked char",
+      "text": "rye bread and horseradish",
+      "price": "ISK 2,900"
+    },
+    {
+      "course": "Starters",
+      "name": "Langoustine soup",
+      "text": "cream and tarragon",
+      "price": "ISK 3,400"
+    },
+    {
+      "course": "Main courses",
+      "name": "Cod from Höfn",
+      "text": "butter, potatoes and dulse",
+      "price": "ISK 5,900"
+    },
+    {
+      "course": "Main courses",
+      "name": "Lamb from a nearby farm",
+      "text": "blueberry sauce and swede",
+      "price": "ISK 7,900"
+    },
+    {
+      "course": "Main courses",
+      "name": "Baked root vegetables",
+      "text": "barley and garden herbs",
+      "price": "ISK 4,600"
+    },
+    {
+      "course": "Desserts",
+      "name": "Skyr cake",
+      "text": "bilberries",
+      "price": "ISK 2,400"
+    },
+    {
+      "course": "Desserts",
+      "name": "Rhubarb and oat tart",
+      "text": "whipped cream",
+      "price": "ISK 1,900"
+    }
+  ]
 }
