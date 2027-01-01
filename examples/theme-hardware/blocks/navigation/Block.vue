@@ -147,7 +147,7 @@ const WORD = 'sr-only mid:not-sr-only';
       width="wide"
       as="nav"
       :aria-label="t('header.primary')"
-      class="mid:gap-x-7 mid:pb-5 flex flex-wrap items-center gap-x-4 pt-3 pb-4"
+      class="mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
     >
       <span ref="menuButton">
         <Button

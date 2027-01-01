@@ -9,6 +9,7 @@ import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
 import PegPicture from '../../../app/components/PegPicture.vue';
 import { DRAWER_LOOK } from '../../../app/drawerLook';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
+import { languageName } from '../../../app/utils/languageName';
 import type { MenuDepartment } from './departments';
 
 const props = defineProps<{ departments: MenuDepartment[]; more: ThemeLink[]; account: boolean }>();
@@ -118,7 +119,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
           </li>
           <li v-for="tag in otherLocales" :key="tag">
             <Link :href="locales.switchPath(tag)" :lang="tag" :hreflang="tag" :class="LINE">{{
-              locales.name(tag)
+              languageName(locales.name(tag), tag)
             }}</Link>
           </li>
         </ul>

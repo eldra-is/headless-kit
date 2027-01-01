@@ -180,6 +180,22 @@
 
 /* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
 @layer components {
+  /* A short page has its footer at the foot of the window. */
+  #__nuxt {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+  #main,
+  #main > [data-eldra-layout-container] {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  [data-eldra-schema='footer'] {
+    margin-top: auto;
+  }
+
   /* The space between two blocks is under the first of them; a block of a page's title starts close to
      the header. The package halves the space only between siblings, and every block has a wrapper. */
   [data-section-bg='none'] {

@@ -10,7 +10,9 @@ import { iconComponent } from '../composables/iconComponent';
 import { useProductCardCurrencies } from '../storefront/productCardLook';
 import type { ProductCardEntry } from '../storefront/toProductCard';
 import EldraIcon from './EldraIcon.vue';
+import { TOOL_SHAPES, type ToolShapeName } from '../toolShapes';
 import EldraRouterLink from './EldraRouterLink.vue';
+import ToolShape from './ToolShape.vue';
 
 const MAX_FACTS = 3;
 
@@ -42,6 +44,14 @@ const product = computed(() => {
   };
 });
 
+// A product without a photo is one missing from the wall; the same one each time.
+const SHAPES = Object.keys(TOOL_SHAPES) as ToolShapeName[];
+const outline = computed(() =>
+  product.value.featuredImage === null
+    ? SHAPES[props.entry.item.handle.length % SHAPES.length]
+    : null
+);
+
 const ROUND =
   'absolute -bottom-0.5 left-1 z-10 mid:right-1 mid:bottom-1 mid:left-auto inline-flex size-11 mid:size-12 ' +
   'items-center justify-center rounded-full';
@@ -68,10 +78,17 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
 
 <template>
   <div class="relative h-full">
+    <span
+      v-if="outline"
+      class="pegboard absolute inset-x-0 top-0 flex aspect-square items-center justify-center rounded-lg p-[14%]"
+    >
+      <ToolShape :name="outline" class="size-full" />
+    </span>
     <ProductCard
       :product="product"
       ratio="1x1"
-      class="h-full min-w-0"
+      class="relative h-full min-w-0"
+      :class="outline && 'on-wall'"
       :classes="CLASSES"
       show-vendor
       vendor-placement="below"
@@ -103,3 +120,12 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
     </Link>
   </div>
 </template>
+
+<style scoped>
+.on-wall :deep([data-part='frame']) {
+  background: none;
+}
+.on-wall :deep([data-part='placeholder']) {
+  visibility: hidden;
+}
+</style>

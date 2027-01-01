@@ -45,4 +45,9 @@ describe('the wall', () => {
     expect(wall.findAll('li svg')).toHaveLength(7);
     expect(wall.get('h1').text()).not.toBe('');
   });
+
+  it('sizes its words by the longest one, so that none is broken in two', async () => {
+    const wall = await mountWall({ ...mock, heading: 'Everything in its place' });
+    expect(wall.get('h1').attributes('style')).toContain('--letters: 10');
+  });
 });

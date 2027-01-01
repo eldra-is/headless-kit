@@ -12,6 +12,7 @@ import { authorText } from '../../app/utils/authorText';
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 6;
+import { languageName } from '../../app/utils/languageName';
 
 const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
 const { data } = useBlockData(props, 'footer');
@@ -91,7 +92,7 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
             :lang="tag"
             :hreflang="tag"
             :class="SMALL"
-            >{{ locales.name(tag) }}</Link
+            >{{ languageName(locales.name(tag), tag) }}</Link
           >
         </div>
       </div>

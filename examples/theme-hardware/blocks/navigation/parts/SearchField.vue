@@ -83,7 +83,7 @@ function submit(): void {
 const CLASSES: Partial<Record<SearchBarPart, string>> = {
   leadingIcon: 'hidden',
   field:
-    'h-13 bg-surface border-border-strong ps-6 pe-26 text-[1.0625rem] font-body placeholder:text-muted',
+    'h-13 bg-surface border-border-strong ps-6 pe-26 placeholder-shown:pe-16 text-[1.0625rem] font-body placeholder:text-muted',
   clearButton: 'end-14 size-9',
   busy: 'end-15',
   panel:

@@ -67,6 +67,16 @@ const mode = computed(() => {
   return items.value.every(({ picture }) => picture) ? 'free' : 'cards';
 });
 
+/** The sign's words are as large as its longest one lets them be, so that none is broken in two. */
+const heading = computed(() => data.value.heading || t('wall.heading'));
+const letters = computed(() =>
+  Math.max(
+    ...authorText(heading.value)
+      .split(/\s+/)
+      .map(({ length }) => length)
+  )
+);
+
 const arrangement = computed(() =>
   arrange((mode.value === 'free' ? items.value : SHAPES).map(({ long }) => long))
 );
@@ -95,12 +105,15 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
         <div
           class="bg-signal text-signal-contrast mid:px-8 mid:pt-9 mid:pb-8 flex flex-col items-start justify-between gap-8 rounded-lg px-6 pt-7 pb-6"
         >
-          <h1
-            :id="headingId"
-            class="wide:text-[5.5rem] tiny:text-[2.75rem] max-w-full text-[4rem] leading-[0.94] font-extrabold tracking-[-0.02em] break-words"
-          >
-            {{ data.heading || t('wall.heading') }}
-          </h1>
+          <div class="[container-type:inline-size] w-full">
+            <h1
+              :id="headingId"
+              :style="{ '--letters': letters }"
+              class="sign wide:[--sign:5.5rem] tiny:[--sign:2.75rem] leading-[0.94] font-extrabold tracking-[-0.02em] break-words [--sign:4rem]"
+            >
+              {{ heading }}
+            </h1>
+          </div>
           <Button
             v-if="button"
             variant="primary"
@@ -185,6 +198,10 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
 <style scoped>
 @reference '../../app/assets/main.css';
 
+.sign {
+  /* In a long word a letter is half as wide as it is tall. */
+  font-size: clamp(2rem, 100cqi / (var(--letters) * 0.5), var(--sign));
+}
 .board {
   @apply pegboard rounded-lg;
   --peg-step: 24px;
