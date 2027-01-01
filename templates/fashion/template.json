@@ -22,5 +22,15 @@
   "notes": {
     "is-IS": "Rólegt útlit bættist við.",
     "en-US": "A calm look was added."
-  }
+  },
+  "looks": [
+    {
+      "id": "bold",
+      "picture": "picture-bold.webp"
+    },
+    {
+      "id": "calm",
+      "picture": "picture-calm.webp"
+    }
+  ]
 }
