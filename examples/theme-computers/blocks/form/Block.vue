@@ -220,7 +220,8 @@ const fieldsClass = computed(() =>
 
 const isSplitCentered = computed(() => variant.value === 'inline');
 const outerClass = computed(() =>
-  isSplitCentered.value ? 'mx-auto max-w-[36rem] text-center'
+  isSplitCentered.value
+    ? 'mx-auto max-w-[36rem] text-center'
     : 'wide:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] wide:gap-14 mid:gap-10 grid items-start gap-5'
 );
 const copyClass = 'grid gap-3';
@@ -394,11 +395,7 @@ const successTitle = computed(
     <Container width="wide">
       <div :class="outerClass">
         <div :class="copyClass">
-          <h2
-            v-if="heading"
-            :id="headingId"
-            class="text-h2"
-          >
+          <h2 v-if="heading" :id="headingId" class="text-h2">
             {{ heading }}
           </h2>
           <EditorPlaceholder

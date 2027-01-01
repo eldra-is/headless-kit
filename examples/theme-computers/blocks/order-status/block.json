@@ -12,9 +12,7 @@
       "type": "select",
       "helpText": "Reserved. The state comes from the order, not from a field.",
       "metadata": {
-        "options": [
-          "default"
-        ]
+        "options": ["default"]
       }
     },
     {
@@ -147,13 +145,7 @@
                 "name": "Icon",
                 "type": "select",
                 "metadata": {
-                  "options": [
-                    "mail",
-                    "arrow-back-up",
-                    "info-circle",
-                    "phone",
-                    "truck"
-                  ]
+                  "options": ["mail", "arrow-back-up", "info-circle", "phone", "truck"]
                 }
               }
             ]

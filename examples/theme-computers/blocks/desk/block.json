@@ -38,10 +38,7 @@
                 },
                 "helpText": "A product of the shop.",
                 "metadata": {
-                  "kinds": [
-                    "product",
-                    "url"
-                  ]
+                  "kinds": ["product", "url"]
                 },
                 "localized": true
               },
@@ -62,7 +59,7 @@
                 "validators": {
                   "maxLength": 64
                 },
-                "helpText": "The product number of the version that lies on the desk. Empty: the first one that can be bought.",
+                "helpText": "The product number of the version that lies on the desk. Needed when the product has several versions: the desk never picks one by itself.",
                 "allowPrices": false
               },
               {
@@ -118,14 +115,7 @@
       "name": "Where the button leads while there are no products",
       "type": "link",
       "metadata": {
-        "kinds": [
-          "product",
-          "collection",
-          "category",
-          "page",
-          "entry",
-          "url"
-        ]
+        "kinds": ["product", "collection", "category", "page", "entry", "url"]
       },
       "localized": true
     },

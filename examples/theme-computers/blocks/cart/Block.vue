@@ -106,8 +106,11 @@ watch(isEmpty, async (empty) => {
         <AddedWhilePaying />
         <NotSoldNotice v-if="cart.notSold.value.length > 0" />
       </div>
-      <div v-if="isEmpty && !cart.loadFailed.value" class="grid justify-items-start gap-[22px] py-2">
-        <p class="mid:text-xl text-lg">{{ data.emptyText || t('cart.empty') }}</p>
+      <div
+        v-if="isEmpty && !cart.loadFailed.value"
+        class="grid justify-items-start gap-[22px] py-2"
+      >
+        <p class="mid:text-xl text-lg">{{ authorText(data.emptyText) || t('cart.empty') }}</p>
         <Button
           variant="primary"
           :href="CATALOGUE_PATH"
@@ -147,7 +150,7 @@ watch(isEmpty, async (empty) => {
         tabindex="-1"
         class="outline-none"
       >
-        <NothingHere :text="data.emptyText || t('cart.empty')">
+        <NothingHere :text="authorText(data.emptyText) || t('cart.empty')">
           <Button
             variant="primary"
             :href="CATALOGUE_PATH"

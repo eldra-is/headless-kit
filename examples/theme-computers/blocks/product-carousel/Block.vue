@@ -59,8 +59,7 @@ const tiles = useProductTiles(
 
 const heading = computed(
   () =>
-    data.value.heading ||
-    (isRelated.value ? t('product.related') : (info.data.value?.title ?? ''))
+    data.value.heading || (isRelated.value ? t('product.related') : (info.data.value?.title ?? ''))
 );
 /** Beside a product the link leads to its category, which has a name of its own in every language. */
 const more = computed(() => {
@@ -76,8 +75,6 @@ const MORE = 'link-strong min-h-9 items-center';
 <template>
   <Section
     v-if="tiles.length > 0 && heading"
-    as="section"
-    :labelled-by="headingId"
     :background="isBand ? 'surface' : 'none'"
     :spacing="isBand ? 'none' : 'md'"
     :class="isBand && 'mid:-mb-4 mid:py-18 -mb-2 py-12'"

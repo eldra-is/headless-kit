@@ -207,7 +207,7 @@ export function nestCategoryTerms(terms: readonly CatalogFacetTerm[]): FilterFac
   if (!terms.some((term) => term.parentId !== undefined)) return terms.map(flatTermValue);
   const byId = new Map(terms.map((term) => [term.id, term] as const));
 
-    const topOf = (term: CatalogFacetTerm): CatalogFacetTerm => {
+  const topOf = (term: CatalogFacetTerm): CatalogFacetTerm => {
     let top = term;
     const seen = new Set<string>([term.id]);
     for (let depth = 0; depth < MAX_CATEGORY_DEPTH; depth += 1) {
@@ -301,19 +301,19 @@ export function facetTypeFor(
 
 export interface FacetBuildOptions {
   facets: CatalogFacets | undefined;
-    selection: FilterSelection;
+  selection: FilterSelection;
   availability: AvailabilityLabels;
   categoryScopeSlug: string | null;
-    unfilterable: ReadonlySet<string>;
-    labelFor: (source: FilterSource) => string;
-    colourLayout: FilterFacetLayout;
-    sizeGuideHref?: string;
+  unfilterable: ReadonlySet<string>;
+  labelFor: (source: FilterSource) => string;
+  colourLayout: FilterFacetLayout;
+  sizeGuideHref?: string;
   price: {
     min: number;
     max: number;
     step: number;
-        slider: boolean;
-        currency: boolean;
+    slider: boolean;
+    currency: boolean;
     histogram?: number[];
   };
 }

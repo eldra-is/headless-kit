@@ -6,7 +6,9 @@ import { WISHLIST_TOAST_ID } from '../storefront/feedback';
 import { useWishlist } from './useWishlist';
 
 /** The heart on a product: whether it is saved, its name, and what a press of it does. */
-export function useHeart(product: () => { handle: string; title: string; productId?: string } | null): {
+export function useHeart(
+  product: () => { handle: string; title: string; productId?: string } | null
+): {
   saved: ComputedRef<boolean>;
   label: ComputedRef<string>;
   toggle(): void;
@@ -29,9 +31,7 @@ export function useHeart(product: () => { handle: string; title: string; product
       toast.show({
         id: WISHLIST_TOAST_ID,
         title: isSaved ? t('wishlist.saved') : t('wishlist.removed'),
-        action: isSaved
-          ? { label: t('wishlist.view'), href: locale.path('/wishlist') }
-          : undefined,
+        action: isSaved ? { label: t('wishlist.view'), href: locale.path('/wishlist') } : undefined,
       });
     },
   };

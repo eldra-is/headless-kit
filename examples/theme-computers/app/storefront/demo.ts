@@ -106,10 +106,7 @@ function buildListItem(def: DemoProductDef): StorefrontProductListItem {
     variantCount: optionsOf(def).variants?.length ?? 1,
     firstOptionValues: def.options[0]!.values.map(({ label }) => label),
     optionValues: Object.fromEntries(
-      def.options.map(({ label, values }) => [
-        optionKey(label),
-        values.map((value) => value.label),
-      ])
+      def.options.map(({ label, values }) => [optionKey(label), values.map((value) => value.label)])
     ),
     productId: def.handle,
   };

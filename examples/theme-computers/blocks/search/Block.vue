@@ -17,6 +17,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import type { FoundCategory } from '../../app/storefront/shopReads';
 import { categoryHref, safeHref, SEARCH_PATH, searchQueryHref } from '../../app/utils/links';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'search'> }>();
 const { data } = useBlockData(props, 'search');
@@ -77,7 +78,11 @@ const pages = computed(() =>
 const kinds = computed(() =>
   [
     { id: `products-${uid}`, label: t('nav.products'), count: products.value.length },
-    { id: `categories-${uid}`, label: t('searchBar.categories'), count: categories.value?.length ?? 0 },
+    {
+      id: `categories-${uid}`,
+      label: t('searchBar.categories'),
+      count: categories.value?.length ?? 0,
+    },
     { id: `pages-${uid}`, label: t('results.pages'), count: pages.value.length },
   ].filter(({ count }) => count > 0)
 );
@@ -127,10 +132,7 @@ watch(query, (word) => (text.value = word));
           :classes="{ trigger: 'h-12 rounded-full px-5 font-semibold' }"
         />
       </div>
-      <p
-        role="status"
-        :class="result.error.value !== null && answer === null ? 'mb-5' : 'sr-only'"
-      >
+      <p role="status" :class="result.error.value !== null && answer === null ? 'mb-5' : 'sr-only'">
         {{ status }}
       </p>
 
@@ -149,11 +151,13 @@ watch(query, (word) => (text.value = word));
       </nav>
 
       <template v-if="query === '' || nothing">
-        <NothingHere :text="
+        <NothingHere
+          :text="
             query === ''
               ? t('results.idleText')
-              : data.emptyText || t('results.noneText', { query })
-          ">
+              : authorText(data.emptyText) || t('results.noneText', { query })
+          "
+        >
           <Link
             v-if="nothing && suggestion"
             :href="searchQueryHref(suggestion)"
@@ -167,7 +171,7 @@ watch(query, (word) => (text.value = word));
             size="lg"
             class="w-full max-w-[560px]"
             :action="activeLocale.path(SEARCH_PATH)"
-            :label="t('searchBar.label')"
+            :label="t('results.again')"
             :placeholder="t('searchBar.placeholder')"
             :shortcut="false"
             :show-recent="false"
@@ -177,11 +181,7 @@ watch(query, (word) => (text.value = word));
       <template v-else>
         <section v-if="products.length > 0" ref="list" :id="`products-${uid}`" class="scroll-mt-4">
           <h2 class="sr-only">{{ t('nav.products') }}</h2>
-          <ProductGrid
-            :entries="products"
-            :label="t('nav.products')"
-            :heading-level="3"
-          />
+          <ProductGrid :entries="products" :label="t('nav.products')" :heading-level="3" />
         </section>
         <section
           v-if="categories?.length"

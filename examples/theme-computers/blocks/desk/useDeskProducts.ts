@@ -3,6 +3,7 @@ import { useEldraLink } from '@eldrajs/theme-vue';
 import { useShopReads } from '../../app/composables/useShopReads';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 import { productSlugOf } from '../../app/utils/productSlug';
 import { MAX_ITEMS, type DeskThing } from './desk';
 import { assignPlaces, type Place } from './places';
@@ -26,6 +27,8 @@ type DeskItem = NonNullable<EldraBlockData['desk']['items']>[number];
 /** The products of the desk as the shop has them now. One that is gone is left out. */
 export function useDeskProducts(items: () => readonly DeskItem[] | null | undefined): {
   products: ComputedRef<DeskProduct[]>;
+  /** Products of several versions where the shop has not said which one lies on the desk. */
+  unclear: ComputedRef<string[]>;
   pending: ComputedRef<boolean>;
 } {
   const { catalog } = useStorefront();
@@ -43,17 +46,24 @@ export function useDeskProducts(items: () => readonly DeskItem[] | null | undefi
     catalog.product(computed(() => wanted.value[index]?.handle ?? null))
   );
 
-  const gone = ref(new Set<string>());
-  const found = computed(() =>
+  const read = computed(() =>
     wanted.value.flatMap(({ item, handle }, index) => {
       const product = results[index]!.data.value;
       if (handle === null || product === null || product.handle !== handle) return [];
-      const sku = authorText(item.sku);
       const variants = product.variants ?? [];
+      const sku = plainText(item.sku);
       const variant =
-        (sku === '' ? undefined : variants.find((one) => one.sku === sku)) ??
-        variants.find(({ id }) => id === product.variantId);
-      if ((variant ?? product.price).soldInCurrency === false) return [];
+        variants.length > 1 ? variants.find((one) => one.sku === sku && sku !== '') : variants[0];
+      return [
+        { item, handle, product, variant, isClear: variant !== undefined || variants.length === 0 },
+      ];
+    })
+  );
+  const gone = ref(new Set<string>());
+  const found = computed(() =>
+    read.value.flatMap(({ item, handle, product, variant, isClear }) => {
+      // The desk adds without asking, so it never guesses which version is meant.
+      if (!isClear || (variant ?? product.price).soldInCurrency === false) return [];
       const variantId = variant?.id ?? product.variantId;
       const cutOut = item.picture?.url;
       return [
@@ -103,6 +113,9 @@ export function useDeskProducts(items: () => readonly DeskItem[] | null | undefi
 
   return {
     products,
+    unclear: computed(() =>
+      read.value.filter(({ isClear }) => !isClear).map(({ product }) => product.title)
+    ),
     pending: computed(() =>
       results.some(({ pending }, index) => wanted.value[index]?.handle != null && pending.value)
     ),

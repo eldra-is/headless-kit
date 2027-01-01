@@ -15,11 +15,7 @@
       },
       "helpText": "product and category show the categories above it.",
       "metadata": {
-        "options": [
-          "page",
-          "product",
-          "category"
-        ]
+        "options": ["page", "product", "category"]
       }
     },
     {

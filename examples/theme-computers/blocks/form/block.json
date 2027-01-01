@@ -12,10 +12,7 @@
       "type": "select",
       "helpText": "default stacks the fields. inline puts a single field and the button on one row, for a sign-up.",
       "metadata": {
-        "options": [
-          "default",
-          "inline"
-        ]
+        "options": ["default", "inline"]
       },
       "validators": {
         "required": true
@@ -60,13 +57,7 @@
       "localized": true,
       "helpText": "One line with a privacy link, shown under the button. Inline links only.",
       "metadata": {
-        "toolbar": [
-          "bold",
-          "italic",
-          "link",
-          "undo",
-          "redo"
-        ]
+        "toolbar": ["bold", "italic", "link", "undo", "redo"]
       }
     },
     {
@@ -82,13 +73,7 @@
       "type": "select",
       "helpText": "Defaults to \"none\" when unset.",
       "metadata": {
-        "options": [
-          "none",
-          "surface",
-          "surface-strong",
-          "primary",
-          "accent"
-        ]
+        "options": ["none", "surface", "surface-strong", "primary", "accent"]
       }
     }
   ]

@@ -26,10 +26,7 @@
       },
       "helpText": "short: one panel for the front page. full: a panel for each shop, with every day, the telephone and a map.",
       "metadata": {
-        "options": [
-          "short",
-          "full"
-        ]
+        "options": ["short", "full"]
       }
     },
     {

@@ -1,7 +1,5 @@
 const folded = (text: string): string =>
-  [...text]
-    .map((letter) => letter.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase())
-    .join('');
+  [...text].map((letter) => letter.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()).join('');
 
 /** A name split around the part a visitor typed; `null` when it is not in the name. */
 export function highlight(

@@ -23,7 +23,10 @@ const canBeBought = (things: readonly DeskThing[], handle: string): boolean =>
   things.some((thing) => thing.handle === handle && !thing.soldOut);
 
 /** The desk as the shop set it up, or as this visitor left it. */
-export function openingState(things: readonly DeskThing[], kept: string[] | null = null): DeskState {
+export function openingState(
+  things: readonly DeskThing[],
+  kept: string[] | null = null
+): DeskState {
   const asSetUp = things
     .filter(({ onDesk }, index) => onDesk ?? index < ON_AT_START)
     .map(({ handle }) => handle);
@@ -34,11 +37,7 @@ export function openingState(things: readonly DeskThing[], kept: string[] | null
 }
 
 /** A press of one thing. Nothing changes while the cart is being filled, nor for what is sold out. */
-export function toggled(
-  state: DeskState,
-  things: readonly DeskThing[],
-  handle: string
-): DeskState {
+export function toggled(state: DeskState, things: readonly DeskThing[], handle: string): DeskState {
   if (state.status === 'adding' || !canBeBought(things, handle)) return state;
   const chosen = state.chosen.includes(handle)
     ? state.chosen.filter((one) => one !== handle)
@@ -51,9 +50,7 @@ export interface DeskTotal {
   amount: number;
 }
 export function totalOf(state: DeskState, things: readonly DeskThing[]): DeskTotal {
-  const chosen = things.filter(
-    ({ handle, soldOut }) => !soldOut && state.chosen.includes(handle)
-  );
+  const chosen = things.filter(({ handle, soldOut }) => !soldOut && state.chosen.includes(handle));
   // Whole hundredths, so that 0.1 and 0.2 are 0.3.
   const hundredths = chosen.reduce((sum, { price }) => sum + Math.round(price * 100), 0);
   return { count: chosen.length, amount: hundredths / 100 };

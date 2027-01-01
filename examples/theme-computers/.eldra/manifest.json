@@ -833,7 +833,7 @@
                     "validators": {
                       "maxLength": 64
                     },
-                    "helpText": "The product number of the version that lies on the desk. Empty: the first one that can be bought.",
+                    "helpText": "The product number of the version that lies on the desk. Needed when the product has several versions: the desk never picks one by itself.",
                     "allowPrices": false
                   },
                   {
@@ -2909,7 +2909,7 @@
         {
           "type": "page-top",
           "data": {
-            "heading": "",
+            "heading": "Come by",
             "pictures": []
           }
         },
@@ -3958,6 +3958,7 @@
         "results.idle": "Search",
         "results.idleText": "What do you need?",
         "results.didYouMean": "Did you mean {suggestion}?",
+        "results.again": "Search again",
         "desk.heading": "Set up your desk",
         "desk.view": "View: {product}",
         "desk.shelf": "Choose what is on the desk",
@@ -3969,6 +3970,8 @@
         "desk.browse": "Browse products",
         "desk.hintLabel": "Put products on the desk",
         "desk.hintHelp": "Choose 3 to 8 products. Until then visitors see plain shapes and one button.",
+        "desk.versionLabel": "Choose a version",
+        "desk.versionHelp": "These have several versions: {products}. Write the product number of the one that lies on the desk. Until then the product is left out.",
         "tiles.hintLabel": "Add categories",
         "tiles.hintHelp": "Each tile needs a link. Visitors see nothing here until there is one.",
         "pictures.label": "Ideas",
@@ -4009,10 +4012,12 @@
         "compare.hintHelp": "Each visitor sees the products they chose themselves.",
         "compare.barHintLabel": "The comparison bar",
         "compare.barHintHelp": "It appears when a visitor chooses a product to compare.",
+        "compare.chooseVersion": "Choose version",
         "stock.heading": "Where is it in stock?",
         "stock.online": "Online shop",
         "stock.in": "In stock",
-        "stock.last": "Last one"
+        "stock.last": "Last one",
+        "breadcrumbs.home": "Home"
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -4579,6 +4584,7 @@
         "results.idle": "Leit",
         "results.idleText": "Hvað vantar þig?",
         "results.didYouMean": "Áttirðu við {suggestion}?",
+        "results.again": "Leita aftur",
         "desk.heading": "Raðaðu á borðið",
         "desk.view": "Skoða: {product}",
         "desk.shelf": "Veldu það sem er á borðinu",
@@ -4590,6 +4596,8 @@
         "desk.browse": "Skoða vörur",
         "desk.hintLabel": "Settu vörur á borðið",
         "desk.hintHelp": "Veldu 3 til 8 vörur. Þangað til sjá gestir einföld form og einn hnapp.",
+        "desk.versionLabel": "Veldu útgáfu",
+        "desk.versionHelp": "Þessar vörur eru til í fleiri en einni útgáfu: {products}. Skrifaðu vörunúmer þeirrar sem á að vera á borðinu. Þangað til sést varan ekki þar.",
         "tiles.hintLabel": "Bættu við flokkum",
         "tiles.hintHelp": "Hver reitur þarf tengil. Gestir sjá ekkert hér fyrr en hann er kominn.",
         "pictures.label": "Hugmyndir",
@@ -4630,10 +4638,12 @@
         "compare.hintHelp": "Hver gestur sér þær vörur sem hann valdi sjálfur.",
         "compare.barHintLabel": "Samanburðarstikan",
         "compare.barHintHelp": "Hún birtist þegar gestur velur vöru til að bera saman.",
+        "compare.chooseVersion": "Velja útgáfu",
         "stock.heading": "Hvar er varan til?",
         "stock.online": "Vefverslun",
         "stock.in": "Til á lager",
-        "stock.last": "Síðasta eintakið"
+        "stock.last": "Síðasta eintakið",
+        "breadcrumbs.home": "Forsíða"
       }
     }
   },

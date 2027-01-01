@@ -23,7 +23,8 @@
   font-weight: 400 900;
   font-display: swap;
   src: url('./fonts/gabarito-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -38,7 +39,8 @@
   font-weight: 100 900;
   font-display: swap;
   src: url('./fonts/onest-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -49,11 +51,7 @@
 
 /* A lighter piece of the blue, for what lies on it. */
 @theme {
-  --color-primary-soft: color-mix(
-    in srgb,
-    var(--color-primary) 82%,
-    var(--color-primary-contrast)
-  );
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 82%, var(--color-primary-contrast));
 }
 
 /* The large heading on blue. */

@@ -37,12 +37,15 @@ export function useCompared(): {
   );
 
   const stock = ref<VariantStock[]>([]);
-  const found = computed(() =>
-    handles.value.flatMap((handle, index) => {
-      const product = results[index]!.data.value;
-      return product?.handle === handle ? [product] : [];
-    })
-  );
+  // What has been read stays read, so taking one away leaves the others where they are.
+  const known = ref(new Map<string, StorefrontProduct>());
+  for (const { data } of results) {
+    watch(data, (product) => product && known.value.set(product.handle, product), {
+      immediate: true,
+      flush: 'sync',
+    });
+  }
+  const found = computed(() => handles.value.flatMap((handle) => known.value.get(handle) ?? []));
   const ids = computed(() => found.value.map(({ variantId }) => variantId).join(' '));
   const category = ref<FoundCategory | null>(null);
   onMounted(() =>
@@ -75,7 +78,9 @@ export function useCompared(): {
         !mounted.value ||
         results.some(
           ({ pending, loading }, index) =>
-            handles.value[index] !== undefined && (pending.value || loading.value)
+            handles.value[index] !== undefined &&
+            !known.value.has(handles.value[index]) &&
+            (pending.value || loading.value)
         )
     ),
     category: computed(() => category.value),

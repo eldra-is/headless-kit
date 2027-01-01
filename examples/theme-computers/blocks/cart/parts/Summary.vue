@@ -72,7 +72,9 @@ const ROW_PRICE = { current: 'font-body text-base font-semibold text-text' };
       :submitting="applying"
       :summary="false"
       :api-errors="errors"
-      :classes="{ fields: 'grid grid-cols-[minmax(0,1fr)_auto] tiny:grid-cols-1 items-start gap-2' }"
+      :classes="{
+        fields: 'grid grid-cols-[minmax(0,1fr)_auto] tiny:grid-cols-1 items-start gap-2',
+      }"
       @submit="use"
     >
       <FieldWrapper
@@ -128,7 +130,11 @@ const ROW_PRICE = { current: 'font-body text-base font-semibold text-text' };
           : t('currency.notIncludedMany', { count: cart.notSold.value.length })
       }}
     </p>
-    <p v-if="totals" class="flex flex-wrap items-baseline justify-between gap-x-4" aria-live="polite">
+    <p
+      v-if="totals"
+      class="flex flex-wrap items-baseline justify-between gap-x-4"
+      aria-live="polite"
+    >
       <span>{{ withVat ? t('cart.withVat') : t('cart.total') }}</span>
       <Price
         :amount="money.minor(totals.total)"

@@ -19,6 +19,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { CART_ADD_TOAST_ID } from '../../app/storefront/feedback';
 import { useMoney } from '../../app/storefront/money';
 import { CATALOGUE_PATH } from '../../app/storefront/categories';
+import { authorText } from '../../app/utils/authorText';
 import {
   addInTurn,
   afterAdding,
@@ -44,7 +45,7 @@ const feedback = useStorefrontFeedback();
 const notAdded = useNotAdded();
 const { themeLink } = useThemeLinks();
 
-const { products, pending } = useDeskProducts(() => data.value.items);
+const { products, unclear, pending } = useDeskProducts(() => data.value.items);
 const isSetUp = computed(() => products.value.length >= MIN_ITEMS);
 
 const state = ref<DeskState>(openingState(products.value));
@@ -74,14 +75,12 @@ function press(handle: string): void {
 
 const isOn = (product: DeskProduct): boolean => state.value.chosen.includes(product.handle);
 const total = computed(() => totalOf(state.value, products.value));
-const totalText = computed(() =>
-  money.format(total.value.amount, products.value[0]?.currency)
-);
+const totalText = computed(() => money.format(total.value.amount, products.value[0]?.currency));
 const button = computed(() => {
   if (state.value.status === 'adding') return t('desk.adding');
   if (total.value.count === 0) return t('desk.pick');
   if (state.value.status === 'added') return t('desk.added');
-  return data.value.buttonLabel || t('desk.add');
+  return authorText(data.value.buttonLabel) || t('desk.add');
 });
 
 async function add(): Promise<void> {
@@ -107,18 +106,29 @@ onUnmounted(() => (notAdded.value = null));
 const browse = computed(
   () => themeLink(data.value.emptyLink) ?? { href: CATALOGUE_PATH, as: EldraRouterLink }
 );
-const browseLabel = computed(() => data.value.emptyLabel || t('desk.browse'));
+const browseLabel = computed(() => authorText(data.value.emptyLabel) || t('desk.browse'));
 const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
 </script>
 
 <template>
-  <Section spacing="none" as="section" :labelled-by="headingId" class="pb-[var(--eldra-section-md)]">
+  <Section
+    spacing="none"
+    as="section"
+    :labelled-by="headingId"
+    class="pb-[var(--eldra-section-md)]"
+  >
     <Container width="wide">
       <EditorPlaceholder
         v-if="editing && !isSetUp && !pending"
         class="mb-4"
         :label="t('desk.hintLabel')"
         :help="t('desk.hintHelp')"
+      />
+      <EditorPlaceholder
+        v-if="editing && unclear.length > 0"
+        class="mb-4"
+        :label="t('desk.versionLabel')"
+        :help="t('desk.versionHelp', { products: unclear.join(', ') })"
       />
       <div
         data-section="primary"
@@ -128,30 +138,13 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
           :id="headingId"
           class="text-poster wide:pt-10 wide:pl-11 mid:px-7 mid:pt-8 wide:pr-0 max-w-full px-5 pt-7 break-words"
         >
-          {{ data.heading || t('desk.heading') }}
+          {{ authorText(data.heading) || t('desk.heading') }}
         </h1>
 
         <template v-if="isSetUp">
-          <div class="surface">
-            <EldraRouterLink
-              v-for="product in products"
-              :key="product.handle"
-              :to="product.url"
-              :aria-label="t('desk.view', { product: product.label })"
-              class="thing eldra-focus"
-              :class="{ tile: !product.isCutOut, off: !isOn(product) }"
-              :style="placeStyle(product.place, product.isCutOut)"
-            >
-              <img v-if="product.picture" :src="product.picture" alt="" />
-              <span v-else class="font-heading text-text text-lg leading-[1.2] font-bold">{{
-                product.label
-              }}</span>
-            </EldraRouterLink>
-          </div>
-
           <ul
             :aria-label="t('desk.shelf')"
-            class="mid:gap-2 mid:p-5 wide:grid-cols-8 tiny:grid-cols-2 wide:col-span-2 wide:row-start-3 grid w-full grid-cols-4 gap-1.5 px-2.5 pt-3.5"
+            class="mid:gap-2 mid:p-5 wide:grid-cols-8 tiny:grid-cols-2 wide:col-span-2 wide:row-start-3 order-2 grid w-full grid-cols-4 gap-1.5 px-2.5 pt-3.5"
           >
             <li v-for="product in products" :key="product.handle">
               <Button
@@ -175,7 +168,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
                   class="mid:h-[62px] mid:w-[66px] mb-1.5 h-12 w-[50px] object-contain"
                 />
                 <span
-                  class="line-clamp-2 max-w-full decoration-2 underline-offset-[3px] [overflow-wrap:anywhere] whitespace-normal"
+                  class="line-clamp-2 max-w-full [overflow-wrap:anywhere] whitespace-normal decoration-2 underline-offset-[3px]"
                   :class="!product.soldOut && 'group-hover:underline'"
                   >{{ product.label }}</span
                 >
@@ -190,7 +183,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
                 <span
                   v-if="!product.soldOut"
                   aria-hidden="true"
-                  class="mid:top-2 mid:right-2 mid:size-[22px] absolute top-[5px] right-[5px] flex size-5 items-center justify-center rounded-full p-[3px] [&_svg]:size-full [&_svg]:stroke-3 noscript:hidden"
+                  class="mid:top-2 mid:right-2 mid:size-[22px] absolute top-[5px] right-[5px] flex size-5 items-center justify-center rounded-full p-[3px] noscript:hidden [&_svg]:size-full [&_svg]:stroke-3"
                   :class="
                     isOn(product)
                       ? 'bg-primary text-primary-contrast'
@@ -203,7 +196,7 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
           </ul>
 
           <div
-            class="wide:col-start-1 wide:row-start-2 wide:block wide:self-end wide:pr-0 wide:pb-5 wide:pl-11 mid:flex mid:items-end mid:justify-between mid:px-7 mid:pb-7 px-5 pt-[18px] pb-5"
+            class="wide:col-start-1 wide:row-start-2 wide:block wide:self-end wide:pr-0 wide:pb-5 wide:pl-11 mid:flex mid:items-end mid:justify-between mid:px-7 mid:pb-7 order-3 px-5 pt-[18px] pb-5"
           >
             <p aria-live="polite" class="text-[1.0625rem] leading-[1.3] font-medium">
               {{ total.count === 0 ? t('desk.empty') : countOf(total.count)
@@ -227,6 +220,24 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
               class="mid:w-auto wide:mt-4 mt-3.5 hidden w-full px-7 font-bold noscript:inline-flex"
               >{{ browseLabel }}</Button
             >
+          </div>
+
+          <!-- Last, since what lies here comes from a press above; the styles draw it under the heading. -->
+          <div class="surface order-1">
+            <EldraRouterLink
+              v-for="product in products"
+              :key="product.handle"
+              :to="product.url"
+              :aria-label="t('desk.view', { product: product.label })"
+              class="thing eldra-focus"
+              :class="{ tile: !product.isCutOut, off: !isOn(product) }"
+              :style="placeStyle(product.place, product.isCutOut)"
+            >
+              <img v-if="product.picture" :src="product.picture" alt="" />
+              <span v-else class="font-heading text-text text-lg leading-[1.2] font-bold">{{
+                product.label
+              }}</span>
+            </EldraRouterLink>
           </div>
         </template>
 

@@ -61,7 +61,7 @@ const results = computed<SearchResults | undefined>(() => {
           href: activeLocale.path(href),
           image: product.featuredImage?.src,
           price:
-            product.price === null
+            product.price === null || product.price.soldInCurrency === false
               ? undefined
               : money.format(product.price.amount, product.price.currency),
         },

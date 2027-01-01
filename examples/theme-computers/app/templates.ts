@@ -77,7 +77,7 @@ const seeds = themeSeeds({
 /** The sample pages show the demo shop's own shops, collections and texts, which a new site does not have. */
 const NEW_SITE_DATA: Readonly<Record<string, Record<string, unknown>>> = {
   'shop-hours': { shops: NEW_SITE_SHOPS },
-  'page-top': { pictures: [] },
+  'page-top': { heading: '', pictures: [] },
   'product-carousel': NO_COLLECTION,
   'rich-text': { body: undefined },
 };

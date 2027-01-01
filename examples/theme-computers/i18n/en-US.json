@@ -633,7 +633,8 @@
     "noneText": "No product matches “{query}”. Check the spelling or try a shorter word.",
     "idle": "Search",
     "idleText": "What do you need?",
-    "didYouMean": "Did you mean {suggestion}?"
+    "didYouMean": "Did you mean {suggestion}?",
+    "again": "Search again"
   },
   "desk": {
     "heading": "Set up your desk",
@@ -646,7 +647,9 @@
     "added": "In your cart",
     "browse": "Browse products",
     "hintLabel": "Put products on the desk",
-    "hintHelp": "Choose 3 to 8 products. Until then visitors see plain shapes and one button."
+    "hintHelp": "Choose 3 to 8 products. Until then visitors see plain shapes and one button.",
+    "versionLabel": "Choose a version",
+    "versionHelp": "These have several versions: {products}. Write the product number of the one that lies on the desk. Until then the product is left out."
   },
   "tiles": {
     "hintLabel": "Add categories",
@@ -698,12 +701,16 @@
     "hintLabel": "The comparison appears here",
     "hintHelp": "Each visitor sees the products they chose themselves.",
     "barHintLabel": "The comparison bar",
-    "barHintHelp": "It appears when a visitor chooses a product to compare."
+    "barHintHelp": "It appears when a visitor chooses a product to compare.",
+    "chooseVersion": "Choose version"
   },
   "stock": {
     "heading": "Where is it in stock?",
     "online": "Online shop",
     "in": "In stock",
     "last": "Last one"
+  },
+  "breadcrumbs": {
+    "home": "Home"
   }
 }

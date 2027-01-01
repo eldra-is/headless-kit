@@ -2,14 +2,7 @@
 /** The product of the page: its pictures, then its name, its price, its versions, the button to buy it and
  *  where it can be had. */
 import { computed, onMounted, ref, watch } from 'vue';
-import {
-  Button,
-  Container,
-  EditorPlaceholder,
-  Link,
-  Price,
-  Section,
-} from '@eldrajs/ui';
+import { Button, Container, EditorPlaceholder, Link, Price, Section } from '@eldrajs/ui';
 import { FieldVariantPicker, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { currencyTextAttributes, liveSoldAttributes, liveStateAttributes } from '@eldrajs/sdk/live';
 import { renderRichTextDoc } from '@eldrajs/theme-vue';
@@ -25,7 +18,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { useMoney } from '../../app/storefront/money';
 import { describe } from '../../app/storefront/specs';
-import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 import { safeHref, searchQueryHref } from '../../app/utils/links';
 import Gallery from './parts/Gallery.vue';
 import PlacesStock from './parts/PlacesStock.vue';
@@ -40,7 +33,7 @@ const { catalog, commerce, currency, history, route } = useStorefront();
 const uid = useUiId();
 const titleId = `product-${uid}`;
 
-const handle = computed(() => authorText(data.value.productHandle) || route.productHandle);
+const handle = computed(() => plainText(data.value.productHandle) || route.productHandle);
 const result = catalog.product(handle);
 const product = computed(() => result.data.value);
 const status = computed(() => {
@@ -166,12 +159,7 @@ const OPTION = {
                 {{ name }}
               </h1>
             </div>
-            <p
-              v-if="marked || notSold"
-              data-eldra-not-sold
-              v-bind="notSoldLive"
-              :hidden="!notSold"
-            >
+            <p v-if="marked || notSold" data-eldra-not-sold v-bind="notSoldLive" :hidden="!notSold">
               {{ notSoldText(currency.active.value ?? '') }}
             </p>
             <div

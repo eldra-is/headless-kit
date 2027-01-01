@@ -138,7 +138,12 @@ export const PRODUCT_DEFS: DemoProductDef[] = [
     [
       option('Screen', '15.4"'),
       option('Memory', '16 GB', { label: '32 GB', plus: 30000 }),
-      option('Storage', '512 GB', { label: '1 TB', plus: 20000 }, { label: '2 TB', plus: 50000, soldOut: true }),
+      option(
+        'Storage',
+        '512 GB',
+        { label: '1 TB', plus: 20000 },
+        { label: '2 TB', plus: 50000, soldOut: true }
+      ),
     ],
     'A large, bright screen and a battery that lasts the working day.',
     [

@@ -15,11 +15,7 @@
       },
       "helpText": "collection: the collection picked below, or the one of the page. catalogue: everything in the shop. category: the category of the page.",
       "metadata": {
-        "options": [
-          "collection",
-          "catalogue",
-          "category"
-        ]
+        "options": ["collection", "catalogue", "category"]
       }
     },
     {
@@ -40,10 +36,7 @@
       },
       "helpText": "sidebar: beside the products on a large screen. drawer-only: behind a button everywhere.",
       "metadata": {
-        "options": [
-          "sidebar",
-          "drawer-only"
-        ]
+        "options": ["sidebar", "drawer-only"]
       }
     },
     {
@@ -75,11 +68,7 @@
       "name": "How many at a time",
       "type": "select",
       "metadata": {
-        "options": [
-          "12",
-          "24",
-          "48"
-        ]
+        "options": ["12", "24", "48"]
       }
     },
     {
@@ -88,10 +77,7 @@
       "type": "select",
       "helpText": "load-more: a button under the products. pages: numbered pages.",
       "metadata": {
-        "options": [
-          "load-more",
-          "pages"
-        ]
+        "options": ["load-more", "pages"]
       }
     },
     {
@@ -114,13 +100,7 @@
                   "required": true
                 },
                 "metadata": {
-                  "options": [
-                    "newest",
-                    "price-asc",
-                    "price-desc",
-                    "name",
-                    "featured"
-                  ]
+                  "options": ["newest", "price-asc", "price-desc", "name", "featured"]
                 }
               },
               {
@@ -158,14 +138,7 @@
                 },
                 "helpText": "options: one group for every option the products have, for example memory.",
                 "metadata": {
-                  "options": [
-                    "availability",
-                    "price",
-                    "options",
-                    "brand",
-                    "category",
-                    "collection"
-                  ]
+                  "options": ["availability", "price", "options", "brand", "category", "collection"]
                 }
               },
               {

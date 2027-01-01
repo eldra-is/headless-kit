@@ -55,15 +55,16 @@ const CLASSES = {
 </script>
 
 <template>
-  <Section v-if="items.length > 1" as="div" spacing="none"><Container width="wide" class="mid:pt-5 pt-2">
-    <Breadcrumb
-      :items="items"
-      :collapse-after="1"
-      :keep-last="2"
-      :link-as="EldraRouterLink"
-      class="text-muted text-[0.9375rem]"
-      :classes="CLASSES"
-      :structured-data="false"
-    />
-  </Container></Section>
+  <Section v-if="items.length > 1" as="div" spacing="none"
+    ><Container width="wide" class="mid:pt-5 pt-2">
+      <Breadcrumb
+        :items="items"
+        :collapse-after="1"
+        :keep-last="2"
+        :link-as="EldraRouterLink"
+        class="text-muted text-[0.9375rem]"
+        :classes="CLASSES"
+        :structured-data="false"
+      /> </Container
+  ></Section>
 </template>

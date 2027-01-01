@@ -35,7 +35,7 @@ defineExpose({ focusChip });
         type="button"
         variant="outline"
         size="sm"
-        class="border-primary text-primary hover:border-primary h-auto min-h-11 gap-2 py-1 ps-[18px] pe-3.5 text-base font-semibold underline-hover"
+        class="border-primary text-primary hover:border-primary underline-hover h-auto min-h-11 gap-2 py-1 ps-[18px] pe-3.5 text-base font-semibold"
         @click="emit('remove', chip, index)"
       >
         {{ chip.label }}<span class="sr-only">{{ t('grid.removeChip') }}</span>
@@ -43,9 +43,14 @@ defineExpose({ focusChip });
       </Button>
     </li>
     <li>
-      <Button type="button" variant="link" size="sm" class="text-text mx-2 min-h-11 text-base" @click="emit('clear')">{{
-        t('grid.clearAll')
-      }}</Button>
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        class="text-text mx-2 min-h-11 text-base"
+        @click="emit('clear')"
+        >{{ t('grid.clearAll') }}</Button
+      >
     </li>
   </ul>
 </template>

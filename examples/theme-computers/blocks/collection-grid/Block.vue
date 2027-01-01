@@ -42,6 +42,7 @@ import type { CatalogFacets, StorefrontCollectionSelector } from '../../app/stor
 import { canonicalAvailabilityValues } from '../../app/storefront/facets';
 import { CATALOGUE_PATH } from '../../app/storefront/categories';
 import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 import { categoryHref, safeHref } from '../../app/utils/links';
 import FilterChips, { type FilterChip } from './parts/FilterChips.vue';
 import {
@@ -608,7 +609,7 @@ const chips = computed(() =>
 
 const isFiltered = computed(() => chips.value.length > 0);
 const emptyText = computed(() =>
-  isFiltered.value ? t('grid.noMatch') : data.value.emptyText || t('grid.empty')
+  isFiltered.value ? t('grid.noMatch') : authorText(data.value.emptyText) || t('grid.empty')
 );
 
 function adoptRouteState(): void {
@@ -698,7 +699,7 @@ function publishState(): void {
 }
 
 const cardOptions = computed(() =>
-  (data.value.cardOptions ?? []).map(authorText).filter(Boolean).slice(0, MAX_CARD_OPTIONS)
+  (data.value.cardOptions ?? []).map(plainText).filter(Boolean).slice(0, MAX_CARD_OPTIONS)
 );
 
 const LOAD_MORE_CLASSES = { status: 'text-body', button: 'h-13 px-7 text-button-lg' };
@@ -949,7 +950,12 @@ function hrefForPage(page: number): string {
             : ''
         "
       >
-        <aside v-if="showSidebar" data-filters-beside :aria-label="t('grid.filters')" class="wide:block hidden">
+        <aside
+          v-if="showSidebar"
+          data-filters-beside
+          :aria-label="t('grid.filters')"
+          class="wide:block hidden"
+        >
           <h2 class="sr-only">{{ t('grid.filters') }}</h2>
           <FilterPanel
             dense
@@ -971,7 +977,10 @@ function hrefForPage(page: number): string {
               v-if="hasFilters"
               variant="outline"
               :icon-left="FilterIcon"
-              :class="['mid:flex-none h-12 min-w-0 flex-1 px-4 font-semibold', hasSidebar ? 'wide:hidden' : '']"
+              :class="[
+                'mid:flex-none h-12 min-w-0 flex-1 px-4 font-semibold',
+                hasSidebar ? 'wide:hidden' : '',
+              ]"
               aria-haspopup="dialog"
               :aria-expanded="drawerOpen ? 'true' : 'false'"
               :aria-controls="drawerId"
@@ -1097,7 +1106,12 @@ function hrefForPage(page: number): string {
         side="left"
         :title="t('grid.filters')"
         width="min(30rem, 100vw)"
-        :classes="{ panel: 'max-mid:rounded-none', header: 'border-b-0', body: 'pt-0', footer: 'grid justify-items-center gap-3' }"
+        :classes="{
+          panel: 'max-mid:rounded-none',
+          header: 'border-b-0',
+          body: 'pt-0',
+          footer: 'grid justify-items-center gap-3',
+        }"
       >
         <FilterPanel
           mode="drawer"
@@ -1115,9 +1129,13 @@ function hrefForPage(page: number): string {
           <Button variant="primary" size="lg" type="button" block @click="applyPending">
             {{ t('grid.show', { products: countOf(pendingTotal) }) }}
           </Button>
-          <Button type="button" variant="link" class="text-text min-h-10" @click="onDrawerClearAll">{{
-            t('grid.clearFilters')
-          }}</Button>
+          <Button
+            type="button"
+            variant="link"
+            class="text-text min-h-10"
+            @click="onDrawerClearAll"
+            >{{ t('grid.clearFilters') }}</Button
+          >
         </template>
       </Drawer>
     </Container>

@@ -87,7 +87,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
 </script>
 
 <template>
-  <header ref="root" class="bg-background relative z-20 @container" @keydown.esc="closePanel">
+  <header ref="root" class="bg-background @container relative z-20" @keydown.esc="closePanel">
     <Container
       width="wide"
       class="mid:gap-5 mid:py-[18px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 pt-3 pb-3.5"
@@ -111,12 +111,13 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         :class="searching && 'hidden!'"
         @click="toggleMenu"
       >
-        <template #leadingIcon
-          ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg"
-        /></template>
+        <template #leadingIcon><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg" /></template>
         {{ t('nav.products') }}
       </Button>
-      <SearchField v-model:active="searching" class="wide:col-span-1 wide:row-auto col-span-full row-start-2" />
+      <SearchField
+        v-model:active="searching"
+        class="wide:col-span-1 wide:row-auto col-span-full row-start-2"
+      />
       <nav
         :aria-label="t('nav.shortcuts')"
         class="mid:gap-1 flex justify-end"

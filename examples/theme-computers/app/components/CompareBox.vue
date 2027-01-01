@@ -5,23 +5,28 @@ import { Checkbox } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import { useCompare } from '../composables/useCompare';
 
-const props = defineProps<{ handle: string; title: string; image: string | null; label?: string }>();
+const props = defineProps<{
+  handle: string;
+  title: string;
+  image: string | null;
+  label?: string;
+}>();
 const { t } = useI18n();
 const compare = useCompare();
 const isIn = computed(() => compare.has(props.handle));
 
-// A box that was refused is drawn again as it was: the browser had already ticked it.
-const drawn = ref(0);
+const box = ref<InstanceType<typeof Checkbox> | null>(null);
 async function toggle(): Promise<void> {
-  const before = isIn.value;
   await compare.toggle({ handle: props.handle, title: props.title, image: props.image });
-  if (isIn.value === before) drawn.value += 1;
+  // The browser has ticked the box already, whether or not there was room for the product.
+  const input = (box.value?.$el as HTMLElement | undefined)?.querySelector('input');
+  if (input) input.checked = isIn.value;
 }
 </script>
 
 <template>
   <Checkbox
-    :key="drawn"
+    ref="box"
     size="lg"
     :model-value="isIn"
     class="min-h-10 content-center font-semibold"

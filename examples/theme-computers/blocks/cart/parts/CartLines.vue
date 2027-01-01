@@ -98,9 +98,12 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
         <component
           :is="compact ? 'h3' : 'h2'"
           class="font-heading leading-[1.2] font-bold [overflow-wrap:anywhere]"
-          :class="compact ? 'text-[1.0625rem] mid:text-lg' : 'text-lg mid:text-[1.375rem]'"
+          :class="compact ? 'mid:text-lg text-[1.0625rem]' : 'mid:text-[1.375rem] text-lg'"
         >
-          <Link :href="line.url" :as="EldraRouterLink" class="underline-hover inline-block py-[3px]"
+          <Link
+            :href="line.url"
+            :as="EldraRouterLink"
+            class="underline-hover inline-block py-[3px]"
             >{{ line.title }}</Link
           >
         </component>
@@ -116,7 +119,7 @@ const listTotal = ({ listPrice, quantity }: StorefrontCartLine): number | undefi
           type="button"
           variant="link"
           size="sm"
-          class="text-text mt-1 min-h-8 h-auto p-0 text-[0.9375rem] font-normal"
+          class="text-text mt-1 h-auto min-h-8 p-0 text-[0.9375rem] font-normal"
           @click="remove(line, index)"
           >{{ t('cart.remove') }}<span class="sr-only">: {{ nameOf(line) }}</span></Button
         >

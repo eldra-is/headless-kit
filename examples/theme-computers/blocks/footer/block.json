@@ -58,14 +58,7 @@
                     "name": "Link",
                     "type": "link",
                     "metadata": {
-                      "kinds": [
-                        "product",
-                        "collection",
-                        "category",
-                        "page",
-                        "entry",
-                        "url"
-                      ]
+                      "kinds": ["product", "collection", "category", "page", "entry", "url"]
                     },
                     "localized": true
                   }
@@ -86,14 +79,7 @@
           "name": "Link",
           "type": "link",
           "metadata": {
-            "kinds": [
-              "product",
-              "collection",
-              "category",
-              "page",
-              "entry",
-              "url"
-            ]
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
           },
           "localized": true
         }
@@ -118,11 +104,7 @@
       },
       "helpText": "none: white with a line over it. surface: the light tint. primary: the colour of the theme.",
       "metadata": {
-        "options": [
-          "none",
-          "surface",
-          "primary"
-        ]
+        "options": ["none", "surface", "primary"]
       }
     }
   ]

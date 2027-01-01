@@ -2252,7 +2252,7 @@ async function productRowsByIds(
  * time — which is exactly what shipped, and why every suggestion and every search result card went
  * out with no price and no thumbnail while the request itself looked perfectly healthy.
  *
- * Four fields are taken from the catalogue row and the rest of the search result is kept: the title
+ * The price, the picture, the stock and the versions are taken from the catalogue row and the rest of the search result is kept: the title
  * is the index's (it is what the query matched, and what the panel highlights) and the destination
  * is the index's `targetUrl`, already sanitised.
  *
@@ -2304,6 +2304,10 @@ async function enrichedSearchResponse(
         featuredImage: row.featuredImage ?? null,
         available: row.available,
         stock: row.stock,
+        // What a card says of its versions, and whether it may add one without asking.
+        variantCount: row.variantCount,
+        firstOptionValues: row.firstOptionValues,
+        optionValues: row.optionValues,
       };
     }),
   };

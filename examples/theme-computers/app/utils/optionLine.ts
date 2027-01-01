@@ -10,7 +10,7 @@ const keyOf = (name: string): string =>
 /** "Svartur" reads "svartur" in the middle of a line; "Wi-Fi" and "USB-C" stay as they are. */
 const inLine = (value: string, index: number): string =>
   index > 0 && /^\p{Lu}[\p{Ll}\s]+$/u.test(value)
-    ? value.charAt(0).toLocaleLowerCase() + value.slice(1)
+    ? value.charAt(0).toLowerCase() + value.slice(1)
     : value;
 
 const MAX_SHOWN = 3;

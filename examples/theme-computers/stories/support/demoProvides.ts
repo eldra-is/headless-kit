@@ -39,7 +39,7 @@ export function demoProvides(
   } = {}
 ): DemoProvides {
   const { storeAmounts = DEMO_STORE_AMOUNTS, shopReads = createDemoShopReads(), ...demo } = options;
-  const storefront = createDemoStorefront(demo);
+  const storefront = createDemoStorefront({ categoryPath: DEMO_STORE.categoryPath, ...demo });
   return {
     provide: {
       [STORE_AMOUNTS_KEY]: storeAmounts,
@@ -56,10 +56,6 @@ const ACCOUNT_ORDER_STORIES = ['Blocks/account-order', 'Pages/Account order'];
 // A signed-in visitor sees only a link on these, so their stories (and the builder's preview tile)
 // show the sign-in a visitor who is signed out gets.
 const SIGNED_OUT_STORIES = ['Blocks/account-sign-in', 'Pages/Sign in'];
-/** A story at the address of a category: its page, and the category kind of a block. */
-const isOfCategory = ({ title, id }: Pick<StoryContext, 'title' | 'id'>): boolean =>
-  title === 'Pages/Category' || id.endsWith('--scope-category') || id.endsWith('--of-category');
-
 /** "Pages/Account orders" is at `/account-orders`; a block on its own is at no page in particular. */
 function pathOf(title: string): string | undefined {
   const [, name] = /^Pages\/(.+)$/.exec(title) ?? [];
@@ -79,7 +75,6 @@ export function storyProvides(story: Pick<StoryContext, 'title' | 'id'>): DemoPr
         ? { p: [DEMO_STORE.compared.join(',')] }
         : undefined,
     cartLines: CART_STORIES.includes(story.title) ? DEMO_CART_LINES : undefined,
-    categoryPath: isOfCategory(story) ? DEMO_STORE.categoryPath : undefined,
   });
   const isOpenDrawer = story.id === 'blocks-cart--variant-drawer';
   if (isOpenDrawer) (demo.provide[STOREFRONT_KEY] as StorefrontSource).cart.drawerOpen.value = true;

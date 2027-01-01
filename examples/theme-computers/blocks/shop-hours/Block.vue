@@ -28,11 +28,16 @@ const shops = computed(() =>
     return {
       name: authorText(shop.name) || t('hours.ours'),
       address: authorText(shop.address),
-      hours: (shop.hours ?? []).slice(0, MAX_ROWS).flatMap((row, index) => {
-        const days = authorText(row.days) || (DAYS[index] ? t(DAYS[index]) : '');
-        const time = authorText(row.time).replace(/\s*[-–]\s*/g, ' - ');
-        return days === '' ? [] : [{ days, time: time || t('hours.closed'), isOpen: time !== '' }];
-      }),
+      // A day without a time is closed, unless no day has one: then nobody has filled them in yet.
+      hours: (shop.hours?.some(({ time }) => authorText(time) !== '') ? shop.hours : [])
+        .slice(0, MAX_ROWS)
+        .flatMap((row, index) => {
+          const days = authorText(row.days) || (DAYS[index] ? t(DAYS[index]) : '');
+          const time = authorText(row.time).replace(/\s*[-–]\s*/g, ' - ');
+          return days === ''
+            ? []
+            : [{ days, time: time || t('hours.closed'), isOpen: time !== '' }];
+        }),
       phone,
       phoneHref: `tel:${phone.replace(/[^\d+]/g, '')}`,
       map: safeHref(shop.mapLink),
@@ -96,7 +101,7 @@ const shops = computed(() =>
           "
           :style="{ '--rows': Math.ceil(shops.length / 2) }"
         >
-          {{ data.heading || t('hours.heading') }}
+          {{ authorText(data.heading) || t('hours.heading') }}
         </h2>
         <div v-for="(shop, index) in shops" :key="index">
           <h3 class="text-h3 mb-1.5">{{ shop.name }}</h3>

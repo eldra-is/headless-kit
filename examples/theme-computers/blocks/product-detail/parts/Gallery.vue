@@ -34,7 +34,7 @@ const large = computed(() =>
       type="button"
       aria-haspopup="dialog"
       :aria-label="`${t('product.enlarge')}: ${image.alt || title}`"
-      class="bg-surface eldra-focus mid:mx-0 mid:h-[560px] relative -mx-1 block h-[320px] w-[calc(100%+0.5rem)] cursor-zoom-in overflow-hidden rounded-xl mid:w-full"
+      class="bg-surface eldra-focus mid:mx-0 mid:h-[560px] mid:w-full relative -mx-1 block h-[320px] w-[calc(100%+0.5rem)] cursor-zoom-in overflow-hidden rounded-xl"
       @click="open = true"
     >
       <UiImage

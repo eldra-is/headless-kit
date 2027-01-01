@@ -15,10 +15,7 @@
       },
       "helpText": "related: products of the same category as the one on the page, for the product page.",
       "metadata": {
-        "options": [
-          "collection",
-          "related"
-        ]
+        "options": ["collection", "related"]
       }
     },
     {
@@ -60,10 +57,7 @@
       },
       "helpText": "surface: a band of colour across the page, for offers.",
       "metadata": {
-        "options": [
-          "none",
-          "surface"
-        ]
+        "options": ["none", "surface"]
       }
     },
     {

@@ -60,7 +60,10 @@ export function usePurchase(product: () => StorefrontProduct | null) {
       .filter(({ values }) => values.length > 1)
   );
   const variant = computed(() => findVariant(variants.value, names.value, selection.value));
-  const variantId = computed(() => variant.value?.id ?? product()?.variantId ?? '');
+  /** Empty when nothing is sold with exactly these choices: the stock of another version says nothing. */
+  const variantId = computed(
+    () => variant.value?.id ?? (variants.value.length > 0 ? '' : (product()?.variantId ?? ''))
+  );
   const variantLabel = computed(() =>
     options.value
       .map(({ name, values }) => values.find(({ value }) => value === selection.value[name])?.label)
@@ -84,9 +87,10 @@ export function usePurchase(product: () => StorefrontProduct | null) {
 
   const refused = ref(false);
   watch([product, variantId], () => (refused.value = false));
-  const inventory = computed(() => variant.value?.inventory ?? product()?.inventory ?? null);
+  const sold = computed(() => variant.value ?? (variants.value.length > 0 ? null : product()));
+  const inventory = computed(() => sold.value?.inventory ?? null);
   const soldOut = computed(() => {
-    const stock = variant.value?.stock ?? product()?.stock;
+    const stock = sold.value?.stock;
     if (refused.value || stock === 'out') return true;
     if (variants.value.length > 0 && variant.value?.buyable !== true) return true;
     return inventory.value === 0 && stock !== 'preorder';

@@ -32,6 +32,7 @@ import {
 } from '../../app/storefront/compare';
 import { CART_ADD_TOAST_ID } from '../../app/storefront/feedback';
 import { useMoney } from '../../app/storefront/money';
+import { plainText } from '../../app/utils/plainText';
 import { authorText } from '../../app/utils/authorText';
 import { categoryHref } from '../../app/utils/links';
 import { useCompared, type Compared } from './useCompared';
@@ -53,9 +54,9 @@ const isPhone = ref(false);
 let query: MediaQueryList | undefined;
 const measure = (): void => void (isPhone.value = query?.matches === true);
 onMounted(() => {
-  query = window.matchMedia(PHONE);
+  query = window.matchMedia?.(PHONE);
   measure();
-  query.addEventListener('change', measure);
+  query?.addEventListener('change', measure);
 });
 onBeforeUnmount(() => query?.removeEventListener('change', measure));
 
@@ -96,7 +97,7 @@ function placesOf({ stock, product }: Compared): string | null {
   return text === '' ? t('product.soldOut') : text.charAt(0).toUpperCase() + text.slice(1);
 }
 const rows = computed<CompareRow[]>(() => {
-  const order = (data.value.rows ?? []).map(authorText).filter(Boolean);
+  const order = (data.value.rows ?? []).map(plainText).filter(Boolean);
   const places = shown.value.map(placesOf);
   return [
     ...compareRows(
@@ -108,6 +109,10 @@ const rows = computed<CompareRow[]>(() => {
 });
 const onlyDifferent = ref(false);
 const visible = computed(() => rows.value.filter(({ same }) => !onlyDifferent.value || !same));
+
+const isSold = ({ product }: Compared): boolean => product.price.soldInCurrency !== false;
+/** One of several versions is chosen on the product's own page, never for the visitor. */
+const hasVersions = ({ product }: Compared): boolean => (product.variants ?? []).length > 1;
 
 const adding = ref<string | null>(null);
 async function add({ product }: Compared): Promise<void> {
@@ -134,12 +139,12 @@ async function take(handle: string, index: number): Promise<void> {
 </script>
 
 <template>
-  <Section as="section" spacing="none" :labelled-by="headingId">
+  <Section spacing="none">
     <Container width="wide" class="pt-3 pb-[var(--eldra-section-md)]">
       <div ref="root">
         <div class="mid:pb-7 flex flex-wrap items-end justify-between gap-5 pb-5">
           <h1 :id="headingId" tabindex="-1" class="text-h1 max-w-full break-words outline-none">
-            {{ data.heading || t('pages.compare') }}
+            {{ authorText(data.heading) || t('pages.compare') }}
           </h1>
           <Switch v-if="isComparing" v-model="onlyDifferent" class="min-h-11 items-center">{{
             t('compare.onlyDifferent')
@@ -155,7 +160,7 @@ async function take(handle: string, index: number): Promise<void> {
 
         <div
           v-if="isComparing"
-          class="-mx-1 overflow-x-auto p-1 wide:overflow-visible"
+          class="wide:overflow-visible -mx-1 overflow-x-auto p-1"
           :tabindex="isPhone ? undefined : 0"
           role="region"
           :aria-labelledby="headingId"
@@ -177,7 +182,9 @@ async function take(handle: string, index: number): Promise<void> {
                     :options="choices"
                     :aria-label="index === 0 ? t('compare.left') : t('compare.right')"
                     class="mb-2.5"
-                    :classes="{ trigger: 'h-12 gap-1 rounded-full ps-3 pe-2 text-[0.8125rem] font-semibold' }"
+                    :classes="{
+                      trigger: 'h-12 gap-1 rounded-full ps-3 pe-2 text-[0.8125rem] font-semibold',
+                    }"
                     @update:model-value="show(index, Number($event))"
                   />
                   <div class="relative">
@@ -212,23 +219,39 @@ async function take(handle: string, index: number): Promise<void> {
                       class="font-heading underline-hover mid:text-xl block text-[1.0625rem] leading-[1.2] font-bold"
                       >{{ compared.product.title }}</Link
                     >
+                    <p v-if="!isSold(compared)" class="text-muted mt-2 mb-3.5 text-[0.9375rem]">
+                      {{ t('currency.notSoldIn', { currency: money.currency.value ?? '' }) }}
+                    </p>
                     <Price
+                      v-else
                       :amount="
                         money.minor(compared.product.price.amount, compared.product.price.currency)
                       "
                       :currency="compared.product.price.currency"
                       class="mt-2 mb-3.5"
-                      :classes="{ current: 'text-amount text-text wide:text-[1.75rem] whitespace-nowrap text-[1.375rem]' }"
+                      :classes="{
+                        current:
+                          'text-amount text-text wide:text-[1.75rem] whitespace-nowrap text-[1.375rem]',
+                      }"
                     />
                     <Button
+                      v-if="hasVersions(compared)"
+                      variant="outline"
+                      :href="compared.product.url"
+                      :as="EldraRouterLink"
+                      class="underline-hover mid:w-auto mid:px-7 w-full px-2.5 font-bold"
+                      >{{ t('compare.chooseVersion')
+                      }}<span class="sr-only">: {{ compared.product.title }}</span></Button
+                    >
+                    <Button
+                      v-else-if="isSold(compared)"
                       type="button"
                       variant="outline"
                       :loading="adding === compared.product.handle"
                       :disabled="!compared.product.available"
                       class="underline-hover mid:w-auto mid:px-7 w-full px-2.5 font-bold"
                       @click="add(compared)"
-                      >{{
-                        compared.product.available ? t('desk.add') : t('product.soldOut')
+                      >{{ compared.product.available ? t('desk.add') : t('product.soldOut')
                       }}<span class="sr-only">: {{ compared.product.title }}</span></Button
                     >
                   </div>
@@ -247,12 +270,7 @@ async function take(handle: string, index: number): Promise<void> {
               </tr>
             </thead>
             <tbody role="rowgroup">
-              <tr
-                v-for="row in visible"
-                :key="row.label"
-                role="row"
-                :class="row.same && 'same'"
-              >
+              <tr v-for="row in visible" :key="row.label" role="row" :class="row.same && 'same'">
                 <th role="rowheader" scope="row">{{ row.label }}</th>
                 <td v-for="(value, index) in row.values" :key="index" role="cell">
                   {{ value ?? t('compare.notGiven') }}
@@ -272,7 +290,7 @@ async function take(handle: string, index: number): Promise<void> {
             :label="t('compare.hintLabel')"
             :help="t('compare.hintHelp')"
           />
-          <NothingHere :text="data.emptyText || t('compare.empty')">
+          <NothingHere :text="authorText(data.emptyText) || t('compare.empty')">
             <Button
               variant="primary"
               :href="category ? categoryHref(category.path) : CATALOGUE_PATH"

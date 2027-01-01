@@ -15,11 +15,7 @@
       },
       "helpText": "collection: the collection picked below, or the one of the page. catalogue: “All products”. category: the category of the page and those under it.",
       "metadata": {
-        "options": [
-          "collection",
-          "catalogue",
-          "category"
-        ]
+        "options": ["collection", "catalogue", "category"]
       }
     },
     {

@@ -8,6 +8,7 @@ import { useBlockData } from '../../app/composables/useBlockData';
 import { useCompare } from '../../app/composables/useCompare';
 import { useEditing } from '../../app/composables/useEditing';
 import { compareHref, MIN_COMPARED } from '../../app/storefront/compare';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'compare-bar'> }>();
 const { data } = useBlockData(props, 'compare-bar');
@@ -100,7 +101,7 @@ onBeforeUnmount(() => {
               :as="canCompare ? EldraRouterLink : undefined"
               :aria-disabled="canCompare ? undefined : 'true'"
               class="mid:w-auto underline-hover w-full px-7 font-bold"
-              >{{ data.buttonLabel || t('compare.add') }}</Button
+              >{{ authorText(data.buttonLabel) || t('compare.add') }}</Button
             >
           </section>
         </Container>

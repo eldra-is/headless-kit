@@ -24,6 +24,7 @@ import { useUiId } from '../../app/composables/useUiId';
 import { useWishlist } from '../../app/composables/useWishlist';
 import { CATALOGUE_PATH } from '../../app/storefront/categories';
 import type { StorefrontProductListItem } from '../../app/storefront/types';
+import { authorText } from '../../app/utils/authorText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'wishlist'> }>();
 const { data } = useBlockData(props, 'wishlist');
@@ -89,7 +90,7 @@ watch(
     <Container width="wide" class="pt-3 pb-[var(--eldra-section-md)]">
       <div ref="root">
         <h1 :id="headingId" tabindex="-1" class="text-h1 mid:pb-7 pb-5 break-words outline-none">
-          {{ data.heading || t('wishlist.title') }}
+          {{ authorText(data.heading) || t('wishlist.title') }}
         </h1>
         <EditorPlaceholder
           v-if="editing"

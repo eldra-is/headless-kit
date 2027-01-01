@@ -76,7 +76,7 @@ export interface CompareRow {
   same: boolean;
 }
 
-const plain = (text: string): string => text.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+const plain = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * The facts of the products side by side, matched on their name whatever its case. They stand in the

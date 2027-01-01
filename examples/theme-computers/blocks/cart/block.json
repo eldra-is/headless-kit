@@ -15,10 +15,7 @@
       },
       "helpText": "page: on the cart page. drawer: the theme already opens one on every page.",
       "metadata": {
-        "options": [
-          "page",
-          "drawer"
-        ]
+        "options": ["page", "drawer"]
       }
     },
     {

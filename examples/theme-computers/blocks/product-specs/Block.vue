@@ -9,6 +9,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useUiId } from '../../app/composables/useUiId';
 import { describe } from '../../app/storefront/specs';
 import { authorText } from '../../app/utils/authorText';
+import { plainText } from '../../app/utils/plainText';
 
 const props = defineProps<{ entry: EldraBlockEntry<'product-specs'> }>();
 const { data } = useBlockData(props, 'product-specs');
@@ -18,7 +19,7 @@ const headingId = `specs-${useUiId()}`;
 const { catalog, route } = useStorefront();
 
 const product = catalog.product(
-  computed(() => authorText(data.value.productHandle) || route.productHandle)
+  computed(() => plainText(data.value.productHandle) || route.productHandle)
 ).data;
 const specs = computed(
   () => describe(product.value?.descriptionDoc, product.value?.description ?? '').specs
@@ -28,7 +29,7 @@ const specs = computed(
 <template>
   <Section v-if="specs.length > 0" as="section" :labelled-by="headingId">
     <Container width="wide">
-      <h2 :id="headingId" class="text-h2">{{ data.heading || t('product.specs') }}</h2>
+      <h2 :id="headingId" class="text-h2">{{ authorText(data.heading) || t('product.specs') }}</h2>
       <dl class="wide:grid-cols-2 mt-7 grid gap-x-14">
         <div
           v-for="{ label, value } in specs"

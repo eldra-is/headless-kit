@@ -89,7 +89,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
     <span
       v-if="!product.featuredImage"
       aria-hidden="true"
-      class="font-heading pointer-events-none absolute inset-x-0 top-0 flex h-[var(--photo,190px)] items-end p-[18px] text-xl leading-[1.2] font-bold mid:h-[272px]"
+      class="font-heading mid:h-[272px] pointer-events-none absolute inset-x-0 top-0 flex h-[var(--photo,190px)] items-end p-[18px] text-xl leading-[1.2] font-bold"
       >{{ product.title }}</span
     >
     <Button

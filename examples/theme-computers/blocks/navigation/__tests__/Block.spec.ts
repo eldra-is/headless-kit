@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watch } from 'vue';
+import { axe } from '../../../test/support/axe';
+import { mountOptions } from '../../../test/support/mountBlock';
+import { createDemoStorefront } from '../../../app/storefront/demo';
+import { STOREFRONT_KEY } from '../../../app/storefront/types';
+import Block from '../Block.vue';
+import mock from '../mock.json';
+import preview from '../preview.json';
+
+const phone = (matches: boolean) =>
+  vi.stubGlobal('matchMedia', () => ({ matches, addEventListener() {}, removeEventListener() {} }));
+beforeEach(() => phone(false));
+afterEach(() => vi.unstubAllGlobals());
+
+function mountHeader(
+  data: Record<string, unknown> = preview,
+  { locale = 'en-US', storefront = createDemoStorefront() } = {}
+) {
+  const options = mountOptions({ entry: { id: 'nav', data } }, { locale });
+  options.global.provide[STOREFRONT_KEY] = storefront;
+  return mount(Block, { ...options, attachTo: document.body });
+}
+type Header = ReturnType<typeof mountHeader>;
+const menu = (header: Header) => header.get<HTMLButtonElement>('[data-menu]');
+async function search(header: Header, word: string) {
+  const field = header.get<HTMLInputElement>('[role=combobox]');
+  field.element.focus();
+  await field.trigger('focusin');
+  await field.setValue(word);
+  await vi.waitFor(() => expect(header.find('[role=listbox]').exists()).toBe(true), 2000);
+  await vi.waitFor(() => expect(header.find('[role=option]').exists()).toBe(true), 2000);
+  return field;
+}
+
+describe('the header', () => {
+  it('has no axe violation in either language, closed or open', async () => {
+    for (const locale of ['en-US', 'is-IS']) {
+      for (const data of [mock, preview]) {
+        const header = mountHeader(data, { locale });
+        expect(await axe(header.element)).toHaveNoViolations();
+        await menu(header).trigger('click');
+        expect(await axe(header.element)).toHaveNoViolations();
+        header.unmount();
+      }
+    }
+  });
+
+  it('opens its menu with a button and closes it with Escape, where the button has the focus again', async () => {
+    const header = mountHeader();
+    menu(header).element.focus();
+    await menu(header).trigger('click');
+    expect(menu(header).attributes('aria-expanded')).toBe('true');
+    const link = header.findAll<HTMLAnchorElement>('a').find((one) => one.text() === 'Speakers')!;
+    link.element.focus();
+    await link.trigger('keydown', { key: 'Escape' });
+    expect(menu(header).attributes('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menu(header).element);
+  });
+
+  it('opens a drawer on a phone, with every link of the menu', async () => {
+    phone(true);
+    const header = mountHeader();
+    await menu(header).trigger('click');
+    await flushPromises();
+    const drawer = document.querySelector<HTMLElement>('dialog[open]')!;
+    expect(await axe(drawer)).toHaveNoViolations();
+    const words = [...drawer.querySelectorAll('a')].map((one) => one.textContent!.trim());
+    expect(words).toEqual(expect.arrayContaining(['All sound', 'Speakers', 'Offers', 'Shops']));
+  });
+
+  it('finds products and categories while the visitor types, and is moved through with the arrows', async () => {
+    const header = mountHeader();
+    const field = await search(header, 'speaker');
+    const options = header.findAll('[role=option]');
+    expect(options[0]!.text()).toContain('Ómur');
+    expect(options.map((one) => one.text())).toContain('Speakers');
+    expect(await axe(header.element)).toHaveNoViolations();
+    await field.trigger('keydown', { key: 'ArrowDown' });
+    expect(field.attributes('aria-activedescendant')).toBe(options[0]!.attributes('id'));
+  });
+
+  it("has no price beside what is not sold in the shopper's currency", async () => {
+    const storefront = createDemoStorefront();
+    const { run } = storefront.search;
+    storefront.search.run = (query) => {
+      const result = run(query);
+      watch(
+        result.data,
+        (found) => found?.products.forEach(({ price }) => price && (price.soldInCurrency = false)),
+        { flush: 'sync' }
+      );
+      return result;
+    };
+    const header = mountHeader(preview, { storefront });
+    await search(header, 'speaker');
+    expect(header.get('[role=listbox]').text()).not.toContain('ISK');
+  });
+});

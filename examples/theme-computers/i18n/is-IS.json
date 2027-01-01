@@ -633,7 +633,8 @@
     "noneText": "Engin vara passar við „{query}“. Athugaðu stafsetninguna eða prófaðu styttra orð.",
     "idle": "Leit",
     "idleText": "Hvað vantar þig?",
-    "didYouMean": "Áttirðu við {suggestion}?"
+    "didYouMean": "Áttirðu við {suggestion}?",
+    "again": "Leita aftur"
   },
   "desk": {
     "heading": "Raðaðu á borðið",
@@ -646,7 +647,9 @@
     "added": "Komið í körfuna",
     "browse": "Skoða vörur",
     "hintLabel": "Settu vörur á borðið",
-    "hintHelp": "Veldu 3 til 8 vörur. Þangað til sjá gestir einföld form og einn hnapp."
+    "hintHelp": "Veldu 3 til 8 vörur. Þangað til sjá gestir einföld form og einn hnapp.",
+    "versionLabel": "Veldu útgáfu",
+    "versionHelp": "Þessar vörur eru til í fleiri en einni útgáfu: {products}. Skrifaðu vörunúmer þeirrar sem á að vera á borðinu. Þangað til sést varan ekki þar."
   },
   "tiles": {
     "hintLabel": "Bættu við flokkum",
@@ -698,12 +701,16 @@
     "hintLabel": "Samanburðurinn birtist hér",
     "hintHelp": "Hver gestur sér þær vörur sem hann valdi sjálfur.",
     "barHintLabel": "Samanburðarstikan",
-    "barHintHelp": "Hún birtist þegar gestur velur vöru til að bera saman."
+    "barHintHelp": "Hún birtist þegar gestur velur vöru til að bera saman.",
+    "chooseVersion": "Velja útgáfu"
   },
   "stock": {
     "heading": "Hvar er varan til?",
     "online": "Vefverslun",
     "in": "Til á lager",
     "last": "Síðasta eintakið"
+  },
+  "breadcrumbs": {
+    "home": "Forsíða"
   }
 }
