@@ -17,6 +17,8 @@ export interface Compared {
 export function useCompared(): {
   products: ComputedRef<Compared[]>;
   pending: ComputedRef<boolean>;
+  /** Whether the stock is still being asked for. */
+  stockPending: ComputedRef<boolean>;
   category: ComputedRef<FoundCategory | null>;
   remove(handle: string): void;
 } {
@@ -37,6 +39,7 @@ export function useCompared(): {
   );
 
   const stock = ref<VariantStock[]>([]);
+  const stockOf = ref('');
   // What has been read stays read, so taking one away leaves the others where they are.
   const known = ref(new Map<string, StorefrontProduct>());
   for (const { data } of results) {
@@ -59,6 +62,7 @@ export function useCompared(): {
         ]);
         if (ids.value !== wanted) return;
         stock.value = places;
+        stockOf.value = wanted;
         category.value = department;
       },
       { immediate: true }
@@ -83,6 +87,7 @@ export function useCompared(): {
             (pending.value || loading.value)
         )
     ),
+    stockPending: computed(() => stockOf.value !== ids.value),
     category: computed(() => category.value),
     remove(handle) {
       if (handlesIn(route.filters.p).length > 0) {

@@ -3,6 +3,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Button } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
+import { useFootBar } from '../../../app/composables/useFootBar';
 
 const props = defineProps<{
   target: HTMLElement | null;
@@ -19,29 +20,29 @@ let observer: IntersectionObserver | undefined;
 function follow(): void {
   observer?.disconnect();
   if (props.target === null || typeof IntersectionObserver === 'undefined') return;
-  observer = new IntersectionObserver((entries) => {
-    const entry = entries.at(-1)!;
-    shown.value = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-  });
+  // All that is below the window counts as in it, so a jump past the button is seen too.
+  observer = new IntersectionObserver(
+    (entries) => {
+      const entry = entries.at(-1)!;
+      shown.value = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    },
+    { rootMargin: '0px 0px 100000px' }
+  );
   observer.observe(props.target);
 }
 onMounted(follow);
 watch(() => props.target, follow);
 
-// What is focused by Tab must not end up behind the bar.
-const ROOM = '5.5rem';
-watch(shown, (isShown) => {
-  document.documentElement.style.scrollPaddingBottom = isShown ? ROOM : '';
-});
-onBeforeUnmount(() => {
-  observer?.disconnect();
-  document.documentElement.style.scrollPaddingBottom = '';
-});
+const bar = ref<HTMLElement | null>(null);
+useFootBar('buy', bar);
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
   <div
     v-if="shown"
+    ref="bar"
+    data-foot-bar
     role="region"
     :aria-label="t('product.quickAdd')"
     class="border-border bg-background z-sticky mid:hidden fixed inset-x-0 bottom-0 flex items-center gap-3 border-t px-4 py-3"

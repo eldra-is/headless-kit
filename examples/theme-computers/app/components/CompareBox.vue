@@ -27,6 +27,7 @@ async function toggle(): Promise<void> {
 <template>
   <Checkbox
     ref="box"
+    :data-compare="handle"
     size="lg"
     :model-value="isIn"
     class="min-h-10 content-center font-semibold"

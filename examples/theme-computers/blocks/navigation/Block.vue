@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** The top of every page: the shop's name, the categories behind one button, a search field that is
  *  always open, and the shops, the wishlist, the account and the cart. */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Button, Container, Link, VisuallyHidden } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import EldraIcon from '../../app/components/EldraIcon.vue';
@@ -53,9 +53,17 @@ const panelOpen = ref(false);
 const drawerOpen = ref(false);
 const searching = ref(false);
 const root = ref<HTMLElement | null>(null);
-function toggleMenu(): void {
+async function toggleMenu(): Promise<void> {
   if (window.matchMedia(PHONE).matches) drawerOpen.value = true;
   else panelOpen.value = !panelOpen.value;
+  if (!panelOpen.value) return;
+  await nextTick();
+  root.value?.querySelector<HTMLElement>('[data-menu] + nav a')?.focus();
+}
+function onFocusOut({ relatedTarget }: FocusEvent): void {
+  if (relatedTarget instanceof Node && !root.value?.contains(relatedTarget)) {
+    panelOpen.value = false;
+  }
 }
 function closePanel(): void {
   if (!panelOpen.value) return;
@@ -87,7 +95,12 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
 </script>
 
 <template>
-  <header ref="root" class="bg-background @container relative z-20" @keydown.esc="closePanel">
+  <header
+    ref="root"
+    class="bg-background @container relative z-20"
+    @keydown.esc="closePanel"
+    @focusout="onFocusOut"
+  >
     <Container
       width="wide"
       class="mid:gap-5 mid:py-[18px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 pt-3 pb-3.5"
@@ -114,6 +127,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         <template #leadingIcon><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg" /></template>
         {{ t('nav.products') }}
       </Button>
+      <MenuPanel v-if="panelOpen" :items="items" :more="more" />
       <SearchField
         v-model:active="searching"
         class="wide:col-span-1 wide:row-auto col-span-full row-start-2"
@@ -177,7 +191,6 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         >
       </nav>
     </Container>
-    <MenuPanel v-if="panelOpen" :items="items" :more="more" />
     <MenuDrawer v-model="drawerOpen" :items="items" :more="more" />
     <div
       v-if="panelOpen || searching"

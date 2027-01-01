@@ -95,6 +95,8 @@ function onFocusOut(event: FocusEvent): void {
   if (!root.value?.contains(event.relatedTarget as Node | null)) inside.value = false;
 }
 function close(): void {
+  // The button goes with the panel, so the field has the focus first.
+  root.value?.querySelector('input')?.focus();
   dismissed.value = true;
 }
 function submit(): void {
@@ -140,7 +142,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
         :action="activeLocale.path(SEARCH_PATH)"
         :label="t('searchBar.label')"
         :placeholder="t('searchBar.placeholder')"
-        :results="results"
+        :results="dismissed ? undefined : results"
         :loading="active && !settled"
         :shortcut="false"
         :show-recent="false"

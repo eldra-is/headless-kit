@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Products side by side: what each one costs, and what is the same and what is not. A phone shows two. */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   Button,
   Container,
@@ -48,7 +48,7 @@ const headingId = `compare-${useUiId()}`;
 const { cart } = useStorefront();
 const feedback = useStorefrontFeedback();
 const money = useMoney();
-const { products, pending, category, remove } = useCompared();
+const { products, pending, stockPending, category, remove } = useCompared();
 
 const isPhone = ref(false);
 let query: MediaQueryList | undefined;
@@ -86,15 +86,20 @@ function show(side: number, index: number): void {
 const isComparing = computed(() => products.value.length >= MIN_COMPARED);
 const canAddMore = computed(() => !isPhone.value && products.value.length < MAX_COMPARED);
 
-function placesOf({ stock, product }: Compared): string | null {
-  if (stock === undefined) return product.available ? t('stock.in') : t('product.soldOut');
-  if (stock.places.length === 0) return stock.available ? t('stock.in') : t('product.soldOut');
+const isOut = ({ stock, product }: Compared): boolean =>
+  !product.available || stock?.available === false;
+/** Where it can be had; `null` when that is not known. */
+function placesOf(compared: Compared): string | null {
+  if (isOut(compared)) return t('product.soldOut');
+  const { stock } = compared;
+  if (stock === undefined) return stockPending.value ? t('ui.loading') : null;
+  if (stock.places.length === 0) return t('stock.in');
   const names = stock.places
     .filter(({ quantity }) => quantity > 0)
     .sort((a, b) => Number(a.isDefault) - Number(b.isDefault))
     .map(({ isDefault, name }) => (isDefault ? t('stock.online').toLowerCase() : name));
   const text = names.join(', ');
-  return text === '' ? t('product.soldOut') : text.charAt(0).toUpperCase() + text.slice(1);
+  return text === '' ? null : text.charAt(0).toUpperCase() + text.slice(1);
 }
 const rows = computed<CompareRow[]>(() => {
   const order = (data.value.rows ?? []).map(plainText).filter(Boolean);
@@ -129,13 +134,23 @@ async function add({ product }: Compared): Promise<void> {
 }
 
 const root = ref<HTMLElement | null>(null);
-async function take(handle: string, index: number): Promise<void> {
+/** The product that was just taken away, and where it stood: the address, and the list after it, follow later. */
+let taken: { handle: string; index: number } | null = null;
+function take(handle: string, index: number): void {
+  taken = { handle, index };
   remove(handle);
-  await nextTick();
-  const buttons = root.value?.querySelectorAll<HTMLElement>('[data-take]') ?? [];
-  const next = buttons[Math.min(index, buttons.length - 1)];
-  (next ?? root.value?.querySelector<HTMLElement>('h1'))?.focus();
 }
+watch(
+  shown,
+  (left) => {
+    if (taken === null || left.some(({ product }) => product.handle === taken!.handle)) return;
+    const buttons = root.value?.querySelectorAll<HTMLElement>('[data-take]') ?? [];
+    const next = buttons[Math.min(taken.index, buttons.length - 1)];
+    (next ?? root.value?.querySelector<HTMLElement>('h1'))?.focus();
+    taken = null;
+  },
+  { flush: 'post' }
+);
 </script>
 
 <template>
@@ -248,10 +263,10 @@ async function take(handle: string, index: number): Promise<void> {
                       type="button"
                       variant="outline"
                       :loading="adding === compared.product.handle"
-                      :disabled="!compared.product.available"
+                      :disabled="isOut(compared)"
                       class="underline-hover mid:w-auto mid:px-7 w-full px-2.5 font-bold"
                       @click="add(compared)"
-                      >{{ compared.product.available ? t('desk.add') : t('product.soldOut')
+                      >{{ isOut(compared) ? t('product.soldOut') : t('desk.add')
                       }}<span class="sr-only">: {{ compared.product.title }}</span></Button
                     >
                   </div>

@@ -77,8 +77,12 @@ describe('filling the cart', () => {
   });
   it('leaves only what did not make it, so that a second try adds nothing twice', () => {
     const adding = { chosen: ['a', 'b', 'c'], status: 'adding' as const };
-    expect(afterAdding(adding, ['b'])).toEqual({ chosen: ['b'], status: 'ready' });
-    expect(afterAdding(adding, [])).toEqual({ chosen: ['a', 'b', 'c'], status: 'added' });
+    expect(afterAdding(adding, adding.chosen, ['b'])).toEqual({ chosen: ['b'], status: 'ready' });
+    expect(afterAdding(adding, ['b'], [])).toEqual({ chosen: ['a', 'c'], status: 'ready' });
+    expect(afterAdding(adding, adding.chosen, [])).toEqual({
+      chosen: ['a', 'b', 'c'],
+      status: 'added',
+    });
   });
 });
 

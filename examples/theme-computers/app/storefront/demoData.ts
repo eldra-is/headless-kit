@@ -20,8 +20,6 @@ import type {
 export const DEMO_STORE = {
   name: 'Gagnavík',
   maker: 'Gagnavík',
-  freeShippingThreshold: 15000,
-  flatShipping: 990,
   orderNumber: '10482',
   productHandle: 'skerva-blaer-15',
   collectionHandle: 'new-in',

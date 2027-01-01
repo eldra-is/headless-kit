@@ -1,14 +1,16 @@
 <script setup lang="ts">
 /** What has been chosen to compare, at the foot of the window until the list above it ends. */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Button, Container, EditorPlaceholder } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { useCompare } from '../../app/composables/useCompare';
 import { useEditing } from '../../app/composables/useEditing';
+import { useFootBar } from '../../app/composables/useFootBar';
 import { compareHref, MIN_COMPARED } from '../../app/storefront/compare';
 import { authorText } from '../../app/utils/authorText';
+import { focusCompared } from '../../app/utils/focusCompared';
 
 const props = defineProps<{ entry: EldraBlockEntry<'compare-bar'> }>();
 const { data } = useBlockData(props, 'compare-bar');
@@ -26,43 +28,71 @@ const message = computed(() => {
 });
 
 // The bar has a place of its own under the list. Until all of that place is in the window the bar is at
-// the window's foot, and what is focused by Tab must not end up behind it.
-const ROOM = '7.5rem';
+// the window's foot.
+const GAP = 16;
+/** A container outside a section has the gutter of a phone at every width. */
+const GUTTER = 'mid:px-[var(--eldra-gutter-tablet)] wide:px-[var(--eldra-gutter-desktop)]';
 const place = ref<HTMLElement | null>(null);
 const floats = ref(false);
+const bar = ref<HTMLElement | null>(null);
+const { below, height } = useFootBar(
+  'compare',
+  computed(() => (floats.value ? bar.value : null)),
+  GAP
+);
 let observer: IntersectionObserver | undefined;
 function follow(): void {
   observer?.disconnect();
+  if (place.value === null) floats.value = false;
   if (place.value === null || typeof IntersectionObserver === 'undefined') return;
+  // All that is above the window counts as in it, so a jump past the place is seen too.
   observer = new IntersectionObserver(
     (entries) => {
       const { boundingClientRect, rootBounds } = entries.at(-1)!;
       floats.value = rootBounds !== null && boundingClientRect.bottom > rootBounds.bottom;
     },
-    { rootMargin: '0px 0px -16px', threshold: [0, 1] }
+    { rootMargin: `100000px 0px -${below.value + GAP}px`, threshold: [0, 1] }
   );
   observer.observe(place.value);
 }
-onMounted(() => watch(place, () => void nextTick(follow), { immediate: true }));
-const room = (length: string): void => {
-  document.documentElement.style.scrollPaddingBottom = length;
-};
-watch(floats, (isFloating) => room(isFloating ? ROOM : ''));
+onMounted(() => watch([place, below], follow, { immediate: true, flush: 'post' }));
 onBeforeUnmount(() => {
   observer?.disconnect();
-  room('');
+  dismiss();
 });
+
+// These buttons take themselves away, so the focus goes to the box of a product first.
+function clearAll(event: MouseEvent): void {
+  focusCompared(handles.value, event);
+  clear();
+}
+function beginAgain(event: MouseEvent): void {
+  if (problem.value?.kind !== 'other-department') return;
+  focusCompared([problem.value.product.handle], event);
+  startOver();
+}
 </script>
 
 <template>
   <Container
     v-if="products.length > 0"
     width="wide"
+    data-section-bg="none"
+    :class="GUTTER"
     class="mid:-mt-1 mid:pb-[var(--eldra-section-md)] pb-9"
   >
-    <div ref="place" class="bar-place mid:min-h-20 min-h-[136px]">
-      <div :class="floats && 'z-sticky fixed inset-x-0 bottom-4'">
-        <Container :width="floats ? 'wide' : 'full'">
+    <div
+      ref="place"
+      class="mid:min-h-20 min-h-[136px]"
+      :style="floats && height > 0 ? { minHeight: `${height}px` } : undefined"
+    >
+      <div
+        ref="bar"
+        data-foot-bar
+        :class="floats && 'z-sticky fixed inset-x-0'"
+        :style="floats ? { bottom: `${below + GAP}px` } : undefined"
+      >
+        <Container :width="floats ? 'wide' : 'full'" :class="floats && GUTTER">
           <section
             :aria-label="t('pages.compare')"
             data-section="primary"
@@ -82,7 +112,7 @@ onBeforeUnmount(() => {
               type="button"
               variant="link"
               class="text-background mid:mr-1 min-h-11 px-2"
-              @click="isOther ? dismiss() : clear()"
+              @click="isOther ? dismiss() : clearAll($event)"
               >{{ isOther ? t('compare.cancel') : t('compare.clear') }}</Button
             >
             <Button
@@ -90,7 +120,7 @@ onBeforeUnmount(() => {
               type="button"
               variant="primary"
               class="mid:w-auto underline-hover w-full px-7 font-bold"
-              @click="startOver"
+              @click="beginAgain"
               >{{ t('compare.startOver') }}</Button
             >
             <Button

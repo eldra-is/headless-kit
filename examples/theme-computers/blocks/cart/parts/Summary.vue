@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** What the cart comes to, with one field for a code, and the way to pay. */
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { Button, FieldWrapper, Price } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
 import { useI18n } from 'vue-i18n';
@@ -21,6 +21,12 @@ const totals = computed(() => cart.totals.value);
 const discount = computed(() => totals.value?.discount ?? null);
 const withVat = computed(() => commerce?.taxInclusivePricing === true);
 
+/** The field and the code take each other's place, so the focus goes along. */
+const root = ref<HTMLElement | null>(null);
+async function focusOn(selector: string): Promise<void> {
+  await nextTick();
+  root.value?.querySelector<HTMLElement>(selector)?.focus();
+}
 const applying = ref(false);
 /** The form is drawn again, empty, once a code has been taken. */
 const round = ref(0);
@@ -39,6 +45,7 @@ async function use(values: FormValues): Promise<void> {
   if (answer.ok) {
     round.value += 1;
     refusal.value = '';
+    await focusOn('[data-take-off]');
     return;
   }
   const WHY: Partial<Record<NonNullable<typeof answer.reason>, string>> = {
@@ -52,6 +59,7 @@ async function takeOff(): Promise<void> {
   if (discount.value === null) return;
   const failure = await cart.removeDiscount(discount.value.code);
   if (failure !== null) feedback.report(failure, { id: 'cart-discount' });
+  else await focusOn(`input[name=${FIELD}]`);
 }
 
 const ROW = 'flex items-baseline justify-between gap-4';
@@ -60,6 +68,7 @@ const ROW_PRICE = { current: 'font-body text-base font-semibold text-text' };
 
 <template>
   <section
+    ref="root"
     :aria-labelledby="headingId"
     class="bg-surface mid:p-8 grid gap-[18px] rounded-xl px-5 py-6"
   >
@@ -107,6 +116,7 @@ const ROW_PRICE = { current: 'font-body text-base font-semibold text-text' };
             type="button"
             variant="link"
             size="sm"
+            data-take-off
             class="text-text h-auto min-h-6 p-0 text-[0.9375rem] font-normal"
             @click="takeOff"
             >{{ t('cart.remove') }}<span class="sr-only">: {{ discount.code }}</span></Button

@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { watch } from 'vue';
+import { computed, toRaw } from 'vue';
 import { encodeStega } from '@eldrajs/theme-core/stega';
 import { ELDRA_KEY, type EldraContext } from '@eldrajs/theme-vue';
 import { axe } from '../../../test/support/axe';
 import { mountOptions } from '../../../test/support/mountBlock';
 import { createDemoStorefront } from '../../../app/storefront/demo';
 import { STOREFRONT_KEY, type StorefrontProduct } from '../../../app/storefront/types';
+import { useNotAdded } from '../../../app/composables/useNotAdded';
 import Block from '../Block.vue';
 import mock from '../mock.json';
 import preview from '../preview.json';
@@ -26,8 +27,12 @@ async function mountDesk(
   const { product } = storefront.catalog;
   storefront.catalog.product = (handle) => {
     const result = product(handle);
-    watch(result.data, (found) => found && change(found), { flush: 'sync', immediate: true });
-    return result;
+    const data = computed(() => {
+      const found = structuredClone(toRaw(result.data.value));
+      if (found) change(found);
+      return found;
+    });
+    return { ...result, data };
   };
   const options = mountOptions({ entry: { id: 'desk', data } }, { locale });
   options.global.provide[STOREFRONT_KEY] = storefront;
@@ -154,5 +159,42 @@ describe('the desk', () => {
     const { desk } = await mountDesk(mock);
     expect(desk.find('ul').exists()).toBe(false);
     expect(desk.get('a').attributes('href')).toBe('/products');
+  });
+
+  it('tries again with what failed, not with what has been put on the desk since', async () => {
+    const { desk, storefront } = await mountDesk();
+    const { add } = storefront.cart;
+    const asked: string[] = [];
+    let isBroken = true;
+    storefront.cart.add = async (line) => {
+      asked.push(line.variantId);
+      return isBroken && line.variantId === 'ternik-mt5::1' ? 'unknown' : add(line);
+    };
+    await buy(desk).trigger('click');
+    await vi.waitFor(() => expect(useNotAdded().value?.names).toEqual(['Mouse']));
+    await shelf(desk).at(-1)!.trigger('click');
+    asked.length = 0;
+    isBroken = false;
+    await useNotAdded().value!.retry();
+    await flushPromises();
+    expect(asked).toEqual(['ternik-mt5::1']);
+    expect(useNotAdded().value).toBeNull();
+    const on = shelf(desk).filter((one) => one.attributes('aria-pressed') === 'true');
+    expect(on.map((one) => one.text())).toEqual([expect.stringContaining('USB cable')]);
+  });
+
+  it('sets nothing for the cart to say once the visitor has left', async () => {
+    const { desk, storefront } = await mountDesk();
+    storefront.cart.drawerAvailable.value = true;
+    let answer = (_failure: 'unknown') => {};
+    storefront.cart.add = () => new Promise((resolve) => (answer = resolve as never));
+    await buy(desk).trigger('click');
+    desk.unmount();
+    for (let n = 0; n < preview.items.length; n += 1) {
+      answer('unknown');
+      await flushPromises();
+    }
+    expect(useNotAdded().value).toBeNull();
+    expect(storefront.cart.drawerOpen.value).toBe(false);
   });
 });

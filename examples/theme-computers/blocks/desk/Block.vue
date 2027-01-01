@@ -65,9 +65,12 @@ onMounted(() => {
 function press(handle: string): void {
   const next = toggled(state.value, products.value, handle);
   if (next === state.value) return;
-  own.value = next.chosen;
+  keep(next.chosen);
+}
+function keep(chosen: string[]): void {
+  own.value = chosen;
   try {
-    sessionStorage.setItem(storedAs.value, JSON.stringify(next.chosen));
+    sessionStorage.setItem(storedAs.value, JSON.stringify(chosen));
   } catch {
     // Without storage the choice lasts as long as the page.
   }
@@ -83,25 +86,36 @@ const button = computed(() => {
   return authorText(data.value.buttonLabel) || t('desk.add');
 });
 
-async function add(): Promise<void> {
-  if (total.value.count === 0 || state.value.status === 'adding' || currency.pending.value) return;
-  const chosen = products.value.filter((product) => !product.soldOut && isOn(product));
+let isHere = true;
+onUnmounted(() => {
+  isHere = false;
+  notAdded.value = null;
+});
+function add(): Promise<void> {
+  return put(products.value.filter((product) => !product.soldOut && isOn(product)));
+}
+async function put(things: DeskProduct[]): Promise<void> {
+  if (things.length === 0 || state.value.status === 'adding' || currency.pending.value) return;
   state.value = { ...state.value, status: 'adding' };
   const failed = await addInTurn(
-    chosen,
+    things,
     async ({ productId, variantId }) =>
       (await cart.add({ productId, variantId, quantity: 1 })) === null
   );
-  state.value = afterAdding(
-    state.value,
-    failed.map(({ handle }) => handle)
-  );
+  if (!isHere) {
+    if (failed.length > 0) feedback.report(null, { id: CART_ADD_TOAST_ID });
+    return;
+  }
+  const handles = (some: DeskProduct[]): string[] => some.map(({ handle }) => handle);
+  state.value = afterAdding(state.value, handles(things), handles(failed));
+  if (state.value.status === 'ready') keep(state.value.chosen);
   notAdded.value =
-    failed.length === 0 ? null : { names: failed.map(({ label }) => label), retry: add };
+    failed.length === 0
+      ? null
+      : { names: failed.map(({ label }) => label), retry: () => put(failed) };
   if (cart.drawerAvailable.value) cart.drawerOpen.value = true;
   else if (failed.length > 0) feedback.report(null, { id: CART_ADD_TOAST_ID });
 }
-onUnmounted(() => (notAdded.value = null));
 
 const browse = computed(
   () => themeLink(data.value.emptyLink) ?? { href: CATALOGUE_PATH, as: EldraRouterLink }

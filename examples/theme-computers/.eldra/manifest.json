@@ -2164,6 +2164,11 @@
           }
         },
         {
+          "id": "product-compare-bar",
+          "apiId": "compare-bar",
+          "data": {}
+        },
+        {
           "id": "product-product-specs",
           "apiId": "product-specs",
           "data": {
@@ -2210,6 +2215,11 @@
               "id": "product-product-detail",
               "type": "block",
               "entryId": "product-product-detail"
+            },
+            {
+              "id": "product-compare-bar",
+              "type": "block",
+              "entryId": "product-compare-bar"
             },
             {
               "id": "product-product-specs",

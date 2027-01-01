@@ -32,6 +32,7 @@ const button = (page: Page, words: string) =>
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   document.documentElement.style.scrollPaddingBottom = '';
 });
 
@@ -76,7 +77,7 @@ describe('the bar of what is being compared', () => {
     }
   });
 
-  it('keeps what has the focus clear of itself while it floats', async () => {
+  it('keeps what has the focus clear of its own height while it floats, and of nothing after Clear', async () => {
     let seen: IntersectionObserverCallback = () => {};
     vi.stubGlobal(
       'IntersectionObserver',
@@ -88,17 +89,55 @@ describe('the bar of what is being compared', () => {
         disconnect() {}
       }
     );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(180);
+    const room = () => document.documentElement.style.scrollPaddingBottom;
     const page = await mountBar();
     await tick(page, 0);
-    const at = (bottom: number) =>
-      seen([{ boundingClientRect: { bottom }, rootBounds: { bottom: 800 } }] as never, {} as never);
-    at(1200);
-    await flushPromises();
+    const at = async (bottom: number) => {
+      const entry = { boundingClientRect: { bottom }, rootBounds: { bottom: 800 } };
+      seen([entry] as never, {} as never);
+      await flushPromises();
+    };
+    await at(1200);
     expect(bar(page).element.closest('.fixed')).not.toBeNull();
-    expect(document.documentElement.style.scrollPaddingBottom).not.toBe('');
-    at(700);
-    await flushPromises();
+    expect(room()).toBe('208px');
+    await at(700);
     expect(bar(page).element.closest('.fixed')).toBeNull();
-    expect(document.documentElement.style.scrollPaddingBottom).toBe('');
+    expect(room()).toBe('');
+    await at(1200);
+    await button(page, 'Clear').trigger('click');
+    await flushPromises();
+    expect(room()).toBe('');
+  });
+
+  it('leaves the focus on a product when a button takes itself away', async () => {
+    const page = await mountBar();
+    const input = (index: number) => page.findAll('input[type=checkbox]')[index]!.element;
+    await tick(page, 0);
+    (button(page, 'Clear').element as HTMLElement).focus();
+    await button(page, 'Clear').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(input(0));
+    await tick(page, 0);
+    await tick(page, 3);
+    (button(page, 'Start again').element as HTMLElement).focus();
+    await button(page, 'Start again').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(input(3));
+  });
+
+  it('remembers the products of this visit when the browser keeps nothing', async () => {
+    (await mountBar()).unmount();
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, clear() {} });
+    const page = await mountBar();
+    await tick(page, 0);
+    await tick(page, 1);
+    page.unmount();
+    const next = await mountBar();
+    expect(bar(next).get('[role=status]').text()).toBe('2 chosen');
+    await button(next, 'Clear').trigger('click');
   });
 });

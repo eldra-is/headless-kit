@@ -98,4 +98,37 @@ describe('the header', () => {
     await search(header, 'speaker');
     expect(header.get('[role=listbox]').text()).not.toContain('ISK');
   });
+
+  it('puts its menu right after the button, with the focus in it, and closes it when the focus leaves', async () => {
+    const header = mountHeader();
+    const after = document.createElement('button');
+    document.body.append(after);
+    const stops = () =>
+      header.findAll<HTMLElement>('a[href], button, input').map((one) => one.element);
+    menu(header).element.focus();
+    await menu(header).trigger('click');
+    await flushPromises();
+    const first = header.get('nav a').element;
+    expect(document.activeElement).toBe(first);
+    expect(stops().indexOf(first as HTMLElement)).toBe(stops().indexOf(menu(header).element) + 1);
+    header.get<HTMLInputElement>('[role=combobox]').element.focus();
+    await flushPromises();
+    expect(menu(header).attributes('aria-expanded')).toBe('true');
+    after.focus();
+    await flushPromises();
+    expect(menu(header).attributes('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(after);
+    after.remove();
+  });
+
+  it('gives the field the focus when the search is closed with its button', async () => {
+    const header = mountHeader();
+    const field = await search(header, 'speaker');
+    const close = header.get<HTMLButtonElement>('button[aria-label="Close search"]');
+    close.element.focus();
+    await close.trigger('click');
+    await flushPromises();
+    expect(header.find('[role=listbox]').exists()).toBe(false);
+    expect(document.activeElement).toBe(field.element);
+  });
 });

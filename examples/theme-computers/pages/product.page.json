@@ -214,6 +214,11 @@
       }
     },
     {
+      "apiId": "compare-bar",
+      "id": "product-compare-bar",
+      "data": {}
+    },
+    {
       "apiId": "product-specs",
       "id": "product-product-specs",
       "data": {

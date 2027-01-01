@@ -15,6 +15,8 @@ export type CompareProblem =
   | { kind: 'other-department'; product: ComparedProduct };
 
 const products = ref<ComparedProduct[]>([]);
+/** Without storage the comparison lasts as long as the visit, and what is in memory is all there is. */
+let isStored = true;
 const problem = ref<CompareProblem | null>(null);
 
 function keep(next: ComparedProduct[]): void {
@@ -22,15 +24,17 @@ function keep(next: ComparedProduct[]): void {
   problem.value = null;
   try {
     localStorage.setItem(COMPARED_KEY, JSON.stringify(next));
+    isStored = true;
   } catch {
-    // Without storage the comparison lasts as long as the page.
+    isStored = false;
   }
 }
 function read(): void {
+  if (!isStored) return;
   try {
     products.value = readProducts(localStorage.getItem(COMPARED_KEY));
   } catch {
-    products.value = [];
+    isStored = false;
   }
 }
 

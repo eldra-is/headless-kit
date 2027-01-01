@@ -67,7 +67,6 @@ import type {
   WishlistAccount,
 } from './types';
 export { DEMO_CART_LINES, DEMO_COMMERCE, DEMO_STORE_AMOUNTS } from './demoData';
-const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, flatShipping: FLAT_SHIPPING } = DEMO_STORE;
 const CATEGORY_INDEX = buildCategoryIndex(DEMO_CATEGORIES);
 const NO_ATTRIBUTES: ProductFacetAttributes = { options: {} };
 const PRODUCT_ATTRIBUTES = new Map<string, ProductFacetAttributes>();
@@ -386,11 +385,10 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
   const checkoutUrl = ref<string | null>(null);
   function computeTotals(): StorefrontCartTotals {
     const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.lineTotal, 0));
-    const shipping =
-      subtotal === 0 ? null : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING;
     const discountAmount = discount?.amount ?? 0;
-    const total = roundMoney(Math.max(0, subtotal - discountAmount + (shipping ?? 0)));
-    return { subtotal, discount, shipping, tax: null, total };
+    const total = roundMoney(Math.max(0, subtotal - discountAmount));
+    // Like the platform's cart, it does not know what the delivery will cost.
+    return { subtotal, discount, shipping: null, tax: null, total };
   }
   function snapshot(): CartSnapshot {
     checkoutUrl.value = lines.length > 0 ? '/checkout/demo-cart' : null;

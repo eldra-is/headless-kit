@@ -56,11 +56,14 @@ export function totalOf(state: DeskState, things: readonly DeskThing[]): DeskTot
   return { count: chosen.length, amount: hundredths / 100 };
 }
 
-/** What stays on the desk after the cart was filled: all of it, or only what did not make it. */
-export function afterAdding(state: DeskState, failed: readonly string[]): DeskState {
-  return failed.length === 0
-    ? { ...state, status: 'added' }
-    : { chosen: state.chosen.filter((handle) => failed.includes(handle)), status: 'ready' };
+/** The desk once these were put in the cart: all of it when that was the lot, or else what is not there yet. */
+export function afterAdding(
+  state: DeskState,
+  tried: readonly string[],
+  failed: readonly string[]
+): DeskState {
+  const left = state.chosen.filter((handle) => !tried.includes(handle) || failed.includes(handle));
+  return left.length === 0 ? { ...state, status: 'added' } : { chosen: left, status: 'ready' };
 }
 
 /**

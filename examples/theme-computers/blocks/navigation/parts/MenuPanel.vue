@@ -12,7 +12,7 @@ const { t } = useI18n();
 <template>
   <nav
     :aria-label="t('nav.categories')"
-    class="bg-background absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-b-xl pb-9"
+    class="bg-background absolute inset-x-0 top-full -mt-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-b-xl pt-1.5 pb-9"
   >
     <Container width="wide">
       <ul v-if="items.length > 0" class="wide:grid-cols-3 grid grid-cols-2 gap-x-10 gap-y-9">
