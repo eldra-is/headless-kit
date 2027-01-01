@@ -86,6 +86,7 @@ export const SHOP = [
   'app/composables/useAccount.ts',
   'app/composables/useAccountNotices.ts',
   'app/composables/useCartAfterCheckout.ts',
+  'app/composables/useCartCodes.ts',
   'app/composables/useCompare.ts',
   'app/composables/useForms.ts',
   'app/composables/useOrderLabels.ts',

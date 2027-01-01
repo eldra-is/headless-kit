@@ -12,7 +12,7 @@
  * `totals.codes`) hides it while one is applied. A refused code marks the `Input`
  * invalid — but only when the backend actually refused the *code*; a request that failed or a
  * backend with no discount support gets its own message and leaves the field alone (see
- * `DiscountRefusal`). Either way it is a `role="alert"` linked by `aria-describedby`: the error is the block's
+ * `useCartCodes`). Either way it is a `role="alert"` linked by `aria-describedby`: the error is the block's
  * own element rather than `FieldWrapper`'s `error` prop, because the wrapper's error row is a plain
  * `<p>` (correct for a field the shopper is still filling in, but the spec asks for an alert here) —
  * the same "hand-written row reusing `FieldError`'s recipe" the `newsletter` block already uses for
@@ -32,14 +32,13 @@
 import { computed, ref } from 'vue';
 import { Button, Chip, FieldWrapper, Price } from '@eldrajs/ui';
 import { FieldInput, Form, type FormValues } from '@eldrajs/ui/vee-validate';
+import { useCartCodes } from '../../../app/composables/useCartCodes';
 import { useStorefront } from '../../../app/composables/useStorefront';
-import { useStorefrontFeedback } from '../../../app/composables/useStorefrontFeedback';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../../app/composables/useUiId';
 import EldraIcon from '../../../app/components/EldraIcon.vue';
 import { useMoney } from '../../../app/storefront/money';
 import CheckoutButton from './CheckoutButton.vue';
-import type { StorefrontAck, StorefrontCartCode } from '../../../app/storefront/types';
 import type { ThemeIconName } from '../../../app/icons';
 
 const props = withDefaults(
@@ -57,132 +56,32 @@ const { t } = useI18n();
 /** Totals are major units (`app/storefront/types.ts`); `<Price>` reads minor. */
 const money = useMoney();
 const cart = useStorefront().cart;
-const feedback = useStorefrontFeedback();
 
 const uid = useUiId();
 const errorId = `cart-discount-error-${uid}`;
 
 const totals = computed(() => cart.totals.value);
-const discount = computed(() => totals.value?.discount ?? null);
-const codes = computed((): StorefrontCartCode[] => {
-  if (totals.value?.codes) return totals.value.codes;
-  const only = discount.value;
-  return only === null ? [] : [{ id: only.code, kind: 'discount', ...only }];
-});
-const discountCodes = computed(() => codes.value.filter((code) => code.kind === 'discount'));
-const giftCards = computed(() => codes.value.filter((code) => code.kind === 'giftCard'));
-const showEntry = computed(() => totals.value?.codes !== undefined || codes.value.length === 0);
-
-const codeName = (code: StorefrontCartCode): string =>
-  code.kind === 'giftCard' ? t('cart.giftCard', { last4: code.code }) : code.code;
-const removeName = (code: StorefrontCartCode): string =>
-  code.kind === 'giftCard'
-    ? t('cart.removeGiftCard', { last4: code.code })
-    : t('cart.removeCode', { code: code.code });
+const { discounts, giftCards, showField, applying, refusal, codeAtFault, ...codes } =
+  useCartCodes();
+const applied = computed(() => [...discounts.value, ...giftCards.value]);
 
 /** One row per code that takes something off. */
 const discountRows = computed(() =>
-  discountCodes.value
+  discounts.value
     .filter((code) => code.amount > 0)
     .map((code) => ({ label: t('cart.discount', { code: code.code }), amount: code.amount }))
 );
 
-const applying = ref(false);
 /** A new, empty entry after a code is applied: the form is re-keyed. */
 const round = ref(0);
-
-/**
- * Why the code was refused, never just "it was". `StorefrontAck.reason` (`app/storefront/types.ts`)
- * separates a code the backend does not recognise from a request that never got an answer, and the
- * cart store answers `{ ok: false, reason: 'failed' }` for anything that threw — so reporting every
- * refusal as a misspelling tells a shopper whose connection dropped to check their spelling. Only
- * `invalid` is the field's fault, so only `invalid` marks the `Input`; the other two are about the
- * request and say so. (The store also keeps the underlying message in `cart.error`, which stays out
- * of the UI: it is a backend string, not one of this theme's translated sentences.)
- */
-type DiscountRefusal =
-  | { reason: 'invalid'; code: string }
-  | { reason: 'refused'; message: string }
-  | { reason: 'failed' | 'unsupported' | 'customerPrices' };
-
-const refusal = ref<DiscountRefusal | null>(null);
-/** A refused code, on the field (the `Form`'s `apiErrors`), so the field reads invalid. */
+/** A refused code, on the field (the `Form`'s `apiErrors`), so the field reads invalid. A request that
+ *  failed is not the field's fault, and the alert says so. */
 const codeRefusal = computed((): Record<string, string> =>
-  refusal.value?.reason === 'invalid' || refusal.value?.reason === 'refused'
-    ? { discountCode: refusalMessage.value }
-    : {}
+  refusal.value !== '' && codeAtFault.value ? { discountCode: refusal.value } : {}
 );
 
-const refusalMessage = computed(() => {
-  const current = refusal.value;
-  if (current === null) return '';
-  if (current.reason === 'refused') return current.message;
-  if (current.reason === 'invalid') return t('cart.invalidCode', { code: current.code });
-  if (current.reason === 'customerPrices') return t('cart.codeNotWithYourPrices');
-  return current.reason === 'unsupported' ? t('cart.applyUnsupported') : t('cart.applyFailed');
-});
-
-/** The sentence for a refusal the platform names (`errorId`), or `null` for one without its own. */
-function refusedWith(ack: StorefrontAck): string | null {
-  const values = { code: ack.blockingCode ?? '', limit: ack.limit ?? 6 };
-  switch (ack.errorId) {
-    case 'CART_GIFT_CARD_EXHAUSTED':
-      return t('cart.codeErrors.giftCardExhausted');
-    case 'CART_GIFT_CARD_ALREADY_APPLIED':
-      return t('cart.codeErrors.giftCardAlreadyApplied');
-    case 'CART_GIFT_CARD_UNAVAILABLE':
-      return t('cart.codeErrors.giftCardUnavailable');
-    case 'CART_DISCOUNT_EXHAUSTED':
-      return t('cart.codeErrors.discountExhausted');
-    case 'CART_DISCOUNT_ALREADY_APPLIED':
-      return t('cart.codeErrors.discountAlreadyApplied');
-    case 'CART_DISCOUNT_NOT_COMBINABLE':
-      return values.code === '' ? null : t('cart.codeErrors.discountNotCombinable', values);
-    case 'CART_DISCOUNT_CODES_LIMIT_REACHED':
-      return t('cart.codeErrors.discountCodesLimitReached', values);
-    case 'CART_DISCOUNT_TOO_MANY_ATTEMPTS':
-      return t('cart.codeErrors.discountTooManyAttempts');
-    default:
-      return null;
-  }
-}
-
 async function onApply(values: FormValues): Promise<void> {
-  if (applying.value) return;
-  const entered = String(values.discountCode ?? '')
-    .trim()
-    .toUpperCase();
-  if (entered === '') return;
-  applying.value = true;
-  try {
-    const ack = await cart.applyDiscount(entered);
-    const refused = refusedWith(ack);
-    if (ack.ok) {
-      round.value += 1;
-      refusal.value = null;
-    } else if (refused !== null) {
-      refusal.value = { reason: 'refused', message: refused };
-    } else if (
-      ack.reason === 'unsupported' ||
-      ack.reason === 'failed' ||
-      ack.reason === 'customerPrices'
-    ) {
-      refusal.value = { reason: ack.reason };
-    } else {
-      refusal.value = { reason: 'invalid', code: entered };
-    }
-  } finally {
-    applying.value = false;
-  }
-}
-
-/**
- * A refused removal is reported the way every other cart mutation's is, under its own toast id so it
- * never replaces a line-level message: the inline `refusal` is about what was typed in the field.
- */
-async function onRemoveCode(id: string): Promise<void> {
-  const failure = await cart.removeDiscount(id);
-  if (failure !== null) feedback.report(failure, { id: 'cart-discount' });
+  if (await codes.apply(values.discountCode)) round.value += 1;
 }
 
 /** Spec Accessibility: "The payment icons are one image labelled 'We accept Visa, Mastercard,
@@ -211,7 +110,7 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
 
     <template v-if="props.showDiscount">
       <div
-        v-if="codes.length > 0"
+        v-if="applied.length > 0"
         role="status"
         class="text-body-sm flex flex-wrap items-center gap-x-2 gap-y-2"
       >
@@ -220,24 +119,24 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
           {{ t('cart.applied') }}
         </span>
         <Chip
-          v-for="code in codes"
+          v-for="code in applied"
           :key="code.id"
           size="sm"
           removable
-          :label="codeName(code)"
-          :messages="{ removeTag: () => removeName(code) }"
-          @remove="() => void onRemoveCode(code.id)"
+          :label="code.name"
+          :messages="{ removeTag: () => code.removeLabel }"
+          @remove="() => void codes.takeOff(code.id)"
         />
         <span
-          v-for="code in codes.filter((one) => one.amount === 0)"
+          v-for="code in applied.filter((one) => one.amount === 0)"
           :key="`nothing-${code.id}`"
           class="text-muted basis-full"
-          >{{ t('cart.codeChangesNothing', { code: codeName(code) }) }}</span
+          >{{ t('cart.codeChangesNothing', { code: code.name }) }}</span
         >
       </div>
 
       <Form
-        v-if="showEntry"
+        v-if="showField"
         :key="round"
         layout="inline"
         :aria-label="t('cart.discountCode')"
@@ -251,19 +150,19 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
             name="discountCode"
             autocomplete="off"
             :placeholder="t('cart.discountPlaceholder')"
-            :described-by="refusal !== null ? errorId : undefined"
+            :described-by="refusal !== '' ? errorId : undefined"
             :classes="{ control: 'uppercase' }"
-            @update:model-value="refusal = null"
+            @update:model-value="codes.forgetRefusal()"
           />
         </FieldWrapper>
         <p
-          v-if="refusal !== null"
+          v-if="refusal !== ''"
           :id="errorId"
           role="alert"
           class="text-field-note text-danger flex basis-full items-start gap-1.5 font-medium"
         >
           <EldraIcon name="alert-circle" size="sm" class="shrink-0" />
-          <span>{{ refusalMessage }}</span>
+          <span>{{ refusal }}</span>
         </p>
         <template #actions>
           <Button type="submit" variant="outline">{{ t('cart.apply') }}</Button>
@@ -305,7 +204,7 @@ const VALUE_CLASS = 'text-text text-body-sm font-medium tabular-nums';
       </div>
       <template v-if="giftCards.length > 0 && totals.amountDue !== undefined">
         <div v-for="card in giftCards" :key="card.id" :class="ROW_CLASS">
-          <dt :class="LABEL_CLASS">{{ codeName(card) }}</dt>
+          <dt :class="LABEL_CLASS">{{ card.name }}</dt>
           <dd :class="VALUE_CLASS">
             <Price
               :amount="money.minor(-card.amount)"

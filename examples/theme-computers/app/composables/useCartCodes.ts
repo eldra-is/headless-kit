@@ -22,6 +22,10 @@ export function useCartCodes(): {
   applying: Ref<boolean>;
   /** Why the last code was refused, as a sentence, or an empty text. */
   refusal: Ref<string>;
+  /** Whether the code itself was refused, and not the request: only then is the field at fault. */
+  codeAtFault: Ref<boolean>;
+  /** The sentence goes when another code is written. */
+  forgetRefusal(): void;
   /** Whether the code was taken. */
   apply(entered: unknown): Promise<boolean>;
   takeOff(id: string): Promise<boolean>;
@@ -46,7 +50,8 @@ export function useCartCodes(): {
     );
   });
 
-  function sentenceFor(ack: StorefrontAck, code: string): string {
+  /** What is said of a refusal the platform names, or `null` for one without a sentence of its own. */
+  function namedRefusal(ack: StorefrontAck): string | null {
     switch (ack.errorId) {
       case 'CART_GIFT_CARD_EXHAUSTED':
         return t('cart.codeErrors.giftCardExhausted');
@@ -59,15 +64,19 @@ export function useCartCodes(): {
       case 'CART_DISCOUNT_ALREADY_APPLIED':
         return t('cart.codeErrors.discountAlreadyApplied');
       case 'CART_DISCOUNT_NOT_COMBINABLE':
-        if (ack.blockingCode) {
-          return t('cart.codeErrors.discountNotCombinable', { code: ack.blockingCode });
-        }
-        break;
+        return ack.blockingCode
+          ? t('cart.codeErrors.discountNotCombinable', { code: ack.blockingCode })
+          : null;
       case 'CART_DISCOUNT_CODES_LIMIT_REACHED':
         return t('cart.codeErrors.discountCodesLimitReached', { limit: ack.limit ?? MOST_CODES });
       case 'CART_DISCOUNT_TOO_MANY_ATTEMPTS':
         return t('cart.codeErrors.discountTooManyAttempts');
+      default:
+        return null;
     }
+  }
+
+  function sentenceFor(ack: StorefrontAck, code: string): string {
     if (ack.reason === 'unsupported') return t('cart.applyUnsupported');
     if (ack.reason === 'failed') return t('cart.applyFailed');
     if (ack.reason === 'customerPrices') return t('cart.codeNotWithYourPrices');
@@ -76,16 +85,23 @@ export function useCartCodes(): {
 
   const applying = ref(false);
   const refusal = ref('');
+  const codeAtFault = ref(false);
   async function apply(entered: unknown): Promise<boolean> {
     const code = String(entered ?? '')
       .trim()
       .toUpperCase();
     if (applying.value || code === '') return false;
     applying.value = true;
-    const answer = await cart.applyDiscount(code);
-    applying.value = false;
-    refusal.value = answer.ok ? '' : sentenceFor(answer, code);
-    return answer.ok;
+    try {
+      const answer = await cart.applyDiscount(code);
+      const named = namedRefusal(answer);
+      refusal.value = answer.ok ? '' : (named ?? sentenceFor(answer, code));
+      codeAtFault.value =
+        !answer.ok && (named !== null || (answer.reason ?? 'invalid') === 'invalid');
+      return answer.ok;
+    } finally {
+      applying.value = false;
+    }
   }
   async function takeOff(id: string): Promise<boolean> {
     const failure = await cart.removeDiscount(id);
@@ -99,6 +115,8 @@ export function useCartCodes(): {
     showField: computed(() => cart.totals.value?.codes !== undefined || codes.value.length === 0),
     applying,
     refusal,
+    codeAtFault,
+    forgetRefusal: () => void (refusal.value = ''),
     apply,
     takeOff,
   };
