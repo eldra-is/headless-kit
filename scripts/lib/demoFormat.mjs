@@ -241,8 +241,8 @@ export function seedErrors(seeds, catalog) {
       if (key !== 'assetId') say(`${value} stands outside an assetId`);
       if (!photos.has(value.slice(PHOTO.length))) say(`${value} is no photo of catalog.json`);
     }
-    // `routePattern` is a pattern, not a link.
-    if (key !== 'routePattern' && value.startsWith('/') && !paths.has(value)) {
+    // `routePattern` is a pattern, not a link, and a link may lead to a part of a page.
+    if (key !== 'routePattern' && value.startsWith('/') && !paths.has(value.split('#')[0])) {
       say(`${value} leads nowhere on the demo site`);
     }
     const kinds = { collection: 'collections', product: 'products' };
