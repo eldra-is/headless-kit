@@ -86,7 +86,8 @@ export default defineNuxtConfig({
       // Router, which matches our catch-all page and writes its output to
       // `404/index.html` (Nitro's convention for extension-less routes).
       // Static hosts request the literal `404.html`, so once prerendering
-      // finishes, copy the real not-found page over the blank shell.
+      // finishes, copy the real not-found page over the blank shell. The other languages'
+      // (`is-IS/404.html`) are `@eldrajs/theme-nuxt`'s.
       'prerender:done': () => {
         const publicDir = join(rootDir, '.output', 'public');
         const notFoundPage = join(publicDir, '404', 'index.html');

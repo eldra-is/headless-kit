@@ -3,7 +3,8 @@
     "eyebrow": "404",
     "title": "Þessi síða er ekki til",
     "body": "Hún hefur verið færð eða slóðin er ekki rétt.",
-    "back": "Á forsíðuna"
+    "back": "Á forsíðuna",
+    "search": "Leita"
   },
   "loading": "Hleð…",
   "error": "Eitthvað fór úrskeiðis",
