@@ -1,3 +1,4 @@
+import { EldraHttpError } from '@eldrajs/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import {
   STORE_AMOUNTS_READ_FAILED_WARNING,
@@ -40,6 +41,17 @@ describe('readStoreAmounts', () => {
     expect(amounts).toBeNull();
     expect(warn).toHaveBeenCalledWith(`${STORE_AMOUNTS_READ_FAILED_WARNING} (503)`);
     expect(await readStoreAmounts(null, warn)).toBeNull();
+  });
+
+  it.each([
+    ['the organisation has no shop', 'FEATURE_DISABLED', 0],
+    ['the read is refused for another reason', 'ORIGIN_NOT_REGISTERED', 1],
+  ])('when %s, warns as often as it should', async (_, errorId, warnings) => {
+    const warn = vi.fn();
+    const refusal = new EldraHttpError(new Response(null, { status: 403 }), { errorId });
+    const reader = { features: { getStoreAmounts: () => Promise.reject(refusal) } };
+    expect(await readStoreAmounts(reader, warn)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(warnings);
   });
 
   it('keeps only currency codes with non-negative integer amounts', () => {

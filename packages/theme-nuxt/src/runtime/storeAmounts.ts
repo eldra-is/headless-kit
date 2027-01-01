@@ -1,4 +1,4 @@
-import type { EldraFeatureClient, StoreAmounts } from '@eldrajs/sdk';
+import { isEldraError, type EldraFeatureClient, type StoreAmounts } from '@eldrajs/sdk';
 
 /**
  * The store's amounts for `⟦store …⟧` price tokens (WS-1473): today the free-shipping threshold
@@ -9,7 +9,8 @@ import type { EldraFeatureClient, StoreAmounts } from '@eldrajs/sdk';
  * `runtimeConfig.public.eldra.storeAmounts`: every currency's amount is there, so a shopper who
  * switches currency after the page loads needs no request. **Fail-soft**: a gateway that cannot be
  * reached, or a credential-less build, answers `null` with one warning, and a token naming a store
- * setting then hides its sentence; the build never fails over it.
+ * setting then hides its sentence; the build never fails over it. An organisation without a shop
+ * (403 `FEATURE_DISABLED`) has no delivery to read about, and answers `null` without a warning.
  */
 export interface StoreAmountsReader {
   features: Pick<EldraFeatureClient, 'getStoreAmounts'>;
@@ -33,6 +34,7 @@ export async function readStoreAmounts(
   try {
     return toStoreAmounts(await reader.features.getStoreAmounts({ signal: controller.signal }));
   } catch (error) {
+    if (isEldraError(error, 'FEATURE_DISABLED')) return null;
     warn(
       `${STORE_AMOUNTS_READ_FAILED_WARNING} (${error instanceof Error ? error.message : String(error)})`
     );
