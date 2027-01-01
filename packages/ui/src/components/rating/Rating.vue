@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useMessages } from '../../composables/useMessages';
+import { enUS } from '../../messages/en-US';
 import { roundRatingToHalf } from '../../utils/rating';
 import RatingStars from './RatingStars.vue';
 import type { RatingProps } from './types';
@@ -53,7 +54,14 @@ const ratingSentence = computed(() => messages.value.rating(rounded.value, props
  * is not shown is read here instead.
  */
 const linkedReading = computed(() =>
-  props.showCount ? messages.value.ratedOutOf(rounded.value) : ratingSentence.value
+  props.showCount && !untranslated.value
+    ? messages.value.ratedOutOf(rounded.value)
+    : ratingSentence.value
+);
+/** Messages of an app's own from before `ratedOutOf`: its `rating` is in the app's language, and the
+ *  English default of the newer one is not. */
+const untranslated = computed(
+  () => messages.value.ratedOutOf === enUS.ratedOutOf && messages.value.rating !== enUS.rating
 );
 
 /** Spec "Rating" → Anatomy, part 3: "'(128)' on cards; '128 reviews' underlined when linked." The

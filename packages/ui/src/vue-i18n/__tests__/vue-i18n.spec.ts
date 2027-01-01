@@ -89,6 +89,17 @@ describe('eldraUiI18nMessages', () => {
     expect(kit.createOption('sko')).toBe(enUS.createOption('sko'));
   });
 
+  it('says that `ratedOutOf` is missing beside a translated `rating`', () => {
+    const own = (eldraUi: Record<string, string>) =>
+      eldraUiI18nMessages(
+        createI18n({ legacy: false, locale: 'da-DK', messages: { 'da-DK': { eldraUi } } })
+          .global as unknown as EldraUiI18n
+      ).ratedOutOf;
+    expect(own({ rating: '{value} af 5' })).toBeUndefined();
+    expect(own({ rating: '{value} af 5', ratedOutOf: ', {value} af 5' })(4.5)).toBe(', 4,5 af 5');
+    expect(own({})(4.5)).toBe(enUS.ratedOutOf(4.5));
+  });
+
   it('reads a translated message with named values and plural forms', () => {
     const i18n = createI18n({
       legacy: false,

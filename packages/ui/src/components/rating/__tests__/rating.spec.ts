@@ -187,6 +187,19 @@ describe('Rating — linked variant', () => {
     wrapper.unmount();
   });
 
+  it('reads in one language when an app’s own messages have no `ratedOutOf` yet', () => {
+    const own = { rating: (value: number, count?: number) => `Bewertet ${value} (${count})` };
+    const Harness = defineComponent({
+      setup() {
+        provideEldraUiMessages(own);
+        return () => h(Rating, { value: 4.5, count: 126, href: '#reviews' });
+      },
+    });
+    const wrapper = mountWith(Harness);
+    expect(wrapper.get('a').text()).toContain('Bewertet 4.5 (126)');
+    expect(wrapper.get('a').text()).not.toContain('rated');
+  });
+
   it('renders the linked count text as a pluralised sentence, not "(128)"', () => {
     const wrapper = mountWith(Rating, { props: { value: 4.5, count: 128, href: '#reviews' } });
     expect(wrapper.get('[data-part="count"]').text()).toBe('128 reviews');
