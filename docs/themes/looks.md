@@ -70,6 +70,7 @@ The default look needs no stylesheet: it is what `main.css` and `tokens.json` al
 | `name`, `description`    | One line, at most 30 and 120 characters, in the languages merchants read.             |
 | `tokens`                 | Only on a look that is not the default, and only ids `tokens.json` has.               |
 | `tokens.containers.<id>` | The whole container: `maxWidth` and `gutter`.                                         |
+| `tokens.containers.full` | As above, and its `maxWidth` stays `none`; only its gutter may differ.                |
 
 `eldra-theme validate` and every build check them.
 
