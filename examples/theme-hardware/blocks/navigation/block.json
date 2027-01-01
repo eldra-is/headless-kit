@@ -1,0 +1,135 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: your name, the search, the cart, the departments and the opening hours of today.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "validators": {
+        "maxLength": 24,
+        "required": true
+      },
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Instead of the mark and the name. SVG, PNG or WebP.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "links",
+      "name": "Links in the row",
+      "type": "list",
+      "helpText": "Beside the \"Products\" button, before the departments. Up to 4.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
+          },
+          "localized": true
+        }
+      }
+    },
+    {
+      "fieldId": "departments",
+      "name": "Departments",
+      "type": "list",
+      "helpText": "Opened by the \"Products\" button, and named in the row. 2 to 6.",
+      "metadata": {
+        "item": {
+          "fieldId": "department",
+          "name": "Department",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "link",
+                "name": "Department",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["category", "collection", "page", "url"]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "metadata": {
+                  "multiple": false
+                }
+              },
+              {
+                "fieldId": "pegboard",
+                "name": "Cut-out on the wall",
+                "type": "bool",
+                "helpText": "For a picture with a transparent background: it hangs on the pegboard.",
+                "default": false
+              },
+              {
+                "fieldId": "links",
+                "name": "Under it",
+                "type": "list",
+                "helpText": "Up to 8.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "metadata": {
+                      "kinds": ["category", "collection", "product", "page", "url"]
+                    },
+                    "localized": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "moreLinks",
+      "name": "Links at the end of the menu",
+      "type": "list",
+      "helpText": "Under the departments. Up to 4. Left empty it has the links of the row.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
+          },
+          "localized": true
+        }
+      }
+    },
+    {
+      "fieldId": "hoursShop",
+      "name": "Hours of this shop",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "The name of a shop on your Shops page, whose hours of today are in the header. Left empty it is the first one.",
+      "allowPrices": false
+    }
+  ]
+}

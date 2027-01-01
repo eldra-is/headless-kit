@@ -1,0 +1,79 @@
+{
+  "apiId": "cart",
+  "name": "Cart",
+  "description": "What the visitor is buying: the whole page, or the panel the header opens.",
+  "icon": "shopping-cart",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "variant",
+      "name": "Shown as",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "The theme opens the panel on every page by itself, so a page needs only the page.",
+      "metadata": {
+        "options": ["drawer", "page"]
+      }
+    },
+    {
+      "fieldId": "showShippingBar",
+      "name": "How much is left to free delivery",
+      "type": "bool",
+      "helpText": "Needs a delivery method that is free over an amount.",
+      "default": false
+    },
+    {
+      "fieldId": "showDiscountField",
+      "name": "Discount code",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "fieldId": "note",
+      "name": "Note",
+      "type": "text",
+      "validators": {
+        "maxLength": 160
+      },
+      "helpText": "A line under the button to the checkout.",
+      "localized": true
+    },
+    {
+      "fieldId": "emptyTitle",
+      "name": "Words when the cart is empty",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "emptyText",
+      "name": "Text when the cart is empty",
+      "type": "text",
+      "validators": {
+        "maxLength": 120
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "emptyLinkLabel",
+      "name": "Button when the cart is empty",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "emptyLinkHref",
+      "name": "Where that button goes",
+      "type": "string",
+      "helpText": "Left empty it goes to all products.",
+      "allowPrices": false
+    }
+  ]
+}

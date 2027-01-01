@@ -1,0 +1,28 @@
+{
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Collect in the shop"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "It costs nothing, and the order is usually ready the same day."
+          }
+        ]
+      }
+    ]
+  }
+}

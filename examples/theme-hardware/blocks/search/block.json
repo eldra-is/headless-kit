@@ -1,0 +1,54 @@
+{
+  "apiId": "search",
+  "name": "Search results",
+  "description": "What a search found, with sorting and links into the departments.",
+  "icon": "search",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "popularSearches",
+      "name": "Common searches",
+      "type": "list",
+      "helpText": "Shown before anything is searched for. Up to 6.",
+      "metadata": {
+        "item": {
+          "fieldId": "term",
+          "name": "Word",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "localized": true
+        }
+      }
+    },
+    {
+      "fieldId": "departmentsHeading",
+      "name": "Heading over the departments",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Left empty it says \"Departments\".",
+      "localized": true
+    },
+    {
+      "fieldId": "departments",
+      "name": "Departments",
+      "type": "list",
+      "helpText": "Shown under the results. Up to 8.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["category", "collection", "page", "url"]
+          },
+          "localized": true
+        }
+      }
+    }
+  ]
+}

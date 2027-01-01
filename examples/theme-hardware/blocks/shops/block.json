@@ -1,0 +1,214 @@
+{
+  "apiId": "shops",
+  "name": "Shops",
+  "description": "Your shops with their opening hours: a strip for the front page, or the whole page.",
+  "icon": "building-store",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "variant",
+      "name": "Shown as",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "strip: the hours in short. page: every shop with its address, its week and a map.",
+      "metadata": {
+        "options": ["strip", "page"]
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Left empty it says \"Shops\", or \"Opening hours\" when there is one.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "items",
+      "name": "Shops",
+      "type": "list",
+      "helpText": "1 to 12. The header shows the hours of today of one of them.",
+      "metadata": {
+        "item": {
+          "fieldId": "shop",
+          "name": "Shop",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 24
+                },
+                "helpText": "The town or the street. Left empty it says \"Our shop\".",
+                "allowPrices": false
+              },
+              {
+                "fieldId": "address",
+                "name": "Address",
+                "type": "string",
+                "validators": {
+                  "maxLength": 60
+                },
+                "allowPrices": false
+              },
+              {
+                "fieldId": "phone",
+                "name": "Phone",
+                "type": "string",
+                "validators": {
+                  "maxLength": 20
+                },
+                "allowPrices": false
+              },
+              {
+                "fieldId": "mapLink",
+                "name": "Map",
+                "type": "string",
+                "helpText": "A link to the shop on a map.",
+                "allowPrices": false
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              },
+              {
+                "fieldId": "hours",
+                "name": "Opening hours",
+                "type": "composite",
+                "metadata": {
+                  "fields": [
+                    {
+                      "fieldId": "monday",
+                      "name": "Monday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "helpText": "For example 08:00 - 18:00. Leave a day empty when the shop is closed.",
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "tuesday",
+                      "name": "Tuesday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "wednesday",
+                      "name": "Wednesday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "thursday",
+                      "name": "Thursday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "friday",
+                      "name": "Friday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "saturday",
+                      "name": "Saturday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    },
+                    {
+                      "fieldId": "sunday",
+                      "name": "Sunday",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 16
+                      },
+                      "allowPrices": false
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "specialDays",
+      "name": "Special days",
+      "type": "list",
+      "helpText": "Public holidays and other days with different hours, for every shop. Write them once, on the Shops page: the header and the front page show them too.",
+      "metadata": {
+        "item": {
+          "fieldId": "specialDay",
+          "name": "Special day",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "date",
+                "name": "Date",
+                "type": "datetime",
+                "validators": {
+                  "required": true
+                },
+                "helpText": "The time does not matter."
+              },
+              {
+                "fieldId": "hours",
+                "name": "Opening hours",
+                "type": "string",
+                "validators": {
+                  "maxLength": 16
+                },
+                "helpText": "For example 10:00 - 14:00. Leave it empty when the shops are closed.",
+                "allowPrices": false
+              },
+              {
+                "fieldId": "name",
+                "name": "Name",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "maxLength": 32
+                },
+                "helpText": "Optional, for example \"New Year's Day\".",
+                "allowPrices": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

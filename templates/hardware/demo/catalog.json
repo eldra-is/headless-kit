@@ -1,0 +1,862 @@
+{
+  "formatVersion": 1,
+  "locales": ["en-US", "is-IS"],
+  "currencies": ["ISK", "EUR", "USD", "GBP", "DKK", "SEK", "NOK"],
+  "images": [
+    {
+      "key": "adjustable",
+      "file": "images/adjustable.webp",
+      "altText": {
+        "en-US": "An adjustable wrench with a yellow and black grip",
+        "is-IS": "Skiptilykill með gulu og svörtu gripi"
+      }
+    },
+    {
+      "key": "diagpliers",
+      "file": "images/diagpliers.webp",
+      "altText": {
+        "en-US": "Side cutters with orange handles",
+        "is-IS": "Síðubítur með appelsínugulum handföngum"
+      }
+    },
+    {
+      "key": "flashlight",
+      "file": "images/flashlight.webp",
+      "altText": {
+        "en-US": "A black torch, switched on",
+        "is-IS": "Svart vasaljós sem logar á"
+      }
+    },
+    {
+      "key": "garden",
+      "file": "images/garden.webp",
+      "altText": {
+        "en-US": "A green trowel full of soil beside small pots",
+        "is-IS": "Græn plöntuskófla full af mold við litla potta"
+      }
+    },
+    {
+      "key": "home",
+      "file": "images/home.webp",
+      "altText": {
+        "en-US": "A bright living room with a white sideboard and a chair",
+        "is-IS": "Björt stofa með hvítum skenk og stól"
+      }
+    },
+    {
+      "key": "level",
+      "file": "images/level.webp",
+      "altText": {
+        "en-US": "A yellow spirit level with three vials",
+        "is-IS": "Gult hallamál með þremur glösum"
+      }
+    },
+    {
+      "key": "mallet",
+      "file": "images/mallet.webp",
+      "altText": {
+        "en-US": "A mallet with one black face and one yellow",
+        "is-IS": "Hamar með einni svartri hlið og einni gulri"
+      }
+    },
+    {
+      "key": "pliers",
+      "file": "images/pliers.webp",
+      "altText": {
+        "en-US": "Combination pliers with yellow and black handles",
+        "is-IS": "Kombitöng með gulum og svörtum handföngum"
+      }
+    },
+    {
+      "key": "puksaw",
+      "file": "images/puksaw.webp",
+      "altText": {
+        "en-US": "A small hacksaw with a red wooden handle",
+        "is-IS": "Lítil járnsög með rauðu tréskafti"
+      }
+    },
+    {
+      "key": "screwdriver",
+      "file": "images/screwdriver.webp",
+      "altText": {
+        "en-US": "A screwdriver with a thick black and yellow handle",
+        "is-IS": "Skrúfjárn með þykku svörtu og gulu skafti"
+      }
+    },
+    {
+      "key": "snow",
+      "file": "images/snow.webp",
+      "altText": {
+        "en-US": "A man clearing snow from a driveway",
+        "is-IS": "Maður mokar snjó af heimreið"
+      }
+    },
+    {
+      "key": "snowshovel",
+      "file": "images/snowshovel.webp",
+      "altText": {
+        "en-US": "Orange snow shovel with a D handle",
+        "is-IS": "Appelsínugul snjóskófla með D-handfangi"
+      }
+    },
+    {
+      "key": "snowshovel-2",
+      "file": "images/snowshovel-2.webp",
+      "altText": {
+        "en-US": "The shovel standing against a stone wall",
+        "is-IS": "Skóflan stendur við steinvegg"
+      }
+    },
+    {
+      "key": "stepstool",
+      "file": "images/stepstool.webp",
+      "altText": {
+        "en-US": "A low wooden stool with a hole to carry it by",
+        "is-IS": "Lágur trékollur með gati til að bera hann"
+      }
+    },
+    {
+      "key": "tape",
+      "file": "images/tape.webp",
+      "altText": {
+        "en-US": "A yellow and black tape measure",
+        "is-IS": "Gult og svart málband"
+      }
+    },
+    {
+      "key": "waterpump",
+      "file": "images/waterpump.webp",
+      "altText": {
+        "en-US": "Water pump pliers with yellow and black handles",
+        "is-IS": "Vatnspumputöng með gulum og svörtum handföngum"
+      }
+    }
+  ],
+  "brands": [],
+  "categories": [
+    {
+      "key": "tools",
+      "slug": "demo-tools",
+      "title": {
+        "en-US": "Tools",
+        "is-IS": "Verkfæri"
+      },
+      "description": {
+        "en-US": "Hand tools for the house and the shed.",
+        "is-IS": "Handverkfæri fyrir heimilið og skúrinn."
+      },
+      "image": "screwdriver"
+    },
+    {
+      "key": "garden",
+      "slug": "demo-garden",
+      "title": {
+        "en-US": "Garden",
+        "is-IS": "Garður"
+      },
+      "description": {
+        "en-US": "For the garden and the driveway, all year round.",
+        "is-IS": "Fyrir garðinn og heimreiðina, allt árið."
+      },
+      "image": "garden"
+    },
+    {
+      "key": "home",
+      "slug": "demo-home",
+      "title": {
+        "en-US": "Home",
+        "is-IS": "Heimilið"
+      },
+      "description": {
+        "en-US": "Useful things for every room.",
+        "is-IS": "Gagnlegir hlutir í öll herbergi."
+      },
+      "image": "home"
+    },
+    {
+      "key": "hammers",
+      "slug": "demo-hammers",
+      "title": {
+        "en-US": "Hammers",
+        "is-IS": "Hamrar"
+      },
+      "description": {
+        "en-US": "Hammers and mallets.",
+        "is-IS": "Hamrar og gúmmíhamrar."
+      },
+      "image": "mallet"
+    },
+    {
+      "key": "pliers-and-wrenches",
+      "slug": "demo-pliers-and-wrenches",
+      "title": {
+        "en-US": "Pliers and wrenches",
+        "is-IS": "Tangir og lyklar"
+      },
+      "description": {
+        "en-US": "To grip, bend and cut.",
+        "is-IS": "Til að grípa, beygja og klippa."
+      },
+      "image": "pliers"
+    },
+    {
+      "key": "screwdrivers",
+      "slug": "demo-screwdrivers",
+      "title": {
+        "en-US": "Screwdrivers",
+        "is-IS": "Skrúfjárn"
+      },
+      "description": {
+        "en-US": "For screws of every size.",
+        "is-IS": "Fyrir skrúfur af öllum stærðum."
+      },
+      "image": "screwdriver"
+    },
+    {
+      "key": "saws",
+      "slug": "demo-saws",
+      "title": {
+        "en-US": "Saws",
+        "is-IS": "Sagir"
+      },
+      "description": {
+        "en-US": "For metal, plastic and wood.",
+        "is-IS": "Fyrir málm, plast og við."
+      },
+      "image": "puksaw"
+    },
+    {
+      "key": "measuring",
+      "slug": "demo-measuring",
+      "title": {
+        "en-US": "Measuring",
+        "is-IS": "Mælitæki"
+      },
+      "description": {
+        "en-US": "Measure twice, cut once.",
+        "is-IS": "Mældu tvisvar, sagaðu einu sinni."
+      },
+      "image": "tape"
+    },
+    {
+      "key": "lights",
+      "slug": "demo-lights",
+      "title": {
+        "en-US": "Lights",
+        "is-IS": "Ljós"
+      },
+      "description": {
+        "en-US": "Light where you need it.",
+        "is-IS": "Ljós þar sem þú þarft það."
+      },
+      "image": "flashlight"
+    },
+    {
+      "key": "snow-shovels",
+      "slug": "demo-snow-shovels",
+      "title": {
+        "en-US": "Snow shovels",
+        "is-IS": "Snjóskóflur"
+      },
+      "description": {
+        "en-US": "Ready for the next snowfall.",
+        "is-IS": "Tilbúnar fyrir næstu snjókomu."
+      },
+      "image": "snowshovel"
+    },
+    {
+      "key": "stools-and-steps",
+      "slug": "demo-stools-and-steps",
+      "title": {
+        "en-US": "Stools and steps",
+        "is-IS": "Kollar og tröppur"
+      },
+      "description": {
+        "en-US": "To reach a little higher.",
+        "is-IS": "Til að ná aðeins hærra."
+      },
+      "image": "stepstool"
+    }
+  ],
+  "products": [
+    {
+      "key": "rubber-mallet",
+      "slug": "demo-rubber-mallet",
+      "title": {
+        "en-US": "Rubber mallet",
+        "is-IS": "Gúmmíhamar"
+      },
+      "description": {
+        "en-US": "Hits hard without leaving a mark. One face is soft, the other firmer.",
+        "is-IS": "Slær fast án þess að skilja eftir far. Önnur hliðin er mjúk, hin stífari."
+      },
+      "categories": ["hammers", "tools"],
+      "weightGrams": 650,
+      "images": ["mallet"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-RUBBER-MALLET",
+          "options": {},
+          "prices": {
+            "ISK": 2490,
+            "EUR": 1690,
+            "USD": 1940,
+            "GBP": 1440,
+            "DKK": 12500,
+            "SEK": 19000,
+            "NOK": 20000
+          },
+          "stock": 33
+        }
+      ]
+    },
+    {
+      "key": "spirit-level",
+      "slug": "demo-spirit-level",
+      "title": {
+        "en-US": "Spirit level",
+        "is-IS": "Hallamál"
+      },
+      "description": {
+        "en-US": "A short level that fits in the toolbox. Three vials, for level, plumb and 45 degrees.",
+        "is-IS": "Stutt hallamál sem passar í verkfærakassann. Þrjú glös, fyrir lárétt, lóðrétt og 45 gráður."
+      },
+      "categories": ["measuring", "tools"],
+      "weightGrams": 220,
+      "images": ["level"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-SPIRIT-LEVEL",
+          "options": {},
+          "prices": {
+            "ISK": 3490,
+            "EUR": 2340,
+            "USD": 2740,
+            "GBP": 2040,
+            "DKK": 17500,
+            "SEK": 26500,
+            "NOK": 28000
+          },
+          "stock": 18
+        }
+      ]
+    },
+    {
+      "key": "combination-pliers",
+      "slug": "demo-combination-pliers",
+      "title": {
+        "en-US": "Combination pliers",
+        "is-IS": "Kombitöng"
+      },
+      "description": {
+        "en-US": "Grips, bends and cuts wire. The handles are soft and sit well in the hand.",
+        "is-IS": "Grípur, beygir og klippir vír. Handföngin eru mjúk og fara vel í hendi."
+      },
+      "categories": ["pliers-and-wrenches", "tools"],
+      "weightGrams": 280,
+      "images": ["pliers"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-COMBINATION-PLIERS",
+          "options": {},
+          "prices": {
+            "ISK": 2990,
+            "EUR": 2040,
+            "USD": 2340,
+            "GBP": 1740,
+            "DKK": 15000,
+            "SEK": 22500,
+            "NOK": 24000
+          },
+          "stock": 24
+        }
+      ]
+    },
+    {
+      "key": "screwdriver",
+      "slug": "demo-screwdriver",
+      "title": {
+        "en-US": "Screwdriver",
+        "is-IS": "Skrúfjárn"
+      },
+      "description": {
+        "en-US": "A thick handle that does not slip, and a magnetic tip that holds the screw.",
+        "is-IS": "Þykkt skaft sem rennur ekki til og segulmagnaður oddur sem heldur skrúfunni."
+      },
+      "categories": ["screwdrivers", "tools"],
+      "weightGrams": 120,
+      "images": ["screwdriver"],
+      "options": [
+        {
+          "key": "type",
+          "kind": "none",
+          "name": {
+            "en-US": "Type",
+            "is-IS": "Gerð"
+          },
+          "values": [
+            {
+              "key": "ph1",
+              "name": {
+                "en-US": "PH1",
+                "is-IS": "PH1"
+              }
+            },
+            {
+              "key": "ph2",
+              "name": {
+                "en-US": "PH2",
+                "is-IS": "PH2"
+              }
+            },
+            {
+              "key": "ph3",
+              "name": {
+                "en-US": "PH3",
+                "is-IS": "PH3"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SCREWDRIVER-PH1",
+          "options": {
+            "type": "ph1"
+          },
+          "prices": {
+            "ISK": 1290,
+            "EUR": 890,
+            "USD": 990,
+            "GBP": 740,
+            "DKK": 6500,
+            "SEK": 9700,
+            "NOK": 10500
+          },
+          "stock": 40
+        },
+        {
+          "sku": "DEMO-SCREWDRIVER-PH2",
+          "options": {
+            "type": "ph2"
+          },
+          "prices": {
+            "ISK": 1290,
+            "EUR": 890,
+            "USD": 990,
+            "GBP": 740,
+            "DKK": 6500,
+            "SEK": 9700,
+            "NOK": 10500
+          },
+          "stock": 34
+        },
+        {
+          "sku": "DEMO-SCREWDRIVER-PH3",
+          "options": {
+            "type": "ph3"
+          },
+          "prices": {
+            "ISK": 1290,
+            "EUR": 890,
+            "USD": 990,
+            "GBP": 740,
+            "DKK": 6500,
+            "SEK": 9700,
+            "NOK": 10500
+          },
+          "stock": 28
+        }
+      ]
+    },
+    {
+      "key": "tape-measure",
+      "slug": "demo-tape-measure",
+      "title": {
+        "en-US": "Tape measure",
+        "is-IS": "Málband"
+      },
+      "description": {
+        "en-US": "Five metres of tape that locks where you want it. A clip for the belt is on the back.",
+        "is-IS": "Fimm metra band sem læsist þar sem þú vilt. Klemma fyrir beltið er á bakinu."
+      },
+      "categories": ["measuring", "tools"],
+      "weightGrams": 240,
+      "images": ["tape"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-TAPE-MEASURE",
+          "options": {},
+          "prices": {
+            "ISK": 1990,
+            "EUR": 1340,
+            "USD": 1540,
+            "GBP": 1140,
+            "DKK": 10000,
+            "SEK": 15000,
+            "NOK": 16000
+          },
+          "stock": 36
+        }
+      ]
+    },
+    {
+      "key": "adjustable-wrench",
+      "slug": "demo-adjustable-wrench",
+      "title": {
+        "en-US": "Adjustable wrench",
+        "is-IS": "Skiptilykill"
+      },
+      "description": {
+        "en-US": "One wrench for most nuts in the house. The jaw stays where you set it.",
+        "is-IS": "Einn lykill á flestar rær heimilisins. Kjafturinn helst þar sem þú stillir hann."
+      },
+      "categories": ["pliers-and-wrenches", "tools"],
+      "weightGrams": 340,
+      "images": ["adjustable"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-ADJUSTABLE-WRENCH",
+          "options": {},
+          "prices": {
+            "ISK": 3290,
+            "EUR": 2240,
+            "USD": 2540,
+            "GBP": 1890,
+            "DKK": 16500,
+            "SEK": 25000,
+            "NOK": 26000
+          },
+          "stock": 15
+        }
+      ]
+    },
+    {
+      "key": "torch",
+      "slug": "demo-torch",
+      "title": {
+        "en-US": "Torch",
+        "is-IS": "Vasaljós"
+      },
+      "description": {
+        "en-US": "A small torch with a strong beam. Takes ordinary batteries.",
+        "is-IS": "Lítið vasaljós með sterkum geisla. Gengur fyrir venjulegum rafhlöðum."
+      },
+      "categories": ["lights", "tools"],
+      "weightGrams": 110,
+      "images": ["flashlight"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-TORCH",
+          "options": {},
+          "prices": {
+            "ISK": 2990,
+            "EUR": 2040,
+            "USD": 2340,
+            "GBP": 1740,
+            "DKK": 15000,
+            "SEK": 22500,
+            "NOK": 24000
+          },
+          "compareAtPrices": {
+            "ISK": 3990,
+            "EUR": 2690,
+            "USD": 3090,
+            "GBP": 2290,
+            "DKK": 20000,
+            "SEK": 30000,
+            "NOK": 32000
+          },
+          "stock": 48
+        }
+      ]
+    },
+    {
+      "key": "side-cutters",
+      "slug": "demo-side-cutters",
+      "title": {
+        "en-US": "Side cutters",
+        "is-IS": "Síðubítur"
+      },
+      "description": {
+        "en-US": "Cuts wire, cable ties and small nails close to the surface.",
+        "is-IS": "Klippir vír, strappa og litla nagla þétt við flötinn."
+      },
+      "categories": ["pliers-and-wrenches", "tools"],
+      "weightGrams": 210,
+      "images": ["diagpliers"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-SIDE-CUTTERS",
+          "options": {},
+          "prices": {
+            "ISK": 2490,
+            "EUR": 1690,
+            "USD": 1940,
+            "GBP": 1440,
+            "DKK": 12500,
+            "SEK": 19000,
+            "NOK": 20000
+          },
+          "compareAtPrices": {
+            "ISK": 3290,
+            "EUR": 2240,
+            "USD": 2540,
+            "GBP": 1890,
+            "DKK": 16500,
+            "SEK": 25000,
+            "NOK": 26000
+          },
+          "stock": 22
+        }
+      ]
+    },
+    {
+      "key": "hacksaw",
+      "slug": "demo-hacksaw",
+      "title": {
+        "en-US": "Hacksaw",
+        "is-IS": "Járnsög"
+      },
+      "description": {
+        "en-US": "A small saw for metal and plastic pipes. The blade comes out with one turn.",
+        "is-IS": "Lítil sög fyrir málm og plaströr. Blaðið losnar með einum snúningi."
+      },
+      "categories": ["saws", "tools"],
+      "weightGrams": 230,
+      "images": ["puksaw"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-HACKSAW",
+          "options": {},
+          "prices": {
+            "ISK": 1490,
+            "EUR": 990,
+            "USD": 1140,
+            "GBP": 840,
+            "DKK": 7600,
+            "SEK": 11500,
+            "NOK": 12000
+          },
+          "compareAtPrices": {
+            "ISK": 1990,
+            "EUR": 1340,
+            "USD": 1540,
+            "GBP": 1140,
+            "DKK": 10000,
+            "SEK": 15000,
+            "NOK": 16000
+          },
+          "stock": 19
+        }
+      ]
+    },
+    {
+      "key": "water-pump-pliers",
+      "slug": "demo-water-pump-pliers",
+      "title": {
+        "en-US": "Water pump pliers",
+        "is-IS": "Vatnspumputöng"
+      },
+      "description": {
+        "en-US": "Wide jaws for pipes and large nuts. Seven positions, and the grip holds itself.",
+        "is-IS": "Víður kjaftur fyrir rör og stórar rær. Sjö stillingar og gripið heldur sér sjálft."
+      },
+      "categories": ["pliers-and-wrenches", "tools"],
+      "weightGrams": 420,
+      "images": ["waterpump"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-WATER-PUMP-PLIERS",
+          "options": {},
+          "prices": {
+            "ISK": 3990,
+            "EUR": 2690,
+            "USD": 3090,
+            "GBP": 2290,
+            "DKK": 20000,
+            "SEK": 30000,
+            "NOK": 32000
+          },
+          "compareAtPrices": {
+            "ISK": 4990,
+            "EUR": 3390,
+            "USD": 3890,
+            "GBP": 2890,
+            "DKK": 25500,
+            "SEK": 37500,
+            "NOK": 39500
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "wooden-stool",
+      "slug": "demo-wooden-stool",
+      "title": {
+        "en-US": "Wooden stool",
+        "is-IS": "Trékollur"
+      },
+      "description": {
+        "en-US": "A low stool to stand on or sit on. There is a hole in the side to carry it by.",
+        "is-IS": "Lágur kollur til að standa á eða sitja á. Gat er á hliðinni til að bera hann."
+      },
+      "categories": ["stools-and-steps", "home"],
+      "weightGrams": 2100,
+      "images": ["stepstool"],
+      "options": [],
+      "variants": [
+        {
+          "sku": "DEMO-WOODEN-STOOL",
+          "options": {},
+          "prices": {
+            "ISK": 6990,
+            "EUR": 4740,
+            "USD": 5440,
+            "GBP": 4040,
+            "DKK": 35500,
+            "SEK": 53000,
+            "NOK": 55500
+          },
+          "compareAtPrices": {
+            "ISK": 8990,
+            "EUR": 6090,
+            "USD": 6990,
+            "GBP": 5240,
+            "DKK": 45500,
+            "SEK": 68000,
+            "NOK": 71500
+          },
+          "stock": 7
+        }
+      ]
+    },
+    {
+      "key": "snow-shovel",
+      "slug": "demo-snow-shovel",
+      "title": {
+        "en-US": "Snow shovel",
+        "is-IS": "Snjóskófla"
+      },
+      "description": {
+        "en-US": "A light shovel that copes well with wet snow. The blade is flexible plastic that does not crack in frost or scratch paving or decking.",
+        "is-IS": "Létt skófla sem ræður vel við blautan snjó. Blaðið er úr sveigjanlegu plasti sem brotnar ekki í frosti og rispar hvorki hellur né pall."
+      },
+      "categories": ["snow-shovels", "garden"],
+      "weightGrams": 1400,
+      "images": ["snowshovel", "snowshovel-2"],
+      "options": [
+        {
+          "key": "length",
+          "kind": "none",
+          "name": {
+            "en-US": "Length",
+            "is-IS": "Lengd"
+          },
+          "values": [
+            {
+              "key": "120-cm",
+              "name": {
+                "en-US": "120 cm",
+                "is-IS": "120 cm"
+              }
+            },
+            {
+              "key": "140-cm",
+              "name": {
+                "en-US": "140 cm",
+                "is-IS": "140 cm"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SNOW-SHOVEL-120-CM",
+          "options": {
+            "length": "120-cm"
+          },
+          "prices": {
+            "ISK": 4990,
+            "EUR": 3390,
+            "USD": 3890,
+            "GBP": 2890,
+            "DKK": 25500,
+            "SEK": 37500,
+            "NOK": 39500
+          },
+          "compareAtPrices": {
+            "ISK": 6990,
+            "EUR": 4740,
+            "USD": 5440,
+            "GBP": 4040,
+            "DKK": 35500,
+            "SEK": 53000,
+            "NOK": 55500
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-SNOW-SHOVEL-140-CM",
+          "options": {
+            "length": "140-cm"
+          },
+          "prices": {
+            "ISK": 5990,
+            "EUR": 4040,
+            "USD": 4690,
+            "GBP": 3490,
+            "DKK": 30500,
+            "SEK": 45000,
+            "NOK": 47500
+          },
+          "compareAtPrices": {
+            "ISK": 7990,
+            "EUR": 5440,
+            "USD": 6240,
+            "GBP": 4640,
+            "DKK": 40500,
+            "SEK": 60500,
+            "NOK": 63500
+          },
+          "stock": 9
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "key": "january-offers",
+      "slug": "demo-january-offers",
+      "title": {
+        "en-US": "January offers",
+        "is-IS": "Tilboð í janúar"
+      },
+      "description": {
+        "en-US": "Good tools at a lower price in January.",
+        "is-IS": "Góð verkfæri á lægra verði í janúar."
+      },
+      "image": "snow",
+      "products": [
+        "torch",
+        "wooden-stool",
+        "side-cutters",
+        "hacksaw",
+        "water-pump-pliers",
+        "snow-shovel"
+      ]
+    }
+  ]
+}

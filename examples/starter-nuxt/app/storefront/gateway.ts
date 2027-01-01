@@ -504,6 +504,10 @@ function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem 
     // is where the honest number belongs, and it is the only page whose button spends it.
     stock: raw.status === 'ACTIVE' ? 'in' : 'out',
     available: raw.status === 'ACTIVE',
+    variantCount: raw.totalVariants,
+    ...(raw.options?.[0]
+      ? { firstOptionValues: (raw.options[0].values ?? []).map(({ name }) => name) }
+      : {}),
     productId: raw.id,
   };
 }
@@ -701,6 +705,9 @@ function mapProductDetails(
       const text = raw.description?.text;
       return typeof text === 'string' ? text : '';
     })(),
+    ...(raw.description?.type === 'doc'
+      ? { descriptionDoc: raw.description as StorefrontProduct['descriptionDoc'] }
+      : {}),
     // Real units — but only when they cannot be mis-attributed. `StorefrontProduct.inventory` is
     // *the selected variant's* count (see its own declaration), and the one variant this mapping can
     // speak for is `firstAvailable`: the variant an add sends, which is not necessarily the one the
@@ -2232,7 +2239,7 @@ async function productRowsByIds(
  * time — which is exactly what shipped, and why every suggestion and every search result card went
  * out with no price and no thumbnail while the request itself looked perfectly healthy.
  *
- * Four fields are taken from the catalogue row and the rest of the search result is kept: the title
+ * What a card draws is taken from the catalogue row and the rest of the search result is kept: the title
  * is the index's (it is what the query matched, and what the panel highlights) and the destination
  * is the index's `targetUrl`, already sanitised.
  *
@@ -2284,6 +2291,8 @@ async function enrichedSearchResponse(
         featuredImage: row.featuredImage ?? null,
         available: row.available,
         stock: row.stock,
+        variantCount: row.variantCount,
+        firstOptionValues: row.firstOptionValues,
       };
     }),
   };

@@ -28,6 +28,7 @@ describe('templateErrors', () => {
   it('accepts a template', () => {
     expect(templateErrors(template())).toEqual([]);
     expect(templateErrors(template({ demo: { products: 8, pages: 5 } }))).toEqual([]);
+    expect(templateErrors(template({ demo: { products: 8, pages: 0 } }))).toEqual([]);
     expect(templateErrors(template({ id: 'a', withdrawn: ['0.9.0'] }))).toEqual([]);
     expect(templateErrors(template({ id: 'a'.repeat(40) }))).toEqual([]);
   });

@@ -1,0 +1,84 @@
+{
+  "apiId": "wall",
+  "name": "Tool wall",
+  "description": "The front page: a sign with your words, and your products hanging on a wall of tools.",
+  "icon": "tool",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Words on the sign",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "A few short words, they are drawn large. Left empty the sign says \"Everything in its place\" in the visitor's language.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Left empty it says \"See products\".",
+      "localized": true
+    },
+    {
+      "fieldId": "buttonLink",
+      "name": "Where the button goes",
+      "type": "link",
+      "metadata": {
+        "kinds": ["product", "collection", "category", "page", "entry", "url"]
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "items",
+      "name": "Products on the wall",
+      "type": "list",
+      "helpText": "4 to 8 products. The first 8 are shown.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Product",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "product",
+                "name": "Product",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "url"]
+                }
+              },
+              {
+                "fieldId": "picture",
+                "name": "Cut-out picture",
+                "type": "media",
+                "helpText": "A picture of the product with a transparent background. When every product has one they hang straight on the board; otherwise all of them hang as white cards with the photo from the shop.",
+                "metadata": {
+                  "multiple": false
+                }
+              },
+              {
+                "fieldId": "long",
+                "name": "Long tool",
+                "type": "bool",
+                "helpText": "For a hammer or a level: it takes the height of two.",
+                "default": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

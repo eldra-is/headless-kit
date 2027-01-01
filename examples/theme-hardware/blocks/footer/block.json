@@ -1,0 +1,91 @@
+{
+  "apiId": "footer",
+  "name": "Footer",
+  "description": "The end of every page: links in columns, the terms and the other languages.",
+  "icon": "layout-bottombar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "validators": {
+        "maxLength": 24,
+        "required": true
+      },
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Instead of the mark and the name. It stands on a dark ground.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "columns",
+      "name": "Columns",
+      "type": "list",
+      "helpText": "Up to 3.",
+      "metadata": {
+        "item": {
+          "fieldId": "column",
+          "name": "Column",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "heading",
+                "name": "Heading",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Left empty the three columns are called \"Help\", \"My account\" and \"The shop\".",
+                "localized": true
+              },
+              {
+                "fieldId": "links",
+                "name": "Links",
+                "type": "list",
+                "helpText": "Up to 6.",
+                "metadata": {
+                  "item": {
+                    "fieldId": "link",
+                    "name": "Link",
+                    "type": "link",
+                    "metadata": {
+                      "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                    },
+                    "localized": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "legalLinks",
+      "name": "Small links",
+      "type": "list",
+      "helpText": "Terms and privacy. Up to 4.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          },
+          "localized": true
+        }
+      }
+    }
+  ]
+}

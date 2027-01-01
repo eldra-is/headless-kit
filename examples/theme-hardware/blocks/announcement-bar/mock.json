@@ -1,0 +1,7 @@
+{
+  "variant": "primary",
+  "message": "Free shipping on orders over ⟦store freeShippingThreshold⟧",
+  "linkLabel": "Details",
+  "linkHref": "",
+  "dismissable": true
+}
