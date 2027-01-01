@@ -3,7 +3,8 @@
  * The page that is not there, between the theme's own header and footer. One file serves every address
  * the site does not have, so the two lead to pages the theme starts a site with and not to the
  * merchant's menu. What a theme shows in them otherwise is in its `app/notFound.json`: `navigation` and
- * `footer` are the data of the two blocks, and `search: false` is for a theme without a search page.
+ * `footer` are the data of the two blocks, and `search: false` is for a theme without a search page. Where the
+ * organisation sells nothing, the header gets `entry.shop: false`, and leaves its cart and account out.
  */
 import { computed, onMounted } from 'vue';
 import { Button, Container, Section } from '@eldrajs/ui';
@@ -34,6 +35,7 @@ const header = computed(
       id: 'not-found-header',
       // A shop without a name still has a way home in its header.
       data: { brandText: brandText || t('notFound.back'), ...own?.navigation },
+      ...(shop ? {} : { shop }),
     }) as unknown as EldraBlockEntry<'navigation'>
 );
 const footer = computed(
@@ -56,7 +58,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <NavigationBlock :entry="header" v-bind="shop ? {} : { shop }" />
+  <NavigationBlock :entry="header" />
   <main id="main" class="grid min-h-[70svh] content-center">
     <Section spacing="lg" labelled-by="not-found-title" data-eldra-not-found class="text-center">
       <Container width="narrow">

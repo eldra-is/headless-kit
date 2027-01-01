@@ -41,14 +41,9 @@ import { markCurrent } from './parts/currentItem';
 
 import blockJson from './block.json';
 
-const props = withDefaults(
-  defineProps<{
-    entry: EldraBlockEntry<'navigation'>;
-    /** `false` leaves out what only a shop has: the account, the saved items and the cart. */
-    shop?: boolean;
-  }>(),
-  { shop: true }
-);
+const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
+/** `NotFound.vue` says `false` on a site that sells nothing: no account, saved items or cart. */
+const shop = computed(() => props.entry.shop !== false);
 const { data } = useBlockData(props, 'navigation');
 
 /** Currency names are words in the page's language; prices follow the regional format instead. */
@@ -386,7 +381,7 @@ const hasCta = computed(() => Boolean(ctaLabel.value && ctaHref.value));
  *  accounts shows no dead button. */
 const accountLink = computed(() => resolveLink(data.value.account));
 const accountHref = computed(() =>
-  !props.shop || storefront.account.signInUnavailable.value
+  !shop.value || storefront.account.signInUnavailable.value
     ? undefined
     : (accountLink.value?.href ?? undefined)
 );
@@ -675,7 +670,7 @@ function onCartClick(): void {
 const wishlist = useWishlist();
 const wishlistCount = wishlist.count;
 const wishlistHref = '/wishlist';
-const showsSaved = computed(() => props.shop && variant.value !== 'minimal');
+const showsSaved = computed(() => shop.value && variant.value !== 'minimal');
 /** The bag's three forms, with a plainer empty one: nothing saved reads as just "Saved" — the
  *  tool's own visible label, no count to read out — where the bag says "Cart, empty", which is worth
  *  saying about a bag a visitor may have just filled and says nothing about a list they have never

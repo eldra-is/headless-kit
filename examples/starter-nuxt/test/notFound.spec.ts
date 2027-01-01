@@ -2,6 +2,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import NotFound from '../app/components/NotFound.vue';
+import NavigationBlock from '../blocks/navigation/Block.vue';
 import { axe } from './support/axe';
 import { mountOptions } from './support/mountBlock';
 
@@ -59,17 +60,11 @@ describe('the page that is not there', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
-  it.each([
-    ['offers the account, the saved items and the cart in a shop', {}, 1],
-    ['offers none of them on a site that sells nothing', { sellsNothing: true }, 0],
-  ])('%s', async (_what, eldra, each) => {
-    const wrapper = await open('en-US', { eldra });
-    await wrapper.get('header button[aria-haspopup="dialog"]').trigger('click');
-    await flushPromises();
-    for (const href of ['/account', '/wishlist', '/cart']) {
-      expect(document.querySelectorAll(`[href="${href}"]`).length >= 1, href).toBe(each === 1);
-    }
-    expect(await axe(wrapper.element)).toHaveNoViolations();
+  it('tells its header when the organisation sells nothing', async () => {
+    const entry = async (eldra: object) =>
+      (await open('en-US', { eldra })).getComponent(NavigationBlock).props('entry') as object;
+    expect(await entry({ sellsNothing: true })).toHaveProperty('shop', false);
+    expect(await entry({})).not.toHaveProperty('shop');
   });
 
   it('reads the language past the address the app is served under', async () => {

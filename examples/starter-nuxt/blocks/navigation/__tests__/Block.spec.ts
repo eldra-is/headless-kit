@@ -269,6 +269,27 @@ describe('header block (navigation apiId)', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
+  it.each([
+    ['a shop', {}, true],
+    ['a site that sells nothing', { shop: false }, false],
+  ])(
+    'offers the account, the saved items and the cart on %s alone',
+    async (_on, entry, offered) => {
+      const data = { ...mock, account: { kind: 'url', url: '/account' } };
+      const wrapper = mount(Block, {
+        ...mountOptions({ entry: { id: 'e1', data, ...entry } }, { links: resolved.links }),
+        attachTo: document.body,
+      });
+      await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
+      await nextTick();
+      for (const href of ['/account', '/wishlist', '/cart']) {
+        expect(document.querySelector(`[href="${href}"]`) !== null, href).toBe(offered);
+      }
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+      wrapper.unmount();
+    }
+  );
+
   it('draws the call to action once its destination resolves', async () => {
     const wrapper = mountBlock(resolved.data);
     const cta = wrapper.findAll('a').find((a) => a.text() === mock.ctaLabel)!;
