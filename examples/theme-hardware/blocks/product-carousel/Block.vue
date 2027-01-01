@@ -83,7 +83,7 @@ const MORE =
       <Carousel
         :ariaLabel="t('productCarousel.carouselLabel', { heading })"
         :per-view="{ base: 1.6, md: 3.3, lg: 4.5 }"
-        class="gap-7 [--eldra-carousel-gap:0.5rem]"
+        class="product-row gap-7 [--eldra-carousel-gap:0.5rem]"
         :classes="{
           header: 'tiny:flex-wrap gap-4',
           track:

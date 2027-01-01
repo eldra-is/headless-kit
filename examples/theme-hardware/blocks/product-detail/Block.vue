@@ -112,7 +112,7 @@ function toggleSaved(): void {
 
 const buyRow = ref<HTMLElement | null>(null);
 const PRICE = {
-  current: 'text-price text-[2.75rem] leading-none',
+  current: 'product-price text-price text-[2.75rem] leading-none',
   compareAt: 'text-lg font-medium',
 };
 </script>
@@ -132,7 +132,7 @@ const PRICE = {
           <div class="min-w-0">
             <h1
               :id="titleId"
-              class="mid:text-[3rem] tiny:text-[2.25rem] text-[2.5rem] leading-none font-extrabold tracking-[-0.02em] break-words"
+              class="product-name mid:text-[3rem] tiny:text-[2.25rem] text-[2.5rem] leading-none font-extrabold tracking-[-0.02em] break-words"
             >
               {{ product.title }}
             </h1>
@@ -183,7 +183,7 @@ const PRICE = {
                 :options="option.values"
                 :classes="{
                   legend: 'text-base font-bold',
-                  radio: 'min-h-12 rounded-full px-[22px] font-semibold',
+                  radio: 'min-h-12 rounded-(--eldra-button-radius) px-[22px] font-semibold',
                 }"
                 @update:model-value="choose(option.name, $event)"
               />

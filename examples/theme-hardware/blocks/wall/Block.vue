@@ -103,9 +103,9 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
         :label="t('wall.hintLabel')"
         :help="t('wall.hintHelp')"
       />
-      <div class="wide:grid-cols-[336px_minmax(0,1fr)] grid grid-cols-1 gap-2">
+      <div class="wall grid grid-cols-1 gap-2 @[68.75rem]:grid-cols-[336px_minmax(0,1fr)]">
         <div
-          class="bg-signal text-signal-contrast mid:px-8 mid:pt-9 mid:pb-8 flex flex-col items-start justify-between gap-8 rounded-lg px-6 pt-7 pb-6"
+          class="wall-words bg-signal text-signal-contrast mid:px-8 mid:pt-9 mid:pb-8 flex flex-col items-start justify-between gap-8 rounded-lg px-6 pt-7 pb-6"
         >
           <div class="[container-type:inline-size] w-full">
             <h1
@@ -146,7 +146,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
             >
               <span class="hang"><img :src="picture" alt="" class="hung" /></span>
               <div
-                class="bg-background mid:px-3 mid:pt-[7px] mid:pb-2 max-w-full rounded-[10px] px-[7px] py-1.5 text-center leading-[1.2]"
+                class="wall-name bg-background mid:px-3 mid:pt-[7px] mid:pb-2 max-w-full rounded-[10px] px-[7px] py-1.5 text-center leading-[1.2]"
               >
                 <span
                   class="mid:text-[0.9375rem] mid:tracking-normal block text-sm font-medium tracking-[-0.01em] decoration-2 underline-offset-4 group-hover:underline"

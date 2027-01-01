@@ -41,7 +41,7 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
     as="footer"
     background="primary"
     spacing="none"
-    class="pt-14 pb-7 [--eldra-color-focus-inner:var(--color-primary)] [--eldra-color-focus:var(--color-primary-contrast)]"
+    class="site-footer pt-14 pb-7 [--eldra-color-focus-inner:var(--color-primary)] [--eldra-color-focus:var(--color-primary-contrast)]"
   >
     <Container width="wide">
       <div class="mid:grid-cols-[1.6fr_repeat(3,1fr)] grid grid-cols-2 gap-8">

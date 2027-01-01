@@ -52,8 +52,9 @@ const outline = computed(() =>
     : null
 );
 
+/** The round button is beside the price where the tile has room for both, at any size of text. */
 const ROUND =
-  'absolute -bottom-0.5 left-1 z-10 mid:right-1 mid:bottom-1 mid:left-auto inline-flex size-11 mid:size-12 ' +
+  'round absolute -bottom-0.5 left-1 z-10 mid:@[12rem]/tile:right-1 mid:@[12rem]/tile:bottom-1 mid:@[12rem]/tile:left-auto inline-flex size-11 mid:size-12 ' +
   'items-center justify-center rounded-full';
 const CLASSES: Partial<Record<ProductCardPart, string>> = {
   media:
@@ -61,7 +62,7 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
   saleBadge: 'hidden',
   newBadge: 'hidden',
   soldOutBadge: 'rounded-full border-transparent bg-background text-text',
-  body: 'mt-3 pb-[52px] pl-1 gap-0 mid:mt-[18px] mid:pr-16 mid:pb-0 mid:pl-1.5',
+  body: 'mt-3 pb-[3.25rem] pl-1 gap-0 mid:mt-[18px] mid:@[12rem]/tile:pr-16 mid:@[12rem]/tile:pb-0 mid:pl-1.5',
   title: 'font-body text-base leading-tight font-bold mid:text-lg mid:leading-tight',
   link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4',
   vendor: 'order-1 mt-[3px] text-[0.9375rem] tracking-normal',
@@ -77,7 +78,7 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
 </script>
 
 <template>
-  <div class="relative h-full">
+  <div class="product-tile @container/tile relative h-full">
     <span
       v-if="outline"
       class="pegboard absolute inset-x-0 top-0 flex aspect-square items-center justify-center rounded-lg p-[14%]"

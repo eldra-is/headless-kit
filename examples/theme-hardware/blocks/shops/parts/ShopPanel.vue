@@ -32,7 +32,7 @@ const LABEL = { label: 'inline-flex items-center gap-2' };
 <template>
   <li class="bg-surface flex flex-col overflow-hidden rounded-lg">
     <div
-      class="mid:h-60 mid:px-7 mid:py-6 relative flex h-[130px] items-end px-6 py-5"
+      class="shop-top mid:h-60 mid:px-7 mid:py-6 relative flex h-[130px] items-end px-6 py-5"
       :class="!shop.picture && (index === 0 ? 'bg-signal text-signal-contrast' : 'pegboard')"
     >
       <UiImage
@@ -47,13 +47,13 @@ const LABEL = { label: 'inline-flex items-center gap-2' };
       />
       <h2
         v-if="shop.picture"
-        class="bg-background relative flex min-h-12 items-center rounded-full px-5 text-lg font-bold"
+        class="bg-background relative flex min-h-12 items-center rounded-(--eldra-button-radius) px-5 text-lg font-bold"
       >
         {{ shop.name }}
       </h2>
       <h2
         v-else
-        class="mid:text-[2.75rem] min-w-0 text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.02em] break-words"
+        class="shop-name mid:text-[2.75rem] min-w-0 text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.02em] break-words"
       >
         {{ shop.name }}
       </h2>

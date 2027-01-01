@@ -10,7 +10,7 @@ defineProps<{ entry: ProductCardEntry; linkAs: Component }>();
   <component
     :is="entry.internal ? linkAs : 'a'"
     v-bind="entry.internal ? { to: entry.product.url } : { href: entry.product.url }"
-    class="bg-background text-text eldra-focus group absolute right-5 bottom-5 block rounded-[10px] px-[18px] pt-3 pb-[13px] leading-[1.2]"
+    class="price-tag bg-background text-text eldra-focus group absolute right-5 bottom-5 block rounded-[10px] px-[18px] pt-3 pb-[13px] leading-[1.2]"
   >
     <span
       class="block text-[0.9375rem] font-medium decoration-2 underline-offset-4 group-hover:underline"

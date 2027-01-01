@@ -69,12 +69,12 @@ function tileClass(at: number): string {
           >{{ more.label }}<EldraIcon name="arrow-right" size="lg"
         /></Link>
       </div>
-      <ul v-if="pictured" class="grid grid-cols-12 gap-2">
+      <ul v-if="pictured" class="departments grid grid-cols-12 gap-2">
         <li v-for="(item, at) in items" :key="item.link.href" :class="tileClass(at)">
           <component
             :is="item.link.as ?? 'a'"
             v-bind="item.link.as ? { to: item.link.href } : { href: item.link.href }"
-            class="eldra-focus group relative block h-full overflow-hidden rounded-lg"
+            class="department eldra-focus group relative block h-full overflow-hidden rounded-lg"
           >
             <PegPicture v-if="item.pegboard || !item.picture" :src="item.picture?.url" />
             <UiImage
@@ -88,7 +88,7 @@ function tileClass(at: number): string {
               sizes="(min-width: 801px) 50vw, 100vw"
             />
             <span
-              class="bg-background text-text mid:bottom-4 mid:left-4 mid:min-h-12 mid:px-5 mid:text-lg absolute bottom-2 left-2 flex min-h-11 max-w-[calc(100%-1rem)] items-center gap-2.5 rounded-full px-3.5 font-bold"
+              class="department-name bg-background text-text mid:bottom-4 mid:left-4 mid:min-h-12 mid:px-5 mid:text-lg absolute bottom-2 left-2 flex min-h-11 max-w-[calc(100%-1rem)] items-center gap-2.5 rounded-full px-3.5 font-bold"
               ><span class="decoration-2 underline-offset-4 group-hover:underline">{{
                 item.link.label
               }}</span
@@ -106,7 +106,7 @@ function tileClass(at: number): string {
           <component
             :is="item.link.as ?? 'a'"
             v-bind="item.link.as ? { to: item.link.href } : { href: item.link.href }"
-            class="bg-surface-strong eldra-focus group font-heading mid:min-h-[150px] mid:px-5 mid:pt-4 mid:pb-[18px] mid:text-2xl flex h-full min-h-[110px] items-end justify-between gap-2 rounded-lg px-4 py-3.5 text-xl leading-[1.1] font-bold"
+            class="department-plain bg-surface-strong eldra-focus group font-heading mid:min-h-[150px] mid:px-5 mid:pt-4 mid:pb-[18px] mid:text-2xl flex h-full min-h-[110px] items-end justify-between gap-2 rounded-lg px-4 py-3.5 text-xl leading-[1.1] font-bold"
           >
             <span class="min-w-0 decoration-2 underline-offset-4 group-hover:underline">{{
               item.link.label

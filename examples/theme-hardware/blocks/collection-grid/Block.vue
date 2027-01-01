@@ -1007,7 +1007,7 @@ function hrefForPage(page: number): string {
                 :model-value="sort"
                 size="md"
                 :options="sortOptions"
-                :classes="{ trigger: 'h-11 rounded-full px-5 font-semibold' }"
+                :classes="{ trigger: 'h-11 rounded-(--eldra-button-radius) px-5 font-semibold' }"
                 @update:model-value="onSort"
               />
             </FieldWrapper>

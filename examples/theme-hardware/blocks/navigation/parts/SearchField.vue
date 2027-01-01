@@ -93,12 +93,12 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
   itemImage: 'size-18 rounded-[10px] bg-surface p-2 [&_img]:object-contain',
   itemMeta: 'text-price text-text text-xl',
   viewAll:
-    'bg-primary text-primary-contrast mt-2.5 min-h-12 justify-center rounded-full text-center [&_[data-part=itemArrow]]:hidden',
+    'see-all bg-primary text-primary-contrast mt-2.5 min-h-12 justify-center rounded-(--eldra-button-radius) text-center [&_[data-part=itemArrow]]:hidden',
 };
 </script>
 
 <template>
-  <div ref="root" class="relative">
+  <div ref="root" class="search-field relative">
     <SearchBar
       v-model="text"
       pill
@@ -127,7 +127,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
       size="sm"
       :icon="iconComponent('search')"
       :label="t('searchBar.submit')"
-      class="bg-signal text-signal-contrast hover:bg-signal absolute end-1 top-1"
+      class="search-go bg-signal text-signal-contrast hover:bg-signal absolute end-1 top-1"
       @click="submit"
     />
   </div>

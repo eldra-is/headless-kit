@@ -37,13 +37,15 @@ const product = computed(() => (data.value.picture ? tags.value[0] : undefined))
     <Container width="wide">
       <div
         data-section="primary"
-        class="bg-primary text-primary-contrast relative grid grid-cols-1 overflow-hidden rounded-lg"
+        class="campaign bg-primary text-primary-contrast relative grid grid-cols-1 overflow-hidden rounded-lg"
         :class="data.picture ? 'mid:min-h-[520px] mid:grid-cols-2' : 'mid:min-h-[400px]'"
       >
-        <div class="mid:px-12 mid:py-14 flex flex-col items-start justify-between gap-7 px-6 py-8">
+        <div
+          class="campaign-words mid:px-12 mid:py-14 flex flex-col items-start justify-between gap-7 px-6 py-8"
+        >
           <h2
             :id="headingId"
-            class="mid:text-[4rem] tiny:text-[2.75rem] max-w-[min(5em,100%)] text-[3rem] leading-[0.98] font-extrabold tracking-[-0.02em] break-words"
+            class="campaign-heading mid:text-[4rem] tiny:text-[2.75rem] max-w-[min(5em,100%)] text-[3rem] leading-[0.98] font-extrabold tracking-[-0.02em] break-words"
           >
             {{ data.heading || t('campaign.heading') }}
           </h2>
@@ -57,7 +59,7 @@ const product = computed(() => (data.value.picture ? tags.value[0] : undefined))
             >{{ data.buttonLabel || t('campaign.button') }}</Button
           >
         </div>
-        <div v-if="data.picture" class="mid:h-auto relative h-[420px]">
+        <div v-if="data.picture" class="campaign-picture mid:h-auto relative h-[420px]">
           <UiImage
             :src="data.picture.url"
             :alt="authorText(data.pictureAlt) || data.picture.altText || ''"
@@ -71,7 +73,7 @@ const product = computed(() => (data.value.picture ? tags.value[0] : undefined))
             v-if="data.cutout"
             :src="data.cutout.url"
             alt=""
-            class="mid:block absolute bottom-[4%] left-0 hidden h-[92%] w-auto max-w-none -translate-x-1/2"
+            class="campaign-cutout mid:block absolute bottom-[4%] left-0 hidden h-[92%] w-auto max-w-none -translate-x-1/2"
           />
           <PriceTag v-if="product" :entry="product" :link-as="EldraRouterLink" />
         </div>

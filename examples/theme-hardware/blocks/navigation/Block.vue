@@ -101,7 +101,7 @@ const WORD = 'sr-only mid:not-sr-only';
 
 <template>
   <header
-    class="bg-background @container relative z-20"
+    class="site-header bg-background @container relative z-20"
     @keydown.esc="closePanel"
     @focusout="onFocusOut"
   >
@@ -147,7 +147,7 @@ const WORD = 'sr-only mid:not-sr-only';
       width="wide"
       as="nav"
       :aria-label="t('header.primary')"
-      class="mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
+      class="header-row mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
     >
       <span ref="menuButton">
         <Button
@@ -155,7 +155,7 @@ const WORD = 'sr-only mid:not-sr-only';
           variant="primary"
           size="sm"
           :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
-          class="pr-5 pl-4 text-base"
+          class="menu-button pr-5 pl-4 text-base"
           @click="toggleMenu"
         >
           <template #leadingIcon

@@ -6,6 +6,8 @@
 @import '@eldrajs/ui/components.css';
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
+/* The second look: every rule in it is under `html[data-eldra-look='calm']`. */
+@import './looks/calm.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
@@ -146,6 +148,9 @@
   --hero-ink: var(--color-signal-contrast);
   --hero-button: var(--color-primary);
   --hero-button-ink: var(--color-primary-contrast);
+  --hero-muted: inherit;
+  --hero-second-ink: inherit;
+  --hero-second-line: 2px currentcolor;
   --hero-side-ground: var(--color-surface-strong)
     radial-gradient(circle, var(--color-peg) 2.6px, transparent 3.1px) 0 0 / 32px 32px;
   --hero-side-muted: var(--color-text);

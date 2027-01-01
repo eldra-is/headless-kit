@@ -93,7 +93,7 @@ const departments = computed(() => themeLinks(data.value.departments).slice(0, M
             size="sm"
             :aria-label="t('results.sortBy')"
             class="mid:ml-auto mid:w-56 w-full"
-            :classes="{ trigger: 'rounded-full px-5 font-semibold' }"
+            :classes="{ trigger: 'rounded-(--eldra-button-radius) px-5 font-semibold' }"
           />
         </div>
         <h2 v-if="entries.length > 0" class="sr-only">{{ t('results.products') }}</h2>

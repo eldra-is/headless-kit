@@ -24,17 +24,19 @@ const TOOLS = {
 
 <template>
   <div
-    class="pegboard mid:h-[420px] mid:gap-16 relative flex h-[400px] items-center justify-center gap-5 overflow-hidden rounded-lg"
+    class="nothing-band pegboard mid:min-h-[420px] mid:p-6 relative flex min-h-[400px] items-end overflow-hidden rounded-lg p-3"
   >
-    <ToolShape
-      v-for="([name, height], index) in TOOLS[tools]"
-      :key="name"
-      :name="name"
-      :style="{ height }"
-      :class="['w-auto shrink-0', index === 0 && 'mid:ml-[34%]']"
-    />
+    <div class="mid:gap-16 absolute inset-0 flex items-center justify-center gap-5">
+      <ToolShape
+        v-for="([name, height], index) in TOOLS[tools]"
+        :key="name"
+        :name="name"
+        :style="{ height }"
+        :class="['w-auto shrink-0', index === 0 && 'mid:ml-[34%]']"
+      />
+    </div>
     <div
-      class="bg-background mid:right-auto mid:bottom-6 mid:left-6 mid:max-w-[440px] mid:px-8 mid:py-7 absolute inset-x-3 bottom-3 rounded-lg px-6 py-[22px]"
+      class="bg-background mid:w-auto mid:max-w-[440px] mid:px-8 mid:py-7 relative w-full rounded-lg px-6 py-[22px]"
     >
       <h2 class="text-[1.75rem] leading-[1.05] font-bold">{{ title }}</h2>
       <p v-if="text" class="mt-2">{{ text }}</p>

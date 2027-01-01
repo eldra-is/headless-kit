@@ -5,8 +5,8 @@ withDefaults(defineProps<{ src?: string; size?: 'tile' | 'menu' | 'row' }>(), {
   size: 'tile',
 });
 const IMAGE = {
-  tile: 'hung top-[-4%] right-[16%] h-[86%] rotate-[24deg] mid:right-[13%]',
-  menu: 'hung top-[-10%] right-[38%] h-[120%] rotate-[38deg]',
+  tile: 'peg-tile hung top-[-4%] right-[16%] h-[86%] rotate-[24deg] mid:right-[13%]',
+  menu: 'peg-menu hung top-[-10%] right-[38%] h-[120%] rotate-[38deg]',
   row: 'top-[-5%] left-7 h-[110%] rotate-[30deg]',
 };
 </script>

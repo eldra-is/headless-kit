@@ -73,7 +73,7 @@ const JsonLd = () =>
       </template>
       <div
         v-else
-        class="bg-surface-strong mid:px-12 mid:pt-11 mid:pb-[46px] grid grid-cols-1 gap-8 rounded-lg px-6 py-7"
+        class="shops-strip bg-surface-strong mid:px-12 mid:pt-11 mid:pb-[46px] grid grid-cols-1 gap-8 rounded-lg px-6 py-7"
         :class="
           shops.length === 1
             ? 'mid:grid-cols-[1.1fr_3fr]'
