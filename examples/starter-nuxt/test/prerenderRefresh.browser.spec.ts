@@ -1116,7 +1116,7 @@ describe('prerendered commerce data on the generated static site', () => {
       'storefront:forms.definition:["","en-US"]',
       // The header's search read: keyed by the language even on the default one (WS-1843), since
       // a search without `locale` searches every language. Empty query, so no request and no data.
-      'storefront:search.run:["","en-US"]',
+      'storefront:search.run:["",10,"en-US"]',
     ]);
   });
 

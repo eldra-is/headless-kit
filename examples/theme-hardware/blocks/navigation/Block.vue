@@ -169,7 +169,7 @@ const WORD = 'sr-only mid:not-sr-only compact:sr-only';
             variant="ghost"
             icon-only
             data-search
-            :label="fieldOpen ? t('search.close') : t('searchBar.submit')"
+            :label="fieldOpen ? t('ui.closeSearch') : t('searchBar.submit')"
             class="compact:inline-flex compact:mid:hidden hidden size-11 shrink-0 hover:bg-transparent"
             @mousedown.prevent
             @click="fieldOpen ? closeField() : openField()"
