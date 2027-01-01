@@ -3,12 +3,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { themeLooks } from '../support/looks';
+import { lookStyleErrors } from '../support/lookStyles';
 
 /**
  * A look is one stylesheet, `app/assets/looks/<id>.css`, whose every rule is under
  * `html[data-eldra-look='<id>']`, so it reaches no other look and wins over `:root` in `main.css`. Its
- * colours and container widths are in `looks.json`, where the merchant's own still win. The markup is
- * the same in every look.
+ * colours and container widths are in `looks.json`, where the merchant's own still win, and it uses them
+ * as variables (`../support/lookStyles.ts`). The markup is the same in every look.
  */
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const looksDir = join(root, 'app', 'assets', 'looks');
@@ -58,11 +59,8 @@ describe.skipIf(ids.length === 0)('the looks', () => {
       .filter((prelude) => !/^@(font-face|keyframes)\b/.test(prelude))
       .filter((prelude) => !selectors(prelude).every((selector) => own.test(selector)));
     expect(loose).toEqual([]);
-    // A literal here would win over the merchant's own; another token's value does not.
-    const literal = [...css.matchAll(/(--eldra-(?:color|container)-[a-z0-9-]+)\s*:([^;}]+)/g)]
-      .filter(([, , value]) => !/var\(|inherit/.test(value!))
-      .map(([, name]) => name);
-    expect(literal).toEqual([]);
+    // A colour here would win over the merchant's own; another token's value does not.
+    expect(lookStyleErrors(css)).toEqual([]);
   });
 
   it('change no block by reading the document', () => {
