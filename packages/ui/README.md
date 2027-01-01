@@ -102,15 +102,17 @@ coloured grounds inside each other; deeper than that is not).
 - `Button`, `Link`, `Price` and `Rating` take the section's own contrast colour. On a light card inside
   the section, put `data-section="none"` on the card, or they stay inverted.
 - The texts of a form (labels, legends, help, hints, counters) take the colour of the text around them,
-  so they follow a card that sets its own text colour, with or without the marker.
+  so they follow a card that sets its own text colour, with or without the marker. **Action needed:**
+  a light card inside a `primary` or `accent` section that sets no text colour of its own needs
+  `data-section="none"` (enough alone) or a text colour. Its form labels were readable before this rule, and take the section's light text without either.
 - `data-section="none"` ends the inversion and nothing else: **it does not reset the text colour the card
-  inherits**. Give a light card both a background and a text colour. The same goes for a coloured panel of
-  your own: set its contrast colour as text colour.
+  inherits**. Form texts and the components are then right; text of your own on the card still needs a
+  text colour. The same goes for a coloured panel of your own: set its contrast colour as text colour.
 
-```html
-<section background="primary">
+```vue
+<Section background="primary">
   <div data-section="none" class="bg-background text-text">…</div>
-</section>
+</Section>
 ```
 
 `Dialog`, `Drawer` and the panel of `Popover` carry `data-section="none"` themselves.
