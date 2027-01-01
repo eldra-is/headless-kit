@@ -257,6 +257,9 @@ html[data-eldra-look='calm'] .front-latest {
   }
 }
 @container (min-width: 50.0625rem) {
+  html[data-eldra-look='calm'] .front-top {
+    padding-top: 1.25rem;
+  }
   html[data-eldra-look='calm'] .lead-story {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
