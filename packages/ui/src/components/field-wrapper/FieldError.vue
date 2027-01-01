@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_ERROR_CHIP } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -31,6 +32,7 @@ const props = defineProps<{
 
 const errorClass = computed(() => [
   'eldra:text-field-note eldra:text-danger eldra:flex eldra:items-start eldra:gap-1.25 eldra:font-medium',
+  SECTION_ERROR_CHIP,
   props.rowClass,
   props.classes?.error,
 ]);

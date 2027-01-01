@@ -272,11 +272,21 @@ describe('Rating — accessible text', () => {
     wrapper.unmount();
   });
 
-  it('sets the same sentence as aria-label on the link in the linked variant', () => {
-    const wrapper = mountWith(Rating, { props: { value: 4.5, count: 128, href: '#reviews' } });
-    expect(wrapper.get('[data-part="link"]').attributes('aria-label')).toBe(
-      'Rated 4.5 out of 5, 128 reviews'
-    );
+  it.each([
+    [{}, '4.5 128 reviews , rated 4.5 out of 5'],
+    [{ showCount: false }, '4.5 , Rated 4.5 out of 5, 128 reviews'],
+    [{ showValue: false }, '128 reviews , rated 4.5 out of 5'],
+    [{ showValue: false, showCount: false }, 'Rated 4.5 out of 5, 128 reviews'],
+  ])('names the link by the text it shows, and the rating after it: %o', (shown, name) => {
+    const wrapper = mountWith(Rating, {
+      props: { value: 4.5, count: 128, href: '#reviews', ...shown },
+    });
+    const link = wrapper.get('[data-part="link"]');
+    expect(link.attributes('aria-label')).toBeUndefined();
+    const read = [...link.element.children]
+      .filter((part) => part.getAttribute('aria-hidden') !== 'true')
+      .map((part) => part.textContent!.trim());
+    expect(read.join(' ')).toBe(name);
     wrapper.unmount();
   });
 

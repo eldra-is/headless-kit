@@ -1,5 +1,5 @@
 {
-  "ui": "@eldrajs/ui#src:5a7dc924a2b4aeaf7ddbd533b8fd66b8ca2eda5d4ba6e26621174e416815b800",
+  "ui": "@eldrajs/ui#src:c3879a67273393c0180132a92f7016e424b85544f8bbd1f119dfb22453c17772",
   "blocks": {
     "account-addresses": "43b19efa27bf6fd4cba022db971fd21f5e8855074f714c8ea8f94880fb242402",
     "account-data": "b3910b25c6bac9db8f23605722011f8ccdee17d759a4858effb779e9d558f819",
@@ -25,7 +25,7 @@
     "image": "9d147f8afc616c2225b954884201070f9117670491ea4a3421792cb6d78d77f0",
     "logo-cloud": "beafe0027106cb7110863880ef55a62a3cccd7826e62b8a48c9b6beb238f7040",
     "navigation": "faedb0d3ac36ba7ff7ecbc4be14463e95bbb14457777d1661fa323f51b1e8a3a",
-    "newsletter": "7d802f91213b9af83536befcd99641378dbc2e273271fabc4758f831d28b1de5",
+    "newsletter": "af55d8689797625a598c057ea6150d90d50b77f30c846358cccd2863bd55c18d",
     "order-status": "d5eaac33e01a8c9df4a7a58bfa31c5045209eff0f3cbed558794d9388e6a1883",
     "pricing-table": "c86e8a13bb01cedbb193f1e6c0eca4fbb19f7596f5fdb0ba137865eb0de9d3c1",
     "product-carousel": "eac8ad0e28d6f67665e60af5e225b8b9c50dbfa5ff996565fabe0103a011ff47",
@@ -40,7 +40,7 @@
     "testimonials": "4b7aa4b13f0e05f406f22470933311be8f58b2fd28c75c2c7e4bb4931818154e",
     "timeline": "bae23e17037c1e854d680e1d2e62248f400045fb7872a89427c71282d1330abe",
     "trust-strip": "9afef33222e863f4fdb6753aa4aa4526560161717f747e2836ccb0ee446eb8eb",
-    "video-embed": "af048bb854f38fb91ef63fd098d5c65165814ed0a15386311c922ce1e6c619af",
+    "video-embed": "3bdc889f6f09ec0012f63d596073774ce8dc189549c823ca39537e8c9ac95503",
     "wishlist": "38d6b7e955f7dd36a35ea481dd3df713ec72c14e7bc5dad796eb53d854ef1d3a"
   }
 }

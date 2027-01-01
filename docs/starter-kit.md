@@ -2465,23 +2465,31 @@ the starter's own blocks. Its package is `<id>-theme`, so that it is never one o
 
 Then it is yours. Write your own blocks, and replace these:
 
-| What                                                   | Where                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------- |
-| Blocks (`navigation` and `footer` keep their ids)      | `blocks/`                                                     |
-| Sample pages, and which of them a new site starts with | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
-| Colours and measures a merchant can change             | `tokens.json`                                                 |
-| Type, shape and the look of rich text                  | `app/assets/main.css`                                         |
-| A second look, if it has one                           | `looks.json`, `app/assets/looks/<id>.css`                     |
-| Texts, in both languages                               | `i18n/`                                                       |
-| Icons drawn with no request, forms a site starts with  | `app/icons.ts`, `app/formSeeds.ts`                            |
-| The shop the stories, tests and previews show          | `app/storefront/demoData.ts`, pictures in `public/images/`    |
-| What merchants read and the picture they choose by     | `templates/<id>/template.json`, `picture.webp` (WebP, 60 KB)  |
+| What                                                                                            | Where                                                         |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Blocks (`navigation` and `footer` keep their ids)                                               | `blocks/`                                                     |
+| Sample pages, and which of them a new site starts with                                          | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
+| Colours and measures a merchant can change                                                      | `tokens.json`                                                 |
+| Type, shape and the look of rich text                                                           | `app/assets/main.css`                                         |
+| A second look, if it has one                                                                    | `looks.json`, `app/assets/looks/<id>.css`                     |
+| Texts, in both languages                                                                        | `i18n/`                                                       |
+| Icons drawn with no request, forms a site starts with                                           | `app/icons.ts`, `app/formSeeds.ts`                            |
+| What the header and footer say on the missing page, and `"search": false` without a search page | `app/notFound.json`                                           |
+| The shop the stories, tests and previews show                                                   | `app/storefront/demoData.ts`, pictures in `public/images/`    |
+| What merchants read and the picture they choose by                                              | `templates/<id>/template.json`, `picture.webp` (WebP, 60 KB)  |
 
 `navigation` and `footer` are the two ids everything shared knows: they become the site's header and
 footer. A block that stands above the header is `announcement-bar`.
 
 Two themes are worked on at the same time without meeting: the only file they both change is
 `pnpm-lock.yaml`. On a conflict take either side and run `pnpm install`.
+
+### Block markup in a paragraph
+
+`Price` is a `<p>`, and a browser ends a paragraph at the next block element it meets. A price inside a
+`<p>` is then not the page Vue drew, and Vue throws the built markup away and draws the page again on load.
+Put a price beside other words in a `<div>`. `test/paragraphs.spec.ts` draws every block in every option, and
+every sample page, as the build does, and refuses any block element in a `<p>`.
 
 ### What a theme shares
 

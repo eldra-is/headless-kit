@@ -21,6 +21,7 @@ import {
 } from './recipes';
 import type { RadioGroupOption, RadioGroupProps, RadioGroupSize } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -126,11 +127,13 @@ const ROOT =
 /** `FieldWrapper`'s help type: 0.8125rem / 1.45, weight 400, `muted`. */
 const helpClass = computed(() => [
   'eldra:text-field-note eldra:text-muted eldra:min-w-0 eldra:font-normal',
+  SECTION_TEXT,
   props.classes?.help,
 ]);
 
 const legendClass = computed(() => [
   'eldra:text-label eldra:text-text eldra:mb-2 eldra:block eldra:w-fit eldra:p-0',
+  SECTION_TEXT,
   props.classes?.legend,
 ]);
 
@@ -247,13 +250,24 @@ function dotClass(option: RadioGroupOption) {
 
 const inputClass = computed(() => [INPUT, props.classes?.input]);
 
+/** A card has a ground of its own; a plain row stands on the section's. */
+const onSection = computed(() => (props.layout === 'cards' ? undefined : SECTION_TEXT));
+
 function labelClass(option: RadioGroupOption) {
-  return [labelRecipe(props.layout === 'cards', option.disabled), props.classes?.label];
+  return [
+    labelRecipe(props.layout === 'cards', option.disabled),
+    onSection.value,
+    props.classes?.label,
+  ];
 }
 
 /** Under the title: column 2, or column 3 when a leading part takes the second. */
 function hintClass(option: RadioGroupOption) {
-  return [hasLeading(option) ? `${HINT_TEXT} eldra:col-start-3` : HINT, props.classes?.hint];
+  return [
+    hasLeading(option) ? `${HINT_TEXT} eldra:col-start-3` : HINT,
+    onSection.value,
+    props.classes?.hint,
+  ];
 }
 
 /**
@@ -266,6 +280,7 @@ function leadingClass(option: RadioGroupOption) {
     'eldra:col-start-2 eldra:flex eldra:shrink-0 eldra:items-center eldra:justify-center eldra:self-center',
     hasHint(option) ? 'eldra:row-span-2' : 'eldra:row-span-1',
     option.disabled ? 'eldra:text-muted' : 'eldra:text-text',
+    onSection.value,
     props.classes?.leading,
   ];
 }
@@ -286,6 +301,7 @@ function metaClass(option: RadioGroupOption) {
       hasLeading(option) ? 'eldra:col-start-4' : 'eldra:col-start-3',
       option.disabled ? 'eldra:text-muted' : 'eldra:text-text',
     ],
+    onSection.value,
     props.classes?.meta,
   ];
 }

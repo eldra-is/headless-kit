@@ -3377,14 +3377,6 @@ aria-busy aria-label="Loading product"`, `ContentCard`'s loading root now matche
   own doc comment) — `Button.iconLeft`/`iconRight`/`icon`, and now `Badge.icon` — so a consumer
   never depends on this package shipping or naming an icon set. `StockBadge`'s four level icons
   are the one exception, and are built in for the reason above.
-- **`Rating`'s linked accessible name reuses the static `messages.rating(value, count)` sentence**
-  (operator decision), rather than the spec's separately worded linked hidden text ("the link
-  text is the visible value + '128 reviews' + visually hidden ', rated 4.5 out of 5'"). The scope
-  deliberately limits the new message vocabulary to exactly `rating` and `noReviews`; setting the
-  same tested sentence as the `<a>`'s own `aria-label` — with the visible value/count marked
-  `aria-hidden` in both forms — honours that budget and gives every screen reader one unambiguous
-  name instead of two overlapping fragments, at the cost of not reproducing the spec's exact
-  count-first wording for the linked form.
 - **`Rating`'s linked variant wraps its content in a second element, `<a data-part="link">`,
   rather than `root` itself becoming the anchor** (the way `Badge`/`Link`'s `as` swaps their own
   root tag). `root` stays a plain, always-present wrapper; the standard focus ring is drawn on it
@@ -3394,8 +3386,8 @@ aria-busy aria-label="Loading product"`, `ContentCard`'s loading root now matche
   renders, instead of depending on an inline `<a>`'s content-fitted focus box. Matches the design
   spec's own reference image, whose "Focus-visible (linked)" panel draws the ring around the whole
   rating, stars included, not just the link text.
-- **`Rating` adds one message beyond the API contract's named two (`rating`, `noReviews`):
-  `reviewCount(n)`.** The spec's Anatomy names the linked variant's visible count text verbatim —
+- **`Rating` adds messages beyond the API contract's named two (`rating`, `noReviews`):
+  `reviewCount(n)`, and `ratedOutOf(value)` for what a linked rating reads after its visible text.** The spec's Anatomy names the linked variant's visible count text verbatim —
   "'(128)' on cards; '128 reviews' underlined when linked" — and the card form's `"(128)"` is a
   literal parenthesised number with no word to translate, but the linked form's "128 reviews" is a
   real, pluralised English/Icelandic sentence fragment. The Global Constraints require every piece

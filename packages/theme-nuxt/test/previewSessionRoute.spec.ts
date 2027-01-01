@@ -22,6 +22,9 @@ describe('sessionStartPath', () => {
     expect(sessionStartPath('/404', '/draft-only')).toBe('/draft-only');
     expect(sessionStartPath('/404/', '/draft-only/')).toBe('/draft-only');
     expect(sessionStartPath('/404?x=1', '/journal/new')).toBe('/journal/new');
+    // A host may answer with the not-found page of the address's language.
+    expect(sessionStartPath('/is-IS/404', '/is-IS/draft-only/')).toBe('/is-IS/draft-only');
+    expect(sessionStartPath('/products/a/404', '/draft-only')).toBeUndefined();
   });
 
   it('leaves the not-found page itself, a trailing slash or an encoding aside', () => {

@@ -11,6 +11,7 @@ import {
   optionCursor,
   radioRecipe,
 } from './recipes';
+import { SECTION_TEXT } from '../../utils/sectionText';
 import type { RadioProps, RadioValue } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
 
@@ -90,8 +91,12 @@ const radioClass = computed(() => [
 ]);
 const dotClass = computed(() => [dotRecipe(isChecked.value), props.classes?.dot]);
 const inputClass = computed(() => [INPUT, props.classes?.input]);
-const labelClass = computed(() => [labelRecipe(false, props.disabled), props.classes?.label]);
-const hintClass = computed(() => [HINT, props.classes?.hint]);
+const labelClass = computed(() => [
+  labelRecipe(false, props.disabled),
+  SECTION_TEXT,
+  props.classes?.label,
+]);
+const hintClass = computed(() => [HINT, SECTION_TEXT, props.classes?.hint]);
 </script>
 
 <template>

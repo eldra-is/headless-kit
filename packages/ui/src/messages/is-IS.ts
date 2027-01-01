@@ -126,6 +126,7 @@ export const isIS: UiMessages = {
   // through `Intl`, so the swap happens here rather than pulling in a formatter for one digit.
   rating: (value: number, count: number) =>
     `Einkunn ${value.toFixed(1).replace('.', ',')} af 5, ${count} ${reviewsWord(count)}`,
+  ratedOutOf: (value: number) => `einkunn ${value.toFixed(1).replace('.', ',')} af 5`,
   noReviews: 'Engar umsagnir enn',
   reviewCount: (n: number) => `${n} ${reviewsWord(n)}`,
   searchTheShop: 'Leitaðu í búðinni',

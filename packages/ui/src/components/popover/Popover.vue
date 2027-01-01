@@ -320,6 +320,7 @@ const panelClass = computed(() => [
         :id="panelId"
         ref="panelEl"
         data-eldra-ui
+        data-section="none"
         :data-eldra-scope="eldra.scope"
         data-part="panel"
         :data-eldra-overlay-owner="panelId"

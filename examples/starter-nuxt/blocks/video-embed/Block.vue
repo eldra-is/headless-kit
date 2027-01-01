@@ -166,7 +166,7 @@ watch(activated, (value) => {
  * `secondMany` — never an English literal in this file (spec: duration "spoken as '2 minutes 14
  * seconds'"). A part whose count is zero is dropped (an unset minutes/seconds component reads
  * oddly spoken aloud); an unparsable `duration` yields no spoken text at all, and the play button
- * then falls back to the plain `video.play` name with no duration clause.
+ * then names it as it is written.
  */
 function spokenDuration(value: string): string {
   const match = /^(\d+):([0-5]\d)$/.exec(value);
@@ -183,11 +183,16 @@ function spokenDuration(value: string): string {
   return parts.join(' ');
 }
 const spokenDurationText = computed(() => spokenDuration(durationText.value));
-const playLabel = computed(() =>
-  spokenDurationText.value !== ''
-    ? t('video.playWithDuration', { title: videoTitle.value, duration: spokenDurationText.value })
-    : t('video.play', { title: videoTitle.value })
-);
+/** The visible "2:14" is in the name as it stands, before its spoken form: someone who steers by voice
+ *  says what they see (WCAG 2.5.3). */
+const playLabel = computed(() => {
+  const duration = [durationText.value, spokenDurationText.value]
+    .filter((part) => part !== '')
+    .join(', ');
+  return duration === ''
+    ? t('video.play', { title: videoTitle.value })
+    : t('video.playWithDuration', { title: videoTitle.value, duration });
+});
 
 /** `EditorPlaceholder.icon` (like `FeatureCard.icon`/`Badge.icon` elsewhere in this starter) takes
  * a bare, already-bound icon component, not a name, so this goes through the theme's shared
