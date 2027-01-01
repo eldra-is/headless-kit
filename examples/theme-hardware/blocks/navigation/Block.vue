@@ -1,70 +1,194 @@
 <script setup lang="ts">
-/** The top of every page: the name, the main links, search, the account and the cart. */
-import { computed, onMounted, ref } from 'vue';
-import { Button, Container, Link } from '@eldrajs/ui';
-import { useEldraLink } from '@eldrajs/theme-vue';
+/**
+ * The top of every page: the shop's name, a search field that is always open, the account and the cart;
+ * under them the departments, behind one button and in a row, and the opening hours of today.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import { Button, Container, Link, VisuallyHidden } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
+import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
+import SiteLogo from '../../app/components/SiteLogo.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
-import { isInternalHref, SEARCH_PATH } from '../../app/utils/links';
+import { useThemeLinks } from '../../app/composables/useThemeLinks';
+import type { MenuDepartment } from './parts/departments';
+import HoursLine from './parts/HoursLine.vue';
+import MenuDrawer from './parts/MenuDrawer.vue';
+import MenuPanel from './parts/MenuPanel.vue';
+import SearchField from './parts/SearchField.vue';
+
+const MAX_DEPARTMENTS = 6;
+const MAX_LINKS = 4;
+const MAX_UNDER = 8;
+/** From this width the menu is a panel under the header; below it, a drawer. */
+const WIDE = '(width > 1100px)';
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
 const { data } = useBlockData(props, 'navigation');
 const { t } = useI18n();
-const resolveLink = useEldraLink();
+const editing = useEditing();
+const { account, cart, route } = useStorefront();
+const { themeLink, themeLinks } = useThemeLinks();
 
-const links = computed(() =>
-  (data.value.links ?? []).flatMap((value) => {
-    const link = resolveLink(value);
-    return link?.href && link.label ? [{ href: link.href, label: link.label }] : [];
+const departments = computed<MenuDepartment[]>(() =>
+  (data.value.departments ?? []).slice(0, MAX_DEPARTMENTS).flatMap((department) => {
+    const link = themeLink(department.link);
+    if (link === null || link.label === '') return [];
+    return [
+      {
+        link,
+        picture: department.picture?.url,
+        pegboard: department.pegboard === true,
+        links: themeLinks(department.links).slice(0, MAX_UNDER),
+      },
+    ];
   })
 );
+const links = computed(() => themeLinks(data.value.links).slice(0, MAX_LINKS));
+const more = computed(() => {
+  const own = themeLinks(data.value.moreLinks).slice(0, MAX_LINKS);
+  return own.length > 0 ? own : links.value;
+});
+const row = computed(() => [...links.value, ...departments.value.map(({ link }) => link)]);
+const everyDepartment = computed(() =>
+  departments.value.flatMap((department) => [...department.links, department.link])
+);
+function isCurrent(href: string): boolean {
+  const path = (route.path ?? '').replace(/\/$/, '');
+  return href !== '/' && (path === href || path.startsWith(`${href}/`));
+}
 
-const { account, cart } = useStorefront();
+const panelOpen = ref(false);
+const drawerOpen = ref(false);
+const menuButton = ref<HTMLElement | null>(null);
+function toggleMenu(): void {
+  if (window.matchMedia(WIDE).matches) panelOpen.value = !panelOpen.value;
+  else drawerOpen.value = true;
+}
+/** What is under the menu cannot be seen, so the menu closes when Tab leaves the header. */
+function onFocusOut({ relatedTarget, currentTarget }: FocusEvent): void {
+  if (relatedTarget instanceof Node && !(currentTarget as Node).contains(relatedTarget)) {
+    panelOpen.value = false;
+  }
+}
+function closePanel(): void {
+  if (!panelOpen.value) return;
+  panelOpen.value = false;
+  menuButton.value?.querySelector('button')?.focus();
+}
+watch(
+  () => route.path,
+  () => {
+    panelOpen.value = false;
+    drawerOpen.value = false;
+  }
+);
+
 // The built page is the same for everyone, so the visitor's own count waits for the browser.
 const mounted = ref(false);
 onMounted(() => (mounted.value = true));
 const count = computed(() => (mounted.value ? cart.count.value : 0));
+const hasDrawer = computed(() => cart.drawerAvailable.value);
+function openCart(): void {
+  if (!editing.value && hasDrawer.value) cart.drawerOpen.value = true;
+}
+const TOOL =
+  'min-w-11 min-h-11 inline-flex items-center justify-center gap-2 px-0 text-base font-semibold whitespace-nowrap';
+const WORD = 'sr-only mid:not-sr-only';
 </script>
 
 <template>
-  <header class="border-border border-b py-4">
-    <Container width="wide" class="flex flex-wrap items-center gap-x-8 gap-y-3">
-      <Link href="/" :as="EldraRouterLink" variant="standalone" class="text-lg font-semibold">{{
-        data.brandText || t('breadcrumbs.home')
-      }}</Link>
-      <nav v-if="links.length > 0" :aria-label="t('header.primary')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-2">
-          <li v-for="link in links" :key="link.href">
-            <Link
-              :href="link.href"
-              :as="isInternalHref(link.href) ? EldraRouterLink : undefined"
-              variant="standalone"
-              >{{ link.label }}</Link
-            >
-          </li>
-        </ul>
-      </nav>
-      <div class="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link :href="SEARCH_PATH" :as="EldraRouterLink" variant="standalone">{{
-          t('header.search')
-        }}</Link>
-        <Link
-          v-if="!account.signInUnavailable.value"
-          href="/account"
-          :as="EldraRouterLink"
-          variant="standalone"
-          >{{ t('header.account') }}</Link
+  <header
+    class="bg-background @container relative z-20"
+    @keydown.esc="closePanel"
+    @focusout="onFocusOut"
+  >
+    <Container
+      width="wide"
+      class="mid:flex-nowrap mid:gap-5 mid:pt-5 flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2.5"
+    >
+      <SiteLogo :name="data.brandText" :logo-url="data.brandLogo?.url" class="mid:mr-0 mr-auto" />
+      <SearchField
+        :departments="everyDepartment"
+        class="mid:order-none mid:ml-3 mid:w-auto mid:flex-1 order-5 w-full"
+      />
+      <Link
+        v-if="!account.signInUnavailable.value"
+        href="/account"
+        :as="EldraRouterLink"
+        :underline="false"
+        :class="TOOL"
+        :classes="{ label: 'inline-flex items-center gap-2' }"
+      >
+        <EldraIcon name="user" size="lg" /><span :class="WORD">{{ t('header.account') }}</span>
+      </Link>
+      <Button
+        type="button"
+        variant="ghost"
+        :href="hasDrawer ? undefined : '/cart'"
+        :as="hasDrawer ? undefined : EldraRouterLink"
+        :aria-haspopup="hasDrawer ? 'dialog' : undefined"
+        :class="TOOL"
+        class="rounded-sm hover:bg-transparent hover:underline hover:decoration-2 hover:underline-offset-4"
+        :classes="{ label: 'inline-flex items-center gap-2' }"
+        @click="openCart"
+      >
+        <EldraIcon name="shopping-bag" size="lg" /><span :class="WORD">{{ t('header.cart') }}</span>
+        <span
+          class="bg-signal text-signal-contrast inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold"
+          ><VisuallyHidden>{{ t('nav.cartCount') }}{{ ' ' }}</VisuallyHidden
+          >{{ count }}</span
         >
-        <Button
-          variant="outline"
-          size="sm"
-          aria-haspopup="dialog"
-          @click="cart.drawerOpen.value = true"
-          >{{ t('header.cart') }}{{ count > 0 ? ` (${count})` : '' }}</Button
-        >
-      </div>
+      </Button>
     </Container>
+    <Container
+      width="wide"
+      as="nav"
+      :aria-label="t('header.primary')"
+      class="mid:gap-x-7 mid:pb-5 flex flex-wrap items-center gap-x-4 pt-3 pb-4"
+    >
+      <span ref="menuButton">
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
+          class="pr-5 pl-4 text-base"
+          @click="toggleMenu"
+        >
+          <template #leadingIcon
+            ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg"
+          /></template>
+          {{ panelOpen ? t('nav.close') : t('nav.products') }}
+        </Button>
+      </span>
+      <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
+      <ul class="wide:flex hidden items-center gap-7">
+        <li v-for="link in row" :key="link.href">
+          <Link
+            :href="link.href"
+            :as="link.as"
+            :underline="false"
+            :aria-current="isCurrent(link.href) ? 'page' : undefined"
+            class="inline-flex min-h-11 items-center font-semibold whitespace-nowrap aria-[current=page]:underline aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-8"
+            >{{ link.label }}</Link
+          >
+        </li>
+      </ul>
+      <HoursLine :shop="data.hoursShop" class="ml-auto" />
+    </Container>
+    <MenuDrawer
+      v-model="drawerOpen"
+      :departments="departments"
+      :more="more"
+      :account="!account.signInUnavailable.value"
+    />
+    <div
+      v-if="panelOpen"
+      class="bg-overlay absolute inset-x-0 top-full -z-10 h-screen"
+      @click="closePanel"
+    />
   </header>
 </template>

@@ -10,17 +10,148 @@
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
 
+/* Gabarito and Figtree, SIL Open Font License 1.1 (`CREDITS.md`). */
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* The widths the design changes at. */
+@custom-variant mid (@media (width > 800px));
+@custom-variant wide (@media (width > 1100px));
+@custom-variant tiny (@media (width <= 360px));
+
+/* The sign and the words on it, and the wall: its peg holes and flat shadows are one shade of its own
+   colour. */
+@theme {
+  --color-signal: var(--eldra-color-signal);
+  --color-signal-contrast: var(--eldra-color-signal-contrast);
+  --color-peg: color-mix(in srgb, var(--color-surface-strong) 80%, var(--color-border-strong));
+  --color-silhouette: color-mix(in srgb, var(--color-surface-strong) 76%, var(--color-text));
+}
+@utility pegboard {
+  background: var(--color-surface-strong)
+    radial-gradient(circle, var(--color-peg) 2.6px, transparent 3.1px) 0 0 / var(--peg-step, 32px)
+    var(--peg-step, 32px);
+}
+@utility hung {
+  filter: drop-shadow(5px 6px 0 var(--color-peg));
+  @media (width <= 800px) {
+    filter: drop-shadow(3px 4px 0 var(--color-peg));
+  }
+}
+/* A link as a soft button, and the price beside a product. */
+@utility pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--eldra-color-surface);
+  padding-inline: 1.25rem;
+  color: var(--eldra-color-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+@utility text-price {
+  font-family: var(--eldra-font-heading);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
 /* The theme's look on top of the package's: type, shape and control size. Every value is one of the
    package's `--eldra-*` variables, so its components follow with no class overridden. */
 :root {
   color-scheme: light;
-  --eldra-font-heading:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --eldra-font-body:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --eldra-font-heading: Gabarito, Figtree, Arial, sans-serif;
+  --eldra-font-body: Figtree, Arial, sans-serif;
+  --eldra-text-display-size: 2.75rem;
+  --eldra-text-display-line: 1;
+  --eldra-text-display-weight: 800;
+  --eldra-text-h1-size: 2.75rem;
+  --eldra-text-h1-line: 1;
+  --eldra-text-h1-weight: 800;
+  --eldra-text-h2-size: 2rem;
+  --eldra-text-h2-line: 1.05;
+  --eldra-text-h2-tracking: -0.01em;
+  --eldra-text-h3-size: 1.25rem;
+  --eldra-text-h3-weight: 700;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-body-line: 1.45;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-body-sm-line: 1.45;
+  --eldra-text-caption-size: 0.875rem;
+  --eldra-text-label-size: 0.9375rem;
+  --eldra-drawer-title-size: 1.75rem;
+  --eldra-drawer-title-line: 1.05;
+  --eldra-radius-sm: 8px;
+  --eldra-radius-md: 12px;
+  --eldra-radius-lg: 16px;
+  --eldra-radius-xl: 16px;
+  --eldra-button-radius: 999px;
+  --eldra-input-radius: 12px;
+  --eldra-field-radius: 12px;
+  --eldra-variant-pill-radius: 999px;
+  --eldra-stepper-radius: 999px;
+  --eldra-checkbox-radius: 6px;
+  --eldra-drawer-width: 28.75rem;
+  --eldra-control-height-sm: 2.75rem;
+  --eldra-control-height: 3rem;
+  --eldra-control-height-lg: 3.25rem;
+  --eldra-control-font-size: 1rem;
+  --eldra-focus-width: 3px;
+  --eldra-focus-offset: 2px;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  --eldra-section-sm: 1.25rem;
+  --eldra-section-md: 4.5rem;
+  --eldra-section-lg: 4.5rem;
+  --eldra-gutter-mobile: 1rem;
   /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
-  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1rem);
-  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 1rem);
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  @media (width > 800px) {
+    --eldra-text-display-size: 4rem;
+    --eldra-text-h1-size: 4rem;
+    --eldra-text-h2-size: 2.5rem;
+    --eldra-section-md: 7rem;
+    --eldra-section-lg: 7rem;
+  }
+  @media (width <= 360px) {
+    --eldra-text-display-size: 2.25rem;
+    --eldra-text-h1-size: 2.25rem;
+  }
 }
 
 @layer base {
@@ -31,17 +162,37 @@
   h2,
   h3,
   h4 {
-    @apply font-heading leading-tight text-balance;
+    @apply font-heading leading-tight;
   }
   img,
   svg,
   video {
     @apply block max-w-full;
   }
+  /* A link and a button say they are one by an underline; nothing moves or lifts. */
+  a:hover .u,
+  a.u:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
 }
 
 /* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
 @layer components {
+  /* The space between two blocks is under the first of them; a block of a page's title starts close to
+     the header. The package halves the space only between siblings, and every block has a wrapper. */
+  [data-section-bg='none'] {
+    padding-top: 0;
+  }
+  [data-section-bg]:has(h1) {
+    padding-top: 1.75rem;
+  }
+  [data-eldra-block]:has(> [data-section-bg]:not([data-section-bg='none']))
+    + [data-eldra-block]
+    > [data-section-bg='none'] {
+    padding-top: var(--eldra-section-md);
+  }
   .prose-eldra {
     line-height: 1.7;
     overflow-wrap: break-word;

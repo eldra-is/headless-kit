@@ -1,0 +1,245 @@
+{
+  "page": {
+    "slug": "shops"
+  },
+  "title": "Shops",
+  "publishedAt": "2026-09-01T09:00:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "shops-navigation",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/collections/january-offers",
+            "label": "Offers"
+          }
+        ],
+        "departments": [
+          {
+            "link": {
+              "kind": "url",
+              "url": "/categories/tools",
+              "label": "Tools"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/products/screwdriver.webp",
+              "altText": ""
+            },
+            "pegboard": true,
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/tools/hammers",
+                "label": "Hammers"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/tools/pliers-and-wrenches",
+                "label": "Pliers and wrenches"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/tools/screwdrivers",
+                "label": "Screwdrivers"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/tools/saws",
+                "label": "Saws"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/tools/measuring",
+                "label": "Measuring"
+              },
+              {
+                "kind": "url",
+                "url": "/categories/tools/lights",
+                "label": "Lights"
+              }
+            ]
+          },
+          {
+            "link": {
+              "kind": "url",
+              "url": "/categories/garden",
+              "label": "Garden"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/photos/garden.webp",
+              "altText": ""
+            },
+            "pegboard": false,
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/garden/snow-shovels",
+                "label": "Snow shovels"
+              }
+            ]
+          },
+          {
+            "link": {
+              "kind": "url",
+              "url": "/categories/home",
+              "label": "Home"
+            },
+            "picture": {
+              "assetId": "00000000-0000-4000-8000-000000000001",
+              "url": "/images/photos/home.webp",
+              "altText": ""
+            },
+            "pegboard": false,
+            "links": [
+              {
+                "kind": "url",
+                "url": "/categories/home/stools-and-steps",
+                "label": "Stools and steps"
+              }
+            ]
+          }
+        ],
+        "moreLinks": [
+          {
+            "kind": "url",
+            "url": "/collections/january-offers",
+            "label": "January offers"
+          },
+          {
+            "kind": "url",
+            "url": "/shops"
+          }
+        ],
+        "hoursShop": ""
+      }
+    },
+    {
+      "apiId": "shops",
+      "id": "shops-shops",
+      "data": {
+        "variant": "page",
+        "items": [
+          {
+            "name": "Reykjavík",
+            "address": "Timburhöfði 4",
+            "phone": "555 0112",
+            "mapLink": "https://www.openstreetmap.org/search?query=Timburhöfði%204%2C%20Reykjavík",
+            "hours": {
+              "monday": "08:00 - 18:00",
+              "tuesday": "08:00 - 18:00",
+              "wednesday": "08:00 - 18:00",
+              "thursday": "08:00 - 18:00",
+              "friday": "08:00 - 18:00",
+              "saturday": "10:00 - 16:00",
+              "sunday": "12:00 - 16:00"
+            }
+          },
+          {
+            "name": "Akureyri",
+            "address": "Smiðjugata 12",
+            "phone": "555 0113",
+            "mapLink": "https://www.openstreetmap.org/search?query=Smiðjugata%2012%2C%20Akureyri",
+            "hours": {
+              "monday": "08:00 - 18:00",
+              "tuesday": "08:00 - 18:00",
+              "wednesday": "08:00 - 18:00",
+              "thursday": "08:00 - 18:00",
+              "friday": "08:00 - 18:00",
+              "saturday": "10:00 - 14:00"
+            }
+          },
+          {
+            "name": "Selfoss",
+            "address": "Hamarsvegur 8",
+            "phone": "555 0114",
+            "mapLink": "https://www.openstreetmap.org/search?query=Hamarsvegur%208%2C%20Selfoss",
+            "hours": {
+              "monday": "08:00 - 17:00",
+              "tuesday": "08:00 - 17:00",
+              "wednesday": "08:00 - 17:00",
+              "thursday": "08:00 - 17:00",
+              "friday": "08:00 - 17:00",
+              "saturday": "10:00 - 14:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "shops-footer",
+      "data": {
+        "brandText": "Nagli og fjöl",
+        "columns": [
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/contact"
+              },
+              {
+                "kind": "url",
+                "url": "/delivery"
+              },
+              {
+                "kind": "url",
+                "url": "/order-status"
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/sign-in"
+              },
+              {
+                "kind": "url",
+                "url": "/account-orders"
+              },
+              {
+                "kind": "url",
+                "url": "/wishlist"
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/shops"
+              },
+              {
+                "kind": "url",
+                "url": "/products"
+              },
+              {
+                "kind": "url",
+                "url": "/collections/january-offers",
+                "label": "Offers"
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "kind": "url",
+            "url": "/terms"
+          },
+          {
+            "kind": "url",
+            "url": "/privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

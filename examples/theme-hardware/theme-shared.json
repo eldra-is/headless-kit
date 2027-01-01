@@ -1,14 +1,23 @@
 {
   "shop": true,
-  "own": {},
+  "own": {
+    "test/tokens.spec.ts": "This theme has two colours of its own, the sign and the text on it.",
+    "app/storefront/demo.ts": "The demo shop sells twelve tools once each, with their own photos, variants and facts."
+  },
   "carry": [
-    "blocks/cart",
-    "blocks/search",
     "blocks/account-sign-in",
     "blocks/account-profile",
     "blocks/account-orders",
     "blocks/account-order",
     "blocks/account-addresses",
-    "blocks/account-data"
+    "blocks/account-data",
+    "blocks/order-status",
+    "blocks/rich-text",
+    "blocks/contact",
+    "blocks/form",
+    "blocks/faq",
+    "blocks/image",
+    "blocks/cta",
+    "blocks/announcement-bar"
   ]
 }

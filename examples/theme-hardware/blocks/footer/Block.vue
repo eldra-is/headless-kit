@@ -1,50 +1,100 @@
 <script setup lang="ts">
-/** The end of every page, with the site's other languages when it has more than one. */
+/** The end of every page, on a dark ground: links in columns, the terms, languages and currencies. */
 import { computed } from 'vue';
-import { Container, Link } from '@eldrajs/ui';
-import { useEldraLink, useEldraLocale } from '@eldrajs/theme-vue';
+import { Container, CurrencyPicker, Link, Section } from '@eldrajs/ui';
+import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
-import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
+import SiteLogo from '../../app/components/SiteLogo.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
-import { isInternalHref } from '../../app/utils/links';
+import { useStorefront } from '../../app/composables/useStorefront';
+import { useThemeLinks } from '../../app/composables/useThemeLinks';
+import { authorText } from '../../app/utils/authorText';
+
+const MAX_COLUMNS = 3;
+const MAX_LINKS = 6;
 
 const props = defineProps<{ entry: EldraBlockEntry<'footer'> }>();
 const { data } = useBlockData(props, 'footer');
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const locales = useEldraLocale();
-const resolveLink = useEldraLink();
+const { currency } = useStorefront();
+const { themeLinks } = useThemeLinks();
 
-const links = computed(() =>
-  (data.value.links ?? []).flatMap((value) => {
-    const link = resolveLink(value);
-    return link?.href && link.label ? [{ href: link.href, label: link.label }] : [];
-  })
+const HEADINGS: MessageKey[] = ['footer.help', 'footer.account', 'footer.shop'];
+const columns = computed(() =>
+  (data.value.columns ?? [])
+    .slice(0, MAX_COLUMNS)
+    .map((column, index) => ({
+      heading: authorText(column.heading) || t(HEADINGS[index]!),
+      links: themeLinks(column.links).slice(0, MAX_LINKS),
+    }))
+    .filter(({ links }) => links.length > 0)
 );
+const legal = computed(() => themeLinks(data.value.legalLinks));
 const otherLocales = computed(() => locales.supported.filter((tag) => tag !== locales.active));
+const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offset-4';
 </script>
 
 <template>
-  <footer class="border-border border-t py-10">
-    <Container width="wide" class="flex flex-col gap-6">
-      <nav v-if="links.length > 0" :aria-label="t('footer.nav')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          <li v-for="link in links" :key="link.href">
-            <Link :href="link.href" :as="isInternalHref(link.href) ? EldraRouterLink : undefined">{{
-              link.label
-            }}</Link>
-          </li>
-        </ul>
-      </nav>
-      <nav v-if="otherLocales.length > 0" :aria-label="t('header.language')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          <li v-for="tag in otherLocales" :key="tag">
-            <Link :href="locales.switchPath(tag)" :lang="tag" :hreflang="tag">{{
-              locales.name(tag)
-            }}</Link>
-          </li>
-        </ul>
-      </nav>
-      <p v-if="data.legalText" class="text-muted text-sm">{{ data.legalText }}</p>
+  <Section
+    as="footer"
+    background="primary"
+    spacing="none"
+    class="pt-14 pb-7 [--eldra-color-focus-inner:var(--color-primary)] [--eldra-color-focus:var(--color-primary-contrast)]"
+  >
+    <Container width="wide">
+      <div class="mid:grid-cols-[1.6fr_repeat(3,1fr)] grid grid-cols-2 gap-8">
+        <div class="mid:col-span-1 col-span-2">
+          <SiteLogo :name="data.brandText" :logo-url="data.brandLogo?.url" />
+        </div>
+        <nav v-for="(column, index) in columns" :key="index" :aria-label="column.heading">
+          <h2 class="text-lg leading-[1.05] font-bold">{{ column.heading }}</h2>
+          <ul class="mt-2">
+            <li v-for="link in column.links" :key="link.href">
+              <Link
+                :href="link.href"
+                :as="link.as"
+                :underline="false"
+                class="inline-flex min-h-9 items-center"
+                >{{ link.label }}</Link
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div
+        class="mt-11 flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-current/28 pt-5"
+      >
+        <Link
+          v-for="link in legal"
+          :key="link.href"
+          :href="link.href"
+          :as="link.as"
+          :class="SMALL"
+          >{{ link.label }}</Link
+        >
+        <div class="mid:ml-auto flex flex-wrap items-center gap-x-7 gap-y-1">
+          <CurrencyPicker
+            v-if="currency.offered.value.length > 1"
+            :locale="locale"
+            :currencies="currency.offered.value"
+            :model-value="currency.active.value"
+            :busy="currency.busy.value"
+            placement="above"
+            class="text-text"
+            @update:model-value="currency.choose($event)"
+          />
+          <Link
+            v-for="tag in otherLocales"
+            :key="tag"
+            :href="locales.switchPath(tag)"
+            :lang="tag"
+            :hreflang="tag"
+            :class="SMALL"
+            >{{ locales.name(tag) }}</Link
+          >
+        </div>
+      </div>
     </Container>
-  </footer>
+  </Section>
 </template>

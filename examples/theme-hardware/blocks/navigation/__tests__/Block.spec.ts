@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from '../../../test/support/axe';
+import { mountOptions } from '../../../test/support/mountBlock';
+import Block from '../Block.vue';
+import mock from '../mock.json';
+import preview from '../preview.json';
+
+const WEDNESDAY = new Date('2026-09-16T12:00:00Z');
+let wide = true;
+
+function mountHeader(data: Record<string, unknown> = preview, locale = 'en-US'): VueWrapper {
+  return mount(Block, {
+    ...mountOptions({ entry: { id: 'header', data: { ...mock, ...data } } }, { locale }),
+    attachTo: document.body,
+  });
+}
+const menuButton = (header: VueWrapper) =>
+  header.get<HTMLButtonElement>('nav button[aria-expanded]');
+const panel = (header: VueWrapper) => header.find('nav nav');
+
+beforeEach(() => {
+  wide = true;
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: wide,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('the menu on a wide screen', () => {
+  it('opens under the header, and has no axe violation', async () => {
+    const header = mountHeader();
+    expect(panel(header).exists()).toBe(false);
+    await menuButton(header).trigger('click');
+    expect(menuButton(header).attributes('aria-expanded')).toBe('true');
+    expect(panel(header).text()).toContain('Hammers');
+    expect(await axe(header.element)).toHaveNoViolations();
+  });
+
+  it('closes on Escape and gives the focus back to its button', async () => {
+    const header = mountHeader();
+    await menuButton(header).trigger('click');
+    panel(header).get('a:not([tabindex="-1"])').element.focus();
+    await panel(header).trigger('keydown', { key: 'Escape' });
+    expect(panel(header).exists()).toBe(false);
+    expect(document.activeElement).toBe(menuButton(header).element);
+  });
+
+  it('closes on a click beside it', async () => {
+    const header = mountHeader();
+    await menuButton(header).trigger('click');
+    await header.get('.bg-overlay').trigger('click');
+    expect(panel(header).exists()).toBe(false);
+  });
+
+  it('closes when the focus leaves the header, and not when it moves inside it', async () => {
+    const header = mountHeader();
+    const outside = document.body.appendChild(document.createElement('button'));
+    await menuButton(header).trigger('click');
+    menuButton(header).element.focus();
+    header.get<HTMLInputElement>('input').element.focus();
+    await flushPromises();
+    expect(panel(header).exists()).toBe(true);
+    outside.focus();
+    await flushPromises();
+    expect(panel(header).exists()).toBe(false);
+    outside.remove();
+  });
+});
+
+describe('the menu on a small screen', () => {
+  it('opens a department and goes back to where it came from', async () => {
+    wide = false;
+    const header = mountHeader();
+    await menuButton(header).trigger('click');
+    const drawer = () => document.querySelector<HTMLElement>('dialog[open]')!;
+    const rows = () => [...drawer().querySelectorAll<HTMLButtonElement>('nav button')];
+    expect(rows().map(({ textContent }) => textContent!.trim())).toEqual([
+      'Tools',
+      'Garden',
+      'Home',
+    ]);
+    rows()[1]!.click();
+    await flushPromises();
+    expect(drawer().querySelector('h2')!.textContent).toContain('Garden');
+    expect(drawer().textContent).toContain('Snow shovels');
+    expect(document.activeElement).toBe(rows()[0]);
+    expect(await axe(drawer())).toHaveNoViolations();
+    rows()[0]!.click();
+    await flushPromises();
+    expect(document.activeElement).toBe(rows()[1]);
+  });
+});
+
+describe('the opening hours of today', () => {
+  it.each([
+    ['en-US', 'Open today 08:00 - 18:00'],
+    ['is-IS', 'Opið í dag 08:00 - 18:00'],
+  ])('are those of the first shop, in %s', async (locale, line) => {
+    vi.useFakeTimers({ now: WEDNESDAY, toFake: ['Date'] });
+    const header = mountHeader(preview, locale);
+    await flushPromises();
+    expect(header.text()).toContain(line);
+  });
+});
+
+it('asks for products while the visitor types, and names the departments that match', async () => {
+  const header = mountHeader();
+  const field = header.get<HTMLInputElement>('input');
+  field.element.focus();
+  await field.setValue('ham');
+  await vi.waitFor(() => expect(document.querySelectorAll('[role="option"]').length).toBe(2));
+  const options = [...document.querySelectorAll('[role="option"]')].map((o) => o.textContent);
+  expect(options.join(' ')).toMatch(/hammer/i);
+  await field.trigger('keydown', { key: 'Escape' });
+  await flushPromises();
+  expect(field.attributes('aria-expanded')).toBe('false');
+});

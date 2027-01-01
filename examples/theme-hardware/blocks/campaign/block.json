@@ -1,0 +1,77 @@
+{
+  "apiId": "campaign",
+  "name": "Campaign",
+  "description": "One message beside a large photo, with a button and the price of one product.",
+  "icon": "speakerphone",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Left empty it says \"Drop by the shop\" in the visitor's language.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "buttonLink",
+      "name": "Where the button goes",
+      "type": "link",
+      "metadata": {
+        "kinds": ["product", "collection", "category", "page", "entry", "url"]
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "picture",
+      "name": "Photo",
+      "type": "media",
+      "helpText": "Shown beside the words, never under them. Without one the words have the whole width.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "pictureAlt",
+      "name": "What the photo shows",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "For those who cannot see it.",
+      "localized": true
+    },
+    {
+      "fieldId": "cutout",
+      "name": "Cut-out picture",
+      "type": "media",
+      "helpText": "A picture with a transparent background that stands where the words and the photo meet. Not on phones.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "product",
+      "name": "Product",
+      "type": "link",
+      "helpText": "Its name and price are on a tag in the corner of the photo.",
+      "metadata": {
+        "kinds": ["product", "url"]
+      }
+    }
+  ]
+}

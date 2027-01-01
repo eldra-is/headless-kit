@@ -1,0 +1,14 @@
+{
+  "departments": [
+    {
+      "kind": "url",
+      "url": "/categories/tools/pliers-and-wrenches",
+      "label": "Pliers and wrenches"
+    },
+    {
+      "kind": "url",
+      "url": "/categories/tools",
+      "label": "Tools"
+    }
+  ]
+}

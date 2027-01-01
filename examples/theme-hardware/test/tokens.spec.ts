@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -19,11 +19,7 @@ interface TokensFile {
 
 const tokens = JSON.parse(readFileSync(tokensPath, 'utf8')) as TokensFile;
 
-// The design spec's colour roles (eldra-starter-spec/tokens.json), which are
-// also the `--eldra-color-*` names `@eldrajs/ui` reads: the 13 the theme
-// always had plus `border-strong` (the boundary of an interactive control,
-// which `border` is deliberately too light for), the `focus`/`focus-inner`
-// pair the package's `eldra-focus` ring is drawn from, and `overlay`.
+// The names `@eldrajs/ui` reads, and this theme's own `signal` pair: the yellow of its offers.
 const expectedIds = [
   'background',
   'surface',
@@ -42,6 +38,8 @@ const expectedIds = [
   'danger',
   'focus',
   'focus-inner',
+  'signal',
+  'signal-contrast',
 ];
 
 // WCAG 2.x relative luminance / contrast ratio, computed from hex literals.
@@ -95,8 +93,23 @@ describe('design tokens', () => {
     ['focus', 'background', 3],
     ['focus', 'focus-inner', 3],
     ['focus-inner', 'primary', 3],
+    ['signal-contrast', 'signal', 4.5],
+    ['focus', 'signal', 3],
+    ['signal', 'primary', 4.5],
   ] as const)('%s on %s has contrast >= %s', (foreground, background, min) => {
     const ratio = contrastRatio(tokenValue(foreground), tokenValue(background));
     expect(ratio).toBeGreaterThanOrEqual(min);
+  });
+
+  it('never uses the signal colour for text', () => {
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    const files = ['app', 'blocks'].flatMap((folder) =>
+      readdirSync(`${root}${folder}`, { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.(vue|css|ts)$/.test(file))
+        .map((file) => `${folder}/${file}`)
+    );
+    expect(files.length).toBeGreaterThan(0);
+    const asText = /\btext-signal(?!-contrast)|(?<![-\w])color:\s*var\(--[\w-]*signal\)/;
+    expect(files.filter((file) => asText.test(readFileSync(root + file, 'utf8')))).toEqual([]);
   });
 });

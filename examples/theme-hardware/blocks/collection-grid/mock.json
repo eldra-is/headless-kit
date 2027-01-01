@@ -1,0 +1,28 @@
+{
+  "scope": "collection",
+  "variant": "sidebar",
+  "pageSize": "24",
+  "paginationStyle": "load-more",
+  "sortOptions": [
+    {
+      "option": "newest"
+    },
+    {
+      "option": "price-asc"
+    },
+    {
+      "option": "price-desc"
+    }
+  ],
+  "filters": [
+    {
+      "source": "category"
+    },
+    {
+      "source": "price"
+    },
+    {
+      "source": "availability"
+    }
+  ]
+}

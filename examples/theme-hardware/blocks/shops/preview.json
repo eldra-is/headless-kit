@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "name": "Reykjavík",
+      "address": "Timburhöfði 4",
+      "phone": "555 0112",
+      "mapLink": "https://www.openstreetmap.org/search?query=Timburhöfði%204%2C%20Reykjavík",
+      "hours": {
+        "monday": "08:00 - 18:00",
+        "tuesday": "08:00 - 18:00",
+        "wednesday": "08:00 - 18:00",
+        "thursday": "08:00 - 18:00",
+        "friday": "08:00 - 18:00",
+        "saturday": "10:00 - 16:00",
+        "sunday": "12:00 - 16:00"
+      }
+    },
+    {
+      "name": "Akureyri",
+      "address": "Smiðjugata 12",
+      "phone": "555 0113",
+      "mapLink": "https://www.openstreetmap.org/search?query=Smiðjugata%2012%2C%20Akureyri",
+      "hours": {
+        "monday": "08:00 - 18:00",
+        "tuesday": "08:00 - 18:00",
+        "wednesday": "08:00 - 18:00",
+        "thursday": "08:00 - 18:00",
+        "friday": "08:00 - 18:00",
+        "saturday": "10:00 - 14:00"
+      }
+    },
+    {
+      "name": "Selfoss",
+      "address": "Hamarsvegur 8",
+      "phone": "555 0114",
+      "mapLink": "https://www.openstreetmap.org/search?query=Hamarsvegur%208%2C%20Selfoss",
+      "hours": {
+        "monday": "08:00 - 17:00",
+        "tuesday": "08:00 - 17:00",
+        "wednesday": "08:00 - 17:00",
+        "thursday": "08:00 - 17:00",
+        "friday": "08:00 - 17:00",
+        "saturday": "10:00 - 14:00"
+      }
+    }
+  ]
+}

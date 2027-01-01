@@ -1,0 +1,56 @@
+{
+  "columns": [
+    {
+      "heading": "",
+      "links": [
+        {
+          "kind": "url",
+          "url": "/contact"
+        },
+        {
+          "kind": "url",
+          "url": "/delivery"
+        },
+        {
+          "kind": "url",
+          "url": "/order-status"
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "links": [
+        {
+          "kind": "url",
+          "url": "/sign-in"
+        },
+        {
+          "kind": "url",
+          "url": "/account-orders"
+        },
+        {
+          "kind": "url",
+          "url": "/wishlist"
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "links": [
+        {
+          "kind": "url",
+          "url": "/shops"
+        },
+        {
+          "kind": "url",
+          "url": "/products"
+        },
+        {
+          "kind": "url",
+          "url": "/collections/january-offers",
+          "label": "Offers"
+        }
+      ]
+    }
+  ]
+}

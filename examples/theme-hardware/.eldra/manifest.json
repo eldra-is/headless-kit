@@ -209,28 +209,23 @@
       "previewImage": ".eldra/previews/account-sign-in.png"
     },
     {
-      "apiId": "cart",
-      "name": "Cart",
-      "description": "The shopper's cart as a slide-in drawer or a full page: editable line items, a free-shipping progress note, discount codes, totals and checkout.",
-      "icon": "shopping-bag",
-      "category": "commerce",
-      "version": 2,
-      "migrations": [
-        {
-          "version": 2,
-          "renames": []
-        }
-      ],
+      "apiId": "announcement-bar",
+      "name": "Announcement bar",
+      "description": "A slim strip above the header for one short store-wide message, with an optional link and an optional dismiss button.",
+      "icon": "speakerphone",
+      "category": "structure",
+      "version": 1,
       "fields": [
         {
           "fieldId": "variant",
           "name": "Variant",
           "type": "select",
-          "helpText": "drawer opens from the header bag; page is the full cart page.",
+          "helpText": "primary is the default.",
           "metadata": {
             "options": [
-              "drawer",
-              "page"
+              "primary",
+              "accent",
+              "subtle"
             ]
           },
           "validators": {
@@ -238,117 +233,1787 @@
           }
         },
         {
-          "fieldId": "showShippingBar",
-          "name": "Show free-shipping progress",
+          "fieldId": "message",
+          "name": "Message",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "One sentence, ideally under 60 characters.",
+          "validators": {
+            "required": true,
+            "maxLength": 160
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link label",
+          "type": "string",
+          "localized": true
+        },
+        {
+          "fieldId": "linkHref",
+          "name": "Link URL",
+          "type": "string",
+          "allowPrices": false
+        },
+        {
+          "fieldId": "dismissable",
+          "name": "Dismissable",
           "type": "bool",
           "default": true,
-          "helpText": "How far the cart is from free shipping. The threshold is your delivery settings' own, in the shopper's currency; a currency with none shows no bar."
-        },
-        {
-          "fieldId": "showDiscountField",
-          "name": "Show discount field",
-          "type": "bool",
-          "default": true,
-          "helpText": "page variant only."
-        },
-        {
-          "fieldId": "showPaymentIcons",
-          "name": "Show payment icons",
-          "type": "bool",
-          "default": true,
-          "helpText": "page variant only."
-        },
-        {
-          "fieldId": "note",
-          "name": "Note",
-          "type": "text",
-          "localized": true,
-          "helpText": "Sits under the totals, e.g. what checkout still adds."
-        },
-        {
-          "fieldId": "emptyTitle",
-          "name": "Empty title",
-          "type": "string",
-          "localized": true,
-          "helpText": "Shown with a shopping-bag icon when the cart has no items. Empty shows \"Your cart is empty\" in the visitor's language."
-        },
-        {
-          "fieldId": "emptyText",
-          "name": "Empty text",
-          "type": "text",
-          "localized": true,
-          "helpText": "One or two sentences with the next step."
-        },
-        {
-          "fieldId": "emptyLinkLabel",
-          "name": "Empty link label",
-          "type": "string",
-          "localized": true,
-          "helpText": "The empty state's primary button. Empty shows \"Continue shopping\" in the visitor's language."
-        },
-        {
-          "fieldId": "emptyLinkHref",
-          "name": "Empty link",
-          "type": "string",
-          "allowPrices": false,
-          "helpText": "Where the empty state's button goes, e.g. /collections/all. Leave empty to hide the button."
+          "helpText": "Shows the dismiss button. The dismissal is remembered for the visitor, keyed to this message."
         }
       ],
       "mock": {
-        "variant": "drawer",
-        "showShippingBar": true,
-        "showDiscountField": true,
-        "showPaymentIcons": true,
-        "emptyLinkHref": "/products"
+        "variant": "primary",
+        "message": "Free shipping on orders over ⟦store freeShippingThreshold⟧",
+        "linkLabel": "Details",
+        "linkHref": "",
+        "dismissable": true
       },
-      "previewImage": ".eldra/previews/cart.png"
+      "previewImage": ".eldra/previews/announcement-bar.png"
     },
     {
-      "apiId": "footer",
-      "name": "Footer",
-      "description": "The end of every page: links and the legal line.",
-      "icon": "layout-bottombar",
+      "apiId": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "description": "Trail from Home to the current page. The design spec builds this from the page tree, but a block cannot read the route (no Nuxt globals, and `useEldraPage()` is page-level) — `trail` is the theme's stand-in: fill it per page from the parent levels above this one.",
+      "icon": "chevrons-right",
       "category": "structure",
       "version": 1,
       "fields": [
         {
-          "fieldId": "links",
-          "name": "Links",
+          "fieldId": "showHome",
+          "name": "Show home",
+          "type": "bool",
+          "default": true,
+          "description": "First crumb links to /."
+        },
+        {
+          "fieldId": "homeLabel",
+          "name": "Home label",
+          "type": "string",
+          "localized": true,
+          "default": "Home"
+        },
+        {
+          "fieldId": "trail",
+          "name": "Trail",
           "type": "list",
+          "description": "The levels between Home and this page, root first. Not editable from the page tree — fill it by hand per page.",
           "metadata": {
             "item": {
-              "fieldId": "link",
-              "name": "Link",
-              "type": "link",
-              "localized": true,
+              "fieldId": "item",
+              "name": "Level",
+              "type": "composite",
               "metadata": {
-                "kinds": [
-                  "page",
-                  "entry",
-                  "url"
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Label",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "fieldId": "href",
+                    "name": "Link",
+                    "type": "string",
+                    "allowPrices": false,
+                    "validators": {
+                      "required": true
+                    }
+                  }
                 ]
               }
             }
           }
         },
         {
-          "fieldId": "legalText",
-          "name": "Legal line",
+          "fieldId": "fromProduct",
+          "name": "Add the product's category trail",
+          "type": "bool",
+          "default": true,
+          "description": "On a product page, appends the store's own category trail (root category down to the product's) after the levels above. It does nothing on any other page. Product detail names the product's category as a single label rather than a trail, so the two do not repeat each other; turn this off if a page should name the category only once."
+        },
+        {
+          "fieldId": "fromCategory",
+          "name": "Add the category's own trail",
+          "type": "bool",
+          "default": true,
+          "description": "On a category page, appends the levels above this category (each linking to its own page) after the levels above, and names the category itself as the last crumb when no current page title is set. It does nothing on any other page."
+        },
+        {
+          "fieldId": "currentTitle",
+          "name": "Current page title",
           "type": "string",
+          "localized": true,
+          "description": "Overrides the last crumb's text — use it for long product or article titles."
+        },
+        {
+          "fieldId": "showCurrent",
+          "name": "Show current page",
+          "type": "bool",
+          "default": true,
+          "description": "Off ends the trail at the parent."
+        },
+        {
+          "fieldId": "container",
+          "name": "Container",
+          "type": "select",
+          "metadata": {
+            "options": [
+              "wide",
+              "content"
+            ]
+          },
+          "description": "Match the block below: use content above Product detail and Article so the trail lines up with the gallery or title edge."
+        }
+      ],
+      "mock": {
+        "showHome": true,
+        "homeLabel": "Home",
+        "trail": [
+          {
+            "label": "Knitwear",
+            "href": "/collections/knitwear"
+          },
+          {
+            "label": "Sweaters",
+            "href": "/collections/mens-sweaters"
+          }
+        ],
+        "currentTitle": "Merino crew sweater",
+        "showCurrent": true,
+        "container": "wide"
+      },
+      "previewImage": ".eldra/previews/breadcrumbs.png"
+    },
+    {
+      "apiId": "campaign",
+      "name": "Campaign",
+      "description": "One message beside a large photo, with a button and the price of one product.",
+      "icon": "speakerphone",
+      "category": "marketing",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 32
+          },
+          "helpText": "Left empty it says \"Drop by the shop\" in the visitor's language.",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "buttonLink",
+          "name": "Where the button goes",
+          "type": "link",
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "picture",
+          "name": "Photo",
+          "type": "media",
+          "helpText": "Shown beside the words, never under them. Without one the words have the whole width.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "pictureAlt",
+          "name": "What the photo shows",
+          "type": "string",
+          "validators": {
+            "maxLength": 120
+          },
+          "helpText": "For those who cannot see it.",
+          "localized": true
+        },
+        {
+          "fieldId": "cutout",
+          "name": "Cut-out picture",
+          "type": "media",
+          "helpText": "A picture with a transparent background that stands where the words and the photo meet. Not on phones.",
+          "metadata": {
+            "multiple": false
+          }
+        },
+        {
+          "fieldId": "product",
+          "name": "Product",
+          "type": "link",
+          "helpText": "Its name and price are on a tag in the corner of the photo.",
+          "metadata": {
+            "kinds": [
+              "product",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/campaign.png"
+    },
+    {
+      "apiId": "cart",
+      "name": "Cart",
+      "description": "What the visitor is buying: the whole page, or the panel the header opens.",
+      "icon": "shopping-cart",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Shown as",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "The theme opens the panel on every page by itself, so a page needs only the page.",
+          "metadata": {
+            "options": [
+              "drawer",
+              "page"
+            ]
+          }
+        },
+        {
+          "fieldId": "showShippingBar",
+          "name": "How much is left to free delivery",
+          "type": "bool",
+          "helpText": "Needs a delivery method that is free over an amount.",
+          "default": false
+        },
+        {
+          "fieldId": "showDiscountField",
+          "name": "Discount code",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "fieldId": "note",
+          "name": "Note",
+          "type": "text",
+          "validators": {
+            "maxLength": 160
+          },
+          "helpText": "A line under the button to the checkout.",
+          "localized": true
+        },
+        {
+          "fieldId": "emptyTitle",
+          "name": "Words when the cart is empty",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "emptyText",
+          "name": "Text when the cart is empty",
+          "type": "text",
+          "validators": {
+            "maxLength": 120
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "emptyLinkLabel",
+          "name": "Button when the cart is empty",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "emptyLinkHref",
+          "name": "Where that button goes",
+          "type": "string",
+          "helpText": "Left empty it goes to all products.",
+          "allowPrices": false
+        }
+      ],
+      "mock": {
+        "variant": "page",
+        "showShippingBar": false,
+        "showDiscountField": true
+      },
+      "previewImage": ".eldra/previews/cart.png"
+    },
+    {
+      "apiId": "collection-grid",
+      "name": "Product list",
+      "description": "The products of a department, a collection or the whole shop, with filters and sorting.",
+      "icon": "layout-grid",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "scope",
+          "name": "What this lists",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "collection: the collection picked below, or the one of the page. catalogue: everything in the shop. category: the department of the page.",
+          "metadata": {
+            "options": [
+              "collection",
+              "catalogue",
+              "category"
+            ]
+          }
+        },
+        {
+          "fieldId": "collection",
+          "name": "Collection",
+          "type": "reference",
+          "helpText": "Leave empty on a collection page to use that collection.",
+          "relation": {
+            "allowCollections": true
+          }
+        },
+        {
+          "fieldId": "variant",
+          "name": "Filters",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "sidebar: beside the products on a large screen. drawer-only: behind a button everywhere.",
+          "metadata": {
+            "options": [
+              "sidebar",
+              "drawer-only"
+            ]
+          }
+        },
+        {
+          "fieldId": "pageSize",
+          "name": "How many at a time",
+          "type": "select",
+          "metadata": {
+            "options": [
+              "12",
+              "24",
+              "48"
+            ]
+          }
+        },
+        {
+          "fieldId": "paginationStyle",
+          "name": "When there are more",
+          "type": "select",
+          "helpText": "load-more: a button under the products. pages: numbered pages.",
+          "metadata": {
+            "options": [
+              "load-more",
+              "pages"
+            ]
+          }
+        },
+        {
+          "fieldId": "sortOptions",
+          "name": "Sorting",
+          "type": "list",
+          "helpText": "The first is used at the start. featured works in collections only.",
+          "metadata": {
+            "item": {
+              "fieldId": "sort",
+              "name": "Sorting",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "option",
+                    "name": "Order",
+                    "type": "select",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "options": [
+                        "newest",
+                        "price-asc",
+                        "price-desc",
+                        "featured"
+                      ]
+                    }
+                  },
+                  {
+                    "fieldId": "label",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 28
+                    },
+                    "helpText": "Left empty it has a name in the language of the visitor.",
+                    "localized": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "filters",
+          "name": "Filters",
+          "type": "list",
+          "metadata": {
+            "item": {
+              "fieldId": "filter",
+              "name": "Filter",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "source",
+                    "name": "What it filters",
+                    "type": "select",
+                    "validators": {
+                      "required": true
+                    },
+                    "helpText": "options: one group for every option the products have, for example length.",
+                    "metadata": {
+                      "options": [
+                        "category",
+                        "collection",
+                        "price",
+                        "availability",
+                        "options"
+                      ]
+                    }
+                  },
+                  {
+                    "fieldId": "label",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 28
+                    },
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "collapsed",
+                    "name": "Closed at the start",
+                    "type": "bool",
+                    "default": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "priceStep",
+          "name": "Price step",
+          "type": "int",
+          "helpText": "How far one press moves the price, in the currency of the shop.",
+          "validators": {
+            "min": 1,
+            "max": 100000
+          }
+        },
+        {
+          "fieldId": "emptyTitle",
+          "name": "Words when there is nothing",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "emptyText",
+          "name": "Text when there is nothing",
+          "type": "string",
+          "validators": {
+            "maxLength": 120
+          },
+          "localized": true
+        }
+      ],
+      "mock": {
+        "scope": "collection",
+        "variant": "sidebar",
+        "pageSize": "24",
+        "paginationStyle": "load-more",
+        "sortOptions": [
+          {
+            "option": "newest"
+          },
+          {
+            "option": "price-asc"
+          },
+          {
+            "option": "price-desc"
+          }
+        ],
+        "filters": [
+          {
+            "source": "category"
+          },
+          {
+            "source": "price"
+          },
+          {
+            "source": "availability"
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/collection-grid.png"
+    },
+    {
+      "apiId": "collection-header",
+      "name": "Department name",
+      "description": "The name at the top of a department or a collection, with the departments under it.",
+      "icon": "layout-align-top",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "scope",
+          "name": "What this opens",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "collection: the collection picked below, or the one of the page. catalogue: \"All products\". category: the department of the page and the departments under it.",
+          "metadata": {
+            "options": [
+              "collection",
+              "catalogue",
+              "category"
+            ]
+          }
+        },
+        {
+          "fieldId": "collection",
+          "name": "Collection",
+          "type": "reference",
+          "helpText": "Leave empty on a collection page to use that collection.",
+          "relation": {
+            "allowCollections": true
+          }
+        },
+        {
+          "fieldId": "title",
+          "name": "Title",
+          "type": "string",
+          "validators": {
+            "maxLength": 60
+          },
+          "helpText": "Left empty it is the name from the shop.",
           "isTitle": true,
           "localized": true
         }
       ],
       "mock": {
-        "links": [],
-        "legalText": "Nagli og fjöl"
+        "scope": "collection"
+      },
+      "previewImage": ".eldra/previews/collection-header.png"
+    },
+    {
+      "apiId": "contact",
+      "name": "Contact and map",
+      "description": "The shop's address, opening hours, phone and email beside a short enquiry form, with a map that always offers an \"Open in maps\" link outside any embed.",
+      "icon": "map-pin",
+      "category": "marketing",
+      "version": 2,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "split is the default.",
+          "metadata": {
+            "options": [
+              "split",
+              "details-only",
+              "form-only"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "hideHeading",
+          "name": "Hide heading",
+          "type": "bool",
+          "default": false,
+          "helpText": "form-only only: keeps the heading in the outline but hides it visually."
+        },
+        {
+          "fieldId": "intro",
+          "name": "Intro",
+          "type": "text",
+          "localized": true,
+          "helpText": "Who answers and how fast."
+        },
+        {
+          "fieldId": "address",
+          "name": "Address",
+          "type": "text",
+          "localized": true,
+          "helpText": "Multi-line."
+        },
+        {
+          "fieldId": "hours",
+          "name": "Opening hours",
+          "type": "list",
+          "helpText": "One row per day or range, e.g. \"Mon to Fri\" / \"9:00 to 17:30\".",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Hours row",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "days",
+                    "name": "Days",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "fieldId": "time",
+                    "name": "Time",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "phone",
+          "name": "Phone",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Rendered as a tel: link."
+        },
+        {
+          "fieldId": "email",
+          "name": "Email",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Rendered as a mailto: link."
+        },
+        {
+          "fieldId": "mapLinkLabel",
+          "name": "Map link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"Open in maps\"."
+        },
+        {
+          "fieldId": "mapLinkHref",
+          "name": "Map link",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Google, Apple or OpenStreetMap URL."
+        },
+        {
+          "fieldId": "mapEmbed",
+          "name": "Map embed",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "An embed URL, not HTML."
+        },
+        {
+          "fieldId": "mapImage",
+          "name": "Map image",
+          "type": "media",
+          "helpText": "A static map image used instead of the embed. Preferred: lighter, and sets no third-party cookies.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "mapNote",
+          "name": "Map note",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"Free parking on Tannery Lane\"."
+        },
+        {
+          "fieldId": "formTitle",
+          "name": "Form title",
+          "type": "string",
+          "localized": true,
+          "helpText": "Empty shows \"Send us a message\" in the visitor's language."
+        },
+        {
+          "fieldId": "topics",
+          "name": "Topics",
+          "type": "list",
+          "helpText": "Options for the Topic field. The field is hidden when this list is empty.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Topic",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Label",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "showOrderNumber",
+          "name": "Show order number field",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "fieldId": "successText",
+          "name": "Success text",
+          "type": "text",
+          "localized": true,
+          "helpText": "Shown after a successful submit. It never echoes what the visitor typed."
+        }
+      ],
+      "mock": {
+        "variant": "split",
+        "heading": "Get in touch",
+        "hideHeading": false,
+        "intro": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person in Portland will answer.",
+        "address": "1420 SE Tannery Lane\nPortland, OR 97214\nUnited States",
+        "hours": [
+          {
+            "days": "Mon to Fri",
+            "time": "9:00 to 17:30"
+          },
+          {
+            "days": "Saturday",
+            "time": "10:00 to 16:00"
+          },
+          {
+            "days": "Sunday",
+            "time": "Closed"
+          }
+        ],
+        "phone": "+1 503 496 0214",
+        "email": "hello@northwind.example",
+        "mapLinkLabel": "Open in maps",
+        "mapLinkHref": "",
+        "mapNote": "Free parking on Tannery Lane",
+        "topics": [
+          {
+            "label": "An order I've placed"
+          },
+          {
+            "label": "Returns and exchanges"
+          },
+          {
+            "label": "Wholesale and stockists"
+          },
+          {
+            "label": "Press"
+          },
+          {
+            "label": "Something else"
+          }
+        ],
+        "showOrderNumber": true,
+        "successText": "We reply within one business day, usually sooner."
+      },
+      "previewImage": ".eldra/previews/contact.png"
+    },
+    {
+      "apiId": "cta",
+      "name": "Call to action",
+      "description": "A focused band that asks the visitor to do one thing, in four weights from loud to quiet.",
+      "icon": "cursor-text",
+      "category": "marketing",
+      "version": 2,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "primary is the default.",
+          "metadata": {
+            "options": [
+              "primary",
+              "subtle",
+              "split",
+              "banner"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "eyebrow",
+          "name": "Eyebrow",
+          "type": "string",
+          "localized": true,
+          "helpText": "Not shown in banner."
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "One line if possible, under 8 words.",
+          "validators": {
+            "required": true,
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "1-2 sentences."
+        },
+        {
+          "fieldId": "primaryCtaLabel",
+          "name": "Primary button label",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "primaryCtaHref",
+          "name": "Primary button link",
+          "type": "string",
+          "allowPrices": false,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "secondaryCtaLabel",
+          "name": "Secondary button label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Not shown in banner."
+        },
+        {
+          "fieldId": "secondaryCtaHref",
+          "name": "Secondary button link",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "Not shown in banner."
+        },
+        {
+          "fieldId": "image",
+          "name": "Image",
+          "type": "media",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          },
+          "helpText": "split only; fills its half of the panel."
+        }
+      ],
+      "migrations": [
+        {
+          "version": 2,
+          "renames": [
+            {
+              "from": "body",
+              "to": "text"
+            },
+            {
+              "from": "buttonLabel",
+              "to": "primaryCtaLabel"
+            },
+            {
+              "from": "buttonHref",
+              "to": "primaryCtaHref"
+            },
+            {
+              "from": "secondaryButtonLabel",
+              "to": "secondaryCtaLabel"
+            },
+            {
+              "from": "secondaryButtonHref",
+              "to": "secondaryCtaHref"
+            }
+          ]
+        }
+      ],
+      "mock": {
+        "variant": "primary",
+        "eyebrow": "Visit the studio",
+        "heading": "Throw your own bowl with our potters",
+        "text": "Two-hour wheel sessions every Saturday in Portland. Clay, glazes and firing included; your bowl ships to you three weeks later.",
+        "primaryCtaLabel": "Book a session",
+        "primaryCtaHref": "",
+        "secondaryCtaLabel": "Plan your visit",
+        "secondaryCtaHref": ""
+      },
+      "previewImage": ".eldra/previews/cta.png"
+    },
+    {
+      "apiId": "departments",
+      "name": "Departments",
+      "description": "Two to six doors into the shop, with pictures or as plain tiles.",
+      "icon": "layout-grid",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 32
+          },
+          "helpText": "Left empty it says \"Good to know\" in the visitor's language.",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "link",
+          "name": "Link beside the heading",
+          "type": "link",
+          "helpText": "Its label is the text, for example \"All products\".",
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "items",
+          "name": "Departments",
+          "type": "list",
+          "helpText": "2 to 6. The first 6 are shown.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Department",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 28
+                    },
+                    "helpText": "Left empty it takes the name of the page.",
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "link",
+                    "name": "Where it goes",
+                    "type": "link",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "kinds": [
+                        "category",
+                        "collection",
+                        "page",
+                        "url"
+                      ]
+                    },
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Picture",
+                    "type": "media",
+                    "helpText": "Without a picture on any of them they are drawn as low tiles with large names.",
+                    "metadata": {
+                      "multiple": false,
+                      "framing": true
+                    }
+                  },
+                  {
+                    "fieldId": "pegboard",
+                    "name": "Cut-out on the wall",
+                    "type": "bool",
+                    "helpText": "For a picture with a transparent background: it hangs on the pegboard.",
+                    "default": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "items": [
+          {
+            "link": {
+              "kind": "url",
+              "url": "/products"
+            }
+          },
+          {
+            "link": {
+              "kind": "url",
+              "url": "/shops"
+            }
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/departments.png"
+    },
+    {
+      "apiId": "faq",
+      "name": "FAQ",
+      "description": "Frequently asked questions as a native accordion, with an optional intro and a link to customer care.",
+      "icon": "help-circle",
+      "category": "marketing",
+      "version": 2,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "one-column is the default.",
+          "metadata": {
+            "options": [
+              "one-column",
+              "two-column"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "intro",
+          "name": "Intro",
+          "type": "text",
+          "localized": true,
+          "helpText": "One sentence."
+        },
+        {
+          "fieldId": "exclusive",
+          "name": "Only one open at a time",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "fieldId": "items",
+          "name": "Questions",
+          "type": "list",
+          "description": "3-10 recommended.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Question",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "question",
+                    "name": "Question",
+                    "type": "string",
+                    "localized": true,
+                    "helpText": "Written the way a customer would ask it.",
+                    "validators": {
+                      "required": true,
+                      "maxLength": 120
+                    }
+                  },
+                  {
+                    "fieldId": "answer",
+                    "name": "Answer",
+                    "type": "rich-text",
+                    "localized": true,
+                    "helpText": "Paragraphs, lists and links only.",
+                    "metadata": {
+                      "toolbar": [
+                        "bold",
+                        "italic",
+                        "link",
+                        "bulletList",
+                        "orderedList",
+                        "undo",
+                        "redo"
+                      ]
+                    },
+                    "validators": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "fieldId": "open",
+                    "name": "Open on load",
+                    "type": "bool",
+                    "helpText": "Default: only the first question is open."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "contactText",
+          "name": "Contact text",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"Still wondering about something?\""
+        },
+        {
+          "fieldId": "contactLinkLabel",
+          "name": "Contact link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Hidden together with the link when either is empty."
+        },
+        {
+          "fieldId": "contactLinkHref",
+          "name": "Contact link",
+          "type": "string",
+          "allowPrices": false
+        },
+        {
+          "fieldId": "sectionBackground",
+          "name": "Section background",
+          "type": "select",
+          "helpText": "none is the default.",
+          "metadata": {
+            "options": [
+              "none",
+              "surface",
+              "surface-strong"
+            ]
+          }
+        }
+      ],
+      "migrations": [
+        {
+          "version": 2,
+          "renames": [
+            {
+              "from": "single",
+              "to": "exclusive"
+            }
+          ]
+        }
+      ],
+      "mock": {
+        "variant": "one-column",
+        "heading": "Questions, answered",
+        "intro": "Delivery, returns and looking after the things you buy from us.",
+        "exclusive": true,
+        "items": [
+          {
+            "question": "How long does delivery take?",
+            "open": true,
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "US orders leave our Portland studio within 2 business days and arrive 2 to 4 days later. Canadian and EU orders take 5 to 9 business days. Made-to-order knitwear ships in about 3 weeks, and the product page always says so."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "question": "Can I return something that isn't right?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Yes. You have 30 days to send back anything unused, in its original packaging. US returns are free with the prepaid label in your parcel. Seconds and personalised pieces can't be returned unless they arrive damaged."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "question": "Why does my mug look different from the photo?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Every piece is glazed by hand and fired in small batches, so colour and speckle vary from kiln to kiln. We photograph a typical piece, and the card in your box tells you which batch yours came from."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "question": "How should I wash wool and lambswool?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Air it more, wash it less. When it does need a wash, hand wash cool with a wool detergent, press out the water in a towel and dry flat away from the radiator."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "question": "Are your ceramics dishwasher and microwave safe?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Our stoneware is dishwasher, microwave and oven safe up to 400°F. Pieces with a gold rim or raw clay base are hand wash only, which is noted on the product page."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "question": "Do you offer gift wrapping?",
+            "answer": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Every order ships in recycled tissue and a plain kraft box. Add a handwritten card at checkout for "
+                    },
+                    {
+                      "type": "price",
+                      "attrs": {
+                        "id": "card",
+                        "amounts": {
+                          "EUR": 400,
+                          "ISK": 600,
+                          "USD": 400
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": ", and we leave prices off the packing slip."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "contactText": "Still wondering about something?",
+        "contactLinkLabel": "Ask our customer care team",
+        "contactLinkHref": "",
+        "sectionBackground": "none"
+      },
+      "previewImage": ".eldra/previews/faq.png"
+    },
+    {
+      "apiId": "footer",
+      "name": "Footer",
+      "description": "The end of every page: links in columns, the terms and the other languages.",
+      "icon": "layout-bottombar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "validators": {
+            "maxLength": 24,
+            "required": true
+          },
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "brandLogo",
+          "name": "Logo",
+          "type": "media",
+          "helpText": "Instead of the mark and the name. It stands on a dark ground.",
+          "metadata": {
+            "multiple": false
+          }
+        },
+        {
+          "fieldId": "columns",
+          "name": "Columns",
+          "type": "list",
+          "helpText": "Up to 3.",
+          "metadata": {
+            "item": {
+              "fieldId": "column",
+              "name": "Column",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "heading",
+                    "name": "Heading",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 28
+                    },
+                    "helpText": "Left empty the three columns are called \"Help\", \"My account\" and \"The shop\".",
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "links",
+                    "name": "Links",
+                    "type": "list",
+                    "helpText": "Up to 6.",
+                    "metadata": {
+                      "item": {
+                        "fieldId": "link",
+                        "name": "Link",
+                        "type": "link",
+                        "metadata": {
+                          "kinds": [
+                            "product",
+                            "collection",
+                            "category",
+                            "page",
+                            "entry",
+                            "url"
+                          ]
+                        },
+                        "localized": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "legalLinks",
+          "name": "Small links",
+          "type": "list",
+          "helpText": "Terms and privacy. Up to 4.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              },
+              "localized": true
+            }
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Nagli og fjöl",
+        "columns": [
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/contact"
+              },
+              {
+                "kind": "url",
+                "url": "/delivery"
+              },
+              {
+                "kind": "url",
+                "url": "/order-status"
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/sign-in"
+              },
+              {
+                "kind": "url",
+                "url": "/account-orders"
+              },
+              {
+                "kind": "url",
+                "url": "/wishlist"
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "kind": "url",
+                "url": "/shops"
+              },
+              {
+                "kind": "url",
+                "url": "/products"
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "kind": "url",
+            "url": "/terms"
+          },
+          {
+            "kind": "url",
+            "url": "/privacy"
+          }
+        ]
       },
       "previewImage": ".eldra/previews/footer.png"
     },
     {
+      "apiId": "form",
+      "name": "Form",
+      "description": "A form from the Forms page: contact, newsletter or any form you build, with the fields, spam protection and emails managed in Studio.",
+      "icon": "mail",
+      "category": "marketing",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "preset",
+          "name": "Layout",
+          "type": "select",
+          "helpText": "default stacks the fields. inline puts a single field and the button on one row, for a sign-up.",
+          "metadata": {
+            "options": [
+              "default",
+              "inline"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "formKey",
+          "name": "Form",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The key of the form on the Forms page, for example \"contact\" or \"newsletter\".",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "What the visitor gets, or what happens next."
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Defaults to \"Send\" when unset."
+        },
+        {
+          "fieldId": "consent",
+          "name": "Consent",
+          "type": "rich-text",
+          "localized": true,
+          "helpText": "One line with a privacy link, shown under the button. Inline links only.",
+          "metadata": {
+            "toolbar": [
+              "bold",
+              "italic",
+              "link",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "successTitle",
+          "name": "Success title",
+          "type": "string",
+          "localized": true,
+          "helpText": "Shown above the form's own confirmation text. Defaults to \"Thank you\"."
+        },
+        {
+          "fieldId": "sectionBackground",
+          "name": "Section background",
+          "type": "select",
+          "helpText": "Defaults to \"none\" when unset.",
+          "metadata": {
+            "options": [
+              "none",
+              "surface",
+              "surface-strong",
+              "primary",
+              "accent"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "preset": "default",
+        "formKey": "contact",
+        "heading": "Send us a message",
+        "text": "Questions about an order, a wholesale enquiry or just which glaze to choose: a real person will answer.",
+        "buttonLabel": "Send message",
+        "consent": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We only use your details to reply. Read our "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "/pages/privacy"
+                      }
+                    }
+                  ],
+                  "text": "privacy policy"
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        "sectionBackground": "none"
+      },
+      "previewImage": ".eldra/previews/form.png"
+    },
+    {
+      "apiId": "image",
+      "name": "Image",
+      "description": "A single framed photo with an optional caption and link, at a chosen aspect ratio and page width.",
+      "icon": "photo",
+      "category": "content",
+      "version": 2,
+      "fields": [
+        {
+          "fieldId": "image",
+          "name": "Image",
+          "type": "media",
+          "helpText": "Alt text is required unless Decorative is on. Honours the focal point and zoom.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "decorative",
+          "name": "Decorative",
+          "type": "bool",
+          "default": false,
+          "helpText": "Renders the image with alt=\"\" for a photo that carries no meaning of its own."
+        },
+        {
+          "fieldId": "aspect",
+          "name": "Aspect ratio",
+          "type": "select",
+          "helpText": "3x2 is the default. auto keeps the image's own ratio uncropped.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "options": [
+              "auto",
+              "1x1",
+              "4x3",
+              "3x2",
+              "16x9",
+              "3x4"
+            ]
+          }
+        },
+        {
+          "fieldId": "width",
+          "name": "Width",
+          "type": "select",
+          "helpText": "content is the default.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "options": [
+              "narrow",
+              "content",
+              "wide",
+              "full"
+            ]
+          }
+        },
+        {
+          "fieldId": "caption",
+          "name": "Caption",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "maxLength": 160
+          }
+        },
+        {
+          "fieldId": "captionAlign",
+          "name": "Caption alignment",
+          "type": "select",
+          "helpText": "start is the default.",
+          "metadata": {
+            "options": [
+              "start",
+              "center"
+            ]
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Not shown on the page — the link's accessible name is the image's own alt text, so write that alt text as a destination."
+        },
+        {
+          "fieldId": "linkHref",
+          "name": "Link",
+          "type": "string",
+          "allowPrices": false
+        }
+      ],
+      "mock": {
+        "aspect": "3x2",
+        "width": "content",
+        "caption": "Every tea towel is washed twice before it ships, so it arrives soft and already shrunk.",
+        "captionAlign": "start",
+        "decorative": false
+      },
+      "previewImage": ".eldra/previews/image.png"
+    },
+    {
       "apiId": "navigation",
       "name": "Header",
-      "description": "The top of every page: the name and the main links.",
+      "description": "The top of every page: your name, the search, the cart, the departments and the opening hours of today.",
       "icon": "layout-navbar",
       "category": "structure",
       "version": 1,
@@ -357,22 +2022,32 @@
           "fieldId": "brandText",
           "name": "Name",
           "type": "string",
-          "isTitle": true,
-          "localized": true,
           "validators": {
+            "maxLength": 24,
             "required": true
+          },
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "brandLogo",
+          "name": "Logo",
+          "type": "media",
+          "helpText": "Instead of the mark and the name. SVG, PNG or WebP.",
+          "metadata": {
+            "multiple": false
           }
         },
         {
           "fieldId": "links",
-          "name": "Links",
+          "name": "Links in the row",
           "type": "list",
+          "helpText": "Beside the \"Products\" button, before the departments. Up to 4.",
           "metadata": {
             "item": {
               "fieldId": "link",
               "name": "Link",
               "type": "link",
-              "localized": true,
               "metadata": {
                 "kinds": [
                   "product",
@@ -382,63 +2057,144 @@
                   "entry",
                   "url"
                 ]
+              },
+              "localized": true
+            }
+          }
+        },
+        {
+          "fieldId": "departments",
+          "name": "Departments",
+          "type": "list",
+          "helpText": "Opened by the \"Products\" button, and named in the row. 2 to 6.",
+          "metadata": {
+            "item": {
+              "fieldId": "department",
+              "name": "Department",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "link",
+                    "name": "Department",
+                    "type": "link",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "kinds": [
+                        "category",
+                        "collection",
+                        "page",
+                        "url"
+                      ]
+                    },
+                    "localized": true
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Picture",
+                    "type": "media",
+                    "metadata": {
+                      "multiple": false
+                    }
+                  },
+                  {
+                    "fieldId": "pegboard",
+                    "name": "Cut-out on the wall",
+                    "type": "bool",
+                    "helpText": "For a picture with a transparent background: it hangs on the pegboard.",
+                    "default": false
+                  },
+                  {
+                    "fieldId": "links",
+                    "name": "Under it",
+                    "type": "list",
+                    "helpText": "Up to 8.",
+                    "metadata": {
+                      "item": {
+                        "fieldId": "link",
+                        "name": "Link",
+                        "type": "link",
+                        "metadata": {
+                          "kinds": [
+                            "category",
+                            "collection",
+                            "product",
+                            "page",
+                            "url"
+                          ]
+                        },
+                        "localized": true
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
+        },
+        {
+          "fieldId": "moreLinks",
+          "name": "Links at the end of the menu",
+          "type": "list",
+          "helpText": "Under the departments. Up to 4. Left empty it has the links of the row.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "metadata": {
+                "kinds": [
+                  "product",
+                  "collection",
+                  "category",
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              },
+              "localized": true
+            }
+          }
+        },
+        {
+          "fieldId": "hoursShop",
+          "name": "Hours of this shop",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "helpText": "The name of a shop on your Shops page, whose hours of today are in the header. Left empty it is the first one.",
+          "allowPrices": false
         }
       ],
       "mock": {
         "brandText": "Nagli og fjöl",
-        "links": []
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products"
+          },
+          {
+            "kind": "url",
+            "url": "/shops"
+          },
+          {
+            "kind": "url",
+            "url": "/contact"
+          }
+        ],
+        "departments": [],
+        "moreLinks": []
       },
       "previewImage": ".eldra/previews/navigation.png"
     },
     {
-      "apiId": "product",
-      "name": "Product",
-      "description": "The product this page is about: its picture, price and text, and a button to buy it.",
-      "icon": "shopping-bag",
-      "category": "commerce",
-      "version": 1,
-      "fields": [
-        {
-          "fieldId": "productHandle",
-          "name": "Product",
-          "type": "string",
-          "allowPrices": false,
-          "helpText": "Empty on a product page: the page's own product is shown."
-        }
-      ],
-      "mock": {},
-      "previewImage": ".eldra/previews/product.png"
-    },
-    {
-      "apiId": "products",
-      "name": "Products",
-      "description": "A list of products: the collection or category of the page, or everything the shop sells.",
-      "icon": "layout-grid",
-      "category": "commerce",
-      "version": 1,
-      "fields": [
-        {
-          "fieldId": "title",
-          "name": "Title",
-          "type": "string",
-          "isTitle": true,
-          "localized": true,
-          "helpText": "Empty on a collection or category page: its own name is shown."
-        }
-      ],
-      "mock": {
-        "title": "All products"
-      },
-      "previewImage": ".eldra/previews/products.png"
-    },
-    {
-      "apiId": "search",
-      "name": "Search",
-      "description": "The search results page: a field with live suggestions, a results page mixing products and content, and a helpful no-results state.",
-      "icon": "search",
+      "apiId": "order-status",
+      "name": "Order status",
+      "description": "The order confirmation and tracking page: order number and date, a status badge, a delivery tracker, the items and totals, the delivery address, payment and help links. Order data is bound at runtime; editors fill in only the copy.",
+      "icon": "package",
       "category": "commerce",
       "version": 1,
       "fields": [
@@ -446,171 +2202,233 @@
           "fieldId": "variant",
           "name": "Variant",
           "type": "select",
-          "helpText": "results-page is the full page. field-only is just the field and its panel, for the header search overlay and the 404 page.",
+          "helpText": "Reserved. The state comes from the order, not from a field.",
           "metadata": {
             "options": [
-              "results-page",
-              "field-only"
+              "default"
             ]
-          },
+          }
+        },
+        {
+          "fieldId": "processingTitle",
+          "name": "Processing title",
+          "type": "string",
+          "localized": true,
+          "default": "We're packing your order",
           "validators": {
             "required": true
           }
         },
         {
-          "fieldId": "heading",
-          "name": "Heading",
-          "type": "string",
-          "isTitle": true,
+          "fieldId": "processingText",
+          "name": "Processing text",
+          "type": "text",
           "localized": true,
-          "helpText": "Use {query} for the shopper's search text. Empty shows \"Results for {query}\" in the visitor's language, or \"What are you looking for?\" before they search. Hidden in field-only."
+          "default": "Most orders leave our Portland studio within 2 business days. We'll email your tracking link as soon as it ships."
         },
         {
-          "fieldId": "placeholder",
-          "name": "Placeholder",
+          "fieldId": "shippedTitle",
+          "name": "Shipped title",
           "type": "string",
           "localized": true,
-          "helpText": "The field's placeholder text."
+          "default": "On its way",
+          "validators": {
+            "required": true
+          }
         },
         {
-          "fieldId": "types",
-          "name": "Result types",
+          "fieldId": "deliveredTitle",
+          "name": "Delivered title",
+          "type": "string",
+          "localized": true,
+          "default": "Delivered on {date}",
+          "helpText": "{date} is replaced with the delivery date.",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "deliveredText",
+          "name": "Delivered text",
+          "type": "text",
+          "localized": true,
+          "default": "Something not right? You have 30 days to start a return."
+        },
+        {
+          "fieldId": "delayedTitle",
+          "name": "Delayed title",
+          "type": "string",
+          "localized": true,
+          "default": "Running a little late",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "cancelledTitle",
+          "name": "Cancelled title",
+          "type": "string",
+          "localized": true,
+          "default": "This order was cancelled",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "returnLinkLabel",
+          "name": "Return link label",
+          "type": "string",
+          "localized": true,
+          "default": "Start a return",
+          "helpText": "The Delivered call to action, and a help link."
+        },
+        {
+          "fieldId": "returnLinkHref",
+          "name": "Return link URL",
+          "type": "string",
+          "allowPrices": false,
+          "default": "/pages/returns"
+        },
+        {
+          "fieldId": "shopAgainLinkLabel",
+          "name": "Shop again link label",
+          "type": "string",
+          "localized": true,
+          "default": "Shop again",
+          "helpText": "The Cancelled call to action."
+        },
+        {
+          "fieldId": "shopAgainLinkHref",
+          "name": "Shop again link URL",
+          "type": "string",
+          "allowPrices": false,
+          "default": "/collections/all"
+        },
+        {
+          "fieldId": "helpLinks",
+          "name": "Help links",
           "type": "list",
-          "helpText": "Which result groups show, in what order. Products, Journal and Pages by default.",
+          "helpText": "Up to 4.",
           "metadata": {
             "item": {
               "fieldId": "item",
-              "name": "Type",
+              "name": "Help link",
               "type": "composite",
               "metadata": {
                 "fields": [
                   {
-                    "fieldId": "type",
-                    "name": "Type",
-                    "type": "select",
-                    "metadata": {
-                      "options": [
-                        "products",
-                        "journal",
-                        "pages"
-                      ]
-                    },
+                    "fieldId": "label",
+                    "name": "Label",
+                    "type": "string",
+                    "localized": true,
                     "validators": {
                       "required": true
                     }
                   },
                   {
-                    "fieldId": "label",
-                    "name": "Label",
+                    "fieldId": "href",
+                    "name": "Link URL",
                     "type": "string",
-                    "localized": true,
-                    "helpText": "Overrides the group name, which is shown in the visitor's language when empty."
-                  }
-                ]
-              }
-            }
-          }
-        },
-        {
-          "fieldId": "suggestionsPerGroup",
-          "name": "Suggestions per group",
-          "type": "select",
-          "helpText": "3 is the default.",
-          "metadata": {
-            "options": [
-              "2",
-              "3",
-              "4"
-            ]
-          }
-        },
-        {
-          "fieldId": "popularSearches",
-          "name": "Popular searches",
-          "type": "list",
-          "helpText": "Chips shown when the field is focused but empty, and on the no-results page.",
-          "metadata": {
-            "item": {
-              "fieldId": "item",
-              "name": "Popular search",
-              "type": "composite",
-              "metadata": {
-                "fields": [
-                  {
-                    "fieldId": "label",
-                    "name": "Label",
-                    "type": "string",
-                    "localized": true,
-                    "helpText": "e.g. \"Merino\".",
+                    "allowPrices": false,
                     "validators": {
                       "required": true
+                    }
+                  },
+                  {
+                    "fieldId": "icon",
+                    "name": "Icon",
+                    "type": "select",
+                    "metadata": {
+                      "options": [
+                        "mail",
+                        "arrow-back-up",
+                        "info-circle",
+                        "phone",
+                        "truck"
+                      ]
                     }
                   }
                 ]
               }
             }
           }
-        },
-        {
-          "fieldId": "noResultsCollection",
-          "name": "No-results collection",
-          "type": "string",
-          "allowPrices": false,
-          "helpText": "Collection handle shown under \"Customers love these\"."
         }
       ],
       "mock": {
-        "variant": "results-page",
-        "types": [
+        "variant": "default",
+        "processingTitle": "We're packing your order",
+        "processingText": "Most orders leave our Portland studio within 2 business days. We'll email your tracking link as soon as it ships.",
+        "shippedTitle": "On its way",
+        "deliveredTitle": "Delivered on {date}",
+        "deliveredText": "Something not right? You have 30 days to start a return.",
+        "delayedTitle": "Running a little late",
+        "cancelledTitle": "This order was cancelled",
+        "returnLinkLabel": "Start a return",
+        "returnLinkHref": "",
+        "shopAgainLinkLabel": "Shop again",
+        "shopAgainLinkHref": "",
+        "helpLinks": [
           {
-            "type": "products"
+            "label": "Contact us",
+            "href": "/pages/contact",
+            "icon": "mail"
           },
           {
-            "type": "pages"
+            "label": "Start a return",
+            "href": "/pages/returns",
+            "icon": "arrow-back-up"
+          },
+          {
+            "label": "Shipping & delivery FAQ",
+            "href": "/pages/shipping",
+            "icon": "info-circle"
           }
-        ],
-        "suggestionsPerGroup": "3",
-        "popularSearches": []
+        ]
       },
-      "previewImage": ".eldra/previews/search.png"
+      "previewImage": ".eldra/previews/order-status.png"
     },
     {
-      "apiId": "text",
-      "name": "Text",
-      "description": "A heading, a formatted text and a link.",
-      "icon": "text-caption",
+      "apiId": "page-text",
+      "name": "Page text",
+      "description": "The name of a page and its text, for delivery, terms, privacy and the like.",
+      "icon": "align-left",
       "category": "content",
       "version": 1,
       "fields": [
         {
-          "fieldId": "heading",
-          "name": "Heading",
-          "type": "string",
-          "isTitle": true,
-          "localized": true,
+          "fieldId": "page",
+          "name": "Which page",
+          "type": "select",
           "validators": {
             "required": true
+          },
+          "helpText": "It names the page in the language of the visitor until you write a heading.",
+          "metadata": {
+            "options": [
+              "contact",
+              "delivery",
+              "terms",
+              "privacy",
+              "order-status"
+            ]
           }
         },
         {
-          "fieldId": "level",
-          "name": "Heading is",
-          "type": "select",
-          "helpText": "Each page has one page title.",
-          "metadata": {
-            "options": [
-              "section",
-              "page-title"
-            ]
-          },
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
           "validators": {
-            "required": true
-          }
+            "maxLength": 60
+          },
+          "helpText": "Left empty it is the name of the page.",
+          "isTitle": true,
+          "localized": true
         },
         {
           "fieldId": "body",
           "name": "Text",
           "type": "rich-text",
+          "helpText": "Left empty the page says that the text is on its way.",
           "localized": true,
           "metadata": {
             "toolbar": [
@@ -624,24 +2442,195 @@
               "redo"
             ]
           }
+        }
+      ],
+      "mock": {
+        "page": "delivery"
+      },
+      "previewImage": ".eldra/previews/page-text.png"
+    },
+    {
+      "apiId": "product-carousel",
+      "name": "Product row",
+      "description": "Products in a row that is swiped sideways: a collection, or what goes with the product on the page.",
+      "icon": "carousel-horizontal",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "source",
+          "name": "Which products",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "related: products of the same department as the one on the page, for the product page.",
+          "metadata": {
+            "options": [
+              "collection",
+              "related"
+            ]
+          }
         },
         {
-          "fieldId": "link",
-          "name": "Link",
-          "type": "link",
-          "localized": true,
-          "metadata": {
-            "kinds": [
-              "page",
-              "entry",
-              "url"
-            ]
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "helpText": "Left empty it is the name of the collection, or \"More products\".",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "collection",
+          "name": "Collection",
+          "type": "reference",
+          "helpText": "With related: shown when there are fewer than 4 of the same department.",
+          "relation": {
+            "allowCollections": true
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link beside the heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "helpText": "It leads to the whole collection. Left empty there is none.",
+          "localized": true
+        },
+        {
+          "fieldId": "limit",
+          "name": "How many",
+          "type": "int",
+          "default": 12,
+          "validators": {
+            "min": 2,
+            "max": 24
           }
         }
       ],
       "mock": {
-        "heading": "A heading for this section",
-        "level": "section",
+        "source": "collection",
+        "limit": 12
+      },
+      "previewImage": ".eldra/previews/product-carousel.png"
+    },
+    {
+      "apiId": "product-detail",
+      "name": "Product",
+      "description": "The product of the page: its pictures, price, kinds and the button to buy it, where it is in stock, and what is written about it.",
+      "icon": "box",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "productHandle",
+          "name": "Product",
+          "type": "string",
+          "helpText": "Leave it empty on a product page, which knows its product. Elsewhere: the last part of the address of a product.",
+          "isTitle": true,
+          "allowPrices": false
+        },
+        {
+          "fieldId": "showStores",
+          "name": "Show how many each shop has",
+          "type": "bool",
+          "helpText": "Only when stock is kept in two places or more.",
+          "default": true
+        },
+        {
+          "fieldId": "showWishlist",
+          "name": "Show the heart",
+          "type": "bool",
+          "default": true
+        }
+      ],
+      "mock": {
+        "showStores": true,
+        "showWishlist": true
+      },
+      "previewImage": ".eldra/previews/product-detail.png"
+    },
+    {
+      "apiId": "rich-text",
+      "name": "Rich text",
+      "description": "A standalone block of formatted text with an optional heading, for brand stories, policies and care notes. For dated stories with a byline, use Article.",
+      "icon": "text-caption",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Rendered as the h2. Without one the block has no landmark."
+        },
+        {
+          "fieldId": "body",
+          "name": "Body",
+          "type": "rich-text",
+          "localized": true,
+          "helpText": "Paragraphs, headings, lists, a quote, inline code and links. No tables, images or embeds — use Article for those.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "blockquote",
+              "code",
+              "horizontalRule",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "alignment",
+          "name": "Alignment",
+          "type": "select",
+          "helpText": "left is the default. content + left becomes a split from 64rem.",
+          "metadata": {
+            "options": [
+              "left",
+              "center"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "container",
+          "name": "Container",
+          "type": "select",
+          "helpText": "narrow is the default.",
+          "metadata": {
+            "options": [
+              "narrow",
+              "content"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Made slowly, used daily",
+        "alignment": "left",
+        "container": "content",
         "body": {
           "type": "doc",
           "content": [
@@ -650,14 +2639,483 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Write what a visitor should know here."
+                  "text": "Northwind started in 2014 with one wheel in a Portland garage and a simple rule: make fewer things, and make them to last. Today a team of twelve designs every piece in Oregon and works with four family-run workshops across Europe."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We never run seasonal sales. Instead we price fairly all year, and we repair what we sell."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Free repairs on knitwear for the first two years"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Glaze batch and maker stamped on every ceramic piece"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Plastic-free packaging, from tissue to tape"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read more about "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "/pages/makers"
+                      }
+                    }
+                  ],
+                  "text": "our makers"
+                },
+                {
+                  "type": "text",
+                  "text": " or "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "/pages/pricing"
+                      }
+                    }
+                  ],
+                  "text": "how we set our prices"
+                },
+                {
+                  "type": "text",
+                  "text": "."
                 }
               ]
             }
           ]
         }
       },
-      "previewImage": ".eldra/previews/text.png"
+      "previewImage": ".eldra/previews/rich-text.png"
+    },
+    {
+      "apiId": "search",
+      "name": "Search results",
+      "description": "What a search found, with sorting and links into the departments.",
+      "icon": "search",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "popularSearches",
+          "name": "Common searches",
+          "type": "list",
+          "helpText": "Shown before anything is searched for. Up to 6.",
+          "metadata": {
+            "item": {
+              "fieldId": "term",
+              "name": "Word",
+              "type": "string",
+              "validators": {
+                "maxLength": 24
+              },
+              "localized": true
+            }
+          }
+        },
+        {
+          "fieldId": "departmentsHeading",
+          "name": "Heading over the departments",
+          "type": "string",
+          "validators": {
+            "maxLength": 32
+          },
+          "helpText": "Left empty it says \"Departments\".",
+          "localized": true
+        },
+        {
+          "fieldId": "departments",
+          "name": "Departments",
+          "type": "list",
+          "helpText": "Shown under the results. Up to 8.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "metadata": {
+                "kinds": [
+                  "category",
+                  "collection",
+                  "page",
+                  "url"
+                ]
+              },
+              "localized": true
+            }
+          }
+        }
+      ],
+      "mock": {
+        "popularSearches": [],
+        "departments": []
+      },
+      "previewImage": ".eldra/previews/search.png"
+    },
+    {
+      "apiId": "shops",
+      "name": "Shops",
+      "description": "Your shops with their opening hours: a strip for the front page, or the whole page.",
+      "icon": "building-store",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Shown as",
+          "type": "select",
+          "validators": {
+            "required": true
+          },
+          "helpText": "strip: the hours in short. page: every shop with its address, its week and a map.",
+          "metadata": {
+            "options": [
+              "strip",
+              "page"
+            ]
+          }
+        },
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 32
+          },
+          "helpText": "Left empty it says \"Shops\", or \"Opening hours\" when there is one.",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "items",
+          "name": "Shops",
+          "type": "list",
+          "helpText": "1 to 12. The header shows the hours of today of one of them.",
+          "metadata": {
+            "item": {
+              "fieldId": "shop",
+              "name": "Shop",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "name",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 24
+                    },
+                    "helpText": "The town or the street. Left empty it says \"Our shop\".",
+                    "allowPrices": false
+                  },
+                  {
+                    "fieldId": "address",
+                    "name": "Address",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 60
+                    },
+                    "allowPrices": false
+                  },
+                  {
+                    "fieldId": "phone",
+                    "name": "Phone",
+                    "type": "string",
+                    "validators": {
+                      "maxLength": 20
+                    },
+                    "allowPrices": false
+                  },
+                  {
+                    "fieldId": "mapLink",
+                    "name": "Map",
+                    "type": "string",
+                    "helpText": "A link to the shop on a map.",
+                    "allowPrices": false
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Picture",
+                    "type": "media",
+                    "metadata": {
+                      "multiple": false,
+                      "framing": true
+                    }
+                  },
+                  {
+                    "fieldId": "hours",
+                    "name": "Opening hours",
+                    "type": "composite",
+                    "metadata": {
+                      "fields": [
+                        {
+                          "fieldId": "monday",
+                          "name": "Monday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "helpText": "For example 08:00 - 18:00. Leave a day empty when the shop is closed.",
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "tuesday",
+                          "name": "Tuesday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "wednesday",
+                          "name": "Wednesday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "thursday",
+                          "name": "Thursday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "friday",
+                          "name": "Friday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "saturday",
+                          "name": "Saturday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        },
+                        {
+                          "fieldId": "sunday",
+                          "name": "Sunday",
+                          "type": "string",
+                          "validators": {
+                            "maxLength": 16
+                          },
+                          "allowPrices": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "variant": "strip",
+        "items": [
+          {
+            "hours": {
+              "monday": "08:00 - 18:00",
+              "tuesday": "08:00 - 18:00",
+              "wednesday": "08:00 - 18:00",
+              "thursday": "08:00 - 18:00",
+              "friday": "08:00 - 18:00",
+              "saturday": "10:00 - 16:00",
+              "sunday": "12:00 - 16:00"
+            }
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/shops.png"
+    },
+    {
+      "apiId": "wall",
+      "name": "Tool wall",
+      "description": "The front page: a sign with your words, and your products hanging on a wall of tools.",
+      "icon": "tool",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Words on the sign",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "helpText": "A few short words, they are drawn large. Left empty the sign says \"Everything in its place\" in the visitor's language.",
+          "isTitle": true,
+          "localized": true
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button",
+          "type": "string",
+          "validators": {
+            "maxLength": 24
+          },
+          "helpText": "Left empty it says \"See products\".",
+          "localized": true
+        },
+        {
+          "fieldId": "buttonLink",
+          "name": "Where the button goes",
+          "type": "link",
+          "metadata": {
+            "kinds": [
+              "product",
+              "collection",
+              "category",
+              "page",
+              "entry",
+              "url"
+            ]
+          },
+          "localized": true
+        },
+        {
+          "fieldId": "items",
+          "name": "Products on the wall",
+          "type": "list",
+          "helpText": "4 to 8 products. The first 8 are shown.",
+          "metadata": {
+            "item": {
+              "fieldId": "item",
+              "name": "Product",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "product",
+                    "name": "Product",
+                    "type": "link",
+                    "validators": {
+                      "required": true
+                    },
+                    "metadata": {
+                      "kinds": [
+                        "product",
+                        "url"
+                      ]
+                    }
+                  },
+                  {
+                    "fieldId": "picture",
+                    "name": "Cut-out picture",
+                    "type": "media",
+                    "helpText": "A picture of the product with a transparent background. When every product has one they hang straight on the board; otherwise all of them hang as white cards with the photo from the shop.",
+                    "metadata": {
+                      "multiple": false
+                    }
+                  },
+                  {
+                    "fieldId": "long",
+                    "name": "Long tool",
+                    "type": "bool",
+                    "helpText": "For a hammer or a level: it takes the height of two.",
+                    "default": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "items": []
+      },
+      "previewImage": ".eldra/previews/wall.png"
+    },
+    {
+      "apiId": "wishlist",
+      "name": "Wishlist",
+      "description": "What the visitor has saved with the heart.",
+      "icon": "heart",
+      "category": "commerce",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "helpText": "Left empty it says \"Wishlist\".",
+          "isTitle": true,
+          "localized": true
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/wishlist.png"
     }
   ],
   "routes": [
@@ -674,148 +3132,31 @@
       "title": "Product",
       "blocks": [
         {
-          "id": "product-product",
-          "apiId": "product",
-          "data": {}
-        }
-      ],
-      "layout": {
-        "version": 1,
-        "root": {
-          "id": "root",
-          "type": "flex",
-          "layout": {
-            "direction": {
-              "normal": "column"
-            }
-          },
-          "children": [
-            {
-              "id": "role-header",
-              "type": "reusable",
-              "role": "header"
-            },
-            {
-              "id": "product-product",
-              "type": "block",
-              "entryId": "product-product"
-            },
-            {
-              "id": "role-footer",
-              "type": "reusable",
-              "role": "footer"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "routePattern": "/collections/:slug",
-      "schemaApiId": "catalog:collection",
-      "title": "Collection",
-      "blocks": [
-        {
-          "id": "collection-products",
-          "apiId": "products",
-          "data": {}
-        }
-      ],
-      "layout": {
-        "version": 1,
-        "root": {
-          "id": "root",
-          "type": "flex",
-          "layout": {
-            "direction": {
-              "normal": "column"
-            }
-          },
-          "children": [
-            {
-              "id": "role-header",
-              "type": "reusable",
-              "role": "header"
-            },
-            {
-              "id": "collection-products",
-              "type": "block",
-              "entryId": "collection-products"
-            },
-            {
-              "id": "role-footer",
-              "type": "reusable",
-              "role": "footer"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "routePattern": "/categories/:path*",
-      "schemaApiId": "catalog:category",
-      "title": "Category",
-      "blocks": [
-        {
-          "id": "category-products",
-          "apiId": "products",
-          "data": {}
-        }
-      ],
-      "layout": {
-        "version": 1,
-        "root": {
-          "id": "root",
-          "type": "flex",
-          "layout": {
-            "direction": {
-              "normal": "column"
-            }
-          },
-          "children": [
-            {
-              "id": "role-header",
-              "type": "reusable",
-              "role": "header"
-            },
-            {
-              "id": "category-products",
-              "type": "block",
-              "entryId": "category-products"
-            },
-            {
-              "id": "role-footer",
-              "type": "reusable",
-              "role": "footer"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "routePattern": "/",
-      "schemaApiId": "home",
-      "title": "Home",
-      "blocks": [
-        {
-          "id": "home-text",
-          "apiId": "text",
+          "id": "product-breadcrumbs",
+          "apiId": "breadcrumbs",
           "data": {
-            "heading": "Nagli og fjöl",
-            "level": "page-title",
-            "body": {
-              "type": "doc",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Write what a visitor should know here."
-                    }
-                  ]
-                }
-              ]
-            }
+            "showHome": true,
+            "trail": [],
+            "fromProduct": true,
+            "fromCategory": false,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "product-detail",
+          "apiId": "product-detail",
+          "data": {
+            "showStores": true,
+            "showWishlist": true
+          }
+        },
+        {
+          "id": "product-related",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "related",
+            "limit": 12
           }
         }
       ],
@@ -836,9 +3177,346 @@
               "role": "header"
             },
             {
-              "id": "home-text",
+              "id": "product-breadcrumbs",
               "type": "block",
-              "entryId": "home-text"
+              "entryId": "product-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "product-detail",
+              "type": "block",
+              "entryId": "product-detail"
+            },
+            {
+              "id": "product-related",
+              "type": "block",
+              "entryId": "product-related"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "trail": [],
+            "fromProduct": false,
+            "fromCategory": false,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "collection"
+          }
+        },
+        {
+          "id": "collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "collection",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-breadcrumbs",
+              "type": "block",
+              "entryId": "collection-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "collection-header",
+              "type": "block",
+              "entryId": "collection-header"
+            },
+            {
+              "id": "collection-grid",
+              "type": "block",
+              "entryId": "collection-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Department",
+      "blocks": [
+        {
+          "id": "category-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "trail": [],
+            "fromProduct": false,
+            "fromCategory": true,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "category-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "category"
+          }
+        },
+        {
+          "id": "category-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "category",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-breadcrumbs",
+              "type": "block",
+              "entryId": "category-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "category-header",
+              "type": "block",
+              "entryId": "category-header"
+            },
+            {
+              "id": "category-grid",
+              "type": "block",
+              "entryId": "category-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Front page",
+      "blocks": [
+        {
+          "id": "home-wall",
+          "apiId": "wall",
+          "data": {
+            "buttonLink": {
+              "kind": "url",
+              "url": "/products"
+            },
+            "items": []
+          }
+        },
+        {
+          "id": "home-departments",
+          "apiId": "departments",
+          "data": {
+            "items": [
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/products"
+                }
+              },
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/shops"
+                }
+              },
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/delivery"
+                }
+              },
+              {
+                "link": {
+                  "kind": "url",
+                  "url": "/contact"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-campaign",
+          "apiId": "campaign",
+          "data": {
+            "buttonLink": {
+              "kind": "url",
+              "url": "/shops"
+            }
+          }
+        },
+        {
+          "id": "home-shops",
+          "apiId": "shops",
+          "data": {
+            "variant": "strip",
+            "items": [
+              {
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-wall",
+              "type": "block",
+              "entryId": "home-wall"
+            },
+            {
+              "id": "home-departments",
+              "type": "block",
+              "entryId": "home-departments"
+            },
+            {
+              "id": "home-campaign",
+              "type": "block",
+              "entryId": "home-campaign"
+            },
+            {
+              "id": "home-shops",
+              "type": "block",
+              "entryId": "home-shops"
             },
             {
               "id": "role-footer",
@@ -858,17 +3536,82 @@
         "links": [
           {
             "kind": "url",
-            "url": "/products",
-            "label": "All products"
+            "url": "/products"
+          },
+          {
+            "kind": "url",
+            "url": "/shops"
+          },
+          {
+            "kind": "url",
+            "url": "/contact"
           }
-        ]
+        ],
+        "departments": [],
+        "moreLinks": [],
+        "hoursShop": ""
       }
     },
     "footer": {
       "apiId": "footer",
       "data": {
-        "links": [],
-        "legalText": "Nagli og fjöl"
+        "brandText": "Nagli og fjöl",
+        "columns": [
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/contact"
+              },
+              {
+                "kind": "url",
+                "url": "/delivery"
+              },
+              {
+                "kind": "url",
+                "url": "/order-status"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/sign-in"
+              },
+              {
+                "kind": "url",
+                "url": "/account-orders"
+              },
+              {
+                "kind": "url",
+                "url": "/wishlist"
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "kind": "url",
+                "url": "/shops"
+              },
+              {
+                "kind": "url",
+                "url": "/products"
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "kind": "url",
+            "url": "/terms"
+          },
+          {
+            "kind": "url",
+            "url": "/privacy"
+          }
+        ]
       }
     }
   },
@@ -881,9 +3624,194 @@
           "type": "@header"
         },
         {
-          "type": "products",
+          "type": "collection-header",
           "data": {
-            "title": "All products"
+            "scope": "catalogue"
+          }
+        },
+        {
+          "type": "collection-grid",
+          "data": {
+            "scope": "catalogue",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "shops",
+      "title": "Shops",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "shops",
+          "data": {
+            "variant": "page",
+            "items": [
+              {
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "title": "Contact us",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "contact"
+          },
+          "required": true
+        },
+        {
+          "type": "form",
+          "data": {
+            "preset": "default",
+            "formKey": "contact",
+            "sectionBackground": "none"
+          }
+        },
+        {
+          "type": "shops",
+          "data": {
+            "variant": "strip",
+            "items": [
+              {
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "delivery",
+      "title": "Delivery and returns",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "delivery"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of sale",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "terms"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "privacy"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "order-status",
+      "title": "Order status",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "order-status"
           },
           "required": true
         },
@@ -894,7 +3822,7 @@
     },
     {
       "slug": "cart",
-      "title": "Your cart",
+      "title": "Cart",
       "blocks": [
         {
           "type": "@header"
@@ -903,7 +3831,8 @@
           "type": "cart",
           "data": {
             "variant": "page",
-            "emptyLinkHref": "/products"
+            "showShippingBar": false,
+            "showDiscountField": true
           },
           "required": true
         },
@@ -922,8 +3851,26 @@
         {
           "type": "search",
           "data": {
-            "variant": "results-page"
+            "popularSearches": [],
+            "departments": []
           },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "wishlist",
+      "title": "Wishlist",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "wishlist",
+          "data": {},
           "required": true
         },
         {
@@ -941,7 +3888,8 @@
         {
           "type": "account-sign-in",
           "data": {
-            "returnTo": "/account"
+            "returnTo": "/account",
+            "showCreateAccountNote": false
           },
           "required": true
         },
@@ -952,7 +3900,7 @@
     },
     {
       "slug": "account",
-      "title": "Your account",
+      "title": "My account",
       "blocks": [
         {
           "type": "@header"
@@ -974,7 +3922,7 @@
     },
     {
       "slug": "account-orders",
-      "title": "Your orders",
+      "title": "Orders",
       "blocks": [
         {
           "type": "@header"
@@ -994,7 +3942,7 @@
     },
     {
       "slug": "account-order",
-      "title": "Your order",
+      "title": "Order",
       "blocks": [
         {
           "type": "@header"
@@ -1014,7 +3962,7 @@
     },
     {
       "slug": "account-addresses",
-      "title": "Your addresses",
+      "title": "Addresses",
       "blocks": [
         {
           "type": "@header"
@@ -1034,7 +3982,7 @@
     },
     {
       "slug": "account-data",
-      "title": "Your information",
+      "title": "Your data",
       "blocks": [
         {
           "type": "@header"
@@ -1053,11 +4001,60 @@
       }
     }
   ],
+  "formSeeds": [
+    {
+      "key": "contact",
+      "name": "Contact",
+      "fields": [
+        {
+          "id": "name",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en-US": "Name",
+            "is-IS": "Nafn"
+          }
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "required": true,
+          "label": {
+            "en-US": "E-mail",
+            "is-IS": "Netfang"
+          }
+        },
+        {
+          "id": "message",
+          "type": "textarea",
+          "required": true,
+          "label": {
+            "en-US": "What can we help with?",
+            "is-IS": "Hvernig getum við aðstoðað?"
+          },
+          "validation": {
+            "minLength": 10,
+            "maxLength": 4000
+          }
+        }
+      ],
+      "actions": {
+        "notify": true,
+        "confirm": true
+      },
+      "success": {
+        "message": {
+          "en-US": "Thank you. We will answer by e-mail.",
+          "is-IS": "Takk fyrir. Við svörum í tölvupósti."
+        }
+      }
+    }
+  ],
   "tokens": {
     "colors": {
       "accent": {
         "label": "Accent",
-        "value": "#3f3f46",
+        "value": "#a8320b",
         "group": "Brand",
         "allowSiteOverride": true
       },
@@ -1075,25 +4072,25 @@
       },
       "border": {
         "label": "Border",
-        "value": "#d4d4d8",
+        "value": "#d5dbdd",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "border-strong": {
         "label": "Border strong",
-        "value": "#71717a",
+        "value": "#667076",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "danger": {
         "label": "Danger",
-        "value": "#b91c1c",
+        "value": "#b3261e",
         "group": "State",
         "allowSiteOverride": true
       },
       "focus": {
         "label": "Focus ring",
-        "value": "#18181b",
+        "value": "#1b1d1f",
         "group": "Focus",
         "allowSiteOverride": true
       },
@@ -1105,19 +4102,19 @@
       },
       "muted": {
         "label": "Muted",
-        "value": "#52525b",
+        "value": "#565e62",
         "group": "Content",
         "allowSiteOverride": true
       },
       "overlay": {
         "label": "Overlay",
-        "value": "#18181bb3",
+        "value": "#1b1d1fb3",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "primary": {
         "label": "Primary",
-        "value": "#27272a",
+        "value": "#1b1d1f",
         "group": "Brand",
         "allowSiteOverride": true
       },
@@ -1127,33 +4124,45 @@
         "group": "Brand",
         "allowSiteOverride": true
       },
+      "signal": {
+        "label": "Sign colour",
+        "value": "#ffc814",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "signal-contrast": {
+        "label": "Text on the sign colour",
+        "value": "#1b1d1f",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
       "success": {
         "label": "Success",
-        "value": "#166534",
+        "value": "#1c663a",
         "group": "State",
         "allowSiteOverride": true
       },
       "surface": {
         "label": "Surface",
-        "value": "#f4f4f5",
+        "value": "#f2f4f4",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "surface-strong": {
         "label": "Surface strong",
-        "value": "#e4e4e7",
+        "value": "#cadadf",
         "group": "Surface",
         "allowSiteOverride": true
       },
       "text": {
         "label": "Text",
-        "value": "#18181b",
+        "value": "#1b1d1f",
         "group": "Content",
         "allowSiteOverride": true
       },
       "warning": {
         "label": "Warning",
-        "value": "#854d0e",
+        "value": "#854800",
         "group": "State",
         "allowSiteOverride": true
       }
@@ -1163,8 +4172,8 @@
         "label": "Content",
         "maxWidth": "64rem",
         "gutter": {
-          "normal": "1rem",
-          "tablet": "1rem",
+          "normal": "2rem",
+          "tablet": "2rem",
           "mobile": "1rem"
         },
         "allowSiteOverride": true
@@ -1173,8 +4182,8 @@
         "label": "Full",
         "maxWidth": "none",
         "gutter": {
-          "normal": "1rem",
-          "tablet": "1rem",
+          "normal": "2rem",
+          "tablet": "2rem",
           "mobile": "1rem"
         },
         "allowSiteOverride": true
@@ -1183,18 +4192,18 @@
         "label": "Narrow",
         "maxWidth": "40rem",
         "gutter": {
-          "normal": "1rem",
-          "tablet": "1rem",
+          "normal": "2rem",
+          "tablet": "2rem",
           "mobile": "1rem"
         },
         "allowSiteOverride": true
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "78rem",
+        "maxWidth": "80rem",
         "gutter": {
-          "normal": "1rem",
-          "tablet": "1rem",
+          "normal": "2rem",
+          "tablet": "2rem",
           "mobile": "1rem"
         },
         "allowSiteOverride": true
@@ -1213,79 +4222,198 @@
         "loading": "Loading…",
         "error": "Something went wrong",
         "nav.skipToContent": "Skip to content",
+        "nav.products": "Products",
+        "nav.close": "Close",
+        "nav.menu": "Menu",
+        "nav.departments": "Departments",
+        "nav.back": "Back",
+        "nav.all": "All in {department}",
+        "nav.home": "{name}, front page",
+        "nav.cartCount": "Items in cart:",
         "breadcrumbs.home": "Home",
-        "footer.nav": "Footer",
+        "breadcrumbs.hintLabel": "Breadcrumbs fill in automatically.",
+        "breadcrumbs.hintHelp": "They appear once this page sits under a parent page.",
+        "cta.headingHintLabel": "Add a heading",
+        "cta.headingHintHelp": "One clear ask, e.g. \"Book a studio visit\".",
+        "cta.textHintLabel": "Add supporting text (optional)",
+        "cta.buttonHintLabel": "Add a button",
+        "announcement.region": "Announcement",
+        "announcement.dismiss": "Dismiss announcement",
+        "announcement.hintLabel": "Add a short message",
+        "announcement.hintHelp": "For example, a shipping offer or a store update.",
+        "footer.help": "Help",
+        "footer.account": "My account",
+        "footer.shop": "The shop",
+        "storefront.loading": "Loading…",
+        "storefront.error": "We couldn't load this right now.",
+        "storefront.notFound": "This product is no longer available.",
+        "storefront.updatingValues": "Updating prices and stock",
         "storefront.mutationFailed": "Something went wrong. Please try again.",
         "storefront.outOfStock": "This item is out of stock.",
         "storefront.unavailable": "This item is no longer available.",
         "storefront.cartOutOfDate": "Your cart is out of date. Reload the page and try again.",
         "storefront.businessOwnCurrency": "Business customers shop in ISK.",
-        "header.primary": "Primary navigation",
-        "header.search": "Search",
+        "storefront.unresolvedCollectionLabel": "Publish to load products",
+        "storefront.unresolvedCollectionHelp": "The collection is picked. Its products appear here once this page is published.",
+        "storefront.orderStatus.processing": "Processing",
+        "storefront.orderStatus.shipped": "Shipped",
+        "storefront.orderStatus.delivered": "Delivered",
+        "storefront.orderStatus.delayed": "Delayed",
+        "storefront.orderStatus.cancelled": "Cancelled",
+        "storefront.orderSteps.ordered": "Ordered",
+        "storefront.orderSteps.packed": "Packed",
+        "storefront.orderSteps.shipped": "Shipped",
+        "storefront.orderSteps.delivered": "Delivered",
+        "header.primary": "Main menu",
         "header.cart": "Cart",
-        "header.account": "Account",
-        "header.language": "Language",
+        "header.account": "My account",
+        "faq.headingHintLabel": "Add a heading",
+        "faq.introHintLabel": "Add an intro (optional)",
+        "faq.itemHintLabel": "Add a question",
+        "faq.itemHintHelp": "Question and answer. Add as many as you need.",
+        "faq.richTextTableLabel": "Table",
+        "contact.headingHintLabel": "Add a heading",
+        "contact.headingHintHelp": "For example \"Get in touch\".",
+        "contact.introHintLabel": "Optional intro",
+        "contact.detailsHintLabel": "Add contact details",
+        "contact.detailsHintHelp": "Address, opening hours, phone, email.",
+        "contact.mapHintLabel": "Add a map",
+        "contact.mapHintHelp": "Paste a map link, an embed URL or choose an image.",
+        "contact.addressLabel": "Workshop & shop",
+        "contact.hoursLabel": "Opening hours",
+        "contact.phoneLabel": "Phone",
+        "contact.emailLabel": "Email",
+        "contact.mapTitle": "Map",
+        "contact.mapTitleWithAddress": "Map: {address}",
+        "contact.formTitleDefault": "Send us a message",
+        "contact.nameLabel": "Name",
+        "contact.nameRequiredError": "Enter your name.",
+        "contact.emailFieldLabel": "Email address",
+        "contact.emailInvalidError": "Enter a full email address, like name{'@'}example.com",
+        "contact.orderNumberLabel": "Order number",
+        "contact.orderNumberPlaceholder": "10482",
+        "contact.topicLabel": "Topic",
+        "contact.messageLabel": "Message",
+        "contact.messageRequiredError": "Tell us a little about your question.",
+        "contact.sendMessage": "Send message",
+        "contact.sending": "Sending…",
+        "contact.replyTime": "We reply within one working day.",
+        "contact.summaryTitleOne": "One field needs a look",
+        "contact.summaryTitleMany": "{count} fields need a look",
+        "contact.serverError": "We couldn't send your message. Please email {email} instead.",
+        "contact.serverErrorGeneric": "We couldn't send your message. Please try again in a minute.",
+        "contact.successTitle": "Thanks! Your message is with us.",
+        "contact.successTextDefault": "We reply within one working day, usually sooner.",
+        "contact.sendAnother": "Send another message",
+        "form.headingHintLabel": "Add a heading",
+        "form.formHintLabel": "Choose a form",
+        "form.formHintHelp": "Set the form key to a form from the Forms page, for example \"contact\".",
+        "form.submit": "Send",
+        "form.submitting": "Sending…",
+        "form.selectPlaceholder": "Choose an option",
+        "form.loading": "Loading the form…",
+        "form.loadFailed": "This form can't be shown right now.",
+        "form.required": "{field} is required.",
+        "form.requiredCheckbox": "Tick the box: {field}",
+        "form.invalidEmail": "Enter a full email address, like name{'@'}example.com",
+        "form.invalidNumber": "Enter a number, like 12 or 3.5",
+        "form.invalidUrl": "Enter a full web address, like https://example.com",
+        "form.tooShort": "Use at least {min} characters.",
+        "form.tooLong": "Use at most {max} characters.",
+        "form.invalidFormat": "Check the format of this answer.",
+        "form.invalidForm": "Please check your answers and try again.",
+        "form.rateLimited": "Too many attempts. Please wait a minute and try again.",
+        "form.tooLarge": "That is more than we can accept. Please shorten your answers.",
+        "form.unavailable": "We couldn't send that just now. Please try again in a minute.",
+        "form.unsupported": "This form isn't connected yet.",
         "form.turnstileRequired": "Please complete the spam check before sending.",
         "form.turnstileFailed": "The spam check could not load. Reload the page and try again.",
+        "form.successTitle": "Thank you",
+        "form.successTitlePending": "Check your inbox",
+        "form.sendAnother": "Send another",
+        "form.richTextTableLabel": "Table",
+        "imageBlock.hintLabel": "Choose an image",
+        "imageBlock.hintHelp": "JPG, PNG or WebP, at least 2400px wide for full width",
+        "imageBlock.captionHintLabel": "Add a caption (optional)",
         "richTextBlock.headingHintLabel": "Add a heading",
         "richTextBlock.headingHintHelp": "Optional",
+        "richTextBlock.bodyHintLabel": "Start writing",
+        "richTextBlock.bodyHintHelp": "Type / for headings, lists, quotes and links.",
         "richTextBlock.richTextTableLabel": "Table",
+        "collection.subcategories": "Subcategories",
+        "collection.titleHintLabel": "Add a title",
+        "collection.titleHintHelp": "Falls back to the collection title from the store",
         "productCard.add": "Add",
         "productCard.addName": "Add {title} to cart",
         "productCard.sale": "Sale",
+        "productCarousel.carouselLabel": "{heading} products",
+        "grid.sectionLabel": "{collection} products",
         "grid.products": "Products",
+        "grid.legendCategory": "Category",
+        "grid.legendCollection": "Collection",
+        "grid.legendSize": "Size",
+        "grid.legendColour": "Colour",
+        "grid.legendAvailability": "Availability",
+        "grid.availabilityInStock": "In stock",
+        "grid.availabilityOutOfStock": "Out of stock",
+        "grid.price": "Price",
+        "grid.filter": "Filter",
+        "grid.filters": "Filters",
+        "grid.updating": "Updating…",
+        "grid.productsNoun": "products",
+        "grid.pagination": "Pagination",
+        "grid.noResultsTitle": "Nothing matches the filters",
+        "grid.clearFilters": "Clear all",
+        "grid.sortBy": "Sort by",
+        "grid.sortFeatured": "Recommended",
+        "grid.sortPriceAsc": "Lowest price",
+        "grid.sortPriceDesc": "Highest price",
+        "grid.sortNewest": "Newest first",
+        "grid.sort": "Sort",
+        "grid.noCollectionLabel": "Choose a collection",
+        "grid.noCollectionHelp": "Products, filters and counts come from the store. Pick a collection and the filters to show.",
+        "grid.noCategoryLabel": "This grid lists a category",
+        "grid.noCategoryHelp": "It takes the category from the page it is on, so it only fills in on a category page. Switch \"What to list\" to use it elsewhere.",
+        "grid.onOffer": "On offer",
+        "grid.filtersCount": "Filters ({count})",
+        "grid.priceFrom": "From {price}",
+        "grid.priceTo": "Up to {price}",
+        "grid.removeChip": ", remove",
+        "product.images": "Product images",
+        "product.viewer": "{title}, images",
+        "product.quantity": "Quantity",
+        "product.addToCart": "Add to cart",
+        "product.saveToWishlist": "Add to wishlist",
+        "product.removeFromWishlist": "Take off the wishlist",
         "product.soldOut": "Sold out",
+        "product.notifyInvalid": "Enter an email address like name{'@'}example.com.",
+        "product.quickAdd": "Quick add",
+        "product.quickAddMeta": "{variant}, {price}",
         "product.hintLabel": "Choose a product",
         "product.hintHelp": "On a product template this binds automatically. Title, price, images, variants and stock come from the store.",
-        "search.searchLabel": "Search the shop",
-        "search.idleTitle": "What are you looking for?",
-        "search.resultsHeading": "Results for “{query}”",
-        "search.typeProducts": "Products",
-        "search.typeJournal": "Journal",
-        "search.typePages": "Pages",
-        "search.all": "All",
-        "search.resultTabs": "Search result types",
-        "search.searching": "Searching…",
-        "search.resultOne": "1 result",
-        "search.resultMany": "{count} results",
-        "search.productOne": "1 product",
-        "search.productMany": "{count} products",
-        "search.storyOne": "1 journal story",
-        "search.storyMany": "{count} journal stories",
-        "search.pageOne": "1 page",
-        "search.pageMany": "{count} pages",
-        "search.viewAllProducts": "View all {count} products",
-        "search.viewAllJournal": "View all {count} journal stories",
-        "search.viewAllPages": "View all {count} pages",
-        "search.noResultsTitle": "No results for “{query}”",
-        "search.noResultsAdvice": "Check the spelling, or try a broader word.",
-        "search.didYouMean": "Did you mean {suggestion}?",
-        "search.popularSearches": "Popular searches",
-        "search.customersLove": "Customers love these",
-        "search.popularHintLabel": "Add popular searches",
-        "search.popularHintHelp": "Shown under the field and on the no-results page.",
-        "cart.title": "Your cart",
-        "cart.itemCountOne": "1 item",
-        "cart.itemCountMany": "{count} items",
+        "product.stores": "In our shops",
+        "product.storeCount": "{count} in stock",
+        "product.storeNone": "None left",
+        "product.about": "About the product",
+        "product.specs": "Specifications",
+        "product.picture": "Picture {index} of {count}",
+        "product.enlarge": "Enlarge the picture",
+        "product.related": "More products",
+        "cart.title": "Cart",
         "cart.items": "Items in your cart",
         "cart.viewCart": "View cart",
-        "cart.continueShopping": "Continue shopping",
-        "cart.summary": "Order summary",
-        "cart.columnProduct": "Product",
-        "cart.columnQuantity": "Quantity",
-        "cart.columnTotal": "Total",
+        "cart.continueShopping": "See products",
+        "cart.summary": "Total",
         "cart.lineTotal": "Line total",
-        "cart.each": "each",
         "cart.quantityFor": "Quantity, {title}",
         "cart.removeItem": "Remove {title}",
         "cart.removeItemVariant": "Remove {title}, {variant}",
         "cart.removed": "{title} removed",
         "cart.undo": "Undo",
-        "cart.added": "Added to cart",
+        "cart.added": "Added to your cart",
         "cart.awayFromFree": "You're {amount} away from free shipping",
         "cart.freeUnlocked": "Free shipping unlocked",
         "cart.discountCode": "Discount code",
-        "cart.discountPlaceholder": "Enter code",
         "cart.apply": "Apply",
         "cart.applied": "Applied:",
         "cart.removeCode": "Remove discount code {code}",
@@ -1293,14 +4421,13 @@
         "cart.applyFailed": "We couldn't reach the store to check that code. Try again in a moment.",
         "cart.applyUnsupported": "Discount codes are not available in this store.",
         "cart.codeNotWithYourPrices": "Discount codes can't be used with your prices.",
-        "cart.subtotal": "Subtotal",
+        "cart.subtotal": "Total",
         "cart.discount": "Discount ({code})",
         "cart.shipping": "Shipping",
         "cart.shippingFree": "Free",
-        "cart.shippingPending": "Calculated at checkout",
-        "cart.total": "Estimated total",
-        "cart.checkout": "Check out",
-        "cart.paymentsAccepted": "We accept Visa, Mastercard, PayPal and Apple Pay",
+        "cart.shippingPending": "Worked out in the next step",
+        "cart.total": "To pay",
+        "cart.checkout": "Go to checkout",
         "cart.emptyFallbackTitle": "Your cart is empty",
         "cart.drawerHintLabel": "The cart drawer opens from the header",
         "cart.drawerHintHelp": "Shoppers open it with the bag button; nothing shows here until they do.",
@@ -1314,10 +4441,51 @@
         "cart.leftOutStock": "Not enough in stock: {items}.",
         "cart.leftOutCurrency": "Not sold in this cart's currency: {items}.",
         "cart.leftOutOther": "Could not be added: {items}.",
+        "cart.remove": "Remove",
+        "cart.vat": "Prices include VAT.",
+        "cart.titleCount": "Cart ({count})",
+        "wishlist.saved": "Saved to wishlist",
+        "wishlist.removed": "Removed from wishlist",
+        "wishlist.view": "View wishlist",
+        "wishlist.removedNamed": "{title} is off the wishlist. {count} left.",
+        "wishlist.title": "Wishlist",
+        "wishlist.items": "Products on your wishlist",
+        "wishlist.emptyTitle": "Nothing on your wishlist yet",
+        "wishlist.continueShopping": "See products",
+        "wishlist.editorHintLabel": "The saved products appear here",
+        "wishlist.editorHintHelp": "Each visitor sees their own saved list; nothing is saved in the editor.",
         "wishlist.fullAtSignIn": "Your wishlist is full, so some products saved on this device were not added.",
         "wishlist.full": "Your wishlist is full. Remove a product to save this one.",
         "wishlist.changeFailed": "Your wishlist could not be changed. Try again.",
+        "wishlist.take": "Take {title} off the wishlist",
+        "order.number": "Order {number}",
+        "order.placedOne": "Placed {date}, 1 item",
+        "order.placedMany": "Placed {date}, {count} items",
+        "order.statusPrefix": "Status: ",
+        "order.detailsLabel": "Order details",
+        "order.trackPackage": "Track package",
+        "order.trackOpens": " (opens carrier site)",
+        "order.progress": "Delivery progress",
+        "order.completed": ", completed",
+        "order.notYet": ", not yet",
+        "order.inProgress": "In progress",
+        "order.estimated": "Est. {date}",
+        "order.items": "Items",
+        "order.showAllItems": "Show all {count} items",
+        "order.qty": "Qty {count}",
+        "order.subtotal": "Subtotal",
+        "order.shipping": "Shipping",
+        "order.shippingFree": "Free",
+        "order.tax": "Tax",
+        "order.total": "Total",
+        "order.deliveryAddress": "Delivery address",
+        "order.payment": "Payment",
+        "order.cardEnding": "{brand} ending {last4}",
+        "order.needHelp": "Need help?",
+        "order.trackingNumber": "Tracking number",
+        "order.carrierEta": "Estimated delivery {eta} with {carrier}.",
         "currency.notSoldIn": "Not available in {currency}",
+        "currency.notSoldInLong": "Not available in {currency}.",
         "currency.shopIn": "Shop in {currency}",
         "currency.cartNotSold": "{items} can't be bought in {currency}.",
         "currency.checkoutWithout": "Remove and check out",
@@ -1365,7 +4533,7 @@
         "ui.noImage": "No image",
         "ui.noImageAvailable": "No image available",
         "ui.stockistSite": " (stockist site)",
-        "ui.stockIn": "In stock, ships in 1–2 days",
+        "ui.stockIn": "In stock, ships in 1 to 2 days",
         "ui.salePrice": "Sale price",
         "ui.regularPrice": "Regular price",
         "ui.from": "From",
@@ -1403,8 +4571,8 @@
         "ui.filterPanelShowFewer": "Show fewer",
         "ui.filterPanelNoneAvailable": ", none available",
         "ui.filterPanelSizeGuide": "Size guide",
-        "ui.filterPanelMin": "Min",
-        "ui.filterPanelMax": "Max",
+        "ui.filterPanelMin": "From",
+        "ui.filterPanelMax": "To",
         "ui.filterPanelOrMore": " or more",
         "ui.filterPanelShowProducts": "Show products",
         "ui.currencyPickerLabel": "Currency",
@@ -1641,7 +4809,88 @@
         "account.data.errors.other": "Check this and try again.",
         "account.data.labelErrors.required": "Give it a name.",
         "account.data.labelErrors.length": "Use at most {max} characters.",
-        "products.empty": "There are no products here yet."
+        "pages.home": "Front page",
+        "pages.products": "All products",
+        "pages.shops": "Shops",
+        "pages.contact": "Contact us",
+        "pages.delivery": "Delivery and returns",
+        "pages.terms": "Terms of sale",
+        "pages.privacy": "Privacy",
+        "pages.orderStatus": "Order status",
+        "pages.signIn": "Sign in",
+        "pages.account": "My account",
+        "pages.orders": "Orders",
+        "pages.wishlist": "Wishlist",
+        "pages.cart": "Cart",
+        "pages.search": "Search",
+        "hours.open": "Open today {hours}",
+        "hours.closed": "Closed today",
+        "hours.link": "Opening hours",
+        "hours.today": "(today)",
+        "hours.shut": "Closed",
+        "hours.invalid": "Write the hours like this: 08:00 - 18:00",
+        "days.monday": "Monday",
+        "days.tuesday": "Tuesday",
+        "days.wednesday": "Wednesday",
+        "days.thursday": "Thursday",
+        "days.friday": "Friday",
+        "days.saturday": "Saturday",
+        "days.sunday": "Sunday",
+        "daysShort.monday": "Mon",
+        "daysShort.tuesday": "Tue",
+        "daysShort.wednesday": "Wed",
+        "daysShort.thursday": "Thu",
+        "daysShort.friday": "Fri",
+        "daysShort.saturday": "Sat",
+        "daysShort.sunday": "Sun",
+        "wall.heading": "Everything in its place",
+        "wall.button": "See products",
+        "wall.products": "On the wall",
+        "wall.hintLabel": "Hang products on the wall",
+        "wall.hintHelp": "Choose 4 to 8 products. With a cut-out picture on every one they hang straight on the board.",
+        "campaign.heading": "Drop by the shop",
+        "campaign.button": "See opening hours",
+        "departments.heading": "Good to know",
+        "departments.hintLabel": "Add departments",
+        "departments.hintHelp": "Two to six, each with a link. Pictures are optional.",
+        "shops.heading": "Shops",
+        "shops.hours": "Opening hours",
+        "shops.ours": "Our shop",
+        "shops.map": "See on map",
+        "shops.phone": "Phone",
+        "shops.hintLabel": "Add a shop",
+        "shops.hintHelp": "Its name and opening hours are enough. The header shows the hours of today.",
+        "tile.add": "Add to cart: {title}",
+        "tile.choose": "Choose a size: {title}",
+        "tile.more": "+{count}",
+        "searchBar.placeholder": "What are you looking for?",
+        "searchBar.label": "Search products",
+        "searchBar.submit": "Search",
+        "searchBar.all": "See all {count} products",
+        "searchBar.one": "See the product",
+        "searchBar.none": "Nothing found",
+        "searchBar.noneText": "Try a shorter word or look through everything we have.",
+        "results.heading": "“{query}”",
+        "results.idle": "What are you looking for?",
+        "results.products": "Products",
+        "results.departments": "Departments",
+        "results.none": "Nothing found",
+        "results.noneText": "Try a shorter word or look through everything we have.",
+        "results.button": "See all products",
+        "results.searching": "Searching…",
+        "results.countOne": "{count} product",
+        "results.countMany": "{count} products",
+        "results.sortBy": "Sort by",
+        "results.sortBest": "Best match",
+        "results.sortLow": "Lowest price",
+        "results.sortHigh": "Highest price",
+        "results.didYouMean": "Did you mean {suggestion}?",
+        "empty.title": "Nothing here right now",
+        "empty.text": "Have a look at the rest of the shop.",
+        "empty.button": "See all products",
+        "pageText.contact": "Write to us and we will answer by e-mail.",
+        "pageText.unwritten": "We are still writing this page. Get in touch if there is something you want to know.",
+        "pageText.orderStatus": "In your account you see all your orders and where they are."
       },
       "is-IS": {
         "notFound.eyebrow": "404",
@@ -1650,96 +4899,214 @@
         "notFound.back": "Til baka á forsíðu",
         "loading": "Hleð…",
         "error": "Eitthvað fór úrskeiðis",
-        "nav.skipToContent": "Fara í efni",
+        "nav.skipToContent": "Beint í efni",
+        "nav.products": "Vörur",
+        "nav.close": "Loka",
+        "nav.menu": "Valmynd",
+        "nav.departments": "Deildir",
+        "nav.back": "Til baka",
+        "nav.all": "Allt í {department}",
+        "nav.home": "{name}, forsíða",
+        "nav.cartCount": "Vörur í körfu:",
         "breadcrumbs.home": "Heim",
-        "footer.nav": "Fótur",
+        "breadcrumbs.hintLabel": "Leiðarslóðin fyllist út sjálfkrafa.",
+        "breadcrumbs.hintHelp": "Hún birtist þegar þessi síða er undir annarri síðu.",
+        "cta.headingHintLabel": "Bættu við fyrirsögn",
+        "cta.headingHintHelp": "Ein skýr beiðni, t.d. „Bókaðu vinnustofuheimsókn\".",
+        "cta.textHintLabel": "Bættu við stuðningstexta (valfrjálst)",
+        "cta.buttonHintLabel": "Bættu við hnappi",
+        "announcement.region": "Tilkynning",
+        "announcement.dismiss": "Loka tilkynningu",
+        "announcement.hintLabel": "Bættu við stuttum skilaboðum",
+        "announcement.hintHelp": "Til dæmis um sendingartilboð eða verslunaruppfærslu.",
+        "footer.help": "Aðstoð",
+        "footer.account": "Mínar síður",
+        "footer.shop": "Verslunin",
+        "storefront.loading": "Hleð…",
+        "storefront.error": "Ekki tókst að sækja þetta núna.",
+        "storefront.notFound": "Þessi vara er ekki lengur í boði.",
+        "storefront.updatingValues": "Uppfæri verð og lagerstöðu",
         "storefront.mutationFailed": "Eitthvað fór úrskeiðis. Prófaðu aftur.",
         "storefront.outOfStock": "Þessi vara er ekki til á lager.",
         "storefront.unavailable": "Þessi vara er ekki lengur í boði.",
         "storefront.cartOutOfDate": "Karfan þín er ekki uppfærð. Endurnýjaðu síðuna og prófaðu aftur.",
         "storefront.businessOwnCurrency": "Fyrirtæki versla í krónum.",
+        "storefront.unresolvedCollectionLabel": "Birtu síðuna til að hlaða vörum",
+        "storefront.unresolvedCollectionHelp": "Vörulistinn er valinn. Vörurnar úr honum birtast hér þegar síðan hefur verið birt.",
+        "storefront.orderStatus.processing": "Í vinnslu",
+        "storefront.orderStatus.shipped": "Sent",
+        "storefront.orderStatus.delivered": "Afhent",
+        "storefront.orderStatus.delayed": "Seinkun",
+        "storefront.orderStatus.cancelled": "Hætt við",
+        "storefront.orderSteps.ordered": "Pantað",
+        "storefront.orderSteps.packed": "Pakkað",
+        "storefront.orderSteps.shipped": "Sent",
+        "storefront.orderSteps.delivered": "Afhent",
         "header.primary": "Aðalvalmynd",
-        "header.search": "Leita",
         "header.cart": "Karfa",
-        "header.account": "Aðgangur",
-        "header.language": "Tungumál",
+        "header.account": "Mínar síður",
+        "faq.headingHintLabel": "Bættu við fyrirsögn",
+        "faq.introHintLabel": "Bættu við inngangi (valfrjálst)",
+        "faq.itemHintLabel": "Bættu við spurningu",
+        "faq.itemHintHelp": "Spurning og svar. Bættu við eins mörgum og þú þarft.",
+        "faq.richTextTableLabel": "Tafla",
+        "contact.headingHintLabel": "Bættu við fyrirsögn",
+        "contact.headingHintHelp": "Til dæmis „Hafðu samband\".",
+        "contact.introHintLabel": "Valfrjáls inngangur",
+        "contact.detailsHintLabel": "Bættu við tengiliðaupplýsingum",
+        "contact.detailsHintHelp": "Heimilisfang, opnunartími, sími, tölvupóstur.",
+        "contact.mapHintLabel": "Bættu við korti",
+        "contact.mapHintHelp": "Settu inn kortatengil, ívarpsslóð eða veldu mynd.",
+        "contact.addressLabel": "Verkstæði og verslun",
+        "contact.hoursLabel": "Opnunartími",
+        "contact.phoneLabel": "Sími",
+        "contact.emailLabel": "Tölvupóstur",
+        "contact.mapTitle": "Kort",
+        "contact.mapTitleWithAddress": "Kort: {address}",
+        "contact.formTitleDefault": "Sendu okkur skilaboð",
+        "contact.nameLabel": "Nafn",
+        "contact.nameRequiredError": "Sláðu inn nafnið þitt.",
+        "contact.emailFieldLabel": "Netfang",
+        "contact.emailInvalidError": "Sláðu inn fullt netfang, t.d. nafn{'@'}example.com",
+        "contact.orderNumberLabel": "Pöntunarnúmer",
+        "contact.orderNumberPlaceholder": "10482",
+        "contact.topicLabel": "Efni",
+        "contact.messageLabel": "Skilaboð",
+        "contact.messageRequiredError": "Segðu okkur aðeins frá spurningunni þinni.",
+        "contact.sendMessage": "Senda skilaboð",
+        "contact.sending": "Sendi…",
+        "contact.replyTime": "Við svörum innan eins virks dags.",
+        "contact.summaryTitleOne": "Einn reit þarf að skoða",
+        "contact.summaryTitleMany": "{count} reiti þarf að skoða",
+        "contact.serverError": "Ekki tókst að senda skilaboðin. Sendu tölvupóst á {email} í staðinn.",
+        "contact.serverErrorGeneric": "Ekki tókst að senda skilaboðin. Reyndu aftur eftir smá stund.",
+        "contact.successTitle": "Takk fyrir! Skilaboðin þín hafa borist okkur.",
+        "contact.successTextDefault": "Við svörum innan eins virks dags, oftast fyrr.",
+        "contact.sendAnother": "Senda önnur skilaboð",
+        "form.headingHintLabel": "Bættu við fyrirsögn",
+        "form.formHintLabel": "Veldu eyðublað",
+        "form.formHintHelp": "Settu lykil eyðublaðsins af eyðublaðasíðunni, til dæmis \"contact\".",
+        "form.submit": "Senda",
+        "form.submitting": "Sendi…",
+        "form.selectPlaceholder": "Veldu valkost",
+        "form.loading": "Hleð eyðublaðinu…",
+        "form.loadFailed": "Ekki er hægt að sýna þetta eyðublað núna.",
+        "form.required": "{field} er nauðsynlegt.",
+        "form.requiredCheckbox": "Hakaðu í reitinn: {field}",
+        "form.invalidEmail": "Sláðu inn fullt netfang, eins og nafn{'@'}example.is",
+        "form.invalidNumber": "Sláðu inn tölu, t.d. 12 eða 3,5",
+        "form.invalidUrl": "Sláðu inn fullt veffang, t.d. https://example.is",
+        "form.tooShort": "Notaðu að minnsta kosti {min} stafi.",
+        "form.tooLong": "Notaðu í mesta lagi {max} stafi.",
+        "form.invalidFormat": "Athugaðu snið svarsins.",
+        "form.invalidForm": "Athugaðu svörin og reyndu aftur.",
+        "form.rateLimited": "Of margar tilraunir. Bíddu í eina mínútu og reyndu aftur.",
+        "form.tooLarge": "Þetta er meira en við getum tekið við. Styttu svörin.",
+        "form.unavailable": "Ekki tókst að senda þetta núna. Reyndu aftur eftir smá stund.",
+        "form.unsupported": "Þetta eyðublað er ekki tengt ennþá.",
         "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
         "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhlaðið síðuna og reyndu aftur.",
+        "form.successTitle": "Takk fyrir",
+        "form.successTitlePending": "Kíktu í pósthólfið",
+        "form.sendAnother": "Senda annað",
+        "form.richTextTableLabel": "Tafla",
+        "imageBlock.hintLabel": "Veldu mynd",
+        "imageBlock.hintHelp": "JPG, PNG eða WebP, minnst 2400px á breidd fyrir fulla breidd",
+        "imageBlock.captionHintLabel": "Bættu við myndatexta (valfrjálst)",
         "richTextBlock.headingHintLabel": "Bættu við fyrirsögn",
         "richTextBlock.headingHintHelp": "Valfrjálst",
+        "richTextBlock.bodyHintLabel": "Byrjaðu að skrifa",
+        "richTextBlock.bodyHintHelp": "Sláðu inn skástrik (/) til að fá fyrirsagnir, lista, tilvitnanir og tengla.",
         "richTextBlock.richTextTableLabel": "Tafla",
+        "collection.subcategories": "Undirflokkar",
+        "collection.titleHintLabel": "Bættu við titli",
+        "collection.titleHintHelp": "Fellur sjálfgefið til baka í titil safnsins",
         "productCard.add": "Bæta við",
         "productCard.addName": "Setja {title} í körfu",
         "productCard.sale": "Tilboð",
+        "productCarousel.carouselLabel": "Vörur í {heading}",
+        "grid.sectionLabel": "Vörur í {collection}",
         "grid.products": "Vörur",
+        "grid.legendCategory": "Flokkur",
+        "grid.legendCollection": "Vörulisti",
+        "grid.legendSize": "Stærð",
+        "grid.legendColour": "Litur",
+        "grid.legendAvailability": "Framboð",
+        "grid.availabilityInStock": "Til á lager",
+        "grid.availabilityOutOfStock": "Ekki á lager",
+        "grid.price": "Verð",
+        "grid.filter": "Sía",
+        "grid.filters": "Síur",
+        "grid.updating": "Uppfæri…",
+        "grid.productsNoun": "vörum",
+        "grid.pagination": "Síðuflakk",
+        "grid.noResultsTitle": "Ekkert passar við síurnar",
+        "grid.clearFilters": "Hreinsa allt",
+        "grid.sortBy": "Raða eftir",
+        "grid.sortFeatured": "Mælt með",
+        "grid.sortPriceAsc": "Lægsta verð",
+        "grid.sortPriceDesc": "Hæsta verð",
+        "grid.sortNewest": "Nýjast fyrst",
+        "grid.sort": "Raða",
+        "grid.noCollectionLabel": "Veldu vörulista",
+        "grid.noCollectionHelp": "Vörur, síur og fjöldi koma úr vefbúðinni. Veldu vörulista og hvaða síur eiga að birtast.",
+        "grid.noCategoryLabel": "Þessi tafla sýnir vöruflokk",
+        "grid.noCategoryHelp": "Hún tekur vöruflokkinn af síðunni sem hún er á, svo hún fyllist aðeins út á vöruflokkssíðu. Breyttu „Hvað á að sýna“ til að nota hana annars staðar.",
+        "grid.onOffer": "Á tilboði",
+        "grid.filtersCount": "Síur ({count})",
+        "grid.priceFrom": "Frá {price}",
+        "grid.priceTo": "Allt að {price}",
+        "grid.removeChip": ", taka af",
+        "product.images": "Myndir af vörunni",
+        "product.viewer": "{title}, myndir",
+        "product.quantity": "Fjöldi",
+        "product.addToCart": "Setja í körfu",
+        "product.saveToWishlist": "Setja á óskalista",
+        "product.removeFromWishlist": "Taka af óskalista",
         "product.soldOut": "Uppselt",
+        "product.notifyInvalid": "Sláðu inn netfang, t.d. nafn{'@'}daemi.is.",
+        "product.quickAdd": "Flýtikaup",
+        "product.quickAddMeta": "{variant}, {price}",
         "product.hintLabel": "Veldu vöru",
         "product.hintHelp": "Á vörusniðmáti tengist þetta sjálfkrafa. Heiti, verð, myndir, valmöguleikar og lagerstaða koma úr versluninni.",
-        "search.searchLabel": "Leita í versluninni",
-        "search.idleTitle": "Hvað ertu að leita að?",
-        "search.resultsHeading": "Niðurstöður fyrir „{query}“",
-        "search.typeProducts": "Vörur",
-        "search.typeJournal": "Tímarit",
-        "search.typePages": "Síður",
-        "search.all": "Allt",
-        "search.resultTabs": "Tegundir leitarniðurstaðna",
-        "search.searching": "Leita…",
-        "search.resultOne": "1 niðurstaða",
-        "search.resultMany": "{count} niðurstöður",
-        "search.productOne": "1 vara",
-        "search.productMany": "{count} vörur",
-        "search.storyOne": "1 grein úr tímaritinu",
-        "search.storyMany": "{count} greinar úr tímaritinu",
-        "search.pageOne": "1 síða",
-        "search.pageMany": "{count} síður",
-        "search.viewAllProducts": "Sjá allar {count} vörur",
-        "search.viewAllJournal": "Sjá allar {count} greinar úr tímaritinu",
-        "search.viewAllPages": "Sjá allar {count} síður",
-        "search.noResultsTitle": "Engar niðurstöður fyrir „{query}“",
-        "search.noResultsAdvice": "Athugaðu stafsetninguna eða prófaðu almennara orð.",
-        "search.didYouMean": "Áttir þú við {suggestion}?",
-        "search.popularSearches": "Vinsælar leitir",
-        "search.customersLove": "Viðskiptavinir elska þetta",
-        "search.popularHintLabel": "Bættu við vinsælum leitum",
-        "search.popularHintHelp": "Birtist undir reitnum og á síðunni þegar engar niðurstöður fást.",
-        "cart.title": "Karfan þín",
-        "cart.itemCountOne": "1 vara",
-        "cart.itemCountMany": "{count} vörur",
+        "product.stores": "Til í verslunum",
+        "product.storeCount": "{count} stk.",
+        "product.storeNone": "Ekki til",
+        "product.about": "Um vöruna",
+        "product.specs": "Helstu mál",
+        "product.picture": "Mynd {index} af {count}",
+        "product.enlarge": "Stækka myndina",
+        "product.related": "Fleiri vörur",
+        "cart.title": "Karfa",
         "cart.items": "Vörur í körfunni",
-        "cart.viewCart": "Skoða körfu",
-        "cart.continueShopping": "Halda áfram að versla",
-        "cart.summary": "Yfirlit pöntunar",
-        "cart.columnProduct": "Vara",
-        "cart.columnQuantity": "Fjöldi",
-        "cart.columnTotal": "Samtals",
+        "cart.viewCart": "Skoða körfuna",
+        "cart.continueShopping": "Skoða vörur",
+        "cart.summary": "Samtals",
         "cart.lineTotal": "Samtals fyrir vöruna",
-        "cart.each": "stykkið",
         "cart.quantityFor": "Fjöldi, {title}",
         "cart.removeItem": "Fjarlægja {title}",
         "cart.removeItemVariant": "Fjarlægja {title}, {variant}",
         "cart.removed": "{title} fjarlægt úr körfunni",
         "cart.undo": "Afturkalla",
-        "cart.added": "Sett í körfu",
+        "cart.added": "Komið í körfuna",
         "cart.awayFromFree": "Þú ert {amount} frá fríri sendingu",
         "cart.freeUnlocked": "Frí sending tryggð",
         "cart.discountCode": "Afsláttarkóði",
-        "cart.discountPlaceholder": "Sláðu inn kóða",
-        "cart.apply": "Virkja",
+        "cart.apply": "Nota",
         "cart.applied": "Virkjað:",
         "cart.removeCode": "Fjarlægja afsláttarkóðann {code}",
         "cart.invalidCode": "{code} er ekki gildur kóði. Athugaðu stafsetninguna og prófaðu aftur.",
         "cart.applyFailed": "Ekki náðist samband við verslunina til að athuga kóðann. Reyndu aftur eftir augnablik.",
         "cart.applyUnsupported": "Afsláttarkóðar eru ekki í boði í þessari verslun.",
         "cart.codeNotWithYourPrices": "Ekki er hægt að nota afsláttarkóða með verðunum þínum.",
-        "cart.subtotal": "Vörur samtals",
+        "cart.subtotal": "Samtals",
         "cart.discount": "Afsláttur ({code})",
         "cart.shipping": "Sending",
         "cart.shippingFree": "Frí",
-        "cart.shippingPending": "Reiknað við greiðslu",
-        "cart.total": "Áætlað samtals",
+        "cart.shippingPending": "Reiknað í næsta skrefi",
+        "cart.total": "Til greiðslu",
         "cart.checkout": "Ganga frá kaupum",
-        "cart.paymentsAccepted": "Við tökum við Visa, Mastercard, PayPal og Apple Pay",
-        "cart.emptyFallbackTitle": "Karfan þín er tóm",
+        "cart.emptyFallbackTitle": "Karfan er tóm",
         "cart.drawerHintLabel": "Karfan opnast úr hausnum",
         "cart.drawerHintHelp": "Kaupendur opna hana með töskuhnappnum; hér sést ekkert fyrr en þeir gera það.",
         "cart.drawerHintHosted": "Þemað opnar hana þegar á öllum síðum, svo þessi hluti gerir ekkert og má fjarlægja.",
@@ -1752,10 +5119,51 @@
         "cart.leftOutStock": "Ekki nóg til á lager: {items}.",
         "cart.leftOutCurrency": "Ekki til sölu í gjaldmiðli körfunnar: {items}.",
         "cart.leftOutOther": "Ekki hægt að bæta við: {items}.",
+        "cart.remove": "Fjarlægja",
+        "cart.vat": "Verð er með virðisaukaskatti.",
+        "cart.titleCount": "Karfa ({count})",
+        "wishlist.saved": "Vistað á óskalista",
+        "wishlist.removed": "Fjarlægt af óskalista",
+        "wishlist.view": "Skoða óskalista",
+        "wishlist.removedNamed": "{title} er ekki lengur á óskalistanum. {count} eftir.",
+        "wishlist.title": "Óskalisti",
+        "wishlist.items": "Vörur á óskalista",
+        "wishlist.emptyTitle": "Ekkert á óskalistanum enn",
+        "wishlist.continueShopping": "Skoða vörur",
+        "wishlist.editorHintLabel": "Vistaðar vörur birtast hér",
+        "wishlist.editorHintHelp": "Hver gestur sér sinn eigin óskalista; ekkert er vistað í ritlinum.",
         "wishlist.fullAtSignIn": "Óskalistinn þinn er fullur, svo sumum vörum sem voru vistaðar í þessu tæki var ekki bætt við.",
         "wishlist.full": "Óskalistinn þinn er fullur. Fjarlægðu vöru til að vista þessa.",
         "wishlist.changeFailed": "Ekki tókst að breyta óskalistanum. Reyndu aftur.",
+        "wishlist.take": "Taka {title} af óskalista",
+        "order.number": "Pöntun {number}",
+        "order.placedOne": "Pantað {date}, 1 vara",
+        "order.placedMany": "Pantað {date}, {count} vörur",
+        "order.statusPrefix": "Staða: ",
+        "order.detailsLabel": "Nánar um pöntun",
+        "order.trackPackage": "Rekja sendingu",
+        "order.trackOpens": " (opnar vef flutningsaðila)",
+        "order.progress": "Staða sendingar",
+        "order.completed": ", lokið",
+        "order.notYet": ", ekki enn",
+        "order.inProgress": "Í vinnslu",
+        "order.estimated": "Áætl. {date}",
+        "order.items": "Vörur",
+        "order.showAllItems": "Sýna allar {count} vörur",
+        "order.qty": "Fjöldi {count}",
+        "order.subtotal": "Samtals án sendingar",
+        "order.shipping": "Sendingarkostnaður",
+        "order.shippingFree": "Frítt",
+        "order.tax": "Vsk",
+        "order.total": "Samtals",
+        "order.deliveryAddress": "Heimilisfang",
+        "order.payment": "Greiðsla",
+        "order.cardEnding": "{brand} endar á {last4}",
+        "order.needHelp": "Þarftu aðstoð?",
+        "order.trackingNumber": "Sendingarnúmer",
+        "order.carrierEta": "Áætlaður afhendingartími {eta} með {carrier}.",
         "currency.notSoldIn": "Ekki til sölu í {currency}",
+        "currency.notSoldInLong": "Ekki til sölu í {currency}.",
         "currency.shopIn": "Skipta yfir í {currency}",
         "currency.cartNotSold": "Þetta fæst ekki keypt í {currency}: {items}.",
         "currency.checkoutWithout": "Fjarlægja og ganga frá kaupum",
@@ -1803,7 +5211,7 @@
         "ui.noImage": "Engin mynd",
         "ui.noImageAvailable": "Engin mynd í boði",
         "ui.stockistSite": " (síða söluaðila)",
-        "ui.stockIn": "Til á lager, sent út á 1–2 dögum",
+        "ui.stockIn": "Til á lager, sent út innan 1 til 2 daga",
         "ui.salePrice": "Tilboðsverð",
         "ui.regularPrice": "Fullt verð",
         "ui.from": "Frá",
@@ -1841,8 +5249,8 @@
         "ui.filterPanelShowFewer": "Sýna færri",
         "ui.filterPanelNoneAvailable": ", ekkert til",
         "ui.filterPanelSizeGuide": "Stærðartafla",
-        "ui.filterPanelMin": "Lágm.",
-        "ui.filterPanelMax": "Hám.",
+        "ui.filterPanelMin": "Frá",
+        "ui.filterPanelMax": "Til",
         "ui.filterPanelOrMore": " eða meira",
         "ui.filterPanelShowProducts": "Sýna vörur",
         "ui.currencyPickerLabel": "Gjaldmiðill",
@@ -2079,7 +5487,88 @@
         "account.data.errors.other": "Athugaðu þetta og reyndu aftur.",
         "account.data.labelErrors.required": "Gefðu þessu heiti.",
         "account.data.labelErrors.length": "Notaðu í mesta lagi {max} stafi.",
-        "products.empty": "Hér eru engar vörur enn."
+        "pages.home": "Forsíða",
+        "pages.products": "Allar vörur",
+        "pages.shops": "Verslanir",
+        "pages.contact": "Hafa samband",
+        "pages.delivery": "Afhending og skil",
+        "pages.terms": "Söluskilmálar",
+        "pages.privacy": "Persónuvernd",
+        "pages.orderStatus": "Staða pöntunar",
+        "pages.signIn": "Skrá inn",
+        "pages.account": "Mínar síður",
+        "pages.orders": "Pantanir",
+        "pages.wishlist": "Óskalisti",
+        "pages.cart": "Karfa",
+        "pages.search": "Leit",
+        "hours.open": "Opið í dag {hours}",
+        "hours.closed": "Lokað í dag",
+        "hours.link": "Opnunartímar",
+        "hours.today": "(í dag)",
+        "hours.shut": "Lokað",
+        "hours.invalid": "Skrifaðu opnunartímann svona: 08:00 - 18:00",
+        "days.monday": "Mánudagur",
+        "days.tuesday": "Þriðjudagur",
+        "days.wednesday": "Miðvikudagur",
+        "days.thursday": "Fimmtudagur",
+        "days.friday": "Föstudagur",
+        "days.saturday": "Laugardagur",
+        "days.sunday": "Sunnudagur",
+        "daysShort.monday": "mán.",
+        "daysShort.tuesday": "þri.",
+        "daysShort.wednesday": "mið.",
+        "daysShort.thursday": "fim.",
+        "daysShort.friday": "fös.",
+        "daysShort.saturday": "lau.",
+        "daysShort.sunday": "sun.",
+        "wall.heading": "Allt á sínum stað",
+        "wall.button": "Skoða vörur",
+        "wall.products": "Á veggnum",
+        "wall.hintLabel": "Hengdu vörur á vegginn",
+        "wall.hintHelp": "Veldu 4 til 8 vörur. Ef þær hafa allar útklippta mynd hanga þær beint á spjaldinu.",
+        "campaign.heading": "Kíktu við hjá okkur",
+        "campaign.button": "Sjá opnunartíma",
+        "departments.heading": "Gott að vita",
+        "departments.hintLabel": "Bættu við deildum",
+        "departments.hintHelp": "Tvær til sex, hver með tengil. Myndir eru valfrjálsar.",
+        "shops.heading": "Verslanir",
+        "shops.hours": "Opnunartímar",
+        "shops.ours": "Verslunin okkar",
+        "shops.map": "Sjá á korti",
+        "shops.phone": "Sími",
+        "shops.hintLabel": "Bættu við verslun",
+        "shops.hintHelp": "Nafn og opnunartími duga. Hausinn sýnir opnunartíma dagsins.",
+        "tile.add": "Setja í körfu: {title}",
+        "tile.choose": "Velja stærð: {title}",
+        "tile.more": "+{count}",
+        "searchBar.placeholder": "Að hverju ertu að leita?",
+        "searchBar.label": "Leita að vörum",
+        "searchBar.submit": "Leita",
+        "searchBar.all": "Sjá allar {count} vörur",
+        "searchBar.one": "Sjá vöruna",
+        "searchBar.none": "Ekkert fannst",
+        "searchBar.noneText": "Prófaðu styttra orð eða skoðaðu allt sem við eigum.",
+        "results.heading": "„{query}“",
+        "results.idle": "Að hverju ertu að leita?",
+        "results.products": "Vörur",
+        "results.departments": "Deildir",
+        "results.none": "Ekkert fannst",
+        "results.noneText": "Prófaðu styttra orð eða skoðaðu allt sem við eigum.",
+        "results.button": "Skoða allar vörur",
+        "results.searching": "Leita…",
+        "results.countOne": "{count} vara",
+        "results.countMany": "{count} vörur",
+        "results.sortBy": "Raða eftir",
+        "results.sortBest": "Besta svörun",
+        "results.sortLow": "Lægsta verð",
+        "results.sortHigh": "Hæsta verð",
+        "results.didYouMean": "Áttirðu við {suggestion}?",
+        "empty.title": "Engar vörur hér núna",
+        "empty.text": "Skoðaðu hitt sem til er í búðinni.",
+        "empty.button": "Skoða allar vörur",
+        "pageText.contact": "Skrifaðu okkur og við svörum í tölvupósti.",
+        "pageText.unwritten": "Við erum enn að skrifa þessa síðu. Hafðu samband ef það er eitthvað sem þú vilt vita.",
+        "pageText.orderStatus": "Á Mínum síðum sérðu allar pantanirnar þínar og hvar þær eru staddar."
       }
     }
   },

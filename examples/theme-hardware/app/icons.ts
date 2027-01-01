@@ -13,6 +13,11 @@
  * which is why it reads `@tabler/icons/outline/<name>.svg` rather than a path into the package.
  */
 
+import shoppingCartIcon from '@tabler/icons/outline/shopping-cart.svg?raw';
+import alignLeftIcon from '@tabler/icons/outline/align-left.svg?raw';
+import chevronRightIcon from '@tabler/icons/outline/chevron-right.svg?raw';
+import adjustmentsHorizontalIcon from '@tabler/icons/outline/adjustments-horizontal.svg?raw';
+import toolIcon from '@tabler/icons/outline/tool.svg?raw';
 import adjustmentsIcon from '@tabler/icons/outline/adjustments.svg?raw';
 import alertCircleIcon from '@tabler/icons/outline/alert-circle.svg?raw';
 import alertTriangleIcon from '@tabler/icons/outline/alert-triangle.svg?raw';
@@ -101,6 +106,11 @@ function toInlineSvg(svg: string): string {
 }
 
 const RAW = {
+  'align-left': alignLeftIcon,
+  'shopping-cart': shoppingCartIcon,
+  'chevron-right': chevronRightIcon,
+  'adjustments-horizontal': adjustmentsHorizontalIcon,
+  tool: toolIcon,
   adjustments: adjustmentsIcon,
   'alert-circle': alertCircleIcon,
   'alert-triangle': alertTriangleIcon,

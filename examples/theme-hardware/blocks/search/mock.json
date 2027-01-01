@@ -1,13 +1,4 @@
 {
-  "variant": "results-page",
-  "types": [
-    {
-      "type": "products"
-    },
-    {
-      "type": "pages"
-    }
-  ],
-  "suggestionsPerGroup": "3",
-  "popularSearches": []
+  "popularSearches": [],
+  "departments": []
 }
