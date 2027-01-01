@@ -67,7 +67,9 @@ function openMenu(index: number): void {
   shown.value = index;
   menuOpen.value = true;
 }
+/** The link leads to the search page, for a new tab and for a page without scripts. Caught before the router. */
 function openSearch(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   searchOpen.value = true;
 }
@@ -141,7 +143,7 @@ const ICON = 'relative size-11 text-inherit hover:bg-transparent';
         aria-haspopup="dialog"
         :label="t('nav.search')"
         :class="ICON"
-        @click="openSearch"
+        @click.capture="openSearch"
       >
         <template #leadingIcon><EldraIcon name="search" size="lg" /></template>
       </Button>

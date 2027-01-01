@@ -12,6 +12,7 @@ import { useProductCount } from '../../../app/composables/useProductCount';
 import { useProductTiles } from '../../../app/composables/useProductTiles';
 import { useStorefront } from '../../../app/composables/useStorefront';
 import type { ThemeLink } from '../../../app/composables/useThemeLinks';
+import { isInternalHref, safeHref } from '../../../app/utils/links';
 import { useMoney } from '../../../app/storefront/money';
 import type { ProductCardEntry } from '../../../app/storefront/toProductCard';
 
@@ -19,7 +20,7 @@ const MIN_LETTERS = 2;
 const WAIT_MS = 200;
 const SHOWN = 4;
 
-defineProps<{ terms: ThemeLink[] }>();
+const props = defineProps<{ terms: ThemeLink[] }>();
 const open = defineModel<boolean>({ required: true });
 const { t } = useI18n();
 const { catalog, search } = useStorefront();
@@ -55,12 +56,27 @@ const newest = catalog.products(
 const products = useProductTiles(() =>
   (asked.value ? found.value?.products : newest.data.value?.items)?.slice(0, SHOWN)
 );
-const status = computed(() => {
-  if (found.value === null) return '';
-  return found.value.products.length === 0
-    ? t('searchBar.none')
-    : countOf(found.value.products.length);
+/** The words to start from, then the pages that were found. */
+const links = computed(() => {
+  if (!asked.value) return props.terms;
+  return [...(found.value?.pages ?? []), ...(found.value?.articles ?? [])]
+    .flatMap(({ title, href }) => {
+      const safe = safeHref(href);
+      return safe === null
+        ? []
+        : [{ label: title, href: safe, as: isInternalHref(safe) ? EldraRouterLink : undefined }];
+    })
+    .slice(0, SHOWN);
 });
+/** Said in place of the products, when there are none to show. */
+const sentence = computed(() => {
+  if (!asked.value) return '';
+  if (answer.error.value !== null) return t('storefront.error');
+  return found.value?.products.length === 0 && links.value.length === 0 ? t('searchBar.none') : '';
+});
+const status = computed(
+  () => sentence.value || (found.value?.products.length ? countOf(found.value.products.length) : '')
+);
 
 const priceOf = ({ item: { price } }: ProductCardEntry): string =>
   price === null || price.soldInCurrency === false
@@ -92,24 +108,24 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
     <p role="status" class="sr-only">{{ status }}</p>
     <div
       class="mid:gap-8 mid:pt-8 mid:min-h-[31rem] grid content-start gap-6 pt-5"
-      :class="!asked && terms.length > 0 && 'mid:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]'"
+      :class="links.length > 0 && 'mid:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]'"
     >
-      <ul v-if="!asked && terms.length > 0" class="pl-[var(--gut)]">
-        <li v-for="term in terms" :key="term.href + term.label">
+      <ul v-if="links.length > 0" class="pl-[var(--gut)]">
+        <li v-for="link in links" :key="link.href + link.label">
           <Link
-            :href="term.href"
-            :as="term.as"
+            :href="link.href"
+            :as="link.as"
             class="inline-flex min-h-12 items-center text-[1.75rem] leading-[1.45] tracking-[-0.025em] no-underline hover:underline hover:underline-offset-[0.2em]"
-            >{{ term.label }}</Link
+            >{{ link.label }}</Link
           >
         </li>
       </ul>
       <p
-        v-if="found && products.length === 0"
+        v-if="sentence"
         aria-hidden="true"
         class="pl-[var(--gut)] text-[1.75rem] tracking-[-0.025em]"
       >
-        {{ t('searchBar.none') }}
+        {{ sentence }}
       </p>
       <ul
         v-else
