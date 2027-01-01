@@ -44,16 +44,17 @@ const linkAttrs = computed(() => {
   return isComponentAs.value ? { to: props.href } : { href: props.href };
 });
 
-/**
- * Spec "Rating" → Accessibility: "Rated 4.5 out of 5, 128 reviews" — the static wrapper's
- * `aria-label`. The linked variant's accessible name reuses this same sentence via `aria-label` on
- * the `<a>` itself, rather than the spec's separately worded ", rated 4.5 out of 5" appended to the
- * visible value/count text. The API contract scopes the new message vocabulary to exactly `rating`
- * and `noReviews`; reusing one tested sentence for both forms honours that budget and gives every
- * screen reader an unambiguous single name instead of two overlapping fragments (the visible value
- * and count are marked `aria-hidden` in both forms for the same reason — see the template).
- */
+/** Spec "Rating" → Accessibility: the static wrapper's `aria-label`; its visible parts are hidden. */
 const ratingSentence = computed(() => messages.value.rating(rounded.value, props.count));
+
+/**
+ * The linked variant is named by what it shows, and this after it (", rated 4.5 out of 5"): a name that
+ * left the visible text out could not be said by someone who steers by voice (WCAG 2.5.3). A count that
+ * is not shown is read here instead.
+ */
+const linkedReading = computed(() =>
+  props.showCount ? messages.value.ratedOutOf(rounded.value) : ratingSentence.value
+);
 
 /** Spec "Rating" → Anatomy, part 3: "'(128)' on cards; '128 reviews' underlined when linked." The
  * card form is a literal parenthesised number (no word to translate); the linked form is a real
@@ -135,16 +136,14 @@ const emptyClass = computed(() => ['eldra:text-body-sm eldra:text-muted', props.
       :data-eldra-scope="eldra.scope"
       data-part="link"
       :class="linkClass"
-      :aria-label="ratingSentence"
       v-bind="linkAttrs"
     >
       <RatingStars :value="value" :size="size" :classes="classes" />
-      <span v-if="showValue" data-part="value" :class="valueClass" aria-hidden="true">{{
-        formattedValue
-      }}</span>
-      <span v-if="showCount" data-part="count" :class="countClass" aria-hidden="true">{{
-        linkedCountText
-      }}</span>
+      <span v-if="showValue" data-part="value" :class="valueClass">{{ formattedValue }}</span>
+      <span v-if="showCount" data-part="count" :class="countClass">{{ linkedCountText }}</span>
+      <span class="eldra:sr-only"
+        ><template v-if="showValue || showCount">, </template>{{ linkedReading }}</span
+      >
     </component>
     <template v-else>
       <RatingStars :value="value" :size="size" :classes="classes" />

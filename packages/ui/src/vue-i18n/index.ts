@@ -70,7 +70,7 @@ export function eldraUiI18nMessages(
       shape.params.forEach((name, index) => {
         named[name] = args[index];
       });
-      if (fnKey === 'rating') named.value = oneDecimal(args[0] as number);
+      if (fnKey === 'rating' || fnKey === 'ratedOutOf') named.value = oneDecimal(args[0] as number);
       const count = shape.count === undefined ? undefined : named[shape.count];
       return typeof count === 'number'
         ? i18n.t(path(target), named, count)

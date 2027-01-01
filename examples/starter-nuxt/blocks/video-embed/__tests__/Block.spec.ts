@@ -95,12 +95,12 @@ describe('video-embed block', () => {
     expect(wrapper.find('.bg-surface-strong').exists()).toBe(true);
   });
 
-  it("the play button's accessible name includes the title and the spoken duration; the disc and chip are aria-hidden", async () => {
+  it("the play button's accessible name includes the title and the duration, as shown and as spoken; the disc and chip are aria-hidden", async () => {
     const wrapper = mountVideoEmbed(withPoster);
     await flushPromises();
     const button = wrapper.get('button');
     expect(button.attributes('aria-label')).toBe(
-      'Play video: Throwing the latte mug, start to finish, 2 minutes 14 seconds'
+      'Play video: Throwing the latte mug, start to finish, 2:14, 2 minutes 14 seconds'
     );
     const hiddenWrap = button.get('[aria-hidden="true"]');
     expect(hiddenWrap.text()).toContain('2:14');
