@@ -52,7 +52,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
   >
     <Container width="wide">
       <div
-        class="footer-columns mid:grid-cols-[minmax(0,1fr)_repeat(3,auto)] wide:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-2 gap-x-4 gap-y-8"
+        class="footer-columns mid:grid-cols-4 wide:grid-cols-[1.1fr_repeat(3,1fr)] tiny:grid-cols-1 mid:gap-8 grid grid-cols-2 gap-x-4 gap-y-8"
       >
         <SiteLogo
           :name="data.brandText"
@@ -67,7 +67,7 @@ const SMALL = 'inline-flex min-h-7 items-center text-sm underline underline-offs
               <Link
                 :href="link.href"
                 :as="link.as"
-                class="underline-hover inline-flex min-h-[34px] items-center break-words"
+                class="underline-hover inline-flex min-h-[34px] items-center"
                 >{{ link.label }}</Link
               >
             </li>

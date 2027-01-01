@@ -390,6 +390,7 @@ dialog [data-part='close'] svg {
 }
 .word-room > *,
 .word-fit {
+  overflow-wrap: anywhere;
   font-size: max(
     0.8125rem,
     min(1em, var(--word-line, 100cqi) / (var(--letters, 1) * var(--word-letter, 0.56)))
