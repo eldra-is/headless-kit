@@ -261,6 +261,12 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
   focus in the header and whatever the block names as `inUse` (an open menu, drawer or search) keep
   it in place. `--eldra-header-height` on `<html>` is how much of the window it covers now: a part of
   a page that is itself `sticky` adds it to its own `top`.
+  In a theme whose low bar floats, the words keep the same room to both of its ends, measured to the
+  letter and to an icon's drawing rather than to its button (`test/support/ink.ts` measures it).
+- **Words on a photo** are read on any photo a merchant picks, a white one too. `shared.css` has the
+  black fade for it: `@apply shade-from-top` for a header over a photo and `shade-from-bottom` for
+  words at its foot, with `--shade` for how dark it is. `test/support/contrast.ts` measures the
+  contrast in the pixels a browser drew.
 - **The rest is `NavMenu`'s**: the 150ms hover rest, the arrow keys, `Escape`, focus leaving,
   current-page marking (from `window.location`, the router being off limits), the drawer and its
   rows. The block's texts reach it through `ariaLabel` (`header.primary`) and `messages`

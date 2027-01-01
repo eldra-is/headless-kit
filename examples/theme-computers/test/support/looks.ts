@@ -1,3 +1,4 @@
+import tokens from '../../tokens.json';
 import { createEldraLookState, type EldraLookState } from '@eldrajs/theme-vue';
 
 interface Looks {
@@ -25,3 +26,12 @@ export const lookState = (look: string | null = file?.default ?? null): EldraLoo
 
 /** A title's ending that names the look, for a theme with looks. */
 export const inLook = (look: string | null): string => (look === null ? '' : ` in ${look}`);
+
+/** Draws the page a browser spec opens in one look, with the theme's own colours and the look's over them. */
+export function showLook(look: string): void {
+  const root = document.documentElement;
+  root.dataset.eldraLook = look;
+  for (const [id, { value }] of Object.entries(tokens.colors)) {
+    root.style.setProperty(`--eldra-color-${id}`, lookColors(look)[id] ?? value);
+  }
+}

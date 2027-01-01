@@ -14,6 +14,45 @@
   }
 }
 
+/* Words that lie on a photo are read on any photo, a white one too: a black shade that is even behind the
+   words and runs out past them along a curve, so it has no edge. It belongs to the element the words are
+   in, which has to be positioned and have a `z-index` of its own. `--shade` is how dark it is, `--shade-run`
+   how far it runs and `--shade-in` how much of that is inside the element. */
+@utility reading-shade {
+  --shade: 57%;
+  --shade-run: min(18rem, 40vh);
+  --shade-in: 1.5rem;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--shade-inset);
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      var(--shade-to),
+      rgb(0 0 0 / var(--shade)) calc(100% - 1 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.976 * var(--shade))) calc(100% - 0.9 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.905 * var(--shade))) calc(100% - 0.8 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.727 * var(--shade))) calc(100% - 0.65 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.5 * var(--shade))) calc(100% - 0.5 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.273 * var(--shade))) calc(100% - 0.35 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.095 * var(--shade))) calc(100% - 0.2 * var(--shade-run)),
+      rgb(0 0 0 / calc(0.024 * var(--shade))) calc(100% - 0.1 * var(--shade-run)),
+      transparent
+    );
+  }
+}
+@utility shade-from-top {
+  @apply reading-shade;
+  --shade-to: to bottom;
+  --shade-inset: 0 0 calc(var(--shade-in) - var(--shade-run));
+}
+@utility shade-from-bottom {
+  @apply reading-shade;
+  --shade-to: to top;
+  --shade-inset: calc(var(--shade-in) - var(--shade-run)) 0 0;
+}
+
 /* "A fresher result is on its way, the one you are looking at is already stale." A slow breath
    between 0.7 and 0.9 opacity, `alternate` so it eases both ways with no seam, applied to a
    commerce block's own results container while a read is in flight — `collection-grid` is the
