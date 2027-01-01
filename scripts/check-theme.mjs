@@ -57,7 +57,8 @@ for (const id of ids) {
     ['format', ['pnpm', ['exec', 'oxfmt', '--check', dir, `templates/${id}`]]],
     // Before the tests: they read the manifest and the tsconfig this makes.
     ['the blocks and pages are valid', own('exec', 'nuxi', 'prepare')],
-    ['the manifest', own('exec', 'eldra-theme', 'manifest')],
+    // By its file: pnpm links `eldra-theme` only when the package was built before the install.
+    ['the manifest', own('exec', 'node', join(ROOT, 'packages/theme-cli/dist/cli.js'), 'manifest')],
     ['types', own('typecheck')],
     ['tests', own('test')],
     ...(options.quick
