@@ -12,7 +12,7 @@ reaches `main`, it is built and published: a commit of its own with the tag
 that. A patch reaches every site on the template by itself; a minor or major version is offered to
 them.
 
-- **Add one:** make `templates/<id>/` with `template.json`, `picture.webp` (WebP, at most 60 KB) and a
+- **Add one:** make `templates/<id>/` with `template.json`, `picture.webp` (WebP, 640 by 800, at most 60 KB: the top of the front page) and a
   `README.md`. Northwind's is the example; `source` names the theme it is made from. Nothing else
   lists it.
 - **Change one:** raise `version` and write `notes`, in both languages, for the merchants on it. A
