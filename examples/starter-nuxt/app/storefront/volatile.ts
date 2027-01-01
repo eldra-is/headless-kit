@@ -182,10 +182,19 @@ function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem
   const inventoryApplies =
     'inventory' in snapshot && 'inventory' in item && snapshot.inventory !== item.inventory;
 
+  const variantIds =
+    snapshot.variantIds ??
+    (snapshot.variantCount === item.variantCount ? item.variantIds : undefined);
+  const versionsMoved =
+    snapshot.variantCount !== undefined &&
+    item.variantCount !== undefined &&
+    (snapshot.variantCount !== item.variantCount || variantIds?.join() !== item.variantIds?.join());
+
   if (
     price === item.price &&
-    item.available === snapshot.available &&
-    item.stock === snapshot.stock &&
+    (snapshot.available ?? item.available) === item.available &&
+    (snapshot.stock ?? item.stock) === item.stock &&
+    !versionsMoved &&
     !inventoryApplies
   ) {
     return item;
@@ -194,9 +203,13 @@ function applyToItem(item: VolatileItem, snapshotFor: SnapshotFor): VolatileItem
   const next: VolatileItem = {
     ...item,
     price,
-    available: snapshot.available,
-    stock: snapshot.stock,
+    available: snapshot.available ?? item.available,
+    stock: snapshot.stock ?? item.stock,
   };
+  if (versionsMoved) {
+    next.variantCount = snapshot.variantCount;
+    next.variantIds = variantIds;
+  }
   if (inventoryApplies) next.inventory = snapshot.inventory ?? null;
   return next;
 }

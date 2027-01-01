@@ -87,9 +87,8 @@
    (`@eldrajs/theme-vue`'s richTextRender.ts / `theme-core`'s
    richTextTree.ts) actually emits — `h2`-`h4`, `p`, `ul`/`ol`/`li`,
    `blockquote`, `pre`/`code`, `table`/`tr`/`th`/`td`/`caption`, `img`,
-   `hr`, `a`, `.eldra-embed` — plus `figure`/`figcaption` for forward
-   compatibility with a future captioned-image node (the renderer does not
-   emit either yet). Every colour, radius and border reads a design token
+   `hr`, `a`, `.eldra-embed` — plus `figure`/`figcaption` for a picture
+   with a caption. Every colour, radius and border reads a design token
    through the package's Tailwind namespace so a customer's own token
    values carry through unchanged; the type sizes, line heights, tracking
    and rhythm values below are the spec's own fixed numbers — documented as
@@ -295,11 +294,9 @@
     font-size: 0.875rem;
   }
 
-  /* Figures and embeds. The renderer emits neither a captioned-image node
-     nor a hydrated `<iframe>` yet (`.eldra-embed` is today's inert
-     placeholder div, see richTextTree.ts's `buildEmbed`) — these rules are
-     forward-compatible with both, matching the spec ahead of the
-     renderer. */
+  /* Figures and embeds. A picture with a caption or a credit is a `figure`. The renderer emits no
+     hydrated `<iframe>` yet (`.eldra-embed` is today's inert placeholder div, see richTextTree.ts's
+     `buildEmbed`) — the rules are ready for one. */
   .prose-eldra > * + :where(figure) {
     margin-top: 2.25rem;
   }
@@ -317,6 +314,9 @@
     margin-top: 0.75rem;
     font-size: 0.875rem;
     line-height: 1.5;
+  }
+  .prose-eldra :where(figcaption) :where(small) {
+    font-size: 0.8125rem;
   }
   .prose-eldra :where(.eldra-embed) {
     @apply bg-surface-strong rounded-lg;

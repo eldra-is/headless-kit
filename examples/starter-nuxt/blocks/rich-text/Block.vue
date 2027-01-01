@@ -38,6 +38,7 @@ import { computed, ref } from 'vue';
 import { Container, EditorPlaceholder, Section } from '@eldrajs/ui';
 import { EldraRichText } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useI18n } from 'vue-i18n';
@@ -52,7 +53,7 @@ const editing = useEditing();
 const { t } = useI18n();
 const headingId = `rich-text-heading-${useUiId()}`;
 
-const headingText = computed(() => (data.value.heading ?? '').trim());
+const headingText = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => headingText.value !== '');
 const showHeadingHint = computed(() => editing.value && !hasHeading.value);
 /** Whether the layout should reserve a heading track at all — see the module doc comment. */

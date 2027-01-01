@@ -20,7 +20,13 @@
  * numbered as the document numbers it.
  */
 
-import { RICH_TEXT_PAD_ATTR, richTextNodeSize, richTextText } from './richTextPositions';
+import { stripStega } from './stega';
+import {
+  RICH_TEXT_ASIDE_ATTR,
+  RICH_TEXT_PAD_ATTR,
+  richTextNodeSize,
+  richTextText,
+} from './richTextPositions';
 
 export interface RichTextMark {
   type?: string;
@@ -304,8 +310,20 @@ function buildNode(
       return element('ol');
     case 'listItem':
       return element('li');
-    case 'blockquote':
-      return element('blockquote');
+    case 'blockquote': {
+      const name = asideText(node.attrs?.attribution);
+      const aside: RichTextRenderChild[] =
+        name === ''
+          ? []
+          : [
+              {
+                tag: 'cite',
+                attrs: { [RICH_TEXT_ASIDE_ATTR]: '', ...notEditable(options) },
+                children: [name],
+              },
+            ];
+      return [{ tag: 'blockquote', attrs: stamp({}), children: [...children(), ...aside] }];
+    }
     case 'horizontalRule':
       return [{ tag: 'hr', attrs: stamp({}), children: [] }];
     case 'hardBreak':
@@ -402,6 +420,19 @@ function tableCellAttrs(node: RichTextNode): Record<string, string> {
   return attrs;
 }
 
+const MAX_ASIDE_LENGTH = 300;
+
+/** A caption, a credit or the name under a quote as it is printed: one line, or `''`. */
+function asideText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const line = stripStega(value).replace(/\s+/g, ' ').trim();
+  return [...line].slice(0, MAX_ASIDE_LENGTH).join('');
+}
+
+/** What an author changes in the inspector is not typed into on the canvas. */
+const notEditable = (options: BuildRichTextTreeOptions): Record<string, string> =>
+  options.padEmptyBlocks === true ? { contenteditable: 'false' } : {};
+
 function buildImage(
   node: RichTextNode,
   options: BuildRichTextTreeOptions,
@@ -413,7 +444,25 @@ function buildImage(
   if (typeof node.attrs?.alt === 'string') attrs.alt = node.attrs.alt;
   if (typeof node.attrs?.title === 'string') attrs.title = node.attrs.title;
   if (typeof node.attrs?.assetId === 'string') attrs['data-asset-id'] = node.attrs.assetId;
-  return [{ tag: 'img', attrs: stamp(attrs), children: [] }];
+  const caption = asideText(node.attrs?.caption);
+  const credit = asideText(node.attrs?.credit);
+  if (caption === '' && credit === '') {
+    return [{ tag: 'img', attrs: stamp(attrs), children: [] }];
+  }
+  // The figure is the node, a leaf, so nothing inside it is read as the document's text.
+  const words: RichTextRenderChild[] = [];
+  if (caption !== '') words.push(credit === '' ? caption : `${caption} `);
+  if (credit !== '') words.push({ tag: 'small', attrs: {}, children: [credit] });
+  return [
+    {
+      tag: 'figure',
+      attrs: stamp(notEditable(options)),
+      children: [
+        { tag: 'img', attrs, children: [] },
+        { tag: 'figcaption', attrs: {}, children: words },
+      ],
+    },
+  ];
 }
 
 /** No iframe in read mode: an inert div carrying the safe source and provider/title metadata. */

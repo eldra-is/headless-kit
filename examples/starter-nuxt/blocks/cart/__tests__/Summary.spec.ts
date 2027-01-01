@@ -6,13 +6,16 @@ import { useToast } from '@eldrajs/ui';
 import { axe } from '../../../test/support/axe';
 import Summary from '../parts/Summary.vue';
 import { mountOptions } from '../../../test/support/mountBlock';
-import { createDemoStorefront, DEMO_CART_LINES } from '../../../app/storefront/demo';
+import {
+  createDemoStorefront,
+  DEMO_CART_LINES,
+  DEMO_GIFT_CARD,
+} from '../../../app/storefront/demo';
 import { createCheckoutLauncher } from '../../../app/storefront/checkout';
 import { toStorefrontFailure } from '../../../app/storefront/feedback';
 import { STOREFRONT_KEY, type StorefrontSource } from '../../../app/storefront/types';
 
-/** The Northwind cart the spec's page story shows: $210.00 over three lines, over the $80
- *  free-shipping threshold, so the demo backend charges nothing for shipping. */
+/** The Northwind cart the spec's page story shows: $210.00 over three lines. */
 const SUBTOTAL = '$210.00';
 
 const trackedWrappers: VueWrapper[] = [];
@@ -76,7 +79,7 @@ describe('cart summary', () => {
   it('shows the store totals, with words where shipping has no amount yet', async () => {
     const { wrapper, storefront } = await mountSummary();
     expect(valueFor(wrapper, 'Subtotal')).toContain(SUBTOTAL);
-    expect(valueFor(wrapper, 'Shipping')).toBe('Free');
+    expect(valueFor(wrapper, 'Shipping')).toBe('Calculated at checkout');
     expect(valueFor(wrapper, 'Estimated total')).toContain(SUBTOTAL);
 
     storefront.cart.totals.value = { ...storefront.cart.totals.value!, shipping: null };
@@ -141,8 +144,8 @@ describe('cart summary', () => {
       expect(status.text()).toContain('WINTER15');
       const remove = status.get('button');
       expect(remove.attributes('aria-label')).toBe('Remove discount code WINTER15');
-      // The field is gone now that a code is on the cart; the chip is how it comes back off.
-      expect(wrapper.find('input[name="discountCode"]').exists()).toBe(false);
+      // A cart holds several codes, so the field stays for the next one.
+      expect(wrapper.find('input[name="discountCode"]').exists()).toBe(true);
       expect(await axe(wrapper.element)).toHaveNoViolations();
     });
 
@@ -159,6 +162,53 @@ describe('cart summary', () => {
       expect(value.get('[data-part="current"]').classes()).toContain('text-success');
     });
 
+    it('pays part of the cart with a gift card, and says what is left to pay', async () => {
+      const { wrapper, storefront } = await mountSummary();
+      await applyCode(wrapper, DEMO_GIFT_CARD.code);
+      await applyCode(wrapper, 'WINTER15');
+
+      const name = `Gift card ending in ${DEMO_GIFT_CARD.last4}`;
+      expect(valueFor(wrapper, 'Estimated total')).toContain('$189.00');
+      expect(valueFor(wrapper, name)).toContain('50.00');
+      expect(valueFor(wrapper, 'Left to pay')).toContain('$139.00');
+      expect(await axe(wrapper.element)).toHaveNoViolations();
+
+      await wrapper
+        .get(`[aria-label="Remove gift card ending in ${DEMO_GIFT_CARD.last4}"]`)
+        .trigger('click');
+      await flushPromises();
+      expect(storefront.cart.totals.value?.codes?.map((code) => code.code)).toEqual(['WINTER15']);
+      expect(wrapper.text()).not.toContain('Left to pay');
+    });
+
+    it('says why the platform refused a code, naming the code in its way', async () => {
+      const { wrapper, storefront } = await mountSummary();
+      storefront.cart.applyDiscount = async () => ({
+        ok: false,
+        reason: 'failed',
+        errorId: 'CART_DISCOUNT_NOT_COMBINABLE',
+        blockingCode: 'SUMMER10',
+      });
+      await applyCode(wrapper, 'WINTER15');
+      expect(wrapper.get('[role="alert"]').text()).toBe(
+        "This code can't be combined with SUMMER10. Remove SUMMER10 first to use it."
+      );
+    });
+
+    it('offers no second code to a platform that holds one', async () => {
+      const storefront = createDemoStorefront({ cartLines: DEMO_CART_LINES });
+      const { wrapper } = await mountSummary({}, storefront);
+      storefront.cart.totals.value = {
+        subtotal: 210,
+        discount: { code: 'WINTER15', amount: 21 },
+        shipping: null,
+        total: 189,
+      };
+      await flushPromises();
+      expect(wrapper.get('[role="status"]').text()).toContain('WINTER15');
+      expect(wrapper.find('input[name="discountCode"]').exists()).toBe(false);
+    });
+
     it('takes the code back off the cart from the chip', async () => {
       const { wrapper, storefront } = await mountSummary();
       await applyCode(wrapper, 'WINTER15');
@@ -173,8 +223,7 @@ describe('cart summary', () => {
 
     /**
      * Taking an applied code off is a cart mutation, and the chip has no field to annotate: the
-     * inline alert above belongs to the entry form, which is not even mounted while a code is
-     * applied. So a refusal here is reported the way every other cart mutation's is. Without it the
+     * inline alert is about what was typed. So a refusal here is reported the way every other cart mutation's is. Without it the
      * shopper presses remove and the page is byte-identical to a button wired to nothing.
      */
     it('reports a refused removal in a toast, keeping the chip', async () => {
@@ -194,9 +243,7 @@ describe('cart summary', () => {
       expect(toasts()).toEqual([
         { title: 'Your cart is out of date. Reload the page and try again.', variant: 'danger' },
       ]);
-      // The code is still on the cart, so the chip — not the entry field — is what is rendered.
       expect(wrapper.get('[role="status"]').text()).toContain('WINTER15');
-      expect(wrapper.find('input[name="discountCode"]').exists()).toBe(false);
       expect(await axe(wrapper.element)).toHaveNoViolations();
     });
 

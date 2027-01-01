@@ -1,4 +1,5 @@
 import type { SearchResultItem, SearchResults } from '@eldrajs/ui';
+import { categoryItems } from '../../app/storefront/searchCategories';
 import type { StorefrontSearchProduct, StorefrontSearchResponse } from '../../app/storefront/types';
 
 /**
@@ -25,9 +26,8 @@ function rankProducts(products: StorefrontSearchProduct[]): StorefrontSearchProd
  * per group"); `SearchBar` applies its own further per-group caps on top (4 products, 3 for the
  * combined "journal and help" group) when this cap is left higher than those.
  *
- * `collections` is always empty: the storefront's `search.run()` response
- * (`StorefrontSearchResponse`) carries no collections group, and this block's own `types` field
- * only ever offers products, journal and pages.
+ * `collections` carries the shop's **categories**, which are what a shopper browses by: the block
+ * names the group "Categories" (`messages`), and they are in the panel whatever `types` says.
  *
  * `total` is the *whole* result count the backend reports, not the number of rows returned here —
  * matching `SearchResults.total`'s own contract (the "See all N results" row reads it directly).
@@ -84,5 +84,12 @@ export function toSearchBarResults(
       href: page.href,
     }));
 
-  return { products, collections: [], articles, pages, total: response.total };
+  const collections = categoryItems(response);
+  return {
+    products,
+    collections,
+    articles,
+    pages,
+    total: response.total + collections.length,
+  };
 }

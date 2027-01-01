@@ -11,6 +11,7 @@ const MAX_FIELDS = 30;
 const MAX_OPTIONS = 50;
 const MAX_NAME_LENGTH = 80;
 const MAX_TEXT_LENGTH = 200;
+const MAX_HELP_LENGTH = 300;
 const MAX_MESSAGE_LENGTH = 1000;
 /** Core's cap on a subscribe action's consent sentence, per locale. */
 const MAX_CONSENT_TEXT_LENGTH = 500;
@@ -34,7 +35,13 @@ const VALIDATION_TYPES: ReadonlySet<string> = new Set([
   'textarea',
   'number',
   'url',
+  'date',
 ]);
+/** Where a field's first answer may come from, and the field types Core takes it on. */
+const PREFILL_TYPES: Readonly<Record<string, ReadonlySet<string>>> = {
+  query: new Set(['text', 'textarea', 'select', 'number', 'date', 'url']),
+  pageTitle: new Set(['text', 'textarea', 'select']),
+};
 const FIELD_TYPES: ReadonlySet<string> = new Set<ManifestFormSeedFieldType>([
   'text',
   'email',
@@ -45,6 +52,7 @@ const FIELD_TYPES: ReadonlySet<string> = new Set<ManifestFormSeedFieldType>([
   'consent',
   'number',
   'url',
+  'date',
 ]);
 
 const SEED_KEYS = new Set(['key', 'name', 'fields', 'actions', 'success']);
@@ -54,12 +62,25 @@ const FIELD_KEYS = new Set([
   'required',
   'label',
   'placeholder',
+  'helpText',
+  'prefill',
   'options',
   'validation',
 ]);
 const ACTION_KEYS = new Set(['notify', 'confirm', 'subscribe']);
 const SUCCESS_KEYS = new Set(['message', 'redirect']);
-const VALIDATION_KEYS = new Set(['minLength', 'maxLength', 'pattern']);
+const VALIDATION_KEYS = new Set([
+  'minLength',
+  'maxLength',
+  'pattern',
+  'min',
+  'max',
+  'earliest',
+  'onOrAfter',
+]);
+const LENGTH_KEYS = ['minLength', 'maxLength', 'pattern'] as const;
+const NUMBER_KEYS = ['min', 'max'] as const;
+const DATE_KEYS = ['earliest', 'onOrAfter'] as const;
 
 function unknownKeys(
   at: string,
@@ -129,6 +150,35 @@ function nonRe2Construct(pattern: string): string | null {
   return null;
 }
 
+function isCalendarDay(value: unknown): boolean {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const at = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(value);
+}
+
+/** Every `onOrAfter` names another date field of the form, and none leads back to where it started. */
+function checkDateOrder(at: string, fields: ManifestFormSeedField[], errors: string[]): void {
+  const dates = new Map(
+    fields.filter(({ type }) => type === 'date').map((field) => [field.id, field])
+  );
+  for (const [index, { id, validation }] of fields.entries()) {
+    const from = validation?.onOrAfter;
+    if (from === undefined || !dates.has(id)) continue;
+    const where = `${at}.fields[${index}].validation.onOrAfter`;
+    if (from === id || !dates.has(from)) {
+      errors.push(`${where} — ${JSON.stringify(from)} is not another date field of this form`);
+      continue;
+    }
+    const seen = new Set<string>();
+    let next: string | undefined = from;
+    while (next !== undefined && next !== id && !seen.has(next)) {
+      seen.add(next);
+      next = dates.get(next)?.validation?.onOrAfter;
+    }
+    if (next === id) errors.push(`${where} — leads back to ${JSON.stringify(id)}`);
+  }
+}
+
 function validateField(at: string, entry: unknown, errors: string[]): ManifestFormSeedField | null {
   if (!isRecord(entry)) {
     errors.push(`${at} — must be a field object`);
@@ -163,6 +213,17 @@ function validateField(at: string, entry: unknown, errors: string[]): ManifestFo
       errors
     );
     if (placeholder !== null) field.placeholder = placeholder;
+  }
+  if (entry.helpText !== undefined) {
+    const helpText = localizedText(`${at}.helpText`, entry.helpText, MAX_HELP_LENGTH, errors);
+    if (helpText !== null) field.helpText = helpText;
+  }
+  if (entry.prefill !== undefined) {
+    const types = typeof entry.prefill === 'string' ? PREFILL_TYPES[entry.prefill] : undefined;
+    if (types === undefined) errors.push(`${at}.prefill — must be "query" or "pageTitle"`);
+    else if (!types.has(type)) {
+      errors.push(`${at}.prefill — a ${type || 'this'} field cannot start on "${entry.prefill}"`);
+    } else field.prefill = entry.prefill as 'query' | 'pageTitle';
   }
 
   if (type === 'select') {
@@ -202,6 +263,36 @@ function validateField(at: string, entry: unknown, errors: string[]): ManifestFo
       const rules = entry.validation;
       unknownKeys(`${at}.validation`, rules, VALIDATION_KEYS, errors);
       const validation: NonNullable<ManifestFormSeedField['validation']> = {};
+      const refuseOn = (keys: readonly string[], only: string): void => {
+        for (const key of keys) {
+          if (rules[key] !== undefined) errors.push(`${at}.validation.${key} — ${only}`);
+        }
+      };
+      if (type === 'date') refuseOn(LENGTH_KEYS, 'not for a date field');
+      else refuseOn(DATE_KEYS, 'only for a date field');
+      if (type !== 'number') refuseOn(NUMBER_KEYS, 'only for a number field');
+      for (const key of NUMBER_KEYS) {
+        const value = rules[key];
+        if (value === undefined) continue;
+        if (typeof value === 'number' && Number.isFinite(value)) validation[key] = value;
+        else errors.push(`${at}.validation.${key} — must be a number`);
+      }
+      if (
+        validation.min !== undefined &&
+        validation.max !== undefined &&
+        validation.min > validation.max
+      ) {
+        errors.push(`${at}.validation — min exceeds max`);
+      }
+      if (rules.earliest !== undefined) {
+        if (rules.earliest === 'today' || isCalendarDay(rules.earliest)) {
+          validation.earliest = rules.earliest as string;
+        } else errors.push(`${at}.validation.earliest — must be "today" or a day as YYYY-MM-DD`);
+      }
+      if (rules.onOrAfter !== undefined) {
+        if (typeof rules.onOrAfter === 'string') validation.onOrAfter = rules.onOrAfter;
+        else errors.push(`${at}.validation.onOrAfter — must be the id of another date field`);
+      }
       for (const key of ['minLength', 'maxLength'] as const) {
         const value = rules[key];
         if (value === undefined) continue;
@@ -310,6 +401,7 @@ export function validateFormSeeds(
       fields.push(field);
     }
 
+    checkDateOrder(at, fields, errors);
     const actions = validateActions(at, entry.actions, fields, errors);
     const success = validateSuccess(at, entry.success, errors);
     normalized.push({ key, name, fields, actions, success });

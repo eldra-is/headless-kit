@@ -6,6 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import Block from '../../blocks/order-status/Block.vue';
 import mock from '../../blocks/order-status/mock.json';
+import preview from '../../blocks/order-status/preview.json';
 
 const meta: Meta<typeof Block> = {
   title: "Blocks/order-status",
@@ -15,7 +16,7 @@ export default meta;
 
 type Story = StoryObj<typeof Block>;
 
-const base = mock;
+const base = { ...mock, ...preview };
 
 export const Default: Story = {
   args: { entry: { id: "order-status", data: base } },

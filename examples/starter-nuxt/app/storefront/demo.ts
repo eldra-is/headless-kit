@@ -39,7 +39,15 @@ import {
   type ProductFacetAttributes,
   type ProductFacetTerm,
 } from './facets';
-import { buildCategoryIndex, categoryTrailFor, isInSubtree, placeCategory } from './categories';
+import {
+  buildCategoryIndex,
+  categoryTrailFor,
+  isInSubtree,
+  pathOf,
+  placeCategory,
+  placedCategories,
+} from './categories';
+import { categoryHref } from '../utils/links';
 import type {
   StorefrontAck,
   StorefrontCartLine,
@@ -57,6 +65,8 @@ import type {
   StorefrontRoute,
   StorefrontSearch,
   StorefrontSearchResponse,
+  StorefrontShop,
+  StorefrontShopStock,
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
@@ -75,8 +85,6 @@ export { DEMO_CART_LINES, DEMO_COMMERCE, DEMO_STORE_AMOUNTS } from './demoData';
  *
  * Money is major units throughout — see `types.ts`.
  */
-
-const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, flatShipping: FLAT_SHIPPING } = DEMO_STORE;
 
 // ---------------------------------------------------------------------------------------------
 // Catalogue
@@ -537,6 +545,12 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
   const pages = JOURNAL_PAGES.filter(
     (page) => includesQuery(page.title, q) || includesQuery(page.snippet, q)
   );
+  const categories = DEMO_CATEGORIES.flatMap((category) => {
+    const path = pathOf(CATEGORY_INDEX, category.id);
+    return path === null || !includesQuery(category.title ?? '', q)
+      ? []
+      : [{ title: category.title ?? '', href: categoryHref(path) }];
+  });
   const total = products.length + articles.length + pages.length;
   return {
     query,
@@ -544,7 +558,8 @@ function buildSearchResponse(query: string): StorefrontSearchResponse {
     products,
     articles,
     pages,
-    suggestion: total === 0 ? suggestionFor(q) : null,
+    categories,
+    suggestion: total === 0 && categories.length === 0 ? suggestionFor(q) : null,
   };
 }
 
@@ -579,20 +594,43 @@ function demoWishlistAccount(account: StorefrontAccount): WishlistAccount {
   };
 }
 
+/** The demo store's one gift card, for a story or a test that pays with it. */
+export const DEMO_GIFT_CARD = { code: 'GC-DEMO1-00X9K', last4: '0X9K', balance: 50 };
+
 function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
   let lines: StorefrontCartLine[] = seedLines.map((line) => ({ ...line }));
   let discount: { code: string; amount: number } | null = null;
+  let giftCard = false;
   let nextLineId = lines.length + 1;
   let cartId: string | null = 'demo-cart';
   const checkoutUrl = ref<string | null>(null);
 
   function computeTotals(): StorefrontCartTotals {
     const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.lineTotal, 0));
-    const shipping =
-      subtotal === 0 ? null : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING;
-    const discountAmount = discount?.amount ?? 0;
-    const total = roundMoney(Math.max(0, subtotal - discountAmount + (shipping ?? 0)));
-    return { subtotal, discount, shipping, tax: null, total };
+    const total = roundMoney(Math.max(0, subtotal - (discount?.amount ?? 0)));
+    const paid = Math.min(DEMO_GIFT_CARD.balance, total);
+    // A cart never knows what delivery costs: that is the checkout's to say.
+    return {
+      subtotal,
+      discount,
+      shipping: null,
+      tax: null,
+      total,
+      codes: [
+        ...(discount ? [{ id: discount.code, kind: 'discount' as const, ...discount }] : []),
+        ...(giftCard
+          ? [
+              {
+                id: 'gift-card',
+                kind: 'giftCard' as const,
+                code: DEMO_GIFT_CARD.last4,
+                amount: paid,
+              },
+            ]
+          : []),
+      ],
+      ...(giftCard ? { amountDue: roundMoney(total - paid) } : {}),
+    };
   }
 
   function snapshot(): CartSnapshot {
@@ -648,13 +686,18 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       return snapshot();
     },
     async applyDiscount(code) {
+      if (code === DEMO_GIFT_CARD.code) {
+        giftCard = true;
+        return { ack: { ok: true }, snapshot: snapshot() };
+      }
       if (code !== 'WINTER15') return { ack: { ok: false, reason: 'invalid' } };
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
       discount = { code, amount: roundMoney(subtotal * 0.1) };
       return { ack: { ok: true }, snapshot: snapshot() };
     },
-    async removeDiscount() {
-      discount = null;
+    async removeDiscount(id) {
+      if (id === 'gift-card') giftCard = false;
+      else discount = null;
       return snapshot();
     },
     checkoutUrl,
@@ -665,6 +708,7 @@ function createDemoCartOps(seedLines: StorefrontCartLine[]): CartOps {
       if (id === null) {
         lines = [];
         discount = null;
+        giftCard = false;
       }
     },
   };
@@ -742,6 +786,9 @@ export interface DemoStorefrontOptions {
    *  no currency at all. */
   commerce?: StorefrontCommerce | null;
   recentlyViewed?: string[];
+  /** The shop's places, and what each has of any variant. None by default. */
+  shops?: StorefrontShop[];
+  shopStock?: StorefrontShopStock[];
   query?: string;
   collectionHandle?: string;
   productHandle?: string;
@@ -837,6 +884,7 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
       createDemoResult([path], () =>
         path.value ? placeCategory(CATEGORY_INDEX, path.value) : null
       ),
+    categories: () => createDemoResult([], () => placedCategories(CATEGORY_INDEX)),
     /**
      * Honours `sort` and `filters`, not just `page`/`pageSize`. It used to destructure only the
      * paging pair, so in the scaffolded site and the collection sample page — both demo-backed —
@@ -965,6 +1013,15 @@ export function createDemoStorefront(options: DemoStorefrontOptions = {}): Store
     catalog,
     cart,
     currency,
+    shops: {
+      list: () => createDemoResult([], () => options.shops ?? []),
+      stock: async (variantIds) =>
+        variantIds.map((variantId) => ({
+          variantId,
+          available: true,
+          places: options.shopStock ?? [],
+        })),
+    },
     search,
     orders,
     forms,

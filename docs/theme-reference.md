@@ -855,8 +855,12 @@ eldra: {
   where the theme declares that role. `required: true` locks the node Core creates — the author
   reorders it and edits its fields; delete and "move out of the page root" are refused — and it is
   a page seed's only, never a route template's. Page seeds are emitted as
-  `pageSeeds[] { slug, title, blocks: [{ type, data, required? } | { type: "@header" | "@footer" }] }`,
+  `pageSeeds[] { slug, title, titles?, blocks: [{ type, data, required? } | { type: "@header" | "@footer" }] }`,
   where a block's `type` is its apiId and the two `@` types are reserved.
+- A page seed's `titles`, `{ 'en-US': 'Your cart', 'is-IS': 'Karfan þín' }`, is its title by language,
+  beside `title`. A page has one title, so the site gets the one in its main language. It needs a platform on
+  contract 6.65.0: an older one refuses the manifest. The starter reads it from `titles` in a
+  `pages/*.page.json`.
 - A page seed may say who sees the page with `audience`: `{ audience: 'SIGNED_IN' }`, or
   `'SIGNED_OUT'`, and a signed-in page may be narrowed to business customers with
   `customerType: 'COMPANY'`. `'EVERYONE'`, the default, emits nothing. A theme cannot name an
@@ -905,6 +909,9 @@ const { items, total, pending } = usePublishedPages<EldraBlockData<'article'>>({
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `block`          | The `apiId` a page must hold; the first block of that kind is its `data`              |
 | `where`          | Only pages whose block has these values; a select is matched by its option            |
+| `whereNot`       | Without the pages whose block has one of these values; a page with no value stays     |
+| `withPicture`    | Only pages whose block has a picture in this field                                    |
+| `orderBy`        | A number field of the block, lowest first; pages without a number after, newest first |
 | `dateField`      | The block's own date, which wins over the moment of publishing. Default `publishedAt` |
 | `fields`         | Only these fields. Rich text is left out unless named here                            |
 | `limit`/`offset` | A part of the list; `total` counts all of it                                          |
@@ -1005,10 +1012,19 @@ formSeeds: [
 ```
 
 Field types are `text`, `email`, `phone`, `textarea`, `select` (with `options`), `checkbox`, `consent`
-(a checkbox whose `required` means it must be checked), `number` and `url`; `validation` takes `minLength`, `maxLength` and a `pattern`. `confirm` and `subscribe` need an
+(a checkbox whose `required` means it must be checked), `number`, `url` and `date` (a day, sent as
+`YYYY-MM-DD`). `validation` takes `minLength`, `maxLength` and a `pattern` on text, `min` and `max`
+on a `number`, and on a `date` `earliest` (`'today'` or a day) and `onOrAfter` (the id of the date
+field it may not be before). Any field takes a `helpText` per locale (300 characters), shown under
+it. `prefill: 'query'` starts a field on the address's `?<id>=value`, so a link can name the room it
+asks about, and `prefill: 'pageTitle'` on the title of the page the form is on. A link on the same
+page (`?room=sea#ask`) fills it in too, but never over what the visitor has typed. A seed that uses any
+of these needs a platform that knows them: an older one refuses the whole manifest. `confirm` and `subscribe` need an
 email field. `subscribe.consentText` is validated like Core (a locale map, 500 characters each, plain text). Core creates a seeded form only when its key is absent and never over a merchant's edits
 (an unedited seeded form is refreshed on a theme version bump). The starter's seeds are
-`examples/starter-nuxt/app/formSeeds.ts`.
+`examples/starter-nuxt/app/formSeeds.ts`. A type a site's build does not know is drawn as a text
+field, never a reason to leave the form out. The SDK reads a form with `fieldTypes=date`, which tells
+the platform the site draws dates; a site built before that gets a date as `text`.
 
 A seed cannot name an email template: `notify`, `confirm` and `subscribe` are flags, and Core maps each to
 its own form design (`form_notification`, `form_confirmation`, `form_subscribe_confirm`). A visitor can
@@ -1024,8 +1040,8 @@ only the first paint and the prerendered HTML: a definition is **live** on the p
 when a merchant edits a form), so the starter's storefront re-reads it in the browser and replaces
 the baked one, which is what renders a field added in Studio and the spam-check widget when
 Turnstile was turned on after the build. Seeds are validated exactly as Core validates them (field
-types `text`, `email`, `phone`, `textarea`, `select`, `checkbox`, `consent`; `validation` only on
-text-like fields; RE2 patterns with no lookaround or backreferences; ids compared ignoring case,
+types as above; `validation` only on
+text-like, number and date fields; RE2 patterns with no lookaround or backreferences; ids compared ignoring case,
 `all` reserved; lengths up to 8000; a success redirect is a `/` path or an http(s) URL), because
 Core refuses a whole manifest over one bad seed. From code,
 `@eldrajs/sdk`'s `client.forms` (`get`, `submit`, `confirm`, `unsubscribe`) is the same API. Forms

@@ -39,6 +39,7 @@ import { Button, Carousel, Container, EditorPlaceholder, Link, Section } from '@
 import type { SectionBackground, SectionSpacing } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useMoney } from '../../app/storefront/money';
 import { productReferenceSlug } from '../../app/storefront/productReference';
@@ -55,6 +56,9 @@ const { data, entryId } = useBlockData(props, 'hero');
 const editing = useEditing();
 const { t } = useI18n();
 const headingId = `hero-heading-${useUiId()}`;
+const eyebrow = computed(() => authorText(data.value.eyebrow));
+const heading = computed(() => authorText(data.value.heading));
+const subheading = computed(() => authorText(data.value.subheading));
 
 const variant = computed(() => data.value.variant ?? 'image-right');
 const isImageRight = computed(() => variant.value === 'image-right');
@@ -84,7 +88,7 @@ const hasSlides = computed(() => slides.value.length > 0);
  * (axe `landmark-unique`) — the same reasoning `testimonials`' own carousel variant uses.
  */
 const sectionLabelledBy = computed(() =>
-  data.value.heading && !isSplitCarousel.value ? headingId : undefined
+  heading.value && !isSplitCarousel.value ? headingId : undefined
 );
 
 /** Section background: `none` normally, `primary` for
@@ -223,7 +227,7 @@ const captionItem = computed(() =>
   captionHandle.value === null ? null : (captionRead.data.value ?? null)
 );
 const captionLabel = computed(
-  () => (data.value.captionLabel ?? '').trim() || captionItem.value?.title || ''
+  () => authorText(data.value.captionLabel) || captionItem.value?.title || ''
 );
 /** The price the shopper pays, written as every other price on the page is. */
 const captionDetail = computed(() => {
@@ -251,7 +255,7 @@ const hasCaption = computed(
     captionItem.value?.available === true && captionLabel.value !== '' && captionHref.value !== null
 );
 const captionLinkAs = computed(() => routerLinkAs(captionHref.value));
-const carouselAriaLabel = computed(() => data.value.heading || t('hero.carouselFallback'));
+const carouselAriaLabel = computed(() => heading.value || t('hero.carouselFallback'));
 /** Bound below as `:ariaLabel` (camelCase), not this file's usual `:aria-label`: Vue's template
  *  compiler passes a bound attribute's name through unchanged (the kebab→camel prop match is a
  *  *runtime* behaviour, `packages/runtime-core`'s own prop resolution), so under `nuxi typecheck`
@@ -318,15 +322,11 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
     <Container :width="containerWidth">
       <div :class="outerClass">
         <div :class="[copyClass, copyOrderClass]">
-          <p
-            v-if="data.eyebrow"
-            class="text-overline"
-            :class="[eyebrowColorClass, eyebrowSpacingClass]"
-          >
-            {{ data.eyebrow }}
+          <p v-if="eyebrow" class="text-overline" :class="[eyebrowColorClass, eyebrowSpacingClass]">
+            {{ eyebrow }}
           </p>
-          <h1 v-if="data.heading" :id="headingId" :class="headingClass">
-            {{ data.heading }}
+          <h1 v-if="heading" :id="headingId" :class="headingClass">
+            {{ heading }}
           </h1>
           <EditorPlaceholder
             v-else-if="editing"
@@ -336,10 +336,10 @@ function slideAlt(slide: { alt?: string; image?: { altText?: string | null } }):
           />
 
           <p
-            v-if="data.subheading"
+            v-if="subheading"
             :class="[subheadingClass, subheadingColorClass, isCentered ? 'mx-auto' : '']"
           >
-            {{ data.subheading }}
+            {{ subheading }}
           </p>
           <EditorPlaceholder
             v-else-if="editing"

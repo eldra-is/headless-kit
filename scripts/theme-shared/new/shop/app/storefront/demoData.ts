@@ -19,8 +19,6 @@ import type {
 export const DEMO_STORE = {
   name: '__NAME__',
   maker: '__NAME__',
-  freeShippingThreshold: 100,
-  flatShipping: 5,
   orderNumber: '10482',
   productHandle: 'first-product',
   collectionHandle: 'everything',

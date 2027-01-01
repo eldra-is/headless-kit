@@ -66,6 +66,7 @@ import {
   Section,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { storeAmountIn, useStoreAmounts } from '../../app/composables/usePriceTokens';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
@@ -150,11 +151,11 @@ onBeforeUnmount(() => {
   if (ownsDrawer.value) cart.drawerAvailable.value = false;
 });
 
-const note = computed(() => (data.value.note ?? '').trim());
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim());
-const emptyText = computed(() => (data.value.emptyText ?? '').trim());
+const note = computed(() => authorText(data.value.note));
+const emptyTitle = computed(() => authorText(data.value.emptyTitle));
+const emptyText = computed(() => authorText(data.value.emptyText));
 const emptyLinkLabel = computed(
-  () => (data.value.emptyLinkLabel ?? '').trim() || t('cart.continueShopping')
+  () => authorText(data.value.emptyLinkLabel) || t('cart.continueShopping')
 );
 const emptyLinkHref = computed(() => safeHref(data.value.emptyLinkHref));
 const hasEmptyLink = computed(() => emptyLinkHref.value !== null);

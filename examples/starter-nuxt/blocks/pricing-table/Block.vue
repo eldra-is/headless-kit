@@ -60,6 +60,7 @@ import {
   type SectionBackground,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useI18n } from 'vue-i18n';
@@ -77,15 +78,15 @@ const headingId = `pricing-table-heading-${uid}`;
 
 const sectionBackground = computed<SectionBackground>(() => data.value.sectionBackground ?? 'none');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => isEditing.value && !hasIntro.value);
 
-const footnote = computed(() => (data.value.footnote ?? '').trim());
+const footnote = computed(() => authorText(data.value.footnote));
 
 interface FeatureRow {
   label?: string;
@@ -105,7 +106,7 @@ const featureRows = computed<FeatureRow[]>(() => data.value.featureRows ?? []);
 const allPlans = computed<Plan[]>(() => data.value.plans ?? []);
 
 function isPlanEmpty(plan: Plan): boolean {
-  return (plan.name ?? '').trim() === '' && (plan.price ?? '').trim() === '';
+  return authorText(plan.name) === '' && authorText(plan.price) === '';
 }
 
 /** Live: only plans with at least a name or price render (Global Constraints, "Editor vs live").
@@ -120,13 +121,15 @@ const renderedPlans = computed<Plan[]>(() =>
  *  to reserve. */
 const isSingleItem = computed(() => renderedPlans.value.length === 1);
 
-const highlightedPlanName = computed(() => (data.value.highlightedPlan ?? '').trim());
+const highlightedPlanName = computed(() => authorText(data.value.highlightedPlan));
 function isHighlighted(plan: Plan): boolean {
-  const name = (plan.name ?? '').trim();
+  const name = authorText(plan.name);
   return highlightedPlanName.value !== '' && name === highlightedPlanName.value;
 }
 
-const highlightLabel = computed(() => data.value.highlightLabel || t('pricing.mostPopular'));
+const highlightLabel = computed(
+  () => authorText(data.value.highlightLabel) || t('pricing.mostPopular')
+);
 
 /** A short (or absent) `included` array reads as "not included" for the rows past its end (the
  *  field's own `helpText`). */
@@ -142,7 +145,7 @@ function ctaAs(plan: Plan) {
   return href !== null && isInternalHref(href) ? EldraRouterLink : undefined;
 }
 function hasCta(plan: Plan): boolean {
-  return (plan.ctaLabel ?? '').trim() !== '' && ctaHref(plan) !== null;
+  return authorText(plan.ctaLabel) !== '' && ctaHref(plan) !== null;
 }
 
 /**

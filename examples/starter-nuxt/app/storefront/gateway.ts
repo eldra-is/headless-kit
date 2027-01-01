@@ -7,10 +7,12 @@ import {
   EldraHttpError,
   isEldraError,
   type EldraClient,
+  type EldraFilterField,
   type EldraFormDefinition,
 } from '@eldrajs/sdk';
 import { liveListPath } from '@eldrajs/sdk/live';
-import { safeHref } from '../utils/links';
+import { categoryHref, safeHref } from '../utils/links';
+import { isMissingRoute } from './feedback';
 import { createCartStore, type CartOps, type CartSnapshot } from './cart';
 import { saysKeptAfterOrder } from './cartComparison';
 import type { CheckoutHandoff } from './checkout';
@@ -32,7 +34,13 @@ import {
 import { toMinorUnits } from '@eldrajs/ui';
 import { fromMinorUnits, roundMoney } from './money';
 import { chunkIds, collectVolatileTargets } from './volatile';
-import { canonicalAvailabilityValues, OPTION_SOURCE_PREFIX } from './facets';
+import {
+  canonicalAvailabilityValues,
+  cleanBounds,
+  OPTION_SOURCE_PREFIX,
+  RANGE_SOURCE_PREFIX,
+} from './facets';
+import { platformHas } from './platformVersion';
 
 const TOGGLE_SOURCE_PREFIX = 'toggle:';
 import { optionDisplayType, storefrontOptionKind } from './options';
@@ -40,13 +48,17 @@ import {
   buildCategoryIndex,
   categoryTrailFor,
   isInSubtree,
+  pathOf,
   placeCategory,
+  placedCategories,
   type CategoryIndex,
+  type CategoryRow,
 } from './categories';
 import type { VolatileRefreshEntry } from './refresh';
 import type {
   CatalogFacets,
   StorefrontAck,
+  StorefrontCartCode,
   StorefrontCartLine,
   StorefrontCartTotals,
   StorefrontCatalog,
@@ -61,12 +73,14 @@ import type {
   StorefrontOrders,
   StorefrontPrice,
   StorefrontProduct,
+  StorefrontProductFact,
   StorefrontProductListItem,
   StorefrontResult,
   StorefrontRoute,
   StorefrontSearch,
   StorefrontSearchProduct,
   StorefrontSearchResponse,
+  StorefrontShops,
   StorefrontSource,
   VolatileKey,
   VolatileSnapshot,
@@ -125,6 +139,11 @@ interface RawProductListItem {
   options?: RawProductOption[] | null;
   /** The product's brand; absent for a product without one. */
   brand?: RawProductBrand | null;
+  /** From web contract 6.65.0. */
+  variantIds?: string[] | null;
+  facts?: StorefrontProductFact[] | null;
+  /** Only when asked for (`withStock`), and absent when the stock could not be read. */
+  inStock?: boolean;
 }
 
 /** `catalogweb_WebProductBrand`: only the name is read, as the product's `vendor`. */
@@ -151,6 +170,7 @@ interface RawCategory {
   slug: string;
   title: string;
   parentId?: string | null;
+  image?: CategoryRow['image'];
 }
 
 /**
@@ -206,9 +226,27 @@ interface RawProductFacets {
   price?: { min?: number; max?: number; histogram?: number[] | null } | null;
   categories?: RawFacetTerm[] | null;
   collections?: RawFacetTerm[] | null;
+  brands?: RawFacetTerm[] | null;
   availability?: { in_stock?: number; out_of_stock?: number } | null;
   options?: RawFacetOption[] | null;
   toggles?: Array<{ key?: string; label?: string; count?: number }> | null;
+  /** The store's own select and yes/no fields, without labels (`readFilterFields` has them). */
+  extensions?: Array<{
+    key?: string;
+    values?: Array<{ value?: string; count?: number }> | null;
+  }> | null;
+}
+
+interface RawShopStock extends RawStockAvailability {
+  allLocations?: {
+    locations?: Array<{
+      name: string;
+      isDefault?: boolean;
+      availableQuantity: number;
+      /** From web contract 6.65.0: the shop's `id` among the shown places. */
+      organizationLocationId?: string;
+    }> | null;
+  };
 }
 
 interface RawMediaItem {
@@ -343,10 +381,13 @@ interface RawSearchResult {
   summary?: string;
   breadcrumb?: string;
   metadata?: Record<string, unknown>;
+  /** Contract 6.65.0, a `CMS_ENTRY` only, as `image` is. */
+  publishedAt?: string;
+  image?: RawThumbnail;
 }
 
 /** The kinds this theme has a place for. The gateway finds what a search names, and products alone otherwise. */
-const SEARCHED_KINDS = ['PRODUCT', 'CMS_ENTRY'] as const;
+const SEARCHED_KINDS = ['PRODUCT', 'CMS_ENTRY', 'CATEGORY'] as const;
 
 /** A page of the site itself, rather than an entry a route template shows (a journal article). */
 const isSitePage = (result: RawSearchResult): boolean =>
@@ -386,6 +427,11 @@ interface RawCart {
   items?: RawCartItem[] | null;
   totals: RawCartTotals;
   discountCode?: string;
+  /** Contract 6.9.0, in the order added. */
+  discountCodes?: Array<{ code: string; amount: number }> | null;
+  /** Contract 6.8.0, in the order added, with `amountDue` for the cart. */
+  giftCards?: Array<{ entryId: string; last4: string; applied: number }> | null;
+  amountDue?: number;
   /** Contract 6.60.0; absent from every cart no paid order left lines in. */
   keptAfterOrder?: { at: string };
 }
@@ -498,12 +544,21 @@ function mapProductListItem(raw: RawProductListItem): StorefrontProductListItem 
     },
     ...(colours === undefined ? {} : { colours }),
     ...vendorField(raw.brand),
-    // A card stays on the product's published status, not on inventory: the availability read is
-    // per *variant*, and a list row carries no variant at all (see `StorefrontProductListItem`), so
-    // answering a grid from inventory would mean one product detail read per card. The product page
-    // is where the honest number belongs, and it is the only page whose button spends it.
-    stock: raw.status === 'ACTIVE' ? 'in' : 'out',
-    available: raw.status === 'ACTIVE',
+    // `inStock` is absent on an older platform and when the stock could not be read: the published
+    // status is then all a card knows, and it must not call a product sold out on a failed read.
+    stock: raw.status === 'ACTIVE' && raw.inStock !== false ? 'in' : 'out',
+    available: raw.status === 'ACTIVE' && raw.inStock !== false,
+    variantCount: raw.totalVariants,
+    ...(raw.variantIds ? { variantIds: raw.variantIds } : {}),
+    ...(raw.facts?.length ? { facts: raw.facts } : {}),
+    ...(raw.options?.[0]
+      ? {
+          firstOptionValues: (raw.options[0].values ?? []).map(({ name }) => name),
+          optionValues: Object.fromEntries(
+            raw.options.map(({ key, values }) => [key, (values ?? []).map(({ name }) => name)])
+          ),
+        }
+      : {}),
     productId: raw.id,
   };
 }
@@ -701,6 +756,9 @@ function mapProductDetails(
       const text = raw.description?.text;
       return typeof text === 'string' ? text : '';
     })(),
+    ...(raw.description?.type === 'doc'
+      ? { descriptionDoc: raw.description as StorefrontProduct['descriptionDoc'] }
+      : {}),
     // Real units — but only when they cannot be mis-attributed. `StorefrontProduct.inventory` is
     // *the selected variant's* count (see its own declaration), and the one variant this mapping can
     // speak for is `firstAvailable`: the variant an add sends, which is not necessarily the one the
@@ -776,6 +834,33 @@ function mapCartLine(raw: RawCartItem): StorefrontCartLine {
   };
 }
 
+/** Before a gift card's entry id in a code's `id`, so that it is never taken for a discount code. */
+const GIFT_CARD_ID = 'gift-card:';
+
+function mapCartCodes(raw: RawCart): Pick<StorefrontCartTotals, 'codes' | 'amountDue'> {
+  if (!Array.isArray(raw.discountCodes) && !Array.isArray(raw.giftCards)) return {};
+  const giftCards = raw.giftCards ?? [];
+  return {
+    codes: [
+      ...(raw.discountCodes ?? []).map(({ code, amount }): StorefrontCartCode => ({
+        id: code,
+        kind: 'discount',
+        code,
+        amount,
+      })),
+      ...giftCards.map(({ entryId, last4, applied }): StorefrontCartCode => ({
+        id: `${GIFT_CARD_ID}${entryId}`,
+        kind: 'giftCard',
+        code: last4,
+        amount: applied,
+      })),
+    ],
+    ...(giftCards.length > 0 && typeof raw.amountDue === 'number'
+      ? { amountDue: raw.amountDue }
+      : {}),
+  };
+}
+
 function mapCartTotals(raw: RawCartTotals, discountCode: string | undefined): StorefrontCartTotals {
   return {
     subtotal: raw.subtotal,
@@ -790,7 +875,7 @@ function mapCartTotals(raw: RawCartTotals, discountCode: string | undefined): St
 function mapCart(raw: RawCart): CartSnapshot {
   return {
     lines: (raw.items ?? []).map(mapCartLine),
-    totals: mapCartTotals(raw.totals, raw.discountCode),
+    totals: { ...mapCartTotals(raw.totals, raw.discountCode), ...mapCartCodes(raw) },
     ...(raw.currency ? { currency: raw.currency } : {}),
     ...(raw.keptAfterOrder ? { keptAfterOrder: true } : {}),
   };
@@ -908,7 +993,11 @@ function routableResultHref(targetUrl: unknown): string | null {
  * one place the search response crosses that trust boundary, so it is the one place that decides:
  * a result without a usable link is not a result the shopper can act on.
  */
-function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSearchResponse {
+function mapSearchResponse(
+  raw: RawSearchResponse,
+  query: string,
+  categories: CategoryIndex | null = null
+): StorefrontSearchResponse {
   const results = raw.results ?? [];
   const linkedResults = results.flatMap((result) => {
     const href = routableResultHref(result.targetUrl);
@@ -943,7 +1032,8 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       href,
       category: result.breadcrumb ?? '',
       readingTime: '',
-      image: null,
+      image: toMedia(result.image, result.title),
+      ...(result.publishedAt ? { publishedAt: result.publishedAt } : {}),
     }));
   const pages = linkedResults
     .filter(({ result }) => isSitePage(result))
@@ -953,7 +1043,20 @@ function mapSearchResponse(raw: RawSearchResponse, query: string): StorefrontSea
       path: href,
       snippet: result.snippet ?? result.summary ?? '',
     }));
-  return { query, total: raw.total, products, articles, pages, suggestion: null };
+  const foundCategories = results.filter(({ kind }) => kind === 'CATEGORY');
+  return {
+    query,
+    total: Math.max(0, raw.total - foundCategories.length),
+    products,
+    articles,
+    pages,
+    categories: foundCategories.flatMap(({ sourceId, title }) => {
+      // The index links a category by its own slug; its page is at its place in the tree.
+      const path = categories === null ? null : pathOf(categories, sourceId);
+      return path === null ? [] : [{ title, href: categoryHref(path) }];
+    }),
+    suggestion: null,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1537,6 +1640,30 @@ function createGatewayCartOps(
         return send();
       }
     },
+    async addMany(inputs) {
+      const send = async (): Promise<CartSnapshot> => {
+        const currency = cartId ? undefined : requestedCurrency();
+        const raw = (await client.cart.addItems({
+          cartId: cartId ?? undefined,
+          items: inputs.map(({ productId, variantId, quantity }) => ({
+            productId,
+            variantId,
+            quantity,
+          })),
+          ...(currency === undefined ? {} : { currency }),
+        })) as unknown as RawCart;
+        remember(raw.id);
+        return mapCart(raw);
+      };
+      const asked = cartId;
+      try {
+        return await send();
+      } catch (caught) {
+        if (asked === null || !isEldraError(caught, 'CART_NOT_FOUND')) throw caught;
+        letGo(asked);
+        return send();
+      }
+    },
     async setQuantity(lineId, quantity) {
       if (!cartId) throw new Error('No cart to update yet.');
       const raw = (await client.cart.updateItem(cartId, lineId, {
@@ -1555,8 +1682,22 @@ function createGatewayCartOps(
     },
     async applyDiscount(code) {
       if (!cartId) return { ack: { ok: false, reason: 'invalid' } };
+      const asked = cartId;
       try {
-        const result = await client.cart.applyDiscount(cartId, code);
+        const raw = (await client.cart.applyCode(asked, code)) as unknown as RawCart;
+        return { ack: { ok: true }, snapshot: mapCart(raw) };
+      } catch (caught) {
+        if (!isMissingRoute(caught)) {
+          const ack = codeRefusal(caught);
+          // The refusal of a card already on the cart reads its balance again.
+          if (ack.errorId !== 'CART_GIFT_CARD_ALREADY_APPLIED') return { ack };
+          const raw = await client.cart.get(asked).catch(() => null);
+          return raw === null ? { ack } : { ack, snapshot: mapCart(raw as unknown as RawCart) };
+        }
+      }
+      // A platform older than web contract 6.7.0 takes discount codes only, one at a time.
+      try {
+        const result = await client.cart.applyDiscount(asked, code);
         const applied = (result as unknown as { applied: boolean }).applied;
         const raw = (result as unknown as { cart: RawCart }).cart;
         if (!applied) return { ack: { ok: false, reason: 'invalid' } };
@@ -1565,14 +1706,19 @@ function createGatewayCartOps(
         return { ack: discountApplyFailure(caught) };
       }
     },
-    async removeDiscount() {
+    async removeDiscount(id) {
       if (!cartId)
         return {
           lines: [],
           totals: { subtotal: 0, discount: null, shipping: null, tax: null, total: 0 },
         };
-      const raw = (await client.cart.removeDiscount(cartId)) as unknown as RawCart;
-      return mapCart(raw);
+      const raw = id.startsWith(GIFT_CARD_ID)
+        ? await client.cart.removeGiftCardEntry(cartId, id.slice(GIFT_CARD_ID.length))
+        : await client.cart.removeDiscountEntry(cartId, id).catch((caught: unknown) => {
+            if (!isMissingRoute(caught)) throw caught;
+            return client.cart.removeDiscount(cartId!);
+          });
+      return mapCart(raw as unknown as RawCart);
     },
     checkoutUrl,
     cartId: () => cartId,
@@ -1765,8 +1911,12 @@ interface CatalogFilterQuery {
   maxPrice?: number;
   categoryId?: string[];
   collectionId?: string[];
+  brandId?: string[];
   availability?: string;
   option?: string[];
+  /** The store's own fields: `<schema>.<field>:<value>`, and `<schema>.<field>:<min>..<max>`. */
+  ext?: string[];
+  extRange?: string[];
   /** `onSale=true`, the one boolean parameter the platform has today (`facets.toggles[]`'s `on_sale`). */
   onSale?: true;
 }
@@ -1893,11 +2043,15 @@ async function catalogFilterQuery(
    * `COLLECTION_SCOPE_UNFILTERABLE`). Omitted, a `collection` clause is left out of the request
    * exactly as it always was.
    */
-  collectionIdsFor?: (slugs: readonly string[]) => Promise<ReadonlyMap<string, string>>
+  collectionIdsFor?: (slugs: readonly string[]) => Promise<ReadonlyMap<string, string>>,
+  /** The keys of the store's own fields, which share the `option:` and `toggle:` sources. */
+  fieldKeys: ReadonlySet<string> = new Set()
 ): Promise<CatalogFilterQuery> {
   const query: CatalogFilterQuery = {};
   if (filters === undefined) return query;
   const option: string[] = [];
+  const ext: string[] = [];
+  const extRange: string[] = [];
   for (const [source, selected] of Object.entries(filters)) {
     if (selected.length === 0) continue;
     if (source === 'price') {
@@ -1918,7 +2072,15 @@ async function catalogFilterQuery(
     }
     if (source.startsWith(TOGGLE_SOURCE_PREFIX)) {
       // A toggle is a yes/no switch; only the one the platform has a parameter for (onSale) is sent.
-      if (source.slice(TOGGLE_SOURCE_PREFIX.length) === 'on_sale') query.onSale = true;
+      const key = source.slice(TOGGLE_SOURCE_PREFIX.length);
+      if (key === 'on_sale') query.onSale = true;
+      else if (fieldKeys.has(key)) ext.push(`${key}:true`);
+      continue;
+    }
+    if (source.startsWith(RANGE_SOURCE_PREFIX)) {
+      const key = source.slice(RANGE_SOURCE_PREFIX.length);
+      const bounds = cleanBounds(selected[0]);
+      if (fieldKeys.has(key) && bounds !== null) extRange.push(`${key}:${bounds}`);
       continue;
     }
     if (source === 'category') {
@@ -1929,11 +2091,16 @@ async function catalogFilterQuery(
       if (matched.length > 0) query.categoryId = matched;
       continue;
     }
+    // A brand is filtered on by its id, which its facet term carries: there is no list to look a slug up in.
+    if (source === 'brand') {
+      query.brandId = [...selected];
+      continue;
+    }
     if (source.startsWith(OPTION_SOURCE_PREFIX)) {
       const key = source.slice(OPTION_SOURCE_PREFIX.length);
       if (key === '') continue;
       for (const value of selected) {
-        if (value !== '') option.push(`${key}:${value}`);
+        if (value !== '') (fieldKeys.has(key) ? ext : option).push(`${key}:${value}`);
       }
       continue;
     }
@@ -1952,6 +2119,8 @@ async function catalogFilterQuery(
     // A source some other theme invented lands here.
   }
   if (option.length > 0) query.option = option;
+  if (ext.length > 0) query.ext = ext;
+  if (extRange.length > 0) query.extRange = extRange;
   return query;
 }
 
@@ -1974,10 +2143,22 @@ async function catalogFilterQuery(
  */
 function mapFacets(
   raw: RawProductFacets | null | undefined,
-  currency: string | undefined
+  currency: string | undefined,
+  fields: readonly EldraFilterField[] = []
 ): CatalogFacets | undefined {
   if (raw === null || raw === undefined) return undefined;
   const price = raw.price;
+  const counts = new Map(
+    (raw.extensions ?? []).map(({ key, values }) => [
+      key ?? '',
+      new Map((values ?? []).map(({ value, count }) => [value ?? '', count ?? 0])),
+    ])
+  );
+  const ranges = fields.flatMap(({ key, label, type, unit, min, max }) =>
+    type === 'number' && min !== undefined && max !== undefined && min < max
+      ? [{ key, label, ...(unit ? { unit } : {}), min, max }]
+      : []
+  );
   const availability = raw.availability;
   // **The one signal that says whose tree and whose counts these are.** Contract 3.8.0 adds
   // `parentId` on a category term and the ancestor roll-ups together, so a term that can place itself
@@ -2009,6 +2190,7 @@ function mapFacets(
     categories: mapFacetTerms(raw.categories, placed),
     ...(placed ? { categoryCounts: 'rolled-up' as const } : {}),
     collections: mapFacetTerms(raw.collections),
+    ...(raw.brands?.length ? { brands: mapFacetTerms(raw.brands) } : {}),
     ...(availability === null || availability === undefined
       ? {}
       : {
@@ -2043,7 +2225,30 @@ function mapFacets(
               count: value.count ?? 0,
             })),
         };
-      }),
+      })
+      .concat(
+        fields.flatMap(({ key, label, type, options }) => {
+          const values = counts.get(key);
+          if (type !== 'select' || values === undefined) return [];
+          const named = new Map((options ?? []).map((option) => [option.value, option.label]));
+          // In the field's own order, then any value the field no longer lists.
+          const order = [...named.keys(), ...[...values.keys()].filter((v) => !named.has(v))];
+          return [
+            {
+              key,
+              name: label,
+              kind: 'none' as const,
+              values: order
+                .filter((value) => values.has(value))
+                .map((value) => ({
+                  value,
+                  label: named.get(value) ?? value,
+                  count: values.get(value)!,
+                })),
+            },
+          ];
+        })
+      ),
     ...(() => {
       const toggles = (raw.toggles ?? [])
         .filter((toggle) => typeof toggle.key === 'string' && toggle.key !== '')
@@ -2051,9 +2256,17 @@ function mapFacets(
           key: toggle.key!,
           label: toggle.label ?? toggle.key!,
           count: toggle.count ?? 0,
-        }));
+        }))
+        .concat(
+          fields.flatMap(({ key, label, type }) =>
+            type === 'bool' && counts.has(key)
+              ? [{ key, label, count: counts.get(key)!.get('true') ?? 0 }]
+              : []
+          )
+        );
       return toggles.length > 0 ? { toggles } : {};
     })(),
+    ...(ranges.length > 0 ? { ranges } : {}),
   };
 }
 
@@ -2172,17 +2385,23 @@ async function relatedProducts(
 async function volatileSnapshots(
   client: EldraClient,
   ids: readonly string[],
-  signal?: AbortSignal
+  /** Whether the rows were asked what is in stock, so a row that does not say could not be read. */
+  asksStock: boolean
 ): Promise<VolatileSnapshot[]> {
-  const rows = await productRowsByIds(client, ids, signal);
-  return rows.map((item) => ({
+  const rows = await rawRowsByIds(client, ids);
+  return rows.map((raw) => {
+    const { productId, price, available, stock } = mapProductListItem(raw);
+    const unknown = asksStock && available && raw.inStock === undefined;
     // Deliberately no `inventory`: the products list carries none, and an absent key means
     // "unknown, keep what the page already shows" rather than "nothing left".
-    id: item.productId,
-    price: item.price,
-    available: item.available,
-    stock: item.stock,
-  }));
+    return {
+      id: productId,
+      price,
+      ...(unknown ? {} : { available, stock }),
+      variantCount: raw.totalVariants,
+      ...(raw.variantIds ? { variantIds: raw.variantIds } : {}),
+    };
+  });
 }
 
 /**
@@ -2200,6 +2419,14 @@ async function productRowsByIds(
   ids: readonly string[],
   signal?: AbortSignal
 ): Promise<StorefrontProductListItem[]> {
+  return (await rawRowsByIds(client, ids, signal)).map(mapProductListItem);
+}
+
+async function rawRowsByIds(
+  client: EldraClient,
+  ids: readonly string[],
+  signal?: AbortSignal
+): Promise<RawProductListItem[]> {
   const requests = chunkIds(ids)
     .map((chunk) => ({ chunk, filter: inFilter('id', chunk) }))
     .filter(({ filter }) => filter.length > 0)
@@ -2213,7 +2440,7 @@ async function productRowsByIds(
       return raw.data ?? [];
     });
   const pages = await Promise.all(requests);
-  return pages.flat().map(mapProductListItem);
+  return pages.flat();
 }
 
 /**
@@ -2232,7 +2459,7 @@ async function productRowsByIds(
  * time — which is exactly what shipped, and why every suggestion and every search result card went
  * out with no price and no thumbnail while the request itself looked perfectly healthy.
  *
- * Four fields are taken from the catalogue row and the rest of the search result is kept: the title
+ * The price, the picture, the stock and the versions are taken from the catalogue row and the rest of the search result is kept: the title
  * is the index's (it is what the query matched, and what the panel highlights) and the destination
  * is the index's `targetUrl`, already sanitised.
  *
@@ -2284,6 +2511,12 @@ async function enrichedSearchResponse(
         featuredImage: row.featuredImage ?? null,
         available: row.available,
         stock: row.stock,
+        // What a card says of its versions, and whether it may add one without asking.
+        variantCount: row.variantCount,
+        firstOptionValues: row.firstOptionValues,
+        optionValues: row.optionValues,
+        variantIds: row.variantIds,
+        facts: row.facts,
       };
     }),
   };
@@ -2441,6 +2674,21 @@ function withReadParam<T extends object | undefined>(
   return (value === undefined ? options : { [name]: value, ...(options ?? {}) }) as T;
 }
 
+/** Every product list says which rows are sold out, which an older platform cannot (`platformHas`). */
+function withStock(client: EldraClient): EldraClient {
+  const { catalog } = client;
+  return {
+    ...client,
+    catalog: {
+      ...catalog,
+      listProducts: (options, context) =>
+        catalog.listProducts({ stock: true, ...options }, context),
+      listCollectionProducts: (slug, options, context) =>
+        catalog.listCollectionProducts(slug, { stock: true, ...options }, context),
+    },
+  };
+}
+
 /** Every catalog read that answers prices asks for them in the visitor's currency (`currency`). */
 function withCurrency(client: EldraClient, currency: () => string | undefined): EldraClient {
   const q = <T extends object | undefined>(options: T): T =>
@@ -2492,6 +2740,7 @@ function withContentLocale(
       getProduct: (productId, options, context) =>
         catalog.getProduct(productId, q(options), context),
       listCategories: (options, context) => catalog.listCategories(q(options), context),
+      listFilterFields: (options, context) => catalog.listFilterFields(q(options), context),
       listCollections: (options, context) => catalog.listCollections(q(options), context),
       getCollection: (slug, options, context) => catalog.getCollection(slug, q(options), context),
       listCollectionProducts: (slug, options, context) =>
@@ -2520,6 +2769,7 @@ function createWishlistAccount(client: EldraClient, account: StorefrontAccount):
       const raw = (await client.catalog.listProducts({
         pageSize: chunk.length,
         filter: [...filter, STATUS_ACTIVE],
+        stock: undefined,
       })) as unknown as RawProductList;
       for (const row of raw.data ?? []) found.push({ handle: row.slug, productId: row.id });
     }
@@ -2567,6 +2817,23 @@ export function discountApplyFailure(caught: unknown): StorefrontAck {
   return { ok: false, reason: 'failed' };
 }
 
+/** What the one code route refused, with what its sentence names. */
+export function codeRefusal(caught: unknown): StorefrontAck {
+  const { ok, reason } = discountApplyFailure(caught);
+  if (!(caught instanceof EldraHttpError) || reason === 'customerPrices') return { ok, reason };
+  const errorId =
+    caught.errorId ?? (caught.status === 429 ? 'CART_DISCOUNT_TOO_MANY_ATTEMPTS' : undefined);
+  const blockingCode = caught.errors?.blockingCode;
+  const limit = caught.errors?.limit;
+  return {
+    ok: false,
+    reason: errorId === 'CART_CODE_INVALID' ? 'invalid' : 'failed',
+    ...(errorId === undefined ? {} : { errorId }),
+    ...(typeof blockingCode === 'string' && blockingCode !== '' ? { blockingCode } : {}),
+    ...(typeof limit === 'number' ? { limit } : {}),
+  };
+}
+
 export function createGatewayStorefront(
   rawClient: EldraClient,
   options: GatewayStorefrontOptions
@@ -2590,10 +2857,12 @@ export function createGatewayStorefront(
   // The cart and the catalog ask for the currency the store they help build will show.
   const built: { currency?: CurrencyStore } = {};
   const requestedNow = (): string | undefined => built.currency?.requested.value;
+  const isCurrent = platformHas(options.contractVersion, 6, 65);
+  const listing = isCurrent ? withStock(rawClient) : rawClient;
   const client = withCurrency(
     locale === undefined && options.searchLocale === undefined
-      ? rawClient
-      : withContentLocale(rawClient, locale ?? (() => undefined), options.searchLocale),
+      ? listing
+      : withContentLocale(listing, locale ?? (() => undefined), options.searchLocale),
     requestedNow
   );
   const following = createCurrencyStore(
@@ -2655,6 +2924,26 @@ export function createGatewayStorefront(
         throw caught;
       });
     return categories;
+  };
+
+  /**
+   * The store's own fields a shopper can filter by, read once like the categories. A failed read
+   * answers none, so the panel does without them, and the next list asks again.
+   */
+  let filterFields: Promise<readonly EldraFilterField[]> | null = null;
+  const filterFieldsOnce = (): Promise<readonly EldraFilterField[]> => {
+    if (!isCurrent) return Promise.resolve([]);
+    const read = (): Promise<EldraFilterField[]> => client.catalog.listFilterFields();
+    filterFields ??= (
+      options.shared === undefined ? read() : options.shared('filter-fields', read, locale?.())
+    )
+      .then((fields) => fields ?? [])
+      .catch((caught: unknown) => {
+        filterFields = null;
+        if (!isReadFailure(caught)) throw caught;
+        return [];
+      });
+    return filterFields;
   };
 
   /**
@@ -2721,18 +3010,24 @@ export function createGatewayStorefront(
         const slug = await scope.slug(signal);
         if (slug === null) return null;
         const { page, pageSize, sort, filters, categoryPath, facets: withFacets } = asked;
-        const gatewaySort = sort === undefined ? undefined : GATEWAY_SORT[sort];
+        // The two lists name the title by their own fields.
+        const byName = slug === false ? 'translations.title' : 'title';
+        const gatewaySort =
+          sort === undefined ? undefined : sort === 'name' ? byName : GATEWAY_SORT[sort];
         // The shopper's facets are the endpoint's own query parameters (contract 3.7.0, see
         // `CatalogFilterQuery`), so one request answers the filtered page, the filtered `total`
         // and — with `facets=true` — the counts the panel draws its groups from, over the whole
         // scope rather than the rows this read could reach.
         // The price filter and the facets' span are in the currency the read asks in (WS-1956).
         const shownIn = requested.value ?? currency;
+        const fields =
+          withFacets !== false || filters !== undefined ? await filterFieldsOnce() : [];
         const filterQuery = await catalogFilterQuery(
           filters,
           shownIn,
           categoriesOnce,
-          scope.collectionIdsFor
+          scope.collectionIdsFor,
+          new Set(fields.map(({ key }) => key))
         );
         if (categoryPath !== undefined && categoryPath !== '') {
           // **A category page's own scope**, resolved after the shopper's filters so the two can be
@@ -2770,7 +3065,7 @@ export function createGatewayStorefront(
         // filter such a gateway cannot honour, and the panel keeps that family flat instead (see
         // `parts/groups.ts`'s `rawValuesFor`). The only thing the category read is spent on is a
         // `category` *filter*'s slug→id lookup and a product's breadcrumb trail.
-        const facets = mapFacets(raw.facets, shownIn);
+        const facets = mapFacets(raw.facets, shownIn, fields);
         return {
           items: (raw.data ?? []).map(mapProductListItem),
           total: raw.meta.total,
@@ -2900,6 +3195,12 @@ export function createGatewayStorefront(
         },
         { method: 'catalog.category', runtime, locale }
       ),
+    categories: () =>
+      gatewayResult([], async () => placedCategories(await categoriesOnce()), {
+        method: 'catalog.categories',
+        runtime,
+        locale,
+      }),
     collectionProducts: (collection, opts) => {
       // `collection` is a source of this result as well as of its key, so a block that re-points the
       // grid at another collection re-reads under a key of its own — which is why the selector is
@@ -2953,9 +3254,39 @@ export function createGatewayStorefront(
         },
         { method: 'catalog.byHandles', runtime, locale, currency: requested, volatile: 'batch' }
       ),
-    volatileByIds: (ids) => volatileSnapshots(client, ids),
+    volatileByIds: (ids) => volatileSnapshots(client, ids, isCurrent),
     notifyBackInStock: (input) =>
       postToEndpoint(options.formsEndpoint, { kind: 'notifyBackInStock', ...input }),
+  };
+
+  const shops: StorefrontShops = {
+    list: () =>
+      gatewayResult(
+        [],
+        async (signal) => (isCurrent ? client.features.getLocations(undefined, { signal }) : []),
+        { method: 'shops.list', runtime, locale }
+      ),
+    stock: async (variantIds) => {
+      if (variantIds.length === 0) return [];
+      const raw = (await client.inventory.availability(
+        variantIds.map((variantId) => ({ variantId })),
+        undefined,
+        { includeAllLocations: true }
+      )) as unknown as { items?: RawShopStock[] | null } | null;
+      return (raw?.items ?? []).map((item) => ({
+        variantId: item.variantId,
+        available: item.available || item.allowBackorder,
+        places:
+          item.tracked === false
+            ? []
+            : (item.allLocations?.locations ?? []).map((place) => ({
+                ...(place.organizationLocationId ? { shopId: place.organizationLocationId } : {}),
+                name: place.name,
+                quantity: Math.max(place.availableQuantity, 0),
+                isDefault: place.isDefault === true,
+              })),
+      }));
+    },
   };
 
   const search: StorefrontSearch = {
@@ -2980,7 +3311,14 @@ export function createGatewayStorefront(
           )) as unknown as RawSearchResponse;
           // The search index carries neither prices nor images; `enrichedSearchResponse` reads
           // both from the catalogue before this result is published. See its own comment.
-          return await enrichedSearchResponse(client, mapSearchResponse(raw, query.value), signal);
+          const categories = raw.results?.some(({ kind }) => kind === 'CATEGORY')
+            ? await categoriesOnce().catch(() => null)
+            : null;
+          return await enrichedSearchResponse(
+            client,
+            mapSearchResponse(raw, query.value, categories),
+            signal
+          );
         },
         {
           method: 'search.run',
@@ -3086,6 +3424,7 @@ export function createGatewayStorefront(
     catalog,
     cart: following.cart,
     currency: following.currency,
+    shops,
     search,
     orders,
     forms,

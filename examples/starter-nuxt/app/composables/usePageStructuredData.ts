@@ -1,11 +1,13 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
-import { siteOrigin, type ResolvedSeo } from '@eldrajs/theme-core';
+import { siteOrigin, type EntryDoc, type ResolvedSeo } from '@eldrajs/theme-core';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import { SEEDED_PAGE_SLUGS } from '../seededPages';
 import { categoryHref } from '../utils/links';
+import type { SeoInputParts } from '../utils/seoInput';
 import { useMoney } from '../storefront/money';
 import { pageStructuredData, type PageLdKind } from '../storefront/structuredData';
+import { usePageArticleLd } from './usePageArticleLd';
 import { useStorefront } from './useStorefront';
 
 /** The listing's own first page: what a shopper sees before they scroll, and what Google reads. */
@@ -18,6 +20,9 @@ const SEARCH_ACTION_PATH = SEEDED_PAGE_SLUGS.includes('search') ? SEARCH_PATH : 
 
 export interface PageStructuredDataInput {
   catalog: Ref<{ kind: 'product' | 'collection' | 'category'; slug: string; path?: string } | null>;
+  /** The page and its blocks, for the article one may hold. */
+  page?: Ref<SeoInputParts['page']>;
+  blocks?: Ref<readonly EntryDoc[]>;
   isNotFound: Ref<boolean>;
   isHome: Ref<boolean>;
   /** `useEldraSeo`'s answer: the canonical, and `noindex`, which carries no markup. */
@@ -86,6 +91,18 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
     return input.isHome.value ? 'home' : 'page';
   });
 
+  const article = usePageArticleLd({
+    page: computed(() => input.page?.value),
+    blocks: input.blocks,
+    parts: () =>
+      origin === null || input.isNotFound.value
+        ? null
+        : {
+            url: input.seo.value.canonical ?? url(input.path.value),
+            publisher: { name: profile.name, url: url('/'), logo: profile.logoUrl },
+          },
+  });
+
   useStructuredData(
     () => {
       const trail =
@@ -100,7 +117,7 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
                 path: categoryHref(ancestor.path),
               }))
             : [];
-      return pageStructuredData({
+      const nodes = pageStructuredData({
         kind: pageKind.value,
         title: input.title.value,
         currentUrl: input.seo.value.canonical ?? url(input.path.value),
@@ -118,6 +135,7 @@ export function usePageStructuredData(input: PageStructuredDataInput): void {
         profile,
         searchPath: SEARCH_ACTION_PATH,
       });
+      return [...nodes, ...article.value];
     },
     { enabled: () => !input.seo.value.noindex }
   );

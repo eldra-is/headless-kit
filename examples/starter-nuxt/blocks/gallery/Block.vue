@@ -47,6 +47,7 @@ import { computed, ref } from 'vue';
 import { Carousel, Container, EditorPlaceholder, Lightbox, Section } from '@eldrajs/ui';
 import type { LightboxImage } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useI18n } from 'vue-i18n';
 import { useUiId } from '../../app/composables/useUiId';
@@ -99,10 +100,10 @@ const variant = computed(() => data.value.variant ?? 'grid');
 const isCarousel = computed(() => variant.value === 'carousel');
 const isMasonry = computed(() => variant.value === 'masonry');
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => isEditing.value && !hasHeading.value);
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const hasHead = computed(() => hasHeading.value || hasIntro.value || showHeadingHint.value);
 
@@ -202,7 +203,7 @@ function openLightbox(entry: GalleryEntry): void {
  *  `showCaptions` row: "Captions always show in the Lightbox"). */
 const lightboxImages = computed<LightboxImage[]>(() =>
   validItems.value.map((item) => {
-    const caption = (item.caption ?? '').trim();
+    const caption = authorText(item.caption);
     return {
       src: item.image.url,
       alt: item.image.altText ?? '',

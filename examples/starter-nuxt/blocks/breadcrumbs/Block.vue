@@ -40,6 +40,7 @@ import { computed, ref, watchEffect } from 'vue';
 import { Breadcrumb, Container, EditorPlaceholder } from '@eldrajs/ui';
 import type { BreadcrumbItem } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useI18n } from 'vue-i18n';
@@ -91,9 +92,9 @@ const fromProduct = computed(() => data.value.fromProduct !== false);
  * each is inert on the other's page and neither needs to know about the other.
  */
 const fromCategory = computed(() => data.value.fromCategory !== false);
-const homeLabel = computed(() => data.value.homeLabel || 'Home');
+const homeLabel = computed(() => authorText(data.value.homeLabel) || t('breadcrumbs.home'));
 const showCurrent = computed(() => data.value.showCurrent !== false);
-const currentTitle = computed(() => data.value.currentTitle?.trim() ?? '');
+const currentTitle = computed(() => authorText(data.value.currentTitle));
 const containerWidth = computed(() => data.value.container ?? 'wide');
 
 /**

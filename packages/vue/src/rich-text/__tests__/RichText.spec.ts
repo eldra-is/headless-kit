@@ -26,6 +26,44 @@ const defaultContent: RichTextDocument = {
   ],
 };
 
+describe('captions, credits and the name under a quote', () => {
+  const src = 'https://media.test/a';
+  const content = (attrs: Record<string, unknown>, attribution?: unknown): RichTextDocument => ({
+    type: 'doc',
+    content: [
+      { type: 'image', attrs: { src, alt: 'A boat', ...attrs } },
+      {
+        type: 'blockquote',
+        attrs: { attribution },
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'We sail.' }] }],
+      },
+    ],
+  });
+
+  it('prints them, escaped, with the class still on the picture', async () => {
+    const wrapper = mount(RichText, {
+      attachTo: document.body,
+      props: {
+        content: content({ caption: 'The <b>harbour</b>', credit: 'Photo: Anna' }, 'Anna'),
+        nodes: { image: { class: 'wide' } },
+      },
+    });
+    expect(wrapper.get('figcaption').text()).toMatch(/^The <b>harbour<\/b>\s+Photo: Anna$/);
+    expect(wrapper.get('figure > img').classes()).toContain('wide');
+    expect(wrapper.get('blockquote > cite').text()).toBe('Anna');
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    wrapper.unmount();
+  });
+
+  it('draws the picture alone without them', () => {
+    const wrapper = mount(RichText, {
+      props: { content: content({ caption: ' ', credit: null }) },
+    });
+    expect(wrapper.find('figure, figcaption, cite').exists()).toBe(false);
+    expect(wrapper.find('img').exists()).toBe(true);
+  });
+});
+
 const tableContent: RichTextDocument = {
   type: 'doc',
   content: [

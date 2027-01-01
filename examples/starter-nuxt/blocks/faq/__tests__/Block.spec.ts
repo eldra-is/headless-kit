@@ -5,8 +5,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ELDRA_KEY } from '@eldrajs/theme-vue';
 import { axe } from '../../../test/support/axe';
 import Block from '../Block.vue';
-import mock from '../mock.json';
+import inserted from '../mock.json';
+import preview from '../preview.json';
 import { mountOptions } from '../../../test/support/mountBlock';
+
+/** The block with the sample shop's texts, as its preview shows it. */
+const mock = { ...inserted, ...preview };
 
 /** FAQ has no media fields, so — like `stats` — there is no `preview.json` to merge on top of
  * `mock.json`: `mock.json` itself is the block's one full ("merged") content fixture; `bare` below

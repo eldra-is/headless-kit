@@ -154,13 +154,14 @@ export default defineNuxtConfig({
       // explicitly so the block-types generator's global ambient
       // `EldraBlockData`/`EldraBlockEntry`/`EldraMedia` (see
       // packages/vite-plugin-theme/src/blockTypes.ts) reach `nuxi typecheck`.
-      include: ['../.eldra/**/*.d.ts'],
+      // The blocks are outside Nuxt's `app/`, so they are named too; their specs run in Vitest.
+      include: ['../.eldra/**/*.d.ts', '../blocks/**/*.ts', '../blocks/**/*.vue'],
       // Storybook config/stories run outside the Nuxt build (no auto-imports,
       // a different Vite plugin set — see .storybook/main.ts) and import
       // `virtual:eldra/*` ids `nuxi typecheck` has no ambient types for.
       // Type-checked separately by tsconfig.storybook.json (`pnpm
       // typecheck:storybook`, chained from `pnpm typecheck`).
-      exclude: ['../.storybook/**', '../stories/**'],
+      exclude: ['../.storybook/**', '../stories/**', '../blocks/**/__tests__/**'],
     },
   },
 });

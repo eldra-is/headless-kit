@@ -5,6 +5,9 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **Captions, credits and the name under a quote (WS-2672)** in `buildRichTextTree`: an image's `caption` and `credit`, a quote's `attribution`. They are no text of the document, so the editor's positions pass them (`data-eldra-aside`), and the canvas does not let them be typed into.
+- **Page lists that leave out, need a picture or follow the merchant (WS-2672).** A `PublishedPagesQuery` takes `whereNot`, `withPicture` and `orderBy`, a number field of the block, lowest first. A query without them lists as before.
+- **`buildNewsArticleLd` (WS-2672)** writes an article as search engines read one (`NewsArticle`, or `BlogPosting` or `Article`): headline, summary, pictures, dates, authors, section and publisher. The node kind is `article`, which a theme can switch off or edit like the others.
 - `selectPublishedPages(entries, query, context)` (WS-2665): the site's pages that hold a block, newest first by the block's own date, with that block's fields. Pages only some visitors may see are never in it. Types `PublishedPage`, `PublishedPagesAnswer` and `PublishedPagesQuery`.
 - `EldraClientError.errorId` is set on an ordinary read's 403 too, so a caller can tell `FEATURE_DISABLED` from another refusal (WS-2665).
 - A route template's page is no longer blank when its entry has an empty optional field (WS-2597). The public read leaves such a field out, and `createTemplateLayoutRenderModel` refused the whole layout for one binding or `{{ variable }}` it could not find. Now the block's field is left unset, and a variable with no value writes nothing. A select in a `{{ variable }}` writes its label, a number its digits.

@@ -11,8 +11,13 @@
  * (`parsePriceRange`/`rangeFromSlider`) and the panel-selection bridge (`applyPanelSelection`) are
  * provable without mounting anything.
  */
-import { IN_STOCK, OUT_OF_STOCK } from '../../../app/storefront/facets';
-import type { CatalogFacetTerm, CatalogFacets } from '../../../app/storefront/types';
+import { IN_STOCK, OUT_OF_STOCK, RANGE_SOURCE_PREFIX } from '../../../app/storefront/facets';
+import { authorText } from '../../../app/utils/authorText';
+import type {
+  CatalogFacetRange,
+  CatalogFacetTerm,
+  CatalogFacets,
+} from '../../../app/storefront/types';
 import type {
   FilterFacet,
   FilterFacetLayout,
@@ -35,6 +40,9 @@ export type OptionFilterSource = `option:${string}`;
  */
 export type ToggleFilterSource = `toggle:${string}`;
 
+/** One of the store's number fields (`facets.ranges[]`), by its key: two bounds, held as one value. */
+export type RangeFilterSource = `range:${string}`;
+
 /**
  * **What a rendered facet filters on.** `options` is deliberately not here: it is a *field* value
  * that stands for "one facet per option key the store has" (`FilterFieldSource`), and the block
@@ -46,7 +54,8 @@ export type FilterSource =
   | 'price'
   | 'availability'
   | OptionFilterSource
-  | ToggleFilterSource;
+  | ToggleFilterSource
+  | RangeFilterSource;
 
 /**
  * What an author may put in `filters[].source` — every rendered source, plus `options`.
@@ -78,6 +87,18 @@ export function toggleKeyOf(source: string): string | null {
   if (!source.startsWith(TOGGLE_SOURCE)) return null;
   const key = source.slice(TOGGLE_SOURCE.length);
   return key === '' ? null : key;
+}
+
+/** The number field a source names, or `null` for a source that is not one. */
+export function rangeKeyOf(source: string): string | null {
+  if (!source.startsWith(RANGE_SOURCE_PREFIX)) return null;
+  const key = source.slice(RANGE_SOURCE_PREFIX.length);
+  return key === '' ? null : key;
+}
+
+/** `range:<key>` for one of the store's number fields. */
+export function rangeSourceFor(key: string): RangeFilterSource {
+  return `range:${key}`;
 }
 
 /** `option:<key>` for one of the store's own option keys. */
@@ -173,7 +194,7 @@ export function usableOptionKey(key: string | null): string | null {
 export function isFilterSource(value: unknown): value is FilterSource {
   if (typeof value !== 'string') return false;
   if ((FIXED_FILTER_SOURCES as readonly string[]).includes(value)) return true;
-  return optionKeyOf(value) !== null || toggleKeyOf(value) !== null;
+  return optionKeyOf(value) !== null || toggleKeyOf(value) !== null || rangeKeyOf(value) !== null;
 }
 
 /** Whether a `filters[].source` is one this block understands — `isFilterSource`, plus `options`. */
@@ -189,7 +210,7 @@ export function isFilterFieldSource(value: unknown): value is FilterFieldSource 
 export function queryKeyFor(source: FilterSource): string {
   const toggleKey = toggleKeyOf(source);
   if (toggleKey !== null) return toggleQueryKey(toggleKey);
-  return optionKeyOf(source) ?? source;
+  return optionKeyOf(source) ?? rangeKeyOf(source) ?? source;
 }
 
 /** The two `availability` values, as this theme's own strings name them. */
@@ -493,6 +514,36 @@ export function facetTypeFor(
   return 'list';
 }
 
+/** Whole numbers step by one; a field with decimals, or a span too short for ten steps, by less. */
+function rangeStep({ min, max }: CatalogFacetRange): number {
+  const decimals = Math.max(
+    ...[min, max].map((bound) => String(bound).split('.')[1]?.length ?? 0),
+    max - min < MIN_PRICE_STOPS ? 1 : 0
+  );
+  return Number((10 ** -decimals).toFixed(decimals));
+}
+
+/** `"<min>..<max>"` as the pair a range shows over its bounds, or `null` when it holds no bound. */
+export function parseBounds(
+  value: string | undefined,
+  { min, max }: Pick<CatalogFacetRange, 'min' | 'max'>
+): [number, number] | null {
+  const [from = '', to = ''] = (value ?? '').split('..');
+  const bound = (raw: string, otherwise: number): number =>
+    raw.trim() !== '' && Number.isFinite(Number(raw)) ? Number(raw) : otherwise;
+  const pair: [number, number] = [bound(from, min), bound(to, max)];
+  return pair[0] <= min && pair[1] >= max ? null : pair;
+}
+
+/** The pair a range reports, as the URL and the request spell it: an untouched end stays empty. */
+export function formatBounds(
+  [from, to]: readonly [number, number],
+  { min, max }: Pick<CatalogFacetRange, 'min' | 'max'>
+): string | null {
+  const value = `${from <= min ? '' : from}..${to >= max ? '' : to}`;
+  return value === '..' ? null : value;
+}
+
 /** Everything `buildFilterFacets` needs besides the rows themselves. */
 export interface FacetBuildOptions {
   facets: CatalogFacets | undefined;
@@ -538,7 +589,7 @@ export function buildFilterFacets(
     const { source } = row;
     if (options.unfilterable.has(source) || seen.has(source)) continue;
     seen.add(source);
-    const label = (row.label ?? '').trim() || options.labelFor(source);
+    const label = authorText(row.label) || options.labelFor(source);
     const collapsed = row.collapsed === true;
 
     if (source === 'price') {
@@ -555,6 +606,23 @@ export function buildFilterFacets(
         currency: options.price.currency,
         slider: options.price.slider,
         ...(options.price.histogram ? { histogram: options.price.histogram } : {}),
+      });
+      continue;
+    }
+
+    const rangeKey = rangeKeyOf(source);
+    if (rangeKey !== null) {
+      const range = options.facets?.ranges?.find(({ key }) => key === rangeKey);
+      if (range === undefined) continue;
+      out.push({
+        id: queryKeyFor(source),
+        label: range.unit ? `${label} (${range.unit})` : label,
+        type: 'range',
+        collapsed,
+        min: range.min,
+        max: range.max,
+        step: rangeStep(range),
+        slider: options.price.slider,
       });
       continue;
     }
@@ -610,12 +678,20 @@ export function facetSourceMap(rows: readonly FacetBuildRow[]): ReadonlyMap<stri
 export function panelSelectionFor(
   selection: FilterSelection,
   priceRange: { min: string; max: string },
-  priceSpan: { min: number; max: number }
+  priceSpan: { min: number; max: number },
+  ranges: readonly CatalogFacetRange[] = []
 ): UiFilterSelection {
   const out: UiFilterSelection = {};
   for (const [source, values] of Object.entries(selection)) {
     if (!values || values.length === 0) continue;
     if (toggleKeyOf(source) !== null) continue; // folded into `availability` below
+    const rangeKey = rangeKeyOf(source);
+    if (rangeKey !== null) {
+      const range = ranges.find(({ key }) => key === rangeKey);
+      const pair = range === undefined ? null : parseBounds(values[0], range);
+      if (pair !== null) out[rangeKey] = pair;
+      continue;
+    }
     out[queryKeyFor(source as FilterSource)] = values;
   }
   const toggleKeys = Object.keys(selection)
@@ -623,7 +699,7 @@ export function panelSelectionFor(
     .map((source) => toggleKeyOf(source))
     .filter((key): key is string => key !== null);
   if (toggleKeys.length > 0) {
-    out.availability = [...(out.availability ?? []), ...toggleKeys];
+    out.availability = [...(selection.availability ?? []), ...toggleKeys];
   }
   if (priceRange.min !== '' || priceRange.max !== '') {
     out.price = sliderValueFor(priceRange, priceSpan);
@@ -650,6 +726,7 @@ export function applyPanelSelection(
   context: {
     sources: ReadonlyMap<string, FilterSource>;
     toggleKeys: ReadonlySet<string>;
+    ranges?: readonly CatalogFacetRange[];
     priceSpan: PriceSpan;
     appliedPrice: PriceRange;
   }
@@ -659,15 +736,25 @@ export function applyPanelSelection(
     if (facetId === 'price') continue;
     const values = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
     if (facetId === 'availability') {
-      const avail = values.filter((value) => value === IN_STOCK || value === OUT_OF_STOCK);
+      const avail = values.filter(
+        (value): value is typeof IN_STOCK | typeof OUT_OF_STOCK =>
+          value === IN_STOCK || value === OUT_OF_STOCK
+      );
       if (avail.length > 0) selection.availability = avail;
       for (const value of values) {
-        if (avail.includes(value)) continue;
+        if (value === IN_STOCK || value === OUT_OF_STOCK) continue;
         if (context.toggleKeys.has(value)) selection[toggleSourceFor(value)] = ['1'];
       }
       continue;
     }
     const source = context.sources.get(facetId);
+    const range = context.ranges?.find(({ key }) => key === facetId);
+    if (source !== undefined && range !== undefined && rangeKeyOf(source) !== null) {
+      const [from, to] = raw as [number, number];
+      const bounds = formatBounds([from, to], range);
+      if (bounds !== null) selection[source] = [bounds];
+      continue;
+    }
     if (source !== undefined && values.length > 0) selection[source] = values;
   }
   const priceVal = next.price;

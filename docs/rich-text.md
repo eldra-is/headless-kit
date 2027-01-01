@@ -55,6 +55,12 @@ Nodes: `paragraph`, `heading` (`level` 1–6, else `h2`), `blockquote`, `bulletL
 `table` (leading all-header rows go to `<thead>`), `tableRow`, `tableHeader`, `tableCell`, `image`
 (`src`, `alt`, `title`, `assetId` → `data-asset-id`, lazy), `embed`.
 
+An image with a `caption` or a `credit` is drawn in a `figure`, both in its `figcaption` and the credit
+in a `small`; without one it is the plain `img` it always was, and a class you give the image stays on
+the `img`. A `blockquote` with an `attribution` ends in a `cite` with the name. Each is one line of
+plain text, at most 300 characters, and is escaped; an empty one draws nothing. An override of your own
+reads them from the node's `attrs` with `asideText`.
+
 Marks: `bold`, `italic`, `strike`, `underline`, `code`, `highlight`, `textStyle` (`color`),
 `link` (`href`, `target`, `rel`; external links get `noopener noreferrer` unless `rel` is set).
 

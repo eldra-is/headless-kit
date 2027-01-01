@@ -43,6 +43,7 @@ import { Container, EditorPlaceholder, Link, Section, Tab, TabPanel, Tabs } from
 import type { SectionBackground } from '@eldrajs/ui';
 import { DEFAULT_IMAGE_FRAMING, EldraRichText, type ImageFraming } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useRichTextScrollRegions } from '../../app/composables/useRichTextScrollRegions';
 import { useI18n } from 'vue-i18n';
@@ -68,13 +69,13 @@ const { t } = useI18n();
 const uiId = useUiId();
 const headingId = `tabs-heading-${uiId}`;
 
-const heading = computed(() => (data.value.heading ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
 const hasHeading = computed(() => heading.value !== '');
 const showHeadingHint = computed(() => editing.value && !hasHeading.value);
 const headingClass =
   'font-heading text-[1.625rem] leading-[1.15] font-bold tracking-[-0.015em] @tablet:text-h2';
 
-const intro = computed(() => (data.value.intro ?? '').trim());
+const intro = computed(() => authorText(data.value.intro));
 const hasIntro = computed(() => intro.value !== '');
 const showIntroHint = computed(() => editing.value && !hasIntro.value);
 

@@ -81,6 +81,7 @@ import {
 import { liveListAttributes } from '@eldrajs/sdk/live';
 import { useEldraLink, useEldraListingArrival } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useRevalidating } from '../../app/composables/useRevalidating';
@@ -93,13 +94,14 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import { productCardLook, useProductCardCurrencies } from '../../app/storefront/productCardLook';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import {
   collectionSelector,
   selectorNeedsPublish,
   selectorSlug,
 } from '../../app/storefront/collectionSelector';
 import type { CatalogFacets, StorefrontCollectionSelector } from '../../app/storefront/types';
-import { canonicalAvailabilityValues } from '../../app/storefront/facets';
+import { canonicalAvailabilityValues, cleanBounds } from '../../app/storefront/facets';
 import { CATALOGUE_PATH } from '../../app/storefront/categories';
 import { categoryHref, safeHref } from '../../app/utils/links';
 import {
@@ -115,6 +117,8 @@ import {
   optionKeyOf,
   optionSourceFor,
   panelSelectionFor,
+  rangeKeyOf,
+  rangeSourceFor,
   parsePriceRange,
   usableOptionKey,
   priceSpanOf,
@@ -404,25 +408,40 @@ function readableOptionKeys(selected: FilterSelection): string[] {
   return keys;
 }
 
+/** The store's number fields a URL may be read through: as the option keys, those the facets name and
+ *  any the shopper has set already. */
+function readableRangeKeys(selected: FilterSelection): string[] {
+  if (!wantsEveryOption.value) return [];
+  return [
+    ...new Set([
+      ...(facets.value?.ranges ?? []).map(({ key }) => key),
+      ...Object.keys(selected).flatMap((source) => rangeKeyOf(source) ?? []),
+    ]),
+  ];
+}
+
 /** Every filter source a query key is read into, price excluded (it has its own two bounds). Every
  *  toggle key the store currently answers (`facets.toggles[]`) is managed the same way an option
  *  key is — there is no author-facing row for one, so there is no "explicit" half to this list. */
 function managedSources(
   optionKeys: readonly string[],
-  toggleKeys: readonly string[]
+  toggleKeys: readonly string[],
+  rangeKeys: readonly string[] = []
 ): FilterSource[] {
   const out: FilterSource[] = FIXED_FILTER_SOURCES.filter((source) => source !== 'price');
   for (const key of optionKeys) out.push(optionSourceFor(key));
   for (const key of toggleKeys) out.push(toggleSourceFor(key));
+  for (const key of rangeKeys) out.push(rangeSourceFor(key));
   return out;
 }
 
 function filterSelectionFromRoute(
   optionKeys: readonly string[],
-  toggleKeys: readonly string[]
+  toggleKeys: readonly string[],
+  rangeKeys: readonly string[] = []
 ): FilterSelection {
   const out: FilterSelection = {};
-  for (const source of managedSources(optionKeys, toggleKeys)) {
+  for (const source of managedSources(optionKeys, toggleKeys, rangeKeys)) {
     const values = route.filters[queryKeyFor(source)];
     if (values === undefined || values.length === 0) continue;
     // `availability` is the one source with a vocabulary of its own rather than the store's, so a
@@ -438,7 +457,9 @@ function filterSelectionFromRoute(
         ? canonicalAvailabilityValues(values)
         : toggleKeyOf(source) !== null
           ? ['1']
-          : [...values];
+          : rangeKeyOf(source) !== null
+            ? [cleanBounds(values[0]) ?? ''].filter((bounds) => bounds !== '')
+            : [...values];
     if (next.length > 0) out[source] = next;
   }
   return out;
@@ -492,7 +513,7 @@ const configuredSortOptions = computed<SelectOption[]>(() => {
     })
     .map((row) => ({
       value: row.option,
-      label: (row.label ?? '').trim() || SORT_LABEL[row.option]!,
+      label: authorText(row.label) || SORT_LABEL[row.option]!,
     }));
 });
 /**
@@ -674,6 +695,7 @@ const items = computed(() => products.data.value?.items ?? []);
  */
 const liveListMark = computed(() => liveListAttributes(products.data.value?.liveList));
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 /**
  * The currency the price filter is in: the shopper's, which the list is read in and its price facet
@@ -924,6 +946,7 @@ const cards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
     revalidating: showCardRefresh.value,
   })
 );
@@ -966,7 +989,7 @@ function defaultFacetLabel(source: FilterSource, names: ReadonlyMap<string, stri
   const key = optionKeyOf(source);
   if (key === 'size') return t('grid.legendSize');
   if (key === 'colour') return t('grid.legendColour');
-  return names.get(key ?? '') ?? key ?? source;
+  return names.get(key ?? rangeKeyOf(source) ?? '') ?? key ?? source;
 }
 
 /** The combined `availability` facet's own values' names: the facets carry counts, never labels —
@@ -1066,7 +1089,11 @@ function facetViewFor(
 ) {
   /** Each option key's own display name, as the storefront's facets report it. */
   const optionNames = computed(
-    () => new Map((facetsOf()?.options ?? []).map((option) => [option.key, option.name] as const))
+    () =>
+      new Map([
+        ...(facetsOf()?.options ?? []).map((option) => [option.key, option.name] as const),
+        ...(facetsOf()?.ranges ?? []).map((range) => [range.key, range.label] as const),
+      ])
   );
 
   const priceSpan = computed<PriceSpan>(() =>
@@ -1112,6 +1139,9 @@ function facetViewFor(
           continue;
         }
         out.push({ ...row, label: undefined, source: optionSourceFor(key) });
+      }
+      for (const { key } of facetsOf()?.ranges ?? []) {
+        out.push({ ...row, label: undefined, source: rangeSourceFor(key) });
       }
     }
     return out;
@@ -1169,7 +1199,12 @@ const { priceSpan, filterFacets, sourceMap, toggleKeySet } = facetViewFor(
 /** The sidebar panel's own live (applied) selection, keyed by facet id. One-way: the panel is
  *  controlled from this, and every change it reports comes back through `onPanelChange`. */
 const panelSelection = computed<UiFilterSelection>(() =>
-  panelSelectionFor(selection.value, { min: priceMin.value, max: priceMax.value }, priceSpan.value)
+  panelSelectionFor(
+    selection.value,
+    { min: priceMin.value, max: priceMax.value },
+    priceSpan.value,
+    facets.value?.ranges
+  )
 );
 
 /** The drawer panel's own pending copy of the same view. */
@@ -1177,7 +1212,8 @@ const pendingPanelSelection = computed<UiFilterSelection>(() =>
   panelSelectionFor(
     pendingSelection.value,
     { min: pendingMin.value, max: pendingMax.value },
-    drawerView.priceSpan.value
+    drawerView.priceSpan.value,
+    drawerFacets.value?.ranges
   )
 );
 
@@ -1189,7 +1225,8 @@ const pendingPanelSelection = computed<UiFilterSelection>(() =>
 const activeCount = computed(
   () =>
     appliedFilters(filterFacets.value, panelSelection.value).length +
-    (priceMin.value !== '' || priceMax.value !== '' ? 1 : 0)
+    (priceMin.value !== '' || priceMax.value !== '' ? 1 : 0) +
+    (facets.value?.ranges ?? []).filter(({ key }) => panelSelection.value[key] !== undefined).length
 );
 
 /**
@@ -1198,9 +1235,9 @@ const activeCount = computed(
  * value labels, not the chip labels — the sentence reads as prose, not as a list of facet titles.
  * `appliedFilters` already excludes the price range, same as this sentence always has.
  */
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim() || t('grid.noResultsTitle'));
+const emptyTitle = computed(() => authorText(data.value.emptyTitle) || t('grid.noResultsTitle'));
 const emptyText = computed(() => {
-  const own = (data.value.emptyText ?? '').trim();
+  const own = authorText(data.value.emptyText);
   const labels = appliedFilters(filterFacets.value, panelSelection.value).map(
     (filter) => filter.label
   );
@@ -1243,9 +1280,11 @@ function adoptRouteState(): void {
   // this up) — and `flushFilterDebounce()` below must not fire for that round-trip, or it undoes
   // the arm that very same change just made for a reason this function had nothing to do with.
   let changed = false;
-  const next = filterSelectionFromRoute(readableOptionKeys(selection.value), [
-    ...toggleKeySet.value,
-  ]);
+  const next = filterSelectionFromRoute(
+    readableOptionKeys(selection.value),
+    [...toggleKeySet.value],
+    readableRangeKeys(selection.value)
+  );
   if (!sameSelection(next, selection.value)) {
     selection.value = next;
     changed = true;
@@ -1342,9 +1381,11 @@ function publishState(): void {
     if (key !== null && usableOptionKey(key) === null) return;
     sources.add(source);
   };
-  for (const source of managedSources(readableOptionKeys(selection.value), [
-    ...toggleKeySet.value,
-  ])) {
+  for (const source of managedSources(
+    readableOptionKeys(selection.value),
+    [...toggleKeySet.value],
+    readableRangeKeys(selection.value)
+  )) {
     add(source);
   }
   for (const option of facets.value?.options ?? []) add(optionSourceFor(option.key));
@@ -1422,6 +1463,7 @@ function onPanelChange(next: UiFilterSelection): void {
   const applied = applyPanelSelection(next, {
     sources: sourceMap.value,
     toggleKeys: toggleKeySet.value,
+    ranges: facets.value?.ranges,
     priceSpan: priceSpan.value,
     appliedPrice: { min: priceMin.value, max: priceMax.value },
   });
@@ -1564,7 +1606,7 @@ function selectedIn(facetId: string): string[] {
 
 /** The digit beside a chip: checked values, or 1 for a price range away from its limits. */
 function barCount(facet: FilterFacet): number {
-  if (facet.type === 'range') return priceMin.value !== '' || priceMax.value !== '' ? 1 : 0;
+  if (facet.type === 'range') return panelSelection.value[facet.id] === undefined ? 0 : 1;
   return selectedIn(facet.id).length;
 }
 
@@ -1738,6 +1780,7 @@ function onPendingPanelChange(next: UiFilterSelection): void {
   const applied = applyPanelSelection(next, {
     sources: drawerView.sourceMap.value,
     toggleKeys: drawerView.toggleKeySet.value,
+    ranges: drawerFacets.value?.ranges,
     priceSpan: drawerView.priceSpan.value,
     appliedPrice: { min: pendingMin.value, max: pendingMax.value },
   });

@@ -570,6 +570,10 @@ export const enUS = {
     `This is too short (at least ${min} ${min === 1 ? 'character' : 'characters'}).`,
   formTooLong: (max: number) =>
     `This is too long (at most ${max} ${max === 1 ? 'character' : 'characters'}).`,
+  /** A `date` field's answer before the earliest day it takes; `date` is that day, written out. */
+  formDateTooEarly: (date: string) => `Choose ${date} or a later day.`,
+  /** A `date` field's answer before the day in another field, by that field's label. */
+  formDateBefore: (field: string) => `Choose the same day as in “${field}”, or a later one.`,
   /** A refusal the platform sent no message for. */
   formRefused: 'Check your answers and try again.',
   formRateLimited: 'Too many attempts. Wait a minute and try again.',

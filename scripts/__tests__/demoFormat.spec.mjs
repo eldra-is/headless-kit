@@ -66,6 +66,37 @@ describe('catalogErrors', () => {
     expect(errorsOf((c) => (c.products[0].variants[0].compareAtPrices = higher))).toBe('');
   });
 
+  it('accepts pictures alone, for the pages of a site that sells nothing', () => {
+    const none = { brands: [], categories: [], products: [], collections: [] };
+    expect(errorsOf((c) => Object.assign(c, none))).toBe('');
+  });
+
+  describe('a formatted description', () => {
+    const doc = (...content) => ({ type: 'doc', content });
+    const words = { type: 'text', text: 'Hand', marks: [{ type: 'bold' }] };
+    const cell = { type: 'tableCell', content: [{ type: 'paragraph', content: [words] }] };
+    const table = { type: 'table', content: [{ type: 'tableRow', content: [cell] }] };
+    const withDoc = (en, is = doc(table)) =>
+      errorsOf((c) => (c.products[0].descriptionDoc = { 'en-US': en, 'is-IS': is }));
+
+    it('may be there, in every language', () => {
+      expect(withDoc(doc(table, { type: 'paragraph' }))).toBe('');
+      expect(errorsOf((c) => (c.products[0].descriptionDoc = { 'en-US': doc(table) }))).toMatch(
+        /needs a document in/
+      );
+    });
+
+    it.each([
+      ['a picture', doc({ type: 'image' }), /has a image/],
+      ['a link', doc({ type: 'text', text: 'a', marks: [{ type: 'link' }] }), /mark link/],
+      ['nothing', doc(), /not a document/],
+      ['plain text', 'Hand', /not a document/],
+      ['64 KB', doc({ type: 'text', text: 'x'.repeat(65536) }), /64 KB/],
+    ])('refuses %s', (_name, value, message) => {
+      expect(withDoc(value)).toMatch(message);
+    });
+  });
+
   it.each([
     ['another format', (c) => (c.formatVersion = 2), /formatVersion/],
     ['a missing currency', (c) => c.currencies.pop(), /currencies/],
@@ -123,7 +154,14 @@ describe('seedErrors', () => {
   it('accepts links to the demo itself and photos of the catalogue', () => {
     const data = {
       image: { assetId: 'demo-photo:mug' },
-      hrefs: ['/', '/about', '/products/demo-mug', '/categories/demo-cups', 'https://eldra.is'],
+      hrefs: [
+        '/',
+        '/about',
+        '/about#team',
+        '/products/demo-mug',
+        '/categories/demo-cups',
+        'https://eldra.is',
+      ],
       sourceCollection: { _type: 'collection', slug: 'demo-all' },
     };
     expect(seedErrors(seeds(data), catalog())).toEqual([]);

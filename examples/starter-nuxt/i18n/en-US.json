@@ -232,6 +232,11 @@
     "invalidEmail": "Enter a full email address, like name{'@'}example.com",
     "invalidNumber": "Enter a number, like 12 or 3.5",
     "invalidUrl": "Enter a full web address, like https://example.com",
+    "invalidDate": "Enter a date, like {date}",
+    "dateTooEarly": "Choose {date} or a later day.",
+    "dateBefore": "Choose the same day as in “{field}” or a later one.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooLarge": "Enter {max} or less.",
     "tooShort": "Use at least {min} characters.",
     "tooLong": "Use at most {max} characters.",
     "invalidFormat": "Check the format of this answer.",
@@ -478,7 +483,8 @@
     "popularSearches": "Popular searches",
     "customersLove": "Customers love these",
     "popularHintLabel": "Add popular searches",
-    "popularHintHelp": "Shown under the field and on the no-results page."
+    "popularHintHelp": "Shown under the field and on the no-results page.",
+    "categories": "Categories"
   },
   "cart": {
     "title": "Your cart",
@@ -501,7 +507,7 @@
     "added": "Added to cart",
     "awayFromFree": "You're {amount} away from free shipping",
     "freeUnlocked": "Free shipping unlocked",
-    "discountCode": "Discount code",
+    "discountCode": "Discount code or gift card",
     "discountPlaceholder": "Enter code",
     "apply": "Apply",
     "applied": "Applied:",
@@ -530,7 +536,21 @@
     "leftOutUnavailable": "No longer for sale: {items}.",
     "leftOutStock": "Not enough in stock: {items}.",
     "leftOutCurrency": "Not sold in this cart's currency: {items}.",
-    "leftOutOther": "Could not be added: {items}."
+    "leftOutOther": "Could not be added: {items}.",
+    "removeGiftCard": "Remove gift card ending in {last4}",
+    "giftCard": "Gift card ending in {last4}",
+    "amountDue": "Left to pay",
+    "codeChangesNothing": "{code} changes nothing on this order.",
+    "codeErrors": {
+      "giftCardExhausted": "This gift card has no balance left.",
+      "giftCardAlreadyApplied": "This gift card is already in your cart. Its balance has been updated.",
+      "giftCardUnavailable": "We couldn't check the gift card just now. Try again in a moment.",
+      "discountExhausted": "This discount code has been used up.",
+      "discountAlreadyApplied": "This discount code is already in your cart.",
+      "discountNotCombinable": "This code can't be combined with {code}. Remove {code} first to use it.",
+      "discountCodesLimitReached": "You can use up to {limit} discount codes on one order.",
+      "discountTooManyAttempts": "Too many attempts. Wait a few minutes and try again."
+    }
   },
   "wishlist": {
     "saved": "Saved to wishlist",

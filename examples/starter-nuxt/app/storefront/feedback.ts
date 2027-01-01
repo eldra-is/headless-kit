@@ -71,6 +71,7 @@ const MESSAGE_BY_ERROR_ID: Record<string, MessageKey> = {
   CART_INVALID_PRODUCT: 'storefront.unavailable',
   CART_INVALID_PRODUCT_ID: 'storefront.unavailable',
   CART_INVALID_VARIANT_ID: 'storefront.unavailable',
+  CART_ITEM_UNAVAILABLE: 'storefront.unavailable',
   // The cart, or the line in it, is not there any more: the shopper's page is describing a cart the
   // store has moved on from, and reloading is the one thing that fixes it.
   CART_NOT_FOUND: 'storefront.cartOutOfDate',
@@ -122,4 +123,18 @@ export function failureMessageKey(failure: StorefrontFailure | null): MessageKey
  */
 export function isOutOfStock(failure: StorefrontFailure | null): boolean {
   return failure !== null && failureMessageKey(failure) === 'storefront.outOfStock';
+}
+
+/** Was this refusal about the product or its variant not being there any more. */
+export function isNoLongerSold(failure: StorefrontFailure | null): boolean {
+  return failure !== null && failureMessageKey(failure) === 'storefront.unavailable';
+}
+
+/** An address the platform does not know, which its own refusals (`CART_…`) never are. */
+export function isMissingRoute(caught: unknown): boolean {
+  return (
+    caught instanceof EldraHttpError &&
+    (caught.status === 404 || caught.status === 405) &&
+    !(caught.errorId ?? '').startsWith('CART_')
+  );
 }

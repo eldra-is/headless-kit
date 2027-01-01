@@ -1,4 +1,9 @@
-import type { EldraFormDefinition, EldraFormFieldType, EldraFormsClient } from '@eldrajs/sdk';
+import type {
+  EldraFormDefinition,
+  EldraFormField,
+  EldraFormFieldType,
+  EldraFormsClient,
+} from '@eldrajs/sdk';
 import type { UiMessages } from '../../messages/en-US';
 import type { FormLayoutHeadingLevel } from '../form-layout/types';
 
@@ -14,8 +19,10 @@ export interface SiteFormField {
   required: boolean;
   label: string;
   placeholder?: string;
+  helpText?: string;
   options?: Array<{ value: string; label: string }>;
-  validation?: { minLength?: number; maxLength?: number; pattern?: string };
+  validation?: EldraFormField['validation'];
+  prefill?: EldraFormField['prefill'];
 }
 
 /** A form definition with every per-locale text resolved for one locale. */
@@ -77,6 +84,7 @@ export type SiteFormPart =
   | 'label'
   | 'requiredMark'
   | 'optionalText'
+  | 'help'
   | 'error'
   | 'control'
   | 'checkbox'
@@ -98,6 +106,8 @@ export interface SiteFormProps {
   locale: string;
   /** Sent with the submission as the page it came from. Defaults to `location.pathname`. */
   pagePath?: string;
+  /** The title of the page the form is on, for a field the merchant fills in from it. */
+  pageTitle?: string;
   /** `single` (default), `two`, or `inline` for a one-field sign-up (else it falls back to `single`). */
   layout?: SiteFormLayout;
   /** A visible heading; without one the form is named by the definition's `name`. */

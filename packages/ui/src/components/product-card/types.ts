@@ -31,6 +31,8 @@ export interface ProductCardProduct {
   /** Shown when `showVendor` is on: above the title, or after the price with
    * `vendorPlacement: 'below'`. */
   vendor?: string;
+  /** Short facts, ready to print ("180 g", "Oak"), drawn as a quiet list after the price. */
+  facts?: readonly string[];
   /** `null`/omitted renders `Image`'s own live "No image" placeholder at the same ratio. */
   featuredImage?: ImageMedia | null;
   /** `Price`'s own inputs, in minor units. Sale styling and the sale badge's percentage both
@@ -79,6 +81,8 @@ export type ProductCardPart =
   | 'soldOutBadge'
   | 'body'
   | 'vendor'
+  | 'facts'
+  | 'fact'
   | 'title'
   | 'link'
   | 'price'

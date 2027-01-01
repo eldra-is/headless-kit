@@ -69,7 +69,11 @@ const isVersionList = (value) =>
 function isDemo(demo) {
   return (
     Object.keys(demo).sort().join() === 'pages,products' &&
-    Object.values(demo).every((count) => Number.isInteger(count) && count > 0)
+    Object.values(demo).every(Number.isInteger) &&
+    // No products in a site that sells none; no pages when the theme's own are all a site starts with.
+    demo.products >= 0 &&
+    demo.pages >= 0 &&
+    demo.products + demo.pages > 0
   );
 }
 

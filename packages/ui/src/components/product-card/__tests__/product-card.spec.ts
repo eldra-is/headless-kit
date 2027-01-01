@@ -382,6 +382,18 @@ describe('ProductCard — vendor, rating and swatch toggles', () => {
     wrapper.unmount();
   });
 
+  it('lists the facts it is given, and no list for none', async () => {
+    const wrapper = mountWith(ProductCard, {
+      props: { product: { ...PRODUCT, facts: ['180 g', ' ', 'Merino wool'] } },
+    });
+    const facts = wrapper.get('ul[data-part="facts"]').findAll('li');
+    expect(facts.map((fact) => fact.text())).toEqual(['180 g', 'Merino wool']);
+    expect(await axe(wrapper.element)).toHaveNoViolations();
+    await wrapper.setProps({ product: PRODUCT });
+    expect(wrapper.find('[data-part="facts"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it('shows the vendor when showVendor is true', () => {
     const wrapper = mountWith(ProductCard, { props: { product: PRODUCT, showVendor: true } });
     expect(wrapper.get('[data-part="vendor"]').text()).toBe('Kiln Street Studio');

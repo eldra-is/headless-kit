@@ -24,6 +24,7 @@ import type {
   UiMessages,
 } from '@eldrajs/ui';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useWishlist } from '../../app/composables/useWishlist';
@@ -32,6 +33,7 @@ import EldraIcon from '../../app/components/EldraIcon.vue';
 import LocalePicker from './parts/LocalePicker.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { categoryHref, isInternalHref, safeHref, SEARCH_PATH } from '../../app/utils/links';
+import { categoryItems } from '../../app/storefront/searchCategories';
 import { useMoney } from '../../app/storefront/money';
 import type { StorefrontSearchResponse } from '../../app/storefront/types';
 import MenuLink from './parts/MenuLink.vue';
@@ -416,7 +418,7 @@ interface InfoEntry {
 }
 const infoItems = computed(() =>
   (data.value.infoItems ?? []).flatMap((item) => {
-    if ((item.text ?? '').trim() === '') return [];
+    if (authorText(item.text) === '') return [];
     const href = safeHref(item.href) ?? undefined;
     const entry: InfoEntry & { end: boolean } = {
       text: item.text,
@@ -512,7 +514,8 @@ function toSearchResults(response: StorefrontSearchResponse | null): SearchResul
     title: page.title,
     href: activeLocale.path(page.href),
   }));
-  return { products, collections: [], articles, pages, total: response.total };
+  const collections = categoryItems(response, activeLocale.path);
+  return { products, collections, articles, pages, total: response.total + collections.length };
 }
 
 /**
@@ -1768,6 +1771,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
       :action="searchAction"
       :results="searchResults"
       :loading="searchLoading"
+      :messages="{ searchCollections: t('search.categories') }"
     />
   </header>
   <!-- The flow the fixed bar left behind — see `barSpacerClasses`. Empty and unlabelled: it is

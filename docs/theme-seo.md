@@ -158,17 +158,18 @@ canonical template as no canonical").
 
 Pages also carry schema.org JSON-LD, so a search engine can show a product as a product and a
 trail as a trail. The builders are framework-free and live in `@eldrajs/theme-core`
-(`buildProductLd`, `buildBreadcrumbLd`, `buildItemListLd`, `buildOrganizationLd`,
+(`buildProductLd`, `buildBreadcrumbLd`, `buildItemListLd`, `buildNewsArticleLd`, `buildOrganizationLd`,
 `buildWebSiteLd`, and `serializeLd`); `@eldrajs/theme-nuxt` writes them into the head with
 `useStructuredData`, and the starter's `usePageStructuredData` says which nodes each page type gets:
 
-| Page                          | Nodes                                                           |
-| ----------------------------- | --------------------------------------------------------------- |
-| Home                          | `Organization`, `WebSite` (with a `SearchAction` to `/search`)  |
-| Product                       | `BreadcrumbList`, `Product`                                     |
-| Category, collection          | `BreadcrumbList`, `ItemList` of the products shown (first page) |
-| Any other page                | `BreadcrumbList`                                                |
-| Not found, any `noindex` page | nothing                                                         |
+| Page                           | Nodes                                                           |
+| ------------------------------ | --------------------------------------------------------------- |
+| Home                           | `Organization`, `WebSite` (with a `SearchAction` to `/search`)  |
+| Product                        | `BreadcrumbList`, `Product`                                     |
+| Category, collection           | `BreadcrumbList`, `ItemList` of the products shown (first page) |
+| A page with an `article` block | `BreadcrumbList`, `NewsArticle`                                 |
+| Any other page                 | `BreadcrumbList`                                                |
+| Not found, any `noindex` page  | nothing                                                         |
 
 - **Same data as the page.** The `Product` is built from the product the buy box renders: the
   variants' prices in the store's currency (rounded to that currency's own fraction digits, so ISK
@@ -180,6 +181,10 @@ trail as a trail. The builders are framework-free and live in `@eldrajs/theme-co
   `AggregateRating` until real review data exists. `priceValidUntil` is not written until the
   platform has a sale schedule to give it. `Product.brand` is the shop's name: products carry no
   brand of their own.
+- **Articles.** `app/utils/articleLd.ts` makes a `NewsArticle` of the page's `article` block: its
+  headline, summary, picture, author and section, the date the author gave or the page's own, and
+  the site as the publisher. `buildNewsArticleLd` takes `type: 'BlogPosting'` or `'Article'` for
+  what is not news. It needs the site's origin, like `Organization`.
 - **Static HTML is a snapshot.** The markup is in the prerendered file, so `availability` is the
   stock at build time; it is not rewritten in the browser. Search engines re-crawl.
 - **The shop's profile.** `Organization` takes its name, logo, social profile links (`sameAs`),
@@ -199,7 +204,7 @@ trail as a trail. The builders are framework-free and live in `@eldrajs/theme-co
 
 **Opting out and editing.** The module option `eldra.structuredData` takes
 `{ disable: true }` (write none) or `{ disable: ['product', 'breadcrumb', 'itemList',
-'organization', 'website'] }`. It rides in the runtime config, so it cannot hold a function; to
+'article', 'organization', 'website'] }`. It rides in the runtime config, so it cannot hold a function; to
 edit or drop a node call `provideStructuredData((type, node, { path, locale }) => node | null)`
 from a plugin. Both apply to every `useStructuredData` call, so a theme's own pages follow them
 too. Another theme on the same organisation is unaffected: the option is the theme's, the profile

@@ -66,9 +66,10 @@ export async function buildDemoSeeds(id) {
  * theme would and go through every check its own seeds do.
  */
 export function scanSeeds(themeDir, { templates, templateRoles, pageSeeds }) {
-  const pages = pageSeeds.map(({ slug, title, audience, blocks }) => ({
+  const pages = pageSeeds.map(({ slug, title, titles, audience, blocks }) => ({
     page: { slug },
     title,
+    ...(titles && { titles }),
     ...(audience && { audience }),
     blocks: blocks.map(({ type, data, required }) =>
       type.startsWith('@')

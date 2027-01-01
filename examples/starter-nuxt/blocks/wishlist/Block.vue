@@ -47,6 +47,7 @@ import {
 } from '@eldrajs/ui';
 import { useEldraLink } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
 import { iconComponent } from '../../app/composables/iconComponent';
 import { useRevalidating } from '../../app/composables/useRevalidating';
@@ -57,6 +58,7 @@ import { useWishlist } from '../../app/composables/useWishlist';
 import EldraIcon from '../../app/components/EldraIcon.vue';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useMoney } from '../../app/storefront/money';
+import { useFactText } from '../../app/storefront/facts';
 import { toProductCardEntries } from '../../app/storefront/toProductCard';
 import type { StorefrontProductListItem } from '../../app/storefront/types';
 import { isInternalHref, safeHref } from '../../app/utils/links';
@@ -69,6 +71,7 @@ const storefront = useStorefront();
 /** Hydrated in `onMounted`, never before — see the module comment. */
 const wishlist = useWishlist();
 const money = useMoney();
+const factText = useFactText();
 const shopperCurrency = useStorefront().currency.active;
 const resolveLink = useEldraLink();
 
@@ -80,9 +83,9 @@ const HeartIcon: Component = iconComponent('heart');
 
 /** `.trim()` and `||`, never a template literal or a rewrite: a text field's value carries the
  *  invisible payload Studio's overlay makes the text editable by (`test/inlineEditable.spec.ts`). */
-const heading = computed(() => (data.value.heading ?? '').trim());
-const emptyTitle = computed(() => (data.value.emptyTitle ?? '').trim());
-const emptyText = computed(() => (data.value.emptyText ?? '').trim());
+const heading = computed(() => authorText(data.value.heading));
+const emptyTitle = computed(() => authorText(data.value.emptyTitle));
+const emptyText = computed(() => authorText(data.value.emptyText));
 
 /**
  * The empty state's one next step. The field is a `link`, so an author can point it at a collection,
@@ -178,6 +181,7 @@ const cards = computed(() =>
     ratio: '4x5',
     minorUnits: money.minor,
     shopperCurrency: shopperCurrency.value,
+    fact: factText,
     revalidating: cardsRevalidating.value,
   })
 );
