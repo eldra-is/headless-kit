@@ -247,25 +247,19 @@ html[data-eldra-look='calm'] .product-grid > .tile {
   grid-column: 1 / -1;
 }
 
-/* The heart has an edge and a ground of its own colours, so it is seen on any photo without a box. */
+/* One outlined heart on a small light ground, so it is seen on any photo. Only what is saved is filled. */
 html[data-eldra-look='calm'] .heart {
   top: 0.25rem;
   right: 0.25rem;
   background: none;
   & svg {
     position: static;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    background: none;
-    color: var(--color-text);
-  }
-  & path + path {
-    fill: var(--color-background);
-  }
-  &[aria-pressed='true'] path + path {
-    fill: var(--color-accent);
-    stroke: var(--color-background);
+    box-sizing: content-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-background);
   }
 }
 
