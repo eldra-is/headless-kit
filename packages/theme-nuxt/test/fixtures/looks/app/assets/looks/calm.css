@@ -1,0 +1,7 @@
+html[data-eldra-look='calm'] {
+  --title-size: 3rem;
+}
+
+html[data-eldra-look='calm'] .top {
+  position: static;
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -17,7 +18,11 @@ const props = defineProps<{
   classes?: Partial<Record<'requiredMark', string>>;
 }>();
 
-const markClass = computed(() => ['eldra:text-danger eldra:ms-0.5', props.classes?.requiredMark]);
+const markClass = computed(() => [
+  'eldra:text-danger eldra:ms-0.5',
+  SECTION_TEXT,
+  props.classes?.requiredMark,
+]);
 </script>
 
 <template>

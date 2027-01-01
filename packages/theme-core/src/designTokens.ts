@@ -33,6 +33,12 @@ export interface SiteDesignTokenOverrides {
   containers: Record<DesignTokenId, ContainerOverride>;
 }
 
+/** A look's own values for the theme's tokens (`looks.json`): only those it changes. */
+export interface LookDesignTokens {
+  colors?: Record<DesignTokenId, ColorLiteral>;
+  containers?: Record<DesignTokenId, ContainerOverride>;
+}
+
 export interface DesignTokenCatalog {
   revision: number;
   theme: ThemeDesignTokens;
@@ -112,6 +118,48 @@ export function normalizeSiteDesignTokenOverrides(
   rejectKeys(root, ['colors', 'containers'], '');
   if (!own(root, 'colors')) fail('/colors', 'REQUIRED');
   if (!own(root, 'containers')) fail('/containers', 'REQUIRED');
+  return normalizeTokenValues(root, theme, true);
+}
+
+/**
+ * A look's token values, checked against the theme's tokens. The look is the theme's own, so it may
+ * change a token the merchant may not (`allowSiteOverride`).
+ */
+export function normalizeLookDesignTokens(
+  value: unknown,
+  theme: ThemeDesignTokens
+): LookDesignTokens {
+  const root = object(value, '');
+  rejectKeys(root, ['colors', 'containers'], '');
+  const { colors, containers } = normalizeTokenValues(
+    {
+      colors: own(root, 'colors') ? root.colors : {},
+      containers: own(root, 'containers') ? root.containers : {},
+    },
+    theme,
+    false
+  );
+  return {
+    ...(Object.keys(colors).length === 0 ? {} : { colors }),
+    ...(Object.keys(containers).length === 0 ? {} : { containers }),
+  };
+}
+
+/** The theme's tokens with a look's values, before any of the merchant's own. */
+export function applyLookDesignTokens(
+  themeValue: unknown,
+  lookValue: unknown = {}
+): ThemeDesignTokens {
+  const theme = normalizeThemeDesignTokens(themeValue);
+  const { colors = {}, containers = {} } = normalizeLookDesignTokens(lookValue, theme);
+  return applyNormalizedOverrides(theme, { colors, containers });
+}
+
+function normalizeTokenValues(
+  root: JsonObject,
+  theme: ThemeDesignTokens,
+  merchant: boolean
+): SiteDesignTokenOverrides {
   const rawColors = record(root.colors, '/colors', MAX_COLORS);
   const rawContainers = record(root.containers, '/containers', MAX_CONTAINERS);
   const colors: Record<string, ColorLiteral> = Object.create(null) as Record<string, ColorLiteral>;
@@ -123,14 +171,16 @@ export function normalizeSiteDesignTokenOverrides(
     tokenId(id, `/colors/${pointer(id)}`);
     const definition = theme.colors[id];
     if (!definition) fail(`/colors/${id}`, 'TOKEN_NOT_FOUND');
-    if (definition.allowSiteOverride !== true) fail(`/colors/${id}`, 'OVERRIDE_FORBIDDEN');
+    if (merchant && definition.allowSiteOverride !== true)
+      fail(`/colors/${id}`, 'OVERRIDE_FORBIDDEN');
     colors[id] = normalizeColorLiteral(rawColors[id], `/colors/${id}`);
   }
   for (const id of sortedKeys(rawContainers)) {
     tokenId(id, `/containers/${pointer(id)}`);
     const definition = theme.containers[id];
     if (!definition) fail(`/containers/${id}`, 'TOKEN_NOT_FOUND');
-    if (definition.allowSiteOverride !== true) fail(`/containers/${id}`, 'OVERRIDE_FORBIDDEN');
+    if (merchant && definition.allowSiteOverride !== true)
+      fail(`/containers/${id}`, 'OVERRIDE_FORBIDDEN');
     containers[id] = normalizeContainerValue(rawContainers[id], `/containers/${id}`, false);
     if (id === 'full' && containers[id]!.maxWidth !== 'none') {
       fail('/containers/full/maxWidth', 'INVALID_VALUE');

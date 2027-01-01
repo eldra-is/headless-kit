@@ -445,6 +445,8 @@ export function startMockGateway(
     /** Answer the page schema's reads 404, as Core does for an organisation whose first deploy has
      *  not installed it yet (WS-1536). */
     missingPageSchema?: boolean;
+    /** An organisation without a shop: `ECOMMERCE` is off and it publishes no commerce record. */
+    sellsNothing?: boolean;
     /** Answer a request carrying `X-Preview-Token` or `X-Preview-Session` from `DRAFT_PAGES`, the
      *  way Core serves the draft perspective only to a preview credential; a session's CMS answers
      *  also carry `Eldra-Preview: draft`, as Core's do. Without it every request reads `PAGES`. */
@@ -468,6 +470,8 @@ export function startMockGateway(
      *  contract shape's `resolved` field — or absent, which 404s the route exactly like a site
      *  with no published overrides, proving the build-time read's fail-soft fallback. */
     designTokens?: Record<string, unknown>;
+    /** The look the merchant chose, beside `resolved`; absent when nobody chose. */
+    look?: string;
     /** The profile `/site/v1/site-profile` answers with, in the public shape. Absent, the route
      *  404s like a Core that predates it (the build's fail-soft Organization). */
     siteProfile?: Record<string, unknown>;
@@ -594,14 +598,17 @@ export function startMockGateway(
           JSON.stringify({
             id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
             name: 'Mock store',
-            features: [{ feature: 'ECOMMERCE', enabled: true }],
+            features: [{ feature: 'ECOMMERCE', enabled: options.sellsNothing !== true }],
             // Two currencies, so the build also writes its currency pages (`/_c/EUR/...`).
-            commerce: {
-              currency: 'ISK',
-              currencies: ['ISK', 'EUR'],
-              taxInclusivePricing: true,
-              defaultTaxRate: 0.24,
-            },
+            commerce:
+              options.sellsNothing === true
+                ? null
+                : {
+                    currency: 'ISK',
+                    currencies: ['ISK', 'EUR'],
+                    taxInclusivePricing: true,
+                    defaultTaxRate: 0.24,
+                  },
             locales: { default: 'is', supported: ['is', 'en-US'] },
             // The regional format (`src/runtime/region.ts`) — Icelandic, on both locales' pages.
             region: {
@@ -638,7 +645,9 @@ export function startMockGateway(
           res.statusCode = 404;
           res.end('{}');
         } else {
-          res.end(JSON.stringify({ revision: 7, resolved: options.designTokens }));
+          res.end(
+            JSON.stringify({ revision: 7, resolved: options.designTokens, look: options.look })
+          );
         }
       } else if (url.pathname.startsWith('/site/v1/forms/')) {
         const form =

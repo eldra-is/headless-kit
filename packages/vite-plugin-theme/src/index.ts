@@ -36,6 +36,8 @@ export type {
   ManifestFormSeed,
   ManifestFormSeedField,
   ManifestFormSeedFieldType,
+  ManifestLook,
+  ManifestLooks,
   ManifestPageSeed,
   ManifestPageSeedBlock,
   ManifestPageSeedEntry,

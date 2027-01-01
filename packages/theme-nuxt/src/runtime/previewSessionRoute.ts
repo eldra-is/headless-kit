@@ -1,4 +1,5 @@
 import { defineNuxtPlugin } from 'nuxt/app';
+import { localePathFor, resolveLocaleRouting, resolveStoreLocales } from './locales';
 import { detectPreviewSession } from './previewSession';
 
 /**
@@ -13,8 +14,8 @@ import { detectPreviewSession } from './previewSession';
  * where Publish puts the page live. So in a session, and only then, the payload's path is set to
  * the address bar's before the router reads it, and the route resolves the draft.
  *
- * Only the not-found document is rewritten (`/404`, the path Nuxt prerenders for a static host's
- * `404.html`): any other document served under another address (an alias, a host's rewrite) keeps
+ * Only the not-found document is rewritten (`/404` and `/<locale>/404`, the paths Nuxt prerenders for a
+ * static host's `404.html`): any other document served under another address (an alias, a host's rewrite) keeps
  * the path it was rendered for, as Nuxt would start it. The paths are compared the way Nuxt's
  * router compares them (`createCurrentLocation`): the address bar's without the app's `baseURL`,
  * a trailing slash and percent-encoding aside.
@@ -31,14 +32,23 @@ export default defineNuxtPlugin({
     const path = sessionStartPath(
       nuxtApp.payload.path,
       window.location.pathname,
-      nuxtApp.$config.app.baseURL
+      nuxtApp.$config.app.baseURL,
+      notFoundPaths(nuxtApp.$config.public.eldra as { locales?: unknown; locale?: string | null })
     );
     if (path !== undefined) nuxtApp.payload.path = path;
   },
 });
 
-/** The path the not-found document is rendered for, which a static host serves as `404.html`. */
 const NOT_FOUND_PATH = '/404';
+
+/** The paths a not-found document is rendered for, one per language: a host serves it as `404.html`. */
+export function notFoundPaths(config: { locales?: unknown; locale?: string | null }): string[] {
+  const routing = resolveLocaleRouting(resolveStoreLocales(config.locales), config.locale);
+  return [
+    NOT_FOUND_PATH,
+    ...routing.prefixed.map((locale) => localePathFor(NOT_FOUND_PATH, locale, routing)),
+  ];
+}
 
 /**
  * The path a session's router should start at, when it is not the one the document was rendered
@@ -48,13 +58,14 @@ const NOT_FOUND_PATH = '/404';
 export function sessionStartPath(
   rendered: unknown,
   pathname: string,
-  baseURL = '/'
+  baseURL = '/',
+  notFound: readonly string[] = [NOT_FOUND_PATH]
 ): string | undefined {
   if (typeof rendered !== 'string' || rendered === '') return undefined;
   // A hash-mode router reads the path from the hash, not the address bar's path.
   if (baseURL.includes('#')) return undefined;
   const renderedPath = rendered.split('?')[0] ?? rendered;
-  if (!isSamePath(renderedPath, NOT_FOUND_PATH)) return undefined;
+  if (!notFound.some((path) => isSamePath(renderedPath, path))) return undefined;
   const displayed = withoutBase(pathname, baseURL);
   if (isSamePath(displayed, renderedPath)) return undefined;
   // Without the slash a host adds, as the live page is rendered (and `renderedPathPlugin.ts`

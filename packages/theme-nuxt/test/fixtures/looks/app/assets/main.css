@@ -1,0 +1,23 @@
+@import './looks/calm.css';
+
+/* The default look: what a theme without looks would have. */
+:root {
+  --title-size: 6rem;
+}
+
+body {
+  margin: 0;
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.hero {
+  background: var(--eldra-color-primary);
+}
+
+.hero h1 {
+  font-size: var(--title-size);
+}

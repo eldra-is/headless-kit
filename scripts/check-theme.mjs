@@ -65,6 +65,9 @@ for (const id of ids) {
       ? []
       : [
           ['Storybook', own('build-storybook', '--quiet')],
+          ...(existsSync(join(themeDirOf(id), 'looks.json'))
+            ? [['every page and block in every look', script('check-looks', id)]]
+            : []),
           [
             'the template packs and builds',
             script('publish-templates', 'pack', '--local', '--only', id, '--out', packed),
@@ -98,6 +101,7 @@ for (const id of ids) {
     results.push({ id, gate, passed: status === 0 });
     console.log(`${status === 0 ? 'ok    ' : 'FAILED'} ${id}: ${gate} (${seconds} s)`);
     if (status !== 0) console.log(`${stdout}\n${stderr}`);
+    else for (const note of stdout.match(/^note: .*$/gm) ?? []) console.log(`  ${note}`);
   }
   rmSync(work, { recursive: true, force: true });
 }

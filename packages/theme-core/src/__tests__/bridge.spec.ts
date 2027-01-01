@@ -78,6 +78,25 @@ describe('@eldrajs/bridge', () => {
     expect(h.parentStub.posted.filter((m) => m.data.type === 'theme:pong')).toHaveLength(1);
   });
 
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('advertises looks only for a theme that has them (%s)', (looks, advertised) => {
+    createEditorBridge({
+      iframe: h.iframe,
+      targetOrigin: THEME_ORIGIN,
+      onMessage: () => {},
+      onConnected: () => {},
+      onDisconnected: () => {},
+    });
+    createThemeBridge({ allowedOrigins: [STUDIO_ORIGIN], onMessage: () => {}, looks });
+    h.iframe.dispatchLoad();
+    const ready = h.parentStub.posted.filter((m) => m.data.type === 'theme:ready').at(-1)!
+      .data as BridgeEnvelope<'theme:ready'>;
+    expect(ready.payload.capabilities.includes('looks')).toBe(advertised);
+  });
+
   it('includes a given breakpoints option in every theme:ready, including a re-answer', () => {
     createEditorBridge({
       iframe: h.iframe,

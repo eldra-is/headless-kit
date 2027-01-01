@@ -120,11 +120,19 @@ export function hashBlock(rootDir, id) {
     hash.update(file);
     hash.update(readFileSync(join(blockDir, ...file.split('/'))));
   }
-  for (const file of ['main.css', 'shared.css']) {
+  for (const file of ['main.css', 'shared.css', ...defaultLookStyles(rootDir)]) {
     hash.update(`app/assets/${file}`);
     hash.update(readFileSync(join(rootDir, 'app', 'assets', file)));
   }
   return hash.digest('hex');
+}
+
+/** A preview is drawn in the theme's default look, so of the looks' stylesheets only that one counts. */
+function defaultLookStyles(rootDir) {
+  const looks = join(rootDir, 'looks.json');
+  if (!existsSync(looks)) return [];
+  const file = `looks/${JSON.parse(readFileSync(looks, 'utf8')).default}.css`;
+  return existsSync(join(rootDir, 'app', 'assets', file)) ? [file] : [];
 }
 
 /** True when `digest` is the ui package's source digest, which only the kit's workspace has. */

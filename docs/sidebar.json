@@ -145,6 +145,10 @@
         "link": "/themes/styling"
       },
       {
+        "text": "Two looks",
+        "link": "/themes/looks"
+      },
+      {
         "text": "Deploy and go live",
         "link": "/themes/deploy"
       }

@@ -19,7 +19,12 @@ declare module 'virtual:eldra/block-fields' {
 }
 
 declare module 'virtual:eldra/manifest' {
-  const manifest: { theme: { id: string } };
+  import type { ManifestLooks, ThemeManifest } from '@eldrajs/vite-plugin-theme';
+  const manifest: {
+    theme: { id: string };
+    tokens: ThemeManifest['tokens'];
+    looks?: ManifestLooks;
+  };
   export default manifest;
 }
 

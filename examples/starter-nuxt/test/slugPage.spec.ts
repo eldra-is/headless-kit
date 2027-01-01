@@ -50,6 +50,11 @@ vi.mock('@eldrajs/theme-vue', () => ({
   }),
 }));
 
+// The page that is not there has a spec of its own: `notFound.spec.ts`.
+vi.mock('../app/components/NotFound.vue', () => ({
+  default: { template: '<main data-eldra-not-found />' },
+}));
+
 const { default: SlugPage } = await import('../app/pages/[...slug].vue');
 
 const NuxtLinkStub = {
@@ -95,7 +100,6 @@ describe('[...slug].vue not-found vs. error branch priority', () => {
 
     expect(wrapper.find('[data-eldra-not-found]').exists()).toBe(true);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    expect(wrapper.find('a').attributes('href')).toBe('/');
   });
 
   it('renders the error alert, not the not-found shell, for a real route with an error', () => {

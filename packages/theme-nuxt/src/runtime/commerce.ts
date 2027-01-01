@@ -71,7 +71,7 @@ export const READ_TIMEOUT_MS = 10_000;
  * reporting two separate faults.
  *
  * An organisation that says it sells nothing (its `ECOMMERCE` feature is off) has no currency to
- * publish, so nothing is printed for it. One that does not say, or a read that failed, is no such
+ * publish, so nothing is printed for it and `onNoShop` is called. One that does not say, or a read that failed, is no such
  * answer and warns.
  *
  * `reader` is `null` for a site built without gateway credentials (a scaffolded theme nobody has
@@ -79,11 +79,15 @@ export const READ_TIMEOUT_MS = 10_000;
  */
 export async function readStoreCommerce(
   reader: StoreCommerceReader | null,
-  warn: (message: string) => void = console.warn
+  warn: (message: string) => void = console.warn,
+  onNoShop: () => void = () => {}
 ): Promise<StoreCommerce | null> {
   const read =
     reader === null ? { commerce: null, cause: null, noShop: false } : await readOrNull(reader);
-  if (read.noShop) return null;
+  if (read.noShop) {
+    onNoShop();
+    return null;
+  }
   if (read.commerce === null) {
     warn(read.cause === null ? NO_CURRENCY_WARNING : `${NO_CURRENCY_WARNING} (${read.cause})`);
     return null;

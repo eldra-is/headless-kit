@@ -8,6 +8,7 @@ import { FORM_LAYOUT_KEY, FORM_SUBMITTING_KEY } from './context';
 import { focusInvalid } from './focusInvalid';
 import type { FormLayoutProps, FormLayoutSubmitPayload, FormLayoutVariant } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -145,6 +146,7 @@ const rootClass = computed(() => [ROOT_BASE, ROOT[props.layout]]);
 const headingTag = useHeadingTag(() => props.headingLevel);
 const headingClass = computed(() => [
   ['eldra:text-h4 eldra:text-text', props.layout === 'inline' && 'eldra:basis-full'],
+  SECTION_TEXT,
   props.classes?.heading,
 ]);
 

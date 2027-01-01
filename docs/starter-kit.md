@@ -145,7 +145,8 @@ Three things a theme has to keep on its own side of that boundary:
   nearest one and invert their own colours, so no block hand-writes a contrast colour for a button
   or link. `Section` does it from its `background` prop; a block that colours its own inner
   surface (the `cta` block's card) marks that surface the same way by hand, and a light card on a
-  coloured section (`testimonials`) carries `data-section="none"` to stop the inversion.
+  coloured section (`testimonials`) carries `data-section="none"` to stop the inversion. That marker
+  does not reset the text colour the card inherits: a card sets its own.
 
 `app/plugins/eldra-ui-messages.ts` provides the package's own strings (`Close`, `Clear`, "opens in
 a new tab", …) for the active content locale, from `app/i18n/uiMessages.ts`, plus `Price`'s number
@@ -682,6 +683,9 @@ and a version the platform says is no longer sold is looked up again before the 
 merchant marked for a card ("180 g", "Oak"), at most six. `toProductCard()` hands them to the card,
 written by `useFactText()` (`app/storefront/facts.ts`), which puts a number in the page's own format:
 "13,3 kg" on an Icelandic site.
+The platform lists at most 50 variant ids on a row. A theme that builds its own version picker on a card
+takes the list as complete only when its length is the number of variants (`totalVariants` in the
+contract, `variantCount` on the starter's card), and reads the product otherwise.
 
 **Comparing products.** `useCompare()` keeps up to four products in the visitor's browser, all of one
 top category because their facts are the same ones, and says why when one is not taken.
@@ -2462,22 +2466,31 @@ the starter's own blocks. Its package is `<id>-theme`, so that it is never one o
 
 Then it is yours. Write your own blocks, and replace these:
 
-| What                                                   | Where                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------- |
-| Blocks (`navigation` and `footer` keep their ids)      | `blocks/`                                                     |
-| Sample pages, and which of them a new site starts with | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
-| Colours and measures a merchant can change             | `tokens.json`                                                 |
-| Type, shape and the look of rich text                  | `app/assets/main.css`                                         |
-| Texts, in both languages                               | `i18n/`                                                       |
-| Icons drawn with no request, forms a site starts with  | `app/icons.ts`, `app/formSeeds.ts`                            |
-| The shop the stories, tests and previews show          | `app/storefront/demoData.ts`, pictures in `public/images/`    |
-| What merchants read and the picture they choose by     | `templates/<id>/template.json`, `picture.webp` (WebP, 60 KB)  |
+| What                                                                                            | Where                                                         |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Blocks (`navigation` and `footer` keep their ids)                                               | `blocks/`                                                     |
+| Sample pages, and which of them a new site starts with                                          | `pages/*.page.json`, `app/templates.ts`, `app/seededPages.ts` |
+| Colours and measures a merchant can change                                                      | `tokens.json`                                                 |
+| Type, shape and the look of rich text                                                           | `app/assets/main.css`                                         |
+| A second look, if it has one                                                                    | `looks.json`, `app/assets/looks/<id>.css`                     |
+| Texts, in both languages                                                                        | `i18n/`                                                       |
+| Icons drawn with no request, forms a site starts with                                           | `app/icons.ts`, `app/formSeeds.ts`                            |
+| What the header and footer say on the missing page, and `"search": false` without a search page | `app/notFound.json`                                           |
+| The shop the stories, tests and previews show                                                   | `app/storefront/demoData.ts`, pictures in `public/images/`    |
+| What merchants read and the picture they choose by                                              | `templates/<id>/template.json`, `picture.webp` (WebP, 60 KB)  |
 
 `navigation` and `footer` are the two ids everything shared knows: they become the site's header and
 footer. A block that stands above the header is `announcement-bar`.
 
 Two themes are worked on at the same time without meeting: the only file they both change is
 `pnpm-lock.yaml`. On a conflict take either side and run `pnpm install`.
+
+### Block markup in a paragraph
+
+`Price` is a `<p>`, and a browser ends a paragraph at the next block element it meets. A price inside a
+`<p>` is then not the page Vue drew, and Vue throws the built markup away and draws the page again on load.
+Put a price beside other words in a `<div>`. `test/paragraphs.spec.ts` draws every block in every option, and
+every sample page, as the build does, and refuses any block element in a `<p>`.
 
 ### What a theme shares
 
@@ -2499,6 +2512,38 @@ what a theme without a shop has in place of the shop's, and `new/` what `new-the
   page that seeds both.
 - **`"shop"`** says whether the theme sells. It must agree with `ECOMMERCE` in the template's
   `features`, and a file of the shop's left in a theme without one is refused.
+
+### A theme with two looks
+
+[Two looks in one theme](themes/looks.md) says how a look is made. In this repository:
+
+1. Write `looks.json` and `app/assets/looks/<id>.css`, and import the stylesheet in `main.css`.
+   `test/theme/looks.spec.ts` refuses a rule that reaches outside its own look, an `@import`, a container
+   width, and a colour written anywhere in the stylesheet, a `var()`'s fallback too. Use the theme's
+   variables, `color-mix()` over them, `transparent`, `currentColor` or `inherit`.
+2. Look at it: `pnpm --filter <id>-theme storybook`, with the **Look** switch.
+3. `pnpm template-pictures <id>` draws the picture merchants pick each look by, the top of the front page,
+   and lists them in `template.json` as `looks`. Raise the template's version: a look is at least a
+   minor one. A patch may change a look's name and description, or a value that draws nothing
+   differently: never which looks there are, which is the default, or one pixel of a page.
+4. `pnpm check-themes <id>` runs the page and block tests in every look, and then draws every page and
+   every block, in every option, in every look: axe with the real styles, no sideways scroll, and no
+   text cut: as it is, with text at 200%, and at 320 px. `node scripts/check-looks.mjs <id>` is that part
+   alone, on a built Storybook.
+
+   A menu or a dialog that an open story moves out to `<body>` is checked with it.
+
+   An ellipsis or a line clamp passes only where the whole text can be reached: it is in a link to another
+   address, or in a card (`<article>` or `<li>`) whose heading is such a link; it has the text in `title` or
+   `aria-label`; it is unfolded by its own button (`aria-controls`); or the same text stands whole elsewhere
+   on the page. A link to a place on the same page, and another link in the card, do not count. Where the
+   whole text is reached in a way the check cannot see, say so with `data-full-text` on the element.
+
+5. Look at the text over pictures yourself. axe cannot measure contrast over a picture or a gradient, so the
+   check passes and prints a `note:` for each look and story with such text. Look at it in each look, with
+   the lightest and the darkest picture a merchant may choose.
+
+Block previews are drawn in the default look.
 
 ### A theme without a shop
 

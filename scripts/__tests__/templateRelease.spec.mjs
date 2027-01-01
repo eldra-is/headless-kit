@@ -107,6 +107,23 @@ describe('checkTemplate', () => {
     await expect(refused).rejects.toThrow(/Raise `version` .* and write `notes`/);
   });
 
+  it('refuses a look’s picture drawn otherwise', async () => {
+    const looks = [{ id: 'calm', picture: 'picture-calm.webp' }];
+    const files = { 'picture-calm.webp': 'RIFF0000WEBP calm' };
+    const packed = new Map([
+      ['calmer', hub.pack(git, 'calmer', '1.0.0', { template: { looks }, files })],
+    ]);
+    publish(git, hub.url, [{ id: 'calmer', version: '1.0.0' }], packed);
+    git = hub.scratch();
+    published = readRemote(git, hub.url);
+    writeFileSync(join(dir, 'picture-calm.webp'), files['picture-calm.webp']);
+    const template = about('calmer', '1.0.0', { looks });
+    const calmer = () => check({}, { id: 'calmer', template, git, published });
+    expect((await calmer()).said).toMatch(/nothing it says or shows/);
+    writeFileSync(join(dir, 'picture-calm.webp'), 'other');
+    await expect(calmer()).rejects.toThrow(/did: picture-calm\.webp\./);
+  });
+
   it('lets its README change', async () => {
     writeFileSync(join(dir, 'README.md'), '# More');
     await check();

@@ -19,6 +19,7 @@ import FieldError from './FieldError.vue';
 import RequiredMark from './RequiredMark.vue';
 import type { FieldWrapperProps } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -245,7 +246,7 @@ const INLINE_ROW = 'eldra:order-1 eldra:w-full eldra:basis-full';
  * The legend is the same type style with the fieldset variant's own 0.5rem bottom margin, and with
  * the `padding-inline` a `<legend>` carries by default removed.
  */
-const LABEL_TYPE = 'eldra:text-label eldra:text-text eldra:block eldra:w-fit';
+const LABEL_TYPE = `eldra:text-label eldra:text-text eldra:block eldra:w-fit ${SECTION_TEXT}`;
 // RangeFacet's plain Min / Max fields override the label.
 const labelClass = computed(() => mergeClass([LABEL_TYPE, 'eldra:mb-0.5'], props.classes?.label));
 const legendClass = computed(() => [LABEL_TYPE, 'eldra:mb-2 eldra:p-0', props.classes?.legend]);
@@ -253,6 +254,7 @@ const legendClass = computed(() => [LABEL_TYPE, 'eldra:mb-2 eldra:p-0', props.cl
 /** 0.25rem start margin, `muted`, weight 400 against the label's 600. */
 const optionalTextClass = computed(() => [
   'eldra:text-muted eldra:ms-1 eldra:font-normal',
+  SECTION_QUIET_TEXT,
   props.classes?.optionalText,
 ]);
 
@@ -269,6 +271,7 @@ const footClass = computed(() => [
 /** 0.8125rem / 1.45, weight 400, `muted`. */
 const helpClass = computed(() => [
   'eldra:text-field-note eldra:text-muted eldra:min-w-0 eldra:font-normal',
+  SECTION_QUIET_TEXT,
   props.classes?.help,
 ]);
 
@@ -281,6 +284,7 @@ const counterClass = computed(() => [
   isOverLimit.value
     ? 'eldra:text-danger eldra:font-semibold'
     : 'eldra:text-muted eldra:font-normal',
+  SECTION_QUIET_TEXT,
   props.classes?.counter,
 ]);
 </script>

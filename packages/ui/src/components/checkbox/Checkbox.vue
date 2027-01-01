@@ -24,6 +24,7 @@ import RequiredMark from '../field-wrapper/RequiredMark.vue';
 import VisuallyHidden from '../visually-hidden/VisuallyHidden.vue';
 import type { CheckboxProps, CheckboxSize } from './types';
 import { useEldraScope } from '../../composables/useEldraScope';
+import { SECTION_QUIET_TEXT, SECTION_TEXT } from '../../utils/sectionText';
 
 const eldra = useEldraScope();
 
@@ -313,12 +314,14 @@ const checkClass = computed(() => [
  */
 const labelClass = computed(() => [
   ['eldra:text-control eldra:min-w-0', props.disabled ? 'eldra:text-muted' : 'eldra:text-text'],
+  SECTION_TEXT,
   props.classes?.label,
 ]);
 
 /** Spec "Checkbox" → Sizes: "Hint: 0.875rem, `muted`, on its own line", in column 2 under it. */
 const hintClass = computed(() => [
   'eldra:text-body-sm eldra:text-muted eldra:col-start-2 eldra:min-w-0',
+  SECTION_QUIET_TEXT,
   props.classes?.hint,
 ]);
 

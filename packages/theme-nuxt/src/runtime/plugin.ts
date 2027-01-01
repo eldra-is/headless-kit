@@ -5,8 +5,10 @@ import {
 } from '@eldrajs/theme-core';
 import {
   ELDRA_KEY,
+  ELDRA_LOOK_ATTRIBUTE,
   PUBLISHED_PAGES_KEY,
   createEldraLinkState,
+  createEldraLookState,
   createEldraPreviewState,
   registerBlockFields,
   startEldraPreview,
@@ -65,6 +67,8 @@ interface RuntimeEldraConfig {
   locales: unknown;
   /** `''` when the platform read failed or found no override — see `./designTokens.ts`. */
   designTokens: unknown;
+  /** The look this build is drawn in (`./look.ts`); absent in a theme without looks. */
+  look?: string;
   /** `null` when the theme configures none: the client's own defaults apply. */
   retry: EldraRetryOptions | null;
 }
@@ -183,6 +187,7 @@ export default defineNuxtPlugin({
         import('./previewSessionSite').then(({ readSessionSiteSettings }) =>
           readSessionSiteSettings(client, context, {
             themeMessages: manifest.messages,
+            looks: manifest.looks,
             locales: storeLocales,
             isOpen,
             applyAfter: sessionHydrated,
@@ -240,6 +245,10 @@ export default defineNuxtPlugin({
       // over `@eldrajs/theme-core/i18n`) built this build's content; nothing left to normalize.
       messages: reactive(messages),
       links: createEldraLinkState(),
+      look: createEldraLookState(
+        cfg.look ?? null,
+        manifest.looks?.looks.map(({ id }) => id)
+      ),
       locales: createNuxtEldraLocaleState(routing, preview, router, localeNames.value),
       preview,
     };
@@ -279,7 +288,10 @@ export default defineNuxtPlugin({
     const seoSiteUrl = (useRuntimeConfig().public.eldraSeo as { siteUrl?: string } | undefined)
       ?.siteUrl;
     useHead(() => ({
-      htmlAttrs: { lang: context.locales?.active ?? undefined },
+      htmlAttrs: {
+        lang: context.locales?.active ?? undefined,
+        [ELDRA_LOOK_ATTRIBUTE]: context.look?.active ?? undefined,
+      },
       link: localeAlternates(
         canonicalRoutePath(router()?.currentRoute.value.path ?? '/'),
         routing,

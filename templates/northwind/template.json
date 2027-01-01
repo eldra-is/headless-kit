@@ -20,7 +20,7 @@
     "pages": 5
   },
   "notes": {
-    "is-IS": "Gjafakort og nokkrir afsláttarkóðar í körfu, dagsetningar í eyðublöðum, uppseldar vörur merktar í vörulistum og síur á eigin reiti. Vörulistar sýna líka stuttar staðreyndir um vörur sem verslunin velur.",
-    "en-US": "Gift cards and several discount codes in the cart, dates in forms, sold out products marked in lists, and filters on your own fields. Product lists also show the short facts you choose."
+    "is-IS": "Gjafakort og nokkrir afsláttarkóðar í körfu, dagsetningar í eyðublöðum, uppseldar vörur merktar í vörulistum og síur á eigin reiti. Vörulistar sýna líka stuttar staðreyndir um vörur sem verslunin velur. Síða sem finnst ekki vísar áfram, á máli gestsins.",
+    "en-US": "Gift cards and several discount codes in the cart, dates in forms, sold out products marked in lists, and filters on your own fields. Product lists also show the short facts you choose. A missing page leads on, in the visitor's language."
   }
 }

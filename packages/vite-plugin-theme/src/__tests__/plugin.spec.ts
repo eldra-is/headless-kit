@@ -244,7 +244,8 @@ describe('eldraTheme Vite plugin', () => {
       expect.objectContaining({
         colors: expect.objectContaining({ primary: expect.any(Object) }),
         containers: expect.objectContaining({ narrow: expect.any(Object) }),
-      })
+      }),
+      undefined
     );
   });
 

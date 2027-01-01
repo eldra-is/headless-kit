@@ -70,13 +70,20 @@ export function eldraUiI18nMessages(
       shape.params.forEach((name, index) => {
         named[name] = args[index];
       });
-      if (fnKey === 'rating') named.value = oneDecimal(args[0] as number);
+      if (fnKey === 'rating' || fnKey === 'ratedOutOf') named.value = oneDecimal(args[0] as number);
       const count = shape.count === undefined ? undefined : named[shape.count];
       return typeof count === 'number'
         ? i18n.t(path(target), named, count)
         : i18n.t(path(target), named);
     };
   }
+  // An app that has `rating` and not yet the newer `ratedOutOf` is told so (`Rating`), rather than given
+  // the fallback's language beside its own.
+  const ratedOutOf = messages.ratedOutOf;
+  Object.defineProperty(messages, 'ratedOutOf', {
+    enumerable: true,
+    get: () => (has('ratedOutOf') || !has('rating') ? ratedOutOf : undefined),
+  });
 
   function oneDecimal(value: number): string {
     return numberFormat(i18n.locale.value, {

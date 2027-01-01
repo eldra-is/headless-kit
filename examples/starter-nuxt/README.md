@@ -330,7 +330,7 @@ ELDRA_DEPLOY_TOKEN=<site-token> pnpm exec eldra-theme deploy
 
 The deploy command uploads the generated static site and exact `.eldra/manifest.json`. Eldra ingests that manifest to create or update CMS schemas tagged `block`; Git is version control only and is never the schema-sync channel. Keep the site-scoped deploy token in your CI secret store.
 
-`/404` is a reserved path in this starter: it always renders the not-found shell (prerendered to the static `404.html` hosts serve for unmatched routes), so a CMS page authored with the slug `404` will be shadowed.
+`/404` is a reserved path in this starter: it always renders the not-found shell (prerendered to the static `404.html` hosts serve for unmatched routes), so a CMS page authored with the slug `404` will be shadowed. It is the theme's header and footer, a way to the front page and one to search (`app/components/NotFound.vue`; `app/notFound.json` is what those two blocks say there), and it is built once per language: `/is-IS/404.html` beside `/404.html`. A host that answers a missing address with the nearest `404.html`, as Cloudflare does, answers it in the address's language with status 404. On one that knows a single file, the page goes to its own language when it opens.
 
 ## Wiring rebuilds
 

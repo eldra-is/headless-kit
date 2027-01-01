@@ -1,5 +1,5 @@
 {
-  "ui": "@eldrajs/ui#src:5a7dc924a2b4aeaf7ddbd533b8fd66b8ca2eda5d4ba6e26621174e416815b800",
+  "ui": "@eldrajs/ui#src:eba490bd6477edeb603318ee2d57562858bb06a44eb2429668fc7f278747af7d",
   "blocks": {
     "account-addresses": "43b19efa27bf6fd4cba022db971fd21f5e8855074f714c8ea8f94880fb242402",
     "account-data": "b3910b25c6bac9db8f23605722011f8ccdee17d759a4858effb779e9d558f819",
@@ -24,15 +24,15 @@
     "hero": "962901c5db3a8e250c89f92cea5e5b29a0954c80b28a6dbfbb7674f8d194f281",
     "image": "9d147f8afc616c2225b954884201070f9117670491ea4a3421792cb6d78d77f0",
     "logo-cloud": "beafe0027106cb7110863880ef55a62a3cccd7826e62b8a48c9b6beb238f7040",
-    "navigation": "faedb0d3ac36ba7ff7ecbc4be14463e95bbb14457777d1661fa323f51b1e8a3a",
-    "newsletter": "7d802f91213b9af83536befcd99641378dbc2e273271fabc4758f831d28b1de5",
+    "navigation": "7573eed73dd1f1579b4d9109a924aad508a89accaa90c25e9b30a5071cc51319",
+    "newsletter": "af55d8689797625a598c057ea6150d90d50b77f30c846358cccd2863bd55c18d",
     "order-status": "d5eaac33e01a8c9df4a7a58bfa31c5045209eff0f3cbed558794d9388e6a1883",
     "pricing-table": "c86e8a13bb01cedbb193f1e6c0eca4fbb19f7596f5fdb0ba137865eb0de9d3c1",
     "product-carousel": "eac8ad0e28d6f67665e60af5e225b8b9c50dbfa5ff996565fabe0103a011ff47",
     "product-detail": "8b11b9545292062f65980eeff02cc1db72fb0c58903476639f1a2f3fb064adb7",
     "quote": "2bfa5db6be1b3a01ae5ef379179d6ab9f31b4bb318c799f245b2b5b5a17ecafa",
     "rich-text": "722dfe8275642ccf29e528ac3a0a71e88ed7257c0470bafcba0fe54f15607708",
-    "search": "a95712afad9664a68bab4ba18097cb5f8d8327eb0dc0b597f04d356a6aef1111",
+    "search": "90e6b00a5e0abbfc89b7f93535fa8b87b0b0d01555b9586b601286a179326ea8",
     "split-content": "b7799d6d3b219324a1f9754a0fc811c4624a71d60556722546e9d653fa92bbb3",
     "stats": "9948bd7bdff636e36d0b44badb48cc55ae6e0239c93ca495daaa1eb8f8789961",
     "tabs": "517a60b8c5a0ef6084efded3b1768cf979a56d691aee9a407927f91b092ab898",
@@ -40,7 +40,7 @@
     "testimonials": "4b7aa4b13f0e05f406f22470933311be8f58b2fd28c75c2c7e4bb4931818154e",
     "timeline": "bae23e17037c1e854d680e1d2e62248f400045fb7872a89427c71282d1330abe",
     "trust-strip": "9afef33222e863f4fdb6753aa4aa4526560161717f747e2836ccb0ee446eb8eb",
-    "video-embed": "af048bb854f38fb91ef63fd098d5c65165814ed0a15386311c922ce1e6c619af",
+    "video-embed": "3bdc889f6f09ec0012f63d596073774ce8dc189549c823ca39537e8c9ac95503",
     "wishlist": "38d6b7e955f7dd36a35ea481dd3df713ec72c14e7bc5dad796eb53d854ef1d3a"
   }
 }

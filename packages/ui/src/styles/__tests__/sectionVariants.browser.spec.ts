@@ -26,6 +26,33 @@ afterAll(async () => {
 }, 60_000);
 
 describe('the section variants, in a real browser', () => {
+  it.each([
+    ['primary none primary', 'primary'],
+    ['accent none primary', 'primary'],
+    ['primary none accent', 'accent'],
+    ['primary accent primary', 'primary'],
+    ['primary none none', ''],
+    ['primary primary none', ''],
+    ['accent none primary none', ''],
+    ['primary none primary accent', 'accent'],
+    ['primary none primary none primary', 'primary'],
+    ['primary none primary none primary none', ''],
+    ['accent primary accent primary accent', 'accent'],
+  ])('follow the innermost of %s', async (nesting, innermost) => {
+    const page = await browser.newPage();
+    const sections = nesting.split(' ');
+    await page.setContent(
+      `<style>${css} @layer base { p { color: rgb(9, 9, 9); } }</style>` +
+        sections.map((value) => `<div data-section="${value}">`).join('<div>') +
+        `<p class="${PROBE}"></p>`
+    );
+    const color = await page.evaluate(() => getComputedStyle(document.querySelector('p')!).color);
+    await page.close();
+    expect(color).toBe(
+      { primary: 'rgb(1, 0, 0)', accent: 'rgb(0, 1, 0)' }[innermost] ?? 'rgb(9, 9, 9)'
+    );
+  });
+
   it('invert under the nearest coloured section and stop at a nearer other one', async () => {
     const page = await browser.newPage();
     await page.setContent(

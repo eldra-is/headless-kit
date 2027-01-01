@@ -24,7 +24,8 @@
     "new-theme": "node scripts/new-theme.mjs",
     "sync-themes": "node scripts/sync-theme-shared.mjs",
     "check-themes": "node scripts/check-theme.mjs",
-    "check:core": "pnpm lint:check && pnpm format:check && pnpm build && pnpm typecheck && pnpm test:fast && pnpm publint && pnpm attw && pnpm size && pnpm pack-smoke && pnpm --filter @eldrajs/ui build-storybook && pnpm --filter starter-nuxt build-storybook",
+    "template-pictures": "node scripts/template-pictures.mjs",
+    "check:core": "pnpm lint:check && pnpm format:check && pnpm build && pnpm typecheck && pnpm test:fast && pnpm publint && pnpm attw && pnpm size && pnpm pack-smoke && pnpm --filter @eldrajs/ui build-storybook && pnpm --filter starter-nuxt build-storybook && node scripts/check-looks.mjs starter",
     "check": "pnpm check:core && pnpm test:slow && pnpm scaffold-smoke && pnpm template-smoke --only northwind && pnpm check-themes"
   },
   "devDependencies": {

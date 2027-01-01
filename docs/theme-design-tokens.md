@@ -104,6 +104,33 @@ catalog also reaches `runtimeConfig.public.eldra.designTokens`, which is what se
 tokens the same way) — so a static artifact's generated CSS and its runtime context agree, and both
 carry the organisation's overrides into SSR, prerender and hydration, not only the open preview.
 
+## Looks
+
+A theme may have two to four **looks** in `looks.json`: [Two looks in one theme](themes/looks.md) is how
+to make one. A look may give tokens other values, and the rest is its stylesheet, keyed on
+`data-eldra-look` on `<html>`. A theme without the file is built exactly as it was before looks: no key in
+the manifest, no attribute, nothing in the runtime config.
+
+**In the manifest** it is the top-level `looks`, as the theme wrote it. A platform older than looks refuses a
+manifest with it. The scan refuses `tokens` on the default look: `tokens.json` is the default look, so a
+site that never chose needs nothing on top.
+
+**At build time** `GET /site/v1/design-tokens` answers `look` beside `resolved`: the merchant's choice as it
+is stored, absent when nobody chose. The build uses it when the theme has that look, else the theme's
+default, because a build reads the platform before its own theme is the active one. `resolved` already has the
+look's values under the merchant's. Only when there is no answer does the build put the look's tokens over the
+theme's itself, in the look `ELDRA_LOOK` (or `eldra.look`) names, or the default. The attribute is in
+Nuxt's own head, so it is in every document, `200.html` too.
+
+**In the page builder** a theme with looks advertises the capability `looks`, and `editor:design-tokens`
+then carries `look`. Both change in one step: the tokens, the attribute, and what `useEldraLook()`
+answers. An update without `look` (an older Studio), or with one the theme does not have, leaves the look on
+screen as it is. A theme without looks does not advertise it and ignores the member. A draft preview
+session reads the saved look with the saved tokens.
+
+For another framework: `createThemeBridge({ looks: true })`, `ELDRA_LOOK_ATTRIBUTE`, and
+`applyLookDesignTokens(theme, look.tokens)` from `@eldrajs/theme-core`.
+
 ## Messages (`i18n/<tag>.json`)
 
 This section is the build-time merge's own reference. [Theme texts](theme-texts.md) is the
