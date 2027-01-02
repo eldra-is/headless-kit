@@ -164,6 +164,10 @@ export function startReveal(): () => void {
       for (const part of partsOf(block)) {
         const gate = gateOf(part, block);
         if (gate.getBoundingClientRect().top < window.innerHeight) continue;
+        // A row that is swiped scrolls up and down too while its cards stand lower than they will, and the
+        // wheel then moves the row and not the page.
+        if (gate !== part && gate.scrollHeight <= gate.clientHeight)
+          gate.style.overflowY = 'hidden';
         const held = waiting.get(gate) ?? [];
         held.push(hold(part));
         waiting.set(gate, held);

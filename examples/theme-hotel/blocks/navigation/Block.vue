@@ -102,8 +102,8 @@ const MENU_CLASSES = {
           :as="EldraRouterLink"
           variant="standalone"
           :underline="false"
-          class="site-name font-heading flex min-h-11 items-center text-[2.125rem] leading-[1.08]"
-          :class="!data.brandLogo?.url && '-ml-[0.08em]'"
+          class="site-name hotel-name flex min-h-11 items-center"
+          :class="!data.brandLogo?.url && '-ml-[0.04em]'"
         >
           <UiImage
             v-if="data.brandLogo?.url"
@@ -180,7 +180,7 @@ const MENU_CLASSES = {
             variant="primary"
             size="md"
             :data-goes-to="cta.to.href"
-            class="header-button @big:inline-flex hidden h-11 px-5"
+            class="header-button @big:inline-flex -mr-[calc(var(--bar-side)-var(--button-gap))] hidden h-14 px-6"
             >{{ cta.label }}</Button
           >
         </div>

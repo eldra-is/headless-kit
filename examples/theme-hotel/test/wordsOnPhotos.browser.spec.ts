@@ -78,6 +78,21 @@ describe('the header and the words on a white photo', () => {
   });
 
   it.each([
+    [1920, 950],
+    [1280, 640],
+    [1024, 1200],
+    [844, 390],
+  ])('shows the rooms on one screen, %i x %i, and their heading is read', async (width, height) => {
+    await open(width, 100, 'look=bold&rooms');
+    await page.setViewportSize({ width, height });
+    const rooms = page.locator('.rooms-part');
+    expect((await rooms.boundingBox())!.height).toBeCloseTo(height, 0);
+    await rooms.evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY));
+    await reaches(3, '.rooms-head h2', 1);
+    await reaches(4.5, '.rooms-head a', 1);
+  });
+
+  it.each([
     [390, 100],
     [820, 100],
     [1280, 100],
@@ -115,11 +130,11 @@ describe('the header and the words on a white photo', () => {
   }
 
   it.each([
-    ['bold', 1280, 20],
-    ['bold', 820, 20],
+    ['bold', 1280, 16],
+    ['bold', 820, 16],
     ['bold', 390, 16],
-    ['calm', 1280, 20],
-    ['calm', 820, 20],
+    ['calm', 1280, 16],
+    ['calm', 820, 16],
     ['calm', 390, 16],
   ])('fades a bar in under words that stay, %s at %i', async (look, width, room) => {
     await open(width, 100, `look=${look}`, 4);
@@ -132,7 +147,8 @@ describe('the header and the words on a white photo', () => {
     expect(bar.box).toBe(away.box);
     const ink = await headerInk(page);
     expect(Math.abs(ink.left - room)).toBeLessThanOrEqual(2);
-    expect(Math.abs(ink.right - room)).toBeLessThanOrEqual(2);
+    // The button ends the bar nearer its edge than the words at the other end.
+    expect(Math.abs(ink.right - (width === 1280 ? 10 : room))).toBeLessThanOrEqual(2);
   });
 
   it.each(['bold', 'calm'])('reads on the bar over black and over white, %s', async (look) => {
@@ -170,7 +186,7 @@ describe('the header and the words on a white photo', () => {
       expect(left! + wide! - button.right).toBeCloseTo(gap, 0);
       expect(radius).toBe(button.radius + gap);
     }
-    expect(radius).toBe(28);
+    expect(radius).toBe(22);
   });
 
   it.each([

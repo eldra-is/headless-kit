@@ -18,6 +18,13 @@
   src: url('./fonts/belleza-latin.woff2') format('woff2');
   font-display: swap;
 }
+/* The name of the hotel in the header, and nothing else. */
+@font-face {
+  font-family: Cinzel;
+  src: url('./fonts/cinzel-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Albert Sans';
   src: url('./fonts/albert-sans-latin-400.woff2') format('woff2');
@@ -84,7 +91,9 @@
   --eldra-shadow-md: none;
   --eldra-shadow-float: none;
   /* The low bar that floats on a page that is scrolled. */
-  --button-gap: 1rem;
+  --button-gap: 0.625rem;
+  /* From the edge of the bar to the words at its other end. The button stands nearer its own. */
+  --bar-side: 1rem;
   /* Round about the button that ends it: both corners have one centre, whatever the button's is. */
   --bar-radius: calc(var(--eldra-button-radius) + var(--button-gap));
   --bar-shadow: 0 10px 36px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 6%);
@@ -197,6 +206,16 @@
   }
 }
 
+/* The name of the hotel, where it has no logo: in capitals, as on the sign over the door. */
+@utility hotel-name {
+  font-family: Cinzel, 'Trajan Pro', serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
 /* A large figure: a time, a size, a price. */
 @utility text-figure {
   font-family: var(--eldra-font-heading);
@@ -299,12 +318,12 @@
     }
     /* It reaches out of the page's edges, where the words and the button stand. */
     &::after {
-      --side: calc(var(--eldra-gutter-mobile) - 1rem);
+      --side: calc(var(--eldra-gutter-mobile) - var(--bar-side));
       @container (width >= 48rem) {
-        --side: calc(var(--eldra-gutter-tablet) - var(--button-gap));
+        --side: calc(var(--eldra-gutter-tablet) - var(--bar-side));
       }
       @container (width >= 64rem) {
-        --side: calc(var(--eldra-gutter-desktop) - var(--button-gap));
+        --side: calc(var(--eldra-gutter-desktop) - var(--bar-side));
       }
       inset: var(--bar-in) max(var(--side), 50% - var(--page-width) / 2 + var(--side))
         var(--bar-foot);

@@ -47,8 +47,8 @@ const wideSizes = useWideSizes('62.5625rem');
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
   >
-    <Container width="wide" class="part">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <Container width="wide" class="rooms-part part">
+      <div class="rooms-head flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 v-if="heading" :id="headingId" :style="longWord(heading)" class="text-h2 min-w-0">
           {{ heading }}
         </h2>

@@ -25,7 +25,8 @@ html[data-eldra-look='bold'] {
   --veil-2: color-mix(in srgb, var(--color-background) 20%, transparent);
   --veil-1: color-mix(in srgb, var(--color-background) 6%, transparent);
   --screen: 100svh;
-  --wide-photo: clamp(32rem, 92svh, 64rem);
+  /* A photo from edge to edge is seen whole under the floating bar. */
+  --wide-photo: max(18rem, min(66.6667cqw, 90svh, 64rem));
 
   @media (width < 43.8125rem) {
     --eldra-text-h1-size: min(4.5rem, 17vw);
@@ -175,7 +176,8 @@ html[data-eldra-look='bold']
   grid-column: 1 / -1;
   width: 100cqw;
   margin-left: calc(50% - 50cqw);
-  aspect-ratio: 4 / 5;
+  /* As high as it is on a phone held upright, and never higher than the window of one on its side. */
+  height: max(16rem, min(125cqw, var(--screen) * 0.7));
 }
 @container (width >= 43.8125rem) {
   html[data-eldra-look='bold']
@@ -187,8 +189,7 @@ html[data-eldra-look='bold']
       .panel-photo
     ) {
     /* A height of its own, or the picture in the frame grows past it in a wide window, over what follows. */
-    height: clamp(var(--wide-photo), 66.6667cqw, 64rem);
-    aspect-ratio: auto;
+    height: var(--wide-photo);
   }
 }
 
@@ -264,9 +265,69 @@ html[data-eldra-look='bold'] .room-top > .room-photo {
     font-size: inherit;
     line-height: inherit;
     & > .window {
-      width: min(100%, 15.625rem);
+      width: min(100%, 15.625rem, 21svh);
       border-width: 10px;
     }
+  }
+
+  /* The rooms are one screen: the photo is as high as the row of rooms under it leaves it, and the heading
+     lies on it as the words of the opening do. */
+  html[data-eldra-look='bold'] .rooms-part:has(> .rooms) {
+    display: grid;
+    grid-template-rows: minmax(18rem, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: var(--screen);
+    padding-top: 0;
+    & > .rooms-head {
+      z-index: 2;
+      grid-area: 1 / 1;
+      align-self: end;
+      justify-content: flex-start;
+      column-gap: 2.5rem;
+      max-width: calc(100% - 27rem);
+      margin-bottom: 2.25rem;
+    }
+    & > .rooms {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      grid-template-rows: subgrid;
+      margin-top: 0;
+      &::before {
+        content: '';
+        z-index: 1;
+        grid-area: 1 / 1 / 2 / -1;
+        width: 100cqw;
+        margin-left: calc(50% - 50cqw);
+        background: linear-gradient(
+          to top,
+          var(--veil) 11rem,
+          var(--veil-4) 18rem,
+          var(--veil-2) 25rem,
+          transparent 32rem
+        );
+        pointer-events: none;
+      }
+    }
+    & .room-photo {
+      height: 0;
+      min-height: 100%;
+    }
+    & .room-info {
+      padding-bottom: 1.5rem;
+    }
+    & .window-wall {
+      z-index: 2;
+      margin-bottom: 2.5rem;
+    }
+  }
+}
+/* A low window: the view goes, and the way to the room stays. */
+@media (height < 34rem) {
+  html[data-eldra-look='bold'] .rooms-part:has(> .rooms) {
+    grid-template-rows: minmax(12rem, 1fr) auto;
+  }
+  html[data-eldra-look='bold'] .rooms > * > .window-wall > .window {
+    display: none;
   }
 }
 @container (width >= 62.5625rem) {
