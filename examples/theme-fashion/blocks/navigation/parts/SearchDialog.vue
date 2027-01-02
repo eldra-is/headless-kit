@@ -96,17 +96,17 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
     class="top-sheet"
     :classes="{ panel: 'bg-background', body: 'p-0' }"
   >
-    <div class="mid:pt-5 flex items-center gap-4 pt-2 pr-3 pl-[var(--gut)]">
+    <div class="mid:pt-5 flex items-center gap-4 px-[var(--gut)] pt-2">
       <BigSearch v-model="text" autofocus />
       <Button
         type="button"
         variant="ghost"
         icon-only
         :label="t('searchBar.close')"
-        class="size-11 shrink-0"
+        class="-mr-4 size-11 shrink-0"
         @click="open = false"
       >
-        <template #leadingIcon><EldraIcon name="x" size="lg" /></template>
+        <template #leadingIcon><EldraIcon name="x" size="md" /></template>
       </Button>
     </div>
     <p role="status" class="sr-only">{{ status }}</p>

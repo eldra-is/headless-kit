@@ -19,7 +19,7 @@ const LOGO = 'max-h-11 w-auto max-w-40 object-contain mid:max-w-56';
     :as="EldraRouterLink"
     :underline="false"
     :aria-label="shopName ? t('nav.home', { name: shopName }) : t('pages.home')"
-    class="inline-flex min-h-11 min-w-0 items-center text-inherit"
+    class="inline-grid min-h-11 min-w-0 items-center justify-items-center text-inherit *:[grid-area:1/1]"
   >
     <span v-if="logoUrl" class="on-page"><img :src="logoUrl" alt="" :class="LOGO" /></span>
     <span class="shop-name [overflow-wrap:anywhere]" :class="logoUrl && 'on-picture'">

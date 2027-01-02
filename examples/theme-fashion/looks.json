@@ -28,19 +28,19 @@
         },
         "containers": {
           "wide": {
-            "maxWidth": "87rem",
+            "maxWidth": "90rem",
             "gutter": {
-              "normal": "2.5rem",
-              "tablet": "1.5rem",
-              "mobile": "1rem"
+              "normal": "3rem",
+              "tablet": "3rem",
+              "mobile": "1.5rem"
             }
           },
           "full": {
             "maxWidth": "none",
             "gutter": {
-              "normal": "2.5rem",
-              "tablet": "1.5rem",
-              "mobile": "1rem"
+              "normal": "3rem",
+              "tablet": "3rem",
+              "mobile": "1.5rem"
             }
           }
         }

@@ -100,8 +100,8 @@ watch(
 );
 
 const WORD =
-  'h-auto min-h-11 border-0 px-0 font-normal text-inherit underline-hover hover:bg-transparent';
-const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
+  'h-auto min-h-11 border-0 px-0 text-base font-medium text-inherit underline-hover hover:bg-transparent';
+const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hover:bg-transparent';
 </script>
 
 <template>
@@ -109,21 +109,19 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
     <header
       ref="root"
       v-bind="barAttributes"
-      class="site-header mid:py-3.5 tiny:gap-x-0 compact:pt-2.5 compact:pb-0.5 compact:mid:pt-3.5 compact:mid:pb-1.5 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2 py-1.5"
+      class="site-header tiny:gap-x-0 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
       <ShopWordSource :name="data.brandText" />
       <nav class="header-lead" :aria-label="t('nav.primary')">
-        <ul
-          class="mid:flex compact:-m-1 compact:h-[calc(2.75rem+8px)] compact:overflow-hidden compact:p-1 hidden flex-wrap gap-x-7"
-        >
+        <ul class="@roomy:flex hidden flex-wrap gap-x-5">
           <li v-for="(department, index) in departments" :key="index">
             <Link
               v-if="!mounted || !opensMenu(department)"
               :href="department.link.href"
               :as="department.link.as"
-              class="underline-hover inline-flex min-h-11 items-center text-inherit"
+              class="underline-hover inline-flex min-h-11 items-center text-base font-medium text-inherit"
               >{{ department.link.label }}</Link
             >
             <Button
@@ -144,10 +142,10 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
           aria-haspopup="dialog"
           :label="t('nav.menu')"
           :class="ICON"
-          class="mid:hidden"
+          class="@roomy:hidden"
           @click="openMenu(0)"
         >
-          <template #leadingIcon><EldraIcon name="menu" size="lg" /></template>
+          <template #leadingIcon><EldraIcon name="menu" size="md" /></template>
         </Button>
       </nav>
       <SiteLogo
@@ -155,7 +153,7 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
         :logo-url="data.brandLogo?.url"
         :light-logo-url="data.brandLogoLight?.url"
       />
-      <div class="header-tail mid:gap-1 flex justify-end">
+      <div class="header-tail flex justify-end">
         <Button
           variant="ghost"
           icon-only
@@ -166,7 +164,7 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
           :class="ICON"
           @click.capture="openSearch"
         >
-          <template #leadingIcon><EldraIcon name="search" size="lg" /></template>
+          <template #leadingIcon><EldraIcon name="search" size="md" /></template>
         </Button>
         <Button
           v-if="shop"
@@ -176,9 +174,9 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
           :as="EldraRouterLink"
           :label="t('pages.wishlist')"
           :class="ICON"
-          class="max-mid:hidden"
+          class="@max-roomy:hidden"
         >
-          <template #leadingIcon><EldraIcon name="heart" size="lg" /></template>
+          <template #leadingIcon><EldraIcon name="heart" size="md" /></template>
         </Button>
         <Button
           v-if="shop"
@@ -191,7 +189,7 @@ const ICON = 'header-icon relative size-11 text-inherit hover:bg-transparent';
           :class="ICON"
           @click="openCart"
         >
-          <EldraIcon name="shopping-bag" size="lg" />
+          <EldraIcon name="shopping-bag" size="md" />
           <VisuallyHidden
             >{{ t('pages.cart')
             }}<template v-if="count > 0">, {{ countOf(count) }}</template></VisuallyHidden

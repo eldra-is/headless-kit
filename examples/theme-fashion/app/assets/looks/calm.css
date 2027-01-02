@@ -4,7 +4,7 @@ html[data-eldra-look='calm'] {
   --part: 4.5rem;
   --part-between: var(--part);
   --seam: 0.75rem;
-  --gut: var(--eldra-gutter-mobile);
+  --gut: var(--margin);
   --edge: var(--gut);
   --under: 0px;
   --under-small: 0px;
@@ -44,8 +44,8 @@ html[data-eldra-look='calm'] {
     --seam: 1.25rem;
     /* As wide as the wide container in the site's settings, and in the middle of a wider window. */
     --gut: max(
-      var(--eldra-gutter-desktop),
-      (100vw - var(--eldra-container-wide-max-width, 87rem)) / 2 + var(--eldra-gutter-desktop)
+      var(--margin),
+      (100vw - var(--eldra-container-wide-max-width, 90rem)) / 2 + var(--margin)
     );
     --poster: 4rem;
     --search: 2rem;
@@ -95,18 +95,9 @@ html[data-eldra-look='calm'] .word-run {
 }
 
 /* The header stands above the photo that opens a page, never on it (`main.css` leaves this look out). */
-html[data-eldra-look='calm'] .site-header:not([data-compact]) {
-  padding-block: 0.4rem;
-  @media (width > 800px) {
-    padding-block: 1.1rem;
-  }
-}
 html[data-eldra-look='calm'] .shop-name {
   @media (width > 800px) {
-    font-size: 2.25rem;
-    [data-compact] & {
-      font-size: 1.875rem;
-    }
+    font-size: 1.875rem;
   }
 }
 

@@ -83,6 +83,11 @@
 @custom-variant compact (&:is([data-compact], [data-compact] *));
 
 /* The shop's name on empty picture slots: each ground a little nearer to the colour of its text. */
+/* Where the header has room for its links: the width grows with the text, so large text gets the menu. */
+@theme {
+  --container-roomy: 50.0625rem;
+}
+
 @theme {
   --color-accent-tone: color-mix(in srgb, var(--color-accent) 92%, var(--color-accent-contrast));
   --color-accent-tone-strong: color-mix(
@@ -103,7 +108,7 @@
   --part-between: var(--seam);
   /* How far in the words stand under a picture, in a row and in a grid of small ones. */
   --under: var(--gut);
-  --under-small: 0.75rem;
+  --under-small: 1.25rem;
   /* The largest letters, and the ones on a picture or a panel. */
   --poster: min(max(3rem, 16.5vw), 7.5rem);
   --poster-line: 0.86;
@@ -127,7 +132,7 @@
   --panel-text: var(--color-accent-contrast);
   --panel-button: var(--color-background);
   --panel-button-text: var(--color-text);
-  --panel-pad: 2rem 1rem;
+  --panel-pad: 2rem var(--gut);
   @media (width > 800px) {
     --part: 5rem;
     --poster: clamp(3.5rem, 9vw, 7.5rem);
@@ -172,13 +177,9 @@
   background: var(--panel-button);
   color: var(--panel-button-text);
 }
-/* What can be pressed is underlined under the pointer; nothing lifts or changes colour. */
+/* What can be pressed gets a line under the pointer; nothing lifts or changes colour. */
 @utility underline-hover {
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
-  }
+  @apply swipe-line;
 }
 @utility underlined {
   text-decoration: underline;
@@ -322,15 +323,22 @@
   --eldra-section-sm: 1.5rem;
   --eldra-section-md: var(--part);
   --eldra-section-lg: var(--part);
-  --eldra-gutter-mobile: var(--eldra-container-full-gutter-mobile, 1rem);
-  /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
-  --eldra-gutter-tablet: var(--eldra-container-full-gutter-tablet, 1.25rem);
-  --eldra-gutter-desktop: var(--eldra-container-full-gutter-normal, 1.25rem);
-  /* The gutter for what has no `Container` around it: the words under an edge to edge picture. */
-  --gut: var(--eldra-gutter-mobile);
+  --eldra-gutter-mobile: var(--eldra-container-full-gutter-mobile, 1.5rem);
+  --eldra-gutter-desktop: var(--eldra-container-full-gutter-normal, 3rem);
+  /* One edge for every line of the site, the header's too: the page's margin in Studio, and a third more in
+     a wide window. What has no `Container` around it pads by `--gut`, and a `Container` by the same. */
+  --margin: var(--eldra-gutter-mobile);
+  --gut: var(--margin);
+  --eldra-gutter-tablet: var(--margin);
   scroll-padding-top: 1.5rem;
   @media (width > 800px) {
-    --gut: var(--eldra-gutter-desktop);
+    --margin: var(--eldra-container-full-gutter-tablet, 3rem);
+  }
+  @media (width >= 64rem) {
+    --margin: var(--eldra-gutter-desktop);
+  }
+  @media (width >= 100rem) {
+    --eldra-gutter-desktop: calc(var(--eldra-container-full-gutter-normal, 3rem) * 4 / 3);
   }
 }
 
@@ -366,58 +374,95 @@
   /* The header lies on the picture that opens a page and is white on every other page. The page says which
      it is by what it holds, so it is right before any script has run. */
   .site-header {
+    --bar-in: 0.5rem;
+    --bar-row: 3.5rem;
+    --bar-room: 1rem;
+    --bar-foot: var(--bar-in);
+    --bar-ground: var(--color-background);
     position: relative;
     z-index: 20;
-    --lead: var(--gut);
-    padding-inline: var(--lead);
+    grid-template-rows: minmax(var(--bar-row), auto);
+    padding: var(--bar-in) var(--gut) var(--bar-foot);
     color: var(--color-text);
-    @media (prefers-reduced-motion: no-preference) {
-      transition: padding-inline var(--eldra-duration-base) ease-out;
+    @media (width > 800px) {
+      --bar-in: 0.75rem;
+      --bar-row: 4rem;
+      --bar-room: 2rem;
+    }
+    /* What stands in the header never moves. Only its ground changes: the one of the page's top fades out as
+       the one of the bar fades in, and both have their size and place all the time. */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      background: var(--color-background);
+      pointer-events: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--eldra-duration-base) var(--ease-out);
+      }
+    }
+    &::before {
+      inset: 0 0 calc(var(--bar-foot) - var(--bar-in));
+    }
+    &::after {
+      inset: var(--bar-in) calc(var(--gut) - var(--bar-room)) var(--bar-foot);
+      border-radius: var(--bar-radius);
+      /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */
+      background: color-mix(in srgb, var(--bar-ground) 85%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      backdrop-filter: blur(14px) saturate(1.3);
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--bar-ground);
+      }
+      @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        background: var(--bar-ground);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      box-shadow: var(--bar-shadow);
+      opacity: 0;
+    }
+  }
+  /* The letters and the icons take the header's own colour, which fades with the ground. With a colour fade of
+     its own besides, as the package gives it, each of them starts over on every frame and comes late. */
+  .site-header :is(a, button) {
+    transition-property: background-color, box-shadow;
+  }
+  .site-header[data-compact] {
+    --bar-foot: 0px;
+    &::before {
+      opacity: 0;
+    }
+    &::after {
+      opacity: 1;
     }
   }
   /* The eye sees the drawing of an icon and not its button, so the drawing is what stands on the edge. Its
      ring keeps to the button: there is no room for a gap at the end of the bar. */
   .site-header .header-icon {
+    --icon-room: 0.875rem;
     --eldra-focus-offset: 0px;
+    border-radius: calc(var(--bar-radius) - 0.25rem);
+    & svg {
+      stroke-width: 1.5;
+    }
+  }
+  @container (width >= 50.0625rem) {
+    .site-header .header-icon {
+      --icon-room: 0.78125rem;
+    }
   }
   .header-lead > .header-icon {
-    margin-left: calc(-1 * var(--icon-room, 0.8125rem));
+    margin-left: calc(-1 * var(--icon-room));
   }
   .header-tail > .header-icon:last-child {
-    margin-right: calc(-1 * var(--icon-room, 0.8125rem));
+    margin-right: calc(-1 * var(--icon-room));
   }
-  /* The ground is a layer of its own, which moves in from the edges as the header turns into the small bar. */
-  .site-header::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 1px solid transparent;
-    background: var(--color-background);
-    pointer-events: none;
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        inset var(--eldra-duration-base) ease-out,
-        border-radius var(--eldra-duration-base) ease-out,
-        box-shadow var(--eldra-duration-base) ease-out,
-        background-color var(--eldra-duration-base) ease-out;
-    }
-  }
-  .site-header[data-compact] {
-    --room: 1rem;
-    --lead: max(var(--gut), 1.25rem);
-    @media (width > 800px) {
-      --room: 1.5rem;
-      --lead: max(var(--gut), 2rem);
-    }
-    &::after {
-      inset: 0.5rem calc(var(--lead) - var(--room)) 0;
-      border-radius: var(--bar-radius);
-      box-shadow: var(--bar-shadow);
-    }
-    & .header-icon {
-      border-radius: calc(var(--bar-radius) - 0.25rem);
-    }
+  /* The letters stand in the middle, not their box: it is short of the last letter's spacing, and a capital
+     starts further in than it ends. */
+  .site-header .shop-name {
+    padding-right: 0.06em;
   }
   .site-header .on-picture {
     display: none;
@@ -429,18 +474,24 @@
     & .header-place {
       height: 0 !important;
     }
-    & .site-header:not([data-compact]) {
+    & .site-header {
       inset: 0 0 auto;
-      color: var(--color-primary-contrast);
-      &::after {
+      &::before {
         background: none;
       }
-      & .on-picture {
+      & :is(.on-picture, .on-page) {
         display: inline-flex;
+        @media (prefers-reduced-motion: no-preference) {
+          transition: opacity var(--eldra-duration-base) var(--ease-out);
+        }
       }
-      & .on-page {
-        display: none;
+      &[data-compact] .on-picture,
+      &:not([data-compact]) .on-page {
+        opacity: 0;
       }
+    }
+    & .site-header:not([data-compact]) {
+      color: var(--color-primary-contrast);
     }
   }
   /* White words reach 4.5:1 on a white photo too, with the photo's own tint under the shade, and the large
@@ -448,9 +499,10 @@
   :root:not([data-eldra-look='calm']):has(
       #main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *)
     )
-    .site-header:not([data-compact]) {
+    .site-header {
     @apply shade-from-top;
     --shade: 46%;
+    --shade-inset: 0 0 calc(var(--shade-in) - var(--shade-run) + var(--bar-foot) - var(--bar-in));
   }
   :root:not([data-eldra-look='calm']) {
     & [data-opens-page='picture'] > .hero-words {
@@ -791,6 +843,12 @@ dialog [data-part='title'] {
 }
 
 /* A panel that comes down from the top of the window, as wide as it: the menu and the search. */
+/* The menu and the search are there at once, and gone at once. */
+.top-sheet,
+.top-sheet > [data-part='panel'] {
+  animation: none !important;
+  transition: none !important;
+}
 .top-sheet {
   padding: 0;
   & > [data-part='panel'] {
@@ -851,15 +909,15 @@ dialog [data-part='title'] {
 /* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
    of the window, which is at least 44 pixels for a button. */
 @container (width < 16rem) {
-  html [data-compact] .shop-name {
+  html .site-header .shop-name {
     font-size: 9vw;
     white-space: nowrap;
   }
-  html [data-compact] .header-icon {
+  html .site-header .header-icon {
     --icon-room: 4.2vw;
     width: 14vw;
   }
-  html [data-compact] svg {
+  html .site-header svg {
     max-width: 8vw;
   }
 }

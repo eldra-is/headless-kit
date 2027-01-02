@@ -19,8 +19,8 @@ const otherLocales = computed(() => locales.supported.filter((tag) => tag !== lo
 const department = computed(() => props.departments[shown.value] ?? props.departments[0]);
 
 const WORD =
-  'h-auto min-h-11 border-0 px-0 font-normal text-inherit bg-transparent! hover:underlined aria-pressed:underlined';
-const SMALL = 'underline-hover inline-flex min-h-11 items-center';
+  'h-auto min-h-11 border-0 px-0 text-base font-medium text-inherit bg-transparent! underline-hover';
+const SMALL = 'underline-hover inline-flex min-h-11 items-center text-base';
 </script>
 
 <template>
@@ -33,12 +33,12 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
   >
     <div data-section="accent" class="flex grow flex-col">
       <div
-        class="mid:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] mid:px-[var(--gut)] mid:py-3.5 grid grid-cols-[minmax(0,1fr)_auto] items-center py-1.5 pr-1 pl-4"
+        class="mid:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] mid:min-h-22 mid:py-3 grid min-h-18 grid-cols-[minmax(0,1fr)_auto] items-center px-[var(--gut)] py-2"
       >
         <div
           role="group"
           :aria-label="t('nav.departments')"
-          class="max-mid:order-3 max-mid:col-span-2 max-mid:gap-x-5 max-mid:pt-4 flex flex-wrap gap-x-7"
+          class="max-mid:order-3 max-mid:col-span-2 max-mid:gap-x-5 max-mid:pt-4 flex flex-wrap gap-x-5"
         >
           <template v-for="(one, index) in departments" :key="index">
             <Button
@@ -61,10 +61,10 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
           variant="ghost"
           icon-only
           :label="t('nav.closeMenu')"
-          class="size-11 justify-self-end"
+          class="-mr-4 size-11 justify-self-end"
           @click="open = false"
         >
-          <template #leadingIcon><EldraIcon name="x" size="lg" /></template>
+          <template #leadingIcon><EldraIcon name="x" size="md" /></template>
         </Button>
       </div>
       <div
@@ -77,7 +77,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
               <Link
                 :href="link.href"
                 :as="link.as"
-                class="menu-link mid:text-4xl inline-flex min-h-13 items-center text-[2.5rem] leading-[1.1] tracking-[-0.035em] no-underline hover:underline hover:decoration-[1.5px] hover:underline-offset-[0.15em]"
+                class="menu-link mid:text-4xl swipe-line inline-flex min-h-13 items-center text-[2.5rem] leading-[1.1] tracking-[-0.035em]"
                 >{{ link.label }}</Link
               >
             </li>
@@ -103,7 +103,7 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center';
                 sizes="(min-width: 801px) 30vw, 50vw"
               />
               <span
-                class="photo-word text-background absolute bottom-4 left-4 z-[1] text-[1.75rem] leading-none tracking-[-0.025em] group-hover:underline group-hover:underline-offset-[0.2em]"
+                class="photo-word text-background absolute bottom-5 left-5 z-[1] text-[1.75rem] leading-none tracking-[-0.025em] group-hover:underline group-hover:underline-offset-[0.2em]"
                 >{{ tile.link.label }}</span
               >
             </Link>

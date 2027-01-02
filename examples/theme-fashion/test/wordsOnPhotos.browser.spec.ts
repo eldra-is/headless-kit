@@ -34,8 +34,12 @@ describe('the header and the words on a white photo', () => {
   });
   afterEach(() => page.close());
 
-  async function open(width: number, text = 100, query = ''): Promise<void> {
-    page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  async function open(width: number, text = 100, query = '', scale = 1): Promise<void> {
+    page = await browser.newPage({
+      viewport: { width, height: 844 },
+      reducedMotion: 'reduce',
+      deviceScaleFactor: scale,
+    });
     await page.addInitScript((size) => {
       document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.fontSize = `${size}%`;
@@ -105,7 +109,7 @@ describe('the header and the words on a white photo', () => {
     ['calm', 820, 24],
     ['calm', 390, 16],
   ])('leaves the same room at both ends of the small bar, %s at %i', async (look, width, room) => {
-    await open(width, 100, `look=${look}`);
+    await open(width, 100, `look=${look}`, 4);
     const top = await headerInk(page, '.shop-name');
     expect(Math.abs(top.left - top.right)).toBeLessThanOrEqual(1);
     await page.evaluate(() => scrollTo(0, 800));
