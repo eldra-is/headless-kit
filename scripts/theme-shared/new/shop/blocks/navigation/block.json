@@ -12,7 +12,9 @@
       "type": "string",
       "isTitle": true,
       "localized": true,
-      "validators": { "required": true }
+      "validators": {
+        "required": true
+      }
     },
     {
       "fieldId": "links",
@@ -24,8 +26,28 @@
           "name": "Link",
           "type": "link",
           "localized": true,
-          "metadata": { "kinds": ["product", "collection", "category", "page", "entry", "url"] }
+          "metadata": {
+            "kinds": ["product", "collection", "category", "page", "entry", "url"]
+          }
         }
+      }
+    },
+    {
+      "fieldId": "scroll",
+      "name": "On scroll",
+      "type": "select",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page.",
+      "metadata": {
+        "options": ["stays", "returns", "page"]
+      }
+    },
+    {
+      "fieldId": "barShape",
+      "name": "Shape of the bar",
+      "type": "select",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other.",
+      "metadata": {
+        "options": ["full", "floating"]
       }
     }
   ]

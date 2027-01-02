@@ -111,7 +111,6 @@ export const SHOP = [
   'app/composables/usePageStructuredData.ts',
   'app/composables/useProductRead.ts',
   'app/composables/useQuickAdd.ts',
-  'app/composables/useResultsMore.ts',
   'app/composables/useRevalidating.ts',
   'app/composables/useShopStock.ts',
   'app/composables/useShopperCurrency.ts',

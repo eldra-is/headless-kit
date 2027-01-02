@@ -21,14 +21,15 @@ const links = computed(() =>
   })
 );
 
-/** It stays with the page as one low bar: what differs there has the `compact:` variant. */
+/** It stays with the page as a bar: what only one of the two has gets `header-leaves` or `header-comes`. */
 const root = ref<HTMLElement | null>(null);
 const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
   bar: root,
-  sticky: () => true,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () => false,
   scrollPadding: '5rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 </script>
 
@@ -37,11 +38,12 @@ const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
     <header
       ref="root"
       v-bind="barAttributes"
-      class="bg-background border-border compact:py-2 border-b py-4"
+      class="header-still"
+      :class="[!placeStyle && 'relative z-20', data.barShape === 'floating' && 'bar-floats']"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <Container width="wide" class="flex flex-wrap items-center gap-x-8 gap-y-3">
+      <Container width="wide" class="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
         <Link href="/" :as="EldraRouterLink" variant="standalone" class="text-lg font-semibold">{{
           data.brandText || t('breadcrumbs.home')
         }}</Link>
