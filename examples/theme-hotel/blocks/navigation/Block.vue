@@ -95,7 +95,7 @@ const MENU_CLASSES = {
     >
       <Container
         width="wide"
-        class="@tablet:min-h-21 flex min-h-15 items-center justify-between gap-4"
+        class="@tablet:min-h-19 flex min-h-15 items-center justify-between gap-4"
       >
         <Link
           href="/"
