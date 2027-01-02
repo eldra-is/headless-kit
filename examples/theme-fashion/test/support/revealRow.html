@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <title>A row that is swiped, under the fold</title>
+  <style>
+    body {
+      margin: 0;
+    }
+    #main > * {
+      height: 900px;
+    }
+    #main > .block {
+      height: auto;
+      margin-bottom: 2000px;
+    }
+    ul {
+      display: flex;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      overflow-x: auto;
+      list-style: none;
+    }
+    li {
+      flex: none;
+      width: 400px;
+      height: 500px;
+      background: #ccc;
+    }
+  </style>
+  <main id="main">
+    <p>First</p>
+    <section class="block">
+      <ul>
+        <li>1</li>
+        <li>2</li>
+        <li>3</li>
+        <li>4</li>
+        <li>5</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module">
+    import { startReveal } from '../../app/utils/reveal';
+    startReveal();
+    document.documentElement.dataset.started = '';
+  </script>
+</html>
