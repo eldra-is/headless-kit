@@ -17,8 +17,8 @@ describe('the wave of the menu', () => {
   });
 
   it('bends on its way, and has as many points all the time', () => {
-    const half = edgeOf(waveAt(0.5, false, 1710));
-    expect(Math.max(...half) - Math.min(...half)).toBeGreaterThan(8);
-    expect(edgeOf(waveAt(0, false, 1710))).toHaveLength(half.length);
+    const midway = edgeOf(waveAt(0.28, false, 1710));
+    expect(Math.max(...midway) - Math.min(...midway)).toBeGreaterThan(8);
+    expect(edgeOf(waveAt(0, false, 1710))).toHaveLength(midway.length);
   });
 });

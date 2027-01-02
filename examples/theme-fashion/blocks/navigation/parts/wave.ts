@@ -1,14 +1,29 @@
 import { nextTick, onScopeDispose, ref, watch, type Ref } from 'vue';
 
-const DURATION = 1000;
-const FRAMES = 32;
+const DURATION = 900;
+const FRAMES = 40;
 /** Points down the edge: enough for it to be a curve. */
 const POINTS = 36;
 const TURN = 2 * Math.PI;
 
-/** Gathers, rolls and settles. */
-const roll = (at: number): number =>
-  at < 0.5 ? 2 ** 1.6 * at ** 2.6 : 1 - 2 ** 1.6 * (1 - at) ** 2.6;
+/** The curve of every move of the site (`--eldra-ease-out`). */
+const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+/**
+ * The wave lands as softly as that curve does and sets off a little slower, as `cubic-bezier(0.45, 0.2, 0,
+ * 1)`: with the curve itself it is past the middle of the window before the eye is on it.
+ */
+function roll(at: number): number {
+  const along = (first: number, second: number, s: number) =>
+    3 * (1 - s) ** 2 * s * first + 3 * (1 - s) * s ** 2 * second + s ** 3;
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 24; step += 1) {
+    const middle = (low + high) / 2;
+    if (along(0.45, 0, middle) < at) low = middle;
+    else high = middle;
+  }
+  return at >= 1 ? 1 : along(0.2, 1, low);
+}
 
 /**
  * What the wave has covered when it is `at` of its way (0 to 1), as a `clip-path`: all there is behind an
@@ -16,14 +31,15 @@ const roll = (at: number): number =>
  * thin water that runs before it.
  */
 export function waveAt(at: number, fromLeft: boolean, width: number, ahead = 0): string {
-  const swell = Math.sin(Math.PI * at);
+  const covered = roll(at);
+  const swell = Math.sin(Math.PI * covered);
   const reach = Math.min(0.11, 150 / width);
-  const front = 1.02 - 1.04 * roll(at) - ahead * swell;
+  const front = 1.02 - 1.04 * covered - ahead * swell;
   const edge = Array.from({ length: POINTS + 1 }, (_, point) => {
     const y = point / POINTS;
     const bend =
-      0.72 * Math.sin(TURN * (0.85 * y + 0.8 * at + ahead)) +
-      0.28 * Math.sin(TURN * (1.9 * y - 0.6 * at));
+      0.72 * Math.sin(TURN * (0.85 * y + 0.8 * covered + ahead)) +
+      0.28 * Math.sin(TURN * (1.9 * y - 0.6 * covered));
     const x = front + reach * swell * bend;
     return [fromLeft ? 1 - x : x, y] as const;
   });
@@ -101,9 +117,9 @@ export function useMenuWave(options: {
     next.querySelectorAll('.menu-link').forEach((link, nth) => {
       moving.push(
         link.animate([{ opacity: 0, translate: `${way * 3}rem 0` }, {}], {
-          duration: 650,
-          delay: (fromLeft ? 120 : 300) + nth * 30,
-          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+          duration: 600,
+          delay: (fromLeft ? 40 : 140) + nth * 25,
+          easing: EASE,
           fill: 'both',
         })
       );
@@ -111,8 +127,8 @@ export function useMenuWave(options: {
     next.querySelectorAll('.menu-photos img').forEach((photo) => {
       moving.push(
         photo.animate([{ scale: 1.12, translate: `${way * 4}% 0` }, {}], {
-          duration: DURATION + 200,
-          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+          duration: DURATION + 100,
+          easing: EASE,
           fill: 'both',
         })
       );
