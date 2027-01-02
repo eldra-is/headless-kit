@@ -124,7 +124,7 @@ const MENU_CLASSES = {
             :items="links"
             :link-as="EldraRouterLink"
             :aria-label="t('header.primary')"
-            collapse-below="@tablet"
+            collapse-below="@content"
             drawer-mode="inline"
             :classes="MENU_CLASSES"
           >
