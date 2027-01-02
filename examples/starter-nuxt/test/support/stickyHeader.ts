@@ -2,13 +2,17 @@ import '../../app/assets/main.css';
 import { createApp, defineComponent, h, ref, Suspense, type Plugin } from 'vue';
 import Block from '../../blocks/navigation/Block.vue';
 import mock from '../../blocks/navigation/mock.json';
-import preview from '../../blocks/navigation/preview.json';
 import { mountOptions } from './mountBlock';
+
+const previews = import.meta.glob<Record<string, unknown>>('../../blocks/navigation/preview.json', {
+  eager: true,
+  import: 'default',
+});
 
 /** What `../stickyHeader.browser.spec.ts` opens: the theme's header, and a page of links under it.
  *  The event `next-page` changes the page without a reload. */
 const { props, global } = mountOptions({
-  entry: { id: 'header', data: { ...mock, ...preview } },
+  entry: { id: 'header', data: { ...mock, ...Object.values(previews)[0] } },
 });
 const LINKS = 80;
 /** Read late, as a page of the site is: the next one is set up while the one before it still stands. */

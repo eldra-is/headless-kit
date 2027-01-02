@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /** The top of every page: the name and the main links. */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Container, Link } from '@eldrajs/ui';
 import { useEldraLink } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { useBlockData } from '../../app/composables/useBlockData';
+import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { isInternalHref } from '../../app/utils/links';
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
@@ -19,26 +20,44 @@ const links = computed(() =>
     return link?.href && link.label ? [{ href: link.href, label: link.label }] : [];
   })
 );
+
+/** It stays with the page as one low bar: what differs there has the `compact:` variant. */
+const root = ref<HTMLElement | null>(null);
+const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
+  bar: root,
+  sticky: () => true,
+  inUse: () => false,
+  scrollPadding: '5rem',
+  shrinks: true,
+});
 </script>
 
 <template>
-  <header class="border-border border-b py-4">
-    <Container width="wide" class="flex flex-wrap items-center gap-x-8 gap-y-3">
-      <Link href="/" :as="EldraRouterLink" variant="standalone" class="text-lg font-semibold">{{
-        data.brandText || t('breadcrumbs.home')
-      }}</Link>
-      <nav v-if="links.length > 0" :aria-label="t('header.primary')">
-        <ul class="flex flex-wrap gap-x-6 gap-y-2">
-          <li v-for="link in links" :key="link.href">
-            <Link
-              :href="link.href"
-              :as="isInternalHref(link.href) ? EldraRouterLink : undefined"
-              variant="standalone"
-              >{{ link.label }}</Link
-            >
-          </li>
-        </ul>
-      </nav>
-    </Container>
-  </header>
+  <div :style="placeStyle">
+    <header
+      ref="root"
+      v-bind="barAttributes"
+      class="bg-background border-border compact:py-2 border-b py-4"
+      @focusin="onFocusIn"
+      @focusout="onFocusOut"
+    >
+      <Container width="wide" class="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <Link href="/" :as="EldraRouterLink" variant="standalone" class="text-lg font-semibold">{{
+          data.brandText || t('breadcrumbs.home')
+        }}</Link>
+        <nav v-if="links.length > 0" :aria-label="t('header.primary')">
+          <ul class="flex flex-wrap gap-x-6 gap-y-2">
+            <li v-for="link in links" :key="link.href">
+              <Link
+                :href="link.href"
+                :as="isInternalHref(link.href) ? EldraRouterLink : undefined"
+                variant="standalone"
+                >{{ link.label }}</Link
+              >
+            </li>
+          </ul>
+        </nav>
+      </Container>
+    </header>
+  </div>
 </template>
