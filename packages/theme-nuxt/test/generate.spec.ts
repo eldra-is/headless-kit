@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   DRAFT_MARKER,
+  isSiteFilteredRead,
   isSiteScopedRead,
   startMockGateway,
   TEMPLATE_HEADER_NODE_ID,
@@ -691,13 +692,16 @@ describe('theme-nuxt nuxi generate', () => {
     const siteOf = (request: string) =>
       new URL(request, 'http://gateway.test').searchParams.get('siteId');
     const pathOf = (request: string) => new URL(request, 'http://gateway.test').pathname;
-    const scoped = requests.filter((request) => isSiteScopedRead('GET', pathOf(request)));
+    const takesSite = (request: string) =>
+      isSiteScopedRead('GET', pathOf(request)) || isSiteFilteredRead(pathOf(request));
+    const scoped = requests.filter(takesSite);
     expect(
       scoped.some((request) => request.startsWith('/cms/v1/schema/route-template/entry'))
     ).toBe(true);
     expect(scoped.some((request) => request.startsWith('/site/v1/theme-messages'))).toBe(true);
+    expect(scoped.some((request) => request.startsWith('/catalog/v1/products/list'))).toBe(true);
     expect(scoped.filter((request) => siteOf(request) !== site)).toEqual([]);
-    const others = requests.filter((request) => !isSiteScopedRead('GET', pathOf(request)));
+    const others = requests.filter((request) => !takesSite(request));
     expect(others.filter((request) => siteOf(request) !== null)).toEqual([]);
   }, 360_000);
 

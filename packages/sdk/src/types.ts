@@ -66,11 +66,15 @@ export interface EldraClientOptions {
    * `siteId` query parameter on the public reads whose answer is one site's: the CMS reads by
    * schema (`cms.list`, `cms.get`, `cms.getEntryByUniqueField`), `forms.get` / `forms.submit`, and
    * the site reads `GET /site/v1/theme-messages`, `/design-tokens`, `/site-icons`, `/seo`,
-   * `/crawl`, `/site-profile` and `/redirects` (through `request`) — never on any other route.
+   * `/crawl`, `/site-profile` and `/redirects` (through `request`). Also on the reads that leave out
+   * what is not shown on that site: `catalog.listProducts`, `getProduct`, `listCollectionProducts`
+   * and `listFilterFields`, `catalog.search`, `account.favourites`, `cms.resolveEntryList` and
+   * `GET /cms/v1/entry/{entryId}/list/{fieldId}` — never on any other route.
    * Read from `env` (`ELDRA_SITE_ID` and its framework-prefixed spellings) when not given. Omitted,
    * no `siteId` is sent and the gateway picks the site as before: an organisation with one site
    * answers as always, one with several refuses a CMS read by schema API id with
-   * `400 CMS_SITE_REQUIRED` and a site read with `400 SITE_REQUIRED`. A theme build gets its site
+   * `400 CMS_SITE_REQUIRED` and a site read with `400 SITE_REQUIRED`, and leaves out of the other
+   * reads the products limited to some of its sites. A theme build gets its site
    * as `ELDRA_SITE_ID`. A `siteId` the call's own `query` names wins.
    */
   siteId?: RuntimeValue<string>;

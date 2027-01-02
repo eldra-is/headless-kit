@@ -49,12 +49,23 @@ describe('createEldraClient siteId', () => {
     );
   });
 
+  it('sends it on the reads that leave out what the site does not show', async () => {
+    const { client, urls } = recording(SITE);
+
+    await client.catalog.listProducts();
+    await client.catalog.getProduct('linen-shirt');
+    await client.resolveEntryListField('e1', 'items');
+    await client.resolveEntryList({ schemas: ['post'] });
+
+    expect(urls().map((url) => url.searchParams.get('siteId'))).toEqual([SITE, SITE, SITE, SITE]);
+  });
+
   it('never sends it on a read the contract does not take it on', async () => {
     const { client, urls } = recording(SITE);
 
-    await client.resolveEntryListField('e1', 'items');
-    await client.resolveEntryList({ schemas: ['post'] });
-    await client.catalog.listProducts();
+    await client.catalog.listCategories!();
+    await client.catalog.listCollections();
+    await client.catalog.getCollection('summer');
     await client.getTypeScriptDefinitions();
 
     expect(urls().map((url) => url.searchParams.has('siteId'))).toEqual([

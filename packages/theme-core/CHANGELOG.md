@@ -5,6 +5,7 @@ Release-please writes the generated notes from commit messages and does not repl
 
 ## Unreleased
 
+- **Products and entry lists for the client's own website (WS-2692; contract 6.68.0).** `catalog.listProducts`, `catalog.getProduct`, `resolveEntryListField` and `resolveEntryList` send the client's `siteId`, so a product the merchant limited to other websites is left out. An older platform ignores it.
 - **Looks (WS-2675).** `applyLookDesignTokens(theme, tokens)` and `normalizeLookDesignTokens` put a look's values over a theme's tokens, `ELDRA_LOOK_ATTRIBUTE` is the attribute on `<html>`, `createThemeBridge({ looks: true })` advertises the capability `looks`, and `editor:design-tokens` may carry `look`. Nothing changes for a theme that does not ask.
 - **Captions, credits and the name under a quote (WS-2672)** in `buildRichTextTree`: an image's `caption` and `credit`, a quote's `attribution`. They are no text of the document, so the editor's positions pass them (`data-eldra-aside`), and the canvas does not let them be typed into.
 - **Page lists that leave out, need a picture or follow the merchant (WS-2672).** A `PublishedPagesQuery` takes `whereNot`, `withPicture` and `orderBy`, a number field of the block, lowest first. A query without them lists as before.

@@ -20,7 +20,7 @@ function recordingClient(options: Partial<EldraClientOptions> = {}) {
   return { client, requests, siteIds };
 }
 
-/** Every route the 6.28.0 web contract declares `siteId` on, through the SDK. */
+/** Every route the web contract declares `siteId` on that the SDK reads (6.28.0, 6.67.0, 6.68.0). */
 async function readEverySiteScopedRoute(
   client: ReturnType<typeof createEldraClient>
 ): Promise<void> {
@@ -44,6 +44,14 @@ async function readEverySiteScopedRoute(
   ]) {
     await client.request({ path });
   }
+  await client.catalog.listProducts();
+  await client.catalog.getProduct('linen-shirt');
+  await client.catalog.listCollectionProducts('summer');
+  await client.catalog.listFilterFields();
+  await client.catalog.search('shirt');
+  await client.account.favourites();
+  await client.request({ path: '/cms/v1/entry/entry-1/list/items' });
+  await client.cms.resolveEntryList({ schemas: ['post'] } as never);
 }
 
 describe('siteId', () => {
@@ -52,8 +60,8 @@ describe('siteId', () => {
 
     await readEverySiteScopedRoute(client);
 
-    expect(requests).toHaveLength(12);
-    expect(siteIds()).toEqual(Array.from({ length: 12 }, () => SITE));
+    expect(requests).toHaveLength(20);
+    expect(siteIds()).toEqual(Array.from({ length: 20 }, () => SITE));
     expect(requests[0]!.url).toBe(
       `https://api.example.test/api/cms/v1/schema/route-template/entry?locale=is-IS&siteId=${SITE}`
     );
@@ -62,16 +70,17 @@ describe('siteId', () => {
   it('is never sent on a route that does not declare it', async () => {
     const { client, requests, siteIds } = recordingClient({ siteId: SITE });
 
-    await client.cms.resolveEntryList({ schemas: ['post'] } as never);
+    await client.catalog.listCategories();
+    await client.catalog.getCollection('summer');
     await client.forms.confirm('token-1');
     await client.forms.unsubscribe('token-2');
-    await client.catalog.listProducts();
+    await client.account.deleteFavourite('product-1');
     await client.request({ path: '/cms/v1/typescript-definitions' });
     await client.request({ path: '/site/v1/forms/contact/submissions' }); // a GET: not the submit
     await client.request({ path: '/site/v1/seo', method: 'POST' });
 
-    expect(requests).toHaveLength(7);
-    expect(siteIds()).toEqual(Array.from({ length: 7 }, () => null));
+    expect(requests).toHaveLength(8);
+    expect(siteIds()).toEqual(Array.from({ length: 8 }, () => null));
   });
 
   it('sends nothing when the client names no site', async () => {
@@ -106,8 +115,13 @@ describe('siteId', () => {
   it('matches routes on method and path', () => {
     expect(isSiteScopedRoute('get', '/cms/v1/schema/page/entry')).toBe(true);
     expect(isSiteScopedRoute('GET', 'cms/v1/schema/page/entry/unique/slug/a')).toBe(true);
-    expect(isSiteScopedRoute('GET', '/cms/v1/entry/abc/list/items')).toBe(false);
+    expect(isSiteScopedRoute('GET', '/cms/v1/entry/abc/list/items')).toBe(true);
     expect(isSiteScopedRoute('GET', '/cms/v1/entry-list/resolve')).toBe(false);
+    expect(isSiteScopedRoute('POST', '/cms/v1/entry-list/resolve')).toBe(true);
+    expect(isSiteScopedRoute('GET', '/catalog/v1/products/linen-shirt')).toBe(true);
+    expect(isSiteScopedRoute('GET', '/catalog/v1/products/linen-shirt/stock')).toBe(false);
+    expect(isSiteScopedRoute('GET', '/catalog/v1/collections/summer')).toBe(false);
+    expect(isSiteScopedRoute('PUT', '/account/v1/favourites')).toBe(false);
     expect(isSiteScopedRoute('POST', '/site/v1/forms/subscriptions/confirm')).toBe(false);
     expect(isSiteScopedRoute('GET', '/site/v1/preview-session')).toBe(false);
   });
