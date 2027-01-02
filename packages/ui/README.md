@@ -3654,8 +3654,10 @@ max-h-[inherit]` — `max-h-[inherit]` reads the _frame's_ own `max-height` back
   the zoom scales "from the image's focal point", which `Image`'s own `focal`/`zoom` props exist
   for — but they drive a _static_ crop, not a `:hover` transition, and `ProductCardProduct` (the
   API contract's own type) carries no per-image focal data for the card to read. The hover scale is
-  a plain `group-hover:scale-[1.03]` CSS transform with the default `transform-origin: center`,
-  which only matters visually for an image whose subject sits noticeably off-centre.
+  a plain `transform: scale(1.03)` with the default `transform-origin: center`,
+  which only matters visually for an image whose subject sits noticeably off-centre. To change or
+  remove it, set `transform` on the image (`[&_img]:transform-none` in `classes.media`); the separate
+  `scale` property would multiply with it.
 - **`ProductCard`'s loading state renders a `<div role="group">`, not `<article role="group">`.**
   The spec's own Loading row asks for `role="group"` on "the card", but the ARIA-in-HTML
   allowed-roles table does not permit `group` on `<article>` (axe's `aria-allowed-role` rule

@@ -46,7 +46,7 @@ const product = computed(() => {
 const FRAME =
   'h-[var(--photo,190px)] mid:h-[272px] overflow-hidden rounded-lg [&>:has([data-part=frame])]:h-full **:data-[part=frame]:aspect-auto! ' +
   '**:data-[part=frame]:h-full **:data-[part=frame]:bg-transparent **:data-[part=placeholder]:hidden ' +
-  '[&_img]:scale-none! [&_img]:object-contain [&_img]:p-[18px] mid:[&_img]:p-[30px]';
+  '[&_img]:transform-none! [&_img]:object-contain [&_img]:p-[18px] mid:[&_img]:p-[30px]';
 const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
   media: `product-photo ${FRAME} ${props.onSurface ? 'bg-background' : 'bg-surface'}`,
   badges: 'left-2.5 top-2.5 mid:left-3.5 mid:top-3.5',

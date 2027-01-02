@@ -59,7 +59,7 @@ const ROUND =
   'items-center justify-center rounded-full';
 const CLASSES: Partial<Record<ProductCardPart, string>> = {
   media:
-    'overflow-hidden rounded-lg [&_[data-part=frame]]:bg-surface [&_img]:scale-none [&_img]:object-contain [&_img]:p-4 mid:[&_img]:p-[26px]',
+    'overflow-hidden rounded-lg [&_[data-part=frame]]:bg-surface [&_img]:transform-none [&_img]:object-contain [&_img]:p-4 mid:[&_img]:p-[26px]',
   saleBadge: 'hidden',
   newBadge: 'hidden',
   soldOutBadge: 'rounded-full border-transparent bg-background text-text',
