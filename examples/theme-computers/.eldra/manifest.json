@@ -3623,7 +3623,7 @@
       },
       "narrow": {
         "label": "Narrow",
-        "maxWidth": "44rem",
+        "maxWidth": "40rem",
         "gutter": {
           "normal": "2rem",
           "tablet": "2rem",
@@ -3633,7 +3633,7 @@
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "78rem",
+        "maxWidth": "80rem",
         "gutter": {
           "normal": "2rem",
           "tablet": "2rem",
