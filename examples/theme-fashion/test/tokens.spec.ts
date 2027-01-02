@@ -43,6 +43,10 @@ const expectedIds = [
   'danger',
   'focus',
   'focus-inner',
+  'menu-second',
+  'menu-second-contrast',
+  'menu-third',
+  'menu-third-contrast',
 ];
 
 // WCAG 2.x relative luminance / contrast ratio, computed from hex literals.
@@ -99,6 +103,8 @@ describe('design tokens', () => {
         ['focus', 'background', 3],
         ['focus', 'focus-inner', 3],
         ['focus-inner', 'primary', 3],
+        ['menu-second-contrast', 'menu-second', 7],
+        ['menu-third-contrast', 'menu-third', 7],
       ] as const)('%s on %s has contrast >= %s', (foreground, background, min) => {
         const ratio = contrastRatio(tokenValue(foreground, look), tokenValue(background, look));
         expect(ratio).toBeGreaterThanOrEqual(min);

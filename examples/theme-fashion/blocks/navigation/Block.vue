@@ -17,7 +17,7 @@ import { useStorefront } from '../../app/composables/useStorefront';
 import { useThemeLinks } from '../../app/composables/useThemeLinks';
 import { SEARCH_PATH } from '../../app/utils/links';
 import { isOfShop } from '../../app/utils/shopLinks';
-import { opensMenu, type Department } from './parts/menu';
+import { groundOf, opensMenu, type Department } from './parts/menu';
 import MenuDialog from './parts/MenuDialog.vue';
 import SearchDialog from './parts/SearchDialog.vue';
 
@@ -37,13 +37,14 @@ const { themeLink, themeLinks } = useThemeLinks();
 const countOf = useProductCount();
 
 const departments = computed<Department[]>(() =>
-  (data.value.menuItems ?? []).slice(0, MAX_DEPARTMENTS).flatMap((item) => {
+  (data.value.menuItems ?? []).slice(0, MAX_DEPARTMENTS).flatMap((item, index) => {
     const link = themeLink(item.link, item.label);
     if (link === null || link.label === '') return [];
     return [
       {
         link,
         links: themeLinks(item.links).slice(0, MAX_UNDER),
+        ground: groundOf(item.colour, index),
         pictures: (item.pictures ?? []).slice(0, MAX_PICTURES).flatMap((tile) => {
           const to = themeLink(tile.link, tile.label);
           return to === null || to.label === '' ? [] : [{ link: to, picture: tile.picture }];

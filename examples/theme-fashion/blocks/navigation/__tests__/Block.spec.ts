@@ -15,6 +15,12 @@ async function mountHeader(data: Record<string, unknown> = preview, locale = 'en
   return wrapper;
 }
 const opened = () => document.querySelector<HTMLElement>('dialog[open]');
+/** What the visitor can reach of the open menu: the sheets of the other departments wait behind it. */
+const inMenu = (menu: HTMLElement): string =>
+  [...menu.querySelectorAll<HTMLElement>('.menu-sheet')]
+    .filter((sheet) => !sheet.hasAttribute('inert') && sheet.style.visibility !== 'hidden')
+    .map((sheet) => sheet.textContent)
+    .join(' ');
 const button = (wrapper: VueWrapper, name: string) =>
   wrapper
     .findAll<HTMLElement>('button, a')
@@ -34,15 +40,28 @@ describe('the menu', () => {
     await button(wrapper, 'Men').trigger('click');
     await flushPromises();
     const menu = opened()!;
-    expect(menu.textContent).toContain('Everything for men');
+    expect(inMenu(menu)).toContain('Everything for men');
     const women = [...menu.querySelectorAll('button')].find((one) => one.textContent === 'Women')!;
     expect(women.getAttribute('aria-pressed')).toBe('false');
     women.click();
     await flushPromises();
     expect(women.getAttribute('aria-pressed')).toBe('true');
-    expect(menu.textContent).toContain('Everything for women');
-    expect(menu.textContent).not.toContain('Everything for men');
+    expect(inMenu(menu)).toContain('Everything for women');
+    expect(inMenu(menu)).not.toContain('Everything for men');
     expect(await axe(menu)).toHaveNoViolations();
+  });
+
+  it('gives every department a colour: the one picked, or the next in turn', async () => {
+    const menuItems = preview.menuItems.map((item, at) =>
+      at === 2 ? { ...item, colour: 'second' } : item
+    );
+    const wrapper = await mountHeader({ ...preview, menuItems });
+    await button(wrapper, 'Men').trigger('click');
+    await flushPromises();
+    const grounds = [...opened()!.querySelectorAll<HTMLElement>('.menu-sheet')].map(
+      ({ dataset }) => dataset.ground
+    );
+    expect(grounds).toEqual(['accent', 'second', 'second']);
   });
 
   it('closes on Escape and gives the focus back', async () => {

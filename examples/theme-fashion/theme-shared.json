@@ -2,7 +2,8 @@
   "shop": true,
   "own": {
     "app/storefront/demo.ts": "The demo shop sells sixteen products once each, with their own photos, colours and sizes.",
-    "test/theme/pages.spec.ts": "The category page takes its heading from its address, so it is mounted at one."
+    "test/theme/pages.spec.ts": "The category page takes its heading from its address, so it is mounted at one.",
+    "test/tokens.spec.ts": "This theme has two colours of its own, the second and third of the open menu, and the text on them."
   },
   "carry": [
     "blocks/account-profile",

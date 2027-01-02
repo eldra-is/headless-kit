@@ -135,6 +135,15 @@
                     }
                   }
                 }
+              },
+              {
+                "fieldId": "colour",
+                "name": "Colour of its menu",
+                "type": "select",
+                "helpText": "The accent colour, or the second or third menu colour of the theme settings. Empty: they take turns.",
+                "metadata": {
+                  "options": ["accent", "second", "third"]
+                }
               }
             ]
           }

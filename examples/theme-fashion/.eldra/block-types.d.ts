@@ -123,7 +123,7 @@ declare global {
       brandText: string;
       brandLogo?: EldraMedia;
       brandLogoLight?: EldraMedia;
-      menuItems?: Array<{ label?: string; link: EldraLink; links?: Array<EldraLink>; pictures?: Array<{ label?: string; link: EldraLink; picture?: EldraMedia }> }>;
+      menuItems?: Array<{ label?: string; link: EldraLink; links?: Array<EldraLink>; pictures?: Array<{ label?: string; link: EldraLink; picture?: EldraMedia }>; colour?: 'accent' | 'second' | 'third' }>;
       menuLinks?: Array<EldraLink>;
       searchLinks?: Array<EldraLink>;
       sticky?: boolean;

@@ -68,18 +68,14 @@ describe('a photo under the pointer', () => {
     return { first: start, rest };
   }
 
-  it.each(Object.keys(PHOTOS) as Photo[])('grows a %s once and without a jump', async (photo) => {
-    const { first, rest } = await zoom('bold', photo);
+  it.each(
+    (Object.keys(PHOTOS) as Photo[]).flatMap((photo) => [
+      [photo, 'bold', 1.025] as const,
+      [photo, 'calm', 1.02] as const,
+    ])
+  )('grows a %s once and without a jump, %s', async (photo, look, grown) => {
+    const { first, rest } = await zoom(look, photo);
     expect(first).toBeLessThan(1.01);
-    expect(rest).toBeCloseTo(1.025, 3);
+    expect(rest).toBeCloseTo(grown, 3);
   });
-
-  it.each(Object.keys(PHOTOS) as Photo[])(
-    'leaves a %s as it is in the calm look',
-    async (photo) => {
-      const { first, rest } = await zoom('calm', photo);
-      expect(first).toBeCloseTo(1, 3);
-      expect(rest).toBeCloseTo(1, 3);
-    }
-  );
 });

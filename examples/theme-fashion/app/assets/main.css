@@ -940,6 +940,53 @@ dialog [data-part='title'] {
   }
 }
 
+/* The open menu: the row of departments and the foot lie over the sheets, one for each department and each on
+   its own colour. They share the three rows, so the panel is as tall as the tallest and never jumps. */
+.menu-stack {
+  position: relative;
+  display: grid;
+  flex-grow: 1;
+  grid-template-rows: auto auto 1fr;
+  isolation: isolate;
+  color: var(--panel-text);
+}
+.menu-sheet,
+.menu-foam {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  background: var(--panel);
+  color: var(--panel-text);
+}
+.menu-sheet {
+  display: grid;
+  grid-template-rows: subgrid;
+}
+.menu-foam:not([hidden]) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.menu-over {
+  z-index: 20;
+  grid-column: 1;
+}
+/* A ground may stand in another one, so the first is kept under a name of its own. */
+.top-sheet {
+  --panel-first: var(--panel);
+  --panel-first-text: var(--panel-text);
+}
+[data-ground='accent'] {
+  --panel: var(--panel-first);
+  --panel-text: var(--panel-first-text);
+}
+[data-ground='second'] {
+  --panel: var(--eldra-color-menu-second);
+  --panel-text: var(--eldra-color-menu-second-contrast);
+}
+[data-ground='third'] {
+  --panel: var(--eldra-color-menu-third);
+  --panel-text: var(--eldra-color-menu-third-contrast);
+}
+
 /* A long word is set smaller rather than cut in two: `longWord()` counts its letters, and what holds it
    says how much room there is. */
 .word-room {

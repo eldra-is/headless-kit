@@ -1335,6 +1335,19 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "fieldId": "colour",
+                    "name": "Colour of its menu",
+                    "type": "select",
+                    "helpText": "The accent colour, or the second or third menu colour of the theme settings. Empty: they take turns.",
+                    "metadata": {
+                      "options": [
+                        "accent",
+                        "second",
+                        "third"
+                      ]
+                    }
                   }
                 ]
               }
@@ -3439,6 +3452,30 @@
         "group": "Focus",
         "allowSiteOverride": true
       },
+      "menu-second": {
+        "label": "Second menu",
+        "value": "#14273f",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "menu-second-contrast": {
+        "label": "Second menu contrast",
+        "value": "#eaf0f6",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "menu-third": {
+        "label": "Third menu",
+        "value": "#1d3529",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "menu-third-contrast": {
+        "label": "Third menu contrast",
+        "value": "#ebf2ec",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
       "muted": {
         "label": "Muted",
         "value": "#625d59",
@@ -3564,6 +3601,10 @@
         },
         "tokens": {
           "colors": {
+            "menu-second": "#dfe7ef",
+            "menu-second-contrast": "#151312",
+            "menu-third": "#e1e8dc",
+            "menu-third-contrast": "#151312",
             "surface": "#f4f2ef"
           },
           "containers": {

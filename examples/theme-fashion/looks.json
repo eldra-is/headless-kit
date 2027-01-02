@@ -24,7 +24,11 @@
       },
       "tokens": {
         "colors": {
-          "surface": "#f4f2ef"
+          "surface": "#f4f2ef",
+          "menu-second": "#dfe7ef",
+          "menu-second-contrast": "#151312",
+          "menu-third": "#e1e8dc",
+          "menu-third-contrast": "#151312"
         },
         "containers": {
           "wide": {

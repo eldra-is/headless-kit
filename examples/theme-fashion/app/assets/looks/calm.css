@@ -30,7 +30,7 @@ html[data-eldra-look='calm'] {
   --photo-shop: 17rem;
   --photo-look: 110vw;
   --photo-look-wide: 75vw;
-  --grow: 1;
+  --grow: 1.02;
 
   --panel: var(--color-surface);
   --panel-text: var(--color-text);
