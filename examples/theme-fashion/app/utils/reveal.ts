@@ -1,11 +1,14 @@
 /** Starts fast and settles slowly, as the sheets of a phone do. `--eldra-ease-out` of a theme is the same. */
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-const DURATION = 800;
+const RISE = { duration: 1200, easing: EASE };
+/** Slower to start than the rise, or a part is there before the eye is. */
+const FADE = { duration: 900, easing: 'cubic-bezier(0.4, 0, 0.4, 1)' };
+const FROM = 'clamp(3rem, 8vw, 5.5rem)';
 /** Between two parts that come into view together, and for no more than this many of them. */
-const STEP = 80;
-const MAX_STEPS = 5;
-/** How far up the window the edge is that a part has to pass. */
-const EDGE = '0px 0px -10% 0px';
+const STEP = 110;
+const MAX_STEPS = 4;
+/** How far up the window the edge is that a part has to pass: where it is looked at, not where it comes in. */
+const EDGE = '0px 0px -16% 0px';
 
 const BLOCK = '[data-eldra-block]';
 
@@ -101,45 +104,56 @@ export function startReveal(): () => void {
     return () => {};
 
   const seen = new WeakSet<Element>();
-  const waiting = new Map<HTMLElement, { part: HTMLElement; animation: Animation }[]>();
+  const waiting = new Map<HTMLElement, Animation[][]>();
 
-  function release(gate: HTMLElement): { part: HTMLElement; animation: Animation }[] {
+  function release(gate: HTMLElement): Animation[][] {
     const held = waiting.get(gate) ?? [];
     waiting.delete(gate);
     atEdge.unobserve(gate);
-    whole.unobserve(gate);
     return held;
   }
 
-  function enter(entries: IntersectionObserverEntry[]): void {
-    const entered = new Set(entries.filter((at) => at.isIntersecting).map((at) => at.target));
-    if (entered.size === 0) return;
+  function play(entered: (gate: HTMLElement) => boolean): void {
     // `waiting` is in the order of the page, which is the order they follow each other in.
-    [...waiting.keys()]
-      .filter((gate) => entered.has(gate))
-      .flatMap(release)
-      .forEach(({ animation }, index) => {
+    const parts = [...waiting.keys()].filter(entered).flatMap(release);
+    parts.forEach((animations, index) => {
+      for (const animation of animations) {
         animation.effect?.updateTiming({ delay: Math.min(index, MAX_STEPS) * STEP });
         animation.play();
-      });
+      }
+    });
+    if (parts.length === 0) return;
     // Jumped over, by a link down the page for one: it is there when the visitor scrolls back.
     for (const gate of [...waiting.keys()]) {
-      if (!gate.isConnected || gate.getBoundingClientRect().bottom < 0)
-        for (const { animation } of release(gate)) animation.cancel();
+      if (!gate.isConnected || gate.getBoundingClientRect().bottom < 0) show(gate);
     }
   }
-  const atEdge = new IntersectionObserver(enter, { rootMargin: EDGE });
-  // At the very end of a page the last part may never pass the edge.
-  const whole = new IntersectionObserver(enter, { threshold: 1 });
+  function show(gate: HTMLElement): void {
+    for (const animation of release(gate).flat()) animation.cancel();
+  }
+  const atEdge = new IntersectionObserver(
+    (entries) => {
+      const reached = new Set(entries.filter((at) => at.isIntersecting).map((at) => at.target));
+      if (reached.size > 0) play((gate) => reached.has(gate));
+    },
+    { rootMargin: EDGE }
+  );
+  /** At the very end of a page the last parts can never reach the edge. */
+  function atEnd(): void {
+    const { scrollHeight } = document.documentElement;
+    if (waiting.size > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2)
+      play((gate) => gate.getBoundingClientRect().top < window.innerHeight);
+  }
 
-  function hold(part: HTMLElement): Animation {
-    const animation = part.animate([{ opacity: 0, translate: '0 2rem' }, {}], {
-      duration: DURATION,
-      easing: EASE,
-      fill: 'backwards',
-    });
-    animation.pause();
-    return animation;
+  function hold(part: HTMLElement): Animation[] {
+    const animations = [part.animate([{ opacity: 0 }, {}], { ...FADE, fill: 'backwards' })];
+    // A photo that fills its section stays on the section's edges.
+    if (getComputedStyle(part).position !== 'absolute')
+      animations.push(
+        part.animate([{ translate: `0 ${FROM}` }, {}], { ...RISE, fill: 'backwards' })
+      );
+    for (const animation of animations) animation.pause();
+    return animations;
   }
 
   function look(): void {
@@ -151,10 +165,9 @@ export function startReveal(): () => void {
         const gate = gateOf(part, block);
         if (gate.getBoundingClientRect().top < window.innerHeight) continue;
         const held = waiting.get(gate) ?? [];
-        held.push({ part, animation: hold(part) });
+        held.push(hold(part));
         waiting.set(gate, held);
         atEdge.observe(gate);
-        whole.observe(gate);
       }
     }
   }
@@ -165,19 +178,19 @@ export function startReveal(): () => void {
     frame = requestAnimationFrame(look);
   });
   const showAll = (): void => {
-    for (const gate of [...waiting.keys()])
-      for (const { animation } of release(gate)) animation.cancel();
+    for (const gate of [...waiting.keys()]) show(gate);
   };
   look();
   pages.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('beforeprint', showAll);
+  window.addEventListener('scroll', atEnd, { passive: true });
 
   return () => {
     cancelAnimationFrame(frame);
     pages.disconnect();
     window.removeEventListener('beforeprint', showAll);
+    window.removeEventListener('scroll', atEnd);
     showAll();
     atEdge.disconnect();
-    whole.disconnect();
   };
 }
