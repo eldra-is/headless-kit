@@ -43,7 +43,7 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
   const stegaEnabled = opts.stega === true;
   const defaultLocale = opts.defaultLocale ?? null;
   const siteId = opts.siteId?.trim() || null;
-  /** The `siteId` query of a read whose answer is one site's (contract 6.28.0); empty without one. */
+  /** The `siteId` query of a read whose answer depends on the site (contract 6.28.0, products and entry lists 6.68.0); empty without one. */
   const siteQuery: Record<string, string> = siteId === null ? {} : { siteId };
   let previewToken: string | null = null;
   /** The draft preview session's proxy (`enableSessionPreview`), or `null` outside one. */
@@ -218,12 +218,12 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     catalog: {
       async getProduct(productIdOrSlug, query) {
         const res = await request(
-          buildUrl(`/catalog/v1/products/${encodeURIComponent(productIdOrSlug)}`, query)
+          buildUrl(`/catalog/v1/products/${encodeURIComponent(productIdOrSlug)}`, query, siteQuery)
         );
         return (await res.json()) as CatalogDoc;
       },
       async listProducts(query) {
-        const res = await request(buildUrl('/catalog/v1/products/list', query));
+        const res = await request(buildUrl('/catalog/v1/products/list', query, siteQuery));
         return toCatalogList(await res.json());
       },
       async getCollection(slug, query) {
@@ -278,16 +278,23 @@ export function createEldraClient(opts: EldraClientOptions): EldraClient {
     async resolveEntryListField(entryId, fieldId, query) {
       const res = await cmsRequest(
         `/cms/v1/entry/${encodeURIComponent(entryId)}/list/${encodeURIComponent(fieldId)}`,
-        query
+        query,
+        undefined,
+        siteQuery
       );
       return (await res.json()) as Record<string, unknown>;
     },
     async resolveEntryList(body, query) {
-      const res = await cmsRequest('/cms/v1/entry-list/resolve', query, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body satisfies ResolveEntryListBody),
-      });
+      const res = await cmsRequest(
+        '/cms/v1/entry-list/resolve',
+        query,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body satisfies ResolveEntryListBody),
+        },
+        siteQuery
+      );
       return (await res.json()) as Record<string, unknown>;
     },
     async getTypeScriptDefinitions(tsOpts) {

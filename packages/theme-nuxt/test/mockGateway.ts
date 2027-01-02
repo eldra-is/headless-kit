@@ -435,6 +435,18 @@ export function isSiteScopedRead(method: string, pathname: string): boolean {
   );
 }
 
+/** Whether the web contract (6.67.0, 6.68.0) takes `siteId` on this read to leave out what the site
+ *  does not show. Naming no site is never refused here. */
+export function isSiteFilteredRead(pathname: string): boolean {
+  return (
+    /^\/catalog\/v1\/(?:products\/[^/]+|collections\/[^/]+\/products|filter-fields)$/.test(
+      pathname
+    ) ||
+    /^\/cms\/v1\/(?:entry\/[^/]+\/list\/[^/]+|entry-list\/resolve)$/.test(pathname) ||
+    /^\/(?:search\/v1|account\/v1\/favourites)$/.test(pathname)
+  );
+}
+
 export function startMockGateway(
   options: {
     /** Act as an organisation with several sites, this one among them: a read the 6.28.0 contract

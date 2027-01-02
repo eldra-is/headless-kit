@@ -122,14 +122,16 @@ const siteIdEnvKeys = [
 ] as const;
 
 /**
- * The operations that take the optional `siteId` query parameter (web contract 6.28.0): the reads
- * whose answer is one site's. Matched on method and path, so a typed method and a plain `request`
- * to the same route behave alike, and every other route — `POST /cms/v1/entry-list/resolve`, the
- * form subscription confirmations, the catalogue, the cart — never carries it.
+ * The operations that take the optional `siteId` query parameter: the reads whose answer is one
+ * site's (web contract 6.28.0), and those that leave out what is not shown on it, products limited
+ * to other websites and other websites' pages (6.67.0, 6.68.0). Matched on method and path, so a typed
+ * method and a plain `request` to the same route behave alike, and every other route — categories,
+ * collections themselves, the form subscription confirmations, the cart — never carries it.
  */
 const SITE_SCOPED_GET =
-  /^\/*(?:cms\/v1\/schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+))\/*$/;
-const SITE_SCOPED_POST = /^\/*site\/v1\/forms\/[^/]+\/submissions\/*$/;
+  /^\/*(?:cms\/v1\/(?:schema\/[^/]+\/entry(?:\/[^/]+|\/unique\/[^/]+\/[^/]+)?|entry\/[^/]+\/list\/[^/]+)|site\/v1\/(?:theme-messages|design-tokens|site-icons|seo|crawl|site-profile|redirects|forms\/[^/]+)|catalog\/v1\/(?:products\/[^/]+|collections\/[^/]+\/products|filter-fields)|account\/v1\/favourites|search\/v1)\/*$/;
+const SITE_SCOPED_POST =
+  /^\/*(?:site\/v1\/forms\/[^/]+\/submissions|cms\/v1\/entry-list\/resolve)\/*$/;
 
 /** Whether the route takes `siteId`. `path` is the request's own, before the base URL. */
 export function isSiteScopedRoute(method: string, path: string): boolean {

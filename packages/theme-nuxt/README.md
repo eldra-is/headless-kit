@@ -28,8 +28,8 @@ export default defineNuxtConfig({
 Environment: `ELDRA_GATEWAY_URL` and `ELDRA_ORG_ID` are required for a real build. `ELDRA_SITE_ID`
 (`eldra.siteId`) names the website the build is for; an organisation with several sites refuses
 the page, route-template and site-settings reads without it (`400 CMS_SITE_REQUIRED` /
-`SITE_REQUIRED`), so Eldra's builds always set it. It is sent as `siteId` on those reads only, at
-build time and from the browser (`runtimeConfig.public.eldra.siteId`). Point
+`SITE_REQUIRED`), so Eldra's builds always set it. It is sent as `siteId` on those reads and on the
+product, search and entry-list reads, which leave out what another website alone shows, at build time and from the browser (`runtimeConfig.public.eldra.siteId`). Point
 `ELDRA_GATEWAY_URL` at the **edge API host**: the edge recognises the build token
 (`X-Eldra-Build-Token`, its own rate bucket), so the build's reads and the visitor's browser both
 go through the same host.
