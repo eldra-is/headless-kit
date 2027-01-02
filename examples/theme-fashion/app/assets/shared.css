@@ -14,6 +14,70 @@
   }
 }
 
+/* A line under the words comes in from the left under the pointer and leaves to the right. It is drawn in
+   the words' own colour and takes no room, so nothing moves. `swipe-line` is for a `Link` or a `Button`,
+   whose words are in a part of their own; `swipe-line-self` for a link of `NavMenu`, which is taller than
+   its words. The page one is on has the line standing. */
+@utility swipe-line-drawn {
+  --line: clamp(1.5px, 0.1em, 2px);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% var(--line-at, 100%);
+  background-size: 0% var(--line);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-size 250ms var(--ease-out);
+  }
+}
+@utility swipe-line-shown {
+  background-position-x: 0%;
+  background-size: 100% var(--line);
+}
+@utility swipe-line {
+  text-decoration: none;
+  & > [data-part='label'] {
+    @apply swipe-line-drawn;
+    margin-bottom: -0.25em;
+    padding-bottom: 0.25em;
+  }
+  &:is(:focus-visible, [aria-pressed='true'], [aria-current]:not([aria-current='false']))
+    > [data-part='label'] {
+    @apply swipe-line-shown;
+  }
+  @media (hover: hover) {
+    &:hover > [data-part='label'] {
+      @apply swipe-line-shown;
+    }
+  }
+  @media (forced-colors: active) {
+    &:is(
+      :hover,
+      :focus-visible,
+      [aria-pressed='true'],
+      [aria-current]:not([aria-current='false'])
+    ) {
+      text-decoration: underline;
+    }
+  }
+}
+@utility swipe-line-self {
+  @apply swipe-line-drawn;
+  --line-at: calc(50% + 0.8em);
+  text-decoration: none;
+  &:is(:focus-visible, [aria-current]:not([aria-current='false'])) {
+    @apply swipe-line-shown;
+  }
+  @media (hover: hover) {
+    &:hover {
+      @apply swipe-line-shown;
+    }
+  }
+  @media (forced-colors: active) {
+    &:is(:hover, :focus-visible, [aria-current]:not([aria-current='false'])) {
+      text-decoration: underline;
+    }
+  }
+}
+
 /* Words that lie on a photo are read on any photo, a white one too: a black shade that is even behind the
    words and runs out past them along a curve, so it has no edge. It belongs to the element the words are
    in, which has to be positioned and have a `z-index` of its own. `--shade` is how dark it is, `--shade-run`
