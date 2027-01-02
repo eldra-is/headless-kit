@@ -1,6 +1,6 @@
 import { nextTick, onScopeDispose, ref, watch, type Ref } from 'vue';
 
-const DURATION = 900;
+const DURATION = 1000;
 const FRAMES = 40;
 /** Points down the edge: enough for it to be a curve. */
 const POINTS = 36;
@@ -9,7 +9,7 @@ const TURN = 2 * Math.PI;
 /** The curve of every move of the site (`--eldra-ease-out`). */
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 /**
- * The wave lands as softly as that curve does and sets off a little slower, as `cubic-bezier(0.45, 0.2, 0,
+ * The wave lands as softly as that curve does and sets off a little slower, as `cubic-bezier(0.5, 0.1, 0.1,
  * 1)`: with the curve itself it is past the middle of the window before the eye is on it.
  */
 function roll(at: number): number {
@@ -19,10 +19,10 @@ function roll(at: number): number {
   let high = 1;
   for (let step = 0; step < 24; step += 1) {
     const middle = (low + high) / 2;
-    if (along(0.45, 0, middle) < at) low = middle;
+    if (along(0.5, 0.1, middle) < at) low = middle;
     else high = middle;
   }
-  return at >= 1 ? 1 : along(0.2, 1, low);
+  return at >= 1 ? 1 : along(0.1, 1, low);
 }
 
 /**
@@ -118,7 +118,7 @@ export function useMenuWave(options: {
       moving.push(
         link.animate([{ opacity: 0, translate: `${way * 3}rem 0` }, {}], {
           duration: 600,
-          delay: (fromLeft ? 40 : 140) + nth * 25,
+          delay: (fromLeft ? 70 : 200) + nth * 25,
           easing: EASE,
           fill: 'both',
         })
