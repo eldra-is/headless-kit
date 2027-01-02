@@ -82,7 +82,7 @@ const more = computed(() => {
         header: 'flex-wrap items-center gap-x-4 px-[var(--gut)]',
         track: 'product-row mx-[var(--edge)] px-0 scroll-px-0',
         prev: 'size-11 border-0 bg-transparent tiny:hidden',
-        next: 'size-11 border-0 bg-transparent tiny:hidden',
+        next: 'row-end size-11 border-0 bg-transparent tiny:hidden',
       }"
     >
       <template #header>
@@ -117,6 +117,11 @@ const more = computed(() => {
 </template>
 
 <style>
+/* The arrow's tip stands on the page's edge, and the button around it reaches into the margin as far as
+   there is one. */
+.row-end {
+  margin-right: max(-1.140625rem, 0.25rem - var(--gut));
+}
 .product-row {
   --eldra-carousel-gap: var(--seam);
   --photo: var(--photo-row);
