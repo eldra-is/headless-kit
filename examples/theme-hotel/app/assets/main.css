@@ -7,6 +7,7 @@
 /* What the shared components and composables rely on, the same in every theme. */
 @import './shared.css';
 /* The bold look, last of the files: `looks.json` has its colours. */
+@import './looks/calm.css';
 @import './looks/bold.css';
 
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
@@ -78,21 +79,27 @@
   --eldra-radius-md: 0.375rem;
   --eldra-radius-lg: 0.375rem;
   --eldra-radius-xl: 0.375rem;
+  --eldra-button-radius: 0.375rem;
   --eldra-shadow-sm: none;
   --eldra-shadow-md: none;
   --eldra-shadow-float: none;
   /* The low bar that floats on a page that is scrolled. */
-  --bar-radius: 0.75rem;
+  --button-gap: 1.25rem;
+  /* Round about the button that ends it: both corners have one centre, whatever the button's is. */
+  --bar-radius: calc(var(--eldra-button-radius) + var(--button-gap));
   --bar-shadow: 0 10px 36px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 6%);
   --part-small: 4.5rem;
   --part-large: 7.5rem;
   /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
   --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
   --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
-  --eldra-container-wide: var(--eldra-container-wide-max-width, 84rem);
-  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1rem);
-  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1.5rem);
-  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 90rem);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 4rem);
+  @media (width >= 100rem) {
+    --eldra-gutter-desktop: calc(var(--eldra-container-wide-gutter-normal, 4rem) * 5 / 4);
+  }
 }
 @media (max-width: 62.5rem) {
   :root {
@@ -216,13 +223,13 @@
 
 /* A link that stands alone. */
 @utility text-link {
+  @apply swipe-line;
   display: inline-block;
   padding-block: 0.375rem;
   font-weight: 600;
-  text-decoration: underline 1px currentColor;
-  text-underline-offset: 0.35em;
-  &:hover {
-    text-decoration-thickness: 2px;
+  /* A thin line always, and the stronger one comes in over it. */
+  & > [data-part='label'] {
+    box-shadow: inset 0 -1px color-mix(in srgb, currentColor 40%, transparent);
   }
 }
 
@@ -260,65 +267,82 @@
 
 @layer components {
   .site-header {
+    --bar-in: 0.5rem;
+    --bar-foot: var(--bar-in);
+    --bar-ground: var(--color-background);
     position: relative;
     z-index: 10;
-  }
-  /* The ground is a layer of its own: it moves in from the edges as the header turns into the small bar. */
-  .site-header::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 1px solid transparent;
-    background: var(--color-background);
-    pointer-events: none;
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        inset var(--eldra-duration-base) ease-out,
-        border-radius var(--eldra-duration-base) ease-out,
-        box-shadow var(--eldra-duration-base) ease-out,
-        background-color var(--eldra-duration-base) ease-out;
+    padding-block: var(--bar-in) var(--bar-foot);
+    @media (width >= 48rem) {
+      --bar-in: 0.75rem;
     }
-  }
-  .site-header > * {
-    @media (prefers-reduced-motion: no-preference) {
-      transition: padding-inline var(--eldra-duration-base) ease-out;
-    }
-  }
-  /* The bar is as much wider than the words on both sides: they stay on the page's edge where there is
-     room for it, and step in a little where there is not. */
-  .site-header[data-compact] {
-    padding-top: 0.5rem;
-    &::after,
-    & > * {
-      --room: 1rem;
-      --lead: max(var(--eldra-gutter-mobile), 1.25rem);
-      @container (width >= 43.8125rem) {
-        --room: 1.5rem;
-        --lead: max(var(--eldra-gutter-mobile), 2rem);
+    /* What stands in the header never moves. Only its ground changes: the one of the page's top fades out as
+       the one of the bar fades in, and both have their size and place all the time. */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      background: var(--color-background);
+      pointer-events: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--eldra-duration-base) var(--ease-out);
       }
+    }
+    &::before {
+      inset: 0 0 calc(var(--bar-foot) - var(--bar-in));
+    }
+    /* It reaches out of the page's edges, where the words and the button stand. */
+    &::after {
+      --side: calc(var(--eldra-gutter-mobile) - 1rem);
       @container (width >= 48rem) {
-        --lead: max(var(--eldra-gutter-tablet), 2rem);
+        --side: calc(var(--eldra-gutter-tablet) - var(--button-gap));
       }
       @container (width >= 64rem) {
-        --lead: max(var(--eldra-gutter-desktop), 2rem);
+        --side: calc(var(--eldra-gutter-desktop) - var(--button-gap));
       }
+      inset: var(--bar-in) max(var(--side), 50% - var(--eldra-container-wide) / 2 + var(--side))
+        var(--bar-foot);
+      border-radius: var(--bar-radius);
+      /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */
+      background: color-mix(in srgb, var(--bar-ground) 85%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      backdrop-filter: blur(14px) saturate(1.3);
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--bar-ground);
+      }
+      @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        background: var(--bar-ground);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      box-shadow: var(--bar-shadow);
+      opacity: 0;
     }
-    &:not(:has([data-part='toggle'][aria-expanded='true'])) > * {
-      padding-inline: var(--lead);
+  }
+  /* The letters and the icons take the header's own colour, which fades with the ground. With a colour fade of
+     its own besides, as the package gives it, each of them starts over on every frame and comes late. */
+  .site-header :is(a, button) {
+    transition-property: background-color, box-shadow;
+  }
+  .site-header[data-compact] {
+    --bar-foot: 0px;
+  }
+  .site-header[data-compact]:not(:has([data-part='toggle'][aria-expanded='true'])) {
+    &::before {
+      opacity: 0;
     }
     &::after {
-      --in: calc(var(--lead) - var(--room));
-      inset: 0.5rem max(var(--in), 50% - var(--eldra-container-wide) / 2 + var(--in)) 0;
-      border-radius: var(--bar-radius);
-      box-shadow: var(--bar-shadow);
+      opacity: 1;
     }
-    /* The open phone menu hangs from the bar and is as wide as the window. */
-    &:has([data-part='toggle'][aria-expanded='true'])::after {
-      inset: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
+  }
+
+  /* The phone menu is there at once, and gone at once. */
+  .site-header [data-part='drawer'] {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    transition: none !important;
   }
 
   /* `ask` and the footer share one ground: what stands between them is the footer's own padding. */
@@ -404,7 +428,7 @@
 /* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
    of the window, which is at least 44 pixels for a button. */
 @container (width < 16rem) {
-  html [data-compact] .site-name {
+  html .site-header .site-name {
     font-size: 9vw;
   }
 }

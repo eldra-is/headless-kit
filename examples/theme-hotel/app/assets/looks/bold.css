@@ -2,10 +2,10 @@
    on the room. The colours and the width of the page are in `looks.json`, where the merchant's own still win. */
 html[data-eldra-look='bold'] {
   color-scheme: dark;
-  --eldra-radius-sm: 0;
-  --eldra-radius-md: 0;
-  --eldra-radius-lg: 0;
-  --eldra-radius-xl: 0;
+  --eldra-radius-sm: 0px;
+  --eldra-radius-md: 0px;
+  --eldra-radius-lg: 0px;
+  --eldra-radius-xl: 0px;
   --eldra-text-h1-size: clamp(4rem, 10vw, 9.5rem);
   --eldra-text-h1-line: 0.9;
   --eldra-text-h1-tracking: -0.02em;
@@ -60,12 +60,8 @@ html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
 }
 
 /* The low bar is a step lighter than the page it floats on. */
-html[data-eldra-look='bold']
-  .site-header[data-compact]:not(:has([data-part='toggle'][aria-expanded='true']))::after {
-  background: var(--color-surface);
-}
-html[data-eldra-look='bold'] .site-name {
-  font-size: 1.875rem;
+html[data-eldra-look='bold'] .site-header {
+  --bar-ground: var(--color-surface);
 }
 html[data-eldra-look='bold']:has(
     #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
@@ -75,14 +71,8 @@ html[data-eldra-look='bold']:has(
   & .site-header {
     inset: 0 0 auto;
   }
-  & .site-header:not([data-compact], :has([aria-expanded='true']))::after {
-    background: none;
-  }
-  & .site-header:not([data-compact])::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 -9rem;
-    z-index: -1;
+  & .site-header:not(:has([aria-expanded='true']))::before {
+    inset: 0 0 calc(var(--bar-foot) - var(--bar-in) - 9rem);
     background: linear-gradient(
       var(--veil) calc(100% - 9.5rem),
       var(--veil-4) calc(100% - 8rem),
@@ -91,15 +81,6 @@ html[data-eldra-look='bold']:has(
       var(--veil-1) calc(100% - 2rem),
       transparent
     );
-    pointer-events: none;
-  }
-}
-@container (width >= 43.8125rem) {
-  html[data-eldra-look='bold'] .site-header:not([data-compact]) > * {
-    min-height: 6.5rem;
-  }
-  html[data-eldra-look='bold'] .site-header:not([data-compact]) .site-name {
-    font-size: 2.25rem;
   }
 }
 

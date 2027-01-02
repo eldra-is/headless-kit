@@ -65,22 +65,22 @@ const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
   bar: root,
   sticky: () => data.value.sticky !== false,
   inUse: () => drawerOpen.value,
-  scrollPadding: '6rem',
+  scrollPadding: '7rem',
   shrinks: true,
 });
 
 const MENU_CLASSES = {
-  nav: 'hidden @mid:block compact:hidden compact:@big:block',
-  list: 'gap-x-8 gap-y-2',
-  link: 'text-body min-h-11 px-0 font-normal hover:bg-transparent hover:underline hover:underline-offset-[0.45em] aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-[0.45em]',
+  nav: 'hidden @big:block',
+  list: 'gap-x-5 gap-y-2',
+  link: 'swipe-line-self text-body min-h-11 px-0 font-semibold hover:bg-transparent',
   toggle:
-    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @mid:hidden compact:inline-flex compact:@big:hidden',
+    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @big:hidden',
   drawer: 'bg-background border-t-0',
-  drawerBody: 'px-4 @tablet:px-[var(--eldra-gutter-tablet)]',
+  drawerBody: 'px-[var(--eldra-gutter-mobile)] @tablet:px-[var(--eldra-gutter-tablet)]',
   drawerItem: 'border-t border-b-0 border-border',
   drawerLink: 'font-heading min-h-16 py-2 text-[1.875rem] font-normal',
   drawerFooter:
-    'mt-0 items-start gap-3 bg-background pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
+    'mt-0 items-start gap-3 bg-background px-[var(--eldra-gutter-mobile)] pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
 };
 </script>
 
@@ -95,14 +95,14 @@ const MENU_CLASSES = {
     >
       <Container
         width="wide"
-        class="@mid:min-h-22 compact:min-h-14 @mid:gap-8 flex min-h-16 items-center justify-between gap-4"
+        class="@tablet:min-h-21 flex min-h-15 items-center justify-between gap-4"
       >
         <Link
           href="/"
           :as="EldraRouterLink"
           variant="standalone"
           :underline="false"
-          class="site-name compact:whitespace-nowrap font-heading flex min-h-11 items-center text-[1.75rem] leading-[1.08]"
+          class="site-name font-heading flex min-h-11 items-center text-[2.125rem] leading-[1.08]"
           :class="!data.brandLogo?.url && '-ml-[0.08em]'"
         >
           <UiImage
@@ -116,7 +116,7 @@ const MENU_CLASSES = {
           <template v-else>{{ brand || t('breadcrumbs.home') }}</template>
         </Link>
 
-        <div class="@mid:flex-wrap @mid:gap-x-8 @mid:gap-y-2 flex items-center justify-end">
+        <div class="@big:flex-wrap flex items-center justify-end gap-x-8 gap-y-2">
           <NavMenu
             v-if="links.length > 0 || cta || phone || languages.length > 0"
             v-model:drawer-open="drawerOpen"
@@ -147,7 +147,7 @@ const MENU_CLASSES = {
                 :href="phoneHref(phone)"
                 variant="standalone"
                 :underline="false"
-                class="flex min-h-11 items-center font-normal"
+                class="swipe-line flex min-h-11 items-center font-normal"
                 >{{ phone }}</Link
               >
               <Link
@@ -158,19 +158,11 @@ const MENU_CLASSES = {
                 :hreflang="language.tag"
                 variant="standalone"
                 :underline="false"
-                class="flex min-h-11 items-center font-normal"
+                class="swipe-line flex min-h-11 items-center font-normal"
                 >{{ language.name }}</Link
               >
             </template>
           </NavMenu>
-          <Button
-            v-if="cta"
-            v-bind="cta.to"
-            variant="primary"
-            size="sm"
-            class="compact:@big:inline-flex hidden"
-            >{{ cta.label }}</Button
-          >
           <Link
             v-for="language in languages"
             :key="language.tag"
@@ -179,8 +171,17 @@ const MENU_CLASSES = {
             :hreflang="language.tag"
             variant="standalone"
             :underline="false"
-            class="@mid:inline-flex compact:hidden hidden min-h-11 items-center font-normal"
+            class="swipe-line @big:inline-flex hidden min-h-11 items-center font-semibold"
             >{{ language.name }}</Link
+          >
+          <Button
+            v-if="cta"
+            v-bind="cta.to"
+            variant="primary"
+            size="md"
+            :data-goes-to="cta.to.href"
+            class="header-button @big:inline-flex hidden h-11 px-5"
+            >{{ cta.label }}</Button
           >
         </div>
       </Container>

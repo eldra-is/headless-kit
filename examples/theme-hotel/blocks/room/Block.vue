@@ -78,7 +78,7 @@ const wideSizes = useWideSizes('62.5625rem');
             v-bind="button.to"
             variant="primary"
             size="lg"
-            class="button-fits @mid:w-auto mt-5 w-full hover:underline hover:underline-offset-4"
+            class="button-fits @mid:w-auto swipe-line mt-5 w-full"
             >{{ button.label }}</Button
           >
         </div>

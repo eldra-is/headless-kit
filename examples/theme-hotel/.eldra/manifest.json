@@ -3075,9 +3075,9 @@
         "label": "Content",
         "maxWidth": "64rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "1.5rem",
-          "mobile": "1rem"
+          "normal": "4rem",
+          "tablet": "2rem",
+          "mobile": "1.5rem"
         },
         "allowSiteOverride": true
       },
@@ -3087,7 +3087,7 @@
         "gutter": {
           "normal": "1rem",
           "tablet": "1rem",
-          "mobile": "1rem"
+          "mobile": "1.5rem"
         },
         "allowSiteOverride": true
       },
@@ -3095,19 +3095,19 @@
         "label": "Narrow",
         "maxWidth": "40rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "1.5rem",
-          "mobile": "1rem"
+          "normal": "4rem",
+          "tablet": "2rem",
+          "mobile": "1.5rem"
         },
         "allowSiteOverride": true
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "84rem",
+        "maxWidth": "90rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "1.5rem",
-          "mobile": "1rem"
+          "normal": "4rem",
+          "tablet": "2rem",
+          "mobile": "1.5rem"
         },
         "allowSiteOverride": true
       }
@@ -3157,11 +3157,11 @@
           },
           "containers": {
             "wide": {
-              "maxWidth": "96rem",
+              "maxWidth": "100rem",
               "gutter": {
-                "normal": "3rem",
-                "tablet": "1.5rem",
-                "mobile": "1rem"
+                "normal": "4rem",
+                "tablet": "2rem",
+                "mobile": "1.5rem"
               }
             }
           }

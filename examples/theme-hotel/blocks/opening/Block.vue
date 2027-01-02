@@ -10,13 +10,16 @@ import { useEditing } from '../../app/composables/useEditing';
 import { useUiId } from '../../app/composables/useUiId';
 import { authorText } from '../../app/utils/authorText';
 import { longWord } from '../../app/utils/longWord';
+import { sameButtonCss } from '../../app/utils/sameButton';
 
 const props = defineProps<{ entry: EldraBlockEntry<'opening'> }>();
 const { data, entryId } = useBlockData(props, 'opening');
 const { t } = useI18n();
 const editing = useEditing();
 const authorLink = useAuthorLink();
-const headingId = `opening-${useUiId()}`;
+const uid = useUiId();
+const headingId = `opening-${uid}`;
+const wordsId = `opening-words-${uid}`;
 
 const heading = computed(() => authorText(data.value.heading));
 const text = computed(() => authorText(data.value.text));
@@ -66,7 +69,14 @@ const WIDE = '(min-width: 43.8125rem)';
       :entry-id="entryId"
       field-path="phonePicture"
     />
+    <component
+      :is="'style'"
+      v-if="button"
+      :key="button.to.href"
+      v-html="sameButtonCss(wordsId, button.to.href)"
+    />
     <Container
+      :id="wordsId"
       width="wide"
       class="opening-words @mid:grid @mid:grid-cols-3 @mid:items-end @mid:gap-x-2 @mid:pt-10 pt-6"
     >
@@ -86,7 +96,7 @@ const WIDE = '(min-width: 43.8125rem)';
           v-bind="button.to"
           variant="primary"
           size="lg"
-          class="button-fits @mid:w-auto w-full hover:underline hover:underline-offset-4"
+          class="button-fits @mid:w-auto swipe-line w-full"
           >{{ button.label }}</Button
         >
       </div>

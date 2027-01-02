@@ -42,7 +42,7 @@ const button = computed(() => authorLink(data.value.button, data.value.buttonLab
         v-bind="button.to"
         variant="primary"
         size="lg"
-        class="button-fits @mid:w-auto mt-6 w-full hover:underline hover:underline-offset-4"
+        class="button-fits @mid:w-auto swipe-line mt-6 w-full"
         >{{ button.label }}</Button
       >
     </Container>

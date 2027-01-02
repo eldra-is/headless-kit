@@ -1,0 +1,62 @@
+/* Calm: the photos speak and the words are quiet. One small scale for every heading of the theme, and the
+   opening's words in the middle, under the photo. It is the theme's default, so it is every page that is
+   not bold. */
+:root:not([data-eldra-look='bold']) {
+  --eldra-text-display-size: 3rem;
+  --eldra-text-display-line: 1.1;
+  --eldra-text-display-tracking: 0;
+  --eldra-text-h1-size: 2.75rem;
+  --eldra-text-h1-line: 1.1;
+  --eldra-text-h1-tracking: 0;
+  --eldra-text-h2-size: 2rem;
+  --eldra-text-h2-line: 1.15;
+  --eldra-text-h2-tracking: 0;
+  --eldra-text-h3-size: 1.5rem;
+  --eldra-text-h3-line: 1.2;
+  --eldra-text-body-lg-size: 1.1875rem;
+  --eldra-text-body-lg-line: 1.5;
+  --part-large: 6.5rem;
+  @media (width < 43.8125rem) {
+    --eldra-text-display-size: 2.125rem;
+    --eldra-text-h1-size: 2.125rem;
+    --eldra-text-h2-size: 1.75rem;
+    --eldra-text-h3-size: 1.375rem;
+    --eldra-text-body-lg-size: 1.0625rem;
+  }
+}
+:root:not([data-eldra-look='bold']) .ask-heading {
+  --size: 1.875rem;
+  @container (width >= 43.8125rem) {
+    --size: 2.25rem;
+  }
+}
+:root:not([data-eldra-look='bold']) .text-panel {
+  font-size: 1.5rem;
+  @container (width >= 43.8125rem) {
+    font-size: 1.75rem;
+  }
+}
+:root:not([data-eldra-look='bold']) .rooms .room-name {
+  --size: 1.375rem;
+}
+:root:not([data-eldra-look='bold']) .opening-words {
+  display: block;
+  padding-top: 2.75rem;
+  text-align: center;
+  & p {
+    max-width: 28rem;
+    margin: 1rem auto 0;
+    color: var(--color-muted);
+  }
+  & .button-fits {
+    margin-top: 2rem;
+  }
+  @container (width >= 43.8125rem) {
+    padding-top: 4rem;
+  }
+}
+@container (width >= 43.8125rem) {
+  :root:not([data-eldra-look='bold']) .opening:not(.opening-low) > .opening-photo {
+    height: min(38cqw, 33rem);
+  }
+}

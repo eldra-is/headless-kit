@@ -41,11 +41,11 @@
         },
         "containers": {
           "wide": {
-            "maxWidth": "96rem",
+            "maxWidth": "100rem",
             "gutter": {
-              "normal": "3rem",
-              "tablet": "1.5rem",
-              "mobile": "1rem"
+              "normal": "4rem",
+              "tablet": "2rem",
+              "mobile": "1.5rem"
             }
           }
         }

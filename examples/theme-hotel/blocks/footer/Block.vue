@@ -41,7 +41,7 @@ const links = computed(() =>
             :href="phoneHref(phone)"
             variant="standalone"
             :underline="false"
-            class="font-normal"
+            class="swipe-line font-normal"
             >{{ phone }}</Link
           ></span
         >
@@ -50,7 +50,7 @@ const links = computed(() =>
             :href="mailHref(email)"
             variant="standalone"
             :underline="false"
-            class="font-normal wrap-anywhere [&>span]:whitespace-normal"
+            class="swipe-line font-normal wrap-anywhere [&>span]:whitespace-normal"
             >{{ email }}</Link
           ></span
         >
@@ -58,9 +58,13 @@ const links = computed(() =>
       <nav v-if="links.length > 0" :aria-label="t('footer.nav')">
         <ul>
           <li v-for="(link, index) in links" :key="index">
-            <Link v-bind="link.to" variant="standalone" :underline="false" class="font-normal">{{
-              link.label
-            }}</Link>
+            <Link
+              v-bind="link.to"
+              variant="standalone"
+              :underline="false"
+              class="swipe-line font-normal"
+              >{{ link.label }}</Link
+            >
           </li>
         </ul>
       </nav>
