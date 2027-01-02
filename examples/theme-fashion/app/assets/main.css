@@ -940,6 +940,22 @@ dialog [data-part='title'] {
   }
 }
 
+/* A thin caret behind a word that opens a menu. Drawn here and not as an icon, so the link the word is until
+   the scripts have run has it too, and nothing moves when it becomes a button. */
+.opens-menu {
+  gap: 0;
+}
+.opens-menu::after {
+  content: '';
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.4em;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.12em) rotate(45deg);
+}
+
 /* The open menu: the row of departments and the foot lie over the sheets, one for each department and each on
    its own colour. They share the three rows, so the panel is as tall as the tallest and never jumps. */
 .menu-stack {

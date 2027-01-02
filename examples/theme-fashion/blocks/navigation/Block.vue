@@ -53,6 +53,9 @@ const departments = computed<Department[]>(() =>
     ];
   })
 );
+/** Beside a plain link a word that opens a menu says so; where all of them do, nothing has to. */
+const mixed = computed(() => departments.value.some((one) => !opensMenu(one)));
+const caretOf = (one: Department): string => (mixed.value && opensMenu(one) ? 'opens-menu' : '');
 const more = computed(() =>
   themeLinks(data.value.menuLinks)
     .filter(({ href }) => shop.value || !isOfShop(href))
@@ -123,6 +126,7 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
               :href="department.link.href"
               :as="department.link.as"
               class="underline-hover inline-flex min-h-11 items-center text-base font-semibold text-inherit"
+              :class="caretOf(department)"
               >{{ department.link.label }}</Link
             >
             <Button
@@ -130,7 +134,7 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
               type="button"
               variant="ghost"
               aria-haspopup="dialog"
-              :class="WORD"
+              :class="[WORD, caretOf(department)]"
               @click="openMenu(index)"
               >{{ department.link.label }}</Button
             >

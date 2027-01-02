@@ -18,9 +18,13 @@ import { mountOptions } from './mountBlock';
 const asked = new URLSearchParams(location.search);
 const look = asked.get('look') ?? 'bold';
 showLook(look);
+/** `?mixed`: the last department is a plain link beside the menus. */
+const menuItems = navigationData.menuItems.map((item, at, all) =>
+  asked.has('mixed') && at === all.length - 1 ? { ...item, links: [], pictures: [] } : item
+);
 const { global } = mountOptions({ entry: { id: 'page', data: {} } }, { look });
 const app = createApp(() => [
-  h(Navigation, { entry: { id: 'header', data: navigationData } } as never),
+  h(Navigation, { entry: { id: 'header', data: { ...navigationData, menuItems } } } as never),
   h('main', { id: 'main' }, [
     asked.has('plain')
       ? h('p', 'A page of words')

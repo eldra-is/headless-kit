@@ -84,6 +84,18 @@ describe('the menu', () => {
     });
     expect(button(wrapper, 'New').attributes('href')).toBe('/categories/women');
   });
+
+  it('marks a word that opens a menu only beside a plain link', async () => {
+    const marked = (wrapper: VueWrapper) =>
+      wrapper.findAll('nav .opens-menu').map((one) => one.text());
+    expect(marked(await mountHeader())).toEqual([]);
+    const menuItems = preview.menuItems.map((item, at) =>
+      at === 2 ? { ...item, links: [], pictures: [] } : item
+    );
+    expect(marked(await mountHeader({ ...preview, menuItems }))).toEqual(['Women', 'Men']);
+    const plain = preview.menuItems.map((item) => ({ ...item, links: [], pictures: [] }));
+    expect(marked(await mountHeader({ ...preview, menuItems: plain }))).toEqual([]);
+  });
 });
 
 describe('the search', () => {
