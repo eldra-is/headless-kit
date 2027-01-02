@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { createViteServer, type ViteDevServer } from 'vitest/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import config from '../vitest.config';
+import { headerBoxes } from './support/headerLayer';
 
 /** Where the header is and what it covers is the stylesheet's doing, so this needs a browser. */
 describe('the header on a page that is scrolled', () => {
@@ -70,6 +71,17 @@ describe('the header on a page that is scrolled', () => {
     await settle();
     expect(await bar()).toEqual(whole);
     expect(await inPage('link-0')).toBeCloseTo(place, 0);
+  });
+
+  it.each([1280, 900, 390])('moves nothing that stays in it, %i wide', async (width) => {
+    await open(width, 844);
+    const whole = await headerBoxes(page);
+    await wheel(900);
+    await wheel(-60);
+    const small = await headerBoxes(page);
+    const stays = Object.keys(whole).filter((name) => name in small);
+    expect(stays.length).toBeGreaterThanOrEqual(2);
+    for (const name of stays) expect(small[name], name).toBe(whole[name]);
   });
 
   /** Walks the links up the page by keyboard: each one has to stand below the header. */

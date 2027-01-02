@@ -96,6 +96,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const room = (height: number): string => `height: ${height}px; --header-whole: ${height}px;`;
+
 describe('a header that slides away', () => {
   beforeEach(() => open(false));
 
@@ -128,9 +130,9 @@ describe('a header that becomes a small bar', () => {
   });
 
   it('keeps the room the whole header had in the page', async () => {
-    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT}px;`);
+    expect(wrapper.attributes('style')).toBe(room(BAR_HEIGHT));
     await scrollTo(400);
-    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT}px;`);
+    expect(wrapper.attributes('style')).toBe(room(BAR_HEIGHT));
   });
 
   it('is whole again at the top, with slack between the two', async () => {
@@ -205,6 +207,18 @@ describe('a header that becomes a small bar', () => {
     expect(isSmall()).toBe(true);
   });
 
+  it('does not fade a focused part of itself away', async () => {
+    const button = header().querySelector('button')!;
+    byKeyboard(button);
+    vi.spyOn(button, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    button.style.setProperty('--header-part', 'gone');
+    await scrollTo(400);
+    expect(isSmall()).toBe(false);
+    button.style.removeProperty('--header-part');
+    await scrollTo(440);
+    expect(isSmall()).toBe(true);
+  });
+
   it('uncovers what gets the focus while the whole header lies over the page', async () => {
     await scrollTo(30);
     wrapper.get('a').element.focus();
@@ -264,11 +278,11 @@ describe('a header that becomes a small bar', () => {
     await scrollTo(400);
     for (const run of observed) run();
     await nextTick();
-    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT}px;`);
+    expect(wrapper.attributes('style')).toBe(room(BAR_HEIGHT));
     large = 1.5;
     for (const run of observed) run();
     await nextTick();
-    expect(wrapper.attributes('style')).toBe(`height: ${BAR_HEIGHT * 1.5}px;`);
+    expect(wrapper.attributes('style')).toBe(room(BAR_HEIGHT * 1.5));
     expect(isSmall()).toBe(true);
   });
 });

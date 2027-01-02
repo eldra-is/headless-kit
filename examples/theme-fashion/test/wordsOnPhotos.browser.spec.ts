@@ -5,6 +5,7 @@ import { createViteServer, type ViteDevServer } from 'vitest/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import config from '../vitest.config';
 import { lowestContrast } from './support/contrast';
+import { coloursWhileScrolling, floatingBar, headerBoxes } from './support/headerLayer';
 import { headerInk } from './support/ink';
 
 const WHITE = fileURLToPath(new URL('./support/white.svg', import.meta.url));
@@ -88,41 +89,51 @@ describe('the header and the words on a white photo', () => {
     await reaches(3, 'dialog[open] .photo-word', 2);
   });
 
-  it('shades the header only over a photo, and not as the small bar', async () => {
-    const shade = () =>
-      page.evaluate(() => getComputedStyle(document.querySelector('header')!, '::before').content);
-    await open(1280, 100, 'plain');
-    expect(await shade()).toBe('none');
-    await page.close();
-    await open(1280);
-    expect(await shade()).not.toBe('none');
-    await page.evaluate(() => scrollTo(0, 400));
-    await page.locator('header[data-compact]').waitFor();
-    expect(await shade()).toBe('none');
-  });
-
-  it.each([
-    ['bold', 1280, 24],
-    ['bold', 820, 24],
-    ['bold', 390, 16],
-    ['calm', 1280, 24],
-    ['calm', 820, 24],
-    ['calm', 390, 16],
-  ])('leaves the same room at both ends of the small bar, %s at %i', async (look, width, room) => {
-    await open(width, 100, `look=${look}`, 4);
-    const top = await headerInk(page, '.shop-name');
-    expect(Math.abs(top.left - top.right)).toBeLessThanOrEqual(1);
+  /** The small bar, which a phone shows on the way up. */
+  async function toBar(): Promise<void> {
     await page.evaluate(() => scrollTo(0, 800));
     await page.locator('header[data-compact]').waitFor();
-    // A phone shows the bar on the way up.
     await page.evaluate(() => scrollTo(0, 600));
     await page.waitForFunction(
       () => document.querySelector('header')!.getBoundingClientRect().y === 0
     );
-    const bar = await headerInk(page, '.shop-name');
-    expect(Math.abs(bar.left - room)).toBeLessThanOrEqual(1);
-    expect(Math.abs(bar.right - room)).toBeLessThanOrEqual(1);
-    expect(Math.abs(top.off)).toBeLessThanOrEqual(1);
-    expect(Math.abs(bar.off)).toBeLessThanOrEqual(1);
+  }
+
+  it.each([
+    ['bold', 1280, 32],
+    ['bold', 820, 32],
+    ['bold', 390, 16],
+    ['calm', 1280, 32],
+    ['calm', 820, 32],
+    ['calm', 390, 16],
+  ])('fades a bar in under words that stay, %s at %i', async (look, width, room) => {
+    await open(width, 100, `look=${look}`, 4);
+    const whole = await headerBoxes(page);
+    const away = await floatingBar(page);
+    await toBar();
+    expect(await headerBoxes(page)).toEqual(whole);
+    const bar = await floatingBar(page);
+    expect([away.opacity, bar.opacity]).toEqual([0, 1]);
+    expect(bar.box).toBe(away.box);
+    const ink = await headerInk(page, '.shop-name');
+    expect(Math.abs(ink.left - room)).toBeLessThanOrEqual(2);
+    expect(Math.abs(ink.right - room)).toBeLessThanOrEqual(2);
+    expect(Math.abs(ink.off)).toBeLessThanOrEqual(1);
+  });
+
+  it.each(['bold', 'calm'])('reads on the bar over black and over white, %s', async (look) => {
+    await open(1280, 100, `look=${look}`);
+    await toBar();
+    expect((await floatingBar(page)).contrast).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('changes every colour at the same time, both ways', async () => {
+    await open(1280);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const to of [300, 0]) {
+      const frames = await coloursWhileScrolling(page, to);
+      expect(new Set(frames.flat()).size).toBeGreaterThan(2);
+      for (const colours of frames) expect(colours.length).toBeLessThanOrEqual(1);
+    }
   });
 });

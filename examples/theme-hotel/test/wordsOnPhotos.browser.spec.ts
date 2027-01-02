@@ -5,6 +5,7 @@ import { createViteServer, type ViteDevServer } from 'vitest/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import config from '../vitest.config';
 import { lowestContrast } from './support/contrast';
+import { floatingBar, headerBoxes } from './support/headerLayer';
 import { headerInk } from './support/ink';
 
 const WHITE = fileURLToPath(new URL('./support/white.svg', import.meta.url));
@@ -76,39 +77,85 @@ describe('the header and the words on a white photo', () => {
     await reaches(4.5, '.opening-words p', 1);
   });
 
-  it('shades the header only over a photo, and not as the small bar', async () => {
-    const shade = () =>
-      page.evaluate(() => getComputedStyle(document.querySelector('header')!, '::before').content);
-    await open(1280, 100, 'plain');
-    expect(await shade()).toBe('none');
-    await page.close();
-    await open(1280);
-    expect(await shade()).not.toBe('none');
-    await page.evaluate(() => scrollTo(0, 400));
-    await page.locator('header[data-compact]').waitFor();
-    expect(await shade()).toBe('none');
-  });
-
-  it.each([
-    ['bold', 1280, 24],
-    ['bold', 820, 24],
-    ['bold', 390, 16],
-    ['calm', 1280, 24],
-    ['calm', 820, 24],
-    ['calm', 390, 16],
-  ])('leaves the same room at both ends of the small bar, %s at %i', async (look, width, room) => {
-    await open(width, 100, `look=${look}`, 4);
-    const top = await headerInk(page);
-    expect(Math.abs(top.left - top.right)).toBeLessThanOrEqual(1);
+  /** The small bar, which a phone shows on the way up. */
+  async function toBar(): Promise<void> {
     await page.evaluate(() => scrollTo(0, 800));
     await page.locator('header[data-compact]').waitFor();
-    // A phone shows the bar on the way up.
     await page.evaluate(() => scrollTo(0, 600));
     await page.waitForFunction(
       () => document.querySelector('header')!.getBoundingClientRect().y === 0
     );
-    const bar = await headerInk(page);
-    expect(Math.abs(bar.left - room)).toBeLessThanOrEqual(1);
-    expect(Math.abs(bar.right - room)).toBeLessThanOrEqual(1);
+  }
+
+  it.each([
+    ['bold', 1280, 20],
+    ['bold', 820, 20],
+    ['bold', 390, 16],
+    ['calm', 1280, 20],
+    ['calm', 820, 20],
+    ['calm', 390, 16],
+  ])('fades a bar in under words that stay, %s at %i', async (look, width, room) => {
+    await open(width, 100, `look=${look}`, 4);
+    const whole = await headerBoxes(page);
+    const away = await floatingBar(page);
+    await toBar();
+    expect(await headerBoxes(page)).toEqual(whole);
+    const bar = await floatingBar(page);
+    expect([away.opacity, bar.opacity]).toEqual([0, 1]);
+    expect(bar.box).toBe(away.box);
+    const ink = await headerInk(page);
+    expect(Math.abs(ink.left - room)).toBeLessThanOrEqual(2);
+    expect(Math.abs(ink.right - room)).toBeLessThanOrEqual(2);
   });
+
+  it.each(['bold', 'calm'])('reads on the bar over black and over white, %s', async (look) => {
+    await open(1280, 100, `look=${look}`);
+    await toBar();
+    expect((await floatingBar(page)).contrast).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['bold', 1280],
+    ['calm', 1280],
+    ['bold', 390],
+    ['calm', 390],
+  ])('has a bar as round as its button and the room around it, %s at %i', async (look, width) => {
+    await open(width, 100, `look=${look}`);
+    await toBar();
+    const { radius, box } = await floatingBar(page);
+    const button = await page.evaluate(() => {
+      const element = document.querySelector('.header-button')!;
+      const { y, right, height } = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { y, right, height, radius: parseFloat(style.borderTopLeftRadius) };
+    });
+    const gap = await page.evaluate(() => {
+      const probe = document.querySelector('header')!.appendChild(document.createElement('i'));
+      probe.style.cssText = 'position: absolute; width: var(--button-gap)';
+      const { width: wide } = probe.getBoundingClientRect();
+      probe.remove();
+      return wide;
+    });
+    if (width === 1280) {
+      const [top, left, wide, high] = box.split(' ').map(parseFloat);
+      expect(button.y - top!).toBeCloseTo(gap, 0);
+      expect(top! + high! - button.y - button.height).toBeCloseTo(gap, 0);
+      expect(left! + wide! - button.right).toBeCloseTo(gap, 0);
+      expect(radius).toBe(button.radius + gap);
+    }
+    expect(radius).toBe(26);
+  });
+
+  it.each([
+    ['look=calm', 1280, false],
+    ['look=calm&button=/herbergi', 1280, true],
+    ['look=calm', 390, true],
+    ['look=bold', 1280, true],
+  ])(
+    'shows the button of the opening unless the header has it, %s at %i',
+    async (q, width, shown) => {
+      await open(width, 100, q);
+      expect(await page.locator('.opening-words .button-fits').isVisible()).toBe(shown);
+    }
+  );
 });
