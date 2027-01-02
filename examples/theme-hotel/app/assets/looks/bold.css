@@ -186,9 +186,8 @@ html[data-eldra-look='bold']
       .nearby-photo,
       .panel-photo
     ) {
-    height: auto;
-    min-height: var(--wide-photo);
-    max-height: 64rem;
+    /* A height of its own, or the picture in the frame grows past it in a wide window, over what follows. */
+    height: clamp(var(--wide-photo), 66.6667cqw, 64rem);
     aspect-ratio: auto;
   }
 }

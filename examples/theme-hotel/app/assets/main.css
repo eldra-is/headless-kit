@@ -96,10 +96,7 @@
   --eldra-container-wide: var(--eldra-container-wide-max-width, 100rem);
   --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
-  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 4rem);
-  @media (width >= 100rem) {
-    --eldra-gutter-desktop: calc(var(--eldra-container-wide-gutter-normal, 4rem) * 5 / 4);
-  }
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
 }
 @media (max-width: 62.5rem) {
   :root {

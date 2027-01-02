@@ -170,7 +170,7 @@ describe('the header and the words on a white photo', () => {
       expect(left! + wide! - button.right).toBeCloseTo(gap, 0);
       expect(radius).toBe(button.radius + gap);
     }
-    expect(radius).toBe(26);
+    expect(radius).toBe(28);
   });
 
   it.each([

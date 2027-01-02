@@ -3499,8 +3499,8 @@
         "label": "Content",
         "maxWidth": "64rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "3rem",
+          "normal": "2.25rem",
+          "tablet": "2.25rem",
           "mobile": "1.5rem"
         },
         "allowSiteOverride": true
@@ -3509,8 +3509,8 @@
         "label": "Full",
         "maxWidth": "none",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "3rem",
+          "normal": "2.25rem",
+          "tablet": "2.25rem",
           "mobile": "1.5rem"
         },
         "allowSiteOverride": true
@@ -3519,18 +3519,18 @@
         "label": "Narrow",
         "maxWidth": "40rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "3rem",
+          "normal": "2.25rem",
+          "tablet": "2.25rem",
           "mobile": "1.5rem"
         },
         "allowSiteOverride": true
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "100rem",
+        "maxWidth": "120rem",
         "gutter": {
-          "normal": "3rem",
-          "tablet": "3rem",
+          "normal": "2.25rem",
+          "tablet": "2.25rem",
           "mobile": "1.5rem"
         },
         "allowSiteOverride": true
@@ -3570,16 +3570,16 @@
             "full": {
               "maxWidth": "none",
               "gutter": {
-                "normal": "3rem",
-                "tablet": "3rem",
+                "normal": "2.25rem",
+                "tablet": "2.25rem",
                 "mobile": "1.5rem"
               }
             },
             "wide": {
               "maxWidth": "100rem",
               "gutter": {
-                "normal": "3rem",
-                "tablet": "3rem",
+                "normal": "2.25rem",
+                "tablet": "2.25rem",
                 "mobile": "1.5rem"
               }
             }

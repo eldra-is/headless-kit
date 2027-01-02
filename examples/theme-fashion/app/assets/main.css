@@ -350,25 +350,21 @@
   --eldra-section-md: var(--part);
   --eldra-section-lg: var(--part);
   --eldra-gutter-mobile: var(--eldra-container-full-gutter-mobile, 1.5rem);
-  --eldra-gutter-desktop: var(--eldra-container-full-gutter-normal, 3rem);
-  /* One edge for every line of the site, the header's too: the page's margin in Studio, and a third more in
-     a wide window. What has no `Container` around it pads by `--gut`, and a `Container` by the same. */
+  --eldra-gutter-desktop: var(--eldra-container-full-gutter-normal, 2.25rem);
+  /* One edge for every line of the site, the header's too: the page's margin in Studio. What has no `Container` around it pads by `--gut`, and a `Container` by the same. */
   --margin: var(--eldra-gutter-mobile);
   /* The page is never wider than the wide container of the site's settings: what is left of a wider window
      is beside it, and only the picture that opens a page and the grounds of a page go there. */
-  --site: var(--eldra-container-wide-max-width, 100rem);
+  --site: var(--eldra-container-wide-max-width, 120rem);
   --beside: max(0px, (100vw - var(--site)) / 2);
   --gut: calc(var(--beside) + var(--margin));
   --eldra-gutter-tablet: var(--margin);
   scroll-padding-top: 1.5rem;
   @media (width > 800px) {
-    --margin: var(--eldra-container-full-gutter-tablet, 3rem);
+    --margin: var(--eldra-container-full-gutter-tablet, 2.25rem);
   }
   @media (width >= 64rem) {
     --margin: var(--eldra-gutter-desktop);
-  }
-  @media (width >= 100rem) {
-    --eldra-gutter-desktop: calc(var(--eldra-container-full-gutter-normal, 3rem) * 4 / 3);
   }
 }
 

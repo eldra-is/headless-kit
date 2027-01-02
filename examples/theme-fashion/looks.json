@@ -30,16 +30,16 @@
           "wide": {
             "maxWidth": "100rem",
             "gutter": {
-              "normal": "3rem",
-              "tablet": "3rem",
+              "normal": "2.25rem",
+              "tablet": "2.25rem",
               "mobile": "1.5rem"
             }
           },
           "full": {
             "maxWidth": "none",
             "gutter": {
-              "normal": "3rem",
-              "tablet": "3rem",
+              "normal": "2.25rem",
+              "tablet": "2.25rem",
               "mobile": "1.5rem"
             }
           }

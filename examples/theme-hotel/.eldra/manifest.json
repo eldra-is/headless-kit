@@ -3075,7 +3075,7 @@
         "label": "Content",
         "maxWidth": "64rem",
         "gutter": {
-          "normal": "4rem",
+          "normal": "3rem",
           "tablet": "2rem",
           "mobile": "1.5rem"
         },
@@ -3095,7 +3095,7 @@
         "label": "Narrow",
         "maxWidth": "40rem",
         "gutter": {
-          "normal": "4rem",
+          "normal": "3rem",
           "tablet": "2rem",
           "mobile": "1.5rem"
         },
@@ -3105,7 +3105,7 @@
         "label": "Wide",
         "maxWidth": "100rem",
         "gutter": {
-          "normal": "4rem",
+          "normal": "3rem",
           "tablet": "2rem",
           "mobile": "1.5rem"
         },
@@ -3157,9 +3157,9 @@
           },
           "containers": {
             "wide": {
-              "maxWidth": "100rem",
+              "maxWidth": "120rem",
               "gutter": {
-                "normal": "4rem",
+                "normal": "3rem",
                 "tablet": "2rem",
                 "mobile": "1.5rem"
               }

@@ -127,11 +127,11 @@ describe('the header and the words on a white photo', () => {
   }
 
   it.each([
-    ['bold', 1280, 36],
-    ['bold', 820, 36],
+    ['bold', 1280, 24],
+    ['bold', 820, 24],
     ['bold', 390, 16],
-    ['calm', 1280, 36],
-    ['calm', 820, 36],
+    ['calm', 1280, 24],
+    ['calm', 820, 24],
     ['calm', 390, 16],
   ])('fades a bar in under words that stay, %s at %i', async (look, width, room) => {
     await open(width, 100, `look=${look}`, 4);
