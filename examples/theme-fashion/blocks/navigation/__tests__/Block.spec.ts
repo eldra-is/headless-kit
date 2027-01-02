@@ -74,6 +74,15 @@ describe('the menu', () => {
     expect(inMenu(opened()!)).toContain('Everything for women');
   });
 
+  it('opens on the first department that has a menu', async () => {
+    const [first, ...rest] = preview.menuItems;
+    const menuItems = [{ ...first, links: [], pictures: [] }, ...rest];
+    const wrapper = await mountHeader({ ...preview, menuItems, menuStyle: 'button' });
+    await button(wrapper, 'Menu').trigger('click');
+    await flushPromises();
+    expect(inMenu(opened()!)).toContain('Everything for men');
+  });
+
   it('closes on Escape and gives the focus back', async () => {
     const wrapper = await mountHeader();
     const women = button(wrapper, 'Women');

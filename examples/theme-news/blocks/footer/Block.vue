@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The end of every page: the name and the address, and the way to the rest of the site. */
+import { Container } from '@eldrajs/ui';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BrandName from '../../app/components/news/BrandName.vue';
@@ -26,8 +27,9 @@ const hasLinks = computed(
 
 <template>
   <footer class="site-footer border-border @container border-t">
-    <div
-      class="mid:px-10 mid:pt-14 mid:pb-16 mx-auto flex max-w-[80rem] flex-wrap items-start justify-between gap-x-16 gap-y-8 px-5 pt-10 pb-12"
+    <Container
+      width="wide"
+      class="mid:pt-14 mid:pb-16 flex flex-wrap items-start justify-between gap-x-16 gap-y-8 pt-10 pb-12"
     >
       <div class="min-w-0">
         <BrandName small class="-mt-2.25" :name="brand" />
@@ -42,6 +44,6 @@ const hasLinks = computed(
           <SiteLinks :links="links" :show-locale="showLocale" link-class="mid:min-h-9 min-h-11" />
         </ul>
       </nav>
-    </div>
+    </Container>
   </footer>
 </template>

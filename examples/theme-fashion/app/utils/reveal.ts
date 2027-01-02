@@ -138,6 +138,12 @@ export function startReveal(): () => void {
   function show(gate: HTMLElement): void {
     for (const animation of release(gate).flat()) animation.cancel();
   }
+  /** Where the keyboard goes is seen at once, however far up the window it is. */
+  function showFocused(event: FocusEvent): void {
+    for (const gate of [...waiting.keys()]) {
+      if (event.target instanceof Node && gate.contains(event.target)) show(gate);
+    }
+  }
   const atEdge = new IntersectionObserver(
     (entries) => {
       const reached = new Set(entries.filter((at) => at.isIntersecting).map((at) => at.target));
@@ -196,21 +202,29 @@ export function startReveal(): () => void {
   let frame = 0;
   const pages = new MutationObserver(() => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(look);
+    frame = requestAnimationFrame(() => {
+      look();
+      atEnd();
+    });
   });
   const showAll = (): void => {
     for (const gate of [...waiting.keys()]) show(gate);
   };
   look();
+  atEnd();
   pages.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('beforeprint', showAll);
   window.addEventListener('scroll', atEnd, { passive: true });
+  window.addEventListener('resize', atEnd);
+  document.addEventListener('focusin', showFocused);
 
   return () => {
     cancelAnimationFrame(frame);
     pages.disconnect();
     window.removeEventListener('beforeprint', showAll);
     window.removeEventListener('scroll', atEnd);
+    window.removeEventListener('resize', atEnd);
+    document.removeEventListener('focusin', showFocused);
     showAll();
     atEdge.disconnect();
   };

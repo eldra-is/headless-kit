@@ -34,6 +34,11 @@ watch(open, (isNow) => {
 const ROW =
   'side-row eldra-focus flex min-h-14 w-full cursor-pointer items-center gap-3.5 rounded-md px-3 py-1.5 text-left text-lg leading-tight font-semibold no-underline';
 const LINE = 'soft-line flex min-h-11 items-center';
+/** Also where the link leads to the page one is on, or only to another filter or part of it. */
+function onPress(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a')) open.value = false;
+}
 </script>
 
 <template>
@@ -51,6 +56,7 @@ const LINE = 'soft-line flex min-h-11 items-center';
     }"
   >
     <nav
+      @click="onPress"
       :aria-label="t('nav.categories')"
       class="flex w-[min(24rem,46vw)] shrink-0 flex-col overflow-y-auto overscroll-contain px-5 pb-6"
     >

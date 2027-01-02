@@ -154,6 +154,52 @@ describe('the header and the words on a white photo', () => {
     expect((await floatingBar(page)).contrast).toBeGreaterThanOrEqual(4.5);
   });
 
+  /** A merchant's yellow button with dark words on it says nothing of the words on a photo. */
+  const LIGHT = { primary: '#ffd400', 'primary-contrast': '#111111' };
+  const ask = (values: Record<string, unknown>): string =>
+    Object.entries(values)
+      .map(([name, value]) => `${name}=${encodeURIComponent(JSON.stringify(value))}`)
+      .join('&');
+  const LOGOS = {
+    brandLogo: { url: '/images/dark.svg' },
+    brandLogoLight: { url: '/images/light.svg' },
+  };
+
+  it.each(['bold', 'calm'])('are read whatever colours the shop has, %s', async (look) => {
+    await open(1280, 100, `look=${look}&${ask({ colours: LIGHT })}`);
+    await reaches(4.5, 'header a, header button', 4);
+    if (look === 'bold') await reaches(3, '.hero-words h1, .photo-word, .shop-words h2', 4);
+  });
+
+  it('of the header are read on a light panel, where the opening has no photo yet', async () => {
+    const colours = { accent: '#ffd9e0', 'accent-contrast': '#111111' };
+    await open(1280, 100, `bare&${ask({ colours })}`);
+    await reaches(4.5, 'header a, header button', 4);
+  });
+
+  it.each([1280, 390])('has both logos in the middle, %i wide', async (width) => {
+    await open(width, 100, ask({ header: LOGOS }));
+    const places = await page
+      .locator('header .on-page img, header .on-picture img')
+      .evaluateAll((all) =>
+        all.map((one) => {
+          const { left, right, top, bottom } = one.getBoundingClientRect();
+          return [(left + right) / 2, (top + bottom) / 2];
+        })
+      );
+    expect(places).toHaveLength(2);
+    expect(places[0]).toEqual(places[1]);
+    if (width === 1280) expect(places[0]![0]).toBeCloseTo(width / 2, 0);
+  });
+
+  it.each([1280, 390])('fills the window with the header above it, %i wide', async (width) => {
+    await open(width, 100, ask({ header: { overPicture: false } }));
+    const hero = (await page.locator('.hero').boundingBox())!;
+    expect(hero.y).toBeGreaterThan(40);
+    expect(hero.y + hero.height).toBeCloseTo(844, 0);
+    await reaches(4.5, 'header a, header button', 4);
+  });
+
   it('changes every colour at the same time, both ways', async () => {
     await open(1280);
     await page.emulateMedia({ reducedMotion: 'no-preference' });

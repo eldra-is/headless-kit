@@ -86,7 +86,7 @@ const isThree = computed(() => tiles.value.length === MAX);
             />
             <span
               v-if="isOn"
-              class="photo-word word-room text-panel text-primary-contrast group-hover:underlined absolute right-[var(--margin)] bottom-6 left-[var(--margin)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              class="photo-word word-room text-panel text-on-photo group-hover:underlined absolute right-[var(--margin)] bottom-6 left-[var(--margin)] z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
               :style="longWord(link.label)"
               ><span>{{ link.label }}</span></span
             >

@@ -17,6 +17,9 @@ const SHOP_BLOCKS = {
   'account-addresses': {},
   'account-data': {},
 };
+/** What a carried block reads that is no shared file: it is carried with the block. */
+const CARRIED_WITH = { search: ['app/composables/useResultsMore.ts'] };
+const entriesOf = (block) => [`blocks/${block}`, ...(CARRIED_WITH[block] ?? [])];
 /** What those mocks say of the starter's own shop. */
 const STARTER_WORDS = ['note', 'emptyText', 'placeholder', 'noResultsCollection'];
 
@@ -120,7 +123,7 @@ export function writeTheme(themeDir, { id, shop, name = nameOf(id) }, sources) {
   }
 
   const carried = shop ? Object.keys(SHOP_BLOCKS) : [];
-  json(SETTINGS, { shop, own: {}, carry: carried.map((block) => `blocks/${block}`) });
+  json(SETTINGS, { shop, own: {}, carry: carried.flatMap(entriesOf) });
   writeShared(themeDir, sources);
   for (const [block, data] of Object.entries(shop ? SHOP_BLOCKS : {})) {
     const mock = readJson(join(starter, 'blocks', block, 'mock.json'));
@@ -366,7 +369,10 @@ export function carryBlock(themeDir, block, sources) {
     throw new Error(`${block} reads the store, and this theme has no shop`);
   }
 
-  writeJson(join(themeDir, SETTINGS), { ...settings, carry: [...settings.carry, entry] });
+  writeJson(join(themeDir, SETTINGS), {
+    ...settings,
+    carry: [...settings.carry, ...entriesOf(block)],
+  });
   writeShared(themeDir, sources);
   writeJson(join(themeDir, entry, 'mock.json'), readJson(join(from, 'mock.json')));
   for (const locale of ['en-US', 'is-IS']) {

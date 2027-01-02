@@ -81,7 +81,8 @@ is deliberately too light to be; `focus`/`focus-inner` are the two rings of the 
 `overlay` is the dialog scrim, written as an 8-digit hex because Core's token validator takes hex
 or `oklch()`, never `rgba()`. Containers: `narrow` (40rem), `content` (64rem), `wide` (80rem),
 `full`. Studio's theme settings change each one's maximum width and its desktop, tablet and mobile
-gutters, and `app/assets/shared.css` carries all of them to the blocks: a `Container` takes the
+gutters, and `app/assets/shared.css` carries those of `narrow`, `content` and `wide` to the blocks (a
+`Container` with `width="full"` has no limit and no gutters): a `Container` takes the
 width and gutters of its own preset, and what stands outside one (the header) takes those of
 `wide`. `test/containerSettings.browser.spec.ts` tries every field. A theme never writes a page
 width of its own; for a sum it reads `--page-width`, which is a length even where the wide width is

@@ -14,6 +14,8 @@ import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { authorText } from '../../app/utils/authorText';
 import { phoneHref } from '../../app/utils/contact';
 
+const MAX_LINKS = 6;
+
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> }>();
 const { data, entryId } = useBlockData(props, 'navigation');
 const { t, te } = useI18n();
@@ -32,7 +34,7 @@ const roomsPath = computed(() =>
 );
 
 const links = computed<NavMenuItem[]>(() =>
-  (data.value.links ?? []).flatMap((value) => {
+  (data.value.links ?? []).slice(0, MAX_LINKS).flatMap((value) => {
     const link = resolveLink(value);
     if (!link?.href || authorText(link.label) === '') return [];
     return [
@@ -47,7 +49,8 @@ const links = computed<NavMenuItem[]>(() =>
 );
 const cta = computed(() => authorLink(data.value.cta, data.value.ctaLabel));
 const phone = computed(() => authorText(data.value.phone));
-const brand = computed(() => authorText(data.value.brandText));
+const name = computed(() => authorText(data.value.brandText) || t('breadcrumbs.home'));
+const LOGO = { frame: 'max-h-11 bg-transparent' };
 
 const languages = computed(() =>
   locales.supported
@@ -111,18 +114,32 @@ const menuClasses = computed(() => ({
           :as="EldraRouterLink"
           variant="standalone"
           :underline="false"
+          :aria-label="data.brandLogo?.url ? name : undefined"
           class="site-name hotel-name flex min-h-11 items-center"
+          :classes="{ label: 'grid items-center' }"
           :class="!data.brandLogo?.url && '-ml-[0.04em]'"
         >
-          <UiImage
-            v-if="data.brandLogo?.url"
-            :src="data.brandLogo.url"
-            :alt="brand || t('breadcrumbs.home')"
-            fit="contain"
-            sizes="200px"
-            :classes="{ frame: 'max-h-11 bg-transparent' }"
-          />
-          <template v-else>{{ brand || t('breadcrumbs.home') }}</template>
+          <template v-if="data.brandLogo?.url">
+            <span class="on-page"
+              ><UiImage
+                :src="data.brandLogo.url"
+                alt=""
+                fit="contain"
+                sizes="200px"
+                :classes="LOGO"
+            /></span>
+            <span class="on-picture"
+              ><UiImage
+                v-if="data.brandLogoLight?.url"
+                :src="data.brandLogoLight.url"
+                alt=""
+                fit="contain"
+                sizes="200px"
+                :classes="LOGO"
+              /><template v-else>{{ name }}</template></span
+            >
+          </template>
+          <template v-else>{{ name }}</template>
         </Link>
 
         <div class="@big:flex-wrap flex items-center justify-end gap-x-8 gap-y-2">

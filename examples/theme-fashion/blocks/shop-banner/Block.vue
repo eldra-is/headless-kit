@@ -33,7 +33,7 @@ const button = computed(() => {
     spacing="none"
     :labelled-by="headingId"
     data-section="primary"
-    class="shop picture-part text-primary-contrast relative flex min-h-[var(--photo-shop)] flex-col justify-end overflow-hidden"
+    class="shop picture-part text-on-photo relative flex min-h-[var(--photo-shop)] flex-col justify-end overflow-hidden"
   >
     <div class="shop-photo absolute inset-0" :class="data.image?.url && 'tint-60'">
       <UiImageSlot

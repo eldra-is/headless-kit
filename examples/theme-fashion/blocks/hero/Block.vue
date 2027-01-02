@@ -38,7 +38,7 @@ const TINT = { light: 'tint-28', medium: 'tint-48' };
     :data-opens-page="picture ? 'picture' : ''"
     data-section="primary"
     class="hero picture-part relative mx-0 flex min-h-svh flex-col justify-end overflow-hidden"
-    :class="picture ? 'text-primary-contrast' : 'text-accent-contrast'"
+    :class="picture ? 'text-on-photo' : 'text-accent-contrast'"
   >
     <div class="hero-photo absolute inset-0" :class="picture && TINT[data.tint ?? 'light']">
       <UiImageSlot

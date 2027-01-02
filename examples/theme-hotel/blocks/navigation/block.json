@@ -27,6 +27,15 @@
       }
     },
     {
+      "fieldId": "brandLogoLight",
+      "name": "Logo on pictures",
+      "type": "media",
+      "helpText": "A light version of the logo, for pages that open with a picture. Empty: the name stands there.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
       "fieldId": "links",
       "name": "Links",
       "type": "list",
@@ -45,16 +54,17 @@
     },
     {
       "fieldId": "ctaLabel",
-      "name": "Button text in the phone menu",
+      "name": "Button text",
       "type": "string",
       "localized": true,
       "validators": {
         "maxLength": 28
-      }
+      },
+      "helpText": "The button stands at the end of the header, and on a phone in the menu."
     },
     {
       "fieldId": "cta",
-      "name": "Button link in the phone menu",
+      "name": "Button link",
       "type": "link",
       "localized": true,
       "metadata": {
@@ -74,7 +84,7 @@
       "fieldId": "menuStyle",
       "name": "Menu style",
       "type": "select",
-      "helpText": "row: the links stand in the header. button: they are all behind a menu button, for a calmer header or many links.",
+      "helpText": "row: the links stand in the header. button: they are all behind a menu button, for a calmer header or many links. Empty: row.",
       "metadata": {
         "options": ["row", "button"]
       }
@@ -83,7 +93,7 @@
       "fieldId": "scroll",
       "name": "On scroll",
       "type": "select",
-      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page.",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
       "metadata": {
         "options": ["stays", "returns", "page"]
       }
@@ -92,7 +102,7 @@
       "fieldId": "barShape",
       "name": "Shape of the bar",
       "type": "select",
-      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other.",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: floating.",
       "metadata": {
         "options": ["floating", "full"]
       }

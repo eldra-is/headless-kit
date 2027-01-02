@@ -971,7 +971,7 @@ function hrefForPage(page: number): string {
               sizes="(min-width: 1001px) 50vw, 100vw"
             />
             <span
-              class="photo-word word-room text-panel text-primary-contrast group-hover:underlined absolute right-5 bottom-5 left-5 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
+              class="photo-word word-room text-panel text-on-photo group-hover:underlined absolute right-5 bottom-5 left-5 z-[1] group-hover:decoration-2 group-hover:underline-offset-[0.15em]"
               :style="longWord(tile.link.label)"
               ><span>{{ tile.link.label }}</span></span
             >

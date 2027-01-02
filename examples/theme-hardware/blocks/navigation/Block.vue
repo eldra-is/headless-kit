@@ -103,6 +103,11 @@ function onFocusOut(event: FocusEvent): void {
   fieldOpen.value = false;
   if (relatedTarget !== null) panelOpen.value = false;
 }
+/** Also where the link leads to the page one is on, or only to another filter or part of it. */
+function onPanelPress(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a')) panelOpen.value = false;
+}
 const {
   barAttributes,
   placeStyle,
@@ -183,7 +188,12 @@ const WORD = 'sr-only mid:not-sr-only';
               {{ panelOpen ? t('nav.close') : t('nav.products') }}
             </Button>
           </span>
-          <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
+          <MenuPanel
+            v-if="panelOpen"
+            @click="onPanelPress"
+            :departments="departments"
+            :more="more"
+          />
           <SearchField
             :departments="everyDepartment"
             class="mid:order-none mid:w-auto mid:flex-1"

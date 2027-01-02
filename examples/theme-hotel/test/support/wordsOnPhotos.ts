@@ -18,12 +18,23 @@ const asked = new URLSearchParams(location.search);
 const look = asked.get('look') ?? 'bold';
 showLook(look);
 const { global } = mountOptions({ entry: { id: 'page', data: {} } }, { look });
+/** `?colours=`: the merchant's own, by token. */
+for (const [token, value] of Object.entries(
+  JSON.parse(asked.get('colours') ?? '{}') as Record<string, string>
+)) {
+  document.documentElement.style.setProperty(`--color-${token}`, value);
+  document.documentElement.style.setProperty(`--eldra-color-${token}`, value);
+}
+/** `?header=`: other settings of the header. */
+const header = JSON.parse(asked.get('header') ?? '{}') as Record<string, unknown>;
 const button = {
   button: { kind: 'url', url: asked.get('button') ?? '/spyrja' },
   buttonLabel: 'Ask',
 };
 const app = createApp(() => [
-  h(Navigation, { entry: { id: 'header', data: { ...navigationData, ctaLabel: 'Ask' } } } as never),
+  h(Navigation, {
+    entry: { id: 'header', data: { ...navigationData, ctaLabel: 'Ask', ...header } },
+  } as never),
   h('main', { id: 'main' }, [
     asked.has('plain')
       ? h('p', 'A page of words')

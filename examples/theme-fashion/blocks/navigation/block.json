@@ -188,7 +188,7 @@
       "fieldId": "menuStyle",
       "name": "Menu style",
       "type": "select",
-      "helpText": "row: the departments stand in the header. button: they are all behind a menu button, for a calmer header or long names.",
+      "helpText": "row: the departments stand in the header. button: they are all behind a menu button, for a calmer header or long names. Empty: row.",
       "metadata": {
         "options": ["row", "button"]
       }
@@ -197,7 +197,7 @@
       "fieldId": "scroll",
       "name": "On scroll",
       "type": "select",
-      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page.",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
       "metadata": {
         "options": ["stays", "returns", "page"]
       }
@@ -206,7 +206,7 @@
       "fieldId": "barShape",
       "name": "Shape of the bar",
       "type": "select",
-      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other.",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: floating.",
       "metadata": {
         "options": ["floating", "full"]
       }

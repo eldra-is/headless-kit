@@ -45,6 +45,11 @@ watch(open, (isOpen) => {
 const otherLocales = computed(() => locales.supported.filter((tag) => tag !== locales.active));
 const ROW = 'flex min-h-22 w-full items-center gap-4 text-xl font-bold';
 const LINE = 'flex min-h-12 w-full items-center font-semibold soft-line';
+/** Also where the link leads to the page one is on, or only to another filter or part of it. */
+function onPress(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a')) open.value = false;
+}
 </script>
 
 <template>
@@ -59,7 +64,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold soft-line';
       title: 'text-[2rem] font-extrabold',
     }"
   >
-    <nav ref="body" :aria-label="t('nav.menu')">
+    <nav @click="onPress" ref="body" :aria-label="t('nav.menu')">
       <template v-if="department">
         <Button
           type="button"

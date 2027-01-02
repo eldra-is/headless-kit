@@ -64,6 +64,28 @@ describe('what a shop can choose about its header', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
 
+  it('keeps to the page width of the theme settings', async () => {
+    await open(1800, {});
+    const edge = () =>
+      page
+        .locator('header :is(a, button)')
+        .evaluateAll((all) =>
+          Math.min(
+            ...all
+              .filter((one) => one.checkVisibility() && one.closest('dialog') === null)
+              .map((one) => one.getBoundingClientRect().x)
+          )
+        );
+    const before = await edge();
+    await page.addStyleTag({
+      content:
+        ':root { --eldra-container-wide-max-width: 60rem !important; --eldra-container-wide-gutter-normal: 1rem !important; }',
+    });
+    // Its own letters or frame may hang a little out of the line.
+    expect(Math.abs((await edge()) - (900 - 480 + 16))).toBeLessThanOrEqual(6);
+    expect(await edge()).not.toBe(before);
+  });
+
   it('stays on a large screen unless told otherwise', async () => {
     await open(1280, {});
     await wheel(900);

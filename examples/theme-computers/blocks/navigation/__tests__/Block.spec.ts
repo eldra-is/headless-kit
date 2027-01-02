@@ -175,6 +175,17 @@ describe('the side menu', () => {
     header.unmount();
   });
 
+  it('closes when a link is pressed, also one to the page the visitor is on', async () => {
+    const header = mountHeader(preview);
+    await menu(header).trigger('click');
+    row('Laptops').click();
+    await flushPromises();
+    opened().querySelector<HTMLElement>('.side-under a')!.click();
+    await flushPromises();
+    expect(opened()).toBeNull();
+    header.unmount();
+  });
+
   it('has room for twenty categories, where the panel has six', async () => {
     const menuItems = Array.from({ length: 24 }, (_, nth) => ({
       ...preview.menuItems[0]!,

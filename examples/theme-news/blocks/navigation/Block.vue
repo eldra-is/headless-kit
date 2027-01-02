@@ -5,7 +5,7 @@
  * little it is one low row that stays at the top of the window.
  */
 import { computed, defineAsyncComponent, ref, toRefs, watch } from 'vue';
-import { Button, Link } from '@eldrajs/ui';
+import { Button, Container, Link } from '@eldrajs/ui';
 import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
@@ -80,11 +80,12 @@ const TOOL =
       @focusout="onFocusOut"
     >
       <div
-        class="header-still mid:[--header-small:4.5rem] broad:[--header-small:initial] mid:[--bar-edge:max(2.5rem,50%-37.5rem)] relative z-2 [--bar-edge:1.25rem]"
+        class="header-still mid:[--header-small:4.5rem] broad:[--header-small:initial] relative z-2"
         :class="data.barShape === 'floating' && 'bar-floats'"
       >
-        <div
-          class="header-row broad:flex-nowrap broad:min-h-18 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-16 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
+        <Container
+          width="wide"
+          class="header-row broad:flex-nowrap broad:min-h-18 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:pt-3.5 mid:pb-1.5 flex min-h-16 flex-wrap items-center gap-x-5"
         >
           <BrandName :name="brand" :logo="data.brandLogo" />
           <nav
@@ -142,7 +143,7 @@ const TOOL =
               <span class="menu-word">{{ open === 'menu' ? t('nav.close') : t('nav.menu') }}</span>
             </Button>
           </div>
-        </div>
+        </Container>
       </div>
 
       <div

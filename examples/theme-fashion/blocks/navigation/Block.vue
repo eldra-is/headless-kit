@@ -74,6 +74,8 @@ const root = ref<HTMLElement | null>(null);
 const menuOpen = ref(false);
 const shown = ref(0);
 const searchOpen = ref(false);
+/** A plain link has no menu to open on. */
+const firstMenu = computed(() => Math.max(0, departments.value.findIndex(opensMenu)));
 function openMenu(index: number): void {
   shown.value = index;
   menuOpen.value = true;
@@ -153,7 +155,7 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
           aria-haspopup="dialog"
           :class="WORD"
           class="@max-roomy:hidden"
-          @click="openMenu(0)"
+          @click="openMenu(firstMenu)"
           >{{ t('nav.menu') }}</Button
         >
         <Button
@@ -164,7 +166,7 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
           :label="t('nav.menu')"
           :class="ICON"
           class="@roomy:hidden"
-          @click="openMenu(0)"
+          @click="openMenu(firstMenu)"
         >
           <template #leadingIcon><EldraIcon name="menu" size="md" /></template>
         </Button>

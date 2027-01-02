@@ -223,7 +223,6 @@
   }
 }
 
-/* How a panel under the header comes: nothing moves. */
 /* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
 @layer components {
   .prose-eldra {

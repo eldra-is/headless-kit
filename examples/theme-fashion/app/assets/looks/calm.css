@@ -57,6 +57,7 @@ html[data-eldra-look='calm'] {
 /* What the package draws light on a dark part, it draws dark on a light one. */
 html[data-eldra-look='calm'] [data-section='primary'],
 html[data-eldra-look='calm'] [data-section='accent'] {
+  --color-on-photo: var(--color-text);
   --color-primary-contrast: var(--color-text);
   --color-accent-contrast: var(--color-text);
   --eldra-color-primary: var(--color-surface);

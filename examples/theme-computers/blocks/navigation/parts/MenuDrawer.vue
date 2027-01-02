@@ -11,6 +11,11 @@ const { t } = useI18n();
 
 const PICTURE = 'bg-surface flex size-15 shrink-0 items-center justify-center rounded-md p-2';
 const LINE = 'underline-hover flex min-h-11 items-center';
+/** Also where the link leads to the page one is on, or only to another filter or part of it. */
+function onPress(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a')) open.value = false;
+}
 </script>
 
 <template>
@@ -22,7 +27,7 @@ const LINE = 'underline-hover flex min-h-11 items-center';
     :title="t('nav.products')"
     :classes="{ panel: 'rounded-none!', header: 'border-b-0 pl-4 pr-3', body: 'px-4 pt-0' }"
   >
-    <nav :aria-label="t('nav.categories')">
+    <nav @click="onPress" :aria-label="t('nav.categories')">
       <ul>
         <li
           v-for="(item, nth) in items"

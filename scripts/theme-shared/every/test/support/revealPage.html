@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <title>A page whose parts rise into view</title>
+  <style>
+    body {
+      margin: 0;
+    }
+    section {
+      height: 300px;
+    }
+    a {
+      display: block;
+    }
+  </style>
+  <main id="main">
+    <section><a href="#first">First</a></section>
+    <section><a href="#second">Second</a></section>
+    <section><a href="#third">Third</a></section>
+    <section><a href="#fourth">Fourth</a></section>
+    <section><a href="#fifth">Fifth</a></section>
+    <section><a href="#sixth">Sixth</a></section>
+  </main>
+  <script type="module">
+    import { startReveal } from '../../app/utils/reveal';
+    window.stop = startReveal();
+    document.documentElement.dataset.started = '';
+  </script>
+</html>

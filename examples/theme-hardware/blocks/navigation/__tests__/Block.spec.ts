@@ -101,6 +101,20 @@ describe('the side menu', () => {
     expect(document.querySelector('dialog[open]')).toBeNull();
     expect(document.activeElement).toBe(menuButton(header).element);
   });
+
+  it('closes when a link is pressed, also one to the page the visitor is on', async () => {
+    const header = mountHeader();
+    await menuButton(header).trigger('click');
+    await flushPromises();
+    const dialog = document.querySelector<HTMLElement>('dialog[open]')!;
+    [...dialog.querySelectorAll<HTMLElement>('.side-row')]
+      .find((one) => one.textContent!.includes('Tools'))!
+      .click();
+    await flushPromises();
+    dialog.querySelector<HTMLElement>('.side-under a')!.click();
+    await flushPromises();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
 });
 
 describe('the menu on a small screen', () => {

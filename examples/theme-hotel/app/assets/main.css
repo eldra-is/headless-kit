@@ -43,6 +43,8 @@
 
 /* The design's two steps, one pixel past 700 and 1000: `@mid:` and `@big:` in the blocks. */
 @theme {
+  /* Words on a photo lie on a black shade, whatever the merchant's own colours are. */
+  --color-on-photo: #fff;
   --container-mid: 43.8125rem;
   --container-big: 62.5625rem;
 }
@@ -352,6 +354,17 @@
   .site-header :is(.site-name, .swipe-line, .swipe-line-self, [data-part='toggle']) {
     color: inherit;
   }
+  /* The logo for a photo lies on the other one and fades with the ground. */
+  .site-header :is(.on-page, .on-picture) {
+    grid-area: 1 / 1;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--eldra-duration-base) var(--ease-out);
+    }
+  }
+  .site-header .on-picture {
+    display: none;
+    opacity: 0;
+  }
   .site-header[data-compact] {
     --bar-foot: 0px;
   }
@@ -414,8 +427,17 @@
         background: none;
       }
       &:not([data-compact]) {
-        color: var(--color-primary-contrast) !important;
+        color: var(--color-on-photo) !important;
+        & .on-page {
+          opacity: 0;
+        }
+        & .on-picture {
+          opacity: 1;
+        }
       }
+    }
+    & .on-picture {
+      display: inline-flex;
     }
   }
 

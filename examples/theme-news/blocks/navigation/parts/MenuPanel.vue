@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** The whole menu: the sections in large letters, and the rest of the site beside them. */
 import { computed } from 'vue';
-import { Link } from '@eldrajs/ui';
+import { Container, Link } from '@eldrajs/ui';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../../app/components/EldraRouterLink.vue';
 import SiteLinks from '../../../app/components/news/SiteLinks.vue';
@@ -23,9 +23,11 @@ const onClick = (event: MouseEvent): void => {
 </script>
 
 <template>
-  <nav
+  <Container
+    as="nav"
+    width="wide"
     :aria-label="t('nav.menu')"
-    class="mid:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] mid:items-end mid:gap-x-16 mid:gap-y-6 mid:px-10 mid:pt-9 mid:pb-12 mx-auto grid max-w-[80rem] grid-cols-1 gap-5 px-5 pt-6 pb-8"
+    class="mid:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] mid:items-end mid:gap-x-16 mid:gap-y-6 mid:pt-9 mid:pb-12 grid grid-cols-1 gap-5 pt-6 pb-8"
     @click="onClick"
   >
     <ul
@@ -51,5 +53,5 @@ const onClick = (event: MouseEvent): void => {
         link-class="min-h-11 mid:text-[1.1875rem] font-medium"
       />
     </ul>
-  </nav>
+  </Container>
 </template>

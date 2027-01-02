@@ -93,6 +93,7 @@ declare global {
     navigation: {
       brandText: string;
       brandLogo?: EldraMedia;
+      brandLogoLight?: EldraMedia;
       links?: Array<EldraLink>;
       ctaLabel?: string;
       cta?: EldraLink;

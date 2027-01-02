@@ -189,6 +189,52 @@ describe('the header and the words on a white photo', () => {
     expect(radius).toBe(22);
   });
 
+  /** A merchant's yellow button with dark words on it says nothing of the words on a photo. */
+  const LIGHT = { primary: '#ffd400', 'primary-contrast': '#111111' };
+  const ask = (values: Record<string, unknown>): string =>
+    Object.entries(values)
+      .map(([name, value]) => `${name}=${encodeURIComponent(JSON.stringify(value))}`)
+      .join('&');
+  const LOGOS = {
+    brandLogo: { url: '/images/dark.svg' },
+    brandLogoLight: { url: '/images/light.svg' },
+  };
+
+  it.each(['bold', 'calm'])('are read whatever colours the hotel has, %s', async (look) => {
+    await open(1280, 100, `look=${look}&${ask({ colours: LIGHT })}`);
+    await reaches(4.5, 'header nav a, header .site-name', 2);
+  });
+
+  it.each(['bold', 'calm'])('of the header are read without a photo, %s', async (look) => {
+    await open(1280, 100, `look=${look}&plain`);
+    await reaches(4.5, 'header a, header button', 2);
+  });
+
+  it.each([LOGOS, { brandLogo: LOGOS.brandLogo }])(
+    'has the light logo, or the name, on the photo',
+    async (header) => {
+      await open(1280, 100, ask({ header }));
+      const shown = () =>
+        page
+          .locator('header :is(.on-page, .on-picture)')
+          .evaluateAll((all) =>
+            all.map(
+              (one) => Number(getComputedStyle(one).opacity) * (one as HTMLElement).offsetWidth > 0
+            )
+          );
+      expect(await shown()).toEqual([false, true]);
+      await toBar();
+      expect(await shown()).toEqual([true, false]);
+    }
+  );
+
+  it.each([1280, 390])('fills the window with the header above it, %i wide', async (width) => {
+    await open(width, 100, `look=bold&${ask({ header: { overPicture: false } })}`);
+    const opening = (await page.locator('#main > *').first().boundingBox())!;
+    expect(opening.y).toBeGreaterThan(40);
+    expect(opening.y + opening.height).toBeCloseTo(844, 0);
+  });
+
   it.each([
     ['look=calm', 1280, false],
     ['look=calm&button=/herbergi', 1280, true],

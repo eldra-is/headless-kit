@@ -109,6 +109,8 @@
 }
 
 @theme {
+  /* Words on a photo lie on a black shade, whatever the merchant's own colours are. */
+  --color-on-photo: #fff;
   --color-accent-tone: color-mix(in srgb, var(--color-accent) 92%, var(--color-accent-contrast));
   --color-accent-tone-strong: color-mix(
     in srgb,
@@ -562,7 +564,11 @@
       }
     }
     & .site-header:not([data-compact]) {
-      color: var(--color-primary-contrast);
+      color: var(--color-on-photo);
+    }
+    /* Without a picture the page opens on the panel's colour. */
+    &:not(:has([data-opens-page='picture'])) .site-header:not([data-compact]) {
+      color: var(--panel-text);
     }
   }
   /* White words reach 4.5:1 on a white photo too, and the large ones at the foot of a photo 3:1. The shade
@@ -589,10 +595,6 @@
       --shade-in: 2rem;
       --shade-run: 8rem;
     }
-  }
-  /* Above the picture the two of them fill the window together. */
-  :root:has(.header-above) .hero.min-h-svh {
-    min-height: calc(100svh - 5.5rem);
   }
   :root[data-eldra-look='calm'] .header-place {
     --shade: 55% !important;
@@ -982,6 +984,13 @@ dialog [data-part='title'] {
   isolation: isolate;
   color: var(--panel-text);
 }
+/* Above the picture the two of them fill the window together. */
+:root:has(.header-above) .hero {
+  min-height: calc(100svh - 4.5rem);
+  @media (width > 800px) {
+    min-height: calc(100svh - 5.5rem);
+  }
+}
 .menu-sheet,
 .menu-foam {
   grid-row: 1 / -1;
@@ -991,7 +1000,10 @@ dialog [data-part='title'] {
 }
 .menu-sheet {
   display: grid;
-  grid-template-rows: subgrid;
+  grid-template-rows: 5.5rem auto 1fr;
+  @supports (grid-template-rows: subgrid) {
+    grid-template-rows: subgrid;
+  }
 }
 .menu-foam:not([hidden]) {
   opacity: 0.45;

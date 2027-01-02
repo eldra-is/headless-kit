@@ -31,7 +31,7 @@
       "fieldId": "menuStyle",
       "name": "Menu style",
       "type": "select",
-      "helpText": "side: a side menu from the left, for a shop with many categories. panel: all of them at once under the header, for a few.",
+      "helpText": "side: a side menu from the left, for a shop with many categories. panel: all of them at once under the header, for a few. Empty: side.",
       "metadata": {
         "options": ["side", "panel"]
       }
@@ -81,7 +81,7 @@
               },
               {
                 "fieldId": "allLabel",
-                "name": "First line on a phone",
+                "name": "First line under it",
                 "type": "string",
                 "validators": {
                   "maxLength": 24
@@ -142,7 +142,7 @@
       "fieldId": "scroll",
       "name": "On scroll",
       "type": "select",
-      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page.",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
       "metadata": {
         "options": ["stays", "returns", "page"]
       }
@@ -151,7 +151,7 @@
       "fieldId": "barShape",
       "name": "Shape of the bar",
       "type": "select",
-      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other.",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: full.",
       "metadata": {
         "options": ["full", "floating"]
       }

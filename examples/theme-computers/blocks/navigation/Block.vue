@@ -98,6 +98,11 @@ function closePanel(): void {
   panelOpen.value = false;
   root.value?.querySelector<HTMLElement>('[data-menu]')?.focus();
 }
+/** Also where the link leads to the page one is on, or only to another filter or part of it. */
+function onPanelPress(event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a')) panelOpen.value = false;
+}
 const {
   barAttributes,
   placeStyle,
@@ -179,7 +184,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           /></template>
           {{ t('nav.products') }}
         </Button>
-        <MenuPanel v-if="panelOpen" :items="items" :more="more" />
+        <MenuPanel v-if="panelOpen" @click="onPanelPress" :items="items" :more="more" />
         <SearchField
           v-model:active="searching"
           :opened="fieldOpen"

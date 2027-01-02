@@ -19,3 +19,5 @@
 | dining                                     | [Adventure in an empty hotel](<https://commons.wikimedia.org/wiki/File:Adventure_in_an_empty_hotel_(Unsplash).jpg>)                                  | Raphael Schaller          | 5934x3922 |
 | dish                                       | [Adam Jaime 2016-08-04](<https://commons.wikimedia.org/wiki/File:Adam_Jaime_2016-08-04_(Unsplash).jpg>)                                              | Adam Jaime                | 6000x4008 |
 | breakfast                                  | [Anastasia Zhenina 2016-04-16](<https://commons.wikimedia.org/wiki/File:Anastasia_Zhenina_2016-04-16_(Unsplash).jpg>)                                | Anastasia Zhenina         | 4608x3456 |
+
+Fonts: Albert Sans, Belleza and Cinzel, SIL Open Font License 1.1, from Google Fonts. The licences are beside the files in `app/assets/fonts/`.
