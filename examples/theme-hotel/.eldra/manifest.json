@@ -788,7 +788,7 @@
           "fieldId": "size",
           "name": "Picture height",
           "type": "select",
-          "helpText": "large on the front page, low on the others.",
+          "helpText": "large on the front page, low on the others. In the bold look a large one fills the window.",
           "metadata": {
             "options": [
               "large",
@@ -3103,7 +3103,7 @@
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "90rem",
+        "maxWidth": "100rem",
         "gutter": {
           "normal": "4rem",
           "tablet": "2rem",

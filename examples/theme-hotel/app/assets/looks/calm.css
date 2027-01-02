@@ -41,7 +41,7 @@
 }
 :root:not([data-eldra-look='bold']) .opening-words {
   display: block;
-  padding-top: 2.75rem;
+  padding-top: 2rem;
   text-align: center;
   & p {
     max-width: 28rem;
@@ -52,11 +52,21 @@
     margin-top: 2rem;
   }
   @container (width >= 43.8125rem) {
-    padding-top: 4rem;
+    padding-top: 2.5rem;
   }
 }
+/* The photo is as wide as the window and goes up behind the header. */
+:root:not([data-eldra-look='bold']) .opening-photo {
+  height: 50svh;
+}
+:root:not([data-eldra-look='bold']) .opening-low > .opening-photo {
+  height: 40svh;
+}
 @container (width >= 43.8125rem) {
-  :root:not([data-eldra-look='bold']) .opening:not(.opening-low) > .opening-photo {
-    height: min(38cqw, 33rem);
+  :root:not([data-eldra-look='bold']) .opening[data-hotel-opening='picture'] > .opening-photo {
+    height: 75svh;
+  }
+  :root:not([data-eldra-look='bold']) .opening.opening-low > .opening-photo {
+    height: 50svh;
   }
 }

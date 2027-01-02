@@ -10,7 +10,7 @@
       "fieldId": "size",
       "name": "Picture height",
       "type": "select",
-      "helpText": "large on the front page, low on the others.",
+      "helpText": "large on the front page, low on the others. In the bold look a large one fills the window.",
       "metadata": {
         "options": ["large", "low"]
       },

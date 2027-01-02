@@ -77,6 +77,33 @@ describe('the header and the words on a white photo', () => {
     await reaches(4.5, '.opening-words p', 1);
   });
 
+  it.each([
+    [390, 100],
+    [820, 100],
+    [1280, 100],
+    [390, 200],
+    [1280, 200],
+    [3440, 100],
+  ])('of the header are read in the calm look too, %i wide and text at %i', async (width, text) => {
+    await open(width, text, 'look=calm');
+    await reaches(4.5, 'header a, header button', 2);
+  });
+
+  it.each([
+    ['bold', 1280, 800, 1],
+    ['bold', 390, 844, 1],
+    ['bold', 844, 390, 1],
+    ['bold', 3440, 1440, 1],
+    ['calm', 1280, 800, 0.75],
+    ['calm', 390, 844, 0.5],
+    ['calm', 3440, 1440, 0.75],
+  ])('opens with a photo from edge to edge, %s at %i x %i', async (look, width, height, share) => {
+    await open(width, 100, `look=${look}`);
+    await page.setViewportSize({ width, height });
+    const photo = await page.locator('.opening-photo').locator('visible=true').boundingBox();
+    expect(photo).toEqual({ x: 0, y: 0, width, height: height * share });
+  });
+
   /** The small bar, which a phone shows on the way up. */
   async function toBar(): Promise<void> {
     await page.evaluate(() => scrollTo(0, 800));

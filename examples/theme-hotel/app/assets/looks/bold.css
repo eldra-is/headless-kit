@@ -24,7 +24,7 @@ html[data-eldra-look='bold'] {
   --veil-3: color-mix(in srgb, var(--color-background) 40%, transparent);
   --veil-2: color-mix(in srgb, var(--color-background) 20%, transparent);
   --veil-1: color-mix(in srgb, var(--color-background) 6%, transparent);
-  --screen: clamp(36rem, 100svh, 68rem);
+  --screen: 100svh;
   --wide-photo: clamp(32rem, 92svh, 64rem);
 
   @media (width < 43.8125rem) {
@@ -62,26 +62,7 @@ html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
 /* The low bar is a step lighter than the page it floats on. */
 html[data-eldra-look='bold'] .site-header {
   --bar-ground: var(--color-surface);
-}
-html[data-eldra-look='bold']:has(
-    #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
-  )
-  .header-place {
-  height: 0 !important;
-  & .site-header {
-    inset: 0 0 auto;
-  }
-  & .site-header:not(:has([aria-expanded='true']))::before {
-    inset: 0 0 calc(var(--bar-foot) - var(--bar-in) - 9rem);
-    background: linear-gradient(
-      var(--veil) calc(100% - 9.5rem),
-      var(--veil-4) calc(100% - 8rem),
-      var(--veil-3) calc(100% - 6.25rem),
-      var(--veil-2) calc(100% - 4rem),
-      var(--veil-1) calc(100% - 2rem),
-      transparent
-    );
-  }
+  --shade: 60% !important;
 }
 
 /* The opening: a photo as large as the screen and the name of the place at its foot. */
@@ -103,7 +84,8 @@ html[data-eldra-look='bold'] .opening-words {
   position: relative;
   display: block;
   align-self: end;
-  padding-block: 11rem 2rem;
+  --rise: 11rem;
+  padding-block: var(--rise) 2rem;
   &::before {
     content: '';
     position: absolute;
@@ -113,11 +95,11 @@ html[data-eldra-look='bold'] .opening-words {
     width: 100cqw;
     background: linear-gradient(
       transparent,
-      var(--veil-1) 1.5rem,
-      var(--veil-2) 4rem,
-      var(--veil-3) 6.5rem,
-      var(--veil-4) 8.5rem,
-      var(--veil) 10.5rem
+      var(--veil-1) calc(0.14 * var(--rise)),
+      var(--veil-2) calc(0.34 * var(--rise)),
+      var(--veil-3) calc(0.54 * var(--rise)),
+      var(--veil-4) calc(0.72 * var(--rise)),
+      var(--veil) calc(0.9 * var(--rise))
     );
   }
   & > * {
@@ -134,10 +116,11 @@ html[data-eldra-look='bold'] .opening-words {
 }
 @container (width >= 43.8125rem) {
   html[data-eldra-look='bold'] .opening-words {
-    padding-block: 13rem 4rem;
+    --rise: 13rem;
+    padding-bottom: 4rem;
     & h1 {
       margin-left: -0.04em;
-      --size: clamp(4.5rem, 14.2cqw, 17rem);
+      --size: clamp(4.5rem, 14.2cqw, 14rem);
     }
     & h1 + div {
       display: flex;
@@ -150,6 +133,23 @@ html[data-eldra-look='bold'] .opening-words {
     & p {
       max-width: 30rem;
       margin-bottom: 0;
+    }
+  }
+}
+
+/* A window as low as a phone on its side still holds all of it. */
+@media (height < 36rem) and (width >= 43.8125rem) {
+  html[data-eldra-look='bold'] .opening-words {
+    --rise: 7rem;
+    padding-bottom: 1.25rem;
+    & h1 {
+      --size: max(3rem, 24svh);
+    }
+    & h1 + div {
+      margin-top: 1rem;
+    }
+    & p {
+      font-size: 1.125rem;
     }
   }
 }
@@ -186,6 +186,7 @@ html[data-eldra-look='bold']
     ) {
     height: auto;
     min-height: var(--wide-photo);
+    max-height: 64rem;
     aspect-ratio: auto;
   }
 }

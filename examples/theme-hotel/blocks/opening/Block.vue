@@ -27,11 +27,7 @@ const button = computed(() => authorLink(data.value.button, data.value.buttonLab
 const low = computed(() => data.value.size === 'low');
 const ownPhonePicture = computed(() => !!data.value.phonePicture?.url);
 
-const box = computed(() =>
-  low.value
-    ? 'aspect-3/2 @mid:aspect-auto @mid:h-[min(38cqw,540px)]'
-    : 'aspect-square @mid:aspect-auto @mid:h-[min(44cqw,620px)]'
-);
+const hasPicture = computed(() => !!data.value.picture?.url || ownPhonePicture.value);
 /** With two pictures the browser fetches the hidden one in its smallest size. */
 const WIDE = '(min-width: 43.8125rem)';
 </script>
@@ -39,7 +35,7 @@ const WIDE = '(min-width: 43.8125rem)';
 <template>
   <Section
     v-if="heading || editing"
-    data-hotel-opening
+    :data-hotel-opening="hasPicture ? 'picture' : ''"
     spacing="none"
     :labelled-by="heading ? headingId : undefined"
     class="opening"
@@ -50,10 +46,10 @@ const WIDE = '(min-width: 43.8125rem)';
       empty="sky"
       square
       priority
-      :sizes="ownPhonePicture ? `${WIDE} 100vw, 1px` : '100vw'"
+      :sizes="ownPhonePicture ? `${WIDE} max(100vw, 130vh), 1px` : 'max(100vw, 130vh)'"
       :framing="{ x: 0.5, y: 0.62, zoom: 1 }"
       class="opening-photo"
-      :class="[box, ownPhonePicture ? '@mid:block hidden' : '']"
+      :class="ownPhonePicture && '@mid:block hidden'"
       :entry-id="entryId"
       field-path="picture"
     />
@@ -63,9 +59,8 @@ const WIDE = '(min-width: 43.8125rem)';
       empty="sky"
       square
       priority
-      :sizes="`${WIDE} 1px, 100vw`"
+      :sizes="`${WIDE} 1px, max(100vw, 100vh)`"
       class="opening-photo @mid:hidden"
-      :class="box"
       :entry-id="entryId"
       field-path="phonePicture"
     />

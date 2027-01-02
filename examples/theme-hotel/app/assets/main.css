@@ -93,7 +93,7 @@
   /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
   --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
   --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
-  --eldra-container-wide: var(--eldra-container-wide-max-width, 90rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 100rem);
   --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 4rem);
@@ -325,6 +325,9 @@
   .site-header :is(a, button) {
     transition-property: background-color, box-shadow;
   }
+  .site-header :is(.site-name, .swipe-line, .swipe-line-self, [data-part='toggle']) {
+    color: inherit;
+  }
   .site-header[data-compact] {
     --bar-foot: 0px;
   }
@@ -334,6 +337,36 @@
     }
     &::after {
       opacity: 1;
+    }
+  }
+
+  /* The header lies on the picture that opens a page: nothing under it, and white words on a shade as deep
+     as they are. The page says it by what it holds, so it is right before any script has run. */
+  :root:is(
+    [data-eldra-look='bold']:has(
+      #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
+    ),
+    :has(#main [data-hotel-opening='picture']:first-child:not(#main :not(:first-child) *))
+  ) {
+    & .header-place {
+      height: 0 !important;
+    }
+    & .site-header {
+      inset: 0 0 auto;
+    }
+    & .site-header:not(:has([data-part='toggle'][aria-expanded='true'])) {
+      @apply shade-from-top;
+      --shade: 57%;
+      --shade-in: 1.5rem;
+      --shade-run: 7rem;
+      --shade-inset: 0 0 calc(var(--shade-in) - var(--shade-run) + var(--bar-foot) - var(--bar-in));
+      @media (width >= 48rem) {
+        --shade-in: 2.5rem;
+        --shade-run: 8.5rem;
+      }
+      &:not([data-compact]) {
+        color: var(--color-primary-contrast) !important;
+      }
     }
   }
 
