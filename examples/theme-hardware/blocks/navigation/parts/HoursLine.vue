@@ -46,7 +46,7 @@ const line = computed(() => {
     :href="link.href"
     :as="link.as"
     :underline="false"
-    class="mid:text-base inline-flex min-h-11 items-center text-right text-[0.9375rem] font-medium text-balance"
+    class="soft-line mid:text-base inline-flex min-h-11 items-center text-right text-[0.9375rem] font-medium text-balance"
     :classes="{ label: 'inline-flex items-center gap-2' }"
   >
     <EldraIcon name="clock" size="md" class="tiny:hidden shrink-0" />{{ line }}

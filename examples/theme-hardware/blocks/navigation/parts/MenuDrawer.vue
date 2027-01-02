@@ -44,7 +44,7 @@ watch(open, (isOpen) => {
 
 const otherLocales = computed(() => locales.supported.filter((tag) => tag !== locales.active));
 const ROW = 'flex min-h-22 w-full items-center gap-4 text-xl font-bold';
-const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover:underline';
+const LINE = 'flex min-h-12 w-full items-center font-semibold soft-line';
 </script>
 
 <template>

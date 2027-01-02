@@ -87,7 +87,7 @@ const picture = computed(() => {
                   size="lg"
                   :href="button.href"
                   :as="button.as"
-                  class="hero-button"
+                  class="soft-line hero-button"
                   :class="index > 0 && 'hero-button-second'"
                   >{{ button.label }}</Button
                 >
@@ -118,13 +118,17 @@ const picture = computed(() => {
               <Link
                 :href="link.href"
                 :as="link.as"
-                class="hero-side"
+                class="group hero-side"
                 :class="!cutOut && 'hero-side-words'"
                 :classes="{ label: 'contents' }"
               >
                 <span class="hero-side-name">
                   <small v-if="small" :style="longWord(small)">{{ small }}</small>
-                  <b :style="longWord(link.label)">{{ link.label }}</b>
+                  <b
+                    class="soft-line-rest group-hover:soft-line-shown"
+                    :style="longWord(link.label)"
+                    >{{ link.label }}</b
+                  >
                 </span>
                 <span v-if="cutOut" class="hero-side-picture">
                   <UiImage
@@ -231,10 +235,6 @@ const picture = computed(() => {
     min-width: 0;
     white-space: normal;
   }
-  &:hover {
-    text-decoration: underline 2px;
-    text-underline-offset: 3px;
-  }
 }
 .hero-button-second {
   background: transparent;
@@ -282,10 +282,6 @@ const picture = computed(() => {
     font: 700 1.1875rem/1.15 var(--eldra-font-heading);
     font-size: max(0.8125rem, min(var(--side-name, 1.1875rem), var(--word)));
   }
-}
-.hero-side:hover b {
-  text-decoration: underline 2px;
-  text-underline-offset: 3px;
 }
 .hero-side-picture {
   position: relative;

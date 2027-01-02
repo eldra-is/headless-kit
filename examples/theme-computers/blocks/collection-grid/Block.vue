@@ -872,7 +872,8 @@ const hasSort = computed(() => sortOptions.value.length > 1);
 const PANEL_CLASSES = {
   group: 'border-0',
   trigger: 'px-0 py-0 min-h-0',
-  groupLabel: 'font-heading text-xl leading-[1.2] font-bold tracking-normal',
+  groupLabel:
+    'soft-line-rest [button:hover>&]:soft-line-shown font-heading text-xl leading-[1.2] font-bold tracking-normal',
   badge: 'hidden',
   summary: 'hidden',
   // The groups stand open beside the list; only one that was closed says that it opens.
@@ -890,7 +891,8 @@ const DRAWER_PANEL_CLASSES = {
   ...PANEL_CLASSES,
   group: '',
   trigger: 'px-0 min-h-19',
-  groupLabel: 'font-heading text-[1.375rem] leading-[1.2] font-bold tracking-normal',
+  groupLabel:
+    'soft-line-rest [button:hover>&]:soft-line-shown font-heading text-[1.375rem] leading-[1.2] font-bold tracking-normal',
   chevron: 'ms-auto size-6 text-text',
   body: 'px-0 pb-4',
   foot: 'hidden',
@@ -901,7 +903,8 @@ const drawerFilterFacets = computed(() =>
     collapsed: facet.collapsed === true || index >= OPEN_IN_DRAWER,
   }))
 );
-const SKELETON_GRID = 'mid:grid-cols-3 mid:gap-x-4 mid:gap-y-10 grid grid-cols-2 gap-x-3 gap-y-8';
+const SKELETON_GRID =
+  'mid:grid-cols-3 roomy:grid-cols-4 mid:gap-x-4 mid:gap-y-10 grid grid-cols-2 gap-x-3 gap-y-8';
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)));
 const showPaging = computed(
   () => !showSkeletons.value && cards.value.length > 0 && total.value > pageSize.value

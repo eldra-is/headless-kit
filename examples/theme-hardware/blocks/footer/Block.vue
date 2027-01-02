@@ -63,7 +63,7 @@ const SMALL = 'inline-flex min-h-9 items-center text-[0.9375rem] underline-offse
                 :href="link.href"
                 :as="link.as"
                 :underline="false"
-                class="inline-flex min-h-9 items-center"
+                class="soft-line inline-flex min-h-9 items-center"
                 >{{ link.label }}</Link
               >
             </li>

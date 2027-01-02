@@ -49,6 +49,7 @@
 /* The widths the design changes at. */
 @custom-variant mid (@media (width >= 40rem));
 @custom-variant wide (@media (width > 68.75rem));
+@custom-variant roomy (@media (width >= 88rem));
 @custom-variant tiny (@media (width <= 21.25rem));
 /* Inside the header while it is the small bar (`useStickyHeader`). */
 @custom-variant compact (&:is([data-compact], [data-compact] *));
@@ -80,11 +81,7 @@
 }
 /* Nothing lifts or changes colour under the pointer: what can be pressed is underlined. */
 @utility underline-hover {
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline 2px;
-    text-underline-offset: 3px;
-  }
+  @apply soft-line;
 }
 @utility link-strong {
   font-weight: 600;
@@ -101,11 +98,7 @@
   border-radius: 999px;
   background: var(--color-surface);
   font-weight: 600;
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline 2px;
-    text-underline-offset: 3px;
-  }
+  @apply soft-line;
   &[aria-current] {
     background: var(--color-text);
     color: var(--color-background);

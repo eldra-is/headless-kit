@@ -196,7 +196,7 @@ const WORD = 'sr-only mid:not-sr-only';
               :as="EldraRouterLink"
               :underline="false"
               :class="TOOL"
-              class="not-mid:header-leaves"
+              class="soft-line not-mid:header-leaves"
               :classes="{ label: 'inline-flex items-center gap-2' }"
             >
               <EldraIcon name="user" size="md" /><span :class="WORD">{{
@@ -226,7 +226,7 @@ const WORD = 'sr-only mid:not-sr-only';
             :as="hasDrawer ? undefined : EldraRouterLink"
             :aria-haspopup="hasDrawer ? 'dialog' : undefined"
             :class="[TOOL, fieldOpen && 'hidden!']"
-            class="shrink-0 rounded-sm hover:bg-transparent hover:underline hover:decoration-2 hover:underline-offset-4"
+            class="soft-line shrink-0 rounded-sm hover:bg-transparent"
             :classes="{ label: 'inline-flex items-center gap-2' }"
             @click="openCart"
           >
@@ -265,7 +265,7 @@ const WORD = 'sr-only mid:not-sr-only';
                 :as="link.as"
                 :underline="false"
                 :aria-current="isCurrent(link.href) ? 'page' : undefined"
-                class="inline-flex min-h-11 items-center font-semibold whitespace-nowrap aria-[current=page]:underline aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-8"
+                class="soft-line aria-[current=page]:soft-line-shown inline-flex min-h-11 items-center font-semibold whitespace-nowrap aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-8"
                 >{{ link.label }}</Link
               >
             </li>

@@ -9,7 +9,7 @@ import type { MenuDepartment } from './departments';
 
 defineProps<{ departments: MenuDepartment[]; more: ThemeLink[] }>();
 const { t } = useI18n();
-const UNDERLINE = 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4';
+const UNDERLINE = 'soft-line';
 </script>
 
 <template>

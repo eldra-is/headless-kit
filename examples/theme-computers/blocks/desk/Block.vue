@@ -182,8 +182,8 @@ const SHAPES = ['a', 'b', 'c', 'd', 'e', 'f'];
                   class="shelf-picture mid:h-[62px] mid:w-[66px] mb-1.5 h-12 w-[50px] object-contain"
                 />
                 <span
-                  class="shelf-name line-clamp-2 max-w-full [overflow-wrap:anywhere] whitespace-normal decoration-2 underline-offset-[3px]"
-                  :class="!product.soldOut && 'group-hover:underline'"
+                  class="shelf-name soft-line-rest line-clamp-2 max-w-full [overflow-wrap:anywhere] whitespace-normal"
+                  :class="!product.soldOut && 'group-hover:soft-line-shown'"
                   >{{ product.label }}</span
                 >
                 <span class="shelf-price font-heading mid:text-base text-sm font-bold"

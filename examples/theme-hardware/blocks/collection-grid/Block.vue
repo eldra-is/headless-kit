@@ -898,7 +898,7 @@ const SIDEBAR_CLASS =
   'wide:overflow-y-auto wide:overscroll-contain';
 const PANEL_CLASSES = {
   trigger: 'px-0 pt-[18px] pb-2 min-h-0',
-  groupLabel: 'text-[1.0625rem] font-bold',
+  groupLabel: 'soft-line-rest [button:hover>&]:soft-line-shown text-[1.0625rem] font-bold',
   badge: 'hidden',
   body: 'px-0 pb-4',
   row: 'mx-0 px-0 min-h-[38px] gap-x-3',
@@ -908,7 +908,7 @@ const PANEL_CLASSES = {
   fields:
     'grid grid-cols-2 gap-2 [&_label]:mb-1.5 [&_label]:text-[0.9375rem] [&_label]:font-semibold [&_label]:text-text',
 };
-const SKELETON_GRID = 'mid:grid-cols-3 grid grid-cols-2 gap-2';
+const SKELETON_GRID = 'mid:grid-cols-3 roomy:grid-cols-4 grid grid-cols-2 gap-2';
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)));
 const showPaging = computed(
   () => !showSkeletons.value && cards.value.length > 0 && total.value > pageSize.value

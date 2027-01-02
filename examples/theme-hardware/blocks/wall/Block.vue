@@ -149,7 +149,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
                 class="wall-name bg-background mid:px-3 mid:pt-[7px] mid:pb-2 max-w-full rounded-[10px] px-[7px] py-1.5 text-center leading-[1.2]"
               >
                 <span
-                  class="mid:text-[0.9375rem] mid:tracking-normal block text-sm font-medium tracking-[-0.01em] decoration-2 underline-offset-4 group-hover:underline"
+                  class="mid:text-[0.9375rem] mid:tracking-normal soft-line-rest group-hover:soft-line-shown block text-sm font-medium tracking-[-0.01em]"
                   >{{ entry.product.title }}</span
                 >
                 <WallPrice :entry="entry" />
@@ -174,7 +174,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
                 />
               </span>
               <span
-                class="block px-4 pt-3 leading-tight font-medium decoration-2 underline-offset-4 group-hover:underline"
+                class="soft-line-rest group-hover:soft-line-shown block px-4 pt-3 leading-tight font-medium"
                 >{{ entry.product.title }}</span
               >
               <WallPrice :entry="entry" card class="px-4" />

@@ -22,7 +22,7 @@ const quickAdd = useQuickAdd();
     :aria-label="label"
     :class="[
       'product-grid tiny:grid-cols-1 mid:grid-cols-3 mid:gap-y-11 grid grid-cols-2 gap-x-2 gap-y-7',
-      columns === 4 ? 'wide:grid-cols-4' : '',
+      columns === 4 ? 'wide:grid-cols-4' : 'roomy:grid-cols-4',
     ]"
   >
     <li v-for="(entry, index) in entries" :key="entry.item.handle" class="relative">

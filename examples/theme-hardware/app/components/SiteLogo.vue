@@ -14,7 +14,7 @@ const { t } = useI18n();
     :as="EldraRouterLink"
     :underline="false"
     :aria-label="logoUrl || !name ? t('nav.home', { name }) : undefined"
-    class="font-heading mid:text-[1.625rem] inline-flex min-h-11 items-center text-[1.375rem] leading-tight font-extrabold tracking-[-0.01em] text-inherit"
+    class="font-heading mid:text-[1.625rem] inline-flex min-h-11 items-center text-[1.375rem] leading-tight font-extrabold tracking-[-0.01em] text-inherit hover:no-underline active:no-underline"
     :classes="{ label: 'flex items-center gap-2.5 mid:gap-3 min-w-0' }"
   >
     <img v-if="logoUrl" :src="logoUrl" alt="" class="h-11 w-auto max-w-56 object-contain" />

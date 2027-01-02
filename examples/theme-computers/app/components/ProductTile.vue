@@ -57,7 +57,7 @@ const classes = computed<Partial<Record<ProductCardPart, string>>>(() => ({
   body: 'mt-3 mid:mt-4 flex-none gap-0',
   title:
     'word-room font-heading text-[1.0625rem] leading-[1.2] font-bold mid:text-xl mid:leading-[1.2]',
-  link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4 after:rounded-lg',
+  link: 'soft-line after:rounded-lg',
   vendor: 'order-1 mt-1 text-sm leading-normal tracking-normal mid:text-[0.9375rem]',
   price:
     'order-2 mt-3 [&_[data-part=current]]:text-amount [&_[data-part=current]]:text-(--price-ink)! ' +

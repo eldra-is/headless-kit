@@ -108,7 +108,7 @@ function tileClass(at: number): string {
             <span
               class="department-name bg-background text-text mid:bottom-4 mid:left-4 mid:min-h-12 mid:px-5 mid:text-lg absolute bottom-2 left-2 flex min-h-11 max-w-[calc(100%-1rem)] items-center gap-2.5 rounded-full px-3.5 py-1 leading-tight font-bold"
               ><span
-                class="word-fit mid:[--word-line:calc(100cqi-7rem)] min-w-0 break-words decoration-2 underline-offset-4 [--word-line:calc(100cqi-2.75rem)] group-hover:underline"
+                class="word-fit mid:[--word-line:calc(100cqi-7rem)] soft-line-rest group-hover:soft-line-shown min-w-0 break-words [--word-line:calc(100cqi-2.75rem)]"
                 >{{ item.link.label }}</span
               ><EldraIcon name="arrow-right" size="lg" class="mid:block hidden"
             /></span>
@@ -132,7 +132,7 @@ function tileClass(at: number): string {
             class="department-plain bg-surface-strong eldra-focus group font-heading mid:min-h-[150px] mid:px-5 mid:pt-4 mid:pb-[18px] mid:text-2xl flex h-full min-h-[110px] items-end justify-between gap-2 rounded-lg px-4 py-3.5 text-xl leading-[1.1] font-bold"
           >
             <span
-              class="word-fit min-w-0 break-words decoration-2 underline-offset-4 [--word-line:calc(100cqi-4rem)] group-hover:underline"
+              class="word-fit soft-line-rest group-hover:soft-line-shown min-w-0 break-words [--word-line:calc(100cqi-4rem)]"
               >{{ item.link.label }}</span
             >
             <EldraIcon name="arrow-right" size="lg" class="shrink-0" />

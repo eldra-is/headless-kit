@@ -3646,7 +3646,7 @@
       },
       "wide": {
         "label": "Wide",
-        "maxWidth": "80rem",
+        "maxWidth": "96rem",
         "gutter": {
           "normal": "2rem",
           "tablet": "2rem",

@@ -107,6 +107,46 @@
   }
 }
 
+/* A quieter line than `swipe-line`: it fades in and settles up against the words under the pointer.
+   `soft-line-rest` and `soft-line-shown` are the two halves, for words whose line follows a parent. The
+   list of transitions replaces the one `eldra-focus` sets, so it repeats what a `Link` and a `Button`
+   need. */
+@utility soft-line-rest {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.5em;
+  transition:
+    color var(--eldra-duration-base) var(--eldra-ease-in-out),
+    background-color var(--eldra-duration-base) var(--eldra-ease-in-out),
+    border-color var(--eldra-duration-base) var(--eldra-ease-in-out),
+    text-decoration-color var(--eldra-duration-slow) var(--ease-out),
+    text-underline-offset var(--eldra-duration-slow) var(--ease-out),
+    translate var(--eldra-duration-fast) var(--ease-out),
+    scale var(--eldra-duration-fast) var(--ease-out),
+    opacity var(--eldra-duration-fast) var(--ease-out),
+    --eldra-focus-alpha var(--eldra-duration-base) var(--ease-out);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+  @media (forced-colors: active) {
+    text-decoration-line: none;
+  }
+}
+@utility soft-line-shown {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.2em;
+}
+@utility soft-line {
+  @apply soft-line-rest;
+  @media (hover: hover) {
+    &:hover {
+      @apply soft-line-shown;
+    }
+  }
+}
+
 /* A header that gets lower once the page is scrolled: what stays in it does not move, and what leaves
    fades where it stands. Its low size is `--header-small`, and without one it has the same height in both. */
 @utility header-still {

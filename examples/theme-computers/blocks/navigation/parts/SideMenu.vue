@@ -33,7 +33,7 @@ watch(open, (isNow) => {
 
 const ROW =
   'side-row eldra-focus flex min-h-14 w-full cursor-pointer items-center gap-3.5 rounded-md px-3 py-1.5 text-left text-lg leading-tight font-semibold no-underline';
-const LINE = 'swipe-line flex min-h-11 items-center';
+const LINE = 'soft-line flex min-h-11 items-center';
 </script>
 
 <template>

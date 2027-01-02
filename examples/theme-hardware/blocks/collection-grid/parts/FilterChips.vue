@@ -35,7 +35,7 @@ defineExpose({ focusChip });
         type="button"
         variant="primary"
         size="sm"
-        class="bg-surface-strong text-text hover:bg-surface-strong h-auto min-h-9 gap-1.5 border-0 py-1 ps-4 pe-2.5 text-[0.9375rem] hover:underline"
+        class="bg-surface-strong text-text hover:bg-surface-strong soft-line h-auto min-h-9 gap-1.5 border-0 py-1 ps-4 pe-2.5 text-[0.9375rem]"
         @click="emit('remove', chip, index)"
       >
         {{ chip.label }}<span class="sr-only">{{ t('grid.removeChip') }}</span>

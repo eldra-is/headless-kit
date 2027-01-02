@@ -65,7 +65,7 @@ const CLASSES: Partial<Record<ProductCardPart, string>> = {
   soldOutBadge: 'rounded-full border-transparent bg-background text-text',
   body: 'mt-3 pb-[3.25rem] pl-1 gap-0 mid:mt-[18px] mid:@[12rem]/tile:pr-16 mid:@[12rem]/tile:pb-0 mid:pl-1.5',
   title: 'word-room font-body text-base leading-tight font-bold mid:text-lg mid:leading-tight',
-  link: 'no-underline hover:underline hover:decoration-2 hover:underline-offset-4',
+  link: 'soft-line',
   vendor: 'order-1 mt-[3px] text-[0.9375rem] tracking-normal',
   price:
     'order-2 mt-3 [&_[data-part=current]]:text-price [&_[data-part=current]]:text-[1.375rem] ' +

@@ -45,6 +45,7 @@
 /* The widths the design changes at. */
 @custom-variant mid (@media (width > 50rem));
 @custom-variant wide (@media (width > 68.75rem));
+@custom-variant roomy (@media (width >= 88rem));
 @custom-variant tiny (@media (width <= 360px));
 /* Inside the header while it is the small bar (`useStickyHeader`). */
 @custom-variant compact (&:is([data-compact], [data-compact] *));
@@ -79,13 +80,8 @@
   line-height: 1.2;
   color: var(--eldra-color-text);
   font-weight: 600;
-  text-decoration: none;
   max-width: 100%;
-
-  &:hover {
-    text-decoration: underline 2px;
-    text-underline-offset: 4px;
-  }
+  @apply soft-line;
 }
 
 @utility text-price {

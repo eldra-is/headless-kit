@@ -142,7 +142,7 @@ const STEPPER_CLASSES = {
               :href="hrefFor(line) ?? undefined"
               :as="linkAs(line)"
               :underline="false"
-              class="text-lg leading-tight font-bold hover:underline"
+              class="soft-line text-lg leading-tight font-bold"
             >
               {{ line.title }}
             </Link>
