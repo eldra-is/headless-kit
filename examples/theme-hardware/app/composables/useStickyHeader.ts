@@ -11,8 +11,9 @@ export interface StickyHeaderOptions {
   scrollPadding: string;
   /**
    * `false`: the whole header slides away on the way down and comes back on the way up. `true`: it
-   * turns into a small bar as soon as the page has moved a little, which stays on a large screen and
-   * slides away on the way down on a small one.
+   * turns into a small bar as soon as the page has moved a little, and stays. On a small screen it goes
+   * with the page first, and only once it is out of view it is a bar that slides in on the way up and out
+   * on the way down. At the very top that bar lies where the header is, and turns back into it.
    */
   shrinks?: boolean;
 }
@@ -73,6 +74,11 @@ export function useStickyHeader(options: StickyHeaderOptions) {
   const focusWithin = ref(false);
   const compact = ref(false);
   const pinned = ref(false);
+  const small = ref(false);
+  /** It has just left the page's flow, out of view: the slide begins with the next move. */
+  const leaving = ref(false);
+  /** A part of the page, where it stands. */
+  const resting = computed(() => pinned.value && small.value && !compact.value);
   const height = ref<number | null>(null);
   const wholeHeight = ref<number | null>(null);
   let lastScrollY = 0;
@@ -83,8 +89,8 @@ export function useStickyHeader(options: StickyHeaderOptions) {
 
   function direction(y: number): 'down' | 'up' | null {
     const delta = y - lastScrollY;
-    lastScrollY = y;
     if (Math.abs(delta) <= SCROLL_JITTER) return null;
+    lastScrollY = y;
     return delta > 0 ? 'down' : 'up';
   }
 
@@ -115,10 +121,17 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     scrolled.value = y > 0;
     const way = direction(y);
     if (!pinned.value) return;
-    const next = compact.value ? y >= WHOLE_AT : y > SHRINKS_AT;
-    if (next !== compact.value && !inUse() && keepsFocus(next)) compact.value = next;
-    if (!compact.value || !window.matchMedia?.(SMALL_SCREEN).matches) hiddenByScroll.value = false;
-    else if (way !== null) hiddenByScroll.value = way === 'down';
+    const wholeAt = small.value ? 1 : WHOLE_AT;
+    const shrinksAt = small.value ? (wholeHeight.value ?? 0) : SHRINKS_AT;
+    const next = compact.value ? y >= wholeAt : y > shrinksAt;
+    const turns = next !== compact.value && !inUse() && keepsFocus(next);
+    if (turns) compact.value = next;
+    if (!compact.value || !small.value) hiddenByScroll.value = false;
+    else if (turns) {
+      hiddenByScroll.value = true;
+      leaving.value = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => (leaving.value = false)));
+    } else if (way !== null) hiddenByScroll.value = way === 'down';
   }
 
   let frame: number | null = null;
@@ -131,7 +144,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
 
   /** Between the two sizes the whole header lies over the page's first lines. */
   function uncover(event: FocusEvent): void {
-    if (!pinned.value || compact.value || window.scrollY <= 0 || inUse()) return;
+    if (!pinned.value || resting.value || compact.value || window.scrollY <= 0 || inUse()) return;
     if (event.target instanceof Node && !bar.value?.contains(event.target)) compact.value = true;
   }
 
@@ -144,6 +157,18 @@ export function useStickyHeader(options: StickyHeaderOptions) {
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('focusin', uncover);
     });
+  });
+  watchEffect((onCleanup) => {
+    if (typeof window === 'undefined' || !shrinks) return;
+    const screen = window.matchMedia?.(SMALL_SCREEN);
+    if (screen === undefined) return;
+    const read = (): void => {
+      small.value = screen.matches;
+      shrinkSoon();
+    };
+    small.value = screen.matches;
+    screen.addEventListener?.('change', read);
+    onCleanup(() => screen.removeEventListener?.('change', read));
   });
   onScopeDispose(() => {
     if (frame !== null) cancelAnimationFrame(frame);
@@ -214,7 +239,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
   watchEffect(
     () => {
       if (typeof document === 'undefined' || height.value === null) return;
-      const visible = hidden.value ? 0 : height.value;
+      const visible = hidden.value || resting.value ? 0 : height.value;
       covered.set(`${visible}px`);
     },
     { flush: 'sync' }
@@ -247,9 +272,13 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     /** For the header's element. A theme's `compact:` classes and its CSS go by `data-compact`. */
     barAttributes: computed(() => ({
       class: pinned.value && [
-        'fixed top-0 right-(--eldra-scrollbar-width,0px) left-0 z-30',
+        resting.value
+          ? 'absolute inset-x-0 top-0 z-30'
+          : 'fixed top-0 right-(--eldra-scrollbar-width,0px) left-0 z-30',
         // Slow enough to be seen: in the short, quick-starting one of a button it looks like a jump.
-        'motion-safe:[transition:translate_500ms_cubic-bezier(0.32,0.72,0,1),color_var(--eldra-duration-base)_var(--ease-out)]',
+        resting.value || leaving.value
+          ? 'motion-safe:transition-[color] motion-safe:duration-base motion-safe:ease-out'
+          : 'motion-safe:[transition:translate_500ms_cubic-bezier(0.32,0.72,0,1),color_var(--eldra-duration-base)_var(--ease-out)]',
         hidden.value && '-translate-y-full',
       ],
       'data-pinned': pinned.value ? '' : undefined,
@@ -259,7 +288,11 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     /** For the box around it, which keeps the whole header's room in the page. */
     placeStyle: computed(() =>
       pinned.value && wholeHeight.value !== null
-        ? { height: `${wholeHeight.value}px`, '--header-whole': `${wholeHeight.value}px` }
+        ? {
+            position: 'relative' as const,
+            height: `${wholeHeight.value}px`,
+            '--header-whole': `${wholeHeight.value}px`,
+          }
         : undefined
     ),
   };

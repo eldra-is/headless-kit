@@ -62,6 +62,8 @@ html[data-eldra-look='bold'] :is([data-hotel-ask], [data-eldra-not-found]) {
 /* The low bar is a step lighter than the page it floats on. */
 html[data-eldra-look='bold'] .site-header {
   --bar-ground: var(--color-surface);
+}
+html[data-eldra-look='bold'] .header-place {
   --shade: 60% !important;
 }
 

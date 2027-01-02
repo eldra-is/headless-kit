@@ -18,33 +18,56 @@ const boxes = (element: Element): HTMLElement[] =>
     .flatMap((child) => (getComputedStyle(child).display === 'contents' ? boxes(child) : [child]))
     .filter((child) => child.getClientRects().length > 0);
 
-function isRow(element: HTMLElement, children: HTMLElement[]): boolean {
-  const { display, flexDirection } = getComputedStyle(element);
+const hasWords = (element: Element): boolean =>
+  [...element.childNodes].some(
+    (node) => node.nodeType === Node.TEXT_NODE && /\S/.test(node.textContent ?? '')
+  );
+
+/** One thing to the eye: a card, a picture, a button, a panel with a ground of its own. */
+function isWhole(element: HTMLElement): boolean {
+  if (element.matches('li, a, button, label, figure, picture, article, table, svg, img, video'))
+    return true;
+  const { backgroundColor, backgroundImage } = getComputedStyle(element);
   return (
-    children.length > 1 &&
-    (/grid/.test(display) ||
-      (/flex/.test(display) && flexDirection.startsWith('row')) ||
-      element.matches('ul, ol'))
+    hasWords(element) ||
+    backgroundImage !== 'none' ||
+    !/^(transparent|.*, 0\))$/.test(backgroundColor)
   );
 }
 
+/** Two or more that stand in a line, or a list. */
+function isRow(element: HTMLElement): boolean {
+  if (boxes(element).length < 2) return false;
+  if (element.matches('ul, ol, dl')) return true;
+  const { display, flexDirection } = getComputedStyle(element);
+  return /grid/.test(display) || (/flex/.test(display) && flexDirection.startsWith('row'));
+}
+
+const holdsRow = (element: HTMLElement): boolean =>
+  !isWhole(element) && (isRow(element) || boxes(element).some(holdsRow));
+const holdsList = (element: HTMLElement): boolean =>
+  !isWhole(element) &&
+  ((element.matches('ul, ol, dl') && isRow(element)) || boxes(element).some(holdsList));
+
+function partsIn(element: HTMLElement): HTMLElement[] {
+  // A column of a row stays in one piece, unless there is a list in it.
+  const opens = isRow(element) ? holdsList : holdsRow;
+  return boxes(element).flatMap((child) => (opens(child) ? partsIn(child) : [child]));
+}
+
 /**
- * The parts of a block that rise one after the other: what stands in its innermost box, and of a row or
- * a grid in there each cell. A block whose box holds words of its own is one part.
+ * The parts of a block that rise one after the other: what stands in its innermost box, and wherever two
+ * or more stand in a line, each of them. A block whose box holds words of its own is one part.
  */
 export function partsOf(block: HTMLElement): HTMLElement[] {
   let box = block;
   let children = boxes(box);
-  while (children.length === 1) {
+  while (children.length === 1 && !(box !== block && hasWords(box))) {
     box = children[0]!;
     children = boxes(box);
   }
   if (children.length === 0) return box === block ? [] : [box];
-  if (isRow(box, children)) return children;
-  return children.flatMap((child) => {
-    const cells = boxes(child);
-    return isRow(child, cells) ? cells : [child];
-  });
+  return partsIn(box);
 }
 
 /** A page's blocks; on a page drawn without the builder's marks (a story) they are what `<main>` holds. */
@@ -89,12 +112,12 @@ export function startReveal(): () => void {
   }
 
   function enter(entries: IntersectionObserverEntry[]): void {
-    const gates = entries.filter((entry) => entry.isIntersecting);
-    if (gates.length === 0) return;
-    gates
-      .map((entry) => ({ gate: entry.target as HTMLElement, at: entry.boundingClientRect }))
-      .sort((a, b) => a.at.top - b.at.top || a.at.left - b.at.left)
-      .flatMap(({ gate }) => release(gate))
+    const entered = new Set(entries.filter((at) => at.isIntersecting).map((at) => at.target));
+    if (entered.size === 0) return;
+    // `waiting` is in the order of the page, which is the order they follow each other in.
+    [...waiting.keys()]
+      .filter((gate) => entered.has(gate))
+      .flatMap(release)
       .forEach(({ animation }, index) => {
         animation.effect?.updateTiming({ delay: Math.min(index, MAX_STEPS) * STEP });
         animation.play();

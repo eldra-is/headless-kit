@@ -553,21 +553,29 @@
     }
   }
   /* White words reach 4.5:1 on a white photo too, and the large ones at the foot of a photo 3:1. The shade
-     is as deep as the words of the header and runs out right under them. The bold look has the photo's own
-     tint under it. */
+     is as deep as the words of the header and runs out right under them. It belongs to the top of the page
+     and not to the header, so it stays on the photo when the header is the bar. The bold look has the
+     photo's own tint under it. */
   :root:root:has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *))
-    .site-header {
+    .header-place {
     @apply shade-from-top;
+    --header-room: 4.5rem;
     --shade: 46%;
     --shade-in: 1.5rem;
     --shade-run: 7rem;
-    --shade-inset: 0 0 calc(var(--shade-in) - var(--shade-run) + var(--bar-foot) - var(--bar-in));
+    --shade-inset: 0 0 auto;
+    position: relative;
+    z-index: 30;
+    &::before {
+      height: calc(var(--header-whole, var(--header-room)) + var(--shade-run) - var(--shade-in));
+    }
     @media (width > 800px) {
+      --header-room: 5.5rem;
       --shade-in: 2rem;
       --shade-run: 8rem;
     }
   }
-  :root[data-eldra-look='calm'] .site-header {
+  :root[data-eldra-look='calm'] .header-place {
     --shade: 55% !important;
   }
   :root:not([data-eldra-look='calm']) {

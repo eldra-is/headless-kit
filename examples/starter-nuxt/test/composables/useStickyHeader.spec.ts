@@ -52,6 +52,12 @@ async function frame(): Promise<void> {
   for (const run of frames.splice(0)) run(0);
   await nextTick();
 }
+async function onLargeScreen(): Promise<void> {
+  wrapper.unmount();
+  small = false;
+  open(true);
+  await nextTick();
+}
 /** jsdom knows `:focus-visible` and never matches it. */
 function byKeyboard(element: HTMLElement): void {
   const matches = element.matches.bind(element);
@@ -96,7 +102,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const room = (height: number): string => `height: ${height}px; --header-whole: ${height}px;`;
+const room = (height: number): string =>
+  `position: relative; height: ${height}px; --header-whole: ${height}px;`;
 
 describe('a header that slides away', () => {
   beforeEach(() => open(false));
@@ -135,7 +142,8 @@ describe('a header that becomes a small bar', () => {
     expect(wrapper.attributes('style')).toBe(room(BAR_HEIGHT));
   });
 
-  it('is whole again at the top, with slack between the two', async () => {
+  it('is whole again at the top of a large screen, with slack between the two', async () => {
+    await onLargeScreen();
     await scrollTo(30);
     expect(isSmall()).toBe(false);
     await scrollTo(60);
@@ -155,8 +163,43 @@ describe('a header that becomes a small bar', () => {
     expect(isSmall()).toBe(true);
   });
 
+  it('goes with the page on a small screen until it is out of view', async () => {
+    expect(header().className).toContain('absolute');
+    await scrollTo(BAR_HEIGHT);
+    expect([isSmall(), isAway()]).toEqual([false, false]);
+    expect(header().className).toContain('absolute');
+    await scrollTo(BAR_HEIGHT + 1);
+    expect([isSmall(), isAway()]).toEqual([true, true]);
+    expect(header().className).toContain('fixed');
+  });
+
+  it('is put out of view without a slide, and slides from then on', async () => {
+    await scrollTo(400);
+    expect(header().className).not.toContain('transition:translate');
+    await frame();
+    await frame();
+    expect(header().className).toContain('transition:translate');
+  });
+
+  it('stays the bar up to the very top of a small screen, and is a part of the page there', async () => {
+    await scrollTo(400);
+    await scrollTo(20);
+    await scrollTo(2);
+    expect([isSmall(), isAway()]).toEqual([true, false]);
+    expect(header().className).toContain('fixed');
+    await scrollTo(0);
+    expect([isSmall(), isAway()]).toEqual([false, false]);
+    expect(header().className).toContain('absolute');
+  });
+
+  it('comes back for a slow finger too', async () => {
+    await scrollTo(400);
+    for (const y of [398, 396, 394]) await scrollTo(y);
+    expect(isAway()).toBe(false);
+  });
+
   it('stays on a large screen, both ways', async () => {
-    small = false;
+    await onLargeScreen();
     await scrollTo(400);
     expect([isSmall(), isAway()]).toEqual([true, false]);
     await scrollTo(360);
@@ -170,9 +213,10 @@ describe('a header that becomes a small bar', () => {
   });
 
   it('stays as it is while a menu is open, and follows the page again after', async () => {
-    await scrollTo(60);
-    menuOpen.value = true;
     await scrollTo(400);
+    await scrollTo(360);
+    menuOpen.value = true;
+    await scrollTo(440);
     expect([isSmall(), isAway()]).toEqual([true, false]);
     await scrollTo(0);
     expect(isSmall()).toBe(true);
@@ -220,6 +264,7 @@ describe('a header that becomes a small bar', () => {
   });
 
   it('uncovers what gets the focus while the whole header lies over the page', async () => {
+    await onLargeScreen();
     await scrollTo(30);
     wrapper.get('a').element.focus();
     await nextTick();
@@ -247,6 +292,7 @@ describe('a header that becomes a small bar', () => {
   });
 
   it('keeps what the next page’s header has put on the page when it goes', async () => {
+    await onLargeScreen();
     const before = wrapper;
     open(true);
     await nextTick();
@@ -256,6 +302,7 @@ describe('a header that becomes a small bar', () => {
   });
 
   it('gives the page back to the header that is left', async () => {
+    await onLargeScreen();
     const first = wrapper;
     open(true);
     await nextTick();
