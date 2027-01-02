@@ -131,7 +131,7 @@ watch(isEmpty, async (empty) => {
 
   <Section v-else as="section" spacing="none" :labelled-by="headingId">
     <div
-      class="grid"
+      class="page-columns grid"
       :class="!isEmpty && 'wide:min-h-176 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]'"
     >
       <div class="page-head wide:pb-12 min-w-0 pb-4">

@@ -69,9 +69,9 @@ const SMALL = 'underline-hover inline-flex min-h-11 items-center text-base';
       </div>
       <div
         v-if="department && opensMenu(department)"
-        class="menu-open mid:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] mid:gap-8 mid:pt-6 grid gap-6 pt-2"
+        class="menu-open mid:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] mid:gap-8 mid:pt-6 mx-[var(--beside)] grid gap-6 pt-2"
       >
-        <nav :aria-label="department.link.label" class="pl-[var(--gut)]">
+        <nav :aria-label="department.link.label" class="pl-[var(--margin)]">
           <ul>
             <li v-for="(link, nth) in department.links" :key="nth">
               <Link

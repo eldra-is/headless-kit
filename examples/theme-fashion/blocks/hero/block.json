@@ -1,7 +1,7 @@
 {
   "apiId": "hero",
   "name": "Opening picture",
-  "description": "The picture that opens a page, from edge to edge, with a few large words on it. Keep it first on the page: the header lies on it.",
+  "description": "The picture that opens a page, from edge to edge. In the bold look it fills the window and the words lie on it; in the calm one the words are under it. Keep it first on the page: the header lies on it.",
   "icon": "photo",
   "category": "marketing",
   "version": 1,

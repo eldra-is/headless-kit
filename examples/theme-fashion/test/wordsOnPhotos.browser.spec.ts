@@ -77,6 +77,33 @@ describe('the header and the words on a white photo', () => {
     await reaches(3, '.hero-words h1, .photo-word, .shop-words h2', 4);
   });
 
+  it.each([
+    [390, 100],
+    [820, 100],
+    [1280, 100],
+    [390, 200],
+    [1280, 200],
+    [3440, 100],
+  ])('of the header are read in the calm look too, %i wide and text at %i', async (width, text) => {
+    await open(width, text, 'look=calm');
+    await reaches(4.5, 'header a, header button', 4);
+  });
+
+  it.each([
+    ['bold', 1280, 800, 1],
+    ['bold', 390, 844, 1],
+    ['bold', 844, 390, 1],
+    ['bold', 3440, 1440, 1],
+    ['calm', 1280, 800, 0.75],
+    ['calm', 390, 844, 0.5],
+    ['calm', 3440, 1440, 0.75],
+  ])('opens with a photo from edge to edge, %s at %i x %i', async (look, width, height, share) => {
+    await open(width, 100, `look=${look}`);
+    await page.setViewportSize({ width, height });
+    const photo = await page.locator('.hero-photo').locator('visible=true').boundingBox();
+    expect(photo).toEqual({ x: 0, y: 0, width, height: height * share });
+  });
+
   it('are read in the open menu', async () => {
     await open(1280);
     await page.locator('header button').first().click();
@@ -100,11 +127,11 @@ describe('the header and the words on a white photo', () => {
   }
 
   it.each([
-    ['bold', 1280, 32],
-    ['bold', 820, 32],
+    ['bold', 1280, 36],
+    ['bold', 820, 36],
     ['bold', 390, 16],
-    ['calm', 1280, 32],
-    ['calm', 820, 32],
+    ['calm', 1280, 36],
+    ['calm', 820, 36],
     ['calm', 390, 16],
   ])('fades a bar in under words that stay, %s at %i', async (look, width, room) => {
     await open(width, 100, `look=${look}`, 4);

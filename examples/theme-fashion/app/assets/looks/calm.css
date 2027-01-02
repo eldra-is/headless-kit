@@ -4,7 +4,6 @@ html[data-eldra-look='calm'] {
   --part: 4.5rem;
   --part-between: var(--part);
   --seam: 0.75rem;
-  --gut: var(--margin);
   --edge: var(--gut);
   --under: 0px;
   --under-small: 0px;
@@ -29,7 +28,6 @@ html[data-eldra-look='calm'] {
   --photo-low-first: 20rem;
   --photo-outfit: 30rem;
   --photo-shop: 17rem;
-  --photo-hero: 26rem;
   --photo-look: 110vw;
   --photo-look-wide: 75vw;
   --grow: 1;
@@ -42,11 +40,6 @@ html[data-eldra-look='calm'] {
 
   @media (width > 800px) {
     --seam: 1.25rem;
-    /* As wide as the wide container in the site's settings, and in the middle of a wider window. */
-    --gut: max(
-      var(--margin),
-      (100vw - var(--eldra-container-wide-max-width, 90rem)) / 2 + var(--margin)
-    );
     --poster: 4rem;
     --search: 2rem;
     --photo-row: 25rem;
@@ -55,7 +48,6 @@ html[data-eldra-look='calm'] {
     --photo-low-first: 24rem;
     --photo-outfit: 42rem;
     --photo-shop: 26rem;
-    --photo-hero: 36rem;
     --photo-look: min(40rem, 50vw);
     --photo-look-wide: min(42rem, 50vw);
     --panel-pad: 3rem;
@@ -94,7 +86,6 @@ html[data-eldra-look='calm'] .word-run {
   width: 76%;
 }
 
-/* The header stands above the photo that opens a page, never on it (`main.css` leaves this look out). */
 html[data-eldra-look='calm'] .shop-name {
   @media (width > 800px) {
     font-size: 1.875rem;
@@ -109,7 +100,6 @@ html[data-eldra-look='calm'] #main .picture-part:last-child:not(#main :not(:last
 html[data-eldra-look='calm'] :is(.hero-photo, .shop-photo, .photo-with-word)::after {
   display: none;
 }
-html[data-eldra-look='calm'] .hero,
 html[data-eldra-look='calm'] .shop {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -117,50 +107,50 @@ html[data-eldra-look='calm'] .shop {
   background: var(--color-surface);
   color: var(--color-text);
 }
-html[data-eldra-look='calm'] .hero {
-  margin: 0 var(--gut);
-}
-html[data-eldra-look='calm'] :is(.hero-photo, .shop-photo) {
-  position: relative;
-  min-height: var(--photo-hero);
-}
 html[data-eldra-look='calm'] .shop-photo {
+  position: relative;
   min-height: var(--photo-shop);
 }
-html[data-eldra-look='calm'] :is(.hero-words, .shop-words) {
+html[data-eldra-look='calm'] .shop-words {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: flex-start;
   justify-content: center;
   gap: 1.25rem;
   padding: 1.5rem 1.25rem 1.75rem;
 }
-html[data-eldra-look='calm'] .hero-words {
-  --poster-room: 100vw - 2 * var(--gut) - 2.5rem;
-}
-html[data-eldra-look='calm'] .shop-words {
-  align-items: flex-start;
-}
 @media (width > 800px) {
-  html[data-eldra-look='calm'] .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  /* The picture is first in the page and has nothing to press, so nothing is read or reached out of order. */
-  html[data-eldra-look='calm'] .hero-photo {
-    grid-area: 1 / 2;
-  }
-  html[data-eldra-look='calm'] .hero-words {
-    --poster-room: (100vw - 2 * var(--gut)) * 5 / 12 - 6rem;
-    grid-area: 1 / 1;
-    align-items: flex-start;
-    gap: 1.75rem;
-    padding: 2.5rem 3rem;
-  }
   html[data-eldra-look='calm'] .shop {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
   html[data-eldra-look='calm'] .shop-words {
     padding: 3rem;
+  }
+}
+
+/* The photo that opens a page is as wide as the window, and its words are on the page's lines under it. */
+html[data-eldra-look='calm'] .hero {
+  display: block;
+  min-height: 0;
+  color: var(--color-text);
+}
+html[data-eldra-look='calm'] .hero-photo {
+  position: relative;
+  height: 50svh;
+}
+html[data-eldra-look='calm'] .hero-words {
+  --poster: 2.25rem;
+  gap: 1.25rem;
+  padding-block: 1.75rem 0;
+}
+@media (width > 800px) {
+  html[data-eldra-look='calm'] .hero[data-opens-page='picture'] > .hero-photo {
+    height: 75svh;
+  }
+  html[data-eldra-look='calm'] .hero-words {
+    --poster: 3rem;
+    align-items: center;
+    padding-top: 2.25rem;
   }
 }
 
@@ -261,6 +251,9 @@ html[data-eldra-look='calm'] .details {
   }
 }
 
+html[data-eldra-look='calm'] .page-columns {
+  --edge: var(--margin);
+}
 html[data-eldra-look='calm'] .cart-sum {
   margin: 0 var(--gut) calc(var(--part) / 2);
   @media (width > 1000px) {
@@ -298,7 +291,7 @@ html[data-eldra-look='calm'] .footer-name:not(:has(img)) {
 
 html[data-eldra-look='calm'] .menu-open {
   --photo: 11rem;
-  padding-right: var(--gut);
+  padding-right: var(--margin);
   padding-left: 0;
   @media (width > 800px) {
     --photo: 20rem;
@@ -307,7 +300,7 @@ html[data-eldra-look='calm'] .menu-open {
 }
 html[data-eldra-look='calm'] .menu-photos {
   @media (width <= 800px) {
-    padding-left: var(--gut);
+    padding-left: var(--margin);
   }
 }
 html[data-eldra-look='calm'] .menu-link {

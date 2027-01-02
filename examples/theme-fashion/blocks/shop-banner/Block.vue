@@ -43,7 +43,7 @@ const button = computed(() => {
       />
     </div>
     <div
-      class="shop-words mid:grid-cols-[minmax(0,1fr)_auto_auto] mid:gap-12 mid:pb-8 relative z-[1] grid items-end gap-5 px-[var(--gut)] pt-16 pb-4"
+      class="shop-words mid:grid-cols-[minmax(0,1fr)_auto_auto] mid:gap-12 mid:pb-8 relative z-[1] grid items-end gap-5 px-[var(--margin)] pt-16 pb-4"
     >
       <h2 :id="headingId" class="text-panel word-room w-full" :style="longWord(heading)">
         <span>{{ heading }}</span>

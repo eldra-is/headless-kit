@@ -28,7 +28,7 @@
         },
         "containers": {
           "wide": {
-            "maxWidth": "90rem",
+            "maxWidth": "100rem",
             "gutter": {
               "normal": "3rem",
               "tablet": "3rem",

@@ -104,10 +104,10 @@
   /* Between two parts of a page, between two pictures, and from a picture to the edge of the window. */
   --part: 3.5rem;
   --seam: 0.25rem;
-  --edge: 0px;
+  --edge: var(--beside);
   --part-between: var(--seam);
   /* How far in the words stand under a picture, in a row and in a grid of small ones. */
-  --under: var(--gut);
+  --under: var(--margin);
   --under-small: 1.25rem;
   /* The largest letters, and the ones on a picture or a panel. */
   --poster: min(max(3rem, 16.5vw), 7.5rem);
@@ -116,7 +116,6 @@
   --title: min(3.25rem, 16vw);
   --search: 2.25rem;
   /* How tall the pictures are. */
-  --hero: min(44rem, 92vh);
   --photo-row: 25rem;
   --photo-tall: 31rem;
   --photo-low: 16rem;
@@ -136,7 +135,6 @@
   @media (width > 800px) {
     --part: 5rem;
     --poster: clamp(3.5rem, 9vw, 7.5rem);
-    --hero: min(52rem, 92vh);
     --photo-row: 33rem;
     --photo-tall: 46rem;
     --photo-low: 34rem;
@@ -149,6 +147,14 @@
     --search: 3.25rem;
     --panel-pad: 2rem 2.5rem;
   }
+}
+
+/* Columns that fill the page and no more, where the window is wider than it. What is in them counts from
+   their own edge. */
+@utility page-columns {
+  margin-inline: var(--beside);
+  --gut: var(--margin);
+  --edge: 0px;
 }
 
 @utility text-poster {
@@ -328,7 +334,11 @@
   /* One edge for every line of the site, the header's too: the page's margin in Studio, and a third more in
      a wide window. What has no `Container` around it pads by `--gut`, and a `Container` by the same. */
   --margin: var(--eldra-gutter-mobile);
-  --gut: var(--margin);
+  /* The page is never wider than the wide container of the site's settings: what is left of a wider window
+     is beside it, and only the picture that opens a page and the grounds of a page go there. */
+  --site: var(--eldra-container-wide-max-width, 100rem);
+  --beside: max(0px, (100vw - var(--site)) / 2);
+  --gut: calc(var(--beside) + var(--margin));
   --eldra-gutter-tablet: var(--margin);
   scroll-padding-top: 1.5rem;
   @media (width > 800px) {
@@ -376,7 +386,6 @@
   .site-header {
     --bar-in: 0.5rem;
     --bar-row: 3.5rem;
-    --bar-room: 1rem;
     --bar-foot: var(--bar-in);
     --bar-ground: var(--color-background);
     position: relative;
@@ -387,7 +396,6 @@
     @media (width > 800px) {
       --bar-in: 0.75rem;
       --bar-row: 4rem;
-      --bar-room: 2rem;
     }
     /* What stands in the header never moves. Only its ground changes: the one of the page's top fades out as
        the one of the bar fades in, and both have their size and place all the time. */
@@ -406,7 +414,7 @@
       inset: 0 0 calc(var(--bar-foot) - var(--bar-in));
     }
     &::after {
-      inset: var(--bar-in) calc(var(--gut) - var(--bar-room)) var(--bar-foot);
+      inset: var(--bar-in) calc(var(--beside) + var(--bar-in)) var(--bar-foot);
       border-radius: var(--bar-radius);
       /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */
       background: color-mix(in srgb, var(--bar-ground) 85%, transparent);
@@ -467,10 +475,13 @@
   .site-header .on-picture {
     display: none;
   }
-  :root:not([data-eldra-look='calm']):has(
+  :root:is(
+    :not([data-eldra-look='calm']):has(
       #main
         :is([data-opens-page], [data-eldra-not-found]):first-child:not(#main :not(:first-child) *)
-    ) {
+    ),
+    :has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *))
+  ) {
     & .header-place {
       height: 0 !important;
     }
@@ -494,15 +505,23 @@
       color: var(--color-primary-contrast);
     }
   }
-  /* White words reach 4.5:1 on a white photo too, with the photo's own tint under the shade, and the large
-     ones at the foot of a photo 3:1. */
-  :root:not([data-eldra-look='calm']):has(
-      #main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *)
-    )
+  /* White words reach 4.5:1 on a white photo too, and the large ones at the foot of a photo 3:1. The shade
+     is as deep as the words of the header and runs out right under them. The bold look has the photo's own
+     tint under it. */
+  :root:root:has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *))
     .site-header {
     @apply shade-from-top;
     --shade: 46%;
+    --shade-in: 1.5rem;
+    --shade-run: 7rem;
     --shade-inset: 0 0 calc(var(--shade-in) - var(--shade-run) + var(--bar-foot) - var(--bar-in));
+    @media (width > 800px) {
+      --shade-in: 2rem;
+      --shade-run: 8rem;
+    }
+  }
+  :root[data-eldra-look='calm'] .site-header {
+    --shade: 55% !important;
   }
   :root:not([data-eldra-look='calm']) {
     & [data-opens-page='picture'] > .hero-words {

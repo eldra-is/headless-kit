@@ -111,10 +111,10 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
     </div>
     <p role="status" class="sr-only">{{ status }}</p>
     <div
-      class="mid:gap-8 mid:pt-8 mid:min-h-[31rem] grid content-start gap-6 pt-5"
+      class="mid:gap-8 mid:pt-8 mid:min-h-[31rem] mx-[var(--beside)] grid content-start gap-6 pt-5"
       :class="links.length > 0 && 'mid:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]'"
     >
-      <ul v-if="links.length > 0" class="pl-[var(--gut)]">
+      <ul v-if="links.length > 0" class="pl-[var(--margin)]">
         <li v-for="(link, nth) in links" :key="nth">
           <Link
             :href="link.href"
@@ -127,14 +127,14 @@ const priceOf = ({ item: { price } }: ProductCardEntry): string =>
       <p
         v-if="sentence"
         aria-hidden="true"
-        class="pl-[var(--gut)] text-[1.75rem] tracking-[-0.025em]"
+        class="pl-[var(--margin)] text-[1.75rem] tracking-[-0.025em]"
       >
         {{ sentence }}
       </p>
       <ul
         v-else
         :aria-label="t('pages.products')"
-        class="search-found mid:grid-cols-4 max-mid:ml-[var(--edge)] mr-[var(--edge)] grid grid-cols-2 content-start gap-[var(--seam)]"
+        class="search-found mid:grid-cols-4 max-mid:ml-[calc(var(--edge)-var(--beside))] mr-[calc(var(--edge)-var(--beside))] grid grid-cols-2 content-start gap-[var(--seam)]"
       >
         <li v-for="(entry, index) in products" :key="entry.item.handle">
           <Link

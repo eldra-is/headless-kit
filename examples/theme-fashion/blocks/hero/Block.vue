@@ -37,7 +37,7 @@ const TINT = { light: 'tint-28', medium: 'tint-48' };
     :labelled-by="headingId"
     :data-opens-page="picture ? 'picture' : ''"
     data-section="primary"
-    class="hero picture-part relative flex min-h-[var(--hero)] flex-col justify-end overflow-hidden"
+    class="hero picture-part relative mx-0 flex min-h-svh flex-col justify-end overflow-hidden"
     :class="picture ? 'text-primary-contrast' : 'text-accent-contrast'"
   >
     <div class="hero-photo absolute inset-0" :class="picture && TINT[data.tint ?? 'light']">
@@ -47,6 +47,7 @@ const TINT = { light: 'tint-28', medium: 'tint-48' };
         tone="wine"
         word-class="top-24 bottom-34 max-mid:bottom-[45%]"
         priority
+        sizes="max(100vw, 130vh)"
       />
     </div>
     <div
