@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "name": "The glacier lagoon",
+      "distance": "35 min drive",
+      "text": "The icebergs drift slowly out to sea. It is calmest early in the morning.",
+      "picture": {
+        "assetId": "demo-lagoon",
+        "url": "/images/lagoon.webp",
+        "altText": "Icebergs on a calm glacier lagoon under a cloudy sky"
+      }
+    },
+    {
+      "name": "The waterfall in the gorge",
+      "distance": "50 min walk",
+      "text": "A marked path starts at the house. Wear good shoes.",
+      "picture": {
+        "assetId": "demo-waterfall",
+        "url": "/images/waterfall.webp",
+        "altText": "A waterfall in three streams and a stony river below"
+      }
+    },
+    {
+      "name": "The warm river",
+      "distance": "25 min drive",
+      "text": "Bring swimwear, we lend towels.",
+      "picture": {
+        "assetId": "demo-spring",
+        "url": "/images/spring.webp",
+        "altText": "Steam rises from a warm river in a grassy valley"
+      }
+    },
+    {
+      "name": "The horses next door",
+      "distance": "5 min drive",
+      "text": "Short and long rides from May into September.",
+      "picture": {
+        "assetId": "demo-horses",
+        "url": "/images/horses.webp",
+        "altText": "Horses grazing by a river, snowy mountains in the evening sun"
+      }
+    }
+  ]
+}

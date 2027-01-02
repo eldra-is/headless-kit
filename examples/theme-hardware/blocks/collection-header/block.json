@@ -1,0 +1,42 @@
+{
+  "apiId": "collection-header",
+  "name": "Department name",
+  "description": "The name at the top of a department or a collection, with the departments under it.",
+  "icon": "layout-align-top",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "scope",
+      "name": "What this opens",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "collection: the collection picked below, or the one of the page. catalogue: \"All products\". category: the department of the page and the departments under it.",
+      "metadata": {
+        "options": ["collection", "catalogue", "category"]
+      }
+    },
+    {
+      "fieldId": "collection",
+      "name": "Collection",
+      "type": "reference",
+      "helpText": "Leave empty on a collection page to use that collection.",
+      "relation": {
+        "allowCollections": true
+      }
+    },
+    {
+      "fieldId": "title",
+      "name": "Title",
+      "type": "string",
+      "validators": {
+        "maxLength": 60
+      },
+      "helpText": "Left empty it is the name from the shop.",
+      "isTitle": true,
+      "localized": true
+    }
+  ]
+}

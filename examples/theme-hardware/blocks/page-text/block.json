@@ -1,0 +1,62 @@
+{
+  "apiId": "page-text",
+  "name": "Page text",
+  "description": "The name of a page and its text, for delivery, terms, privacy and the like.",
+  "icon": "align-left",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "page",
+      "name": "Which page",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "It names the page in the language of the visitor until you write a heading.",
+      "metadata": {
+        "options": ["contact", "delivery", "terms", "privacy", "order-status"]
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 60
+      },
+      "helpText": "Left empty it is the name of the page.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "body",
+      "name": "Text",
+      "type": "rich-text",
+      "helpText": "Left empty the page says that the text is on its way.",
+      "localized": true,
+      "metadata": {
+        "toolbar": [
+          "heading",
+          "bold",
+          "italic",
+          "link",
+          "bulletList",
+          "orderedList",
+          "undo",
+          "redo"
+        ]
+      }
+    },
+    {
+      "fieldId": "askLink",
+      "name": "Where to ask",
+      "type": "link",
+      "helpText": "A page that is not written yet says so, with a button to this link. Left empty there is no button.",
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      },
+      "localized": true
+    }
+  ]
+}

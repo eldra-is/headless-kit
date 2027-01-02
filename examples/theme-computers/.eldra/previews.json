@@ -1,0 +1,33 @@
+{
+  "ui": "@eldrajs/ui#src:1f5fc0a01af6fea9a97e0525a5b46b1fc5136e15f071bcaf801fe9d7b6c150e7",
+  "blocks": {
+    "account-addresses": "147b02dbfb72791b7c7df3c4852739ec93731a6fd4ff2f34c5618ffae0d68a2a",
+    "account-data": "e480afaab4b6f19ccd3dd1a351cece051a2c2a03c4f5f8afa420c130c37faa28",
+    "account-order": "ab50849d3dfd1b570a9bdf1dcfd50fdb41c35b553f446bcc37a4d793080e2e48",
+    "account-orders": "2ef23333e5fc6df3acab0e2b78bcde043f6ab596ed519618ad44d2e7b2374deb",
+    "account-profile": "c63aea7900c1291c88869d568c468b6faa45ab5bccafe6a359badc5b72ca7f0e",
+    "account-sign-in": "b1f6afec5905b97c3c175edb18f8ff7190889fcda10733e96fb490e23edbdacb",
+    "breadcrumbs": "c4b824099913f1c3ab48a02c4b06f558c9ef4059a32a735055c011879cd44e47",
+    "cart": "07a7d0f48fef70b33cca3e0715beda5bfed739cfe071b63a41c053b400c5b0be",
+    "category-tiles": "a9052e45af49fe14bfa01fbeaab48c72854af9d9454e20c0cf96bcb131da540f",
+    "collection-grid": "e38dad2c81ccb3b2cfd01989b88e145b2b3c0baea1edd5ecd67a497605757909",
+    "collection-header": "1e7e2b97f152dbf71b55ddc9cc904955dbe62c047196ed9bca64a84fe8cdfe84",
+    "compare": "c33f74920791f3bf8f93537e93041235d6fe7920a97faab013635e91f096da14",
+    "compare-bar": "c0d8870c52cabe9139c8cd75b857f976e96ae7a1e31cad5b16255dad5a412adb",
+    "desk": "700d0b0733061b3cda1835a2922645796c98094d940a67f9e640f8d7fdd74180",
+    "footer": "7c7d384a59f5f963502ab09862920b0438d89096fd87308d8fd8783e6fb7ce01",
+    "form": "cf64a2e9fbef46e49f2120e695cac9202ec9b8f0f059438eb61ef5be35b5fb30",
+    "hero": "3b8a8df92a26186531f3be6328a26ce62d802c1f9efe349cc0df4c40c0f1278b",
+    "navigation": "41defce50a5f3d1fcaec48babf604654aa477b03430b6f93bfe871d29542b6ee",
+    "order-status": "805b7565102c183c753362867d0ca5052828507c36f3ab2d9f4297a0ef3878d3",
+    "page-top": "ef5140211afe856b4e44d5c5e4983b96c87695f243594c64b84d899d9f261568",
+    "picture-tiles": "7d02ddf276a61941c8400caade6b16b891cf52153ce75d25558d0c4f3e6d4463",
+    "product-carousel": "396e9efe82789d18f5c98f9fdbe3a4d808688218a105f768d03109aafe88d2d3",
+    "product-detail": "26bf26b44f1713ff681ed4258b6396fed9396fbebb13f63bec06a20887a9eda6",
+    "product-specs": "140bd7ff3c2990e332b232f412eb50d35bd24c04ff919761e5d3a831923b3647",
+    "rich-text": "cab726494804c3a637b441f1e46b508c886b63dc2b42eecfc9349ac9ce47b1e1",
+    "search": "6582ae4f761487c7e08c8190562e4f5e375b8d4969ac312be915ebed94ed9ead",
+    "shop-hours": "5c5a539b3a3b1bf0544be1a8c6b94a7cb36021bac610593ee578c9885ca27fe2",
+    "wishlist": "20baf80e3290612e448048ca337b8a554885f77f67284b78b68b7a4661e6bbc3"
+  }
+}

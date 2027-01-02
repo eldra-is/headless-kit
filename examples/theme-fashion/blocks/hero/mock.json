@@ -1,0 +1,12 @@
+{
+  "heading": "",
+  "tint": "light",
+  "buttons": [
+    {
+      "link": {
+        "kind": "url",
+        "url": "/products"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "apiId": "departments",
+  "name": "Departments",
+  "description": "Two to six doors into the shop, with pictures or as plain tiles.",
+  "icon": "layout-grid",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Left empty it says \"Good to know\" in the visitor's language.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "link",
+      "name": "Link beside the heading",
+      "type": "link",
+      "helpText": "Its label is the text, for example \"All products\".",
+      "metadata": {
+        "kinds": ["product", "collection", "category", "page", "entry", "url"]
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "items",
+      "name": "Departments",
+      "type": "list",
+      "helpText": "2 to 6. The first 6 are shown.",
+      "metadata": {
+        "item": {
+          "fieldId": "item",
+          "name": "Department",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Left empty it takes the name of the page.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Where it goes",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["category", "collection", "page", "url"]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "Without a picture on any of them they are drawn as low tiles with large names.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              },
+              {
+                "fieldId": "pegboard",
+                "name": "Cut-out on the wall",
+                "type": "bool",
+                "helpText": "For a picture with a transparent background: it hangs on the pegboard.",
+                "default": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

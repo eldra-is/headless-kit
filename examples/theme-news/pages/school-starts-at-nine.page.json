@@ -1,0 +1,530 @@
+{
+  "page": {
+    "slug": "school-starts-at-nine"
+  },
+  "title": "Skólinn byrjar klukkan níu í vetur",
+  "publishedAt": "2027-01-14T08:15:00.000Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "school-starts-at-nine-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    {
+      "apiId": "article",
+      "id": "school-starts-at-nine-article",
+      "data": {
+        "headline": {
+          "en-US": "School starts at nine this winter",
+          "is-IS": "Skólinn byrjar klukkan níu í vetur"
+        },
+        "standfirst": {
+          "en-US": "The children get another hour of sleep in the darkest weeks.",
+          "is-IS": "Krakkarnir fá að sofa klukkutíma lengur í svartasta skammdeginu."
+        },
+        "section": "schools",
+        "front": "lead",
+        "image": {
+          "assetId": "demo-snow",
+          "url": "/images/snow.webp",
+          "contentType": "image/webp",
+          "altText": {
+            "en-US": "Two children in winter coats and hats sit in the snow holding hands",
+            "is-IS": "Tvö börn í úlpum og með húfur sitja í snjónum og leiðast"
+          }
+        },
+        "authorName": "Ketill Marbakki",
+        "body": {
+          "en-US": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "From Monday the bell at Tindavík school rings at nine instead of eight. The change covers every class and lasts until 1 March."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The idea came from year ten. The students said nobody was properly awake in the first lesson, and parents agreed to the change at a meeting this week."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Doors open at half past seven"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The school still opens at 7:30 for those who need to be in early. There will be porridge, board games and a quiet corner for reading."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The day is no shorter"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lessons end at three instead of two, and training moves back an hour. The school bus leaves at 8:30."
+                  }
+                ]
+              },
+              {
+                "type": "blockquote",
+                "attrs": {
+                  "attribution": "Ragnheiður Tindal, head teacher"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "“The children did not ask for less school. They asked for daylight.”"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "At the end of February the school will ask students and parents how it went. That will decide whether next winter is the same."
+                  }
+                ]
+              }
+            ]
+          },
+          "is-IS": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Frá og með mánudeginum hringir bjallan í Tindavíkurskóla klukkan níu en ekki átta. Breytingin nær til allra bekkja og gildir til 1. mars."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hugmyndin kom frá tíunda bekk. Nemendur sögðu að enginn væri almennilega vaknaður í fyrsta tíma, og foreldrar samþykktu breytinguna á fundi í vikunni."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Opið hús frá hálfátta"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Skólinn opnar áfram klukkan 7:30 fyrir þau sem þurfa að mæta snemma. Þar verður hafragrautur á borðum, spil og rólegt horn til að lesa í."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Skóladagurinn styttist ekki"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Kennslu lýkur klukkan þrjú í stað tvö og æfingar færast aftur um klukkutíma. Skólabíllinn fer af stað klukkan 8:30."
+                  }
+                ]
+              },
+              {
+                "type": "blockquote",
+                "attrs": {
+                  "attribution": "Ragnheiður Tindal, skólastjóri"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "„Krakkarnir báðu ekki um minni skóla. Þeir báðu um dagsbirtu.“"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Í lok febrúar spyr skólinn nemendur og foreldra hvernig gekk. Þá kemur í ljós hvort næsti vetur verður eins."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "factsHeading": {
+          "en-US": "The new school day",
+          "is-IS": "Nýi skóladagurinn"
+        },
+        "facts": [
+          {
+            "label": {
+              "en-US": "Doors open",
+              "is-IS": "Skólinn opnar"
+            },
+            "value": "7:30"
+          },
+          {
+            "label": {
+              "en-US": "Lessons begin",
+              "is-IS": "Kennsla hefst"
+            },
+            "value": "9:00"
+          },
+          {
+            "label": {
+              "en-US": "Lunch",
+              "is-IS": "Hádegismatur"
+            },
+            "value": "12:00"
+          },
+          {
+            "label": {
+              "en-US": "Lessons end",
+              "is-IS": "Kennslu lýkur"
+            },
+            "value": "15:00"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "school-starts-at-nine-footer",
+      "data": {
+        "brandText": "Steinsnar",
+        "address": "Bryggjugata 4, 999 Tindavík",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "apiId": "tip-form",
+  "name": "Tips",
+  "description": "A form for tips to the newsroom. Its fields are on the Forms page in Studio.",
+  "icon": "message-report",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Page heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "formKey",
+      "name": "Form",
+      "type": "string",
+      "allowPrices": false,
+      "helpText": "The key of the form on the Forms page. \"tip\" when empty.",
+      "validators": {
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "photoNote",
+      "name": "Pictures, text",
+      "type": "string",
+      "localized": true,
+      "helpText": "The form takes no files, so say where pictures go.",
+      "validators": {
+        "maxLength": 120
+      }
+    },
+    {
+      "fieldId": "photoEmail",
+      "name": "Pictures, email",
+      "type": "string",
+      "allowPrices": false,
+      "validators": {
+        "maxLength": 120
+      }
+    },
+    {
+      "fieldId": "successTitle",
+      "name": "Thank you",
+      "type": "string",
+      "localized": true,
+      "helpText": "Shown when the tip is sent. Leave empty for the theme's own words.",
+      "validators": {
+        "maxLength": 80
+      }
+    },
+    {
+      "fieldId": "privacyLink",
+      "name": "Privacy page",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    }
+  ]
+}

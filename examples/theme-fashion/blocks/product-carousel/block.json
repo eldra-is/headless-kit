@@ -1,0 +1,69 @@
+{
+  "apiId": "product-carousel",
+  "name": "Product row",
+  "description": "Products in a row that is swiped sideways: a collection, or what goes with the product on the page.",
+  "icon": "carousel-horizontal",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "source",
+      "name": "Which products",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "related: products of the same category as the one on the page, for the product page.",
+      "metadata": {
+        "options": ["collection", "related"]
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Empty: the name of the collection, or “Wear it with”.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "collection",
+      "name": "Collection",
+      "type": "reference",
+      "helpText": "With related: fills the row when the category has fewer than 6 products.",
+      "relation": {
+        "allowCollections": true
+      }
+    },
+    {
+      "fieldId": "linkLabel",
+      "name": "Link beside the heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "It leads to the whole collection. Empty: no link.",
+      "localized": true
+    },
+    {
+      "fieldId": "widePictures",
+      "name": "Wide pictures take more room",
+      "type": "bool",
+      "helpText": "A product whose first picture is wide gets a wide place, up to one in three.",
+      "default": true
+    },
+    {
+      "fieldId": "limit",
+      "name": "How many",
+      "type": "int",
+      "default": 12,
+      "validators": {
+        "min": 2,
+        "max": 24
+      }
+    }
+  ]
+}

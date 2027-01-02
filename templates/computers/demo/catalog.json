@@ -1,0 +1,1820 @@
+{
+  "formatVersion": 1,
+  "locales": ["en-US", "is-IS"],
+  "currencies": ["ISK", "EUR", "USD", "GBP", "DKK", "SEK", "NOK"],
+  "images": [
+    {
+      "key": "laptop",
+      "file": "images/laptop.webp",
+      "altText": {
+        "en-US": "A grey laptop, open",
+        "is-IS": "Grá fartölva, opin"
+      }
+    },
+    {
+      "key": "study",
+      "file": "images/study.webp",
+      "altText": {
+        "en-US": "A laptop on a wooden desk beside a pile of books",
+        "is-IS": "Fartölva á viðarborði við bókastafla"
+      }
+    },
+    {
+      "key": "laptop-small",
+      "file": "images/laptop-small.webp",
+      "altText": {
+        "en-US": "A small grey laptop, open",
+        "is-IS": "Lítil grá fartölva, opin"
+      }
+    },
+    {
+      "key": "laptop-open",
+      "file": "images/laptop-open.webp",
+      "altText": {
+        "en-US": "A thin laptop seen from the side",
+        "is-IS": "Þunn fartölva séð frá hlið"
+      }
+    },
+    {
+      "key": "phone",
+      "file": "images/phone.webp",
+      "altText": {
+        "en-US": "A white phone with a dark screen",
+        "is-IS": "Hvítur sími með dökkum skjá"
+      }
+    },
+    {
+      "key": "webcam",
+      "file": "images/webcam.webp",
+      "altText": {
+        "en-US": "A round black web camera on a stand",
+        "is-IS": "Kringlótt svört vefmyndavél á fæti"
+      }
+    },
+    {
+      "key": "keyboard",
+      "file": "images/keyboard.webp",
+      "altText": {
+        "en-US": "A small white keyboard",
+        "is-IS": "Lítið hvítt lyklaborð"
+      }
+    },
+    {
+      "key": "mouse",
+      "file": "images/mouse.webp",
+      "altText": {
+        "en-US": "A black mouse with a wire",
+        "is-IS": "Svört mús með snúru"
+      }
+    },
+    {
+      "key": "headphones-tan",
+      "file": "images/headphones-tan.webp",
+      "altText": {
+        "en-US": "Brown leather headphones with a wire",
+        "is-IS": "Brún leðurheyrnartól með snúru"
+      }
+    },
+    {
+      "key": "headphones",
+      "file": "images/headphones.webp",
+      "altText": {
+        "en-US": "White headphones with a wire",
+        "is-IS": "Hvít heyrnartól með snúru"
+      }
+    },
+    {
+      "key": "speaker-round",
+      "file": "images/speaker-round.webp",
+      "altText": {
+        "en-US": "A round light grey speaker",
+        "is-IS": "Kringlóttur ljósgrár hátalari"
+      }
+    },
+    {
+      "key": "speakers-wood",
+      "file": "images/speakers-wood.webp",
+      "altText": {
+        "en-US": "Two speakers in wooden boxes, side by side",
+        "is-IS": "Tveir hátalarar í viðarkössum, hlið við hlið"
+      }
+    },
+    {
+      "key": "network-cable",
+      "file": "images/network-cable.webp",
+      "altText": {
+        "en-US": "A green network cable in a coil",
+        "is-IS": "Græn netsnúra í hönk"
+      }
+    },
+    {
+      "key": "microphone",
+      "file": "images/microphone.webp",
+      "altText": {
+        "en-US": "A golden microphone",
+        "is-IS": "Gylltur hljóðnemi"
+      }
+    },
+    {
+      "key": "cable",
+      "file": "images/cable.webp",
+      "altText": {
+        "en-US": "A rolled up USB cable",
+        "is-IS": "Upprúlluð USB-snúra"
+      }
+    },
+    {
+      "key": "graphics",
+      "file": "images/graphics.webp",
+      "altText": {
+        "en-US": "A graphics card with two fans",
+        "is-IS": "Skjákort með tveimur viftum"
+      }
+    },
+    {
+      "key": "work",
+      "file": "images/work.webp",
+      "altText": {
+        "en-US": "Hands on the keys of a laptop on a white desk",
+        "is-IS": "Hendur á lyklaborði fartölvu á hvítu borði"
+      }
+    },
+    {
+      "key": "sound",
+      "file": "images/sound.webp",
+      "altText": {
+        "en-US": "A man with headphones looking at his phone",
+        "is-IS": "Maður með heyrnartól horfir á símann sinn"
+      }
+    }
+  ],
+  "brands": [
+    {
+      "key": "skerva",
+      "slug": "demo-skerva",
+      "name": "Skerva",
+      "description": {
+        "en-US": "Laptops with a battery for the whole day.",
+        "is-IS": "Fartölvur með rafhlöðu sem endist daginn."
+      }
+    },
+    {
+      "key": "norrin",
+      "slug": "demo-norrin",
+      "name": "Norrin",
+      "description": {
+        "en-US": "Laptops and web cameras.",
+        "is-IS": "Fartölvur og vefmyndavélar."
+      }
+    },
+    {
+      "key": "lumvik",
+      "slug": "demo-lumvik",
+      "name": "Lumvik",
+      "description": {
+        "en-US": "Phones, and nothing but phones.",
+        "is-IS": "Símar og ekkert nema símar."
+      }
+    },
+    {
+      "key": "ternik",
+      "slug": "demo-ternik",
+      "name": "Ternik",
+      "description": {
+        "en-US": "Keyboards, mice, headphones and cables.",
+        "is-IS": "Lyklaborð, mýs, heyrnartól og snúrur."
+      }
+    },
+    {
+      "key": "omur",
+      "slug": "demo-omur",
+      "name": "Ómur",
+      "description": {
+        "en-US": "Speakers and microphones.",
+        "is-IS": "Hátalarar og hljóðnemar."
+      }
+    },
+    {
+      "key": "voldar",
+      "slug": "demo-voldar",
+      "name": "Voldar",
+      "description": {
+        "en-US": "Parts for computers people build themselves.",
+        "is-IS": "Íhlutir í tölvur sem fólk setur saman sjálft."
+      }
+    }
+  ],
+  "categories": [
+    {
+      "key": "laptops",
+      "slug": "demo-laptops",
+      "title": {
+        "en-US": "Laptops",
+        "is-IS": "Fartölvur"
+      },
+      "description": {
+        "en-US": "For school, for work and for the sofa.",
+        "is-IS": "Í skólann, í vinnuna og í sófann."
+      },
+      "image": "laptop-small"
+    },
+    {
+      "key": "phones",
+      "slug": "demo-phones",
+      "title": {
+        "en-US": "Phones",
+        "is-IS": "Símar"
+      },
+      "description": {
+        "en-US": "Phones for every day.",
+        "is-IS": "Símar fyrir hvern dag."
+      },
+      "image": "phone"
+    },
+    {
+      "key": "accessories",
+      "slug": "demo-accessories",
+      "title": {
+        "en-US": "Accessories",
+        "is-IS": "Aukahlutir"
+      },
+      "description": {
+        "en-US": "Web cameras, keyboards and mice.",
+        "is-IS": "Vefmyndavélar, lyklaborð og mýs."
+      },
+      "image": "webcam"
+    },
+    {
+      "key": "sound",
+      "slug": "demo-sound",
+      "title": {
+        "en-US": "Sound",
+        "is-IS": "Hljóð"
+      },
+      "description": {
+        "en-US": "Speakers, headphones and microphones.",
+        "is-IS": "Hátalarar, heyrnartól og hljóðnemar."
+      },
+      "image": "headphones-tan"
+    },
+    {
+      "key": "parts",
+      "slug": "demo-parts",
+      "title": {
+        "en-US": "Parts",
+        "is-IS": "Íhlutir"
+      },
+      "description": {
+        "en-US": "What goes inside the computer.",
+        "is-IS": "Það sem fer inn í tölvuna."
+      },
+      "image": "graphics"
+    },
+    {
+      "key": "cables",
+      "slug": "demo-cables",
+      "title": {
+        "en-US": "Cables",
+        "is-IS": "Snúrur"
+      },
+      "description": {
+        "en-US": "For charging and for files.",
+        "is-IS": "Til að hlaða og flytja gögn."
+      },
+      "image": "cable"
+    },
+    {
+      "key": "for-school",
+      "slug": "demo-for-school",
+      "title": {
+        "en-US": "For school",
+        "is-IS": "Í skólann"
+      },
+      "description": {
+        "en-US": "Light laptops with a long battery life.",
+        "is-IS": "Léttar fartölvur sem endast lengi."
+      },
+      "image": "laptop-open"
+    },
+    {
+      "key": "for-work",
+      "slug": "demo-for-work",
+      "title": {
+        "en-US": "For work",
+        "is-IS": "Í vinnuna"
+      },
+      "description": {
+        "en-US": "Large screens and plenty of memory.",
+        "is-IS": "Stórir skjáir og nóg minni."
+      },
+      "image": "laptop"
+    },
+    {
+      "key": "web-cameras",
+      "slug": "demo-web-cameras",
+      "title": {
+        "en-US": "Web cameras",
+        "is-IS": "Vefmyndavélar"
+      },
+      "description": {
+        "en-US": "For streaming, for meetings and for calls home.",
+        "is-IS": "Fyrir streymi, fundi og símtöl heim."
+      },
+      "image": "webcam"
+    },
+    {
+      "key": "keyboards-and-mice",
+      "slug": "demo-keyboards-and-mice",
+      "title": {
+        "en-US": "Keyboards and mice",
+        "is-IS": "Lyklaborð og mýs"
+      },
+      "description": {
+        "en-US": "For the desk at home and at work.",
+        "is-IS": "Á borðið heima og í vinnunni."
+      },
+      "image": "keyboard"
+    },
+    {
+      "key": "speakers",
+      "slug": "demo-speakers",
+      "title": {
+        "en-US": "Speakers",
+        "is-IS": "Hátalarar"
+      },
+      "description": {
+        "en-US": "For the kitchen, the living room and the summer house.",
+        "is-IS": "Í eldhúsið, stofuna og bústaðinn."
+      },
+      "image": "speaker-round"
+    },
+    {
+      "key": "headphones",
+      "slug": "demo-headphones",
+      "title": {
+        "en-US": "Headphones",
+        "is-IS": "Heyrnartól"
+      },
+      "description": {
+        "en-US": "Headphones that sit well.",
+        "is-IS": "Heyrnartól sem sitja vel."
+      },
+      "image": "headphones"
+    },
+    {
+      "key": "microphones",
+      "slug": "demo-microphones",
+      "title": {
+        "en-US": "Microphones",
+        "is-IS": "Hljóðnemar"
+      },
+      "description": {
+        "en-US": "For songs, podcasts and meetings.",
+        "is-IS": "Fyrir söng, hlaðvörp og fundi."
+      },
+      "image": "microphone"
+    },
+    {
+      "key": "graphics-cards",
+      "slug": "demo-graphics-cards",
+      "title": {
+        "en-US": "Graphics cards",
+        "is-IS": "Skjákort"
+      },
+      "description": {
+        "en-US": "For games and for films.",
+        "is-IS": "Í leiki og í kvikmyndir."
+      },
+      "image": "graphics"
+    },
+    {
+      "key": "usb",
+      "slug": "demo-usb",
+      "title": {
+        "en-US": "USB",
+        "is-IS": "USB"
+      },
+      "description": {
+        "en-US": "Cables with the right ends.",
+        "is-IS": "Snúrur með réttum endum."
+      },
+      "image": "cable"
+    },
+    {
+      "key": "network",
+      "slug": "demo-network",
+      "title": {
+        "en-US": "Network",
+        "is-IS": "Netsnúrur"
+      },
+      "description": {
+        "en-US": "Cables for the home network.",
+        "is-IS": "Snúrur fyrir heimanetið."
+      },
+      "image": "network-cable"
+    }
+  ],
+  "products": [
+    {
+      "key": "skerva-blaer-15",
+      "slug": "demo-skerva-blaer-15",
+      "title": {
+        "en-US": "Skerva Blær 15 G3 laptop",
+        "is-IS": "Skerva Blær 15 G3 fartölva"
+      },
+      "description": {
+        "en-US": "A large, bright screen and a battery that lasts the working day.",
+        "is-IS": "Stór og bjartur skjár og rafhlaða sem endist vinnudaginn."
+      },
+      "brand": "skerva",
+      "categories": ["laptops", "for-work"],
+      "weightGrams": 1800,
+      "images": ["laptop", "study"],
+      "options": [
+        {
+          "key": "screen",
+          "kind": "none",
+          "name": {
+            "en-US": "Screen",
+            "is-IS": "Skjár"
+          },
+          "values": [
+            {
+              "key": "15-4",
+              "name": {
+                "en-US": "15.4\"",
+                "is-IS": "15,4\""
+              }
+            }
+          ]
+        },
+        {
+          "key": "memory",
+          "kind": "none",
+          "name": {
+            "en-US": "Memory",
+            "is-IS": "Minni"
+          },
+          "values": [
+            {
+              "key": "16-gb",
+              "name": {
+                "en-US": "16 GB",
+                "is-IS": "16 GB"
+              }
+            },
+            {
+              "key": "32-gb",
+              "name": {
+                "en-US": "32 GB",
+                "is-IS": "32 GB"
+              }
+            }
+          ]
+        },
+        {
+          "key": "storage",
+          "kind": "none",
+          "name": {
+            "en-US": "Storage",
+            "is-IS": "Geymsla"
+          },
+          "values": [
+            {
+              "key": "512-gb",
+              "name": {
+                "en-US": "512 GB",
+                "is-IS": "512 GB"
+              }
+            },
+            {
+              "key": "1-tb",
+              "name": {
+                "en-US": "1 TB",
+                "is-IS": "1 TB"
+              }
+            },
+            {
+              "key": "2-tb",
+              "name": {
+                "en-US": "2 TB",
+                "is-IS": "2 TB"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-16-GB-512-GB",
+          "options": {
+            "screen": "15-4",
+            "memory": "16-gb",
+            "storage": "512-gb"
+          },
+          "prices": {
+            "ISK": 219990,
+            "EUR": 151900,
+            "USD": 175900,
+            "GBP": 128900,
+            "DKK": 1133900,
+            "SEK": 1666900,
+            "NOK": 1773900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-16-GB-1-TB",
+          "options": {
+            "screen": "15-4",
+            "memory": "16-gb",
+            "storage": "1-tb"
+          },
+          "prices": {
+            "ISK": 239990,
+            "EUR": 165900,
+            "USD": 191900,
+            "GBP": 140900,
+            "DKK": 1236900,
+            "SEK": 1817900,
+            "NOK": 1934900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-16-GB-2-TB",
+          "options": {
+            "screen": "15-4",
+            "memory": "16-gb",
+            "storage": "2-tb"
+          },
+          "prices": {
+            "ISK": 269990,
+            "EUR": 185900,
+            "USD": 215900,
+            "GBP": 158900,
+            "DKK": 1391900,
+            "SEK": 2044900,
+            "NOK": 2176900
+          },
+          "stock": 0
+        },
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-32-GB-512-GB",
+          "options": {
+            "screen": "15-4",
+            "memory": "32-gb",
+            "storage": "512-gb"
+          },
+          "prices": {
+            "ISK": 249990,
+            "EUR": 171900,
+            "USD": 199900,
+            "GBP": 146900,
+            "DKK": 1288900,
+            "SEK": 1893900,
+            "NOK": 2015900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-32-GB-1-TB",
+          "options": {
+            "screen": "15-4",
+            "memory": "32-gb",
+            "storage": "1-tb"
+          },
+          "prices": {
+            "ISK": 269990,
+            "EUR": 185900,
+            "USD": 215900,
+            "GBP": 158900,
+            "DKK": 1391900,
+            "SEK": 2044900,
+            "NOK": 2176900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-SKERVA-BLAER-15-32-GB-2-TB",
+          "options": {
+            "screen": "15-4",
+            "memory": "32-gb",
+            "storage": "2-tb"
+          },
+          "prices": {
+            "ISK": 299990,
+            "EUR": 206900,
+            "USD": 239900,
+            "GBP": 175900,
+            "DKK": 1545900,
+            "SEK": 2272900,
+            "NOK": 2418900
+          },
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "key": "skerva-blaer-13",
+      "slug": "demo-skerva-blaer-13",
+      "title": {
+        "en-US": "Skerva Blær 13 G2 laptop",
+        "is-IS": "Skerva Blær 13 G2 fartölva"
+      },
+      "description": {
+        "en-US": "Light enough to carry everywhere, with a full-size keyboard.",
+        "is-IS": "Nógu létt til að hafa alltaf með sér og lyklaborðið í fullri stærð."
+      },
+      "brand": "skerva",
+      "categories": ["laptops", "for-school"],
+      "weightGrams": 1400,
+      "images": ["laptop-small"],
+      "options": [
+        {
+          "key": "screen",
+          "kind": "none",
+          "name": {
+            "en-US": "Screen",
+            "is-IS": "Skjár"
+          },
+          "values": [
+            {
+              "key": "13-3",
+              "name": {
+                "en-US": "13.3\"",
+                "is-IS": "13,3\""
+              }
+            }
+          ]
+        },
+        {
+          "key": "memory",
+          "kind": "none",
+          "name": {
+            "en-US": "Memory",
+            "is-IS": "Minni"
+          },
+          "values": [
+            {
+              "key": "16-gb",
+              "name": {
+                "en-US": "16 GB",
+                "is-IS": "16 GB"
+              }
+            }
+          ]
+        },
+        {
+          "key": "storage",
+          "kind": "none",
+          "name": {
+            "en-US": "Storage",
+            "is-IS": "Geymsla"
+          },
+          "values": [
+            {
+              "key": "256-gb",
+              "name": {
+                "en-US": "256 GB",
+                "is-IS": "256 GB"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SKERVA-BLAER-13",
+          "options": {
+            "screen": "13-3",
+            "memory": "16-gb",
+            "storage": "256-gb"
+          },
+          "prices": {
+            "ISK": 159990,
+            "EUR": 109900,
+            "USD": 127900,
+            "GBP": 93900,
+            "DKK": 824900,
+            "SEK": 1211900,
+            "NOK": 1289900
+          },
+          "compareAtPrices": {
+            "ISK": 189990,
+            "EUR": 130900,
+            "USD": 151900,
+            "GBP": 111900,
+            "DKK": 978900,
+            "SEK": 1438900,
+            "NOK": 1531900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "norrin-vari-14",
+      "slug": "demo-norrin-vari-14",
+      "title": {
+        "en-US": "Norrin Vari 14 laptop",
+        "is-IS": "Norrin Vari 14 fartölva"
+      },
+      "description": {
+        "en-US": "A thin laptop for school and for the office.",
+        "is-IS": "Þunn fartölva í skólann og á skrifstofuna."
+      },
+      "brand": "norrin",
+      "categories": ["laptops", "for-school", "for-work"],
+      "weightGrams": 1300,
+      "images": ["laptop-open"],
+      "options": [
+        {
+          "key": "screen",
+          "kind": "none",
+          "name": {
+            "en-US": "Screen",
+            "is-IS": "Skjár"
+          },
+          "values": [
+            {
+              "key": "14",
+              "name": {
+                "en-US": "14\"",
+                "is-IS": "14\""
+              }
+            }
+          ]
+        },
+        {
+          "key": "memory",
+          "kind": "none",
+          "name": {
+            "en-US": "Memory",
+            "is-IS": "Minni"
+          },
+          "values": [
+            {
+              "key": "16-gb",
+              "name": {
+                "en-US": "16 GB",
+                "is-IS": "16 GB"
+              }
+            }
+          ]
+        },
+        {
+          "key": "storage",
+          "kind": "none",
+          "name": {
+            "en-US": "Storage",
+            "is-IS": "Geymsla"
+          },
+          "values": [
+            {
+              "key": "512-gb",
+              "name": {
+                "en-US": "512 GB",
+                "is-IS": "512 GB"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-NORRIN-VARI-14",
+          "options": {
+            "screen": "14",
+            "memory": "16-gb",
+            "storage": "512-gb"
+          },
+          "prices": {
+            "ISK": 189990,
+            "EUR": 130900,
+            "USD": 151900,
+            "GBP": 111900,
+            "DKK": 978900,
+            "SEK": 1438900,
+            "NOK": 1531900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "lumvik-geisli-6",
+      "slug": "demo-lumvik-geisli-6",
+      "title": {
+        "en-US": "Lumvik Geisli 6 phone",
+        "is-IS": "Lumvik Geisli 6 sími"
+      },
+      "description": {
+        "en-US": "A phone with a good camera, and a battery that lasts until tomorrow.",
+        "is-IS": "Sími með góðri myndavél og rafhlöðu sem endist fram á næsta dag."
+      },
+      "brand": "lumvik",
+      "categories": ["phones"],
+      "weightGrams": 172,
+      "images": ["phone"],
+      "options": [
+        {
+          "key": "screen",
+          "kind": "none",
+          "name": {
+            "en-US": "Screen",
+            "is-IS": "Skjár"
+          },
+          "values": [
+            {
+              "key": "6-1",
+              "name": {
+                "en-US": "6.1\"",
+                "is-IS": "6,1\""
+              }
+            }
+          ]
+        },
+        {
+          "key": "storage",
+          "kind": "none",
+          "name": {
+            "en-US": "Storage",
+            "is-IS": "Geymsla"
+          },
+          "values": [
+            {
+              "key": "128-gb",
+              "name": {
+                "en-US": "128 GB",
+                "is-IS": "128 GB"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvítur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-LUMVIK-GEISLI-6",
+          "options": {
+            "screen": "6-1",
+            "storage": "128-gb",
+            "colour": "white"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "norrin-v4",
+      "slug": "demo-norrin-v4",
+      "title": {
+        "en-US": "Norrin V4 web camera",
+        "is-IS": "Norrin V4 vefmyndavél"
+      },
+      "description": {
+        "en-US": "A clear picture, also when the room is dark.",
+        "is-IS": "Skýr mynd, líka þegar dimmt er í herberginu."
+      },
+      "brand": "norrin",
+      "categories": ["accessories", "web-cameras"],
+      "weightGrams": 220,
+      "images": ["webcam"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svört"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-NORRIN-V4",
+          "options": {
+            "connection": "wired",
+            "colour": "black"
+          },
+          "prices": {
+            "ISK": 9990,
+            "EUR": 6890,
+            "USD": 7990,
+            "GBP": 5890,
+            "DKK": 50900,
+            "SEK": 75900,
+            "NOK": 80900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-kt80",
+      "slug": "demo-ternik-kt80",
+      "title": {
+        "en-US": "Ternik KT80 keyboard",
+        "is-IS": "Ternik KT80 lyklaborð"
+      },
+      "description": {
+        "en-US": "Low keys that make little noise. Connects to three devices at once.",
+        "is-IS": "Lágir takkar sem lítið heyrist í. Tengist þremur tækjum í einu."
+      },
+      "brand": "ternik",
+      "categories": ["accessories", "keyboards-and-mice"],
+      "weightGrams": 480,
+      "images": ["keyboard"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wireless",
+              "name": {
+                "en-US": "Wireless",
+                "is-IS": "Þráðlaus"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvítur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-KT80",
+          "options": {
+            "connection": "wireless",
+            "colour": "white"
+          },
+          "prices": {
+            "ISK": 12990,
+            "EUR": 8990,
+            "USD": 9900,
+            "GBP": 7590,
+            "DKK": 66900,
+            "SEK": 97900,
+            "NOK": 104900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-mt5",
+      "slug": "demo-ternik-mt5",
+      "title": {
+        "en-US": "Ternik MT5 mouse",
+        "is-IS": "Ternik MT5 mús"
+      },
+      "description": {
+        "en-US": "A mouse with five buttons and a wheel that grips.",
+        "is-IS": "Mús með fimm tökkum og hjóli sem gefur gott grip."
+      },
+      "brand": "ternik",
+      "categories": ["accessories", "keyboards-and-mice"],
+      "weightGrams": 95,
+      "images": ["mouse"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svartur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-MT5",
+          "options": {
+            "connection": "wired",
+            "colour": "black"
+          },
+          "prices": {
+            "ISK": 6990,
+            "EUR": 4790,
+            "USD": 5590,
+            "GBP": 4090,
+            "DKK": 35900,
+            "SEK": 52900,
+            "NOK": 55900
+          },
+          "compareAtPrices": {
+            "ISK": 8990,
+            "EUR": 6190,
+            "USD": 7190,
+            "GBP": 5290,
+            "DKK": 45900,
+            "SEK": 67900,
+            "NOK": 71900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-ht70",
+      "slug": "demo-ternik-ht70",
+      "title": {
+        "en-US": "Ternik HT70 headphones",
+        "is-IS": "Ternik HT70 heyrnartól"
+      },
+      "description": {
+        "en-US": "Leather on metal, and a sound that is clear all the way down.",
+        "is-IS": "Leður á málmi og hljómur sem er tær alveg niður í bassann."
+      },
+      "brand": "ternik",
+      "categories": ["sound", "headphones"],
+      "weightGrams": 210,
+      "images": ["headphones-tan"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brúnn"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-HT70",
+          "options": {
+            "connection": "wired",
+            "colour": "brown"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-ht20",
+      "slug": "demo-ternik-ht20",
+      "title": {
+        "en-US": "Ternik HT20 headphones",
+        "is-IS": "Ternik HT20 heyrnartól"
+      },
+      "description": {
+        "en-US": "Light headphones that fold up and go in the bag.",
+        "is-IS": "Létt heyrnartól sem leggjast saman og fara í töskuna."
+      },
+      "brand": "ternik",
+      "categories": ["sound", "headphones"],
+      "weightGrams": 160,
+      "images": ["headphones"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvítur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-HT20",
+          "options": {
+            "connection": "wired",
+            "colour": "white"
+          },
+          "prices": {
+            "ISK": 14990,
+            "EUR": 9900,
+            "USD": 11900,
+            "GBP": 8790,
+            "DKK": 76900,
+            "SEK": 113900,
+            "NOK": 120900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "omur-s1",
+      "slug": "demo-omur-s1",
+      "title": {
+        "en-US": "Ómur S1 speaker",
+        "is-IS": "Ómur S1 hátalari"
+      },
+      "description": {
+        "en-US": "A small speaker that fills the kitchen.",
+        "is-IS": "Lítill hátalari sem fyllir eldhúsið."
+      },
+      "brand": "omur",
+      "categories": ["sound", "speakers"],
+      "weightGrams": 310,
+      "images": ["speaker-round"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "bluetooth",
+              "name": {
+                "en-US": "Bluetooth",
+                "is-IS": "Bluetooth"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "light-grey",
+              "name": {
+                "en-US": "Light grey",
+                "is-IS": "Ljósgrár"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-OMUR-S1",
+          "options": {
+            "connection": "bluetooth",
+            "colour": "light-grey"
+          },
+          "prices": {
+            "ISK": 8990,
+            "EUR": 6190,
+            "USD": 7190,
+            "GBP": 5290,
+            "DKK": 45900,
+            "SEK": 67900,
+            "NOK": 71900
+          },
+          "compareAtPrices": {
+            "ISK": 11990,
+            "EUR": 8290,
+            "USD": 9590,
+            "GBP": 7090,
+            "DKK": 61900,
+            "SEK": 90900,
+            "NOK": 96900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "omur-s3",
+      "slug": "demo-omur-s3",
+      "title": {
+        "en-US": "Ómur S3 speakers",
+        "is-IS": "Ómur S3 hátalarar"
+      },
+      "description": {
+        "en-US": "Two speakers in wooden boxes, for the shelf or the desk.",
+        "is-IS": "Tveir hátalarar í viðarkössum, á hilluna eða skrifborðið."
+      },
+      "brand": "omur",
+      "categories": ["sound", "speakers"],
+      "weightGrams": 4200,
+      "images": ["speakers-wood"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "oak",
+              "name": {
+                "en-US": "Oak",
+                "is-IS": "Eik"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-OMUR-S3",
+          "options": {
+            "connection": "wired",
+            "colour": "oak"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "omur-v9",
+      "slug": "demo-omur-v9",
+      "title": {
+        "en-US": "Ómur V9 microphone",
+        "is-IS": "Ómur V9 hljóðnemi"
+      },
+      "description": {
+        "en-US": "For the song, the podcast and the meeting.",
+        "is-IS": "Fyrir sönginn, hlaðvarpið og fundinn."
+      },
+      "brand": "omur",
+      "categories": ["sound", "microphones"],
+      "weightGrams": 290,
+      "images": ["microphone"],
+      "options": [
+        {
+          "key": "connection",
+          "kind": "none",
+          "name": {
+            "en-US": "Connection",
+            "is-IS": "Tenging"
+          },
+          "values": [
+            {
+              "key": "wired",
+              "name": {
+                "en-US": "Wired",
+                "is-IS": "Með snúru"
+              }
+            }
+          ]
+        },
+        {
+          "key": "colour",
+          "kind": "none",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "gold",
+              "name": {
+                "en-US": "Gold",
+                "is-IS": "Gylltur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-OMUR-V9",
+          "options": {
+            "connection": "wired",
+            "colour": "gold"
+          },
+          "prices": {
+            "ISK": 17990,
+            "EUR": 11900,
+            "USD": 13900,
+            "GBP": 10900,
+            "DKK": 92900,
+            "SEK": 135900,
+            "NOK": 144900
+          },
+          "compareAtPrices": {
+            "ISK": 23990,
+            "EUR": 16900,
+            "USD": 18900,
+            "GBP": 13900,
+            "DKK": 123900,
+            "SEK": 181900,
+            "NOK": 192900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-c10",
+      "slug": "demo-ternik-c10",
+      "title": {
+        "en-US": "Ternik C10 USB cable",
+        "is-IS": "Ternik C10 USB-snúra"
+      },
+      "description": {
+        "en-US": "A cable for charging and for files.",
+        "is-IS": "Snúra til að hlaða og flytja gögn."
+      },
+      "brand": "ternik",
+      "categories": ["cables", "usb"],
+      "weightGrams": 30,
+      "images": ["cable"],
+      "options": [
+        {
+          "key": "ends",
+          "kind": "none",
+          "name": {
+            "en-US": "Ends",
+            "is-IS": "Endar"
+          },
+          "values": [
+            {
+              "key": "usb-c-usb-a",
+              "name": {
+                "en-US": "USB-C to USB-A",
+                "is-IS": "USB-C í USB-A"
+              }
+            }
+          ]
+        },
+        {
+          "key": "length",
+          "kind": "none",
+          "name": {
+            "en-US": "Length",
+            "is-IS": "Lengd"
+          },
+          "values": [
+            {
+              "key": "1-m",
+              "name": {
+                "en-US": "1 m",
+                "is-IS": "1 m"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-C10",
+          "options": {
+            "ends": "usb-c-usb-a",
+            "length": "1-m"
+          },
+          "prices": {
+            "ISK": 2990,
+            "EUR": 2090,
+            "USD": 2390,
+            "GBP": 1790,
+            "DKK": 14900,
+            "SEK": 22900,
+            "NOK": 23900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ternik-n5",
+      "slug": "demo-ternik-n5",
+      "title": {
+        "en-US": "Ternik N5 network cable",
+        "is-IS": "Ternik N5 netsnúra"
+      },
+      "description": {
+        "en-US": "For a connection that holds when the whole home is online.",
+        "is-IS": "Fyrir samband sem heldur þegar allt heimilið er á netinu."
+      },
+      "brand": "ternik",
+      "categories": ["cables", "network"],
+      "weightGrams": 180,
+      "images": ["network-cable"],
+      "options": [
+        {
+          "key": "ends",
+          "kind": "none",
+          "name": {
+            "en-US": "Ends",
+            "is-IS": "Endar"
+          },
+          "values": [
+            {
+              "key": "rj45",
+              "name": {
+                "en-US": "RJ45",
+                "is-IS": "RJ45"
+              }
+            }
+          ]
+        },
+        {
+          "key": "length",
+          "kind": "none",
+          "name": {
+            "en-US": "Length",
+            "is-IS": "Lengd"
+          },
+          "values": [
+            {
+              "key": "5-m",
+              "name": {
+                "en-US": "5 m",
+                "is-IS": "5 m"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TERNIK-N5",
+          "options": {
+            "ends": "rj45",
+            "length": "5-m"
+          },
+          "prices": {
+            "ISK": 3490,
+            "EUR": 2390,
+            "USD": 2790,
+            "GBP": 1990,
+            "DKK": 17900,
+            "SEK": 25900,
+            "NOK": 27900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "voldar-g12",
+      "slug": "demo-voldar-g12",
+      "title": {
+        "en-US": "Voldar G12 graphics card",
+        "is-IS": "Voldar G12 skjákort"
+      },
+      "description": {
+        "en-US": "Two fans that stay quiet, and room for the newest games.",
+        "is-IS": "Tvær hljóðlátar viftur og nóg afl í nýjustu leikina."
+      },
+      "brand": "voldar",
+      "categories": ["parts", "graphics-cards"],
+      "weightGrams": 980,
+      "images": ["graphics"],
+      "options": [
+        {
+          "key": "memory",
+          "kind": "none",
+          "name": {
+            "en-US": "Memory",
+            "is-IS": "Minni"
+          },
+          "values": [
+            {
+              "key": "12-gb",
+              "name": {
+                "en-US": "12 GB",
+                "is-IS": "12 GB"
+              }
+            }
+          ]
+        },
+        {
+          "key": "cooling",
+          "kind": "none",
+          "name": {
+            "en-US": "Cooling",
+            "is-IS": "Kæling"
+          },
+          "values": [
+            {
+              "key": "two-fans",
+              "name": {
+                "en-US": "Two fans",
+                "is-IS": "Tvær viftur"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-VOLDAR-G12",
+          "options": {
+            "memory": "12-gb",
+            "cooling": "two-fans"
+          },
+          "prices": {
+            "ISK": 79990,
+            "EUR": 54900,
+            "USD": 63900,
+            "GBP": 46900,
+            "DKK": 411900,
+            "SEK": 605900,
+            "NOK": 644900
+          },
+          "compareAtPrices": {
+            "ISK": 99990,
+            "EUR": 68900,
+            "USD": 79900,
+            "GBP": 58900,
+            "DKK": 514900,
+            "SEK": 757900,
+            "NOK": 805900
+          },
+          "stock": 12
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "key": "new-in",
+      "slug": "demo-new-in",
+      "title": {
+        "en-US": "New products",
+        "is-IS": "Nýjar vörur"
+      },
+      "description": {
+        "en-US": "The newest in the shop.",
+        "is-IS": "Það nýjasta í búðinni."
+      },
+      "image": "laptop",
+      "products": [
+        "skerva-blaer-15",
+        "ternik-ht70",
+        "omur-s3",
+        "lumvik-geisli-6",
+        "norrin-v4",
+        "norrin-vari-14",
+        "ternik-c10"
+      ]
+    },
+    {
+      "key": "offers",
+      "slug": "demo-offers",
+      "title": {
+        "en-US": "Offers",
+        "is-IS": "Tilboð"
+      },
+      "description": {
+        "en-US": "Good things at a lower price.",
+        "is-IS": "Góðar vörur á lægra verði."
+      },
+      "image": "graphics",
+      "products": ["voldar-g12", "skerva-blaer-13", "omur-v9", "ternik-mt5", "omur-s1"]
+    },
+    {
+      "key": "all-sound",
+      "slug": "demo-all-sound",
+      "title": {
+        "en-US": "Everything for sound",
+        "is-IS": "Allt fyrir hljóðið"
+      },
+      "description": {
+        "en-US": "Speakers, headphones and a microphone.",
+        "is-IS": "Hátalarar, heyrnartól og hljóðnemi."
+      },
+      "image": "speakers-wood",
+      "products": ["ternik-ht20", "omur-v9", "ternik-ht70", "omur-s1", "omur-s3"]
+    },
+    {
+      "key": "goes-well-with",
+      "slug": "demo-goes-well-with",
+      "title": {
+        "en-US": "Goes well with",
+        "is-IS": "Gott með"
+      },
+      "description": {
+        "en-US": "Small things that belong on the same desk.",
+        "is-IS": "Smáhlutir sem eiga heima á sama borði."
+      },
+      "image": "mouse",
+      "products": ["ternik-mt5", "ternik-kt80", "ternik-ht20", "ternik-n5", "omur-v9", "norrin-v4"]
+    },
+    {
+      "key": "home-office",
+      "slug": "demo-home-office",
+      "title": {
+        "en-US": "The home office",
+        "is-IS": "Heimaskrifstofan"
+      },
+      "description": {
+        "en-US": "Everything for a good desk at home.",
+        "is-IS": "Allt fyrir gott skrifborð heima."
+      },
+      "image": "study",
+      "products": ["norrin-vari-14", "ternik-kt80", "ternik-mt5", "ternik-n5", "ternik-c10"]
+    },
+    {
+      "key": "laptops-for-school",
+      "slug": "demo-laptops-for-school",
+      "title": {
+        "en-US": "Laptops for school",
+        "is-IS": "Fartölvur í skólann"
+      },
+      "description": {
+        "en-US": "Light ones that last until the last lesson.",
+        "is-IS": "Léttar vélar sem endast fram í síðasta tíma."
+      },
+      "image": "work",
+      "products": ["skerva-blaer-13", "norrin-vari-14", "ternik-ht20", "ternik-mt5"]
+    },
+    {
+      "key": "better-sound",
+      "slug": "demo-better-sound",
+      "title": {
+        "en-US": "Better sound",
+        "is-IS": "Betri hljómur"
+      },
+      "description": {
+        "en-US": "For those who listen closely.",
+        "is-IS": "Fyrir þá sem hlusta vel."
+      },
+      "image": "sound",
+      "products": ["ternik-ht70", "omur-s3", "omur-s1", "omur-v9", "ternik-ht20"]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "heading": "The whole outfit",
+  "image": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/the-look.webp",
+    "altText": "A diamond sweater, light shorts and high boots by a mountain lake",
+    "framing": {
+      "x": 0.45,
+      "y": 0.5,
+      "zoom": 1
+    }
+  },
+  "items": [
+    {
+      "product": {
+        "_type": "product",
+        "slug": "tigull-sweater"
+      },
+      "x": 42,
+      "y": 24
+    },
+    {
+      "product": {
+        "_type": "product",
+        "slug": "sandur-shorts"
+      },
+      "x": 42,
+      "y": 50
+    },
+    {
+      "product": {
+        "_type": "product",
+        "slug": "ryd-leather-boots"
+      },
+      "x": 38,
+      "y": 86
+    }
+  ]
+}

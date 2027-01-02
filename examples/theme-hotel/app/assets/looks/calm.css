@@ -1,0 +1,71 @@
+/* Calm: the photos speak and the words are quiet. One small scale for every heading of the theme, and the
+   opening's words in the middle, under the photo. */
+html[data-eldra-look='calm'] {
+  --eldra-text-display-size: 3rem;
+  --eldra-text-display-line: 1.1;
+  --eldra-text-display-tracking: 0;
+  --eldra-text-h1-size: 2.75rem;
+  --eldra-text-h1-line: 1.1;
+  --eldra-text-h1-tracking: 0;
+  --eldra-text-h2-size: 2rem;
+  --eldra-text-h2-line: 1.15;
+  --eldra-text-h2-tracking: 0;
+  --eldra-text-h3-size: 1.5rem;
+  --eldra-text-h3-line: 1.2;
+  --eldra-text-body-lg-size: 1.1875rem;
+  --eldra-text-body-lg-line: 1.5;
+  --part-large: 6.5rem;
+  @media (width < 43.8125rem) {
+    --eldra-text-display-size: 2.125rem;
+    --eldra-text-h1-size: 2.125rem;
+    --eldra-text-h2-size: 1.75rem;
+    --eldra-text-h3-size: 1.375rem;
+    --eldra-text-body-lg-size: 1.0625rem;
+  }
+}
+html[data-eldra-look='calm'] .ask-heading {
+  --size: 1.875rem;
+  @container (width >= 43.8125rem) {
+    --size: 2.25rem;
+  }
+}
+html[data-eldra-look='calm'] .text-panel {
+  font-size: 1.5rem;
+  @container (width >= 43.8125rem) {
+    font-size: 1.75rem;
+  }
+}
+html[data-eldra-look='calm'] .rooms .room-name {
+  --size: 1.375rem;
+}
+html[data-eldra-look='calm'] .opening-words {
+  display: block;
+  padding-top: 2rem;
+  text-align: center;
+  & p {
+    max-width: 28rem;
+    margin: 1rem auto 0;
+    color: var(--color-muted);
+  }
+  & .button-fits {
+    margin-top: 2rem;
+  }
+  @container (width >= 43.8125rem) {
+    padding-top: 2.5rem;
+  }
+}
+/* The photo is as wide as the window and goes up behind the header. */
+html[data-eldra-look='calm'] .opening-photo {
+  height: 50svh;
+}
+html[data-eldra-look='calm'] .opening-low > .opening-photo {
+  height: 40svh;
+}
+@container (width >= 43.8125rem) {
+  html[data-eldra-look='calm'] .opening[data-hotel-opening='picture'] > .opening-photo {
+    height: 75svh;
+  }
+  html[data-eldra-look='calm'] .opening.opening-low > .opening-photo {
+    height: 50svh;
+  }
+}

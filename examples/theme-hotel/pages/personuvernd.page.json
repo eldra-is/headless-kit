@@ -1,0 +1,172 @@
+{
+  "page": {
+    "slug": "personuvernd"
+  },
+  "title": "Persónuvernd",
+  "publishedAt": "2026-12-01T10:08:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "personuvernd-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "page-intro",
+      "id": "personuvernd-page-intro",
+      "data": {
+        "heading": "Privacy",
+        "text": "What we keep about you and why."
+      }
+    },
+    {
+      "apiId": "rich-text",
+      "id": "personuvernd-rich-text",
+      "data": {
+        "heading": "What you tell us",
+        "alignment": "left",
+        "container": "narrow",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What we keep"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "When you send us an enquiry we keep your name, your email address, the dates and what you write, so that we can answer you."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "How long"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We delete an enquiry when it is no longer needed. A booking is kept as long as the law on accounts requires."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Who sees it"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Only the people who work at the hotel. We do not sell your details or use them for anything else."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Your rights"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "You can ask to see what we have about you, have it corrected or have it deleted. Write to us or call us."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "personuvernd-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

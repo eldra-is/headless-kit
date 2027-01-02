@@ -1,0 +1,146 @@
+{
+  "page": {
+    "slug": "hafa-samband"
+  },
+  "title": "Hafa samband",
+  "publishedAt": "2026-12-01T10:07:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "hafa-samband-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "opening",
+      "id": "hafa-samband-opening",
+      "data": {
+        "size": "low",
+        "heading": "Contact",
+        "text": "Nónfelli, 785 Öræfi. Reception is open 8:00 - 22:00.",
+        "picture": {
+          "assetId": "demo-road",
+          "url": "/images/road.webp",
+          "altText": "A road towards the mountains in the evening sun"
+        }
+      }
+    },
+    {
+      "apiId": "find-us",
+      "id": "hafa-samband-find-us",
+      "data": {
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "heading": "How to find us",
+        "mapLabel": "Open map",
+        "mapHref": "https://www.openstreetmap.org/",
+        "routes": [
+          {
+            "name": "From Reykjavík",
+            "time": "4 h 15 min",
+            "text": "Drive east on the ring road. The turn-off is marked Nónfell."
+          },
+          {
+            "name": "From Hornafjörður airport",
+            "time": "1 h 20 min",
+            "text": "Drive west on the ring road. You can rent a car at the airport."
+          },
+          {
+            "name": "By bus",
+            "time": "Stops at the turn-off",
+            "text": "Call ahead and we will pick you up by the road."
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "stay-facts",
+      "id": "hafa-samband-stay-facts",
+      "data": {
+        "source": "own",
+        "items": [
+          {
+            "label": "Check-in",
+            "value": "15:00 - 22:00"
+          },
+          {
+            "label": "Check-out",
+            "value": "by 11:00"
+          },
+          {
+            "label": "Breakfast, included",
+            "value": "7:30 - 10:00"
+          },
+          {
+            "label": "Hot tub",
+            "value": "7:00 - 23:00"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "hafa-samband-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "hafa-samband-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

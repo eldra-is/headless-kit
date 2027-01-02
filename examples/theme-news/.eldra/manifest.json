@@ -1,0 +1,2791 @@
+{
+  "manifestVersion": 2,
+  "theme": {
+    "id": "news",
+    "name": "news-theme",
+    "version": "0.1.0",
+    "framework": "nuxt",
+    "sdk": {
+      "core": "0.0.0",
+      "vitePlugin": "0.0.0"
+    }
+  },
+  "blocks": [
+    {
+      "apiId": "about",
+      "name": "About",
+      "description": "A heading, and a short text beside it.",
+      "icon": "info-circle",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "rich-text",
+          "localized": true,
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "toolbar": [
+              "bold",
+              "italic",
+              "link",
+              "undo",
+              "redo"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "About us",
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Say who you are, what you write about and how you put a mistake right."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "previewImage": ".eldra/previews/about.png"
+    },
+    {
+      "apiId": "article",
+      "name": "Article",
+      "description": "One story, opinion or interview. The section decides how it looks; the lists and the front page find it by themselves.",
+      "icon": "article",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "headline",
+          "name": "Headline",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Leave empty to use the page's title. Fill it in only when the headline should differ from the title.",
+          "validators": {
+            "maxLength": 110
+          }
+        },
+        {
+          "fieldId": "standfirst",
+          "name": "Standfirst",
+          "type": "text",
+          "localized": true,
+          "helpText": "One sentence. Shown under the headline and on the front page.",
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "section",
+          "name": "Section",
+          "type": "select",
+          "helpText": "Decides which page lists the story and how it looks.",
+          "metadata": {
+            "options": [
+              {
+                "value": "town",
+                "label": "Town"
+              },
+              {
+                "value": "harbour",
+                "label": "Harbour"
+              },
+              {
+                "value": "schools",
+                "label": "Schools"
+              },
+              {
+                "value": "culture",
+                "label": "Culture"
+              },
+              {
+                "value": "sport",
+                "label": "Sport"
+              },
+              {
+                "value": "business",
+                "label": "Business"
+              },
+              {
+                "value": "nature",
+                "label": "Nature"
+              },
+              {
+                "value": "opinion",
+                "label": "Opinion"
+              },
+              {
+                "value": "people",
+                "label": "People in town"
+              }
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "front",
+          "name": "On the front page",
+          "type": "select",
+          "helpText": "At the top: until another story is put there.",
+          "metadata": {
+            "options": [
+              {
+                "value": "normal",
+                "label": "When it is new"
+              },
+              {
+                "value": "lead",
+                "label": "At the top"
+              },
+              {
+                "value": "hidden",
+                "label": "Never"
+              }
+            ]
+          }
+        },
+        {
+          "fieldId": "publishedAt",
+          "name": "Published",
+          "type": "datetime",
+          "helpText": "Leave empty to use the time you publish. A future date does not schedule the story: it is out as soon as you publish the page. Dagsetning fram í tímann tímasetur ekki fréttina: hún birtist um leið og síðan er birt."
+        },
+        {
+          "fieldId": "image",
+          "name": "Picture",
+          "type": "media",
+          "helpText": "At least 1920 px wide; upright for an interview. Without one the headline stands on a coloured panel.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "imageCaption",
+          "name": "Picture caption",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "imageCredit",
+          "name": "Photographer",
+          "type": "string",
+          "localized": true,
+          "helpText": "Only the name. Written as \"Photo: name\".",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "authorName",
+          "name": "Written by",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "authorNote",
+          "name": "About the writer",
+          "type": "string",
+          "localized": true,
+          "helpText": "Opinion: who the writer is, in one sentence.",
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "body",
+          "name": "Text",
+          "type": "rich-text",
+          "localized": true,
+          "helpText": "A picture's title is its caption. In a quote of two or more paragraphs the last one says who said it.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "blockquote",
+              "image",
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        {
+          "fieldId": "factsHeading",
+          "name": "Facts, heading",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "facts",
+          "name": "Facts",
+          "type": "list",
+          "helpText": "At most 8 rows. Shown when there is a heading too.",
+          "metadata": {
+            "item": {
+              "fieldId": "fact",
+              "name": "Row",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "label",
+                    "name": "What",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 60
+                    }
+                  },
+                  {
+                    "fieldId": "value",
+                    "name": "Value",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "required": true,
+                      "maxLength": 40
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "correction",
+          "name": "Correction",
+          "type": "text",
+          "localized": true,
+          "helpText": "What was wrong and what is right. Shown last in the text.",
+          "validators": {
+            "maxLength": 400
+          }
+        },
+        {
+          "fieldId": "correctedAt",
+          "name": "Corrected",
+          "type": "datetime"
+        }
+      ],
+      "mock": {
+        "section": "town",
+        "front": "normal",
+        "headline": "A headline says what happened",
+        "standfirst": "One sentence on why it matters to the reader.",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Begin with what is new. The rest of the story follows from it."
+                }
+              ]
+            }
+          ]
+        },
+        "facts": []
+      },
+      "previewImage": ".eldra/previews/article.png"
+    },
+    {
+      "apiId": "contact-panel",
+      "name": "Newsroom contact",
+      "description": "The email address and the phone number of the newsroom, in large letters.",
+      "icon": "mail",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Page heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "label",
+          "name": "Label",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "email",
+          "name": "Email",
+          "type": "string",
+          "allowPrices": false,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "phone",
+          "name": "Phone",
+          "type": "string",
+          "allowPrices": false,
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "helpText": "When somebody answers, and where.",
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "buttonLabel",
+          "name": "Button text",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 30
+          }
+        },
+        {
+          "fieldId": "button",
+          "name": "Button link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "Newsroom",
+        "label": "Get in touch",
+        "text": "Say when somebody answers, and where you are."
+      },
+      "previewImage": ".eldra/previews/contact-panel.png"
+    },
+    {
+      "apiId": "footer",
+      "name": "Footer",
+      "description": "The end of every page: the name, the address and the links.",
+      "icon": "layout-bottombar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "maxLength": 20
+          }
+        },
+        {
+          "fieldId": "address",
+          "name": "Address",
+          "type": "string",
+          "localized": true,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Links",
+          "type": "list",
+          "helpText": "At most 8 links.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "showLocale",
+          "name": "Link to the other languages",
+          "type": "bool"
+        }
+      ],
+      "mock": {
+        "brandText": "Your newspaper",
+        "links": [],
+        "showLocale": true
+      },
+      "previewImage": ".eldra/previews/footer.png"
+    },
+    {
+      "apiId": "front-page",
+      "name": "Front page",
+      "description": "Chooses its stories by itself, from the published articles. Put a story at the top in the article.",
+      "icon": "news",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "peopleHeading",
+          "name": "Interviews, heading",
+          "type": "string",
+          "localized": true,
+          "helpText": "Leave empty for the theme's own words.",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "opinionHeading",
+          "name": "Opinion, heading",
+          "type": "string",
+          "localized": true,
+          "helpText": "Leave empty for the theme's own words.",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "latestHeading",
+          "name": "Latest, heading",
+          "type": "string",
+          "localized": true,
+          "helpText": "Leave empty for the theme's own words.",
+          "validators": {
+            "maxLength": 40
+          }
+        },
+        {
+          "fieldId": "showPeople",
+          "name": "Show interviews",
+          "type": "bool"
+        },
+        {
+          "fieldId": "showOpinion",
+          "name": "Show opinion",
+          "type": "bool"
+        }
+      ],
+      "mock": {
+        "showPeople": true,
+        "showOpinion": true
+      },
+      "previewImage": ".eldra/previews/front-page.png"
+    },
+    {
+      "apiId": "image",
+      "name": "Image",
+      "description": "A single framed photo with an optional caption and link, at a chosen aspect ratio and page width.",
+      "icon": "photo",
+      "category": "content",
+      "version": 2,
+      "fields": [
+        {
+          "fieldId": "image",
+          "name": "Image",
+          "type": "media",
+          "helpText": "Alt text is required unless Decorative is on. Honours the focal point and zoom.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "decorative",
+          "name": "Decorative",
+          "type": "bool",
+          "default": false,
+          "helpText": "Renders the image with alt=\"\" for a photo that carries no meaning of its own."
+        },
+        {
+          "fieldId": "aspect",
+          "name": "Aspect ratio",
+          "type": "select",
+          "helpText": "3x2 is the default. auto keeps the image's own ratio uncropped.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "options": [
+              "auto",
+              "1x1",
+              "4x3",
+              "3x2",
+              "16x9",
+              "3x4"
+            ]
+          }
+        },
+        {
+          "fieldId": "width",
+          "name": "Width",
+          "type": "select",
+          "helpText": "content is the default.",
+          "validators": {
+            "required": true
+          },
+          "metadata": {
+            "options": [
+              "narrow",
+              "content",
+              "wide",
+              "full"
+            ]
+          }
+        },
+        {
+          "fieldId": "caption",
+          "name": "Caption",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "maxLength": 160
+          }
+        },
+        {
+          "fieldId": "captionAlign",
+          "name": "Caption alignment",
+          "type": "select",
+          "helpText": "start is the default.",
+          "metadata": {
+            "options": [
+              "start",
+              "center"
+            ]
+          }
+        },
+        {
+          "fieldId": "linkLabel",
+          "name": "Link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Not shown on the page — the link's accessible name is the image's own alt text, so write that alt text as a destination."
+        },
+        {
+          "fieldId": "linkHref",
+          "name": "Link",
+          "type": "string",
+          "allowPrices": false
+        }
+      ],
+      "mock": {
+        "aspect": "3x2",
+        "width": "content",
+        "caption": "Say what is in the picture, and who took it.",
+        "captionAlign": "start",
+        "decorative": false
+      },
+      "previewImage": ".eldra/previews/image.png"
+    },
+    {
+      "apiId": "navigation",
+      "name": "Header",
+      "description": "The top of every page: the name, the sections, the search and the menu.",
+      "icon": "layout-navbar",
+      "category": "structure",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "brandText",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 20
+          }
+        },
+        {
+          "fieldId": "brandLogo",
+          "name": "Logo",
+          "type": "media",
+          "helpText": "Stands in place of the name and the stone beside it. An SVG, or a picture at least 80 px high.",
+          "metadata": {
+            "multiple": false
+          }
+        },
+        {
+          "fieldId": "links",
+          "name": "Sections",
+          "type": "list",
+          "helpText": "The row at the top of a wide screen. At most 6 links with short names.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "menuLinks",
+          "name": "Menu, large",
+          "type": "list",
+          "helpText": "The large links of the menu, and on a phone the only way to the sections. At most 10.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "moreLinks",
+          "name": "Menu, small",
+          "type": "list",
+          "helpText": "The small links beside them: the newsroom, tips, privacy. At most 6.",
+          "metadata": {
+            "item": {
+              "fieldId": "link",
+              "name": "Link",
+              "type": "link",
+              "localized": true,
+              "metadata": {
+                "kinds": [
+                  "page",
+                  "entry",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "fieldId": "showSearch",
+          "name": "Show the search",
+          "type": "bool"
+        },
+        {
+          "fieldId": "menuStyle",
+          "name": "Menu style",
+          "type": "select",
+          "helpText": "row: the sections stand in the header. button: they are only in the menu, for a calmer header. Empty: row.",
+          "metadata": {
+            "options": [
+              "row",
+              "button"
+            ]
+          }
+        },
+        {
+          "fieldId": "scroll",
+          "name": "On scroll",
+          "type": "select",
+          "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
+          "metadata": {
+            "options": [
+              "stays",
+              "returns",
+              "page"
+            ]
+          }
+        },
+        {
+          "fieldId": "barShape",
+          "name": "Shape of the bar",
+          "type": "select",
+          "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: full.",
+          "metadata": {
+            "options": [
+              "full",
+              "floating"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "brandText": "Your newspaper",
+        "links": [],
+        "menuLinks": [],
+        "moreLinks": [],
+        "showSearch": true
+      },
+      "previewImage": ".eldra/previews/navigation.png"
+    },
+    {
+      "apiId": "quote",
+      "name": "Quote",
+      "description": "One large pull quote from the founder, a maker or the press, with attribution and an optional portrait. For several customer reviews, use Testimonials.",
+      "icon": "quote",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "variant",
+          "name": "Variant",
+          "type": "select",
+          "helpText": "centered is the default.",
+          "metadata": {
+            "options": [
+              "centered",
+              "with-image"
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "quote",
+          "name": "Quote",
+          "type": "text",
+          "localized": true,
+          "helpText": "1 to 3 sentences, up to about 240 characters. No quotation marks: the icon supplies them.",
+          "validators": {
+            "required": true,
+            "maxLength": 240
+          }
+        },
+        {
+          "fieldId": "name",
+          "name": "Name",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Person or publication.",
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "role",
+          "name": "Role",
+          "type": "string",
+          "localized": true,
+          "helpText": "For example \"Founder, Northwind Goods\" or \"Winter gift guide, 2025\"."
+        },
+        {
+          "fieldId": "avatar",
+          "name": "Avatar",
+          "type": "media",
+          "helpText": "Small round portrait next to the name (either variant). Shows initials when missing.",
+          "metadata": {
+            "multiple": false
+          }
+        },
+        {
+          "fieldId": "image",
+          "name": "Image",
+          "type": "media",
+          "helpText": "4:5 portrait or product photo with a focal point. Only shown in with-image.",
+          "metadata": {
+            "multiple": false,
+            "framing": true
+          }
+        },
+        {
+          "fieldId": "sourceLinkLabel",
+          "name": "Source link label",
+          "type": "string",
+          "localized": true,
+          "helpText": "Accessible name of the link on the role line, e.g. \"Read the guide\". The visible text stays the role."
+        },
+        {
+          "fieldId": "sourceLinkHref",
+          "name": "Source link",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The article or page the role line links to."
+        },
+        {
+          "fieldId": "sectionBackground",
+          "name": "Section background",
+          "type": "select",
+          "helpText": "none is the default.",
+          "metadata": {
+            "options": [
+              "none",
+              "surface",
+              "surface-strong",
+              "primary",
+              "accent"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "variant": "centered",
+        "quote": "What somebody said, word for word.",
+        "name": "First Last",
+        "role": "What they do",
+        "sourceLinkLabel": "",
+        "sourceLinkHref": "",
+        "sectionBackground": "none"
+      },
+      "previewImage": ".eldra/previews/quote.png"
+    },
+    {
+      "apiId": "rich-text",
+      "name": "Text",
+      "description": "A heading and a formatted text, for what is not an article: a policy, a notice, the rules of a competition.",
+      "icon": "text-caption",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "level",
+          "name": "Heading is",
+          "type": "select",
+          "helpText": "Each page has one page title.",
+          "metadata": {
+            "options": [
+              {
+                "value": "section",
+                "label": "A heading on the page"
+              },
+              {
+                "value": "page-title",
+                "label": "The title of the page"
+              }
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "body",
+          "name": "Text",
+          "type": "rich-text",
+          "localized": true,
+          "metadata": {
+            "toolbar": [
+              "heading",
+              "bold",
+              "italic",
+              "link",
+              "bulletList",
+              "orderedList",
+              "blockquote",
+              "undo",
+              "redo"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "heading": "A heading",
+        "level": "section",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Write here what does not belong in an article: a policy, a notice or the rules of a competition."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "previewImage": ".eldra/previews/rich-text.png"
+    },
+    {
+      "apiId": "search",
+      "name": "Search",
+      "description": "Finds the articles of the site by headline, standfirst, section and writer.",
+      "icon": "search",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Shown until something is searched for. Leave empty for the theme's own words.",
+          "validators": {
+            "maxLength": 60
+          }
+        }
+      ],
+      "mock": {},
+      "previewImage": ".eldra/previews/search.png"
+    },
+    {
+      "apiId": "story-list",
+      "name": "Story list",
+      "description": "The published articles of one section, or all the news. New ones come by themselves.",
+      "icon": "list-details",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "helpText": "Leave empty to use the section's name.",
+          "validators": {
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "variant",
+          "name": "Layout",
+          "type": "select",
+          "metadata": {
+            "options": [
+              {
+                "value": "section",
+                "label": "One section, large pictures"
+              },
+              {
+                "value": "by-day",
+                "label": "Day by day"
+              },
+              {
+                "value": "people",
+                "label": "Interviews"
+              },
+              {
+                "value": "opinion",
+                "label": "Opinion"
+              }
+            ]
+          },
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "fieldId": "section",
+          "name": "Section",
+          "type": "select",
+          "helpText": "Leave empty for all the news, without opinion and interviews.",
+          "metadata": {
+            "options": [
+              {
+                "value": "town",
+                "label": "Town"
+              },
+              {
+                "value": "harbour",
+                "label": "Harbour"
+              },
+              {
+                "value": "schools",
+                "label": "Schools"
+              },
+              {
+                "value": "culture",
+                "label": "Culture"
+              },
+              {
+                "value": "sport",
+                "label": "Sport"
+              },
+              {
+                "value": "business",
+                "label": "Business"
+              },
+              {
+                "value": "nature",
+                "label": "Nature"
+              },
+              {
+                "value": "opinion",
+                "label": "Opinion"
+              },
+              {
+                "value": "people",
+                "label": "People in town"
+              }
+            ]
+          }
+        },
+        {
+          "fieldId": "perStep",
+          "name": "Stories at a time",
+          "type": "select",
+          "helpText": "12 when nothing is chosen. A button shows the next ones.",
+          "metadata": {
+            "options": [
+              "6",
+              "12",
+              "24"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "variant": "by-day"
+      },
+      "previewImage": ".eldra/previews/story-list.png"
+    },
+    {
+      "apiId": "team",
+      "name": "People",
+      "description": "The people of the newsroom, two in a row.",
+      "icon": "users",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "people",
+          "name": "People",
+          "type": "list",
+          "helpText": "At most 24. Somebody with no photo gets initials.",
+          "metadata": {
+            "item": {
+              "fieldId": "person",
+              "name": "Person",
+              "type": "composite",
+              "metadata": {
+                "fields": [
+                  {
+                    "fieldId": "photo",
+                    "name": "Photo",
+                    "type": "media",
+                    "helpText": "Square, at least 400 px.",
+                    "metadata": {
+                      "multiple": false,
+                      "framing": true,
+                      "framingAspectRatio": "1/1"
+                    }
+                  },
+                  {
+                    "fieldId": "name",
+                    "name": "Name",
+                    "type": "string",
+                    "validators": {
+                      "required": true,
+                      "maxLength": 80
+                    }
+                  },
+                  {
+                    "fieldId": "role",
+                    "name": "Role",
+                    "type": "string",
+                    "localized": true,
+                    "validators": {
+                      "maxLength": 80
+                    }
+                  },
+                  {
+                    "fieldId": "email",
+                    "name": "Email",
+                    "type": "string",
+                    "allowPrices": false,
+                    "validators": {
+                      "maxLength": 120
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "mock": {
+        "heading": "The newsroom",
+        "people": [
+          {
+            "name": "First Last",
+            "role": "Editor"
+          }
+        ]
+      },
+      "previewImage": ".eldra/previews/team.png"
+    },
+    {
+      "apiId": "tip-form",
+      "name": "Tips",
+      "description": "A form for tips to the newsroom. Its fields are on the Forms page in Studio.",
+      "icon": "message-report",
+      "category": "content",
+      "version": 1,
+      "fields": [
+        {
+          "fieldId": "heading",
+          "name": "Page heading",
+          "type": "string",
+          "isTitle": true,
+          "localized": true,
+          "validators": {
+            "required": true,
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "text",
+          "name": "Text",
+          "type": "text",
+          "localized": true,
+          "validators": {
+            "maxLength": 200
+          }
+        },
+        {
+          "fieldId": "formKey",
+          "name": "Form",
+          "type": "string",
+          "allowPrices": false,
+          "helpText": "The key of the form on the Forms page. \"tip\" when empty.",
+          "validators": {
+            "maxLength": 60
+          }
+        },
+        {
+          "fieldId": "photoNote",
+          "name": "Pictures, text",
+          "type": "string",
+          "localized": true,
+          "helpText": "The form takes no files, so say where pictures go.",
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "photoEmail",
+          "name": "Pictures, email",
+          "type": "string",
+          "allowPrices": false,
+          "validators": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "successTitle",
+          "name": "Thank you",
+          "type": "string",
+          "localized": true,
+          "helpText": "Shown when the tip is sent. Leave empty for the theme's own words.",
+          "validators": {
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "privacyLink",
+          "name": "Privacy page",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": [
+              "page",
+              "entry",
+              "url"
+            ]
+          }
+        }
+      ],
+      "mock": {
+        "formKey": "tip",
+        "heading": "Send us a tip",
+        "text": "Seen something, heard something, or know better than we do?"
+      },
+      "previewImage": ".eldra/previews/tip-form.png"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "/:path(.*)*",
+      "kind": "page"
+    }
+  ],
+  "customPages": [],
+  "templates": [
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Forsíða",
+      "blocks": [
+        {
+          "id": "home-front-page",
+          "apiId": "front-page",
+          "data": {
+            "showPeople": true,
+            "showOpinion": true
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-front-page",
+              "type": "block",
+              "entryId": "home-front-page"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": {
+          "en-US": "Your newspaper",
+          "is-IS": "Fréttamiðillinn"
+        },
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "brandText": {
+          "en-US": "Your newspaper",
+          "is-IS": "Fréttamiðillinn"
+        },
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "news",
+      "title": "Allar fréttir",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "by-day"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "town",
+      "title": "Bærinn",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "section",
+            "section": "town"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "harbour",
+      "title": "Höfnin",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "section",
+            "section": "harbour"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "schools",
+      "title": "Skólar",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "section",
+            "section": "schools"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "culture",
+      "title": "Menning",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "section",
+            "section": "culture"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sport",
+      "title": "Íþróttir",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "section",
+            "section": "sport"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "opinion",
+      "title": "Skoðun",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "opinion",
+            "section": "opinion"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "people",
+      "title": "Fólkið í bænum",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "story-list",
+          "data": {
+            "variant": "people",
+            "section": "people"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "newsroom",
+      "title": "Ritstjórn",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "contact-panel",
+          "data": {
+            "heading": {
+              "en-US": "Newsroom",
+              "is-IS": "Ritstjórn"
+            },
+            "label": {
+              "en-US": "Get in touch",
+              "is-IS": "Hafðu samband"
+            },
+            "text": {
+              "en-US": "Say here how to reach you, and when somebody answers.",
+              "is-IS": "Segðu hér hvernig er best að ná í ykkur og hvenær einhver svarar."
+            },
+            "buttonLabel": {
+              "en-US": "Send a tip",
+              "is-IS": "Senda ábendingu"
+            },
+            "button": {
+              "en-US": {
+                "kind": "url",
+                "url": "/tips",
+                "label": "Send a tip"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/tips",
+                "label": "Senda ábendingu"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "team",
+          "data": {
+            "heading": {
+              "en-US": "The newsroom",
+              "is-IS": "Fólkið á ritstjórn"
+            },
+            "people": []
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "heading": {
+              "en-US": "About us",
+              "is-IS": "Um okkur"
+            },
+            "text": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Say who you are, what you write about and how you put a mistake right."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Segðu hver þið eruð, um hvað þið skrifið og hvernig þið leiðréttið það sem er rangt."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "tips",
+      "title": "Senda ábendingu",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "tip-form",
+          "data": {
+            "formKey": "tip",
+            "heading": {
+              "en-US": "Send us a tip",
+              "is-IS": "Sendu okkur ábendingu"
+            },
+            "text": {
+              "en-US": "Seen something, heard something, or know better than we do?",
+              "is-IS": "Sástu eitthvað, heyrðirðu eitthvað eða veistu betur en við?"
+            },
+            "privacyLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/privacy",
+                "label": "Privacy"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/privacy",
+                "label": "Persónuvernd"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Leit",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "search",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Persónuvernd",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "heading": {
+              "en-US": "Privacy",
+              "is-IS": "Persónuvernd"
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The newsroom has yet to say here what information it keeps, why and for how long."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hér á ritstjórnin eftir að segja hvaða upplýsingar hún geymir, hvers vegna og hve lengi."
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "level": "page-title"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "first-story",
+      "title": "Fyrsta fréttin",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "article",
+          "data": {
+            "headline": {
+              "en-US": "Your first story",
+              "is-IS": "Fyrsta fréttin"
+            },
+            "standfirst": {
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
+            },
+            "section": "town",
+            "front": "lead",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Begin with what is new. The rest of the story follows from it."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "first-interview",
+      "title": "Fyrsta viðtalið",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "article",
+          "data": {
+            "headline": {
+              "en-US": "Your first interview",
+              "is-IS": "Fyrsta viðtalið"
+            },
+            "standfirst": {
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
+            },
+            "section": "people",
+            "front": "normal",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Begin with what is new. The rest of the story follows from it."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "first-opinion",
+      "title": "Fyrsti pistillinn",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "article",
+          "data": {
+            "headline": {
+              "en-US": "Your first opinion piece",
+              "is-IS": "Fyrsti pistillinn"
+            },
+            "standfirst": {
+              "en-US": "One or two sentences on why it matters to the reader.",
+              "is-IS": "Ein eða tvær setningar um af hverju þetta skiptir lesandann máli."
+            },
+            "section": "opinion",
+            "front": "normal",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Begin with what is new. The rest of the story follows from it."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Byrjaðu á því sem er nýtt. Restin af fréttinni kemur í framhaldi af því."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    }
+  ],
+  "formSeeds": [
+    {
+      "key": "tip",
+      "name": "Ábending",
+      "fields": [
+        {
+          "id": "message",
+          "type": "textarea",
+          "required": true,
+          "label": {
+            "en-US": "What is happening?",
+            "is-IS": "Hvað er að frétta?"
+          },
+          "validation": {
+            "maxLength": 4000
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "required": false,
+          "label": {
+            "en-US": "Name",
+            "is-IS": "Nafn"
+          },
+          "validation": {
+            "maxLength": 120
+          }
+        },
+        {
+          "id": "email",
+          "type": "email",
+          "required": false,
+          "label": {
+            "en-US": "Email",
+            "is-IS": "Netfang"
+          },
+          "validation": {
+            "maxLength": 254
+          }
+        },
+        {
+          "id": "phone",
+          "type": "phone",
+          "required": false,
+          "label": {
+            "en-US": "Phone",
+            "is-IS": "Sími"
+          },
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "id": "may_name",
+          "type": "checkbox",
+          "required": false,
+          "label": {
+            "en-US": "You may name me in the story",
+            "is-IS": "Það má nefna mig í fréttinni"
+          }
+        }
+      ],
+      "actions": {
+        "notify": true,
+        "confirm": false
+      },
+      "success": {
+        "message": {
+          "en-US": "We read every tip. If you left an email address or a phone number we may get in touch.",
+          "is-IS": "Við lesum allar ábendingar. Ef þú skildir eftir netfang eða síma gætum við haft samband."
+        }
+      }
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "accent": {
+        "label": "Accent",
+        "value": "#c3202b",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "accent-contrast": {
+        "label": "Accent contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "background": {
+        "label": "Background",
+        "value": "#ffffff",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border": {
+        "label": "Border",
+        "value": "#d3dde2",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "border-strong": {
+        "label": "Border strong",
+        "value": "#5f7480",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "danger": {
+        "label": "Danger",
+        "value": "#b3261e",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "focus": {
+        "label": "Focus ring",
+        "value": "#16262f",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "focus-inner": {
+        "label": "Focus ring infill",
+        "value": "#ffffff",
+        "group": "Focus",
+        "allowSiteOverride": true
+      },
+      "muted": {
+        "label": "Muted",
+        "value": "#4b5d67",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "overlay": {
+        "label": "Overlay",
+        "value": "#16262fb3",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "primary": {
+        "label": "Primary",
+        "value": "#173645",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "primary-contrast": {
+        "label": "Primary contrast",
+        "value": "#ffffff",
+        "group": "Brand",
+        "allowSiteOverride": true
+      },
+      "success": {
+        "label": "Success",
+        "value": "#17663f",
+        "group": "State",
+        "allowSiteOverride": true
+      },
+      "surface": {
+        "label": "Surface",
+        "value": "#dfeaf0",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "surface-strong": {
+        "label": "Surface strong",
+        "value": "#c4d6df",
+        "group": "Surface",
+        "allowSiteOverride": true
+      },
+      "text": {
+        "label": "Text",
+        "value": "#16262f",
+        "group": "Content",
+        "allowSiteOverride": true
+      },
+      "warning": {
+        "label": "Warning",
+        "value": "#7d5200",
+        "group": "State",
+        "allowSiteOverride": true
+      }
+    },
+    "containers": {
+      "content": {
+        "label": "Content",
+        "maxWidth": "62.5rem",
+        "gutter": {
+          "normal": "2.5rem",
+          "tablet": "2.5rem",
+          "mobile": "1.25rem"
+        },
+        "allowSiteOverride": true
+      },
+      "full": {
+        "label": "Full",
+        "maxWidth": "none",
+        "gutter": {
+          "normal": "2.5rem",
+          "tablet": "2.5rem",
+          "mobile": "1.25rem"
+        },
+        "allowSiteOverride": true
+      },
+      "narrow": {
+        "label": "Narrow",
+        "maxWidth": "52.5rem",
+        "gutter": {
+          "normal": "2.5rem",
+          "tablet": "2.5rem",
+          "mobile": "1.25rem"
+        },
+        "allowSiteOverride": true
+      },
+      "wide": {
+        "label": "Wide",
+        "maxWidth": "80rem",
+        "gutter": {
+          "normal": "2.5rem",
+          "tablet": "2.5rem",
+          "mobile": "1.25rem"
+        },
+        "allowSiteOverride": true
+      }
+    },
+    "allowCustomColors": true
+  },
+  "looks": {
+    "default": "bold",
+    "looks": [
+      {
+        "id": "bold",
+        "name": {
+          "is-IS": "Djarft",
+          "en-US": "Bold"
+        },
+        "description": {
+          "is-IS": "Stórar myndir og stórar fyrirsagnir.",
+          "en-US": "Large pictures and large headlines."
+        }
+      },
+      {
+        "id": "calm",
+        "name": {
+          "is-IS": "Rólegt",
+          "en-US": "Calm"
+        },
+        "description": {
+          "is-IS": "Fleiri fréttir í einu, litlar myndir og nóg loft.",
+          "en-US": "More stories at once, small pictures and plenty of air."
+        },
+        "tokens": {
+          "colors": {
+            "surface": "#eef4f7"
+          }
+        }
+      }
+    ]
+  },
+  "messages": {
+    "defaultLocale": "en-US",
+    "locales": {
+      "en-US": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "This page does not exist",
+        "notFound.body": "It has moved, or the address is not right.",
+        "notFound.back": "To the front page",
+        "notFound.search": "Search",
+        "loading": "Loading…",
+        "error": "Something went wrong",
+        "nav.menu": "Menu",
+        "nav.skipToContent": "Skip to content",
+        "nav.sections": "Sections",
+        "nav.close": "Close",
+        "nav.search": "Search",
+        "nav.closeSearch": "Close search",
+        "nav.about": "About this site",
+        "breadcrumbs.home": "Front page",
+        "form.submit": "Send tip",
+        "form.submitting": "Sending…",
+        "form.required": "Fill in “{field}”.",
+        "form.tooShort": "Use at least {min} characters.",
+        "form.tooLong": "Shorten the text to {max} characters.",
+        "form.rateLimited": "Too many tips came at once. Try again in a moment.",
+        "form.unavailable": "We could not send your tip. Try again in a moment.",
+        "form.turnstileRequired": "Please complete the spam check before sending.",
+        "form.turnstileFailed": "The spam check could not load. Reload the page and try again.",
+        "form.errorTitle": "Your tip has not been sent yet",
+        "form.messageLink": "Tell us what happened",
+        "form.message": "Tell us what happened, one sentence is enough.",
+        "form.emailLink": "Correct the email address",
+        "form.email": "Enter the whole address, for example name{'@'}example.com",
+        "form.fieldLink": "Correct “{field}”",
+        "form.url": "Enter the whole address, for example https://example.com",
+        "form.notReady": "The form appears here when the site has been published.",
+        "form.sentTitle": "Thank you, we have it",
+        "form.sentText": "We read every tip. If you left an email address or a phone number we may get in touch.",
+        "form.home": "Back to the front page",
+        "form.privacy": "We use this only to follow up on your tip.",
+        "form.privacyLink": "More about privacy",
+        "form.invalidDate": "Enter a date, like {date}",
+        "form.dateTooEarly": "Choose {date} or a later day.",
+        "form.dateBefore": "Choose the same day as in “{field}” or a later one.",
+        "form.invalidNumber": "Enter a number.",
+        "form.numberTooSmall": "Enter {min} or more.",
+        "form.numberTooLarge": "Enter {max} or less.",
+        "team.hint": "Add the people of the newsroom",
+        "quote.headingFor": "Quote from {name}",
+        "quote.quoteHintLabel": "Add a quote",
+        "quote.quoteHintHelp": "Then the name and role or source.",
+        "quote.nameHintLabel": "Add a name",
+        "imageBlock.hintLabel": "Choose an image",
+        "imageBlock.hintHelp": "JPG, PNG or WebP, at least 2400 px wide for full width",
+        "imageBlock.captionHintLabel": "Add a caption (optional)",
+        "richTextBlock.headingHintLabel": "Add a heading",
+        "richTextBlock.headingHintHelp": "Optional",
+        "richTextBlock.bodyHintLabel": "Start writing",
+        "richTextBlock.bodyHintHelp": "Type / for headings, lists, quotes and links.",
+        "richTextBlock.richTextTableLabel": "Table",
+        "search.title": "Search for “{query}”",
+        "search.idleTitle": "What are you looking for?",
+        "search.label": "Search the news",
+        "search.submit": "Search",
+        "search.one": "{count} story found",
+        "search.many": "{count} stories found",
+        "search.moreThan": "More than {count} stories found",
+        "search.moreThanOne": "More than {count} stories found",
+        "search.allResults": "See all results",
+        "search.seeAllOfThem": "See all the stories",
+        "search.seeAll": "See all {count} stories",
+        "search.none": "Nothing found for “{query}”",
+        "search.noneHelp": "Try a shorter word, or read the latest.",
+        "section.town": "Town",
+        "section.harbour": "Harbour",
+        "section.schools": "Schools",
+        "section.culture": "Culture",
+        "section.sport": "Sport",
+        "section.business": "Business",
+        "section.nature": "Nature",
+        "section.opinion": "Opinion",
+        "section.people": "People in town",
+        "front.title": "{brand}, news from town",
+        "front.latest": "Latest",
+        "front.allNews": "All news",
+        "front.allPeople": "All interviews",
+        "front.allOpinion": "All opinion",
+        "front.emptyTitle": "The first story is on its way",
+        "front.emptyText": "Stories appear here as soon as they are published.",
+        "article.at": "{date}, {time}",
+        "article.photo": "Photo: {name}",
+        "article.corrected": "Corrected {at}.",
+        "article.opinionNote": "This is the writer's view, not the newsroom's.",
+        "article.more": "More from town",
+        "article.moreOpinion": "More opinion",
+        "article.morePeople": "More people",
+        "article.bodyHint": "Start writing",
+        "list.showMore": "Show more stories",
+        "list.added": "{count} more stories shown",
+        "list.addedOne": "{count} more story shown",
+        "list.emptyTitle": "Nothing here yet",
+        "list.emptyText": "Have a look at the latest news meanwhile.",
+        "ui.clear": "Clear",
+        "ui.close": "Close",
+        "ui.closeSearch": "Close search",
+        "ui.cancel": "Cancel",
+        "ui.clearSearch": "Clear search",
+        "ui.dismissNotification": "Dismiss notification",
+        "ui.notifications": "Notifications",
+        "ui.loading": "Loading",
+        "ui.optional": "optional",
+        "ui.required": "Required",
+        "ui.search": "Search",
+        "ui.selectPlaceholder": "Select",
+        "ui.multiSelectPlaceholder": "Any",
+        "ui.noResults": "No results",
+        "ui.selected": "Selected",
+        "ui.noneSelected": "None selected",
+        "ui.done": "Done",
+        "ui.decrease": "Decrease",
+        "ui.increase": "Increase",
+        "ui.quantity": "Quantity",
+        "ui.minimum": "Minimum",
+        "ui.maximum": "Maximum",
+        "ui.to": "to",
+        "ui.opensInNewTab": "(opens in a new tab)",
+        "ui.previous": "Previous slide",
+        "ui.next": "Next slide",
+        "ui.pause": "Pause",
+        "ui.play": "Play",
+        "ui.slides": "Slides",
+        "ui.slideInstructions": "Use the left and right arrow keys to move between slides. Press Tab to move within the current slide.",
+        "ui.closeLightbox": "Close image viewer",
+        "ui.previousImage": "Previous image",
+        "ui.nextImage": "Next image",
+        "ui.lightboxImages": "Images",
+        "ui.soldOut": "Sold out",
+        "ui.newBadge": "New",
+        "ui.quickAddLabel": "Quick add",
+        "ui.loadingProduct": "Loading product",
+        "ui.noImage": "No image",
+        "ui.noImageAvailable": "No image available",
+        "ui.stockistSite": " (stockist site)",
+        "ui.stockIn": "In stock",
+        "ui.salePrice": "Sale price",
+        "ui.regularPrice": "Regular price",
+        "ui.from": "From",
+        "ui.yourPrice": "Your price",
+        "ui.listPrice": "List price",
+        "ui.updatingPrice": "Updating price",
+        "ui.updatingStock": "Updating stock",
+        "ui.noReviews": "No reviews yet",
+        "ui.searchTheShop": "Search the shop",
+        "ui.searchSuggestions": "Search suggestions",
+        "ui.searchProducts": "Products",
+        "ui.searchCollections": "Collections",
+        "ui.searchJournal": "Journal and help",
+        "ui.searchAdvice": "Check the spelling, or try one of these.",
+        "ui.recentSearches": "Recent searches",
+        "ui.popularSearches": "Popular searches",
+        "ui.clearRecent": "Clear recent searches",
+        "ui.searchLoading": "Searching…",
+        "ui.shortcutHint": "Press / to search",
+        "ui.searchMoveHint": "to move",
+        "ui.searchOpenHint": "to open",
+        "ui.searchEscHint": "to clear or close",
+        "ui.error": "Error",
+        "ui.tryAgain": "Try again",
+        "ui.learnMore": "Learn more",
+        "ui.breadcrumbLabel": "Breadcrumb",
+        "ui.pagination": "Pagination",
+        "ui.previousPage": "Previous page",
+        "ui.nextPage": "Next page",
+        "ui.loadMore": "Show more",
+        "ui.filterPanelTitle": "Filters",
+        "ui.filterPanelLabel": "Product filters",
+        "ui.filterPanelClearAll": "Clear all",
+        "ui.filterPanelApplied": "Active filters",
+        "ui.filterPanelShowFewer": "Show fewer",
+        "ui.filterPanelNoneAvailable": ", none available",
+        "ui.filterPanelSizeGuide": "Size guide",
+        "ui.filterPanelMin": "Min",
+        "ui.filterPanelMax": "Max",
+        "ui.filterPanelOrMore": " or more",
+        "ui.filterPanelShowProducts": "Show products",
+        "ui.currencyPickerLabel": "Currency"
+      },
+      "is-IS": {
+        "notFound.eyebrow": "404",
+        "notFound.title": "Þessi síða er ekki til",
+        "notFound.body": "Hún hefur verið færð eða slóðin er ekki rétt.",
+        "notFound.back": "Á forsíðuna",
+        "notFound.search": "Leita",
+        "loading": "Hleð…",
+        "error": "Eitthvað fór úrskeiðis",
+        "nav.menu": "Valmynd",
+        "nav.skipToContent": "Beint í efnið",
+        "nav.sections": "Flokkar",
+        "nav.close": "Loka",
+        "nav.search": "Leita",
+        "nav.closeSearch": "Loka leit",
+        "nav.about": "Um miðilinn",
+        "breadcrumbs.home": "Forsíða",
+        "form.submit": "Senda ábendingu",
+        "form.submitting": "Sendi…",
+        "form.required": "Fylltu út reitinn „{field}“.",
+        "form.tooShort": "Skrifaðu að minnsta kosti {min} stafi.",
+        "form.tooLong": "Styttu textann í {max} stafi.",
+        "form.rateLimited": "Of margar ábendingar bárust í einu. Reyndu aftur eftir smástund.",
+        "form.unavailable": "Ekki tókst að senda ábendinguna. Reyndu aftur eftir smástund.",
+        "form.turnstileRequired": "Kláraðu ruslpóstsvörnina áður en þú sendir.",
+        "form.turnstileFailed": "Ekki tókst að hlaða ruslpóstsvörninni. Endurhladdu síðuna og reyndu aftur.",
+        "form.errorTitle": "Ábendingin er ekki farin enn",
+        "form.messageLink": "Skrifaðu hvað gerðist",
+        "form.message": "Skrifaðu hvað gerðist, ein setning dugar.",
+        "form.emailLink": "Lagaðu netfangið",
+        "form.email": "Skrifaðu allt netfangið, til dæmis nafn{'@'}example.is",
+        "form.fieldLink": "Lagaðu reitinn „{field}“",
+        "form.url": "Skrifaðu alla slóðina, til dæmis https://example.is",
+        "form.notReady": "Formið birtist hér þegar vefurinn hefur verið gefinn út.",
+        "form.sentTitle": "Takk, þetta er komið til okkar",
+        "form.sentText": "Við lesum allar ábendingar. Ef þú skildir eftir netfang eða síma gætum við haft samband.",
+        "form.home": "Aftur á forsíðu",
+        "form.privacy": "Við notum upplýsingarnar bara til að vinna úr ábendingunni.",
+        "form.privacyLink": "Nánar um persónuvernd",
+        "form.invalidDate": "Sláðu inn dagsetningu, t.d. {date}",
+        "form.dateTooEarly": "Veldu {date} eða seinni dag.",
+        "form.dateBefore": "Veldu sama dag og í reitnum „{field}“ eða seinni dag.",
+        "form.invalidNumber": "Sláðu inn tölu.",
+        "form.numberTooSmall": "Sláðu inn {min} eða hærri tölu.",
+        "form.numberTooLarge": "Sláðu inn {max} eða lægri tölu.",
+        "team.hint": "Bættu við fólkinu á ritstjórninni",
+        "quote.headingFor": "Tilvitnun frá {name}",
+        "quote.quoteHintLabel": "Bættu við tilvitnun",
+        "quote.quoteHintHelp": "Bættu svo við nafni og starfsheiti eða heimild.",
+        "quote.nameHintLabel": "Bættu við nafni",
+        "imageBlock.hintLabel": "Veldu mynd",
+        "imageBlock.hintHelp": "JPG, PNG eða WebP, minnst 2400 px á breidd fyrir fulla breidd",
+        "imageBlock.captionHintLabel": "Bættu við myndatexta (valfrjálst)",
+        "richTextBlock.headingHintLabel": "Bættu við fyrirsögn",
+        "richTextBlock.headingHintHelp": "Valfrjálst",
+        "richTextBlock.bodyHintLabel": "Byrjaðu að skrifa",
+        "richTextBlock.bodyHintHelp": "Sláðu inn skástrik (/) til að fá fyrirsagnir, lista, tilvitnanir og tengla.",
+        "richTextBlock.richTextTableLabel": "Tafla",
+        "search.title": "Leit að „{query}“",
+        "search.idleTitle": "Að hverju ertu að leita?",
+        "search.label": "Leita í fréttum",
+        "search.submit": "Leita",
+        "search.one": "{count} frétt fannst",
+        "search.many": "{count} fréttir fundust",
+        "search.moreThan": "Fleiri en {count} fréttir fundust",
+        "search.moreThanOne": "Fleiri en {count} frétt fundust",
+        "search.allResults": "Sjá allar niðurstöður",
+        "search.seeAllOfThem": "Sjá allar fréttirnar",
+        "search.seeAll": "Sjá allar {count} fréttirnar",
+        "search.none": "Ekkert fannst fyrir „{query}“",
+        "search.noneHelp": "Prófaðu styttra orð eða skoðaðu það nýjasta.",
+        "section.town": "Bærinn",
+        "section.harbour": "Höfnin",
+        "section.schools": "Skólar",
+        "section.culture": "Menning",
+        "section.sport": "Íþróttir",
+        "section.business": "Atvinnulíf",
+        "section.nature": "Náttúra",
+        "section.opinion": "Skoðun",
+        "section.people": "Fólkið í bænum",
+        "front.title": "{brand}, fréttir úr bænum",
+        "front.latest": "Nýjast",
+        "front.allNews": "Allar fréttir",
+        "front.allPeople": "Öll viðtölin",
+        "front.allOpinion": "Allar greinar",
+        "front.emptyTitle": "Fyrsta fréttin er á leiðinni",
+        "front.emptyText": "Hér birtast fréttir um leið og þær eru gefnar út.",
+        "article.at": "{date} kl. {time}",
+        "article.photo": "Mynd: {name}",
+        "article.corrected": "Leiðrétt {at}.",
+        "article.opinionNote": "Greinin lýsir skoðun höfundar, ekki ritstjórnar.",
+        "article.more": "Meira úr bænum",
+        "article.moreOpinion": "Fleiri skoðanir",
+        "article.morePeople": "Fleira fólk",
+        "article.bodyHint": "Byrjaðu að skrifa",
+        "list.showMore": "Sýna fleiri fréttir",
+        "list.added": "{count} fréttir bættust við",
+        "list.addedOne": "{count} frétt bættist við",
+        "list.emptyTitle": "Hér er ekkert enn",
+        "list.emptyText": "Skoðaðu nýjustu fréttirnar á meðan.",
+        "ui.clear": "Hreinsa",
+        "ui.close": "Loka",
+        "ui.closeSearch": "Loka leit",
+        "ui.cancel": "Hætta við",
+        "ui.clearSearch": "Hreinsa leit",
+        "ui.dismissNotification": "Loka tilkynningu",
+        "ui.notifications": "Tilkynningar",
+        "ui.loading": "Hleð",
+        "ui.optional": "má sleppa",
+        "ui.required": "Nauðsynlegt",
+        "ui.search": "Leita",
+        "ui.selectPlaceholder": "Velja",
+        "ui.multiSelectPlaceholder": "Allt",
+        "ui.noResults": "Engar niðurstöður",
+        "ui.selected": "Valið",
+        "ui.noneSelected": "Ekkert valið",
+        "ui.done": "Lokið",
+        "ui.decrease": "Minnka",
+        "ui.increase": "Auka",
+        "ui.quantity": "Magn",
+        "ui.minimum": "Lágmark",
+        "ui.maximum": "Hámark",
+        "ui.to": "til",
+        "ui.opensInNewTab": "(opnast í nýjum flipa)",
+        "ui.previous": "Fyrri skyggna",
+        "ui.next": "Næsta skyggna",
+        "ui.pause": "Hlé",
+        "ui.play": "Spila",
+        "ui.slides": "Skyggnur",
+        "ui.slideInstructions": "Notaðu vinstri og hægri örvatakka til að fara á milli skyggna. Ýttu á Tab til að fara innan núverandi skyggnu.",
+        "ui.closeLightbox": "Loka myndaskoðara",
+        "ui.previousImage": "Fyrri mynd",
+        "ui.nextImage": "Næsta mynd",
+        "ui.lightboxImages": "Myndir",
+        "ui.soldOut": "Uppselt",
+        "ui.newBadge": "Nýtt",
+        "ui.quickAddLabel": "Setja í körfu",
+        "ui.loadingProduct": "Hleð vöru",
+        "ui.noImage": "Engin mynd",
+        "ui.noImageAvailable": "Engin mynd í boði",
+        "ui.stockistSite": " (síða söluaðila)",
+        "ui.stockIn": "Til á lager",
+        "ui.salePrice": "Tilboðsverð",
+        "ui.regularPrice": "Fullt verð",
+        "ui.from": "Frá",
+        "ui.yourPrice": "Þitt verð",
+        "ui.listPrice": "Listaverð",
+        "ui.updatingPrice": "Uppfæri verð",
+        "ui.updatingStock": "Uppfæri lagerstöðu",
+        "ui.noReviews": "Engar umsagnir enn",
+        "ui.searchTheShop": "Leitaðu í búðinni",
+        "ui.searchSuggestions": "Leitartillögur",
+        "ui.searchProducts": "Vörur",
+        "ui.searchCollections": "Vöruflokkar",
+        "ui.searchJournal": "Greinar og hjálp",
+        "ui.searchAdvice": "Athugaðu stafsetninguna eða prófaðu eitt af þessu.",
+        "ui.recentSearches": "Nýlegar leitir",
+        "ui.popularSearches": "Vinsælar leitir",
+        "ui.clearRecent": "Hreinsa nýlegar leitir",
+        "ui.searchLoading": "Leita…",
+        "ui.shortcutHint": "Ýttu á / til að leita",
+        "ui.searchMoveHint": "til að fara á milli",
+        "ui.searchOpenHint": "til að opna",
+        "ui.searchEscHint": "til að hreinsa eða loka",
+        "ui.error": "Villa",
+        "ui.tryAgain": "Reyna aftur",
+        "ui.learnMore": "Skoða nánar",
+        "ui.breadcrumbLabel": "Leiðarslóð",
+        "ui.pagination": "Síðuskipting",
+        "ui.previousPage": "Fyrri síða",
+        "ui.nextPage": "Næsta síða",
+        "ui.loadMore": "Hlaða meira",
+        "ui.filterPanelTitle": "Síur",
+        "ui.filterPanelLabel": "Vörusíur",
+        "ui.filterPanelClearAll": "Hreinsa allt",
+        "ui.filterPanelApplied": "Valdar síur",
+        "ui.filterPanelShowFewer": "Sýna færri",
+        "ui.filterPanelNoneAvailable": ", ekkert til",
+        "ui.filterPanelSizeGuide": "Stærðartafla",
+        "ui.filterPanelMin": "Lágm.",
+        "ui.filterPanelMax": "Hám.",
+        "ui.filterPanelOrMore": " eða meira",
+        "ui.filterPanelShowProducts": "Sýna vörur",
+        "ui.currencyPickerLabel": "Gjaldmiðill"
+      }
+    }
+  },
+  "capabilities": {
+    "draftPreview": 1,
+    "liveValues": 1
+  }
+}

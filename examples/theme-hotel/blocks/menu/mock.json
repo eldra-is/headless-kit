@@ -1,0 +1,31 @@
+{
+  "heading": "Dinner",
+  "items": [
+    {
+      "course": "Starters",
+      "name": "The first starter",
+      "text": "what is in it"
+    },
+    {
+      "course": "Starters",
+      "name": "The second starter",
+      "text": "what is in it"
+    },
+    {
+      "course": "Main courses",
+      "name": "The first main course",
+      "text": "what is in it"
+    },
+    {
+      "course": "Main courses",
+      "name": "The second main course",
+      "text": "what is in it"
+    },
+    {
+      "course": "Desserts",
+      "name": "The first dessert",
+      "text": "what is in it"
+    }
+  ],
+  "note": "Tell us about allergies when you order."
+}

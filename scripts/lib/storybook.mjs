@@ -38,8 +38,9 @@ export async function openStorybook(themeDir) {
         `http://127.0.0.1:${server.address().port}/iframe.html?id=${id}&viewMode=story${globals}`,
         { waitUntil: 'networkidle' }
       );
+      // Nodes, not elements: a block with nothing to show yet leaves a comment.
       await page.waitForFunction(
-        () => (document.getElementById('storybook-root')?.childElementCount ?? 0) > 0
+        () => (document.getElementById('storybook-root')?.childNodes.length ?? 0) > 0
       );
       if (look !== null) {
         await page.waitForFunction(

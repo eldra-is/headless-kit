@@ -1,0 +1,49 @@
+{
+  "apiId": "buttons",
+  "name": "Buttons",
+  "description": "One or two buttons on a line of their own.",
+  "icon": "square-rounded-arrow-right",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "buttons",
+      "name": "Buttons",
+      "type": "list",
+      "helpText": "Up to 2.",
+      "metadata": {
+        "item": {
+          "fieldId": "button",
+          "name": "Button",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

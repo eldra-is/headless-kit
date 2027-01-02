@@ -1,0 +1,21 @@
+{
+  "apiId": "search",
+  "name": "Search",
+  "description": "Finds the articles of the site by headline, standfirst, section and writer.",
+  "icon": "search",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "Shown until something is searched for. Leave empty for the theme's own words.",
+      "validators": {
+        "maxLength": 60
+      }
+    }
+  ]
+}

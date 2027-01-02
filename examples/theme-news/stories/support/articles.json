@@ -1,0 +1,240 @@
+[
+  {
+    "slug": "the-fjord-froze",
+    "section": "harbour",
+    "publishedAt": "2027-01-14T07:40:00.000Z",
+    "picture": "light",
+    "headline": {
+      "en-US": "The fjord froze over last night",
+      "is-IS": "Fjörðinn lagði í nótt"
+    }
+  },
+  {
+    "slug": "fish-market-auction",
+    "section": "harbour",
+    "publishedAt": "2027-01-14T10:20:00.000Z",
+    "headline": {
+      "en-US": "Fish market moves its auction to half past six",
+      "is-IS": "Fiskmarkaðurinn flytur uppboðið til hálfsjö"
+    }
+  },
+  {
+    "slug": "choir-tenors",
+    "section": "culture",
+    "publishedAt": "2027-01-14T09:30:00.000Z",
+    "headline": {
+      "en-US": "The choir is looking for tenors",
+      "is-IS": "Kórinn leitar að tenórum"
+    }
+  },
+  {
+    "slug": "library-drills-and-tents",
+    "section": "culture",
+    "publishedAt": "2027-01-13T16:10:00.000Z",
+    "picture": "library",
+    "headline": {
+      "en-US": "The library now lends drills and tents too",
+      "is-IS": "Bókasafnið lánar nú líka borvélar og tjöld"
+    }
+  },
+  {
+    "slug": "the-pool-reopens",
+    "section": "town",
+    "publishedAt": "2027-01-13T09:00:00.000Z",
+    "picture": "pool",
+    "headline": {
+      "en-US": "The pool reopens on Saturday",
+      "is-IS": "Laugin opnar aftur á laugardaginn"
+    },
+    "standfirst": {
+      "en-US": "Swimming is free all weekend.",
+      "is-IS": "Frítt er í sund alla fyrstu helgina."
+    }
+  },
+  {
+    "slug": "ski-track",
+    "section": "sport",
+    "publishedAt": "2027-01-12T18:45:00.000Z",
+    "picture": "poles",
+    "headline": {
+      "en-US": "The ski track is ready before seven",
+      "is-IS": "Gönguskíðabrautin er troðin fyrir sjö"
+    },
+    "standfirst": {
+      "en-US": "You can borrow skis at the lodge.",
+      "is-IS": "Hægt er að fá lánuð skíði í skálanum."
+    }
+  },
+  {
+    "slug": "power-at-the-cabins",
+    "section": "town",
+    "publishedAt": "2027-01-12T07:30:00.000Z",
+    "picture": "cabin",
+    "headline": {
+      "en-US": "Power is back at the cabins",
+      "is-IS": "Rafmagn er aftur komið á í bústöðunum"
+    }
+  },
+  {
+    "slug": "dogs-at-the-cafe",
+    "section": "town",
+    "publishedAt": "2027-01-11T12:00:00.000Z",
+    "picture": "dog",
+    "headline": {
+      "en-US": "Dogs are now welcome at the café",
+      "is-IS": "Hundar mega nú koma með á kaffihúsið"
+    }
+  },
+  {
+    "slug": "christmas-trees",
+    "section": "town",
+    "publishedAt": "2027-01-10T12:00:00.000Z",
+    "headline": {
+      "en-US": "Christmas trees collected on Thursday",
+      "is-IS": "Jólatrén verða sótt á fimmtudaginn"
+    }
+  },
+  {
+    "slug": "horses-shelter",
+    "section": "town",
+    "publishedAt": "2027-01-08T12:00:00.000Z",
+    "picture": "ponies",
+    "headline": {
+      "en-US": "The horses by the turning get a new shelter",
+      "is-IS": "Hrossin við afleggjarann fá nýtt skýli"
+    }
+  },
+  {
+    "slug": "buses-until-midnight",
+    "section": "town",
+    "publishedAt": "2027-01-07T12:00:00.000Z",
+    "headline": {
+      "en-US": "Buses run until midnight at weekends",
+      "is-IS": "Strætó gengur til miðnættis um helgar"
+    }
+  },
+  {
+    "slug": "harbour-power",
+    "section": "harbour",
+    "publishedAt": "2027-01-09T12:00:00.000Z",
+    "headline": {
+      "en-US": "The harbour gets power for larger ships",
+      "is-IS": "Höfnin fær rafmagn fyrir stærri skip"
+    }
+  },
+  {
+    "slug": "new-floating-pier",
+    "section": "harbour",
+    "publishedAt": "2027-01-05T12:00:00.000Z",
+    "headline": {
+      "en-US": "A new floating pier for the small boats",
+      "is-IS": "Ný flotbryggja í smábátahöfnina"
+    }
+  },
+  {
+    "slug": "kayaks-in-the-harbour",
+    "section": "sport",
+    "publishedAt": "2027-01-03T12:00:00.000Z",
+    "headline": {
+      "en-US": "Kayaking in the harbour starts in March",
+      "is-IS": "Kajakróður í höfninni byrjar í mars"
+    }
+  },
+  {
+    "slug": "fireworks-by-the-harbour",
+    "section": "town",
+    "publishedAt": "2026-12-29T12:00:00.000Z",
+    "headline": {
+      "en-US": "Fireworks by the harbour",
+      "is-IS": "Flugeldum skotið upp við höfnina"
+    }
+  },
+  {
+    "slug": "let-children-be-bored",
+    "section": "opinion",
+    "publishedAt": "2027-01-12T12:00:00.000Z",
+    "headline": {
+      "en-US": "Let children be bored",
+      "is-IS": "Leyfum krökkum að láta sér leiðast"
+    },
+    "standfirst": {
+      "en-US": "An empty afternoon is not a problem to be solved.",
+      "is-IS": "Tómur eftirmiðdagur er ekki vandamál sem þarf að leysa."
+    },
+    "authorName": "Álfrún Hvanndal"
+  },
+  {
+    "slug": "clear-the-pavement-first",
+    "section": "opinion",
+    "publishedAt": "2027-01-07T12:00:00.000Z",
+    "headline": {
+      "en-US": "Clear the pavement first",
+      "is-IS": "Mokum gangstéttina fyrst"
+    },
+    "standfirst": {
+      "en-US": "The car gets through the snow. The pram does not.",
+      "is-IS": "Bíllinn kemst í gegnum skaflinn. Barnavagninn gerir það ekki."
+    },
+    "authorName": "Njörður Skjaldar"
+  },
+  {
+    "slug": "crabs-at-noon",
+    "section": "people",
+    "publishedAt": "2027-01-09T12:00:00.000Z",
+    "picture": "net",
+    "headline": {
+      "en-US": "Crabs bite best at noon",
+      "is-IS": "Krabbinn bítur best í hádeginu"
+    }
+  },
+  {
+    "slug": "clay-can-tell",
+    "section": "people",
+    "publishedAt": "2027-01-08T12:00:00.000Z",
+    "picture": "clay",
+    "headline": {
+      "en-US": "Clay can tell when you hurry",
+      "is-IS": "Leirinn finnur það ef þú flýtir þér"
+    }
+  },
+  {
+    "slug": "potatoes-until-spring",
+    "section": "people",
+    "publishedAt": "2027-01-07T12:00:00.000Z",
+    "picture": "potatoes",
+    "headline": {
+      "en-US": "Potatoes that keep until spring",
+      "is-IS": "Kartöflurnar geymast fram á vor"
+    }
+  },
+  {
+    "slug": "three-jumpers-a-winter",
+    "section": "people",
+    "publishedAt": "2027-01-06T12:00:00.000Z",
+    "picture": "yarn",
+    "headline": {
+      "en-US": "Three jumpers a winter, never the same colour",
+      "is-IS": "Þrjár peysur á vetri, aldrei sami litur"
+    }
+  },
+  {
+    "slug": "the-band-in-the-bait-shed",
+    "section": "people",
+    "publishedAt": "2027-01-05T12:00:00.000Z",
+    "picture": "guitar",
+    "headline": {
+      "en-US": "The band that rehearses in the bait shed",
+      "is-IS": "Bandið æfir í beitningaskúrnum"
+    }
+  },
+  {
+    "slug": "cacti-in-the-dark",
+    "section": "people",
+    "publishedAt": "2027-01-04T12:00:00.000Z",
+    "picture": "green",
+    "headline": {
+      "en-US": "The cacti cope with the dark better than I do",
+      "is-IS": "Kaktusarnir þola skammdegið betur en ég"
+    }
+  }
+]

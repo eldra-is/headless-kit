@@ -1,0 +1,31 @@
+{
+  "apiId": "product-specs",
+  "name": "Specifications",
+  "description": "The facts of the product on the page, from the list at the end of its description.",
+  "icon": "list-details",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Empty: “Specifications”.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "productHandle",
+      "name": "Product",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "Only on a page of its own: the last part of the product's address. On a product page, leave it empty.",
+      "allowPrices": false
+    }
+  ]
+}

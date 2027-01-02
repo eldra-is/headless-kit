@@ -1,0 +1,26 @@
+{
+  "variant": "default",
+  "processingTitle": "We're packing your order",
+  "processingText": "",
+  "shippedTitle": "On its way",
+  "deliveredTitle": "Delivered on {date}",
+  "deliveredText": "Is something wrong with it? Write to us.",
+  "delayedTitle": "Running a little late",
+  "cancelledTitle": "This order was cancelled",
+  "returnLinkLabel": "About returns",
+  "returnLinkHref": "/help#skil",
+  "shopAgainLinkLabel": "Shop again",
+  "shopAgainLinkHref": "/products",
+  "helpLinks": [
+    {
+      "label": "Help",
+      "href": "/help",
+      "icon": "info-circle"
+    },
+    {
+      "label": "Contact",
+      "href": "/verslun",
+      "icon": "mail"
+    }
+  ]
+}

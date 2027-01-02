@@ -1,0 +1,24 @@
+{
+  "brandText": "Your shop",
+  "menuStyle": "side",
+  "links": [
+    {
+      "kind": "url",
+      "url": "/products"
+    },
+    {
+      "kind": "url",
+      "url": "/shops"
+    },
+    {
+      "kind": "url",
+      "url": "/contact"
+    }
+  ],
+  "departments": [],
+  "moreLinks": [],
+  "hoursLink": {
+    "kind": "url",
+    "url": "/shops"
+  }
+}

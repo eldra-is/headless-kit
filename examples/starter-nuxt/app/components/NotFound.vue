@@ -4,7 +4,7 @@
  * the site does not have, so the two lead to pages the theme starts a site with and not to the
  * merchant's menu. What a theme shows in them otherwise is in its `app/notFound.json`: `navigation` and
  * `footer` are the data of the two blocks, and `search: false` is for a theme without a search page. Where the
- * organisation sells nothing, the header gets `entry.shop: false`, and leaves its cart and account out.
+ * organisation sells nothing, both get `entry.shop: false`, and leave the cart and the account out.
  */
 import { computed, onMounted } from 'vue';
 import { Button, Container, Section } from '@eldrajs/ui';
@@ -43,6 +43,7 @@ const footer = computed(
     ({
       id: 'not-found-footer',
       data: { brandText, showNewsletter: false, ...own?.footer },
+      ...(shop ? {} : { shop }),
     }) as unknown as EldraBlockEntry<'footer'>
 );
 

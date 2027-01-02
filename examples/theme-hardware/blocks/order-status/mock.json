@@ -1,0 +1,26 @@
+{
+  "variant": "default",
+  "processingTitle": "We're packing your order",
+  "processingText": "",
+  "shippedTitle": "On its way",
+  "deliveredTitle": "Delivered on {date}",
+  "deliveredText": "Is something wrong with it? Write to us.",
+  "delayedTitle": "Running a little late",
+  "cancelledTitle": "This order was cancelled",
+  "returnLinkLabel": "Delivery and returns",
+  "returnLinkHref": "/delivery",
+  "shopAgainLinkLabel": "See more tools",
+  "shopAgainLinkHref": "/products",
+  "helpLinks": [
+    {
+      "label": "Contact us",
+      "href": "/contact",
+      "icon": "mail"
+    },
+    {
+      "label": "Delivery and returns",
+      "href": "/delivery",
+      "icon": "truck"
+    }
+  ]
+}

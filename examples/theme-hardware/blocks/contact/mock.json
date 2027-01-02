@@ -1,0 +1,18 @@
+{
+  "variant": "split",
+  "heading": "Talk to us",
+  "hideHeading": false,
+  "intro": "Ask about a tool, a part or an order.",
+  "topics": [
+    {
+      "label": "A tool or a part"
+    },
+    {
+      "label": "An order"
+    },
+    {
+      "label": "Something else"
+    }
+  ],
+  "showOrderNumber": true
+}

@@ -1,0 +1,10 @@
+{
+  "variant": "primary",
+  "eyebrow": "",
+  "heading": "Not sure which tool you need?",
+  "text": "Tell us what you are making.",
+  "primaryCtaLabel": "Contact us",
+  "primaryCtaHref": "/contact",
+  "secondaryCtaLabel": "See all products",
+  "secondaryCtaHref": "/products"
+}

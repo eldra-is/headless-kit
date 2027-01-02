@@ -74,6 +74,7 @@ import { useEldraLocale } from '@eldrajs/theme-vue';
 import { useBlockData } from '../../app/composables/useBlockData';
 import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
+import { useResultsMore } from '../../app/composables/useResultsMore';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useQuickAdd } from '../../app/composables/useQuickAdd';
 import { useI18n } from 'vue-i18n';
@@ -323,7 +324,9 @@ function countFor(type: ResultTypeId): number {
 const foundCategories = computed(() =>
   (response.value?.categories ?? []).map(({ title, href }) => ({ label: title, href }))
 );
-const totalCount = computed(() => response.value?.total ?? 0);
+const totalCount = computed(() => types.value.reduce((sum, { type }) => sum + countFor(type), 0));
+/** The answer was full: there may be more than it holds, so no number of it is said as the whole. */
+const hasMore = computed(() => response.value?.more === true);
 const hasAnswer = computed(() => !isLoading.value && response.value !== null);
 const showResults = computed(() => hasAnswer.value && totalCount.value > 0);
 /**
@@ -361,8 +364,10 @@ function pluralise(count: number, one: MessageKey, many: MessageKey): string {
   return t(count === 1 ? one : many, { count });
 }
 
+const resultsMore = useResultsMore();
 const summaryText = computed(() => {
   if (isLoading.value) return t('search.searching');
+  if (hasMore.value) return resultsMore(totalCount.value);
   const headline = pluralise(totalCount.value, 'search.resultOne', 'search.resultMany');
   const breakdown = visibleTypes.value.map((config) => {
     if (config.type === 'products') {
@@ -376,7 +381,18 @@ const summaryText = computed(() => {
   return breakdown.length > 0 ? `${headline}: ${breakdown.join(', ')}` : headline;
 });
 
+const tabTitle = (label: string, count: number): string =>
+  hasMore.value ? label : `${label} (${count})`;
+const barMessages = computed(() => ({
+  searchCollections: t('search.categories'),
+  ...(hasMore.value && {
+    viewAllResults: () => t('search.seeAllMore'),
+    resultsCount: resultsMore,
+  }),
+}));
+
 function viewAllText(config: TypeConfig): string {
+  if (hasMore.value) return t('search.viewAll');
   const count = countFor(config.type);
   if (config.type === 'products') return t('search.viewAllProducts', { count });
   if (config.type === 'journal') return t('search.viewAllJournal', { count });
@@ -460,7 +476,7 @@ const headingClass =
             :result-types="resultTypesForBar"
             :pill="false"
             :autofocus="isResultsPage"
-            :messages="{ searchCollections: t('search.categories') }"
+            :messages="barMessages"
           />
         </div>
 
@@ -554,12 +570,12 @@ const headingClass =
           :ariaLabel="t('search.resultTabs')"
         >
           <template #tabs>
-            <Tab value="all" :title="`${t('search.all')} (${totalCount})`" />
+            <Tab value="all" :title="tabTitle(t('search.all'), totalCount)" />
             <Tab
               v-for="config in visibleTypes"
               :key="config.type"
               :value="config.type"
-              :title="`${typeLabel(config)} (${countFor(config.type)})`"
+              :title="tabTitle(typeLabel(config), countFor(config.type))"
             />
           </template>
 
@@ -576,7 +592,7 @@ const headingClass =
               :first="index === 0"
               show-header
               :label="typeLabel(config)"
-              :count="countFor(config.type)"
+              :count="hasMore ? undefined : countFor(config.type)"
               :view-all-text="viewAllText(config)"
               :view-all-href="searchQueryHref(query)"
               :view-all-link-as="resultsLinkAs"
@@ -594,7 +610,7 @@ const headingClass =
               first
               :show-header="false"
               :label="typeLabel(config)"
-              :count="countFor(config.type)"
+              :count="hasMore ? undefined : countFor(config.type)"
               :view-all-text="viewAllText(config)"
               :view-all-href="searchQueryHref(query)"
               :view-all-link-as="resultsLinkAs"
@@ -615,7 +631,7 @@ const headingClass =
             :first="index === 0"
             show-header
             :label="typeLabel(config)"
-            :count="countFor(config.type)"
+            :count="hasMore ? undefined : countFor(config.type)"
             :view-all-text="viewAllText(config)"
             :view-all-href="searchQueryHref(query)"
             :view-all-link-as="resultsLinkAs"

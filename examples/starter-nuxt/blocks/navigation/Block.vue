@@ -26,6 +26,8 @@ import type {
 import { useBlockData } from '../../app/composables/useBlockData';
 import { authorText } from '../../app/utils/authorText';
 import { useEditing } from '../../app/composables/useEditing';
+import { useResultsMore } from '../../app/composables/useResultsMore';
+import { useStickyHeader } from '../../app/composables/useStickyHeader';
 import { useStorefront } from '../../app/composables/useStorefront';
 import { useWishlist } from '../../app/composables/useWishlist';
 import { useI18n } from 'vue-i18n';
@@ -35,7 +37,7 @@ import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { categoryHref, isInternalHref, safeHref, SEARCH_PATH } from '../../app/utils/links';
 import { categoryItems } from '../../app/storefront/searchCategories';
 import { useMoney } from '../../app/storefront/money';
-import type { StorefrontSearchResponse } from '../../app/storefront/types';
+import { SUGGESTION_LIMIT, type StorefrontSearchResponse } from '../../app/storefront/types';
 import MenuLink from './parts/MenuLink.vue';
 import { markCurrent } from './parts/currentItem';
 
@@ -463,7 +465,7 @@ const showSearch = computed(() => data.value.showSearch !== false);
 
 const searchOpen = ref(false);
 const searchQuery = ref('');
-const searchResult = storefront.search.run(searchQuery);
+const searchResult = storefront.search.run(searchQuery, SUGGESTION_LIMIT);
 /** The store's own currency and the page's locale — never a currency guessed from either. */
 const money = useMoney();
 
@@ -547,6 +549,16 @@ const searchResults = computed(() => toSearchResults(searchAnswer.value));
  * for, so a background refresh of an answer already on screen does not blank it.
  */
 const searchLoading = computed(() => searchAnswer.value === null && searchResult.loading.value);
+
+const resultsMore = useResultsMore();
+/** A full answer may leave some out, so the row that leads to them all names no number. */
+const searchMessages = computed(() => ({
+  searchCollections: t('search.categories'),
+  ...(searchAnswer.value?.more === true && {
+    viewAllResults: () => t('search.seeAllMore'),
+    resultsCount: resultsMore,
+  }),
+}));
 
 function openSearch(): void {
   searchOpen.value = true;
@@ -766,34 +778,7 @@ const currentMarks = computed(() =>
 // --- sticky, scroll padding and scrolled shadow -----------------------------------------------
 
 const sticky = computed(() => data.value.sticky !== false);
-const scrolled = ref(false);
-/**
- * A sticky bar that stayed pinned would cover the top of every screen for the whole visit; instead
- * it slides away while the visitor scrolls down and comes back the moment they scroll up (or reach
- * the top), the way most storefront headers behave. Small jitters (under 4px, a trackpad settling)
- * never toggle it, and it stays put while the visitor is *using* it: an open mega-menu, the mobile
- * drawer, the search overlay, or keyboard focus anywhere inside the bar (a hidden bar would strand
- * a focused control off-screen — 2.4.7). Non-sticky headers scroll away with the page and never
- * hide.
- *
- * The bar that does this is `position: fixed`, not `position: sticky`, and the spacer below it
- * (`barSpacerClasses`) reserves the room it no longer takes in the flow. A sticky box is clamped to
- * its own containing block, and a block's containing block is the single-block wrapper rendered
- * around it — a `<div data-eldra-block>` from the block zone, or that same wrapper nested in a
- * layout node's container. That box is exactly the bar's own height, so a sticky bar inside it has
- * nowhere to travel: it stays at the top of the *page*, scrolls out of view with it and never
- * returns, however the state machine below sets its classes. Measured against the viewport instead,
- * the bar travels — and the spacer keeps the page's own flow, where the hero starts and what the
- * block occupies, byte for byte what it was while the bar was in it.
- */
-const hiddenByScroll = ref(false);
-/**
- * True only while focus inside the bar is `:focus-visible`: a plain mouse click on the bag or
- * search button focuses it too, and the drawer/dialog it opens restores focus there on close, so
- * counting any focus would pin the bar open for the rest of the page view instead of just for the
- * keyboard visitor 2.4.7 protects.
- */
-const focusWithinBar = ref(false);
+const barRoot = ref<HTMLElement | null>(null);
 /**
  * The bar's height, named once: the bar sets it on its own grid and the spacer reserves the very
  * same box. Two literals would drift the first time a breakpoint moved, and a spacer that drifts
@@ -802,127 +787,26 @@ const focusWithinBar = ref(false);
  * block's own width.
  */
 const BAR_HEIGHT_CLASS = 'min-h-[4.5rem] @max-[47.5625rem]:min-h-[3.75rem]';
-let lastScrollY = 0;
-const SCROLL_JITTER = 4;
-function onScroll(): void {
-  const y = window.scrollY;
-  scrolled.value = y > 0;
-  const delta = y - lastScrollY;
-  lastScrollY = y;
-  if (!sticky.value) return;
-  const barHeight = barRoot.value?.offsetHeight ?? 0;
-  if (y <= barHeight) {
-    hiddenByScroll.value = false;
-  } else if (delta > SCROLL_JITTER) {
-    hiddenByScroll.value = true;
-  } else if (delta < -SCROLL_JITTER) {
-    hiddenByScroll.value = false;
-  }
-}
-const barHidden = computed(
-  () =>
-    sticky.value &&
-    hiddenByScroll.value &&
-    openMenuIndex.value === null &&
-    !drawerOpen.value &&
-    !searchOpen.value &&
-    !focusWithinBar.value
-);
-watchEffect((onCleanup) => {
-  if (typeof window === 'undefined') return;
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onCleanup(() => window.removeEventListener('scroll', onScroll));
-});
-function onBarFocusIn(event: FocusEvent): void {
-  const target = event.target;
-  // `:focus-visible` is the browser's own keyboard-vs-pointer call, re-read on every focusin —
-  // including a dialog's programmatic `.focus()` back onto its opener, which the browser attributes
-  // to whatever closed the dialog: a mouse on the close button or backdrop does not match, Escape
-  // does, and that pin lasts only until focus leaves the bar. An engine that can't evaluate the
-  // selector can't tell the two apart; it is treated as keyboard, the conservative 2.4.7 default.
-  try {
-    focusWithinBar.value = target instanceof Element ? target.matches(':focus-visible') : true;
-  } catch {
-    focusWithinBar.value = true;
-  }
-}
-function onBarFocusOut(event: FocusEvent): void {
-  const next = event.relatedTarget;
-  focusWithinBar.value = next instanceof Node && (barRoot.value?.contains(next) ?? false);
-}
-/** Spec "Header" → Accessibility, "Sticky header and focus": scroll padding at least the sticky
- *  header's height (2.4.11), so a focused/anchored target is never hidden under it. A constant, not
- *  the measured `--eldra-header-height`: where the browser scrolls a focused field must not depend
- *  on when the bar was last measured, or a draft preview session (which focuses under its veil, before
- *  the live page would have) lands a field at a different scroll position than the live page does
- *  (`test/previewParity.browser.spec.ts`, "/focus-mid"). 7rem covers the tallest header: the 4.5rem
- *  bar plus the info strip. */
-watchEffect((onCleanup) => {
-  if (typeof document === 'undefined') return;
-  if (!sticky.value) return;
-  document.documentElement.style.setProperty('scroll-padding-top', '7rem');
-  onCleanup(() => document.documentElement.style.removeProperty('scroll-padding-top'));
-});
-
-// --- published header height (--eldra-header-height) ------------------------------------------
-
 /**
- * `faq`'s two-column sticky head column and `collection-grid`'s sticky filter rail both read
- * `var(--eldra-header-height,0px)` for the extra offset a *sticky* header needs added to their own
- * "N rem from the top" value (see either block's own module doc comment) — otherwise their sticky
- * content would settle directly under the viewport edge and slide underneath this bar. This is the
- * one place that variable is ever written: a `ResizeObserver` (guarded for an environment with
- * none, e.g. jsdom under Vitest — the same guard `trust-strip`'s own list-overflow measurement
- * uses) keeps the published value equal to the bar's real rendered height, which changes with
- * `sticky`/`variant` and the mobile/tablet/desktop breakpoint — or 0 while the bar
- * is slid out of view (the effect after this one). The property is
- * removed — not just left stale — the moment `sticky` turns off, so a non-sticky header never
- * claims space it doesn't occupy in the page's fixed flow, and on unmount (`onCleanup`), so it
- * never survives past this instance of the block.
+ * Away on the way down, back the moment the visitor scrolls up, and never away while it is used.
+ * The padding is a constant, not the measured `--eldra-header-height`: where the browser scrolls a
+ * focused field must not depend on when the bar was last measured, or a draft preview session (which
+ * focuses under its veil, before the live page would have) lands a field at a different scroll
+ * position than the live page does (`test/previewParity.browser.spec.ts`, "/focus-mid"). 7rem covers
+ * the tallest header: the 4.5rem bar plus the info strip.
  */
-const barRoot = ref<HTMLElement | null>(null);
-/** The same measurement, in pixels, for the spacer below the fixed bar to reserve. */
-const barHeight = ref<number | null>(null);
-watchEffect((onCleanup) => {
-  // Server render has no `document` at all; nothing to publish or clear there.
-  if (typeof document === 'undefined') return;
-  if (!sticky.value || typeof ResizeObserver === 'undefined' || barRoot.value === null) {
-    document.documentElement.style.removeProperty('--eldra-header-height');
-    barHeight.value = null;
-    return;
-  }
-  const el = barRoot.value;
-  const publish = (): void => {
-    // The same measurement the spacer reserves, so the two can never disagree; the effect below
-    // publishes it.
-    barHeight.value = el.getBoundingClientRect().height;
-  };
-  const observer = new ResizeObserver(publish);
-  observer.observe(el);
-  publish();
-  onCleanup(() => {
-    observer.disconnect();
-    document.documentElement.style.removeProperty('--eldra-header-height');
-    barHeight.value = null;
-  });
+const {
+  scrolled,
+  hidden: barHidden,
+  height: barHeight,
+  onFocusIn: onBarFocusIn,
+  onFocusOut: onBarFocusOut,
+} = useStickyHeader({
+  bar: barRoot,
+  sticky: () => sticky.value,
+  inUse: () => openMenuIndex.value !== null || drawerOpen.value || searchOpen.value,
+  scrollPadding: '7rem',
 });
-/**
- * What is published is the bar's **visible** height: its measured height while it shows, `0px`
- * while it is slid out of view (`barHidden`). A reader offsets a sticky box by it to sit under the
- * bar, and a bar that has slid away covers nothing — publishing its full height then left every
- * such box (the collection grid's filter rail and filter bar, `faq`'s head column) hanging a
- * header's height below the viewport's top over an empty strip (WS-1277). The spacer keeps
- * reserving the full `barHeight`, since the page's flow never changes as the bar slides. `sync`,
- * so a resize is published in the observer's own callback, as it was when that callback wrote it.
- */
-watchEffect(
-  () => {
-    if (typeof document === 'undefined' || barHeight.value === null) return;
-    const visible = barHidden.value ? 0 : barHeight.value;
-    document.documentElement.style.setProperty('--eldra-header-height', `${visible}px`);
-  },
-  { flush: 'sync' }
-);
 
 // --- transparent-over-hero -----------------------------------------------------------------------
 
@@ -1775,7 +1659,7 @@ const navMenuClasses = computed<Partial<Record<NavMenuPart, string>>>(() => ({
       :action="searchAction"
       :results="searchResults"
       :loading="searchLoading"
-      :messages="{ searchCollections: t('search.categories') }"
+      :messages="searchMessages"
     />
   </header>
   <!-- The flow the fixed bar left behind — see `barSpacerClasses`. Empty and unlabelled: it is

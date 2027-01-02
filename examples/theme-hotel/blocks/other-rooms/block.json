@@ -1,0 +1,21 @@
+{
+  "apiId": "other-rooms",
+  "name": "The other rooms",
+  "description": "For a room's page: the rooms beside it, read from their own pages.",
+  "icon": "layout-grid",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 28
+      }
+    }
+  ]
+}

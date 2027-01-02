@@ -1,0 +1,150 @@
+{
+  "template": "home",
+  "title": "Forsíða",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "home-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "opening",
+      "id": "home-opening",
+      "data": {
+        "size": "large",
+        "heading": "Hótel Nónfell",
+        "text": "A country hotel between mountain and shore, with fourteen rooms and dinner in the house.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "picture": {
+          "assetId": "demo-hero",
+          "url": "/images/hero.webp",
+          "altText": "A waterfall runs over a ledge, autumn colours on the heath and snow on the mountain above"
+        },
+        "phonePicture": {
+          "assetId": "demo-hero-phone",
+          "url": "/images/hero-phone.webp",
+          "altText": "A waterfall runs over a ledge, autumn colours on the heath and snow on the mountain above"
+        }
+      }
+    },
+    {
+      "apiId": "rooms",
+      "id": "home-rooms",
+      "data": {
+        "heading": "Rooms",
+        "linkLabel": "See all rooms",
+        "link": {
+          "kind": "url",
+          "url": "/herbergi"
+        },
+        "limit": 3
+      }
+    },
+    {
+      "apiId": "food-teaser",
+      "id": "home-food-teaser",
+      "data": {
+        "heading": "Dinner by the window",
+        "text": "Fish from Höfn, lamb and root vegetables from nearby farms.",
+        "linkLabel": "See the menu",
+        "link": {
+          "kind": "url",
+          "url": "/matur"
+        },
+        "smallPicture": {
+          "assetId": "demo-dish",
+          "url": "/images/dish.webp",
+          "altText": "Baked root vegetables on a white plate"
+        },
+        "largePicture": {
+          "assetId": "demo-dining",
+          "url": "/images/dining.webp",
+          "altText": "A dining room with dark blue walls, wooden tables and a large window to a snowy mountain"
+        }
+      }
+    },
+    {
+      "apiId": "nearby",
+      "id": "home-nearby",
+      "data": {
+        "heading": "Nearby"
+      }
+    },
+    {
+      "apiId": "stay-facts",
+      "id": "home-stay-facts",
+      "data": {
+        "source": "contact-page"
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "home-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "home-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

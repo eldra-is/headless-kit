@@ -1,0 +1,80 @@
+{
+  "apiId": "opening",
+  "name": "Opening",
+  "description": "A picture over the whole width and, under it, the name of the hotel or the page.",
+  "icon": "photo",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "size",
+      "name": "Picture height",
+      "type": "select",
+      "helpText": "large on the front page, low on the others. In the bold look a large one fills the window.",
+      "metadata": {
+        "options": ["large", "low"]
+      },
+      "validators": {
+        "required": true
+      }
+    },
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "validators": {
+        "maxLength": 110
+      }
+    },
+    {
+      "fieldId": "buttonLabel",
+      "name": "Button text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 28
+      }
+    },
+    {
+      "fieldId": "button",
+      "name": "Button link",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "At least 2400 pixels wide. The description from the asset library is read out to those who cannot see it.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "phonePicture",
+      "name": "Picture on a phone",
+      "type": "media",
+      "helpText": "A square one, at least 1200 pixels wide. Empty: the picture above.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    }
+  ]
+}

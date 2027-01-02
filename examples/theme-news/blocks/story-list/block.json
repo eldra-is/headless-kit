@@ -1,0 +1,104 @@
+{
+  "apiId": "story-list",
+  "name": "Story list",
+  "description": "The published articles of one section, or all the news. New ones come by themselves.",
+  "icon": "list-details",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "Leave empty to use the section's name.",
+      "validators": {
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "variant",
+      "name": "Layout",
+      "type": "select",
+      "metadata": {
+        "options": [
+          {
+            "value": "section",
+            "label": "One section, large pictures"
+          },
+          {
+            "value": "by-day",
+            "label": "Day by day"
+          },
+          {
+            "value": "people",
+            "label": "Interviews"
+          },
+          {
+            "value": "opinion",
+            "label": "Opinion"
+          }
+        ]
+      },
+      "validators": {
+        "required": true
+      }
+    },
+    {
+      "fieldId": "section",
+      "name": "Section",
+      "type": "select",
+      "helpText": "Leave empty for all the news, without opinion and interviews.",
+      "metadata": {
+        "options": [
+          {
+            "value": "town",
+            "label": "Town"
+          },
+          {
+            "value": "harbour",
+            "label": "Harbour"
+          },
+          {
+            "value": "schools",
+            "label": "Schools"
+          },
+          {
+            "value": "culture",
+            "label": "Culture"
+          },
+          {
+            "value": "sport",
+            "label": "Sport"
+          },
+          {
+            "value": "business",
+            "label": "Business"
+          },
+          {
+            "value": "nature",
+            "label": "Nature"
+          },
+          {
+            "value": "opinion",
+            "label": "Opinion"
+          },
+          {
+            "value": "people",
+            "label": "People in town"
+          }
+        ]
+      }
+    },
+    {
+      "fieldId": "perStep",
+      "name": "Stories at a time",
+      "type": "select",
+      "helpText": "12 when nothing is chosen. A button shows the next ones.",
+      "metadata": {
+        "options": ["6", "12", "24"]
+      }
+    }
+  ]
+}

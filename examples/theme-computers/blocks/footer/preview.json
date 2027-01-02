@@ -1,0 +1,65 @@
+{
+  "brandText": "Gagnavík",
+  "columns": [
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/collections/offers",
+          "label": "Offers"
+        },
+        {
+          "kind": "url",
+          "url": "/collections/new-in",
+          "label": "New products"
+        },
+        {
+          "kind": "url",
+          "url": "/wishlist"
+        }
+      ]
+    },
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/help#delivery"
+        },
+        {
+          "kind": "url",
+          "url": "/help#returns"
+        },
+        {
+          "kind": "url",
+          "url": "/help#warranty"
+        }
+      ]
+    },
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "tel:5550142",
+          "label": "555 0142"
+        },
+        {
+          "kind": "url",
+          "url": "mailto:hallo@gagnavik.example",
+          "label": "hallo@gagnavik.example"
+        }
+      ]
+    }
+  ],
+  "legalLinks": [
+    {
+      "kind": "url",
+      "url": "/terms"
+    },
+    {
+      "kind": "url",
+      "url": "/privacy"
+    }
+  ],
+  "note": "Gagnavík ehf., Straumgata 8, 105 Reykjavík",
+  "background": "none"
+}

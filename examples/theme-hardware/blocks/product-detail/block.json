@@ -1,0 +1,31 @@
+{
+  "apiId": "product-detail",
+  "name": "Product",
+  "description": "The product of the page: its pictures, price, kinds and the button to buy it, where it is in stock, and what is written about it.",
+  "icon": "box",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "productHandle",
+      "name": "Product",
+      "type": "string",
+      "helpText": "Leave it empty on a product page, which knows its product. Elsewhere: the last part of the address of a product.",
+      "isTitle": true,
+      "allowPrices": false
+    },
+    {
+      "fieldId": "showStores",
+      "name": "Show how many each shop has",
+      "type": "bool",
+      "helpText": "Only when stock is kept in two places or more.",
+      "default": true
+    },
+    {
+      "fieldId": "showWishlist",
+      "name": "Show the heart",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}

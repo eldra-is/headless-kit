@@ -1,0 +1,118 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: the name, the main links and the other languages.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Shown in place of the name.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "brandLogoLight",
+      "name": "Logo on pictures",
+      "type": "media",
+      "helpText": "A light version of the logo, for pages that open with a picture. Empty: the name stands there.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "links",
+      "name": "Links",
+      "type": "list",
+      "helpText": "Six at most. On a phone they are in the menu.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "ctaLabel",
+      "name": "Button text",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 28
+      },
+      "helpText": "The button stands at the end of the header, and on a phone in the menu."
+    },
+    {
+      "fieldId": "cta",
+      "name": "Button link",
+      "type": "link",
+      "localized": true,
+      "metadata": {
+        "kinds": ["page", "entry", "url"]
+      }
+    },
+    {
+      "fieldId": "phone",
+      "name": "Telephone in the phone menu",
+      "type": "string",
+      "allowPrices": false,
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "menuStyle",
+      "name": "Menu style",
+      "type": "select",
+      "helpText": "row: the links stand in the header. button: they are all behind a menu button, for a calmer header or many links. Empty: row.",
+      "metadata": {
+        "options": ["row", "button"]
+      }
+    },
+    {
+      "fieldId": "scroll",
+      "name": "On scroll",
+      "type": "select",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
+      "metadata": {
+        "options": ["stays", "returns", "page"]
+      }
+    },
+    {
+      "fieldId": "barShape",
+      "name": "Shape of the bar",
+      "type": "select",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: floating.",
+      "metadata": {
+        "options": ["floating", "full"]
+      }
+    },
+    {
+      "fieldId": "overPicture",
+      "name": "Lies on the picture",
+      "type": "bool",
+      "default": true,
+      "helpText": "On a page that opens with a picture the header lies on top of it. Off, it stands above the picture on the colour of the page."
+    }
+  ]
+}

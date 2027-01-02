@@ -1,0 +1,38 @@
+{
+  "preset": "default",
+  "formKey": "contact",
+  "heading": "Send us a message",
+  "text": "Ask about a tool, a part or an order.",
+  "buttonLabel": "Send message",
+  "consent": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "How we handle what you write is in our "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "/privacy"
+                }
+              }
+            ],
+            "text": "privacy policy"
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      }
+    ]
+  },
+  "sectionBackground": "none"
+}

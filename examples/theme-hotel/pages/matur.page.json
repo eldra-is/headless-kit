@@ -1,0 +1,165 @@
+{
+  "page": {
+    "slug": "matur"
+  },
+  "title": "Matur",
+  "publishedAt": "2026-12-01T10:04:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "matur-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "opening",
+      "id": "matur-opening",
+      "data": {
+        "size": "low",
+        "heading": "Food",
+        "text": "Dinner by the big window, every day. You are welcome even if you are not staying with us.",
+        "picture": {
+          "assetId": "demo-dining",
+          "url": "/images/dining.webp",
+          "altText": "A dining room with dark blue walls, wooden tables and a large window to a snowy mountain"
+        }
+      }
+    },
+    {
+      "apiId": "menu",
+      "id": "matur-menu",
+      "data": {
+        "heading": "Dinner",
+        "hours": "18:00 - 21:00",
+        "items": [
+          {
+            "course": "Starters",
+            "name": "Smoked char",
+            "text": "rye bread and horseradish",
+            "price": "ISK 2,900"
+          },
+          {
+            "course": "Starters",
+            "name": "Langoustine soup",
+            "text": "cream and tarragon",
+            "price": "ISK 3,400"
+          },
+          {
+            "course": "Main courses",
+            "name": "Cod from Höfn",
+            "text": "butter, potatoes and dulse",
+            "price": "ISK 5,900"
+          },
+          {
+            "course": "Main courses",
+            "name": "Lamb from a nearby farm",
+            "text": "blueberry sauce and swede",
+            "price": "ISK 7,900"
+          },
+          {
+            "course": "Main courses",
+            "name": "Baked root vegetables",
+            "text": "barley and garden herbs",
+            "price": "ISK 4,600"
+          },
+          {
+            "course": "Desserts",
+            "name": "Skyr cake",
+            "text": "bilberries",
+            "price": "ISK 2,400"
+          },
+          {
+            "course": "Desserts",
+            "name": "Rhubarb and oat tart",
+            "text": "whipped cream",
+            "price": "ISK 1,900"
+          }
+        ],
+        "note": "Tell us about allergies when you order.",
+        "picture": {
+          "assetId": "demo-dish",
+          "url": "/images/dish.webp",
+          "altText": "Baked root vegetables on a white plate"
+        }
+      }
+    },
+    {
+      "apiId": "picture-panel",
+      "id": "matur-picture-panel",
+      "data": {
+        "heading": "Breakfast",
+        "strong": "7:30 - 10:00",
+        "text": "Fresh bread, skyr, cheese and eggs. Included with every room.",
+        "picture": {
+          "assetId": "demo-breakfast",
+          "url": "/images/breakfast.webp",
+          "altText": "Bread, cheese, a waffle, berries, oranges and coffee on a wooden table"
+        }
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "matur-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "matur-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

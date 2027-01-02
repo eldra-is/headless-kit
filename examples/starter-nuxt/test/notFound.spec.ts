@@ -2,6 +2,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import NotFound from '../app/components/NotFound.vue';
+import FooterBlock from '../blocks/footer/Block.vue';
 import NavigationBlock from '../blocks/navigation/Block.vue';
 import { axe } from './support/axe';
 import { mountOptions } from './support/mountBlock';
@@ -60,9 +61,12 @@ describe('the page that is not there', () => {
     expect(await axe(wrapper.element)).toHaveNoViolations();
   });
 
-  it('tells its header when the organisation sells nothing', async () => {
+  it.each([
+    ['header', NavigationBlock],
+    ['footer', FooterBlock],
+  ])('tells its %s when the organisation sells nothing', async (_part, block) => {
     const entry = async (eldra: object) =>
-      (await open('en-US', { eldra })).getComponent(NavigationBlock).props('entry') as object;
+      (await open('en-US', { eldra })).getComponent(block).props('entry') as object;
     expect(await entry({ sellsNothing: true })).toHaveProperty('shop', false);
     expect(await entry({})).not.toHaveProperty('shop');
   });

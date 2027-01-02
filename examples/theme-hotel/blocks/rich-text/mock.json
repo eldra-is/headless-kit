@@ -1,0 +1,19 @@
+{
+  "heading": "A heading",
+  "alignment": "left",
+  "container": "narrow",
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Write here what has no place in the other blocks."
+          }
+        ]
+      }
+    ]
+  }
+}

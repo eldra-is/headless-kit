@@ -1,0 +1,12 @@
+{
+  "showHome": true,
+  "trail": [
+    {
+      "label": "Tools",
+      "href": "/products"
+    }
+  ],
+  "currentTitle": "The name of this page",
+  "showCurrent": true,
+  "container": "wide"
+}

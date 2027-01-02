@@ -1,0 +1,127 @@
+{
+  "apiId": "lookbook",
+  "name": "Lookbook",
+  "description": "Large pictures, one or two in a row, with the clothes in them under each.",
+  "icon": "photo-scan",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "rows",
+      "name": "Rows",
+      "type": "list",
+      "helpText": "1 to 8.",
+      "metadata": {
+        "item": {
+          "fieldId": "row",
+          "name": "Row",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "layout",
+                "name": "Layout",
+                "type": "select",
+                "validators": {
+                  "required": true
+                },
+                "helpText": "one-wide shows the first picture only.",
+                "metadata": {
+                  "options": ["large-left", "large-right", "one-wide"]
+                }
+              },
+              {
+                "fieldId": "first",
+                "name": "First picture",
+                "type": "composite",
+                "metadata": {
+                  "fields": [
+                    {
+                      "fieldId": "image",
+                      "name": "Picture",
+                      "type": "media",
+                      "metadata": {
+                        "multiple": false,
+                        "framing": true
+                      }
+                    },
+                    {
+                      "fieldId": "alt",
+                      "name": "What the picture shows",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 120
+                      },
+                      "helpText": "For those who do not see it.",
+                      "localized": true
+                    },
+                    {
+                      "fieldId": "products",
+                      "name": "Clothes in the picture",
+                      "type": "list",
+                      "helpText": "Up to 4.",
+                      "metadata": {
+                        "item": {
+                          "fieldId": "product",
+                          "name": "Product",
+                          "type": "reference",
+                          "relation": {
+                            "allowProducts": true
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "fieldId": "second",
+                "name": "Second picture",
+                "type": "composite",
+                "metadata": {
+                  "fields": [
+                    {
+                      "fieldId": "image",
+                      "name": "Picture",
+                      "type": "media",
+                      "metadata": {
+                        "multiple": false,
+                        "framing": true
+                      }
+                    },
+                    {
+                      "fieldId": "alt",
+                      "name": "What the picture shows",
+                      "type": "string",
+                      "validators": {
+                        "maxLength": 120
+                      },
+                      "helpText": "For those who do not see it.",
+                      "localized": true
+                    },
+                    {
+                      "fieldId": "products",
+                      "name": "Clothes in the picture",
+                      "type": "list",
+                      "helpText": "Up to 4.",
+                      "metadata": {
+                        "item": {
+                          "fieldId": "product",
+                          "name": "Product",
+                          "type": "reference",
+                          "relation": {
+                            "allowProducts": true
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

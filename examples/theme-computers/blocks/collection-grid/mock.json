@@ -1,0 +1,36 @@
+{
+  "scope": "collection",
+  "variant": "sidebar",
+  "pageSize": "24",
+  "paginationStyle": "load-more",
+  "showCompare": true,
+  "cardOptions": [],
+  "sortOptions": [
+    {
+      "option": "newest"
+    },
+    {
+      "option": "price-asc"
+    },
+    {
+      "option": "price-desc"
+    },
+    {
+      "option": "name"
+    }
+  ],
+  "filters": [
+    {
+      "source": "availability"
+    },
+    {
+      "source": "price"
+    },
+    {
+      "source": "options"
+    },
+    {
+      "source": "brand"
+    }
+  ]
+}

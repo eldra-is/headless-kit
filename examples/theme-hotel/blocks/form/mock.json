@@ -1,0 +1,8 @@
+{
+  "preset": "default",
+  "formKey": "gisting",
+  "heading": "When would you like to come?",
+  "buttonLabel": "Send enquiry",
+  "successTitle": "Thank you, we have your enquiry",
+  "sectionBackground": "none"
+}

@@ -1,0 +1,241 @@
+{
+  "apiId": "article",
+  "name": "Article",
+  "description": "One story, opinion or interview. The section decides how it looks; the lists and the front page find it by themselves.",
+  "icon": "article",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "headline",
+      "name": "Headline",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "helpText": "Leave empty to use the page's title. Fill it in only when the headline should differ from the title.",
+      "validators": {
+        "maxLength": 110
+      }
+    },
+    {
+      "fieldId": "standfirst",
+      "name": "Standfirst",
+      "type": "text",
+      "localized": true,
+      "helpText": "One sentence. Shown under the headline and on the front page.",
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "section",
+      "name": "Section",
+      "type": "select",
+      "helpText": "Decides which page lists the story and how it looks.",
+      "metadata": {
+        "options": [
+          {
+            "value": "town",
+            "label": "Town"
+          },
+          {
+            "value": "harbour",
+            "label": "Harbour"
+          },
+          {
+            "value": "schools",
+            "label": "Schools"
+          },
+          {
+            "value": "culture",
+            "label": "Culture"
+          },
+          {
+            "value": "sport",
+            "label": "Sport"
+          },
+          {
+            "value": "business",
+            "label": "Business"
+          },
+          {
+            "value": "nature",
+            "label": "Nature"
+          },
+          {
+            "value": "opinion",
+            "label": "Opinion"
+          },
+          {
+            "value": "people",
+            "label": "People in town"
+          }
+        ]
+      },
+      "validators": {
+        "required": true
+      }
+    },
+    {
+      "fieldId": "front",
+      "name": "On the front page",
+      "type": "select",
+      "helpText": "At the top: until another story is put there.",
+      "metadata": {
+        "options": [
+          {
+            "value": "normal",
+            "label": "When it is new"
+          },
+          {
+            "value": "lead",
+            "label": "At the top"
+          },
+          {
+            "value": "hidden",
+            "label": "Never"
+          }
+        ]
+      }
+    },
+    {
+      "fieldId": "publishedAt",
+      "name": "Published",
+      "type": "datetime",
+      "helpText": "Leave empty to use the time you publish. A future date does not schedule the story: it is out as soon as you publish the page. Dagsetning fram í tímann tímasetur ekki fréttina: hún birtist um leið og síðan er birt."
+    },
+    {
+      "fieldId": "image",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "At least 1920 px wide; upright for an interview. Without one the headline stands on a coloured panel.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "imageCaption",
+      "name": "Picture caption",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "imageCredit",
+      "name": "Photographer",
+      "type": "string",
+      "localized": true,
+      "helpText": "Only the name. Written as \"Photo: name\".",
+      "validators": {
+        "maxLength": 80
+      }
+    },
+    {
+      "fieldId": "authorName",
+      "name": "Written by",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 80
+      }
+    },
+    {
+      "fieldId": "authorNote",
+      "name": "About the writer",
+      "type": "string",
+      "localized": true,
+      "helpText": "Opinion: who the writer is, in one sentence.",
+      "validators": {
+        "maxLength": 200
+      }
+    },
+    {
+      "fieldId": "body",
+      "name": "Text",
+      "type": "rich-text",
+      "localized": true,
+      "helpText": "A picture's title is its caption. In a quote of two or more paragraphs the last one says who said it.",
+      "validators": {
+        "required": true
+      },
+      "metadata": {
+        "toolbar": [
+          "heading",
+          "bold",
+          "italic",
+          "link",
+          "bulletList",
+          "orderedList",
+          "blockquote",
+          "image",
+          "undo",
+          "redo"
+        ]
+      }
+    },
+    {
+      "fieldId": "factsHeading",
+      "name": "Facts, heading",
+      "type": "string",
+      "localized": true,
+      "validators": {
+        "maxLength": 60
+      }
+    },
+    {
+      "fieldId": "facts",
+      "name": "Facts",
+      "type": "list",
+      "helpText": "At most 8 rows. Shown when there is a heading too.",
+      "metadata": {
+        "item": {
+          "fieldId": "fact",
+          "name": "Row",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "What",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 60
+                }
+              },
+              {
+                "fieldId": "value",
+                "name": "Value",
+                "type": "string",
+                "localized": true,
+                "validators": {
+                  "required": true,
+                  "maxLength": 40
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "correction",
+      "name": "Correction",
+      "type": "text",
+      "localized": true,
+      "helpText": "What was wrong and what is right. Shown last in the text.",
+      "validators": {
+        "maxLength": 400
+      }
+    },
+    {
+      "fieldId": "correctedAt",
+      "name": "Corrected",
+      "type": "datetime"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "links": [
+    {
+      "kind": "url",
+      "url": "/town",
+      "label": "Town"
+    },
+    {
+      "kind": "url",
+      "url": "/harbour",
+      "label": "Harbour"
+    },
+    {
+      "kind": "url",
+      "url": "/schools",
+      "label": "Schools"
+    },
+    {
+      "kind": "url",
+      "url": "/culture",
+      "label": "Culture"
+    },
+    {
+      "kind": "url",
+      "url": "/sport",
+      "label": "Sport"
+    },
+    {
+      "kind": "url",
+      "url": "/opinion",
+      "label": "Opinion"
+    }
+  ],
+  "menuLinks": [
+    {
+      "kind": "url",
+      "url": "/town",
+      "label": "Town"
+    },
+    {
+      "kind": "url",
+      "url": "/harbour",
+      "label": "Harbour"
+    },
+    {
+      "kind": "url",
+      "url": "/schools",
+      "label": "Schools"
+    },
+    {
+      "kind": "url",
+      "url": "/culture",
+      "label": "Culture"
+    },
+    {
+      "kind": "url",
+      "url": "/sport",
+      "label": "Sport"
+    },
+    {
+      "kind": "url",
+      "url": "/opinion",
+      "label": "Opinion"
+    },
+    {
+      "kind": "url",
+      "url": "/people",
+      "label": "People in town"
+    },
+    {
+      "kind": "url",
+      "url": "/news",
+      "label": "All news"
+    }
+  ],
+  "moreLinks": [
+    {
+      "kind": "url",
+      "url": "/newsroom",
+      "label": "Newsroom"
+    },
+    {
+      "kind": "url",
+      "url": "/tips",
+      "label": "Send a tip"
+    },
+    {
+      "kind": "url",
+      "url": "/privacy",
+      "label": "Privacy"
+    }
+  ],
+  "brandText": "Steinsnar"
+}

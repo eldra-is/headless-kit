@@ -1,0 +1,20 @@
+{
+  "apiId": "search",
+  "name": "Search results",
+  "description": "What a search found: products, categories and pages.",
+  "icon": "search",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "emptyText",
+      "name": "Words when nothing is found",
+      "type": "string",
+      "validators": {
+        "maxLength": 160
+      },
+      "helpText": "Empty: “No product matches ...”, with the word that was searched for.",
+      "localized": true
+    }
+  ]
+}

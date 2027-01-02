@@ -1,0 +1,15 @@
+{
+  "address": "Naglagata 4\n105 Reykjavík",
+  "hours": [
+    {
+      "days": "Monday to Friday",
+      "time": "08:00 - 18:00"
+    },
+    {
+      "days": "Saturday",
+      "time": "10:00 - 16:00"
+    }
+  ],
+  "phone": "555 0110",
+  "email": "name@shop.example"
+}

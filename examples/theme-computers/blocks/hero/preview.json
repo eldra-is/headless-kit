@@ -1,0 +1,55 @@
+{
+  "heading": "A new laptop for the winter",
+  "text": "Light machines with a battery that lasts the whole school day.",
+  "buttons": [
+    {
+      "label": "See laptops",
+      "link": {
+        "kind": "url",
+        "url": "/categories/laptops"
+      }
+    },
+    {
+      "label": "Compare them",
+      "link": {
+        "kind": "url",
+        "url": "/compare"
+      }
+    }
+  ],
+  "picture": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/laptop-open.webp",
+    "altText": ""
+  },
+  "pictureStyle": "cut-out",
+  "pictureAlt": "",
+  "sides": [
+    {
+      "label": "Headphones",
+      "small": "From ⟦price#side1 ISK=14990⟧",
+      "link": {
+        "kind": "url",
+        "url": "/categories/sound/headphones"
+      },
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/headphones-tan.webp",
+        "altText": ""
+      }
+    },
+    {
+      "label": "Offers",
+      "small": "Up to 25% off",
+      "link": {
+        "kind": "url",
+        "url": "/collections/offers"
+      },
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/speakers-wood.webp",
+        "altText": ""
+      }
+    }
+  ]
+}

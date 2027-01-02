@@ -1,0 +1,89 @@
+{
+  "apiId": "shop-banner",
+  "name": "Visit the shop",
+  "description": "A picture of the shop with its address and opening hours.",
+  "icon": "building-store",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 28
+      },
+      "helpText": "Empty: “Come and try it on”.",
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "address",
+      "name": "Address",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "hours",
+      "name": "Opening hours",
+      "type": "list",
+      "helpText": "Up to 3 lines.",
+      "metadata": {
+        "item": {
+          "fieldId": "line",
+          "name": "Line",
+          "type": "string",
+          "validators": {
+            "maxLength": 48
+          },
+          "helpText": "For example “Weekdays 10:00 - 18:00”.",
+          "localized": true
+        }
+      }
+    },
+    {
+      "fieldId": "button",
+      "name": "Button",
+      "type": "composite",
+      "metadata": {
+        "fields": [
+          {
+            "fieldId": "label",
+            "name": "Name",
+            "type": "string",
+            "validators": {
+              "maxLength": 28
+            },
+            "helpText": "Empty: the name of what it links to.",
+            "localized": true
+          },
+          {
+            "fieldId": "link",
+            "name": "Link",
+            "type": "link",
+            "validators": {
+              "required": true
+            },
+            "metadata": {
+              "kinds": ["product", "collection", "category", "page", "entry", "url"]
+            },
+            "localized": true
+          }
+        ]
+      }
+    },
+    {
+      "fieldId": "image",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "Empty: a dark ground with the name of the shop.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    }
+  ]
+}

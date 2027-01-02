@@ -1,0 +1,4287 @@
+{
+  "formatVersion": 1,
+  "locales": ["en-US", "is-IS"],
+  "currencies": ["ISK", "EUR", "USD", "GBP", "DKK", "SEK", "NOK"],
+  "images": [
+    {
+      "key": "knit-coat",
+      "file": "images/knit-coat.webp",
+      "altText": {
+        "en-US": "A light brown knitted coat and white mittens, in snow",
+        "is-IS": "Ljósbrún prjónakápa og hvítir vettlingar í snjó"
+      }
+    },
+    {
+      "key": "wool-jacket",
+      "file": "images/wool-jacket.webp",
+      "altText": {
+        "en-US": "A man in a heather red wool jacket",
+        "is-IS": "Maður í lyngrauðum ullarjakka"
+      }
+    },
+    {
+      "key": "folded-knit",
+      "file": "images/folded-knit.webp",
+      "altText": {
+        "en-US": "A light sweater on a wooden table",
+        "is-IS": "Ljós peysa í klukkuprjóni á tréborði"
+      }
+    },
+    {
+      "key": "cable-knit",
+      "file": "images/cable-knit.webp",
+      "altText": {
+        "en-US": "A woman in a grey cable sweater, seen from behind",
+        "is-IS": "Kona í grárri kaðlapeysu, séð aftan frá"
+      }
+    },
+    {
+      "key": "black-shoes",
+      "file": "images/black-shoes.webp",
+      "altText": {
+        "en-US": "Black laced leather shoes",
+        "is-IS": "Svartir reimaðir leðurskór"
+      }
+    },
+    {
+      "key": "cardigan",
+      "file": "images/cardigan.webp",
+      "altText": {
+        "en-US": "A man in a grey cardigan",
+        "is-IS": "Maður í grárri gollu"
+      }
+    },
+    {
+      "key": "weekend-bag",
+      "file": "images/weekend-bag.webp",
+      "altText": {
+        "en-US": "A brown leather weekend bag on a wooden floor",
+        "is-IS": "Brún helgartaska úr leðri á viðargólfi"
+      }
+    },
+    {
+      "key": "the-look",
+      "file": "images/the-look.webp",
+      "altText": {
+        "en-US": "A sweater with large rust and white diamonds over light shorts, by a mountain lake",
+        "is-IS": "Peysa með stórum ryðrauðum og hvítum tíglum við ljósar stuttbuxur, við fjallavatn"
+      }
+    },
+    {
+      "key": "waffle-knit",
+      "file": "images/waffle-knit.webp",
+      "altText": {
+        "en-US": "A grey blue sweater in a waffle knit, up close",
+        "is-IS": "Gráblá peysa í vöffluprjóni, séð af stuttu færi"
+      }
+    },
+    {
+      "key": "grey-knit",
+      "file": "images/grey-knit.webp",
+      "altText": {
+        "en-US": "A short grey sweater in a moss stitch",
+        "is-IS": "Stutt grá peysa í perluprjóni"
+      }
+    },
+    {
+      "key": "bobble-hat",
+      "file": "images/bobble-hat.webp",
+      "altText": {
+        "en-US": "A dark grey beanie with a bobble, seen from behind in snow",
+        "is-IS": "Dökkgrá húfa með dúski, séð aftan frá í snjó"
+      }
+    },
+    {
+      "key": "dunes",
+      "file": "images/dunes.webp",
+      "altText": {
+        "en-US": "A moss brown wool coat from the side, among lyme grass",
+        "is-IS": "Mosabrún ullarkápa séð frá hlið í melgresi"
+      }
+    },
+    {
+      "key": "hat",
+      "file": "images/hat.webp",
+      "altText": {
+        "en-US": "A man in a brown felt hat, seen from behind",
+        "is-IS": "Maður með brúnan filthatt, séð aftan frá"
+      }
+    },
+    {
+      "key": "rucksack",
+      "file": "images/rucksack.webp",
+      "altText": {
+        "en-US": "A brown leather rucksack in the hand of a man",
+        "is-IS": "Brúnn leðurbakpoki í hendi manns"
+      }
+    },
+    {
+      "key": "look-shorts",
+      "file": "images/look-shorts.webp",
+      "altText": {
+        "en-US": "The sweater over light shorts with a turned-up hem",
+        "is-IS": "Peysan við ljósar stuttbuxur með uppbroti"
+      }
+    },
+    {
+      "key": "look-boots",
+      "file": "images/look-boots.webp",
+      "altText": {
+        "en-US": "High brown suede boots",
+        "is-IS": "Há brún rúskinnsstígvél"
+      }
+    },
+    {
+      "key": "men",
+      "file": "images/men.webp",
+      "altText": {
+        "en-US": "A man in a brown coat and grey trousers walks across a square",
+        "is-IS": "Maður í brúnni kápu og gráum buxum gengur yfir torg"
+      }
+    },
+    {
+      "key": "shop-rail",
+      "file": "images/shop-rail.webp",
+      "altText": {
+        "en-US": "Clothes on a rail in a shop",
+        "is-IS": "Föt á slá í verslun"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "key": "women",
+      "slug": "demo-women",
+      "title": {
+        "en-US": "Women",
+        "is-IS": "Konur"
+      },
+      "description": {
+        "en-US": "Wool, leather and cotton for women.",
+        "is-IS": "Ull, leður og bómull fyrir konur."
+      },
+      "image": "cable-knit"
+    },
+    {
+      "key": "men",
+      "slug": "demo-men",
+      "title": {
+        "en-US": "Men",
+        "is-IS": "Karlar"
+      },
+      "description": {
+        "en-US": "Jackets, knitwear and shoes for men.",
+        "is-IS": "Jakkar, prjón og skór fyrir karla."
+      },
+      "image": "men"
+    },
+    {
+      "key": "accessories",
+      "slug": "demo-accessories",
+      "title": {
+        "en-US": "Accessories",
+        "is-IS": "Fylgihlutir"
+      },
+      "description": {
+        "en-US": "Hats, shoes and bags.",
+        "is-IS": "Hattar, skór og töskur."
+      },
+      "image": "rucksack"
+    },
+    {
+      "key": "sweaters",
+      "slug": "demo-sweaters",
+      "title": {
+        "en-US": "Sweaters",
+        "is-IS": "Peysur"
+      },
+      "description": {
+        "en-US": "Soft ones, thick ones and one on offer.",
+        "is-IS": "Mjúkar, þykkar og ein á tilboði."
+      },
+      "image": "folded-knit"
+    },
+    {
+      "key": "coats",
+      "slug": "demo-coats",
+      "title": {
+        "en-US": "Coats",
+        "is-IS": "Kápur"
+      },
+      "description": {
+        "en-US": "For wind and for snow.",
+        "is-IS": "Í vind og í snjó."
+      },
+      "image": "knit-coat"
+    },
+    {
+      "key": "trousers",
+      "slug": "demo-trousers",
+      "title": {
+        "en-US": "Trousers",
+        "is-IS": "Buxur"
+      },
+      "description": {
+        "en-US": "Cotton, with a high waist.",
+        "is-IS": "Úr bómull, með háu mitti."
+      },
+      "image": "look-shorts"
+    },
+    {
+      "key": "jackets",
+      "slug": "demo-jackets",
+      "title": {
+        "en-US": "Jackets",
+        "is-IS": "Jakkar"
+      },
+      "description": {
+        "en-US": "Light wool with a soft shoulder.",
+        "is-IS": "Létt ull með mjúkri öxl."
+      },
+      "image": "wool-jacket"
+    },
+    {
+      "key": "mens-knitwear",
+      "slug": "demo-mens-knitwear",
+      "title": {
+        "en-US": "Men's knitwear",
+        "is-IS": "Herrapeysur"
+      },
+      "description": {
+        "en-US": "Thick enough to be the outermost layer.",
+        "is-IS": "Nógu þykkt til að vera yst."
+      },
+      "image": "cardigan"
+    },
+    {
+      "key": "shoes",
+      "slug": "demo-shoes",
+      "title": {
+        "en-US": "Shoes",
+        "is-IS": "Skór"
+      },
+      "description": {
+        "en-US": "Leather and suede.",
+        "is-IS": "Leður og rúskinn."
+      },
+      "image": "black-shoes"
+    },
+    {
+      "key": "hats",
+      "slug": "demo-hats",
+      "title": {
+        "en-US": "Hats",
+        "is-IS": "Hattar og húfur"
+      },
+      "description": {
+        "en-US": "Felt and wool.",
+        "is-IS": "Filt og ull."
+      },
+      "image": "hat"
+    },
+    {
+      "key": "bags",
+      "slug": "demo-bags",
+      "title": {
+        "en-US": "Bags",
+        "is-IS": "Töskur"
+      },
+      "description": {
+        "en-US": "Leather that darkens with the years.",
+        "is-IS": "Leður sem dökknar með árunum."
+      },
+      "image": "weekend-bag"
+    }
+  ],
+  "products": [
+    {
+      "key": "mjoll-cardigan-coat",
+      "slug": "demo-mjoll-cardigan-coat",
+      "title": {
+        "en-US": "Mjöll cardigan coat",
+        "is-IS": "Mjöll peysukápa"
+      },
+      "description": {
+        "en-US": "A thick wool coat with a large hood. Cut wide, so a sweater fits under it. 80% wool, 20% polyamide. Dry clean.",
+        "is-IS": "Þykk kápa úr ull með stórri hettu. Víð í sniðinu, svo peysa kemst undir. 80% ull, 20% pólýamíð. Þurrhreinsun."
+      },
+      "categories": ["coats", "women"],
+      "weightGrams": 1800,
+      "images": ["knit-coat"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "camel",
+              "name": {
+                "en-US": "Camel",
+                "is-IS": "Kamel"
+              },
+              "swatch": "#c9a27c"
+            },
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvít"
+              },
+              "swatch": "#e9e4da"
+            },
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrá"
+              },
+              "swatch": "#3b3836"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-MJOLL-CAMEL-XS",
+          "options": {
+            "colour": "camel",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-MJOLL-CAMEL-S",
+          "options": {
+            "colour": "camel",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MJOLL-CAMEL-M",
+          "options": {
+            "colour": "camel",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MJOLL-CAMEL-L",
+          "options": {
+            "colour": "camel",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MJOLL-CAMEL-XL",
+          "options": {
+            "colour": "camel",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MJOLL-WHITE-XS",
+          "options": {
+            "colour": "white",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MJOLL-WHITE-S",
+          "options": {
+            "colour": "white",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MJOLL-WHITE-M",
+          "options": {
+            "colour": "white",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MJOLL-WHITE-L",
+          "options": {
+            "colour": "white",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MJOLL-WHITE-XL",
+          "options": {
+            "colour": "white",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-MJOLL-CHARCOAL-XS",
+          "options": {
+            "colour": "charcoal",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MJOLL-CHARCOAL-S",
+          "options": {
+            "colour": "charcoal",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MJOLL-CHARCOAL-M",
+          "options": {
+            "colour": "charcoal",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MJOLL-CHARCOAL-L",
+          "options": {
+            "colour": "charcoal",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-MJOLL-CHARCOAL-XL",
+          "options": {
+            "colour": "charcoal",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 64990,
+            "EUR": 44900,
+            "USD": 51900,
+            "GBP": 37900,
+            "DKK": 334900,
+            "SEK": 491900,
+            "NOK": 523900
+          },
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "key": "lyng-wool-jacket",
+      "slug": "demo-lyng-wool-jacket",
+      "title": {
+        "en-US": "Lyng wool jacket",
+        "is-IS": "Lyng ullarjakki"
+      },
+      "description": {
+        "en-US": "A light jacket of coarse wool. Two buttons and a soft shoulder. 70% wool, 30% linen. Dry clean.",
+        "is-IS": "Léttur jakki úr grófri ull. Tveir hnappar og mjúk öxl. 70% ull, 30% hör. Þurrhreinsun."
+      },
+      "categories": ["jackets", "men"],
+      "weightGrams": 1100,
+      "images": ["wool-jacket"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "heather",
+              "name": {
+                "en-US": "Heather",
+                "is-IS": "Lyngrauð"
+              },
+              "swatch": "#8d6268"
+            },
+            {
+              "key": "midnight",
+              "name": {
+                "en-US": "Midnight",
+                "is-IS": "Næturblá"
+              },
+              "swatch": "#2c3140"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "48",
+              "name": {
+                "en-US": "48",
+                "is-IS": "48"
+              }
+            },
+            {
+              "key": "50",
+              "name": {
+                "en-US": "50",
+                "is-IS": "50"
+              }
+            },
+            {
+              "key": "52",
+              "name": {
+                "en-US": "52",
+                "is-IS": "52"
+              }
+            },
+            {
+              "key": "54",
+              "name": {
+                "en-US": "54",
+                "is-IS": "54"
+              }
+            },
+            {
+              "key": "56",
+              "name": {
+                "en-US": "56",
+                "is-IS": "56"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-LYNG-HEATHER-48",
+          "options": {
+            "colour": "heather",
+            "size": "48"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-LYNG-HEATHER-50",
+          "options": {
+            "colour": "heather",
+            "size": "50"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-LYNG-HEATHER-52",
+          "options": {
+            "colour": "heather",
+            "size": "52"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-LYNG-HEATHER-54",
+          "options": {
+            "colour": "heather",
+            "size": "54"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-LYNG-HEATHER-56",
+          "options": {
+            "colour": "heather",
+            "size": "56"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-LYNG-MIDNIGHT-48",
+          "options": {
+            "colour": "midnight",
+            "size": "48"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-LYNG-MIDNIGHT-50",
+          "options": {
+            "colour": "midnight",
+            "size": "50"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-LYNG-MIDNIGHT-52",
+          "options": {
+            "colour": "midnight",
+            "size": "52"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-LYNG-MIDNIGHT-54",
+          "options": {
+            "colour": "midnight",
+            "size": "54"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-LYNG-MIDNIGHT-56",
+          "options": {
+            "colour": "midnight",
+            "size": "56"
+          },
+          "prices": {
+            "ISK": 89990,
+            "EUR": 61900,
+            "USD": 71900,
+            "GBP": 52900,
+            "DKK": 463900,
+            "SEK": 681900,
+            "NOK": 725900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "vod-sweater",
+      "slug": "demo-vod-sweater",
+      "title": {
+        "en-US": "Voð sweater",
+        "is-IS": "Voð peysa"
+      },
+      "description": {
+        "en-US": "A soft sweater in a bell knit with a high collar. 100% merino wool. Hand wash at 30 degrees.",
+        "is-IS": "Mjúk peysa í klukkuprjóni með háum kraga. 100% merínóull. Handþvottur við 30 gráður."
+      },
+      "categories": ["sweaters", "women"],
+      "weightGrams": 700,
+      "images": ["folded-knit"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "linen",
+              "name": {
+                "en-US": "Linen",
+                "is-IS": "Hör"
+              },
+              "swatch": "#cdb696"
+            },
+            {
+              "key": "grey",
+              "name": {
+                "en-US": "Grey",
+                "is-IS": "Grá"
+              },
+              "swatch": "#8a8d91"
+            },
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrá"
+              },
+              "swatch": "#3b3836"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-VOD-LINEN-XS",
+          "options": {
+            "colour": "linen",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-VOD-LINEN-S",
+          "options": {
+            "colour": "linen",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-VOD-LINEN-M",
+          "options": {
+            "colour": "linen",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-VOD-LINEN-L",
+          "options": {
+            "colour": "linen",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-VOD-LINEN-XL",
+          "options": {
+            "colour": "linen",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-VOD-GREY-XS",
+          "options": {
+            "colour": "grey",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-VOD-GREY-S",
+          "options": {
+            "colour": "grey",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-VOD-GREY-M",
+          "options": {
+            "colour": "grey",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-VOD-GREY-L",
+          "options": {
+            "colour": "grey",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-VOD-GREY-XL",
+          "options": {
+            "colour": "grey",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-VOD-CHARCOAL-XS",
+          "options": {
+            "colour": "charcoal",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-VOD-CHARCOAL-S",
+          "options": {
+            "colour": "charcoal",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-VOD-CHARCOAL-M",
+          "options": {
+            "colour": "charcoal",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-VOD-CHARCOAL-L",
+          "options": {
+            "colour": "charcoal",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-VOD-CHARCOAL-XL",
+          "options": {
+            "colour": "charcoal",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "key": "thoka-cable-sweater",
+      "slug": "demo-thoka-cable-sweater",
+      "title": {
+        "en-US": "Þoka cable sweater",
+        "is-IS": "Þoka kaðlapeysa"
+      },
+      "description": {
+        "en-US": "A thick sweater with cables down the sleeves. Wide, and longer at the back. 100% Icelandic wool. Hand wash at 30 degrees.",
+        "is-IS": "Þykk peysa með köðlum niður ermarnar. Víð og síð að aftan. 100% íslensk ull. Handþvottur við 30 gráður."
+      },
+      "categories": ["sweaters", "women"],
+      "weightGrams": 700,
+      "images": ["cable-knit"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "grey",
+              "name": {
+                "en-US": "Grey",
+                "is-IS": "Grá"
+              },
+              "swatch": "#8a8d91"
+            },
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvít"
+              },
+              "swatch": "#e9e4da"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-THOKA-GREY-XS",
+          "options": {
+            "colour": "grey",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-THOKA-GREY-S",
+          "options": {
+            "colour": "grey",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-THOKA-GREY-M",
+          "options": {
+            "colour": "grey",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-THOKA-GREY-L",
+          "options": {
+            "colour": "grey",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-THOKA-GREY-XL",
+          "options": {
+            "colour": "grey",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-THOKA-WHITE-XS",
+          "options": {
+            "colour": "white",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-THOKA-WHITE-S",
+          "options": {
+            "colour": "white",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-THOKA-WHITE-M",
+          "options": {
+            "colour": "white",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-THOKA-WHITE-L",
+          "options": {
+            "colour": "white",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-THOKA-WHITE-XL",
+          "options": {
+            "colour": "white",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 44990,
+            "EUR": 30900,
+            "USD": 35900,
+            "GBP": 25900,
+            "DKK": 231900,
+            "SEK": 340900,
+            "NOK": 362900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "gata-leather-shoes",
+      "slug": "demo-gata-leather-shoes",
+      "title": {
+        "en-US": "Gata leather shoes",
+        "is-IS": "Gata leðurskór"
+      },
+      "description": {
+        "en-US": "Laced leather shoes with a sewn sole that can be replaced. Calfskin, leather sole.",
+        "is-IS": "Reimaðir leðurskór með saumuðum sóla sem má skipta um. Kálfskinn, leðursóli."
+      },
+      "categories": ["shoes", "accessories", "men"],
+      "weightGrams": 1400,
+      "images": ["black-shoes"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svört"
+              },
+              "swatch": "#17171a"
+            },
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brún"
+              },
+              "swatch": "#6a4024"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "41",
+              "name": {
+                "en-US": "41",
+                "is-IS": "41"
+              }
+            },
+            {
+              "key": "42",
+              "name": {
+                "en-US": "42",
+                "is-IS": "42"
+              }
+            },
+            {
+              "key": "43",
+              "name": {
+                "en-US": "43",
+                "is-IS": "43"
+              }
+            },
+            {
+              "key": "44",
+              "name": {
+                "en-US": "44",
+                "is-IS": "44"
+              }
+            },
+            {
+              "key": "45",
+              "name": {
+                "en-US": "45",
+                "is-IS": "45"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-GATA-BLACK-41",
+          "options": {
+            "colour": "black",
+            "size": "41"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-GATA-BLACK-42",
+          "options": {
+            "colour": "black",
+            "size": "42"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-GATA-BLACK-43",
+          "options": {
+            "colour": "black",
+            "size": "43"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-GATA-BLACK-44",
+          "options": {
+            "colour": "black",
+            "size": "44"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-GATA-BLACK-45",
+          "options": {
+            "colour": "black",
+            "size": "45"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-GATA-BROWN-41",
+          "options": {
+            "colour": "brown",
+            "size": "41"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-GATA-BROWN-42",
+          "options": {
+            "colour": "brown",
+            "size": "42"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-GATA-BROWN-43",
+          "options": {
+            "colour": "brown",
+            "size": "43"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-GATA-BROWN-44",
+          "options": {
+            "colour": "brown",
+            "size": "44"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-GATA-BROWN-45",
+          "options": {
+            "colour": "brown",
+            "size": "45"
+          },
+          "prices": {
+            "ISK": 49990,
+            "EUR": 34900,
+            "USD": 39900,
+            "GBP": 28900,
+            "DKK": 257900,
+            "SEK": 378900,
+            "NOK": 402900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "mol-cardigan",
+      "slug": "demo-mol-cardigan",
+      "title": {
+        "en-US": "Möl cardigan",
+        "is-IS": "Möl golla"
+      },
+      "description": {
+        "en-US": "A buttoned cardigan with a shawl collar. Thick enough to be the outermost layer. 80% wool, 20% polyamide. Hand wash.",
+        "is-IS": "Hneppt golla með sjalkraga. Nógu þykk til að vera ysta flíkin. 80% ull, 20% pólýamíð. Handþvottur."
+      },
+      "categories": ["mens-knitwear", "men"],
+      "weightGrams": 900,
+      "images": ["cardigan"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "grey",
+              "name": {
+                "en-US": "Grey",
+                "is-IS": "Grá"
+              },
+              "swatch": "#8a8d91"
+            },
+            {
+              "key": "midnight",
+              "name": {
+                "en-US": "Midnight",
+                "is-IS": "Næturblá"
+              },
+              "swatch": "#2c3140"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-MOL-GREY-XS",
+          "options": {
+            "colour": "grey",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-MOL-GREY-S",
+          "options": {
+            "colour": "grey",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MOL-GREY-M",
+          "options": {
+            "colour": "grey",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MOL-GREY-L",
+          "options": {
+            "colour": "grey",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MOL-GREY-XL",
+          "options": {
+            "colour": "grey",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MOL-MIDNIGHT-XS",
+          "options": {
+            "colour": "midnight",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MOL-MIDNIGHT-S",
+          "options": {
+            "colour": "midnight",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MOL-MIDNIGHT-M",
+          "options": {
+            "colour": "midnight",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MOL-MIDNIGHT-L",
+          "options": {
+            "colour": "midnight",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MOL-MIDNIGHT-XL",
+          "options": {
+            "colour": "midnight",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 39990,
+            "EUR": 27900,
+            "USD": 31900,
+            "GBP": 23900,
+            "DKK": 205900,
+            "SEK": 302900,
+            "NOK": 322900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "heidi-leather-bag",
+      "slug": "demo-heidi-leather-bag",
+      "title": {
+        "en-US": "Heiði leather bag",
+        "is-IS": "Heiði leðurtaska"
+      },
+      "description": {
+        "en-US": "A weekend bag that counts as hand luggage. The leather darkens with the years. Calfskin, cotton lining. 48 x 28 x 24 cm.",
+        "is-IS": "Helgartaska sem kemst í handfarangur. Leðrið dökknar með árunum. Kálfskinn, bómullarfóður. 48 x 28 x 24 cm."
+      },
+      "categories": ["bags", "accessories", "men"],
+      "weightGrams": 2100,
+      "images": ["weekend-bag"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brún"
+              },
+              "swatch": "#6a4024"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "one-size",
+              "name": {
+                "en-US": "One size",
+                "is-IS": "Ein stærð"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-HEIDI-BROWN-ONE-SIZE",
+          "options": {
+            "colour": "brown",
+            "size": "one-size"
+          },
+          "prices": {
+            "ISK": 79990,
+            "EUR": 54900,
+            "USD": 63900,
+            "GBP": 46900,
+            "DKK": 411900,
+            "SEK": 605900,
+            "NOK": 644900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "tigull-sweater",
+      "slug": "demo-tigull-sweater",
+      "title": {
+        "en-US": "Tígull sweater",
+        "is-IS": "Tígull peysa"
+      },
+      "description": {
+        "en-US": "A short sweater with large knitted diamonds. Soft and warm, with ribbing at the waist. 70% wool, 30% alpaca. Hand wash at 30 degrees.",
+        "is-IS": "Stutt peysa með stórum prjónuðum tíglum. Mjúk og hlý, með stroffi í mittið. 70% ull, 30% alpakka. Handþvottur við 30 gráður."
+      },
+      "categories": ["sweaters", "women"],
+      "weightGrams": 700,
+      "images": ["the-look", "look-shorts", "look-boots"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "rust",
+              "name": {
+                "en-US": "Rust",
+                "is-IS": "Ryð"
+              },
+              "swatch": "#b8682b"
+            },
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrá"
+              },
+              "swatch": "#3b3836"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-TIGULL-RUST-XS",
+          "options": {
+            "colour": "rust",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-TIGULL-RUST-S",
+          "options": {
+            "colour": "rust",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-TIGULL-RUST-M",
+          "options": {
+            "colour": "rust",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-TIGULL-RUST-L",
+          "options": {
+            "colour": "rust",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-TIGULL-RUST-XL",
+          "options": {
+            "colour": "rust",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 0
+        },
+        {
+          "sku": "DEMO-TIGULL-CHARCOAL-XS",
+          "options": {
+            "colour": "charcoal",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-TIGULL-CHARCOAL-S",
+          "options": {
+            "colour": "charcoal",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-TIGULL-CHARCOAL-M",
+          "options": {
+            "colour": "charcoal",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-TIGULL-CHARCOAL-L",
+          "options": {
+            "colour": "charcoal",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-TIGULL-CHARCOAL-XL",
+          "options": {
+            "colour": "charcoal",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 42990,
+            "EUR": 29900,
+            "USD": 33900,
+            "GBP": 24900,
+            "DKK": 221900,
+            "SEK": 325900,
+            "NOK": 346900
+          },
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "key": "sandur-shorts",
+      "slug": "demo-sandur-shorts",
+      "title": {
+        "en-US": "Sandur shorts",
+        "is-IS": "Sandur stuttbuxur"
+      },
+      "description": {
+        "en-US": "Shorts with a high waist and a wide turned-up hem. 100% cotton. Wash at 40 degrees.",
+        "is-IS": "Stuttbuxur með háu mitti og breiðu uppbroti. 100% bómull. Þvottur við 40 gráður."
+      },
+      "categories": ["trousers", "women"],
+      "weightGrams": 400,
+      "images": ["look-shorts"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvít"
+              },
+              "swatch": "#e9e4da"
+            },
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrá"
+              },
+              "swatch": "#3b3836"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-SANDUR-WHITE-XS",
+          "options": {
+            "colour": "white",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-SANDUR-WHITE-S",
+          "options": {
+            "colour": "white",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-SANDUR-WHITE-M",
+          "options": {
+            "colour": "white",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-SANDUR-WHITE-L",
+          "options": {
+            "colour": "white",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-SANDUR-WHITE-XL",
+          "options": {
+            "colour": "white",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-SANDUR-CHARCOAL-XS",
+          "options": {
+            "colour": "charcoal",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-SANDUR-CHARCOAL-S",
+          "options": {
+            "colour": "charcoal",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-SANDUR-CHARCOAL-M",
+          "options": {
+            "colour": "charcoal",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-SANDUR-CHARCOAL-L",
+          "options": {
+            "colour": "charcoal",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-SANDUR-CHARCOAL-XL",
+          "options": {
+            "colour": "charcoal",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 21990,
+            "EUR": 14900,
+            "USD": 17900,
+            "GBP": 12900,
+            "DKK": 112900,
+            "SEK": 166900,
+            "NOK": 176900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "ryd-leather-boots",
+      "slug": "demo-ryd-leather-boots",
+      "title": {
+        "en-US": "Ryð leather boots",
+        "is-IS": "Ryð leðurstígvél"
+      },
+      "description": {
+        "en-US": "High suede boots that reach over the knee. A low heel. Suede, leather lining, rubber sole.",
+        "is-IS": "Há stígvél úr rúskinni sem ná upp fyrir hné. Lágur hæll. Rúskinn, leðurfóður, gúmmísóli."
+      },
+      "categories": ["shoes", "accessories", "women"],
+      "weightGrams": 1400,
+      "images": ["look-boots"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brún"
+              },
+              "swatch": "#6a4024"
+            },
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svört"
+              },
+              "swatch": "#17171a"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "37",
+              "name": {
+                "en-US": "37",
+                "is-IS": "37"
+              }
+            },
+            {
+              "key": "38",
+              "name": {
+                "en-US": "38",
+                "is-IS": "38"
+              }
+            },
+            {
+              "key": "39",
+              "name": {
+                "en-US": "39",
+                "is-IS": "39"
+              }
+            },
+            {
+              "key": "40",
+              "name": {
+                "en-US": "40",
+                "is-IS": "40"
+              }
+            },
+            {
+              "key": "41",
+              "name": {
+                "en-US": "41",
+                "is-IS": "41"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-RYD-BROWN-37",
+          "options": {
+            "colour": "brown",
+            "size": "37"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-RYD-BROWN-38",
+          "options": {
+            "colour": "brown",
+            "size": "38"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-RYD-BROWN-39",
+          "options": {
+            "colour": "brown",
+            "size": "39"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-RYD-BROWN-40",
+          "options": {
+            "colour": "brown",
+            "size": "40"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-RYD-BROWN-41",
+          "options": {
+            "colour": "brown",
+            "size": "41"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-RYD-BLACK-37",
+          "options": {
+            "colour": "black",
+            "size": "37"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-RYD-BLACK-38",
+          "options": {
+            "colour": "black",
+            "size": "38"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-RYD-BLACK-39",
+          "options": {
+            "colour": "black",
+            "size": "39"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-RYD-BLACK-40",
+          "options": {
+            "colour": "black",
+            "size": "40"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-RYD-BLACK-41",
+          "options": {
+            "colour": "black",
+            "size": "41"
+          },
+          "prices": {
+            "ISK": 84990,
+            "EUR": 58900,
+            "USD": 67900,
+            "GBP": 49900,
+            "DKK": 437900,
+            "SEK": 643900,
+            "NOK": 684900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "hrid-sweater",
+      "slug": "demo-hrid-sweater",
+      "title": {
+        "en-US": "Hríð sweater",
+        "is-IS": "Hríð peysa"
+      },
+      "description": {
+        "en-US": "A long sweater in a waffle knit with long sleeves. 50% wool, 50% cotton. Hand wash at 30 degrees.",
+        "is-IS": "Síð peysa í vöffluprjóni með löngum ermum. 50% ull, 50% bómull. Handþvottur við 30 gráður."
+      },
+      "categories": ["sweaters", "women"],
+      "weightGrams": 700,
+      "images": ["waffle-knit"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "grey",
+              "name": {
+                "en-US": "Grey",
+                "is-IS": "Grá"
+              },
+              "swatch": "#8a8d91"
+            },
+            {
+              "key": "linen",
+              "name": {
+                "en-US": "Linen",
+                "is-IS": "Hör"
+              },
+              "swatch": "#cdb696"
+            },
+            {
+              "key": "midnight",
+              "name": {
+                "en-US": "Midnight",
+                "is-IS": "Næturblá"
+              },
+              "swatch": "#2c3140"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-HRID-GREY-XS",
+          "options": {
+            "colour": "grey",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-HRID-GREY-S",
+          "options": {
+            "colour": "grey",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-HRID-GREY-M",
+          "options": {
+            "colour": "grey",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-HRID-GREY-L",
+          "options": {
+            "colour": "grey",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-HRID-GREY-XL",
+          "options": {
+            "colour": "grey",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-HRID-LINEN-XS",
+          "options": {
+            "colour": "linen",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-HRID-LINEN-S",
+          "options": {
+            "colour": "linen",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-HRID-LINEN-M",
+          "options": {
+            "colour": "linen",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-HRID-LINEN-L",
+          "options": {
+            "colour": "linen",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-HRID-LINEN-XL",
+          "options": {
+            "colour": "linen",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-HRID-MIDNIGHT-XS",
+          "options": {
+            "colour": "midnight",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-HRID-MIDNIGHT-S",
+          "options": {
+            "colour": "midnight",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-HRID-MIDNIGHT-M",
+          "options": {
+            "colour": "midnight",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-HRID-MIDNIGHT-L",
+          "options": {
+            "colour": "midnight",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-HRID-MIDNIGHT-XL",
+          "options": {
+            "colour": "midnight",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 38990,
+            "EUR": 26900,
+            "USD": 30900,
+            "GBP": 22900,
+            "DKK": 200900,
+            "SEK": 294900,
+            "NOK": 313900
+          },
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "key": "moda-sweater",
+      "slug": "demo-moda-sweater",
+      "title": {
+        "en-US": "Móða sweater",
+        "is-IS": "Móða peysa"
+      },
+      "description": {
+        "en-US": "A short sweater in a moss stitch. The neck can be pulled out over the shoulder. 60% cotton, 40% wool. Wash at 30 degrees.",
+        "is-IS": "Stutt peysa í perluprjóni með hálsmáli sem má draga út á öxl. 60% bómull, 40% ull. Þvottur við 30 gráður."
+      },
+      "categories": ["sweaters", "women"],
+      "weightGrams": 700,
+      "images": ["grey-knit"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "grey",
+              "name": {
+                "en-US": "Grey",
+                "is-IS": "Grá"
+              },
+              "swatch": "#8a8d91"
+            },
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvít"
+              },
+              "swatch": "#e9e4da"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-MODA-GREY-XS",
+          "options": {
+            "colour": "grey",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-MODA-GREY-S",
+          "options": {
+            "colour": "grey",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MODA-GREY-M",
+          "options": {
+            "colour": "grey",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MODA-GREY-L",
+          "options": {
+            "colour": "grey",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MODA-GREY-XL",
+          "options": {
+            "colour": "grey",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MODA-WHITE-XS",
+          "options": {
+            "colour": "white",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-MODA-WHITE-S",
+          "options": {
+            "colour": "white",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-MODA-WHITE-M",
+          "options": {
+            "colour": "white",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-MODA-WHITE-L",
+          "options": {
+            "colour": "white",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-MODA-WHITE-XL",
+          "options": {
+            "colour": "white",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "compareAtPrices": {
+            "ISK": 34990,
+            "EUR": 23900,
+            "USD": 27900,
+            "GBP": 20900,
+            "DKK": 179900,
+            "SEK": 264900,
+            "NOK": 281900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "drifa-beanie",
+      "slug": "demo-drifa-beanie",
+      "title": {
+        "en-US": "Drífa beanie",
+        "is-IS": "Drífa húfa"
+      },
+      "description": {
+        "en-US": "A warm beanie with a bobble and two white stripes. 100% wool. Hand wash.",
+        "is-IS": "Hlý húfa með dúski og tveimur hvítum röndum. 100% ull. Handþvottur."
+      },
+      "categories": ["hats", "accessories", "women"],
+      "weightGrams": 150,
+      "images": ["bobble-hat"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "charcoal",
+              "name": {
+                "en-US": "Charcoal",
+                "is-IS": "Kolgrá"
+              },
+              "swatch": "#3b3836"
+            },
+            {
+              "key": "white",
+              "name": {
+                "en-US": "White",
+                "is-IS": "Hvít"
+              },
+              "swatch": "#e9e4da"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "one-size",
+              "name": {
+                "en-US": "One size",
+                "is-IS": "Ein stærð"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-DRIFA-CHARCOAL-ONE-SIZE",
+          "options": {
+            "colour": "charcoal",
+            "size": "one-size"
+          },
+          "prices": {
+            "ISK": 9990,
+            "EUR": 6900,
+            "USD": 7900,
+            "GBP": 5900,
+            "DKK": 50900,
+            "SEK": 75900,
+            "NOK": 80900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-DRIFA-WHITE-ONE-SIZE",
+          "options": {
+            "colour": "white",
+            "size": "one-size"
+          },
+          "prices": {
+            "ISK": 9990,
+            "EUR": 6900,
+            "USD": 7900,
+            "GBP": 5900,
+            "DKK": 50900,
+            "SEK": 75900,
+            "NOK": 80900
+          },
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "key": "strond-wool-coat",
+      "slug": "demo-strond-wool-coat",
+      "title": {
+        "en-US": "Strönd wool coat",
+        "is-IS": "Strönd ullarkápa"
+      },
+      "description": {
+        "en-US": "A straight coat that reaches the thigh. The wool is felted and stops the wind. 90% wool, 10% cashmere. Dry clean.",
+        "is-IS": "Bein kápa sem nær niður á læri. Ullin er þæfð og stoppar vindinn. 90% ull, 10% kasmír. Þurrhreinsun."
+      },
+      "categories": ["coats", "women"],
+      "weightGrams": 1800,
+      "images": ["dunes"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "moss",
+              "name": {
+                "en-US": "Moss",
+                "is-IS": "Mosi"
+              },
+              "swatch": "#5b4a22"
+            },
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svört"
+              },
+              "swatch": "#17171a"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "xs",
+              "name": {
+                "en-US": "XS",
+                "is-IS": "XS"
+              }
+            },
+            {
+              "key": "s",
+              "name": {
+                "en-US": "S",
+                "is-IS": "S"
+              }
+            },
+            {
+              "key": "m",
+              "name": {
+                "en-US": "M",
+                "is-IS": "M"
+              }
+            },
+            {
+              "key": "l",
+              "name": {
+                "en-US": "L",
+                "is-IS": "L"
+              }
+            },
+            {
+              "key": "xl",
+              "name": {
+                "en-US": "XL",
+                "is-IS": "XL"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-STROND-MOSS-XS",
+          "options": {
+            "colour": "moss",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-STROND-MOSS-S",
+          "options": {
+            "colour": "moss",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-STROND-MOSS-M",
+          "options": {
+            "colour": "moss",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-STROND-MOSS-L",
+          "options": {
+            "colour": "moss",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-STROND-MOSS-XL",
+          "options": {
+            "colour": "moss",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-STROND-BLACK-XS",
+          "options": {
+            "colour": "black",
+            "size": "xs"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-STROND-BLACK-S",
+          "options": {
+            "colour": "black",
+            "size": "s"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-STROND-BLACK-M",
+          "options": {
+            "colour": "black",
+            "size": "m"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 7
+        },
+        {
+          "sku": "DEMO-STROND-BLACK-L",
+          "options": {
+            "colour": "black",
+            "size": "l"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 4
+        },
+        {
+          "sku": "DEMO-STROND-BLACK-XL",
+          "options": {
+            "colour": "black",
+            "size": "xl"
+          },
+          "prices": {
+            "ISK": 119990,
+            "EUR": 82900,
+            "USD": 95900,
+            "GBP": 70900,
+            "DKK": 618900,
+            "SEK": 908900,
+            "NOK": 967900
+          },
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "key": "borkur-hat",
+      "slug": "demo-borkur-hat",
+      "title": {
+        "en-US": "Börkur hat",
+        "is-IS": "Börkur hattur"
+      },
+      "description": {
+        "en-US": "A felt hat with a soft brim and a band of the same cloth. 100% wool felt. Brush with a soft brush.",
+        "is-IS": "Filthattur með mjúku barði og bandi úr sama efni. 100% ullarfilt. Burstið með mjúkum bursta."
+      },
+      "categories": ["hats", "accessories", "men"],
+      "weightGrams": 150,
+      "images": ["hat"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brún"
+              },
+              "swatch": "#6a4024"
+            },
+            {
+              "key": "black",
+              "name": {
+                "en-US": "Black",
+                "is-IS": "Svört"
+              },
+              "swatch": "#17171a"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "56",
+              "name": {
+                "en-US": "56",
+                "is-IS": "56"
+              }
+            },
+            {
+              "key": "58",
+              "name": {
+                "en-US": "58",
+                "is-IS": "58"
+              }
+            },
+            {
+              "key": "60",
+              "name": {
+                "en-US": "60",
+                "is-IS": "60"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-BORKUR-BROWN-56",
+          "options": {
+            "colour": "brown",
+            "size": "56"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 12
+        },
+        {
+          "sku": "DEMO-BORKUR-BROWN-58",
+          "options": {
+            "colour": "brown",
+            "size": "58"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-BORKUR-BROWN-60",
+          "options": {
+            "colour": "brown",
+            "size": "60"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-BORKUR-BLACK-56",
+          "options": {
+            "colour": "black",
+            "size": "56"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 9
+        },
+        {
+          "sku": "DEMO-BORKUR-BLACK-58",
+          "options": {
+            "colour": "black",
+            "size": "58"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 15
+        },
+        {
+          "sku": "DEMO-BORKUR-BLACK-60",
+          "options": {
+            "colour": "black",
+            "size": "60"
+          },
+          "prices": {
+            "ISK": 24990,
+            "EUR": 16900,
+            "USD": 19900,
+            "GBP": 14900,
+            "DKK": 128900,
+            "SEK": 188900,
+            "NOK": 201900
+          },
+          "stock": 7
+        }
+      ]
+    },
+    {
+      "key": "ferd-rucksack",
+      "slug": "demo-ferd-rucksack",
+      "title": {
+        "en-US": "Ferð rucksack",
+        "is-IS": "Ferð bakpoki"
+      },
+      "description": {
+        "en-US": "A leather rucksack with room for a laptop and a change of clothes. Calfskin, cotton lining. 42 x 30 x 14 cm.",
+        "is-IS": "Leðurbakpoki sem rúmar tölvu og skipti af fötum. Kálfskinn, bómullarfóður. 42 x 30 x 14 cm."
+      },
+      "categories": ["bags", "accessories", "men"],
+      "weightGrams": 2100,
+      "images": ["rucksack"],
+      "options": [
+        {
+          "key": "colour",
+          "kind": "color",
+          "name": {
+            "en-US": "Colour",
+            "is-IS": "Litur"
+          },
+          "values": [
+            {
+              "key": "brown",
+              "name": {
+                "en-US": "Brown",
+                "is-IS": "Brún"
+              },
+              "swatch": "#6a4024"
+            }
+          ]
+        },
+        {
+          "key": "size",
+          "kind": "none",
+          "name": {
+            "en-US": "Size",
+            "is-IS": "Stærð"
+          },
+          "values": [
+            {
+              "key": "one-size",
+              "name": {
+                "en-US": "One size",
+                "is-IS": "Ein stærð"
+              }
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "DEMO-FERD-BROWN-ONE-SIZE",
+          "options": {
+            "colour": "brown",
+            "size": "one-size"
+          },
+          "prices": {
+            "ISK": 69990,
+            "EUR": 47900,
+            "USD": 55900,
+            "GBP": 40900,
+            "DKK": 360900,
+            "SEK": 529900,
+            "NOK": 563900
+          },
+          "stock": 0
+        }
+      ]
+    }
+  ],
+  "brands": [],
+  "collections": [
+    {
+      "key": "new-in",
+      "slug": "demo-new-in",
+      "title": {
+        "en-US": "New",
+        "is-IS": "Nýtt"
+      },
+      "description": {
+        "en-US": "The newest in the shop.",
+        "is-IS": "Það nýjasta í búðinni."
+      },
+      "image": "knit-coat",
+      "products": [
+        "mjoll-cardigan-coat",
+        "lyng-wool-jacket",
+        "vod-sweater",
+        "thoka-cable-sweater",
+        "gata-leather-shoes",
+        "mol-cardigan",
+        "heidi-leather-bag",
+        "hrid-sweater"
+      ]
+    },
+    {
+      "key": "winter",
+      "slug": "demo-winter",
+      "title": {
+        "en-US": "Winter",
+        "is-IS": "Vetur"
+      },
+      "description": {
+        "en-US": "Wool, leather and suede for the winter.",
+        "is-IS": "Ull, leður og rúskinn fyrir veturinn."
+      },
+      "image": "dunes",
+      "products": [
+        "strond-wool-coat",
+        "mjoll-cardigan-coat",
+        "hrid-sweater",
+        "tigull-sweater",
+        "sandur-shorts",
+        "ryd-leather-boots",
+        "thoka-cable-sweater",
+        "lyng-wool-jacket",
+        "borkur-hat"
+      ]
+    },
+    {
+      "key": "wear-it-with",
+      "slug": "demo-wear-it-with",
+      "title": {
+        "en-US": "Wear it with",
+        "is-IS": "Fer vel með"
+      },
+      "description": {
+        "en-US": "Goes with almost everything.",
+        "is-IS": "Passar við næstum allt."
+      },
+      "image": "look-shorts",
+      "products": [
+        "strond-wool-coat",
+        "sandur-shorts",
+        "mjoll-cardigan-coat",
+        "hrid-sweater",
+        "moda-sweater"
+      ]
+    },
+    {
+      "key": "the-look",
+      "slug": "demo-the-look",
+      "title": {
+        "en-US": "The whole outfit",
+        "is-IS": "Allt dressið"
+      },
+      "description": {
+        "en-US": "The pieces of the picture on the front page.",
+        "is-IS": "Flíkurnar á myndinni á forsíðunni."
+      },
+      "image": "the-look",
+      "products": ["tigull-sweater", "sandur-shorts", "ryd-leather-boots"]
+    }
+  ]
+}

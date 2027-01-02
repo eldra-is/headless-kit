@@ -1,0 +1,555 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+/* The bold look, last of the files: `looks.json` has its colours. */
+@import './looks/calm.css';
+@import './looks/bold.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+@font-face {
+  font-family: Belleza;
+  src: url('./fonts/belleza-latin.woff2') format('woff2');
+  font-display: swap;
+}
+/* The name of the hotel in the header, and nothing else. */
+@font-face {
+  font-family: Cinzel;
+  src: url('./fonts/cinzel-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Albert Sans';
+  src: url('./fonts/albert-sans-latin-400.woff2') format('woff2');
+  font-display: swap;
+}
+/* 500 too: the field errors ask for it, and a missing weight would fall back to 400. */
+@font-face {
+  font-family: 'Albert Sans';
+  src: url('./fonts/albert-sans-latin-600.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
+
+/* The design's two steps, one pixel past 700 and 1000: `@mid:` and `@big:` in the blocks. */
+@theme {
+  /* Words on a photo lie on a black shade, whatever the merchant's own colours are. */
+  --color-on-photo: #fff;
+  --container-mid: 43.8125rem;
+  --container-big: 62.5625rem;
+}
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  color-scheme: light;
+  --eldra-font-heading: Belleza, 'Gill Sans', sans-serif;
+  --eldra-font-body: 'Albert Sans', system-ui, sans-serif;
+  --eldra-text-display-size: clamp(3.25rem, 9vw, 8rem);
+  --eldra-text-display-line: 0.98;
+  --eldra-text-display-weight: 400;
+  --eldra-text-display-tracking: -0.01em;
+  --eldra-text-h1-size: clamp(3.25rem, 6.8vw, 5.75rem);
+  --eldra-text-h1-line: 0.98;
+  --eldra-text-h1-weight: 400;
+  --eldra-text-h1-tracking: -0.01em;
+  --eldra-text-h2-size: 3.25rem;
+  --eldra-text-h2-line: 1.08;
+  --eldra-text-h2-weight: 400;
+  --eldra-text-h2-tracking: -0.005em;
+  --eldra-text-h3-size: 1.75rem;
+  --eldra-text-h3-line: 1.08;
+  --eldra-text-h3-weight: 400;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-body-lg-size: 1.3125rem;
+  --eldra-text-body-lg-line: 1.4;
+  --eldra-text-body-size: 1.0625rem;
+  --eldra-text-body-line: 1.55;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-caption-size: 0.9375rem;
+  --eldra-text-caption-tracking: 0;
+  --eldra-text-label-size: 1.0625rem;
+  --eldra-section-md: clamp(3rem, 2.4rem + 2.6vw, 4.5rem);
+  --eldra-control-font-size: 1rem;
+  --eldra-control-height: 3rem;
+  --eldra-control-height-sm: 2.375rem;
+  --eldra-control-height-lg: 3.25rem;
+  --eldra-radius-sm: 0.75rem;
+  --eldra-radius-md: 0.75rem;
+  --eldra-radius-lg: 0.75rem;
+  --eldra-radius-xl: 0.75rem;
+  --eldra-button-radius: 0.75rem;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  /* The low bar that floats on a page that is scrolled. */
+  --button-gap: 0.625rem;
+  /* From the edge of the bar to the words at its other end. The button stands nearer its own. */
+  --bar-side: 1rem;
+  /* Round about the button that ends it: both corners have one centre, whatever the button's is. */
+  --bar-radius: calc(var(--eldra-button-radius) + var(--button-gap));
+  --bar-shadow: 0 10px 36px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 6%);
+  --part-small: 4.5rem;
+  --part-large: 7.5rem;
+  /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 100rem);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 3rem);
+}
+@media (max-width: 62.5rem) {
+  :root {
+    --eldra-text-h2-size: 2.5rem;
+  }
+}
+@media (max-width: 43.75rem) {
+  :root {
+    --eldra-text-display-size: min(3.5rem, 15vw);
+    --eldra-text-h2-size: min(2.5rem, 19vw);
+    --eldra-text-body-lg-size: 1.125rem;
+    --eldra-text-body-size: 1rem;
+    --eldra-text-label-size: 1rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body antialiased;
+    /* Belleza has one weight, and a carried block asks for a bolder one. */
+    font-synthesis-weight: none;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-balance;
+    font-weight: 400;
+    line-height: 1.08;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* The space over a part of a page. */
+@utility part {
+  padding-top: var(--part-small);
+  @container (width >= 43.8125rem) {
+    padding-top: var(--part-large);
+  }
+}
+
+/* No heading is larger than lets its longest word stay whole: `longWord()` counts the letters. */
+:is(.text-h1, .text-h2, .text-display, .ask-heading, .room-name)[style] {
+  font-size: min(
+    var(--size),
+    (var(--line, 100cqw - 2 * var(--eldra-gutter-mobile))) / (var(--letters, 1) * 0.54)
+  );
+}
+@container (width >= 43.8125rem) {
+  :is(.text-h1, .text-h2, .text-display, .ask-heading)[style] {
+    --line: 100cqw - 4rem;
+  }
+}
+.text-display {
+  --size: var(--eldra-text-display-size);
+}
+.text-h1 {
+  --size: var(--eldra-text-h1-size);
+}
+.text-h2 {
+  --size: var(--eldra-text-h2-size);
+}
+.room-name {
+  --size: var(--eldra-text-h3-size);
+}
+.ask-heading {
+  --size: 2.5rem;
+  @container (width >= 62.5625rem) {
+    --size: clamp(2.5rem, 6cqw, 4.5rem);
+  }
+}
+.rooms > article {
+  --window: clamp(
+    6rem,
+    100cqw - 2 * var(--eldra-gutter-mobile) - 1rem - var(--letters, 1) * 0.805rem,
+    140px
+  );
+}
+/* A room's name beside a small picture: smaller for a long word, and under the picture when that is not
+   enough. Its letters are narrower than a heading's measure, and it is never smaller than its panel's. */
+.rooms .room-name {
+  font-size: max(1.375rem, min(var(--size), (var(--line)) / (var(--letters, 1) * 0.46)));
+  --line: 100cqw - 2 * var(--eldra-gutter-mobile) - 7rem;
+}
+@container (width >= 43.8125rem) {
+  .rooms .room-name {
+    --size: 1.5rem;
+    --line: (100cqw - 4rem) / 3 - 6rem;
+  }
+}
+@container (width >= 62.5625rem) {
+  .rooms .room-name {
+    --size: 1.75rem;
+    --line: (100cqw - 7rem) / 3 - 7.75rem;
+  }
+}
+
+/* The name of the hotel, where it has no logo: in capitals, as on the sign over the door. */
+@utility hotel-name {
+  font-family: Cinzel, 'Trajan Pro', serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* A large figure: a time, a size, a price. */
+@utility text-figure {
+  font-family: var(--eldra-font-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  font-feature-settings: 'lnum';
+}
+
+/* A heading on a panel. */
+@utility text-panel {
+  font-size: min(2.25rem, 10cqw);
+  @container (width >= 43.8125rem) {
+    font-size: 2rem;
+  }
+  @container (width >= 62.5625rem) {
+    font-size: 2.5rem;
+  }
+}
+
+/* A link that stands alone. */
+@utility text-link {
+  @apply swipe-line;
+  display: inline-block;
+  padding-block: 0.375rem;
+  font-weight: 600;
+  /* A thin line always, and the stronger one comes in over it. */
+  & > [data-part='label'] {
+    box-shadow: inset 0 -1px color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+
+/* A button whose words may take two lines rather than leave their column. */
+@utility button-fits {
+  height: auto;
+  min-height: var(--eldra-control-height-lg);
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  & span {
+    white-space: normal;
+  }
+  @container (width >= 62.5625rem) {
+    padding-inline: 1.75rem;
+  }
+}
+
+/* Every block leaves the space above it, and the last one the footer's, so the carried ones do too. */
+[data-section-bg='none'] {
+  padding-bottom: 0;
+}
+/* Important, since the package closes the space between two sections on one ground by a long selector. */
+:is([data-eldra-schema='form'], [data-eldra-schema='rich-text']) > [data-section-bg='none'] {
+  padding-top: var(--eldra-section-md) !important;
+}
+
+/* The carried form block's heading, in the size of a panel's. Outside the layers, above its classes. */
+[id^='form-heading-'] {
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
+}
+[data-part='fields'] {
+  row-gap: 1.375rem;
+}
+
+/* Every move of the site settles slowly, as the sheets of a phone do; `reveal.ts` has the same curve. */
+:root {
+  --eldra-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    --eldra-duration-fast: 200ms;
+    --eldra-duration-base: 350ms;
+    --eldra-duration-slow: 500ms;
+  }
+}
+
+@layer components {
+  .site-header {
+    --bar-in: 0.5rem;
+    --bar-foot: var(--bar-in);
+    --bar-ground: var(--color-background);
+    position: relative;
+    z-index: 10;
+    padding-block: var(--bar-in) var(--bar-foot);
+    @media (width >= 48rem) {
+      --bar-in: 0.75rem;
+    }
+    /* What stands in the header never moves. Only its ground changes: the one of the page's top fades out as
+       the one of the bar fades in, and both have their size and place all the time. */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      background: var(--color-background);
+      pointer-events: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--eldra-duration-base) var(--ease-out);
+      }
+    }
+    &::before {
+      inset: 0 0 calc(var(--bar-foot) - var(--bar-in));
+    }
+    /* It reaches out of the page's edges, where the words and the button stand. */
+    &::after {
+      --side: calc(var(--eldra-gutter-mobile) - var(--bar-side));
+      @container (width >= 48rem) {
+        --side: calc(var(--eldra-gutter-tablet) - var(--bar-side));
+      }
+      @container (width >= 64rem) {
+        --side: calc(var(--eldra-gutter-desktop) - var(--bar-side));
+      }
+      inset: var(--bar-in) max(var(--side), 50% - var(--page-width) / 2 + var(--side))
+        var(--bar-foot);
+      border-radius: var(--bar-radius);
+      /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */
+      background: color-mix(in srgb, var(--bar-ground) 85%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      backdrop-filter: blur(14px) saturate(1.3);
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--bar-ground);
+      }
+      @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        background: var(--bar-ground);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      box-shadow: var(--bar-shadow);
+      opacity: 0;
+    }
+  }
+  /* The letters and the icons take the header's own colour, which fades with the ground. With a colour fade of
+     its own besides, as the package gives it, each of them starts over on every frame and comes late. */
+  .site-header :is(a, button) {
+    transition-property: background-color, box-shadow;
+  }
+  .site-header :is(.site-name, .swipe-line, .swipe-line-self, [data-part='toggle']) {
+    color: inherit;
+  }
+  /* The logo for a photo lies on the other one and fades with the ground. */
+  .site-header :is(.on-page, .on-picture) {
+    grid-area: 1 / 1;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--eldra-duration-base) var(--ease-out);
+    }
+  }
+  .site-header .on-picture {
+    display: none;
+    opacity: 0;
+  }
+  .site-header[data-compact] {
+    --bar-foot: 0px;
+  }
+  .site-header[data-compact]:not(:has([data-part='toggle'][aria-expanded='true'])) {
+    &::before {
+      opacity: 0;
+    }
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  /* From one side of the window to the other: as much air under what stands in it as above. */
+  .site-header.bar-full {
+    --bar-in: 0.25rem;
+    --bar-foot: var(--bar-in);
+    &::after {
+      inset: 0;
+      border-radius: 0;
+      box-shadow: 0 1px 0 var(--color-border);
+    }
+    /* No round corner to fit: the button ends where the page does. */
+    --bar-side: var(--button-gap);
+  }
+
+  /* The header lies on the picture that opens a page: nothing under it, and white words on a shade as deep
+     as they are. The page says it by what it holds, so it is right before any script has run. */
+  :root:is(
+      [data-eldra-look='bold']:has(
+        #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
+      ),
+      :has(#main [data-hotel-opening='picture']:first-child:not(#main :not(:first-child) *))
+    ):not(:has(.header-above)) {
+    /* The shade belongs to the top of the page and not to the header, so it stays on the photo when the
+       header is the bar. */
+    & .header-place {
+      @apply shade-from-top;
+      --header-room: 4.75rem;
+      --shade: 57%;
+      --shade-in: 1.5rem;
+      --shade-run: 7rem;
+      --shade-inset: 0 0 auto;
+      position: relative;
+      z-index: 30;
+      height: 0 !important;
+      &::before {
+        height: calc(var(--header-whole, var(--header-room)) + var(--shade-run) - var(--shade-in));
+      }
+      @media (width >= 48rem) {
+        --header-room: 6.25rem;
+        --shade-in: 2.5rem;
+        --shade-run: 8.5rem;
+      }
+    }
+    & .site-header {
+      inset: 0 0 auto;
+    }
+    & .site-header:not(:has([data-part='toggle'][aria-expanded='true'])) {
+      &::before {
+        background: none;
+      }
+      &:not([data-compact]) {
+        color: var(--color-on-photo) !important;
+        & .on-page {
+          opacity: 0;
+        }
+        & .on-picture {
+          opacity: 1;
+        }
+      }
+    }
+    & .on-picture {
+      display: inline-flex;
+    }
+  }
+
+  /* On its way out of a small screen and back it fades a little too: each part by itself, because the blur
+     behind the bar goes out at once under a parent that is not fully there. */
+  .site-header[data-pinned] > :not(dialog) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 400ms linear;
+    }
+  }
+  .site-header[data-away] {
+    & > :not(dialog) {
+      opacity: 0.3;
+    }
+    &::before,
+    &::after {
+      opacity: 0 !important;
+      transition: opacity 400ms linear;
+    }
+  }
+  /* The phone menu is there at once, and gone at once. */
+  .site-header [data-part='drawer'] {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  /* `ask` and the footer share one ground: what stands between them is the footer's own padding. */
+  [data-hotel-footer] {
+    margin-top: 4.5rem;
+    padding-block: 2.5rem 2rem;
+  }
+  :has([data-hotel-ask]) + [data-hotel-footer],
+  :has([data-hotel-ask]) + * [data-hotel-footer] {
+    margin-top: 0;
+    padding-top: 3.5rem;
+  }
+  @media (min-width: 43.8125rem) {
+    [data-hotel-footer] {
+      margin-top: 7.5rem;
+      padding-block: 3.5rem 2.5rem;
+    }
+    :has([data-hotel-ask]) + [data-hotel-footer],
+    :has([data-hotel-ask]) + * [data-hotel-footer] {
+      padding-top: 6rem;
+    }
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  .prose-eldra {
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    scroll-margin-top: 1.5rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.75rem;
+  }
+  .prose-eldra :where(h3) {
+    font-size: 1.5rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 2em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.625rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-4;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(blockquote) {
+    @apply border-border-strong border-l-2;
+    padding-left: 1.25rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface border-border overflow-x-auto rounded-md border p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html .site-header .site-name {
+    font-size: 9vw;
+  }
+}

@@ -528,7 +528,10 @@ describe('ProductCard — image ratio', () => {
   it('scales the image on hover, off the card root, and drops it under reduced motion', () => {
     const wrapper = mountWith(ProductCard, { props: { product: PRODUCT } });
     const img = wrapper.get('[data-part="media"] img');
-    expect(img.classes()).toContain('eldra:group-hover:scale-[1.03]');
+    // `transform`, not the separate `scale` property: a theme's own `transform` zoom then replaces
+    // this one, where `scale` would add to it.
+    expect(img.classes()).toContain('eldra:group-hover:[transform:scale(1.03)]');
+    expect(img.classes().join(' ')).not.toMatch(/(^|[\s:])scale-/);
     expect(img.classes()).toContain('eldra:motion-reduce:transition-none');
     // The hover trigger is the card root's own `:hover` (`group`), not a `group-has-*` on the
     // stretched link — see `rootClass`'s own comment.

@@ -1,0 +1,50 @@
+{
+  "apiId": "picture-panel",
+  "name": "Picture with a panel",
+  "description": "A large picture with a few words beside it.",
+  "icon": "layout-sidebar-right",
+  "category": "content",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 32
+      }
+    },
+    {
+      "fieldId": "strong",
+      "name": "Line in bold",
+      "type": "string",
+      "localized": true,
+      "helpText": "For example \"7:30 - 10:00\".",
+      "validators": {
+        "maxLength": 40
+      }
+    },
+    {
+      "fieldId": "text",
+      "name": "Text",
+      "type": "text",
+      "localized": true,
+      "validators": {
+        "maxLength": 160
+      }
+    },
+    {
+      "fieldId": "picture",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "At least 1600 pixels wide. The description from the asset library is read out to those who cannot see it.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    }
+  ]
+}

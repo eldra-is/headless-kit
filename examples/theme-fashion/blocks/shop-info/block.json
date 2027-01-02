@@ -1,0 +1,84 @@
+{
+  "apiId": "shop-info",
+  "name": "The shop",
+  "description": "Where the shop is, when it is open and how to reach it.",
+  "icon": "map-pin",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "address",
+      "name": "Address",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "mapLink",
+      "name": "Link to a map",
+      "type": "string",
+      "validators": {
+        "maxLength": 300
+      },
+      "allowPrices": false
+    },
+    {
+      "fieldId": "hours",
+      "name": "Opening hours",
+      "type": "list",
+      "helpText": "Up to 9 rows.",
+      "metadata": {
+        "item": {
+          "fieldId": "row",
+          "name": "Row",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "days",
+                "name": "Days",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28,
+                  "required": true
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "time",
+                "name": "Time",
+                "type": "string",
+                "validators": {
+                  "maxLength": 20
+                },
+                "helpText": "For example “10:00 - 18:00”. Empty: “Closed”.",
+                "localized": true,
+                "allowPrices": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "phone",
+      "name": "Telephone",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "allowPrices": false
+    },
+    {
+      "fieldId": "email",
+      "name": "Email",
+      "type": "string",
+      "validators": {
+        "maxLength": 80
+      },
+      "allowPrices": false
+    }
+  ]
+}

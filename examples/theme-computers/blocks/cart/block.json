@@ -1,0 +1,47 @@
+{
+  "apiId": "cart",
+  "name": "Cart",
+  "description": "The cart as a page of its own. The drawer opens from the header by itself.",
+  "icon": "shopping-cart",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "variant",
+      "name": "How it is shown",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "page: on the cart page. drawer: the theme already opens one on every page.",
+      "metadata": {
+        "options": ["page", "drawer"]
+      }
+    },
+    {
+      "fieldId": "showDiscountField",
+      "name": "Show the field for a discount code",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "fieldId": "note",
+      "name": "Small text under the button",
+      "type": "string",
+      "validators": {
+        "maxLength": 160
+      },
+      "localized": true
+    },
+    {
+      "fieldId": "emptyText",
+      "name": "Words when it is empty",
+      "type": "string",
+      "validators": {
+        "maxLength": 120
+      },
+      "helpText": "Empty: “Your cart is empty.”",
+      "localized": true
+    }
+  ]
+}

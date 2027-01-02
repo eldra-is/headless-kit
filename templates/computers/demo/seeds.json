@@ -1,0 +1,1985 @@
+{
+  "formatVersion": 1,
+  "templates": [
+    {
+      "routePattern": "/products/:slug",
+      "schemaApiId": "catalog:product",
+      "title": "Product",
+      "blocks": [
+        {
+          "id": "product-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "of": "product"
+          }
+        },
+        {
+          "id": "product-product-detail",
+          "apiId": "product-detail",
+          "data": {
+            "showLocations": true,
+            "showCompare": true
+          }
+        },
+        {
+          "id": "product-compare-bar",
+          "apiId": "compare-bar",
+          "data": {}
+        },
+        {
+          "id": "product-product-specs",
+          "apiId": "product-specs",
+          "data": {
+            "heading": ""
+          }
+        },
+        {
+          "id": "product-related",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "related",
+            "heading": "",
+            "background": "none",
+            "limit": 12,
+            "linkLabel": ""
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "product-breadcrumbs",
+              "type": "block",
+              "entryId": "product-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "product-product-detail",
+              "type": "block",
+              "entryId": "product-product-detail"
+            },
+            {
+              "id": "product-compare-bar",
+              "type": "block",
+              "entryId": "product-compare-bar"
+            },
+            {
+              "id": "product-product-specs",
+              "type": "block",
+              "entryId": "product-product-specs"
+            },
+            {
+              "id": "product-related",
+              "type": "block",
+              "entryId": "product-related"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "of": "page"
+          }
+        },
+        {
+          "id": "collection-collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "collection"
+          }
+        },
+        {
+          "id": "collection-collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "collection",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "showCompare": true,
+            "cardOptions": [],
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              },
+              {
+                "option": "name"
+              }
+            ],
+            "filters": [
+              {
+                "source": "availability"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "brand"
+              }
+            ]
+          }
+        },
+        {
+          "id": "collection-compare-bar",
+          "apiId": "compare-bar",
+          "data": {}
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-breadcrumbs",
+              "type": "block",
+              "entryId": "collection-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "collection-collection-header",
+              "type": "block",
+              "entryId": "collection-collection-header"
+            },
+            {
+              "id": "collection-collection-grid",
+              "type": "block",
+              "entryId": "collection-collection-grid"
+            },
+            {
+              "id": "collection-compare-bar",
+              "type": "block",
+              "entryId": "collection-compare-bar"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Category",
+      "blocks": [
+        {
+          "id": "category-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "of": "category"
+          }
+        },
+        {
+          "id": "category-collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "category"
+          }
+        },
+        {
+          "id": "category-collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "category",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "showCompare": true,
+            "cardOptions": [],
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              },
+              {
+                "option": "name"
+              }
+            ],
+            "filters": [
+              {
+                "source": "availability"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "brand"
+              }
+            ]
+          }
+        },
+        {
+          "id": "category-compare-bar",
+          "apiId": "compare-bar",
+          "data": {}
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-breadcrumbs",
+              "type": "block",
+              "entryId": "category-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "category-collection-header",
+              "type": "block",
+              "entryId": "category-collection-header"
+            },
+            {
+              "id": "category-collection-grid",
+              "type": "block",
+              "entryId": "category-collection-grid"
+            },
+            {
+              "id": "category-compare-bar",
+              "type": "block",
+              "entryId": "category-compare-bar"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Front page",
+      "blocks": [
+        {
+          "id": "home-hero",
+          "apiId": "hero",
+          "data": {
+            "heading": {
+              "en-US": "A new laptop for the winter",
+              "is-IS": "Ný fartölva fyrir veturinn"
+            },
+            "text": {
+              "en-US": "Light machines with a battery that lasts the whole school day.",
+              "is-IS": "Léttar vélar með rafhlöðu sem endist allan skóladaginn."
+            },
+            "buttons": [
+              {
+                "label": {
+                  "en-US": "See laptops",
+                  "is-IS": "Skoða fartölvur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-laptops"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-laptops"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Compare them",
+                  "is-IS": "Bera saman"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/compare"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/compare"
+                  }
+                }
+              }
+            ],
+            "picture": {
+              "assetId": "demo-photo:laptop-open"
+            },
+            "pictureStyle": "cut-out",
+            "pictureAlt": "",
+            "sides": [
+              {
+                "label": {
+                  "en-US": "Headphones",
+                  "is-IS": "Heyrnartól"
+                },
+                "small": {
+                  "en-US": "From ⟦price#side1 ISK=14990⟧",
+                  "is-IS": "Frá ⟦price#side1 ISK=14990⟧"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-headphones"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-headphones"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:headphones-tan"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Offers",
+                  "is-IS": "Tilboð"
+                },
+                "small": {
+                  "en-US": "Up to 25% off",
+                  "is-IS": "Allt að 25% afsláttur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-offers"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-offers"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:speakers-wood"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-category-tiles",
+          "apiId": "category-tiles",
+          "data": {
+            "items": [
+              {
+                "label": {
+                  "en-US": "Laptops",
+                  "is-IS": "Fartölvur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-laptops"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-laptops"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:laptop-small"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Phones",
+                  "is-IS": "Símar"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-phones"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-phones"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:phone"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Accessories",
+                  "is-IS": "Aukahlutir"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-accessories"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-accessories"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:webcam"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Sound",
+                  "is-IS": "Hljóð"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-sound"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-sound"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:headphones-tan"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Parts",
+                  "is-IS": "Íhlutir"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-parts"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-parts"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:graphics"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Cables",
+                  "is-IS": "Snúrur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-cables"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-cables"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:cable"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-new",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "New in the shop",
+              "is-IS": "Nýtt í búðinni"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-new-in"
+            },
+            "linkLabel": {
+              "en-US": "All new",
+              "is-IS": "Allt nýtt"
+            },
+            "background": "none",
+            "limit": 12
+          }
+        },
+        {
+          "id": "home-picture-tiles",
+          "apiId": "picture-tiles",
+          "data": {
+            "items": [
+              {
+                "label": {
+                  "en-US": "The home office",
+                  "is-IS": "Heimaskrifstofan"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-home-office"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-home-office"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:study"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Laptops for school",
+                  "is-IS": "Fartölvur í skólann"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-laptops-for-school"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-laptops-for-school"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:work"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Better sound",
+                  "is-IS": "Betri hljómur"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-better-sound"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-better-sound"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:sound"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-offers",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "On offer",
+              "is-IS": "Á tilboði"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-offers"
+            },
+            "linkLabel": {
+              "en-US": "All offers",
+              "is-IS": "Öll tilboð"
+            },
+            "background": "surface",
+            "limit": 12
+          }
+        },
+        {
+          "id": "home-sound",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "Sound",
+              "is-IS": "Hljóð"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-all-sound"
+            },
+            "linkLabel": {
+              "en-US": "All sound",
+              "is-IS": "Allt hljóð"
+            },
+            "background": "none",
+            "limit": 12
+          }
+        },
+        {
+          "id": "home-shop-hours",
+          "apiId": "shop-hours",
+          "data": {
+            "heading": "",
+            "variant": "short",
+            "shops": [
+              {
+                "name": {
+                  "en-US": "Reykjavík",
+                  "is-IS": "Reykjavík"
+                },
+                "address": {
+                  "en-US": "Straumgata 8, 105 Reykjavík",
+                  "is-IS": "Straumgata 8, 105 Reykjavík"
+                },
+                "hours": [
+                  {
+                    "time": "10:00 - 18:00"
+                  },
+                  {
+                    "time": "11:00 - 16:00"
+                  },
+                  {
+                    "time": ""
+                  }
+                ],
+                "phone": "555 0142",
+                "mapLink": "https://www.openstreetmap.org/search?query=Straumgata%208%2C%20105%20Reykjavík"
+              },
+              {
+                "name": {
+                  "en-US": "Akureyri",
+                  "is-IS": "Akureyri"
+                },
+                "address": {
+                  "en-US": "Lækjarbakki 3, 600 Akureyri",
+                  "is-IS": "Lækjarbakki 3, 600 Akureyri"
+                },
+                "hours": [
+                  {
+                    "time": "10:00 - 18:00"
+                  },
+                  {
+                    "time": "11:00 - 16:00"
+                  },
+                  {
+                    "time": ""
+                  }
+                ],
+                "phone": "555 0143",
+                "mapLink": "https://www.openstreetmap.org/search?query=Lækjarbakki%203%2C%20600%20Akureyri"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-hero",
+              "type": "block",
+              "entryId": "home-hero"
+            },
+            {
+              "id": "home-category-tiles",
+              "type": "block",
+              "entryId": "home-category-tiles"
+            },
+            {
+              "id": "home-new",
+              "type": "block",
+              "entryId": "home-new"
+            },
+            {
+              "id": "home-picture-tiles",
+              "type": "block",
+              "entryId": "home-picture-tiles"
+            },
+            {
+              "id": "home-offers",
+              "type": "block",
+              "entryId": "home-offers"
+            },
+            {
+              "id": "home-sound",
+              "type": "block",
+              "entryId": "home-sound"
+            },
+            {
+              "id": "home-shop-hours",
+              "type": "block",
+              "entryId": "home-shop-hours"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": {
+          "en-US": "Gagnavík",
+          "is-IS": "Gagnavík"
+        },
+        "menuItems": [
+          {
+            "label": {
+              "en-US": "Laptops",
+              "is-IS": "Fartölvur"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-laptops"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-laptops"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:laptop-small"
+            },
+            "allLabel": {
+              "en-US": "All laptops",
+              "is-IS": "Allar fartölvur"
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-for-school",
+                  "label": "For school"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-for-school",
+                  "label": "Í skólann"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-for-work",
+                  "label": "For work"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-for-work",
+                  "label": "Í vinnuna"
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Phones",
+              "is-IS": "Símar"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-phones"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-phones"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:phone"
+            },
+            "allLabel": {
+              "en-US": "All phones",
+              "is-IS": "Allir símar"
+            },
+            "links": []
+          },
+          {
+            "label": {
+              "en-US": "Accessories",
+              "is-IS": "Aukahlutir"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-accessories"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-accessories"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:webcam"
+            },
+            "allLabel": {
+              "en-US": "All accessories",
+              "is-IS": "Allir aukahlutir"
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-web-cameras",
+                  "label": "Web cameras"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-web-cameras",
+                  "label": "Vefmyndavélar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-keyboards-and-mice",
+                  "label": "Keyboards and mice"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-keyboards-and-mice",
+                  "label": "Lyklaborð og mýs"
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Sound",
+              "is-IS": "Hljóð"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-sound"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-sound"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:headphones-tan"
+            },
+            "allLabel": {
+              "en-US": "All sound",
+              "is-IS": "Allt í hljóði"
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-speakers",
+                  "label": "Speakers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-speakers",
+                  "label": "Hátalarar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-headphones",
+                  "label": "Headphones"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-headphones",
+                  "label": "Heyrnartól"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-microphones",
+                  "label": "Microphones"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-microphones",
+                  "label": "Hljóðnemar"
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Parts",
+              "is-IS": "Íhlutir"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-parts"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-parts"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:graphics"
+            },
+            "allLabel": {
+              "en-US": "All parts",
+              "is-IS": "Allir íhlutir"
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-graphics-cards",
+                  "label": "Graphics cards"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-graphics-cards",
+                  "label": "Skjákort"
+                }
+              }
+            ]
+          },
+          {
+            "label": {
+              "en-US": "Cables",
+              "is-IS": "Snúrur"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-cables"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-cables"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:cable"
+            },
+            "allLabel": {
+              "en-US": "All cables",
+              "is-IS": "Allar snúrur"
+            },
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-usb",
+                  "label": "USB"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-usb",
+                  "label": "USB"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-network",
+                  "label": "Network"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-network",
+                  "label": "Netsnúrur"
+                }
+              }
+            ]
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/collections/demo-offers",
+              "label": "Offers"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/collections/demo-offers",
+              "label": "Tilboð"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/collections/demo-new-in",
+              "label": "New products"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/collections/demo-new-in",
+              "label": "Nýjar vörur"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/compare"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/compare"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/shops"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/shops"
+            }
+          }
+        ],
+        "shopsLink": {
+          "en-US": {
+            "kind": "url",
+            "url": "/shops"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/shops"
+          }
+        }
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "brandText": {
+          "en-US": "Gagnavík",
+          "is-IS": "Gagnavík"
+        },
+        "columns": [
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/collections/demo-offers",
+                  "label": "Offers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/collections/demo-offers",
+                  "label": "Tilboð"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/collections/demo-new-in",
+                  "label": "New products"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/collections/demo-new-in",
+                  "label": "Nýjar vörur"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/wishlist"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/wishlist"
+                }
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#delivery"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#delivery"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#returns"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#returns"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/help#warranty"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/help#warranty"
+                }
+              }
+            ]
+          },
+          {
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "tel:5550142",
+                  "label": "555 0142"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "tel:5550142",
+                  "label": "555 0142"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "mailto:hallo@gagnavik.example",
+                  "label": "hallo@gagnavik.example"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "mailto:hallo@gagnavik.example",
+                  "label": "hallo@gagnavik.example"
+                }
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/terms"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/terms"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy"
+            }
+          }
+        ],
+        "note": {
+          "en-US": "Gagnavík ehf., Straumgata 8, 105 Reykjavík",
+          "is-IS": "Gagnavík ehf., Straumgata 8, 105 Reykjavík"
+        },
+        "background": "none"
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "products",
+      "title": "All products",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "of": "page",
+            "currentTitle": ""
+          }
+        },
+        {
+          "type": "collection-header",
+          "data": {
+            "scope": "catalogue"
+          }
+        },
+        {
+          "type": "collection-grid",
+          "data": {
+            "scope": "catalogue",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "showCompare": true,
+            "cardOptions": [],
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              },
+              {
+                "option": "name"
+              }
+            ],
+            "filters": [
+              {
+                "source": "availability"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "options"
+              },
+              {
+                "source": "brand"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "compare-bar",
+          "data": {}
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "compare",
+      "title": "Compare",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "of": "page",
+            "currentTitle": ""
+          }
+        },
+        {
+          "type": "compare",
+          "data": {
+            "heading": ""
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "of": "page",
+            "currentTitle": ""
+          }
+        },
+        {
+          "type": "search",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "cart",
+      "title": "Cart",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "of": "page",
+            "currentTitle": ""
+          }
+        },
+        {
+          "type": "cart",
+          "data": {
+            "variant": "page",
+            "showDiscountField": true
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "Goes well with",
+              "is-IS": "Gott með"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-goes-well-with"
+            },
+            "background": "none",
+            "limit": 12
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "shops",
+      "title": "Shops",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-top",
+          "data": {
+            "heading": "",
+            "pictures": [
+              {
+                "picture": {
+                  "assetId": "demo-photo:laptop-small"
+                }
+              },
+              {
+                "picture": {
+                  "assetId": "demo-photo:speakers-wood"
+                }
+              },
+              {
+                "picture": {
+                  "assetId": "demo-photo:webcam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "shop-hours",
+          "data": {
+            "heading": "",
+            "variant": "full",
+            "shops": [
+              {
+                "name": {
+                  "en-US": "Reykjavík",
+                  "is-IS": "Reykjavík"
+                },
+                "address": {
+                  "en-US": "Straumgata 8, 105 Reykjavík",
+                  "is-IS": "Straumgata 8, 105 Reykjavík"
+                },
+                "hours": [
+                  {
+                    "time": "10:00 - 18:00"
+                  },
+                  {
+                    "time": "11:00 - 16:00"
+                  },
+                  {
+                    "time": ""
+                  }
+                ],
+                "phone": "555 0142",
+                "mapLink": "https://www.openstreetmap.org/search?query=Straumgata%208%2C%20105%20Reykjavík"
+              },
+              {
+                "name": {
+                  "en-US": "Akureyri",
+                  "is-IS": "Akureyri"
+                },
+                "address": {
+                  "en-US": "Lækjarbakki 3, 600 Akureyri",
+                  "is-IS": "Lækjarbakki 3, 600 Akureyri"
+                },
+                "hours": [
+                  {
+                    "time": "10:00 - 18:00"
+                  },
+                  {
+                    "time": "11:00 - 16:00"
+                  },
+                  {
+                    "time": ""
+                  }
+                ],
+                "phone": "555 0143",
+                "mapLink": "https://www.openstreetmap.org/search?query=Lækjarbakki%203%2C%20600%20Akureyri"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "form",
+          "data": {
+            "preset": "default",
+            "formKey": "contact",
+            "heading": "",
+            "text": "",
+            "buttonLabel": "",
+            "sectionBackground": "none"
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "help",
+      "title": "Help",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "help",
+            "heading": ""
+          },
+          "required": true
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "delivery",
+            "heading": "",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Orders placed before 2 o'clock on a weekday leave the same day. You can also have everything sent to a pick-up point near you."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Or come and fetch it: what is in stock in a shop is ready within the hour."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Pantanir sem berast fyrir klukkan 14 á virkum degi fara samdægurs. Þú getur líka fengið allt sent á afhendingarstað nálægt þér."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Svo má sækja: það sem er til í verslun er tilbúið innan klukkustundar."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "returns",
+            "heading": "",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "You have 30 days to change your mind. Bring the product back in its box, with the receipt, to either shop or send it to us."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú hefur 30 daga til að skipta um skoðun. Komdu með vöruna í kassanum og kvittunina í aðra hvora verslunina eða sendu hana til okkar."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "warranty",
+            "heading": "",
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Everything we sell is covered for two years. If something stops working, bring it to us and we find out why."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Tveggja ára ábyrgð er á öllu sem við seljum. Ef eitthvað hættir að virka kemur þú með það til okkar og við finnum út hvers vegna."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "terms",
+            "heading": "",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/shops"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/shops"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "rich-text",
+          "data": {
+            "topic": "privacy",
+            "heading": "",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/shops"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/shops"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "wishlist",
+      "title": "Wishlist",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "of": "page",
+            "currentTitle": ""
+          }
+        },
+        {
+          "type": "wishlist",
+          "data": {
+            "heading": ""
+          },
+          "required": true
+        },
+        {
+          "type": "product-carousel",
+          "data": {
+            "source": "collection",
+            "heading": {
+              "en-US": "New in the shop",
+              "is-IS": "Nýtt í búðinni"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-new-in"
+            },
+            "linkLabel": {
+              "en-US": "All new",
+              "is-IS": "Allt nýtt"
+            },
+            "background": "none",
+            "limit": 12
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "returnTo": "/account"
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "Your account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-orders",
+      "title": "Your orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-order",
+      "title": "Your order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Your addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-data",
+      "title": "Your information",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    }
+  ],
+  "contentPages": [],
+  "pageTitles": {
+    "products": {
+      "en-US": "All products",
+      "is-IS": "Allar vörur"
+    },
+    "compare": {
+      "en-US": "Compare",
+      "is-IS": "Samanburður"
+    },
+    "search": {
+      "en-US": "Search",
+      "is-IS": "Leit"
+    },
+    "cart": {
+      "en-US": "Cart",
+      "is-IS": "Karfa"
+    },
+    "shops": {
+      "en-US": "Shops",
+      "is-IS": "Verslanir"
+    },
+    "help": {
+      "en-US": "Help",
+      "is-IS": "Aðstoð"
+    },
+    "terms": {
+      "en-US": "Terms",
+      "is-IS": "Skilmálar"
+    },
+    "privacy": {
+      "en-US": "Privacy",
+      "is-IS": "Persónuvernd"
+    },
+    "wishlist": {
+      "en-US": "Wishlist",
+      "is-IS": "Óskalisti"
+    },
+    "sign-in": {
+      "en-US": "Sign in",
+      "is-IS": "Innskráning"
+    },
+    "account": {
+      "en-US": "Your account",
+      "is-IS": "Aðgangurinn þinn"
+    },
+    "account-orders": {
+      "en-US": "Your orders",
+      "is-IS": "Pantanirnar þínar"
+    },
+    "account-order": {
+      "en-US": "Your order",
+      "is-IS": "Pöntunin þín"
+    },
+    "account-addresses": {
+      "en-US": "Your addresses",
+      "is-IS": "Heimilisföngin þín"
+    },
+    "account-data": {
+      "en-US": "Your information",
+      "is-IS": "Upplýsingarnar þínar"
+    }
+  }
+}

@@ -1,0 +1,490 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+/* The second look: every rule in it is under `html[data-eldra-look='calm']`. */
+@import './looks/calm.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+/* Gabarito and Figtree, SIL Open Font License 1.1 (`CREDITS.md`). */
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* The widths the design changes at. */
+@custom-variant mid (@media (width > 50rem));
+@custom-variant wide (@media (width > 68.75rem));
+@custom-variant roomy (@media (width >= 88rem));
+@custom-variant tiny (@media (width <= 360px));
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
+
+/* The sign and the words on it, and the wall: its peg holes and flat shadows are one shade of its own
+   colour. */
+@theme {
+  --color-signal: var(--eldra-color-signal);
+  --color-signal-contrast: var(--eldra-color-signal-contrast);
+  --color-peg: color-mix(in srgb, var(--color-surface-strong) 80%, var(--color-border-strong));
+  --color-silhouette: color-mix(in srgb, var(--color-surface-strong) 76%, var(--color-text));
+}
+@utility pegboard {
+  background: var(--color-surface-strong)
+    radial-gradient(circle, var(--color-peg) 2.6px, transparent 3.1px) 0 0 / var(--peg-step, 32px)
+    var(--peg-step, 32px);
+}
+@utility hung {
+  filter: drop-shadow(5px 6px 0 var(--color-peg));
+  @media (width <= 50rem) {
+    filter: drop-shadow(3px 4px 0 var(--color-peg));
+  }
+}
+/* A link as a soft button, and the price beside a product. */
+@utility pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--eldra-color-surface);
+  padding: 0.25rem 1.25rem;
+  line-height: 1.2;
+  color: var(--eldra-color-text);
+  font-weight: 600;
+  max-width: 100%;
+  @apply soft-line;
+}
+
+@utility text-price {
+  font-family: var(--eldra-font-heading);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  /* A shop one looks things up in: what comes in does so at once (`app/utils/reveal.ts`). */
+  --reveal-pace: 0.35;
+  color-scheme: light;
+  --eldra-font-heading: Gabarito, Figtree, Arial, sans-serif;
+  --eldra-font-body: Figtree, Arial, sans-serif;
+  --eldra-text-display-size: 2.75rem;
+  --eldra-text-display-line: 1;
+  --eldra-text-display-weight: 800;
+  --eldra-text-h1-size: 2.75rem;
+  --eldra-text-h1-line: 1;
+  --eldra-text-h1-weight: 800;
+  --eldra-text-h2-size: 2rem;
+  --eldra-text-h2-line: 1.05;
+  --eldra-text-h2-tracking: -0.01em;
+  --eldra-text-h3-size: 1.25rem;
+  --eldra-text-h3-weight: 700;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-body-line: 1.45;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-body-sm-line: 1.45;
+  --eldra-text-caption-size: 0.875rem;
+  --eldra-text-label-size: 0.9375rem;
+  --eldra-drawer-title-size: 1.75rem;
+  --eldra-drawer-title-line: 1.05;
+  --eldra-radius-sm: 8px;
+  --eldra-radius-md: 12px;
+  --eldra-radius-lg: 16px;
+  --eldra-radius-xl: 16px;
+  --eldra-button-radius: 999px;
+  --eldra-input-radius: 12px;
+  --eldra-field-radius: 12px;
+  --eldra-variant-pill-radius: 999px;
+  --eldra-stepper-radius: 999px;
+  --eldra-checkbox-radius: 6px;
+  --eldra-drawer-width: 28.75rem;
+  --eldra-control-height-sm: 2.75rem;
+  --eldra-control-height: 3rem;
+  --eldra-control-height-lg: 3.25rem;
+  --eldra-control-font-size: 1rem;
+  --eldra-focus-width: 3px;
+  --eldra-focus-offset: 2px;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  --eldra-section-sm: 1.25rem;
+  --eldra-section-md: 4.5rem;
+  --eldra-section-lg: 4.5rem;
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
+  /* The opening banner (`blocks/hero`): the shop's sign, and tools on the wall beside it. */
+  --hero-ground: var(--color-signal);
+  --hero-ink: var(--color-signal-contrast);
+  --hero-button: var(--color-primary);
+  --hero-button-ink: var(--color-primary-contrast);
+  --hero-muted: inherit;
+  --hero-second-ink: inherit;
+  --hero-second-line: 2px currentcolor;
+  --hero-side-ground: var(--color-surface-strong)
+    radial-gradient(circle, var(--color-peg) 2.6px, transparent 3.1px) 0 0 / 32px 32px;
+  --hero-side-muted: var(--color-text);
+  --hero-side-filter: drop-shadow(5px 6px 0 var(--color-peg));
+  --hero-radius: var(--eldra-radius-lg);
+  --hero-gap: 0.5rem;
+  --hero-pad: 3rem;
+  --hero-pad-small: 1.5rem;
+  --hero-height: 35rem;
+  --hero-height-middle: 28rem;
+  --hero-height-words: 25rem;
+  --hero-size: 4.75rem;
+  --hero-size-small: 3.25rem;
+  --hero-size-photo: 4rem;
+  --hero-size-words: 6rem;
+  --hero-weight: 800;
+  --hero-line: 0.96;
+  --hero-tracking: -0.02em;
+  @media (width > 50rem) {
+    --eldra-text-display-size: 4rem;
+    --eldra-text-h1-size: 4rem;
+    --eldra-text-h2-size: 2.5rem;
+    --eldra-section-md: 7rem;
+    --eldra-section-lg: 7rem;
+  }
+  @media (width <= 360px) {
+    --eldra-text-display-size: 2.25rem;
+    --eldra-text-h1-size: 2.25rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading leading-tight;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+  /* A link and a button say they are one by an underline; nothing moves or lifts. */
+  a:hover .u,
+  a.u:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+@layer components {
+  /* A short page has its footer at the foot of the window. */
+  #__nuxt {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+  #main,
+  #main > [data-eldra-layout-container] {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  [data-eldra-schema='footer'] {
+    margin-top: auto;
+  }
+
+  /* The space between two blocks is under the first of them; a block of a page's title starts close to
+     the header. The package halves the space only between siblings, and every block has a wrapper. */
+  [data-section-bg='none'] {
+    padding-top: 0;
+  }
+  [data-section-bg]:has(h1) {
+    padding-top: 1.75rem;
+  }
+  [data-eldra-block]:has(> [data-section-bg]:not([data-section-bg='none']))
+    + [data-eldra-block]
+    > [data-section-bg='none'] {
+    padding-top: var(--eldra-section-md);
+  }
+  .prose-eldra {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    font-weight: 600;
+    scroll-margin-top: 6rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.375rem;
+  }
+  .prose-eldra :where(h3) {
+    font-size: 1.1875rem;
+  }
+  .prose-eldra > * + :where(h2, h3, h4) {
+    margin-top: 2em;
+  }
+  .prose-eldra > :where(h2, h3, h4) + * {
+    margin-top: 0.625rem;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus rounded-[2px] underline underline-offset-4;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.5em;
+  }
+  .prose-eldra :where(blockquote) {
+    @apply border-border-strong border-l-2;
+    padding-left: 1.25rem;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface border-border overflow-x-auto rounded-md border p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    @apply border-border border-b py-2 pr-4 text-left align-top;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}
+
+/* A long word is set smaller rather than cut in two: `longWord()` counts its letters, and what holds it
+   says how much room there is. */
+.word-room {
+  container-type: inline-size;
+}
+.word-room > *,
+.word-fit {
+  overflow-wrap: anywhere;
+  font-size: max(
+    0.8125rem,
+    min(1em, var(--word-line, 100cqi) / (var(--letters, 1) * var(--word-letter, 0.56)))
+  );
+}
+.word-room > span {
+  display: block;
+}
+
+/* A button whose words are wider than its row has them on two lines. */
+.word-button {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--word-button, var(--eldra-control-height-md));
+  padding-block: 0.375rem;
+  line-height: 1.2;
+  text-align: center;
+  & [data-part='label'] {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+/* On a phone the price of an ordered product is under its name, which needs the room. */
+@media (width < 40rem) {
+  #main [data-account-order] li > .flex-1 {
+    min-width: calc(100% - 5.1rem);
+  }
+}
+@media (width <= 340px) {
+  #main [data-account-order] li > .flex-1 > :first-child {
+    font-size: 0.875rem;
+  }
+}
+
+/* The small bar is the first row of the header. */
+.site-header {
+  --header-small: min(4rem, 20vw);
+  @media (width > 50rem) {
+    --header-small: 4.75rem;
+  }
+}
+.search-field [data-part='panel'] {
+  animation: none;
+}
+
+/* Large text on a phone: what stands side by side goes one under the other and a long word is broken, so
+   that no page scrolls sideways. The width is in rem, which a phone at the usual size never goes under. */
+.site-header,
+[data-section-bg] {
+  container-name: part;
+}
+@container part (width < 16rem) {
+  :is(h1, h2, h3, h4, p, dt, dd, li, td, th, label, legend) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .text-h1 {
+    font-size: 1.875rem;
+  }
+  .text-h2 {
+    font-size: 1.5rem;
+  }
+  .grid:not([class*='grid-cols-']),
+  :is(.product-grid, .footer-columns, dl.grid, dl .grid, form .grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  th[scope='row'] {
+    width: 52%;
+    padding-right: 0.25rem;
+  }
+  .departments > li {
+    grid-column: 1 / -1;
+  }
+  .product-row [data-part='track'] {
+    --eldra-carousel-per-view: 1.15 !important;
+  }
+  .footer-columns > * {
+    grid-column: auto;
+  }
+  .flex:not(:is(a, button), :is(a, button) *) {
+    flex-wrap: wrap;
+    & > * {
+      max-width: 100%;
+    }
+  }
+  [data-section-bg] :is(a, button)[data-part='container'] {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--eldra-control-height-sm);
+    padding: 0.25rem 0.5rem;
+    white-space: normal;
+    & > [data-part='label'] {
+      white-space: normal;
+    }
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html [data-compact] [class*='header-leaves'] {
+    display: none;
+  }
+  .header-top {
+    column-gap: 0;
+  }
+  .header-top > a {
+    flex-basis: 100%;
+  }
+  html [data-compact] .header-top > a {
+    flex-basis: 0;
+  }
+  html [data-compact] .header-top {
+    flex-wrap: nowrap;
+    column-gap: 1vw;
+    height: var(--header-small);
+    padding-block: 0;
+  }
+  html [data-compact] a svg {
+    max-width: 12.5vw;
+  }
+  html [data-compact] .logo-name {
+    @apply sr-only;
+  }
+  html [data-compact] .menu-button {
+    height: 14vw;
+    min-height: 0;
+  }
+  html [data-compact] button svg {
+    max-width: 8vw;
+  }
+  html [data-compact] :is(.menu-button, [data-search]) {
+    width: 14vw;
+  }
+}
+
+/* Opened from its button in the small bar, the field shares the row with the button that closes it. What it
+   finds is as wide as the bar. */
+@media (width <= 50rem) {
+  html [data-compact] .search-field [data-part='panel'] {
+    width: calc(100vw - 2 * var(--eldra-gutter-mobile)) !important;
+    max-width: none !important;
+  }
+}
+
+/* The side menu slides in from the edge of the window and widens for what is under a category. */
+.side-menu {
+  --eldra-drawer-slide: 100%;
+  --eldra-drawer-from-opacity: 1;
+  --eldra-drawer-enter-duration: 300ms;
+  & > [data-drawer-panel] {
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: translate, opacity, width;
+    }
+  }
+}
+.side-row {
+  &:is(:hover, [aria-expanded='true']) {
+    background: var(--color-surface);
+  }
+  & .side-picture {
+    background: var(--color-surface);
+  }
+  &:is(:hover, [aria-expanded='true']) .side-picture {
+    background: var(--color-background);
+  }
+  & .side-arrow {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 180ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+  &[aria-expanded='true'] .side-arrow {
+    translate: 0.25rem 0;
+  }
+}
+.side-under {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: side-under 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+@keyframes side-under {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}

@@ -1,0 +1,1677 @@
+{
+  "formatVersion": 1,
+  "templates": [
+    {
+      "routePattern": "/products/:slug",
+      "schemaApiId": "catalog:product",
+      "title": "Product",
+      "blocks": [
+        {
+          "id": "product-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "trail": [],
+            "fromProduct": true,
+            "fromCategory": false,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "product-detail",
+          "apiId": "product-detail",
+          "data": {
+            "showStores": true,
+            "showWishlist": true
+          }
+        },
+        {
+          "id": "product-related",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "related",
+            "limit": 12
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "product-breadcrumbs",
+              "type": "block",
+              "entryId": "product-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "product-detail",
+              "type": "block",
+              "entryId": "product-detail"
+            },
+            {
+              "id": "product-related",
+              "type": "block",
+              "entryId": "product-related"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/collections/:slug",
+      "schemaApiId": "catalog:collection",
+      "title": "Collection",
+      "blocks": [
+        {
+          "id": "collection-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "trail": [],
+            "fromProduct": false,
+            "fromCategory": false,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "collection-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "collection"
+          }
+        },
+        {
+          "id": "collection-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "collection",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "collection-breadcrumbs",
+              "type": "block",
+              "entryId": "collection-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "collection-header",
+              "type": "block",
+              "entryId": "collection-header"
+            },
+            {
+              "id": "collection-grid",
+              "type": "block",
+              "entryId": "collection-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/categories/:path*",
+      "schemaApiId": "catalog:category",
+      "title": "Department",
+      "blocks": [
+        {
+          "id": "category-breadcrumbs",
+          "apiId": "breadcrumbs",
+          "data": {
+            "showHome": true,
+            "trail": [],
+            "fromProduct": false,
+            "fromCategory": true,
+            "showCurrent": true,
+            "container": "wide"
+          }
+        },
+        {
+          "id": "category-header",
+          "apiId": "collection-header",
+          "data": {
+            "scope": "category"
+          }
+        },
+        {
+          "id": "category-grid",
+          "apiId": "collection-grid",
+          "data": {
+            "scope": "category",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "category-breadcrumbs",
+              "type": "block",
+              "entryId": "category-breadcrumbs",
+              "templates": {
+                "currentTitle": "{{ title }}"
+              }
+            },
+            {
+              "id": "category-header",
+              "type": "block",
+              "entryId": "category-header"
+            },
+            {
+              "id": "category-grid",
+              "type": "block",
+              "entryId": "category-grid"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routePattern": "/",
+      "schemaApiId": "home",
+      "title": "Front page",
+      "blocks": [
+        {
+          "id": "home-hero",
+          "apiId": "hero",
+          "data": {
+            "heading": {
+              "en-US": "Tools that last",
+              "is-IS": "Verkfæri sem endast"
+            },
+            "text": {
+              "en-US": "Pliers, hammers and saws for the workshop and the home.",
+              "is-IS": "Tangir, hamrar og sagir fyrir verkstæðið og heimilið."
+            },
+            "buttons": [
+              {
+                "label": {
+                  "en-US": "See all tools",
+                  "is-IS": "Skoða öll verkfæri"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "en-US": "January offers",
+                  "is-IS": "Tilboð í janúar"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/collections/demo-january-offers"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/collections/demo-january-offers"
+                  }
+                }
+              }
+            ],
+            "picture": {
+              "assetId": "demo-photo:pliers"
+            },
+            "pictureStyle": "cut-out",
+            "pictureAlt": "",
+            "sides": [
+              {
+                "label": {
+                  "en-US": "Snow shovels",
+                  "is-IS": "Snjóskóflur"
+                },
+                "small": {
+                  "en-US": "Ready for the next snowfall",
+                  "is-IS": "Klárar í næstu snjókomu"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-snow-shovels"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-snow-shovels"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:snowshovel"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Stools and steps",
+                  "is-IS": "Kollar og tröppur"
+                },
+                "small": {
+                  "en-US": "Reach a little higher",
+                  "is-IS": "Náðu aðeins hærra"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-stools-and-steps"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-stools-and-steps"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:stepstool"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-offers",
+          "apiId": "product-carousel",
+          "data": {
+            "source": "collection",
+            "limit": 12,
+            "heading": {
+              "en-US": "January offers",
+              "is-IS": "Tilboð í janúar"
+            },
+            "collection": {
+              "_type": "collection",
+              "slug": "demo-january-offers"
+            },
+            "linkLabel": {
+              "en-US": "All offers",
+              "is-IS": "Öll tilboð"
+            }
+          }
+        },
+        {
+          "id": "home-campaign",
+          "apiId": "campaign",
+          "data": {
+            "heading": {
+              "en-US": "The snow won't wait",
+              "is-IS": "Snjórinn bíður ekki"
+            },
+            "buttonLabel": {
+              "en-US": "See snow shovels",
+              "is-IS": "Skoða snjóskóflur"
+            },
+            "buttonLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-snow-shovels"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-snow-shovels"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:snow"
+            },
+            "pictureAlt": {
+              "en-US": "A man clearing snow from a driveway",
+              "is-IS": "Maður mokar snjó af heimreið"
+            },
+            "cutout": {
+              "assetId": "demo-photo:snowshovel"
+            },
+            "product": {
+              "kind": "url",
+              "url": "/products/demo-snow-shovel"
+            }
+          }
+        },
+        {
+          "id": "home-departments",
+          "apiId": "departments",
+          "data": {
+            "items": [
+              {
+                "label": {
+                  "en-US": "Garden",
+                  "is-IS": "Garður"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-garden"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-garden"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:garden"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Home",
+                  "is-IS": "Heimilið"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-home"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-home"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:home"
+                }
+              },
+              {
+                "label": {
+                  "en-US": "Tools",
+                  "is-IS": "Verkfæri"
+                },
+                "link": {
+                  "en-US": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  },
+                  "is-IS": {
+                    "kind": "url",
+                    "url": "/categories/demo-tools"
+                  }
+                },
+                "picture": {
+                  "assetId": "demo-photo:screwdriver"
+                },
+                "pegboard": true
+              }
+            ],
+            "heading": {
+              "en-US": "Departments",
+              "is-IS": "Deildir"
+            },
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/products",
+                "label": "All products"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/products",
+                "label": "Allar vörur"
+              }
+            }
+          }
+        },
+        {
+          "id": "home-shops",
+          "apiId": "shops",
+          "data": {
+            "variant": "strip",
+            "items": [
+              {
+                "name": "Reykjavík",
+                "address": "Timburhöfði 4",
+                "phone": "555 0112",
+                "mapLink": "https://www.openstreetmap.org/search?query=Timburhöfði%204%2C%20Reykjavík",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              },
+              {
+                "name": "Akureyri",
+                "address": "Smiðjugata 12",
+                "phone": "555 0113",
+                "mapLink": "https://www.openstreetmap.org/search?query=Smiðjugata%2012%2C%20Akureyri",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              },
+              {
+                "name": "Selfoss",
+                "address": "Hamarsvegur 8",
+                "phone": "555 0114",
+                "mapLink": "https://www.openstreetmap.org/search?query=Hamarsvegur%208%2C%20Selfoss",
+                "hours": {
+                  "monday": "08:00 - 17:00",
+                  "tuesday": "08:00 - 17:00",
+                  "wednesday": "08:00 - 17:00",
+                  "thursday": "08:00 - 17:00",
+                  "friday": "08:00 - 17:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "layout": {
+        "version": 1,
+        "root": {
+          "id": "root",
+          "type": "flex",
+          "layout": {
+            "direction": {
+              "normal": "column"
+            }
+          },
+          "children": [
+            {
+              "id": "role-header",
+              "type": "reusable",
+              "role": "header"
+            },
+            {
+              "id": "home-hero",
+              "type": "block",
+              "entryId": "home-hero"
+            },
+            {
+              "id": "home-offers",
+              "type": "block",
+              "entryId": "home-offers"
+            },
+            {
+              "id": "home-campaign",
+              "type": "block",
+              "entryId": "home-campaign"
+            },
+            {
+              "id": "home-departments",
+              "type": "block",
+              "entryId": "home-departments"
+            },
+            {
+              "id": "home-shops",
+              "type": "block",
+              "entryId": "home-shops"
+            },
+            {
+              "id": "role-footer",
+              "type": "reusable",
+              "role": "footer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "templateRoles": {
+    "header": {
+      "apiId": "navigation",
+      "data": {
+        "brandText": {
+          "en-US": "Nagli og fjöl",
+          "is-IS": "Nagli og fjöl"
+        },
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/collections/demo-january-offers",
+              "label": "Offers"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/collections/demo-january-offers",
+              "label": "Tilboð"
+            }
+          }
+        ],
+        "departments": [
+          {
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-tools",
+                "label": "Tools"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-tools",
+                "label": "Verkfæri"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:screwdriver"
+            },
+            "pegboard": true,
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-hammers",
+                  "label": "Hammers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-hammers",
+                  "label": "Hamrar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-pliers-and-wrenches",
+                  "label": "Pliers and wrenches"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-pliers-and-wrenches",
+                  "label": "Tangir og lyklar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-screwdrivers",
+                  "label": "Screwdrivers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-screwdrivers",
+                  "label": "Skrúfjárn"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-saws",
+                  "label": "Saws"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-saws",
+                  "label": "Sagir"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-measuring",
+                  "label": "Measuring"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-measuring",
+                  "label": "Mælitæki"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-lights",
+                  "label": "Lights"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-lights",
+                  "label": "Ljós"
+                }
+              }
+            ]
+          },
+          {
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-garden",
+                "label": "Garden"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-garden",
+                "label": "Garður"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:garden"
+            },
+            "pegboard": false,
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-snow-shovels",
+                  "label": "Snow shovels"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-snow-shovels",
+                  "label": "Snjóskóflur"
+                }
+              }
+            ]
+          },
+          {
+            "link": {
+              "en-US": {
+                "kind": "url",
+                "url": "/categories/demo-home",
+                "label": "Home"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/categories/demo-home",
+                "label": "Heimilið"
+              }
+            },
+            "picture": {
+              "assetId": "demo-photo:home"
+            },
+            "pegboard": false,
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-stools-and-steps",
+                  "label": "Stools and steps"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-stools-and-steps",
+                  "label": "Kollar og tröppur"
+                }
+              }
+            ]
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/collections/demo-january-offers",
+              "label": "January offers"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/collections/demo-january-offers",
+              "label": "Tilboð í janúar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/shops"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/shops"
+            }
+          }
+        ],
+        "hoursShop": "",
+        "hoursLink": {
+          "en-US": {
+            "kind": "url",
+            "url": "/shops"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/shops"
+          }
+        }
+      }
+    },
+    "footer": {
+      "apiId": "footer",
+      "data": {
+        "brandText": {
+          "en-US": "Nagli og fjöl",
+          "is-IS": "Nagli og fjöl"
+        },
+        "columns": [
+          {
+            "heading": "",
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/contact"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/contact"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/delivery"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/delivery"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/order-status"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/order-status"
+                }
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/sign-in"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/sign-in"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/account-orders"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/account-orders"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/wishlist"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/wishlist"
+                }
+              }
+            ]
+          },
+          {
+            "heading": "",
+            "links": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/shops"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/shops"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/products"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/products"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/collections/demo-january-offers",
+                  "label": "Offers"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/collections/demo-january-offers",
+                  "label": "Tilboð"
+                }
+              }
+            ]
+          }
+        ],
+        "legalLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/terms"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/terms"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pageSeeds": [
+    {
+      "slug": "products",
+      "title": "All products",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "collection-header",
+          "data": {
+            "scope": "catalogue"
+          }
+        },
+        {
+          "type": "collection-grid",
+          "data": {
+            "scope": "catalogue",
+            "variant": "sidebar",
+            "pageSize": "24",
+            "paginationStyle": "load-more",
+            "sortOptions": [
+              {
+                "option": "newest"
+              },
+              {
+                "option": "price-asc"
+              },
+              {
+                "option": "price-desc"
+              }
+            ],
+            "filters": [
+              {
+                "source": "category"
+              },
+              {
+                "source": "price"
+              },
+              {
+                "source": "availability"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "shops",
+      "title": "Shops",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "shops",
+          "data": {
+            "variant": "page",
+            "items": [
+              {
+                "name": "Reykjavík",
+                "address": "Timburhöfði 4",
+                "phone": "555 0112",
+                "mapLink": "https://www.openstreetmap.org/search?query=Timburhöfði%204%2C%20Reykjavík",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              },
+              {
+                "name": "Akureyri",
+                "address": "Smiðjugata 12",
+                "phone": "555 0113",
+                "mapLink": "https://www.openstreetmap.org/search?query=Smiðjugata%2012%2C%20Akureyri",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              },
+              {
+                "name": "Selfoss",
+                "address": "Hamarsvegur 8",
+                "phone": "555 0114",
+                "mapLink": "https://www.openstreetmap.org/search?query=Hamarsvegur%208%2C%20Selfoss",
+                "hours": {
+                  "monday": "08:00 - 17:00",
+                  "tuesday": "08:00 - 17:00",
+                  "wednesday": "08:00 - 17:00",
+                  "thursday": "08:00 - 17:00",
+                  "friday": "08:00 - 17:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "title": "Contact us",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "contact",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ask about a product, an order or which tool does the job. We answer within one working day."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Spurðu um vöru, pöntun eða hvaða verkfæri dugar í verkið. Við svörum innan eins virks dags."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "form",
+          "data": {
+            "preset": "default",
+            "formKey": "contact",
+            "sectionBackground": "none"
+          }
+        },
+        {
+          "type": "shops",
+          "data": {
+            "variant": "strip",
+            "items": [
+              {
+                "name": "Reykjavík",
+                "address": "Timburhöfði 4",
+                "phone": "555 0112",
+                "mapLink": "https://www.openstreetmap.org/search?query=Timburhöfði%204%2C%20Reykjavík",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 16:00",
+                  "sunday": "12:00 - 16:00"
+                }
+              },
+              {
+                "name": "Akureyri",
+                "address": "Smiðjugata 12",
+                "phone": "555 0113",
+                "mapLink": "https://www.openstreetmap.org/search?query=Smiðjugata%2012%2C%20Akureyri",
+                "hours": {
+                  "monday": "08:00 - 18:00",
+                  "tuesday": "08:00 - 18:00",
+                  "wednesday": "08:00 - 18:00",
+                  "thursday": "08:00 - 18:00",
+                  "friday": "08:00 - 18:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              },
+              {
+                "name": "Selfoss",
+                "address": "Hamarsvegur 8",
+                "phone": "555 0114",
+                "mapLink": "https://www.openstreetmap.org/search?query=Hamarsvegur%208%2C%20Selfoss",
+                "hours": {
+                  "monday": "08:00 - 17:00",
+                  "tuesday": "08:00 - 17:00",
+                  "wednesday": "08:00 - 17:00",
+                  "thursday": "08:00 - 17:00",
+                  "friday": "08:00 - 17:00",
+                  "saturday": "10:00 - 14:00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "delivery",
+      "title": "Delivery and returns",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "delivery",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            },
+            "body": {
+              "en-US": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "We send orders within 1 to 3 working days. You see what delivery costs before you pay."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "You can also collect your order from any of our shops, free of charge."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Changed your mind? Bring unused goods back within 30 days and we refund you in full."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "is-IS": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Við sendum pantanir innan 1 til 3 virkra daga. Þú sérð hvað sendingin kostar áður en þú greiðir."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Þú getur líka sótt pöntunina í hvaða verslun okkar sem er, þér að kostnaðarlausu."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Hættirðu við? Skilaðu ónotaðri vöru innan 30 daga og við endurgreiðum hana að fullu."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of sale",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "terms",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "privacy",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "order-status",
+      "title": "Order status",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "page-text",
+          "data": {
+            "page": "order-status",
+            "askLink": {
+              "en-US": {
+                "kind": "url",
+                "url": "/contact"
+              },
+              "is-IS": {
+                "kind": "url",
+                "url": "/contact"
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "cart",
+      "title": "Cart",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "cart",
+          "data": {
+            "variant": "page",
+            "showShippingBar": false,
+            "showDiscountField": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "search",
+          "data": {
+            "popularSearches": [],
+            "departments": [
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-pliers-and-wrenches",
+                  "label": "Pliers and wrenches"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-pliers-and-wrenches",
+                  "label": "Tangir og lyklar"
+                }
+              },
+              {
+                "en-US": {
+                  "kind": "url",
+                  "url": "/categories/demo-tools",
+                  "label": "Tools"
+                },
+                "is-IS": {
+                  "kind": "url",
+                  "url": "/categories/demo-tools",
+                  "label": "Verkfæri"
+                }
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "wishlist",
+      "title": "Wishlist",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "wishlist",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-sign-in",
+          "data": {
+            "returnTo": "/account",
+            "showCreateAccountNote": false
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ]
+    },
+    {
+      "slug": "account",
+      "title": "My account",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-profile",
+          "data": {
+            "showDelete": true
+          },
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-orders",
+      "title": "Orders",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-orders",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-order",
+      "title": "Order",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-order",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-addresses",
+      "title": "Addresses",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-addresses",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    },
+    {
+      "slug": "account-data",
+      "title": "Your data",
+      "blocks": [
+        {
+          "type": "@header"
+        },
+        {
+          "type": "account-data",
+          "data": {},
+          "required": true
+        },
+        {
+          "type": "@footer"
+        }
+      ],
+      "audience": {
+        "audience": "SIGNED_IN"
+      }
+    }
+  ],
+  "contentPages": [],
+  "pageTitles": {
+    "products": {
+      "en-US": "All products",
+      "is-IS": "Allar vörur"
+    },
+    "shops": {
+      "en-US": "Shops",
+      "is-IS": "Verslanir"
+    },
+    "contact": {
+      "en-US": "Contact us",
+      "is-IS": "Hafa samband"
+    },
+    "delivery": {
+      "en-US": "Delivery and returns",
+      "is-IS": "Afhending og skil"
+    },
+    "terms": {
+      "en-US": "Terms of sale",
+      "is-IS": "Söluskilmálar"
+    },
+    "privacy": {
+      "en-US": "Privacy",
+      "is-IS": "Persónuvernd"
+    },
+    "order-status": {
+      "en-US": "Order status",
+      "is-IS": "Staða pöntunar"
+    },
+    "cart": {
+      "en-US": "Cart",
+      "is-IS": "Karfa"
+    },
+    "search": {
+      "en-US": "Search",
+      "is-IS": "Leit"
+    },
+    "wishlist": {
+      "en-US": "Wishlist",
+      "is-IS": "Óskalisti"
+    },
+    "sign-in": {
+      "en-US": "Sign in",
+      "is-IS": "Skrá inn"
+    },
+    "account": {
+      "en-US": "My account",
+      "is-IS": "Mínar síður"
+    },
+    "account-orders": {
+      "en-US": "Orders",
+      "is-IS": "Pantanir"
+    },
+    "account-order": {
+      "en-US": "Order",
+      "is-IS": "Pöntun"
+    },
+    "account-addresses": {
+      "en-US": "Addresses",
+      "is-IS": "Heimilisföng"
+    },
+    "account-data": {
+      "en-US": "Your data",
+      "is-IS": "Gögnin þín"
+    }
+  }
+}

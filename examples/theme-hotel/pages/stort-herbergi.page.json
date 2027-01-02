@@ -1,0 +1,146 @@
+{
+  "page": {
+    "slug": "stort-herbergi"
+  },
+  "title": "Stórt herbergi",
+  "publishedAt": "2026-12-01T10:02:00Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "stort-herbergi-navigation",
+      "data": {
+        "brandText": "Nónfell",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/herbergi",
+            "label": "Rooms"
+          },
+          {
+            "kind": "url",
+            "url": "/matur",
+            "label": "Food"
+          },
+          {
+            "kind": "url",
+            "url": "/nagrennid",
+            "label": "Nearby"
+          },
+          {
+            "kind": "url",
+            "url": "/hafa-samband",
+            "label": "Contact"
+          }
+        ],
+        "ctaLabel": "Ask about free nights",
+        "cta": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "phone": "000 0000"
+      }
+    },
+    {
+      "apiId": "room",
+      "id": "stort-herbergi-room",
+      "data": {
+        "name": "Large room",
+        "position": 2,
+        "text": "A double room upstairs. You see the mountain from the bed, and there is plenty of space for your bags.",
+        "guests": "Sleeps 2",
+        "size": "26 m²",
+        "bed": "Double bed",
+        "viewLabel": "Faces the mountain",
+        "price": "ISK 34,900",
+        "priceNote": "Breakfast included",
+        "facts": [
+          {
+            "label": "Guests",
+            "value": "2"
+          },
+          {
+            "label": "Size",
+            "value": "26 m²"
+          },
+          {
+            "label": "Bed",
+            "value": "Double bed"
+          },
+          {
+            "label": "Floor",
+            "value": "Upstairs"
+          }
+        ],
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        },
+        "picture": {
+          "assetId": "demo-room-large",
+          "url": "/images/room-large.webp",
+          "altText": "A made bed with striped wool cushions and a wooden headboard"
+        },
+        "view": {
+          "assetId": "demo-view-mountain",
+          "url": "/images/view-mountain.webp",
+          "altText": "Snow on the top of the mountain and autumn colours below"
+        },
+        "morePictures": [
+          {
+            "assetId": "demo-room-large-3",
+            "url": "/images/room-large-3.webp",
+            "altText": "A dark wooden headboard, a pale panelled wall and a knitted cushion"
+          },
+          {
+            "assetId": "demo-room-large-2",
+            "url": "/images/room-large-2.webp",
+            "altText": "A travel bag on a wooden floor by a chair"
+          }
+        ]
+      }
+    },
+    {
+      "apiId": "other-rooms",
+      "id": "stort-herbergi-other-rooms",
+      "data": {
+        "heading": "The other rooms"
+      }
+    },
+    {
+      "apiId": "ask",
+      "id": "stort-herbergi-ask",
+      "data": {
+        "heading": "When would you like to come?",
+        "text": "Send us your dates and we will answer by email.",
+        "buttonLabel": "Ask about free nights",
+        "button": {
+          "kind": "url",
+          "url": "/spyrja"
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "stort-herbergi-footer",
+      "data": {
+        "brandText": "Hótel Nónfell",
+        "address": "Nónfelli, 785 Öræfi",
+        "phone": "000 0000",
+        "email": "hallo@nonfell.example",
+        "links": [
+          {
+            "kind": "url",
+            "url": "/hafa-samband#leidir",
+            "label": "How to find us"
+          },
+          {
+            "kind": "url",
+            "url": "/personuvernd",
+            "label": "Privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -139,7 +139,10 @@ async function main() {
 
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: 'reduce',
+    });
     for (const id of ids) {
       await screenshotBlock(page, baseUrl, id);
       console.log(`[eldra] wrote blocks/${id}/preview.png`);

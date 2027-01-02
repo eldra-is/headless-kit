@@ -1,0 +1,10 @@
+{
+  "name": "Name of the room",
+  "position": 2,
+  "text": "One or two sentences about the room and the view from it.",
+  "guests": "how many guests",
+  "size": "how big",
+  "bed": "which bed",
+  "facts": [],
+  "buttonLabel": "Ask about free nights"
+}

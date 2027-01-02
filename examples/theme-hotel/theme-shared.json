@@ -1,0 +1,5 @@
+{
+  "shop": false,
+  "own": {},
+  "carry": ["blocks/form", "blocks/rich-text"]
+}

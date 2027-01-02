@@ -1,0 +1,66 @@
+{
+  "brandText": "Rökkva",
+  "showNewsletter": true,
+  "newsletterHeading": "",
+  "formKey": "newsletter",
+  "columns": [
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/categories/women",
+          "label": "Women"
+        },
+        {
+          "kind": "url",
+          "url": "/categories/men",
+          "label": "Men"
+        },
+        {
+          "kind": "url",
+          "url": "/help#gjafakort"
+        }
+      ]
+    },
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "/help#staerdir"
+        },
+        {
+          "kind": "url",
+          "url": "/help#afhending"
+        },
+        {
+          "kind": "url",
+          "url": "/help#skil"
+        }
+      ]
+    },
+    {
+      "links": [
+        {
+          "kind": "url",
+          "url": "tel:5550164",
+          "label": "555 0164"
+        },
+        {
+          "kind": "url",
+          "url": "mailto:hallo@rokkva.example",
+          "label": "hallo@rokkva.example"
+        }
+      ]
+    }
+  ],
+  "legalLinks": [
+    {
+      "kind": "url",
+      "url": "/terms"
+    },
+    {
+      "kind": "url",
+      "url": "/terms#personuvernd"
+    }
+  ]
+}

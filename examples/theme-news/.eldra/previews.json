@@ -1,0 +1,18 @@
+{
+  "ui": "@eldrajs/ui#src:1f5fc0a01af6fea9a97e0525a5b46b1fc5136e15f071bcaf801fe9d7b6c150e7",
+  "blocks": {
+    "about": "b1dd04705f7183310ab59056154100e0bcd60a9b1b70900d2dfc3ad3f4957afe",
+    "article": "b9780b4b1e9b3e77d4928e1027412909be80213b531578824e20ccdbfe853cd8",
+    "contact-panel": "28d3d0f463de8f1cf7a6322f269a2d5c98efaa07b5f62c46a27ea814d563a02a",
+    "footer": "deec68969f76be11eb66d2af8e33a33e5d8e660f3351778432f526c9fbb4c6f0",
+    "front-page": "18984c23e1ba127a1992bda71d343534dc342791b8c5bc676a0e406c275a5953",
+    "image": "75606ff7a0ae3283fd182a91b85d35424dce218bf45d24e44c9ab2ba5a73b4ce",
+    "navigation": "423cb35a72a2b627345c89b6aa25d36135799e4dbeae0c82cf326c4d7b78a5b7",
+    "quote": "7a23dff73347f4b7cfa14407661608df46167a051d8a3e642db0c16873ffb5df",
+    "rich-text": "e3ba2ccdf0598e875d94be3dfbeddd941029b7acf931d9c9ba341923d4c4ef78",
+    "search": "ab4fd0c951c3c9f2a6e26dcd4ca3605fe9397933da5680ecf5e5a155f4845046",
+    "story-list": "09d212566f48eab6e7898557dcb3f370a56b7f21a9efae8a92057a23e9de41c3",
+    "team": "f6a2a9d13dd6ac1a59bafca9e9d545a2983ab6a0de98a1b2e6c77d67f5367ae4",
+    "tip-form": "dd3a998a504db8ee1d11d4816987dd1edd1dd8a418f90cc17a77ee84744a33bf"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "heading": "How to find us",
+  "mapLabel": "Open map",
+  "routes": [
+    {
+      "name": "By car",
+      "time": "how long",
+      "text": "One sentence about the way."
+    },
+    {
+      "name": "By air",
+      "time": "how long",
+      "text": "One sentence about the way."
+    },
+    {
+      "name": "By bus",
+      "time": "how long",
+      "text": "One sentence about the way."
+    }
+  ]
+}

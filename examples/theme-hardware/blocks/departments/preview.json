@@ -1,0 +1,47 @@
+{
+  "heading": "Departments",
+  "link": {
+    "kind": "url",
+    "url": "/products",
+    "label": "All products"
+  },
+  "items": [
+    {
+      "label": "Garden",
+      "link": {
+        "kind": "url",
+        "url": "/categories/garden"
+      },
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/photos/garden.webp",
+        "altText": ""
+      }
+    },
+    {
+      "label": "Home",
+      "link": {
+        "kind": "url",
+        "url": "/categories/home"
+      },
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/photos/home.webp",
+        "altText": ""
+      }
+    },
+    {
+      "label": "Tools",
+      "link": {
+        "kind": "url",
+        "url": "/categories/tools"
+      },
+      "picture": {
+        "assetId": "00000000-0000-4000-8000-000000000001",
+        "url": "/images/products/screwdriver.webp",
+        "altText": ""
+      },
+      "pegboard": true
+    }
+  ]
+}

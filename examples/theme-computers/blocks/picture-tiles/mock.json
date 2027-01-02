@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "link": {
+        "kind": "url",
+        "url": "/products"
+      }
+    },
+    {
+      "link": {
+        "kind": "url",
+        "url": "/shops"
+      }
+    },
+    {
+      "link": {
+        "kind": "url",
+        "url": "/help"
+      }
+    }
+  ]
+}

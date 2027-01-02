@@ -1,0 +1,317 @@
+{
+  "page": {
+    "slug": "tips"
+  },
+  "title": "Senda ábendingu",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "tips-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    {
+      "apiId": "tip-form",
+      "id": "tips-tip-form",
+      "data": {
+        "formKey": "tip",
+        "heading": {
+          "en-US": "Send us a tip",
+          "is-IS": "Sendu okkur ábendingu"
+        },
+        "text": {
+          "en-US": "Seen something, heard something, or know better than we do?",
+          "is-IS": "Sástu eitthvað, heyrðirðu eitthvað eða veistu betur en við?"
+        },
+        "photoNote": {
+          "en-US": "Pictures are best sent to",
+          "is-IS": "Myndir er best að senda á"
+        },
+        "photoEmail": "frettir@steinsnar.example",
+        "privacyLink": {
+          "en-US": {
+            "kind": "url",
+            "url": "/privacy",
+            "label": "Privacy"
+          },
+          "is-IS": {
+            "kind": "url",
+            "url": "/privacy",
+            "label": "Persónuvernd"
+          }
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "tips-footer",
+      "data": {
+        "brandText": "Steinsnar",
+        "address": "Bryggjugata 4, 999 Tindavík",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  ]
+}

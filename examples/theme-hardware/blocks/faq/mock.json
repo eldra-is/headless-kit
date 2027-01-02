@@ -1,0 +1,64 @@
+{
+  "variant": "one-column",
+  "heading": "Questions and answers",
+  "intro": "",
+  "exclusive": true,
+  "items": [
+    {
+      "question": "Which screw is the right length?",
+      "answer": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "One that goes about two thirds of its length into the piece at the back. Outdoors it should be stainless or galvanised."
+              }
+            ]
+          }
+        ]
+      },
+      "open": true
+    },
+    {
+      "question": "Do I have to drill first?",
+      "answer": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "In hardwood and close to the end of a board, yes. The hole is a little thinner than the screw, so the thread still has wood to hold."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "question": "What do I need to hang a shelf?",
+      "answer": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A drill, a spirit level, and plugs and screws that suit the wall. A plug for plasterboard is not the one for concrete."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "contactText": "Is there something else you want to know?",
+  "contactLinkLabel": "Contact us",
+  "contactLinkHref": "/contact",
+  "sectionBackground": "none"
+}

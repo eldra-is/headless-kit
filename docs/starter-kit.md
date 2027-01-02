@@ -80,7 +80,13 @@ ratios). `border-strong` is the boundary of an interactive control, which the de
 is deliberately too light to be; `focus`/`focus-inner` are the two rings of the focus indicator;
 `overlay` is the dialog scrim, written as an 8-digit hex because Core's token validator takes hex
 or `oklch()`, never `rgba()`. Containers: `narrow` (40rem), `content` (64rem), `wide` (80rem),
-`full`. Fonts and spacing are not Studio-editable yet (Core's descriptor-token ingest rejects them
+`full`. Studio's theme settings change each one's maximum width and its desktop, tablet and mobile
+gutters, and `app/assets/shared.css` carries those of `narrow`, `content` and `wide` to the blocks (a
+`Container` with `width="full"` has no limit and no gutters): a `Container` takes the
+width and gutters of its own preset, and what stands outside one (the header) takes those of
+`wide`. `test/containerSettings.browser.spec.ts` tries every field. A theme never writes a page
+width of its own; for a sum it reads `--page-width`, which is a length even where the wide width is
+`none`. Fonts and spacing are not Studio-editable yet (Core's descriptor-token ingest rejects them
 today).
 
 Each id becomes `--eldra-color-<id>`, which is the name `@eldrajs/ui`'s components read, so there
@@ -251,6 +257,31 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
   plain anchor for anything else. A link's `openInNewTab` is honoured.
 - **A fixed bar that does not widen** when a dialog opens: it pads itself with
   `var(--eldra-scrollbar-width, 0px)`, which `@eldrajs/ui` sets while a modal hides the scrollbar.
+- **Following the page** is `app/composables/useStickyHeader.ts`, which the starter and the kit's
+  themes share. The starter has it behind the block's `sticky` switch ("Stick to top on scroll", on by
+  default), and the other themes behind the field `scroll`: `stays`, `returns` or `page`. The
+  starter's whole header slides away on the way down and comes back on the way up. With
+  `shrinks: true`, as in the themes, the header becomes one low bar once the page has moved 40 pixels
+  and is whole again at the top: on a large screen the bar stays, on a phone it goes on the way down
+  and comes back on the way up. `returns` makes it do that on every screen. It is the same markup in
+  both sizes, marked `data-compact`, so a theme
+  styles the bar with `@custom-variant compact (&:is([data-compact], [data-compact] *))`. Keyboard
+  focus in the header and whatever the block names as `inUse` (an open menu, drawer or search) keep
+  it in place. `--eldra-header-height` on `<html>` is how much of the window it covers now: a part of
+  a page that is itself `sticky` adds it to its own `top`.
+  Nothing that stays in the header moves between the two sizes. What only the whole header has gets
+  `header-leaves`, what only the low bar has `header-comes`, and both fade where they stand;
+  `bar-floats` beside `header-still` makes the low bar a rounded one with air around it (the field
+  `barShape`); a header whose menu opens under it says so with `data-panel`.
+  `header-still` draws the ground and the line under it, with the low size in `--header-small`
+  (`shared.css`). A bar that floats is a layer of its own that fades in at its final size, under words
+  that stand on the page's own edges, and it may be a little see-through where the words still have
+  4.5:1 with black and with white behind it (`test/support/headerLayer.ts` measures it). A menu or a
+  search opened from the header is there at once: `menu-still`.
+- **Words on a photo** are read on any photo a merchant picks, a white one too. `shared.css` has the
+  black fade for it: `@apply shade-from-top` for a header over a photo and `shade-from-bottom` for
+  words at its foot, with `--shade` for how dark it is. `test/support/contrast.ts` measures the
+  contrast in the pixels a browser drew.
 - **The rest is `NavMenu`'s**: the 150ms hover rest, the arrow keys, `Escape`, focus leaving,
   current-page marking (from `window.location`, the router being off limits), the drawer and its
   rows. The block's texts reach it through `ariaLabel` (`header.primary`) and `messages`

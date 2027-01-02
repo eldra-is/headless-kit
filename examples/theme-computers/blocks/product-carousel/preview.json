@@ -1,0 +1,11 @@
+{
+  "source": "collection",
+  "heading": "New in the shop",
+  "collection": {
+    "_type": "collection",
+    "slug": "new-in"
+  },
+  "linkLabel": "All new",
+  "background": "none",
+  "limit": 12
+}

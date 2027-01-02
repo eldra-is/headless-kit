@@ -1,0 +1,113 @@
+{
+  "apiId": "navigation",
+  "name": "Header",
+  "description": "The top of every page: the name, the sections, the search and the menu.",
+  "icon": "layout-navbar",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "brandText",
+      "name": "Name",
+      "type": "string",
+      "isTitle": true,
+      "localized": true,
+      "validators": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "fieldId": "brandLogo",
+      "name": "Logo",
+      "type": "media",
+      "helpText": "Stands in place of the name and the stone beside it. An SVG, or a picture at least 80 px high.",
+      "metadata": {
+        "multiple": false
+      }
+    },
+    {
+      "fieldId": "links",
+      "name": "Sections",
+      "type": "list",
+      "helpText": "The row at the top of a wide screen. At most 6 links with short names.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "menuLinks",
+      "name": "Menu, large",
+      "type": "list",
+      "helpText": "The large links of the menu, and on a phone the only way to the sections. At most 10.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "moreLinks",
+      "name": "Menu, small",
+      "type": "list",
+      "helpText": "The small links beside them: the newsroom, tips, privacy. At most 6.",
+      "metadata": {
+        "item": {
+          "fieldId": "link",
+          "name": "Link",
+          "type": "link",
+          "localized": true,
+          "metadata": {
+            "kinds": ["page", "entry", "url"]
+          }
+        }
+      }
+    },
+    {
+      "fieldId": "showSearch",
+      "name": "Show the search",
+      "type": "bool"
+    },
+    {
+      "fieldId": "menuStyle",
+      "name": "Menu style",
+      "type": "select",
+      "helpText": "row: the sections stand in the header. button: they are only in the menu, for a calmer header. Empty: row.",
+      "metadata": {
+        "options": ["row", "button"]
+      }
+    },
+    {
+      "fieldId": "scroll",
+      "name": "On scroll",
+      "type": "select",
+      "helpText": "stays: a low bar stays at the top of the window, and on a phone it comes back on the way up. returns: on every screen it goes on the way down and comes back on the way up. page: the header goes with the page. Empty: stays.",
+      "metadata": {
+        "options": ["stays", "returns", "page"]
+      }
+    },
+    {
+      "fieldId": "barShape",
+      "name": "Shape of the bar",
+      "type": "select",
+      "helpText": "How the bar looks once the page is scrolled. floating: rounded, with air around it. full: from one side of the window to the other. Empty: full.",
+      "metadata": {
+        "options": ["full", "floating"]
+      }
+    }
+  ]
+}

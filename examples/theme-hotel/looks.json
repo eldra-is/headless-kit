@@ -1,0 +1,55 @@
+{
+  "default": "calm",
+  "looks": [
+    {
+      "id": "calm",
+      "name": {
+        "is-IS": "Rólegt",
+        "en-US": "Calm"
+      },
+      "description": {
+        "is-IS": "Ljósar síður, loft í kringum myndir og orðin fyrir neðan þær.",
+        "en-US": "Light pages, air around the pictures and the words below them."
+      }
+    },
+    {
+      "id": "bold",
+      "name": {
+        "is-IS": "Djarft",
+        "en-US": "Bold"
+      },
+      "description": {
+        "is-IS": "Dökkar síður, stórir stafir og myndir sem fylla skjáinn.",
+        "en-US": "Dark pages, large letters and pictures that fill the screen."
+      },
+      "tokens": {
+        "colors": {
+          "background": "#0e1d25",
+          "surface": "#162b36",
+          "surface-strong": "#24404d",
+          "border": "#35505d",
+          "border-strong": "#7f97a3",
+          "overlay": "#0e1d25b3",
+          "text": "#f1f5f7",
+          "muted": "#b4c3cb",
+          "accent": "#e0b084",
+          "accent-contrast": "#0e1d25",
+          "success": "#7cc9ae",
+          "warning": "#e5b861",
+          "danger": "#f0a29a",
+          "focus": "#7f97a3"
+        },
+        "containers": {
+          "wide": {
+            "maxWidth": "120rem",
+            "gutter": {
+              "normal": "3rem",
+              "tablet": "2rem",
+              "mobile": "1.5rem"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

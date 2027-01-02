@@ -1,0 +1,135 @@
+{
+  "headline": "School starts at nine this winter",
+  "standfirst": "The children get another hour of sleep in the darkest weeks.",
+  "section": "schools",
+  "front": "lead",
+  "image": {
+    "assetId": "demo-snow",
+    "url": "/images/snow.webp",
+    "contentType": "image/webp",
+    "altText": "Two children in winter coats and hats sit in the snow holding hands"
+  },
+  "authorName": "Ketill Marbakki",
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "From Monday the bell at Tindavík school rings at nine instead of eight. The change covers every class and lasts until 1 March."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The idea came from year ten. The students said nobody was properly awake in the first lesson, and parents agreed to the change at a meeting this week."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Doors open at half past seven"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The school still opens at 7:30 for those who need to be in early. There will be porridge, board games and a quiet corner for reading."
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "attrs": {
+          "src": "/images/coat.webp",
+          "alt": "A child in a red coat sits on a stone in the snow with their back to the camera",
+          "caption": "It is now light by the first break.",
+          "credit": "Photo: archive"
+        }
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The day is no shorter"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Lessons end at three instead of two, and training moves back an hour. The school bus leaves at 8:30."
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "attrs": {
+          "attribution": "Ragnheiður Tindal, head teacher"
+        },
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "“The children did not ask for less school. They asked for daylight.”"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "At the end of February the school will ask students and parents how it went. That will decide whether next winter is the same."
+          }
+        ]
+      }
+    ]
+  },
+  "factsHeading": "The new school day",
+  "facts": [
+    {
+      "label": "Doors open",
+      "value": "7:30"
+    },
+    {
+      "label": "Lessons begin",
+      "value": "9:00"
+    },
+    {
+      "label": "Lunch",
+      "value": "12:00"
+    },
+    {
+      "label": "Lessons end",
+      "value": "15:00"
+    }
+  ],
+  "publishedAt": "2027-01-14T08:15:00.000Z",
+  "correction": "This story first said the change would last until spring. It lasts until 1 March.",
+  "correctedAt": "2027-01-14T10:40:00.000Z"
+}

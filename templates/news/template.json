@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "id": "news",
+  "version": "1.1.0",
+  "themeId": "news",
+  "source": "../../examples/theme-news",
+  "ready": false,
+  "name": {
+    "is-IS": "Steinsnar",
+    "en-US": "Steinsnar"
+  },
+  "description": {
+    "is-IS": "Fréttasíða með stórum myndum. Forsíðan velur sjálf úr nýjustu fréttunum og lesendur geta sent ábendingar. Tvö útlit, djarft og rólegt.",
+    "en-US": "A news site with large pictures. The front page chooses from the newest stories itself, and readers can send tips. Two looks, bold and calm."
+  },
+  "languages": ["en-US", "is-IS"],
+  "features": [],
+  "notes": {
+    "is-IS": "Rólegt útlit bættist við.",
+    "en-US": "A calm look was added."
+  },
+  "looks": [
+    {
+      "id": "bold",
+      "picture": "picture-bold.webp"
+    },
+    {
+      "id": "calm",
+      "picture": "picture-calm.webp"
+    }
+  ]
+}

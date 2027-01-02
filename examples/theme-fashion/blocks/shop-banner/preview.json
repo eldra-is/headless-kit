@@ -1,0 +1,22 @@
+{
+  "heading": "",
+  "address": "Tjarnarbrekka 4, Reykjavík",
+  "hours": ["Weekdays 11:00 - 18:00", "Saturdays 11:00 - 17:00"],
+  "button": {
+    "label": "",
+    "link": {
+      "kind": "url",
+      "url": "/verslun"
+    }
+  },
+  "image": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/shop-rail.webp",
+    "altText": "",
+    "framing": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1
+    }
+  }
+}

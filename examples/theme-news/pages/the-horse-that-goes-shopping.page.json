@@ -1,0 +1,472 @@
+{
+  "page": {
+    "slug": "the-horse-that-goes-shopping"
+  },
+  "title": "Hesturinn eltir hana út í búð",
+  "publishedAt": "2027-01-10T12:00:00.000Z",
+  "blocks": [
+    {
+      "apiId": "navigation",
+      "id": "the-horse-that-goes-shopping-navigation",
+      "data": {
+        "brandText": "Steinsnar",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          }
+        ],
+        "menuLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/town",
+              "label": "Bærinn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Harbour"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/harbour",
+              "label": "Höfnin"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Schools"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/schools",
+              "label": "Skólar"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Culture"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/culture",
+              "label": "Menning"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Sport"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/sport",
+              "label": "Íþróttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Opinion"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/opinion",
+              "label": "Skoðun"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/people",
+              "label": "People in town"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/people",
+              "label": "Fólkið í bænum"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          }
+        ],
+        "moreLinks": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showSearch": true
+      }
+    },
+    {
+      "apiId": "article",
+      "id": "the-horse-that-goes-shopping-article",
+      "data": {
+        "headline": {
+          "en-US": "The horse follows her to the shop",
+          "is-IS": "Hesturinn eltir hana út í búð"
+        },
+        "standfirst": {
+          "en-US": "Blær is 19, knows how the gate works and would like some rye bread.",
+          "is-IS": "Blær er 19 vetra, kann á hliðið og vill helst fá rúgbrauð."
+        },
+        "section": "people",
+        "front": "normal",
+        "image": {
+          "assetId": "demo-horse",
+          "url": "/images/horse.webp",
+          "contentType": "image/webp",
+          "altText": {
+            "en-US": "A brown horse with a ruffled forelock looks into the camera under a pink sky",
+            "is-IS": "Brúnn hestur með úfinn topp horfir í myndavélina undir bleikum himni"
+          }
+        },
+        "authorName": "Sóley Hraunmar",
+        "body": {
+          "en-US": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "It is just past two and Dagbjört has her coat on. Blær is already at the gate. He opened it himself."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "They walk down to the shop together, she in front and he two steps behind. Nobody is leading anybody."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "It began with a rye loaf"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Three winters ago Dagbjört forgot to shut the gate. When she came out of the shop, Blær was standing outside, waiting. She had rye bread in her bag, and that settled it."
+                  }
+                ]
+              },
+              {
+                "type": "blockquote",
+                "attrs": {
+                  "attribution": "Dagbjört, Blær's owner"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "“I don't take the horse to the shop. He takes me.”"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Both are welcome at the shop, though one has to wait outside. The trip takes about an hour, because most people want to pat Blær."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And on Sundays, when the shop is closed? “We go anyway,” says Dagbjört. “He doesn't know what day it is.”"
+                  }
+                ]
+              }
+            ]
+          },
+          "is-IS": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Klukkan er rétt rúmlega tvö og Dagbjört er komin í úlpuna. Blær stendur þegar við hliðið. Hann opnaði það sjálfur."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Þau ganga saman niður að búð, hún á undan og hann tveimur skrefum á eftir. Enginn teymir neinn."
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Byrjaði með einu rúgbrauði"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Fyrir þremur vetrum gleymdi Dagbjört að loka hliðinu. Þegar hún kom út úr búðinni stóð Blær fyrir utan og beið. Hún átti rúgbrauð í pokanum og þar með var það ákveðið."
+                  }
+                ]
+              },
+              {
+                "type": "blockquote",
+                "attrs": {
+                  "attribution": "Dagbjört, eigandi Blæs"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "„Ég fer ekki með hestinn í búðina. Hann fer með mig.“"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Í búðinni er tekið vel á móti þeim báðum, þótt annar þurfi að bíða úti. Ferðin tekur um klukkutíma því flestir vilja klappa Blæ."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Og á sunnudögum, þegar búðin er lokuð? „Þá förum við samt,“ segir Dagbjört. „Hann veit ekki hvaða dagur er.“"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiId": "footer",
+      "id": "the-horse-that-goes-shopping-footer",
+      "data": {
+        "brandText": "Steinsnar",
+        "address": "Bryggjugata 4, 999 Tindavík",
+        "links": [
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/news",
+              "label": "All news"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/news",
+              "label": "Allar fréttir"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Newsroom"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/newsroom",
+              "label": "Ritstjórn"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Send a tip"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/tips",
+              "label": "Senda ábendingu"
+            }
+          },
+          {
+            "en-US": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Privacy"
+            },
+            "is-IS": {
+              "kind": "url",
+              "url": "/privacy",
+              "label": "Persónuvernd"
+            }
+          }
+        ],
+        "showLocale": true
+      }
+    }
+  ]
+}

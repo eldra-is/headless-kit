@@ -1,0 +1,11 @@
+{
+  "source": "collection",
+  "heading": "New",
+  "collection": {
+    "_type": "collection",
+    "slug": "new-in"
+  },
+  "linkLabel": "See everything new",
+  "widePictures": true,
+  "limit": 8
+}

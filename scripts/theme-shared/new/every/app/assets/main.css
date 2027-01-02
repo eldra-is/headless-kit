@@ -10,6 +10,9 @@
 /* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
 @source '../../blocks';
 
+/* `compact:` is for the header as the low bar of a page that is scrolled (`useStickyHeader.ts`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
+
 /* The theme's look on top of the package's: type, shape and control size. Every value is one of the
    package's `--eldra-*` variables, so its components follow with no class overridden. */
 :root {

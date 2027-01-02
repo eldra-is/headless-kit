@@ -1,0 +1,21 @@
+{
+  "apiId": "wishlist",
+  "name": "Wishlist",
+  "description": "What the visitor has saved with the heart.",
+  "icon": "heart",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Empty: “Wishlist”.",
+      "isTitle": true,
+      "localized": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "apiId": "page-title",
+  "name": "Page title",
+  "description": "The name of a page in the largest letters.",
+  "icon": "heading",
+  "category": "structure",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 32
+      },
+      "helpText": "Empty: the name of the page.",
+      "localized": true,
+      "isTitle": true
+    }
+  ]
+}

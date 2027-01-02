@@ -457,6 +457,10 @@
     "hintHelp": "Á vörusniðmáti tengist þetta sjálfkrafa. Heiti, verð, myndir, valmöguleikar og lagerstaða koma úr versluninni."
   },
   "search": {
+    "resultsMore": "Fleiri en {count} niðurstöður",
+    "resultsMoreOne": "Fleiri en {count} niðurstaða",
+    "viewAll": "Sjá allt",
+    "seeAllMore": "Sjá allar niðurstöður",
     "searchLabel": "Leita í versluninni",
     "title": "Leit",
     "idleTitle": "Hvað ertu að leita að?",

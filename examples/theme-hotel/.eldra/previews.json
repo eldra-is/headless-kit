@@ -1,0 +1,24 @@
+{
+  "ui": "@eldrajs/ui#src:1f5fc0a01af6fea9a97e0525a5b46b1fc5136e15f071bcaf801fe9d7b6c150e7",
+  "blocks": {
+    "ask": "5bb540333164b6b18f04cc1965ee651377e2baf27ff664e9200049fd21e80d28",
+    "checklist": "ad270dd3d84d659db34c88604b2ec27228ebb3fe650ac89f5c18a2cdff59adac",
+    "find-us": "9c498ed6689b20d08d4313dbd9ba7f3cdc64f34c2622a6e2f61e3436b1c83cf4",
+    "food-teaser": "c8fc6873ed12f1fa9656256849c60aae7760f37aaa69e5785d7eaaeb741f8a2e",
+    "footer": "f6e22e47da50516513dc357fa909f15a78776d15107e91e2f0baf2940b72797e",
+    "form": "3c545f7c24200f81dc9f4aa5cb025498589c90dc1d99883f65d57c7d36bd9555",
+    "menu": "8a1afb6ce0da375de7e369643e1d2e8c476be6988112815cdc349b77a798d6f3",
+    "navigation": "c5644e028443a4b32e1335e4d49cbe87318878537da086b34f1d47aaff4b18ff",
+    "nearby": "a9f227334973eb58ecfa1ade52349aac39071986cc5edddaf0a880a1d9f831fc",
+    "opening": "219227d937e20c65c5ec23b5836f5edd90bc7d54ccdfb3f1a917673fc4414380",
+    "other-rooms": "dc34d3e98249fc3a1065ccd3809aed629bf8f02ee372fa52f38e4967ebe421f6",
+    "page-intro": "7ce685740467fa5c7f061d345e934e70c76a331ffba2c57f2adfde2eadd7fc00",
+    "picture-panel": "24843e17722abac5cad643dc628b1f332f1c9e1061a82d89ea7610a294875d98",
+    "places": "eb78dcf23e778c2039ae5acd61a4fec98fc94aa8fb2a4ebb0be4c83dac3d00e4",
+    "rich-text": "2ce886a672490ad21b946912349bd6a539cd79c7fdb3ea6d71e0b30a8087da66",
+    "room": "31511d9736ffbb8d187741a850a55f4bcc8a2f428dd34961a0fb00cc7156786d",
+    "room-compare": "362f6fff49aa3c482b26e03d9dc8f2da8a40dca208f55e1e8fa249c8acf51fc8",
+    "rooms": "8689d642d64e1bb21451d42277dcceebe7c1d0de4ca140fd8eaec537b7322577",
+    "stay-facts": "2bcf7f3e3817fd3e1ae10176c67cf1ccc73fc2bca7a9c423319c50396e3fe8a7"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "heading": "The snow won't wait",
+  "buttonLabel": "See snow shovels",
+  "buttonLink": {
+    "kind": "url",
+    "url": "/categories/garden/snow-shovels"
+  },
+  "picture": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/photos/snow.webp",
+    "altText": ""
+  },
+  "pictureAlt": "A man clearing snow from a driveway",
+  "cutout": {
+    "assetId": "00000000-0000-4000-8000-000000000001",
+    "url": "/images/products/snowshovel.webp",
+    "altText": ""
+  },
+  "product": {
+    "kind": "url",
+    "url": "/products/snow-shovel"
+  }
+}

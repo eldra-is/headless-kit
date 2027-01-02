@@ -1,0 +1,81 @@
+{
+  "apiId": "picture-tiles",
+  "name": "Departments in pictures",
+  "description": "Two or three pictures from edge to edge that each lead somewhere.",
+  "icon": "layout-columns",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "May be empty.",
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "labels",
+      "name": "Names",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "metadata": {
+        "options": ["on-picture", "below"]
+      }
+    },
+    {
+      "fieldId": "tiles",
+      "name": "Pictures",
+      "type": "list",
+      "helpText": "2 or 3.",
+      "metadata": {
+        "item": {
+          "fieldId": "tile",
+          "name": "Picture",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 20
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              },
+              {
+                "fieldId": "picture",
+                "name": "Picture",
+                "type": "media",
+                "helpText": "Empty: the name of the shop on a plain ground.",
+                "metadata": {
+                  "multiple": false,
+                  "framing": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

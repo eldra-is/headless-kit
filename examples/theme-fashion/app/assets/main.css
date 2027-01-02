@@ -1,0 +1,1091 @@
+@import 'tailwindcss';
+/* `@eldrajs/ui`: its variables (`--eldra-*`) and Tailwind theme for this theme's own markup, then its
+   components, prebuilt and below every class written here. The colours are `tokens.json`'s, which
+   Studio edits; its ids are the package's own names, and that is the whole wiring. */
+@import '@eldrajs/ui/tailwind.css';
+@import '@eldrajs/ui/components.css';
+/* What the shared components and composables rely on, the same in every theme. */
+@import './shared.css';
+/* The second look: every rule in it is under `html[data-eldra-look='calm']`. */
+@import './looks/calm.css';
+
+/* Nuxt's Vite root is `app/`, where Tailwind starts to look for classes, and the blocks are beside it. */
+@source '../../blocks';
+
+/* Instrument Sans, SIL Open Font License 1.1 (`CREDITS.md`): the text, and a narrow cut for the shop's name. */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-400-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-400-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 500;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-500-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 500;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-500-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-600-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-100-600-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-stretch: condensed;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-75-600-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-stretch: condensed;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-75-600-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The widths the design changes at. */
+@custom-variant mid (@media (width > 800px));
+@custom-variant max-mid (@media (width <= 800px));
+@custom-variant wide (@media (width > 1000px));
+@custom-variant tiny (@media (width <= 340px));
+/* Inside the header while it is the small bar (`useStickyHeader`). */
+@custom-variant compact (&:is([data-compact], [data-compact] *));
+
+/* The shop's name on empty picture slots: each ground a little nearer to the colour of its text. */
+/* Where the header has room for its links: the width grows with the text, so large text gets the menu. */
+@theme {
+  --container-roomy: 50.0625rem;
+}
+
+@theme {
+  /* Words on a photo lie on a black shade, whatever the merchant's own colours are. */
+  --color-on-photo: #fff;
+  --color-accent-tone: color-mix(in srgb, var(--color-accent) 92%, var(--color-accent-contrast));
+  --color-accent-tone-strong: color-mix(
+    in srgb,
+    var(--color-accent) 83%,
+    var(--color-accent-contrast)
+  );
+  --color-ink-tone: color-mix(in srgb, var(--color-text) 91%, var(--color-background));
+}
+
+/* The look of the theme: every space, height and ground that gives it its character. Another look over
+   the same pages is another set of these, and of the header's rules further down. */
+:root {
+  /* Between two parts of a page, between two pictures, and from a picture to the edge of the window. */
+  --part: 3.5rem;
+  --seam: 0.25rem;
+  --edge: var(--beside);
+  --part-between: var(--seam);
+  /* How far in the words stand under a picture, in a row and in a grid of small ones. */
+  --under: var(--margin);
+  --under-small: 1.25rem;
+  /* The largest letters, and the ones on a picture or a panel. */
+  --poster: min(max(3rem, 16.5vw), 7.5rem);
+  --poster-line: 0.86;
+  --poster-tracking: -0.05em;
+  --title: min(3.25rem, 16vw);
+  --search: 2.25rem;
+  /* How tall the pictures are. */
+  --photo-row: 25rem;
+  --photo-tall: 31rem;
+  --photo-low: 16rem;
+  --photo-low-first: 24rem;
+  --photo-outfit: 36rem;
+  --photo-shop: 36rem;
+  --photo-look: 125vw;
+  --photo-look-wide: 100vw;
+  /* How much a picture grows under the pointer. */
+  --grow: 1.025;
+  /* The ground of a panel: the menu, the outfit, the sum of a cart and the end of the page. */
+  --panel: var(--color-accent);
+  --panel-text: var(--color-accent-contrast);
+  --panel-button: var(--color-background);
+  --panel-button-text: var(--color-text);
+  --panel-pad: 2rem var(--gut);
+  @media (width > 800px) {
+    --part: 5rem;
+    --poster: clamp(3.5rem, 9vw, 7.5rem);
+    --photo-row: 33rem;
+    --photo-tall: 46rem;
+    --photo-low: 34rem;
+    --photo-low-first: 34rem;
+    --photo-outfit: 56rem;
+    --photo-shop: 42rem;
+    --photo-look: min(56rem, 68vw);
+    --photo-look-wide: min(60rem, 62vw);
+    --under-small: 1rem;
+    --search: 3.25rem;
+    --panel-pad: 2rem 2.5rem;
+  }
+}
+
+/* Columns that fill the page and no more, where the window is wider than it. What is in them counts from
+   their own edge. */
+@utility page-columns {
+  margin-inline: var(--beside);
+  --gut: var(--margin);
+  --edge: 0px;
+}
+
+@utility text-poster {
+  font-size: min(
+    var(--poster),
+    (var(--poster-room, 100vw - 2 * var(--gut))) / (var(--letters, 1) * 0.56)
+  );
+  font-weight: 400;
+  line-height: var(--poster-line);
+  letter-spacing: var(--poster-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@utility text-panel {
+  font-size: var(--title);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+@utility panel {
+  background: var(--panel);
+  color: var(--panel-text);
+}
+@utility panel-button {
+  background: var(--panel-button);
+  color: var(--panel-button-text);
+}
+/* What can be pressed gets a line under the pointer; nothing lifts or changes colour. */
+@utility underline-hover {
+  @apply swipe-line;
+}
+@utility underlined {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* A field on a line of its own: the line is its edge, and grows when the field has focus. */
+@utility on-line {
+  border-bottom: 1px solid currentcolor;
+  &:focus-within {
+    box-shadow: 0 1px currentcolor;
+  }
+  & input {
+    border: 0;
+    padding-inline: 0;
+    background: transparent;
+    color: inherit;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  /* The button beside the field shows its own focus. */
+  &:has(button:focus-visible) {
+    box-shadow: none;
+  }
+}
+
+/* A picture grows a little under the pointer. */
+@utility grows {
+  & img {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.9s var(--ease-out);
+    }
+  }
+  &:hover img {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(var(--grow));
+    }
+  }
+}
+/* Words on a picture are read over an even tint of the text colour. */
+@utility tint-* {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-text) calc(--value(integer) * 1%), transparent);
+  }
+}
+
+@utility shop-name {
+  font-family: 'Instrument Sans', 'Arial Narrow', sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  font-stretch: 75%;
+  line-height: 0.95;
+  text-align: center;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  @media (width > 800px) {
+    font-size: 2.5rem;
+  }
+}
+.shop-word text {
+  fill: currentColor;
+  /* Not the `font` shorthand: the build folds a percentage into it, which no browser reads. */
+  font-family: 'Instrument Sans', 'Arial Narrow', sans-serif;
+  font-size: 1000px;
+  font-weight: 600;
+  font-stretch: 75%;
+}
+/* The name is as wide as all the slots that share it with the seams between them, and every slot shows
+   its own part. */
+.word-run {
+  position: absolute;
+  left: calc(var(--place) * (-100% - var(--seam)));
+  width: calc(var(--share) * 100% + (var(--share) - 1) * var(--seam));
+}
+.word-run svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The theme's look on top of the package's: type, shape and control size. Every value is one of the
+   package's `--eldra-*` variables, so its components follow with no class overridden. */
+:root {
+  color-scheme: light;
+  --eldra-font-heading: 'Instrument Sans', Arial, sans-serif;
+  --eldra-font-body: 'Instrument Sans', Arial, sans-serif;
+  --eldra-text-display-weight: 400;
+  --eldra-text-h1-weight: 400;
+  --eldra-text-h1-size: 3.25rem;
+  --eldra-text-h1-line: 1;
+  --eldra-text-h1-tracking: -0.045em;
+  --eldra-text-h2-size: 1.75rem;
+  --eldra-text-h2-line: 1.1;
+  --eldra-text-h2-weight: 400;
+  --eldra-text-h2-tracking: -0.025em;
+  --eldra-text-h3-size: 0.9375rem;
+  --eldra-text-h3-line: 1.45;
+  --eldra-text-h3-weight: 500;
+  --eldra-text-h3-tracking: 0;
+  --eldra-text-h4-size: 0.9375rem;
+  --eldra-text-h4-weight: 500;
+  --eldra-text-body-size: 0.9375rem;
+  --eldra-text-body-line: 1.45;
+  --eldra-text-body-lg-size: 1.0625rem;
+  --eldra-text-body-lg-line: 1.45;
+  --eldra-text-body-sm-size: 0.9375rem;
+  --eldra-text-body-sm-line: 1.45;
+  --eldra-text-caption-size: 0.875rem;
+  --eldra-text-caption-tracking: 0;
+  --eldra-text-overline-size: 0.9375rem;
+  --eldra-text-overline-weight: 500;
+  --eldra-text-overline-tracking: 0;
+  --eldra-text-label-size: 0.9375rem;
+  --eldra-text-label-line: 1.45;
+  --eldra-text-label-weight: 500;
+  --eldra-button-font-size-lg: 0.9375rem;
+  --eldra-drawer-title-size: 1.75rem;
+  --eldra-drawer-title-line: 1.1;
+  --eldra-dialog-title-size: 1.75rem;
+  --eldra-dialog-title-line: 1.1;
+  --eldra-radius-sm: 0px;
+  --eldra-radius-md: 0px;
+  --eldra-radius-lg: 0px;
+  --eldra-radius-xl: 0px;
+  --eldra-checkbox-radius: 0px;
+  --eldra-drawer-width: min(30rem, 100vw);
+  --eldra-control-height-sm: 2.75rem;
+  --eldra-control-height: 3rem;
+  --eldra-control-height-lg: 3.5rem;
+  --eldra-focus-width: 2px;
+  --eldra-focus-offset: 2px;
+  --eldra-shadow-sm: none;
+  --eldra-shadow-md: none;
+  --eldra-shadow-float: none;
+  /* The low bar that floats on a page that is scrolled: the only round and lifted thing of the theme. */
+  --bar-radius: 0.75rem;
+  --bar-shadow: 0 10px 36px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 6%);
+  --eldra-section-sm: 1.5rem;
+  --eldra-section-md: var(--part);
+  --eldra-section-lg: var(--part);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2.25rem);
+  /* One edge for every line of the site, the header's too: the gutters of the wide container in Studio. What
+     has no `Container` around it pads by `--gut`, and a `Container` by the same. */
+  --margin: var(--eldra-gutter-mobile);
+  /* The page is never wider than the wide container of the site's settings: what is left of a wider window
+     is beside it, and only the picture that opens a page and the grounds of a page go there. */
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 120rem);
+  --beside: max(0px, (100vw - var(--page-width)) / 2);
+  --gut: calc(var(--beside) + var(--margin));
+  --eldra-gutter-tablet: var(--margin);
+  scroll-padding-top: 1.5rem;
+  @media (width > 800px) {
+    --margin: var(--eldra-container-wide-gutter-tablet, 2.25rem);
+  }
+  @media (width >= 64rem) {
+    --margin: var(--eldra-gutter-desktop);
+  }
+}
+@media (width <= 800px) {
+  .eldra\:eldra-container-narrow,
+  .eldra\:eldra-container-content {
+    --eldra-gutter-tablet: var(--eldra-gutter-mobile);
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text text-body;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+}
+
+/* Every move of the site settles slowly, as the sheets of a phone do; `reveal.ts` has the same curve. */
+:root {
+  --eldra-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    --eldra-duration-fast: 200ms;
+    --eldra-duration-base: 350ms;
+    --eldra-duration-slow: 500ms;
+  }
+}
+
+@layer components {
+  /* A short page has its footer at the foot of the window. */
+  #__nuxt {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+  #main {
+    flex: 1 0 auto;
+  }
+
+  /* The header lies on the picture that opens a page and is white on every other page. The page says which
+     it is by what it holds, so it is right before any script has run. */
+  .site-header {
+    --bar-in: 0.5rem;
+    --bar-row: 3.5rem;
+    --bar-foot: var(--bar-in);
+    --bar-ground: var(--color-background);
+    position: relative;
+    z-index: 20;
+    grid-template-rows: minmax(var(--bar-row), auto);
+    padding: var(--bar-in) var(--gut) var(--bar-foot);
+    color: var(--color-text);
+    @media (width > 800px) {
+      --bar-in: 0.75rem;
+      --bar-row: 4rem;
+    }
+    /* What stands in the header never moves. Only its ground changes: the one of the page's top fades out as
+       the one of the bar fades in, and both have their size and place all the time. */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      background: var(--color-background);
+      pointer-events: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--eldra-duration-base) var(--ease-out);
+      }
+    }
+    &::before {
+      inset: 0 0 calc(var(--bar-foot) - var(--bar-in));
+    }
+    &::after {
+      inset: var(--bar-in) calc(var(--beside) + var(--bar-in)) var(--bar-foot);
+      border-radius: var(--bar-radius);
+      /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */
+      background: color-mix(in srgb, var(--bar-ground) 85%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      backdrop-filter: blur(14px) saturate(1.3);
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--bar-ground);
+      }
+      @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        background: var(--bar-ground);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      box-shadow: var(--bar-shadow);
+      opacity: 0;
+    }
+  }
+  /* The letters and the icons take the header's own colour, which fades with the ground. With a colour fade of
+     its own besides, as the package gives it, each of them starts over on every frame and comes late. */
+  .site-header :is(a, button) {
+    transition-property: background-color, box-shadow;
+  }
+  .site-header[data-compact] {
+    --bar-foot: 0px;
+    &::before {
+      opacity: 0;
+    }
+    &::after {
+      opacity: 1;
+    }
+  }
+  /* From one side of the window to the other: as much air under what stands in it as above. */
+  .site-header.bar-full {
+    --bar-in: 0.25rem;
+    --bar-foot: var(--bar-in);
+    &::after {
+      inset: 0;
+      border-radius: 0;
+      box-shadow: 0 1px 0 var(--color-border);
+    }
+  }
+  /* On its way out of a small screen and back it fades a little too: each part by itself, because the blur
+     behind the bar goes out at once under a parent that is not fully there. */
+  .site-header[data-pinned] > :not(dialog) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 400ms linear;
+    }
+  }
+  .site-header[data-away] {
+    & > :not(dialog) {
+      opacity: 0.3;
+    }
+    &::before,
+    &::after {
+      opacity: 0 !important;
+      transition: opacity 400ms linear;
+    }
+  }
+  /* The eye sees the drawing of an icon and not its button, so the drawing is what stands on the edge. Its
+     ring keeps to the button: there is no room for a gap at the end of the bar. */
+  .site-header .header-icon {
+    --icon-room: 0.875rem;
+    --eldra-focus-offset: 0px;
+    border-radius: calc(var(--bar-radius) - 0.25rem);
+    & svg {
+      stroke-width: 1.5;
+    }
+  }
+  @container (width >= 50.0625rem) {
+    .site-header .header-icon {
+      --icon-room: 0.78125rem;
+    }
+  }
+  .header-lead > .header-icon {
+    margin-left: calc(-1 * var(--icon-room));
+  }
+  .header-tail > .header-icon:last-child {
+    margin-right: calc(-1 * var(--icon-room));
+  }
+  /* The letters stand in the middle, not their box: it is short of the last letter's spacing, and a capital
+     starts further in than it ends. */
+  .site-header .shop-name {
+    padding-right: 0.06em;
+  }
+  .site-header .on-picture {
+    display: none;
+  }
+  :root:is(
+      :not([data-eldra-look='calm']):has(
+        #main
+          :is([data-opens-page], [data-eldra-not-found]):first-child:not(#main :not(:first-child) *)
+      ),
+      :has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *))
+    ):not(:has(.header-above)) {
+    & .header-place {
+      height: 0 !important;
+    }
+    & .site-header {
+      inset: 0 0 auto;
+      &::before {
+        background: none;
+      }
+      & :is(.on-picture, .on-page) {
+        display: inline-flex;
+        @media (prefers-reduced-motion: no-preference) {
+          transition: opacity var(--eldra-duration-base) var(--ease-out);
+        }
+      }
+      &[data-compact] .on-picture,
+      &:not([data-compact]) .on-page {
+        opacity: 0;
+      }
+    }
+    & .site-header:not([data-compact]) {
+      color: var(--color-on-photo);
+    }
+    /* Without a picture the page opens on the panel's colour. */
+    &:not(:has([data-opens-page='picture'])) .site-header:not([data-compact]) {
+      color: var(--panel-text);
+    }
+  }
+  /* White words reach 4.5:1 on a white photo too, and the large ones at the foot of a photo 3:1. The shade
+     is as deep as the words of the header and runs out right under them. It belongs to the top of the page
+     and not to the header, so it stays on the photo when the header is the bar. The bold look has the
+     photo's own tint under it. */
+  :root:root:has(#main [data-opens-page='picture']:first-child:not(#main :not(:first-child) *)):not(
+      :has(.header-above)
+    )
+    .header-place {
+    @apply shade-from-top;
+    --header-room: 4.5rem;
+    --shade: 46%;
+    --shade-in: 1.5rem;
+    --shade-run: 7rem;
+    --shade-inset: 0 0 auto;
+    position: relative;
+    z-index: 30;
+    &::before {
+      height: calc(var(--header-whole, var(--header-room)) + var(--shade-run) - var(--shade-in));
+    }
+    @media (width > 800px) {
+      --header-room: 5.5rem;
+      --shade-in: 2rem;
+      --shade-run: 8rem;
+    }
+  }
+  :root[data-eldra-look='calm'] .header-place {
+    --shade: 55% !important;
+  }
+  :root:not([data-eldra-look='calm']) {
+    & [data-opens-page='picture'] > .hero-words {
+      @apply shade-from-bottom;
+      --shade: 36%;
+      --shade-in: 5.5rem;
+    }
+    & [class*='tint-'] > .photo-word {
+      @apply shade-from-bottom;
+      --shade: 26%;
+      --shade-run: 12rem;
+      --shade-inset: calc(-1 * var(--shade-run)) -100vw -4rem;
+    }
+  }
+
+  /* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
+  .prose-eldra {
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  .prose-eldra > * + * {
+    margin-top: 0.75rem;
+  }
+  .prose-eldra :where(h2, h3, h4) {
+    scroll-margin-top: 6rem;
+  }
+  .prose-eldra :where(h2) {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .prose-eldra :where(h3, h4) {
+    font-weight: 500;
+  }
+  .prose-eldra > * + :where(h2) {
+    margin-top: 3rem;
+  }
+  .prose-eldra > * + :where(h3, h4) {
+    margin-top: 2rem;
+  }
+  .prose-eldra > :where(h3, h4) + * {
+    margin-top: 0;
+  }
+  .prose-eldra :where(a) {
+    @apply eldra-focus underlined;
+  }
+  .prose-eldra :where(ul, ol) {
+    padding-left: 1.375em;
+  }
+  .prose-eldra :where(ul) {
+    list-style-type: disc;
+  }
+  .prose-eldra :where(ol) {
+    list-style-type: decimal;
+  }
+  .prose-eldra :where(li + li, li > ul, li > ol) {
+    margin-top: 0.35em;
+  }
+  .prose-eldra :where(blockquote) {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .prose-eldra :where(pre) {
+    @apply bg-surface overflow-x-auto p-4 font-mono text-sm;
+  }
+  .prose-eldra :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prose-eldra :where(td, th) {
+    padding: 0.8rem 0.75rem;
+    text-align: left;
+    font-weight: 400;
+  }
+  .prose-eldra :where(tr:nth-child(even)) {
+    @apply bg-surface;
+  }
+  .prose-eldra :where(hr) {
+    @apply border-border border-t;
+  }
+}
+
+@layer utilities {
+  /* A part is a row of things on the page, and a picture part runs from edge to edge. A part that ends
+     the page has room under it, and two picture parts after each other stand as close as pictures do. */
+  :where(.picture-part) {
+    margin: var(--part) var(--edge) 0;
+  }
+  .picture-part + .picture-part,
+  [data-eldra-block]:has(> .picture-part) + [data-eldra-block] > .picture-part {
+    margin-top: var(--part-between);
+  }
+  /* First or last of all there is in the page, however many rows and columns the author put it in. */
+  #main .picture-part:first-child:not(#main :not(:first-child) *) {
+    margin-top: 0;
+  }
+
+  /* The name of a page has the same room over it on every page, and under it the page decides. */
+  :where(.page-head) {
+    padding: 2rem var(--gut) 0;
+    @media (width > 800px) {
+      padding-top: 3.5rem;
+    }
+  }
+  /* The categories under a name, how many products there are and the button to filter them are one row, out
+     of two blocks. */
+  :where(.list-head) {
+    padding-bottom: 1rem;
+  }
+  :where(.list-family) {
+    margin: 1.75rem calc(var(--gut) * -1) 0;
+    padding: 0 var(--gut);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :where(.list-bar) {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0 var(--gut);
+  }
+  @media (width <= 800px) {
+    :where(.list-head) {
+      padding-bottom: 0;
+    }
+    :where(.list-bar) {
+      padding-bottom: 0.5rem;
+    }
+  }
+  @media (width > 800px) {
+    :where(.list-head) {
+      min-height: calc(3.5rem + var(--poster) * var(--poster-line) + 6.75rem);
+    }
+    :where(.list-family) {
+      margin: 3rem 18rem 0 0;
+      padding: 0;
+      overflow: visible;
+    }
+    :where(.list-bar) {
+      justify-content: flex-end;
+      width: fit-content;
+      margin-left: auto;
+      padding-bottom: 1rem;
+    }
+    .list-head + * > .list-bar,
+    [data-eldra-block]:has(> .list-head) + [data-eldra-block] .list-bar {
+      position: relative;
+      margin-top: -3.75rem;
+    }
+  }
+}
+
+/* Important, since the package closes the space between two sections on one ground by a long selector. */
+.part[data-part='root'][data-section-bg] {
+  padding-top: var(--part) !important;
+}
+.text-part[data-part='root'][data-section-bg] {
+  padding: 3rem var(--gut) 0;
+  padding-top: 3rem !important;
+}
+#main .part[data-part='root']:last-child:not(#main :not(:last-child) *) {
+  padding-bottom: var(--part);
+}
+#main .text-part[data-part='root']:last-child:not(#main :not(:last-child) *) {
+  padding-bottom: 7rem;
+  @media (width <= 800px) {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* The account pages are the starter's: their open page, headings and boxes are set here, not in the blocks. */
+#main [data-part='root']:has(> h1.font-bold, > .mb-6 > h1.font-bold) {
+  max-width: none;
+  padding-inline: var(--gut);
+  overflow-wrap: anywhere;
+  & h1 {
+    font-size: min(var(--poster), 13vw);
+    font-weight: 400;
+    line-height: var(--poster-line);
+    letter-spacing: var(--poster-tracking);
+    overflow-wrap: anywhere;
+  }
+  & > h1,
+  & > :has(> h1) {
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  & h2 {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--eldra-color-text);
+  }
+  & nav:has(> ul) {
+    margin-bottom: clamp(3rem, 6vw, 5.5rem);
+    border: 0;
+  }
+  & .rounded-lg.border {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & li.flex,
+  & li.grid {
+    padding: 1.5rem 0;
+  }
+  & button {
+    max-width: 100%;
+    & [data-part='label'] {
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+  & .grid.gap-10 {
+    gap: clamp(4rem, 7vw, 6.5rem);
+  }
+  & .rounded-md.border {
+    padding: 1.25rem 0;
+    border-width: 0 0 1px;
+  }
+}
+
+#main [data-account-profile] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3.5rem, 7vw, 6.5rem);
+  & > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#main [data-account-order] {
+  gap: 4rem var(--gut);
+  & > * {
+    gap: clamp(2.5rem, 4vw, 4rem);
+  }
+  & li {
+    gap: 1.5rem;
+    border: 0;
+  }
+  & li .size-16 {
+    width: min(7.5rem, 26vw);
+    height: auto;
+    border-radius: 0;
+  }
+}
+
+#main [data-part='root'] ul[role='list']:has(> .rounded-lg.border) {
+  gap: 4rem var(--gut);
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 64rem) {
+  #main [data-account-order] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The name of each part stands in the left half and its words and fields in the right half. */
+  #main [data-account-profile] > section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 var(--gut);
+    & > :first-child {
+      grid-row: 1 / span 12;
+      align-content: start;
+      align-self: start;
+    }
+    & > :not(:first-child) {
+      grid-column: 2;
+    }
+    & > :nth-child(n + 3) {
+      margin-top: 1.5rem;
+    }
+  }
+}
+
+/* The page that is not there opens with its words, large and low on the colour of the theme. */
+#main:has(> [data-eldra-not-found]) {
+  min-height: 78svh;
+  align-content: stretch;
+}
+[data-eldra-not-found][data-part='root'] {
+  display: flex;
+  align-items: flex-end;
+  padding: 8rem var(--gut) 3rem;
+  background: var(--panel);
+  color: var(--panel-text);
+  text-align: left;
+  & > [data-part='root'] {
+    max-width: none;
+    padding: 0;
+  }
+  & h1 {
+    max-width: 8em;
+    margin-block: 0.5rem 1rem;
+    font-size: var(--poster);
+    font-weight: 400;
+    line-height: var(--poster-line);
+    letter-spacing: var(--poster-tracking);
+    overflow-wrap: anywhere;
+  }
+  & p {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+  & a {
+    border-color: transparent;
+    background: var(--panel-button);
+    color: var(--panel-button-text);
+  }
+  & div:has(> a) {
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+/* A cross and an arrow are as thin and as large as the other icons of the theme. */
+dialog [data-part='close'] svg,
+[data-part='prev'] svg,
+[data-part='next'] svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 1.5;
+}
+
+/* A picture in full size stands on the dark ground itself, whatever its shape. */
+dialog [data-part='slide'] [data-part='frame'] {
+  background: transparent;
+}
+
+dialog [data-part='header'] {
+  border-bottom: 0;
+}
+dialog [data-part='title'] {
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+/* A panel that comes down from the top of the window, as wide as it: the menu and the search. */
+/* The menu and the search are there at once, and gone at once. */
+.top-sheet,
+.top-sheet > [data-part='panel'] {
+  animation: none !important;
+  transition: none !important;
+}
+.top-sheet {
+  padding: 0;
+  & > [data-part='panel'] {
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    margin-block: 0;
+    border: 0;
+    @media (width <= 800px) {
+      min-height: 100dvh;
+    }
+  }
+}
+
+/* A thin caret behind a word that opens a menu. Drawn here and not as an icon, so the link the word is until
+   the scripts have run has it too, and nothing moves when it becomes a button. */
+.opens-menu {
+  gap: 0;
+}
+.opens-menu::after {
+  content: '';
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.4em;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.12em) rotate(45deg);
+}
+
+/* The open menu: the row of departments and the foot lie over the sheets, one for each department and each on
+   its own colour. They share the three rows, so the panel is as tall as the tallest and never jumps. */
+.menu-stack {
+  position: relative;
+  display: grid;
+  flex-grow: 1;
+  grid-template-rows: auto auto 1fr;
+  isolation: isolate;
+  color: var(--panel-text);
+}
+/* Above the picture the two of them fill the window together. */
+:root:has(.header-above) .hero {
+  min-height: calc(100svh - 4.5rem);
+  @media (width > 800px) {
+    min-height: calc(100svh - 5.5rem);
+  }
+}
+.menu-sheet,
+.menu-foam {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  background: var(--panel);
+  color: var(--panel-text);
+}
+.menu-sheet {
+  display: grid;
+  grid-template-rows: 5.5rem auto 1fr;
+  @supports (grid-template-rows: subgrid) {
+    grid-template-rows: subgrid;
+  }
+}
+.menu-foam:not([hidden]) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.menu-over {
+  z-index: 20;
+  grid-column: 1;
+}
+/* A ground may stand in another one, so the first is kept under a name of its own. */
+.top-sheet {
+  --panel-first: var(--panel);
+  --panel-first-text: var(--panel-text);
+}
+[data-ground='accent'] {
+  --panel: var(--panel-first);
+  --panel-text: var(--panel-first-text);
+}
+[data-ground='second'] {
+  --panel: var(--eldra-color-menu-second);
+  --panel-text: var(--eldra-color-menu-second-contrast);
+}
+[data-ground='third'] {
+  --panel: var(--eldra-color-menu-third);
+  --panel-text: var(--eldra-color-menu-third-contrast);
+}
+
+/* A long word is set smaller rather than cut in two: `longWord()` counts its letters, and what holds it
+   says how much room there is. */
+.word-room {
+  container-type: inline-size;
+}
+.word-room > *,
+.word-fit {
+  overflow-wrap: anywhere;
+  font-size: max(
+    0.8125rem,
+    min(1em, var(--word-line, 100cqi) / (var(--letters, 1) * var(--word-letter, 0.56)))
+  );
+}
+.word-room > span {
+  display: block;
+}
+
+/* A button whose words are wider than its row has them on two lines. */
+.word-button {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--word-button, var(--eldra-control-height-md));
+  padding-block: 0.375rem;
+  line-height: 1.2;
+  text-align: center;
+  & [data-part='label'] {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+/* On a phone the price of an ordered product is under its name, which needs the room. */
+@media (width < 40rem) {
+  #main [data-account-order] li > .flex-1 {
+    min-width: calc(100% - min(7.5rem, 26vw) - 1.6rem);
+  }
+}
+@media (width <= 340px) {
+  #main [data-account-order] li > .flex-1 > :first-child {
+    font-size: 0.875rem;
+  }
+}
+
+/* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
+   of the window, which is at least 44 pixels for a button. */
+@container (width < 16rem) {
+  html .site-header .shop-name {
+    font-size: 9vw;
+    white-space: nowrap;
+  }
+  html .site-header .header-icon {
+    --icon-room: 4.2vw;
+    width: 14vw;
+  }
+  html .site-header svg {
+    max-width: 8vw;
+  }
+}

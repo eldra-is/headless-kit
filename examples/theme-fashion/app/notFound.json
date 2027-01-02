@@ -1,0 +1,83 @@
+{
+  "navigation": {
+    "menuItems": [
+      {
+        "link": {
+          "kind": "url",
+          "url": "/products"
+        }
+      },
+      {
+        "link": {
+          "kind": "url",
+          "url": "/verslun"
+        }
+      }
+    ],
+    "menuLinks": [
+      {
+        "kind": "url",
+        "url": "/wishlist"
+      },
+      {
+        "kind": "url",
+        "url": "/account"
+      },
+      {
+        "kind": "url",
+        "url": "/help"
+      }
+    ],
+    "searchLinks": []
+  },
+  "footer": {
+    "columns": [
+      {
+        "links": [
+          {
+            "kind": "url",
+            "url": "/products"
+          },
+          {
+            "kind": "url",
+            "url": "/wishlist"
+          }
+        ]
+      },
+      {
+        "links": [
+          {
+            "kind": "url",
+            "url": "/help#staerdir"
+          },
+          {
+            "kind": "url",
+            "url": "/help#afhending"
+          },
+          {
+            "kind": "url",
+            "url": "/help#skil"
+          }
+        ]
+      },
+      {
+        "links": [
+          {
+            "kind": "url",
+            "url": "/verslun"
+          }
+        ]
+      }
+    ],
+    "legalLinks": [
+      {
+        "kind": "url",
+        "url": "/terms"
+      },
+      {
+        "kind": "url",
+        "url": "/terms#personuvernd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "topic": "none",
+  "heading": "A heading",
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Write about the shop, a service or a brand here."
+          }
+        ]
+      }
+    ]
+  }
+}

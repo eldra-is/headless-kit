@@ -1,0 +1,18 @@
+{
+  "links": [
+    {
+      "kind": "url",
+      "url": "/hafa-samband#leidir",
+      "label": "How to find us"
+    },
+    {
+      "kind": "url",
+      "url": "/personuvernd",
+      "label": "Privacy"
+    }
+  ],
+  "brandText": "Hótel Nónfell",
+  "address": "Nónfelli, 785 Öræfi",
+  "phone": "000 0000",
+  "email": "hallo@nonfell.example"
+}

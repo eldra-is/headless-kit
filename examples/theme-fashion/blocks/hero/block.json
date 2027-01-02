@@ -1,0 +1,82 @@
+{
+  "apiId": "hero",
+  "name": "Opening picture",
+  "description": "The picture that opens a page, from edge to edge. In the bold look it fills the window and the words lie on it; in the calm one the words are under it. Keep it first on the page: the header lies on it.",
+  "icon": "photo",
+  "category": "marketing",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 24
+      },
+      "helpText": "Short words in large letters.",
+      "localized": true,
+      "isTitle": true
+    },
+    {
+      "fieldId": "image",
+      "name": "Picture",
+      "type": "media",
+      "helpText": "At least 2000 px wide. Empty: wine red with the name of the shop.",
+      "metadata": {
+        "multiple": false,
+        "framing": true
+      }
+    },
+    {
+      "fieldId": "tint",
+      "name": "Shade over the picture",
+      "type": "select",
+      "validators": {
+        "required": true
+      },
+      "helpText": "Choose medium when the picture is light, so that the words are easy to read.",
+      "metadata": {
+        "options": ["light", "medium"]
+      }
+    },
+    {
+      "fieldId": "buttons",
+      "name": "Buttons",
+      "type": "list",
+      "helpText": "Up to 2.",
+      "metadata": {
+        "item": {
+          "fieldId": "button",
+          "name": "Button",
+          "type": "composite",
+          "metadata": {
+            "fields": [
+              {
+                "fieldId": "label",
+                "name": "Name",
+                "type": "string",
+                "validators": {
+                  "maxLength": 28
+                },
+                "helpText": "Empty: the name of what it links to.",
+                "localized": true
+              },
+              {
+                "fieldId": "link",
+                "name": "Link",
+                "type": "link",
+                "validators": {
+                  "required": true
+                },
+                "metadata": {
+                  "kinds": ["product", "collection", "category", "page", "entry", "url"]
+                },
+                "localized": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

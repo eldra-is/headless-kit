@@ -306,11 +306,14 @@ const mediaClass = computed(() => ['eldra:relative', props.classes?.media]);
  * *centre* here, not a per-image focal point: `ProductCardProduct` carries no focal data for the
  * card to read (see the README's Deviations entry). "Removed with reduced motion (instant)":
  * `motion-reduce:transition-none` removes the animation, the scale itself still applies instantly.
+ * The zoom is `transform`, not Tailwind's `scale-*` (the separate `scale` property): the two properties
+ * multiply, so a theme's own `transform` zoom would add to it, and its `transition: transform` would
+ * leave `scale` to jump. A theme that wants another zoom, or none, sets `transform` on the image.
  * Sold out (spec States, "Sold out" row: "image at 60% opacity") composes alongside it.
  */
 const imageMediaClass = computed(() =>
   normalizeClass([
-    'eldra:transition-transform eldra:duration-base eldra:ease-out eldra:group-hover:scale-[1.03] eldra:motion-reduce:transition-none',
+    'eldra:transition-transform eldra:duration-base eldra:ease-out eldra:group-hover:[transform:scale(1.03)] eldra:motion-reduce:transition-none',
     isSoldOut.value && 'eldra:opacity-60',
   ])
 );

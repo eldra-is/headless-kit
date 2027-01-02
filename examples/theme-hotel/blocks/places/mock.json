@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "name": "The first place",
+      "distance": "how far",
+      "text": "One sentence about the place."
+    },
+    {
+      "name": "The second place",
+      "distance": "how far",
+      "text": "One sentence about the place."
+    },
+    {
+      "name": "The third place",
+      "distance": "how far",
+      "text": "One sentence about the place."
+    },
+    {
+      "name": "The fourth place",
+      "distance": "how far",
+      "text": "One sentence about the place."
+    }
+  ]
+}

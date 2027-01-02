@@ -1,0 +1,49 @@
+{
+  "apiId": "compare",
+  "name": "Comparison",
+  "description": "The products the visitor chose, side by side, with what is the same and what is not.",
+  "icon": "columns-3",
+  "category": "commerce",
+  "version": 1,
+  "fields": [
+    {
+      "fieldId": "heading",
+      "name": "Heading",
+      "type": "string",
+      "validators": {
+        "maxLength": 40
+      },
+      "helpText": "Empty: “Compare”.",
+      "isTitle": true,
+      "localized": true
+    },
+    {
+      "fieldId": "emptyText",
+      "name": "Words when nothing is chosen",
+      "type": "string",
+      "validators": {
+        "maxLength": 160
+      },
+      "helpText": "Empty: “Pick two or more products to compare.”",
+      "localized": true
+    },
+    {
+      "fieldId": "rows",
+      "name": "Order of the facts",
+      "type": "list",
+      "helpText": "Up to 20. Empty: the order of the first product.",
+      "metadata": {
+        "item": {
+          "fieldId": "row",
+          "name": "Fact",
+          "type": "string",
+          "validators": {
+            "maxLength": 40
+          },
+          "helpText": "For example “Memory”, as the product descriptions write it.",
+          "localized": true
+        }
+      }
+    }
+  ]
+}
