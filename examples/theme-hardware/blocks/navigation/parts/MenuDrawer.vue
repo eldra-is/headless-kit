@@ -49,6 +49,7 @@ const LINE = 'flex min-h-12 w-full items-center font-semibold no-underline hover
 
 <template>
   <Drawer
+    class="menu-still"
     v-model="open"
     side="left"
     :title="department ? department.link.label : t('nav.products')"

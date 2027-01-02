@@ -19,8 +19,8 @@ function mountHeader(data: Record<string, unknown> = preview, locale = 'en-US'):
   });
 }
 const menuButton = (header: VueWrapper) =>
-  header.get<HTMLButtonElement>('nav button[aria-expanded]');
-const panel = (header: VueWrapper) => header.find('nav nav');
+  header.get<HTMLButtonElement>('.menu-button[aria-expanded]');
+const panel = (header: VueWrapper) => header.find('.header-top nav');
 
 beforeEach(() => {
   wide = true;

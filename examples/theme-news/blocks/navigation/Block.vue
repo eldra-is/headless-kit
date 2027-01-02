@@ -77,19 +77,19 @@ const TOOL =
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <div class="bg-background compact:border-border compact:border-b relative z-2">
+      <div
+        class="header-still mid:[--header-small:4.5rem] broad:[--header-small:initial] relative z-2"
+      >
         <div
-          class="header-row compact:min-h-15 compact:flex-nowrap compact:py-0 broad:flex-nowrap broad:min-h-23 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-17 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
+          class="header-row broad:flex-nowrap broad:min-h-18 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-16 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
         >
           <BrandName :name="brand" :logo="data.brandLogo" />
           <nav
             v-if="links.length > 0"
             :aria-label="t('nav.sections')"
-            class="broad:order-none broad:basis-auto mid:block compact:hidden compact:broad:block order-3 hidden flex-1 basis-full"
+            class="broad:order-none broad:basis-auto mid:block not-broad:header-leaves order-3 hidden flex-1 basis-full"
           >
-            <ul
-              class="compact:-m-1 compact:h-[calc(2.75rem+8px)] compact:overflow-hidden compact:p-1 flex flex-wrap gap-x-7.5 gap-y-1.5"
-            >
+            <ul class="flex flex-wrap gap-x-7.5 gap-y-1.5">
               <li v-for="(link, nth) in links" :key="nth">
                 <Link
                   :href="link.href"
@@ -114,7 +114,7 @@ const TOOL =
             >
               <component
                 :is="open === 'search' ? closeIcon : searchIcon"
-                class="size-5.5"
+                class="size-5"
                 stroke-width="2"
                 aria-hidden="true"
               />
@@ -132,7 +132,7 @@ const TOOL =
             >
               <component
                 :is="open === 'menu' ? closeIcon : menuIcon"
-                class="size-5.5"
+                class="size-5"
                 stroke-width="2"
                 aria-hidden="true"
               />
@@ -145,7 +145,7 @@ const TOOL =
       <div
         v-if="open"
         :id="`${open}-${uid}`"
-        class="panel-in bg-background absolute inset-x-0 top-full z-2 overflow-y-auto overscroll-contain"
+        class="bg-background absolute inset-x-0 top-full z-2 overflow-y-auto overscroll-contain"
         :style="{ maxHeight: room }"
       >
         <MenuPanel v-if="open === 'menu'" :data="data" @leave="panel.close(false)" />
@@ -153,7 +153,7 @@ const TOOL =
       </div>
       <div
         v-if="open"
-        class="panel-in bg-overlay fixed inset-0 z-1"
+        class="bg-overlay fixed inset-0 z-1"
         aria-hidden="true"
         @click="panel.close()"
       />

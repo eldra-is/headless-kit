@@ -295,6 +295,13 @@ dialog [data-part='close'] svg {
   }
 }
 
+/* Below this width the small bar is the first row of the header. */
+@media (width <= 68.75rem) {
+  .site-header {
+    --header-small: min(4rem, 20vw);
+  }
+}
+
 /* Large text on a phone: what stands side by side goes one under the other, headings and prices are
    smaller and a long word is broken, so that no page scrolls sideways. The width is in rem, which a phone
    at the usual size never goes under. */
@@ -418,7 +425,10 @@ dialog [data-part='close'] svg {
    of the window, which is at least 44 pixels for a button. */
 @container (width < 16rem) {
   html [data-compact] .header-rows {
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) auto;
+    height: 100%;
+    padding-block: 0;
     & > * {
       grid-row: 1;
       grid-column: auto;
@@ -431,7 +441,21 @@ dialog [data-part='close'] svg {
     font-size: 8vw;
     white-space: nowrap;
   }
-  html [data-compact] nav > * {
+  html [data-compact] [class*='header-leaves'] {
+    display: none;
+  }
+  html [data-compact] .header-count {
+    top: 0;
+    min-width: 6vw;
+    height: 6vw;
+    padding-inline: 1vw;
+    font-size: 4vw;
+    line-height: 6vw;
+  }
+  html [data-compact] .header-word {
+    @apply sr-only;
+  }
+  html [data-compact] nav :is(a, button) {
     width: 14vw;
     min-width: 0;
   }

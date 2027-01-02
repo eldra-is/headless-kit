@@ -116,9 +116,6 @@ html[data-eldra-look='calm'] .bg-surface.rounded-lg:not([data-part]) {
   border-radius: var(--panel-radius);
 }
 
-html[data-eldra-look='calm'] :not([data-compact]) > * > .header-row {
-  min-height: 4rem;
-}
 html[data-eldra-look='calm'] .site-footer {
   border-top: 0;
 }
@@ -188,9 +185,6 @@ html[data-eldra-look='calm'] .story-row {
   }
 }
 @container (min-width: 50.0625rem) {
-  html[data-eldra-look='calm'] :not([data-compact]) > * > .header-row {
-    min-height: 5rem;
-  }
   html[data-eldra-look='calm'] .section-bar {
     margin-bottom: 1.5rem;
   }

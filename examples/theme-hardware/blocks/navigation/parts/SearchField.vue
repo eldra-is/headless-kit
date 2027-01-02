@@ -97,7 +97,7 @@ function submit(): void {
 const CLASSES: Partial<Record<SearchBarPart, string>> = {
   leadingIcon: 'hidden',
   field:
-    'compact:h-11 h-13 bg-surface border-border-strong ps-6 pe-26 placeholder-shown:pe-16 text-[1.0625rem] font-body placeholder:text-muted',
+    'h-13 bg-surface border-border-strong ps-6 pe-26 placeholder-shown:pe-16 text-[1.0625rem] font-body placeholder:text-muted',
   clearButton: 'end-14 size-9',
   busy: 'end-15',
   panel:
@@ -141,7 +141,7 @@ const CLASSES: Partial<Record<SearchBarPart, string>> = {
       size="sm"
       :icon="iconComponent('search')"
       :label="t('searchBar.submit')"
-      class="search-go bg-signal text-signal-contrast hover:bg-signal compact:top-1 compact:size-9 absolute end-1 top-1"
+      class="search-go bg-signal text-signal-contrast hover:bg-signal absolute end-1 top-1"
       @click="submit"
     />
   </div>

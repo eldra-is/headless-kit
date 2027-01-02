@@ -218,15 +218,6 @@
 }
 
 /* How a panel under the header comes: nothing moves. */
-@utility panel-in {
-  animation: panel-in var(--eldra-duration-fast) ease-out;
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* The text an author writes in a rich-text field: every `EldraRichText` has this class. */
 @layer components {
   .prose-eldra {
@@ -354,6 +345,10 @@
   }
   html [data-compact] svg {
     max-width: 8vw;
+  }
+  html [data-compact] .header-row {
+    flex-wrap: nowrap;
+    min-height: min(4rem, 20vw);
   }
   html [data-compact] .header-row button {
     width: 14vw;

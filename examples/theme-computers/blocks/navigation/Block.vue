@@ -127,7 +127,7 @@ function openCart(): void {
 
 const TOOL =
   'underline-hover mid:min-w-18 mid:px-1.5 mid:text-[0.8125rem] tiny:min-w-[46px] relative ' +
-  'min-h-11 h-auto min-w-13 compact:min-w-11 compact:py-0 flex-col items-center justify-center gap-[3px] rounded-md px-0.5 py-1 text-xs leading-[1.2] font-medium';
+  'min-h-11 h-auto min-w-13 flex-col items-center justify-center gap-[3px] rounded-md px-0.5 py-1 text-xs leading-[1.2] font-medium';
 const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
 </script>
 
@@ -136,7 +136,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
     <header
       ref="root"
       v-bind="barAttributes"
-      class="site-header bg-background compact:border-border compact:border-b @container"
+      class="site-header header-still @container"
       :class="!placeStyle && 'relative z-20'"
       @keydown.esc="closePanel"
       @focusin="onFocusIn"
@@ -144,17 +144,16 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
     >
       <Container
         width="wide"
-        class="header-rows mid:gap-5 mid:py-[18px] compact:gap-y-0 compact:py-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 pt-3 pb-3.5"
+        class="header-rows mid:gap-x-5 wide:py-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 pt-2 pb-3.5"
         :class="
           searching || fieldOpen
             ? 'wide:grid-cols-[auto_minmax(0,1fr)]'
-            : 'mid:grid-cols-[auto_minmax(0,1fr)_auto] wide:grid-cols-[auto_auto_minmax(0,1fr)_auto] compact:mid:grid-cols-[auto_auto_minmax(0,1fr)_auto]'
+            : 'mid:grid-cols-[auto_minmax(0,1fr)_auto] wide:grid-cols-[auto_auto_minmax(0,1fr)_auto] wide:grid-rows-[3.25rem] grid-rows-[3rem]'
         "
       >
         <SiteLogo
           :name="data.brandText"
           :logo-url="data.brandLogo?.url"
-          class="compact:min-w-0"
           :class="(searching || fieldOpen) && 'wide:inline-flex! hidden!'"
         />
         <Button
@@ -162,7 +161,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           variant="primary"
           data-menu
           :aria-expanded="panelOpen ? 'true' : 'false'"
-          class="menu-button compact:h-11 bg-text text-background hover:bg-text mid:inline-flex underline-hover hidden justify-self-start px-[22px] font-semibold"
+          class="menu-button bg-text text-background hover:bg-text mid:inline-flex underline-hover hidden justify-self-start px-[22px] font-semibold"
           :class="(searching || fieldOpen) && 'hidden!'"
           @click="toggleMenu"
         >
@@ -175,12 +174,8 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
         <SearchField
           v-model:active="searching"
           :opened="fieldOpen"
-          class="wide:col-span-1 wide:row-auto compact:row-start-1 compact:wide:row-auto col-span-full row-start-2"
-          :class="
-            !searching &&
-            !fieldOpen &&
-            'compact:hidden compact:mid:flex compact:mid:col-span-1 compact:mid:row-auto'
-          "
+          class="wide:col-span-1 wide:row-auto col-span-full"
+          :class="searching || fieldOpen ? 'row-start-1' : 'not-wide:header-leaves row-start-2'"
           @leave="closeField"
         />
         <nav
@@ -193,39 +188,42 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             :href="shops.href"
             :as="shops.as"
             :class="TOOL"
-            class="mid:inline-flex compact:hidden hidden"
+            class="mid:inline-flex hidden"
             :classes="INSIDE"
-            ><EldraIcon name="map-pin" size="lg" />{{ shops.label || t('pages.shops') }}</Link
+            ><EldraIcon name="map-pin" size="md" />{{ shops.label || t('pages.shops') }}</Link
           >
           <Link
             v-if="shop"
             href="/wishlist"
             :as="EldraRouterLink"
             :class="TOOL"
-            class="mid:inline-flex compact:hidden hidden"
+            class="mid:inline-flex hidden"
             :classes="INSIDE"
-            ><EldraIcon name="heart" size="lg" />{{ t('header.wishlist') }}</Link
+            ><EldraIcon name="heart" size="md" />{{ t('header.wishlist') }}</Link
           >
-          <Link
-            v-if="shop && !account.signInUnavailable.value"
-            href="/account"
-            :as="EldraRouterLink"
-            :class="TOOL"
-            class="compact:hidden inline-flex"
-            :classes="INSIDE"
-            ><EldraIcon name="user" size="lg" />{{ t('header.account') }}</Link
-          >
-          <Button
-            type="button"
-            variant="ghost"
-            icon-only
-            data-search
-            :label="t('searchBar.submit')"
-            class="compact:inline-flex compact:mid:hidden hidden size-11 hover:bg-transparent"
-            @click="openField"
-          >
-            <template #leadingIcon><EldraIcon name="search" size="lg" /></template>
-          </Button>
+          <span class="header-slot grid *:[grid-area:1/1]">
+            <Link
+              v-if="shop && !account.signInUnavailable.value"
+              href="/account"
+              :as="EldraRouterLink"
+              :class="TOOL"
+              class="not-wide:header-leaves inline-flex"
+              :classes="INSIDE"
+              ><EldraIcon name="user" size="md" />{{ t('header.account') }}</Link
+            >
+            <Button
+              type="button"
+              variant="ghost"
+              data-search
+              :class="TOOL"
+              class="header-comes wide:hidden inline-flex hover:bg-transparent"
+              :classes="INSIDE"
+              @click="openField"
+              ><EldraIcon name="search" size="md" /><span class="header-word">{{
+                t('searchBar.submit')
+              }}</span></Button
+            >
+          </span>
           <Button
             v-if="shop"
             type="button"
@@ -238,11 +236,11 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             :classes="INSIDE"
             @click="openCart"
           >
-            <EldraIcon name="shopping-cart" size="lg" /><span class="compact:sr-only">{{
+            <EldraIcon name="shopping-cart" size="md" /><span class="header-word">{{
               t('header.cart')
             }}</span
             ><span
-              class="bg-primary text-primary-contrast absolute -top-0.5 left-[calc(50%+5px)] h-5 min-w-5 rounded-full px-[5px] text-center text-xs leading-5 font-bold"
+              class="header-count bg-primary text-primary-contrast absolute -top-0.5 left-[calc(50%+3px)] h-5 min-w-5 rounded-full px-[5px] text-center text-xs leading-5 font-bold"
               >{{ count }}<VisuallyHidden>{{ ' ' }}{{ t('nav.inCart') }}</VisuallyHidden></span
             >
           </Button>
@@ -251,10 +249,10 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
             variant="ghost"
             aria-haspopup="dialog"
             :class="TOOL"
-            class="mid:hidden compact:min-w-11! compact:before:hidden compact:-mr-[0.8125rem] compact:[--eldra-focus-offset:0px] inline-flex min-w-0! px-0! before:absolute before:inset-y-0 before:-right-2.5 before:-left-1 before:content-[''] hover:bg-transparent"
+            class="mid:hidden inline-flex min-w-0! px-0! before:absolute before:inset-y-0 before:-right-2.5 before:-left-1 before:content-[''] hover:bg-transparent"
             :classes="INSIDE"
             @click="toggleMenu"
-            ><EldraIcon name="menu-2" size="lg" /><span class="compact:sr-only">{{
+            ><EldraIcon name="menu-2" size="md" /><span class="header-word">{{
               t('nav.products')
             }}</span></Button
           >

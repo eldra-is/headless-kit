@@ -25,7 +25,7 @@ const MAX_DEPARTMENTS = 6;
 const MAX_LINKS = 4;
 const MAX_UNDER = 8;
 /** From this width the menu is a panel under the header; below it, a drawer. */
-const WIDE = '(width > 1100px)';
+const WIDE = '(width > 68.75rem)';
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
 /** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
@@ -132,7 +132,7 @@ function openCart(): void {
 }
 const TOOL =
   'min-w-11 min-h-11 inline-flex items-center justify-center gap-2 px-0 text-base font-semibold whitespace-nowrap';
-const WORD = 'sr-only mid:not-sr-only compact:sr-only';
+const WORD = 'sr-only mid:not-sr-only';
 </script>
 
 <template>
@@ -140,55 +140,74 @@ const WORD = 'sr-only mid:not-sr-only compact:sr-only';
     <header
       ref="root"
       v-bind="barAttributes"
-      class="site-header bg-background compact:border-border compact:border-b @container"
+      class="site-header header-still @container"
       :class="!placeStyle && 'relative z-20'"
       @keydown.esc="closePanel"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <Container
-        width="wide"
-        class="compact:flex compact:items-center compact:gap-x-2 compact:mid:gap-x-5 compact:py-2"
-      >
+      <Container width="wide">
         <div
-          class="mid:flex-nowrap mid:gap-5 mid:pt-5 compact:contents flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2.5"
+          class="header-top mid:flex-nowrap mid:gap-x-5 mid:pt-3 flex flex-wrap items-center gap-x-2 pt-2"
         >
           <SiteLogo
             :name="data.brandText"
             :logo-url="data.brandLogo?.url"
-            class="mid:mr-0 compact:min-w-0 mr-auto"
+            class="mid:h-13 mid:flex-none h-12 min-w-0 flex-[1_1_0]"
             :class="fieldOpen && 'hidden!'"
           />
+          <span ref="menuButton" class="mid:block hidden shrink-0">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
+              class="menu-button pr-5 pl-4 text-base"
+              @click="toggleMenu"
+            >
+              <template #leadingIcon
+                ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="md"
+              /></template>
+              {{ panelOpen ? t('nav.close') : t('nav.products') }}
+            </Button>
+          </span>
+          <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
           <SearchField
             :departments="everyDepartment"
-            class="mid:order-none mid:ml-3 mid:w-auto mid:flex-1 compact:order-none order-5 w-full"
-            :class="!fieldOpen && 'compact:hidden compact:mid:block'"
+            class="mid:order-none mid:w-auto mid:flex-1"
+            :class="
+              fieldOpen ? 'min-w-0 flex-1' : 'not-mid:header-leaves mid:mt-0 order-5 mt-1.5 w-full'
+            "
           />
-          <Button
-            type="button"
-            variant="ghost"
-            icon-only
-            data-search
-            :label="fieldOpen ? t('ui.closeSearch') : t('searchBar.submit')"
-            class="compact:inline-flex compact:mid:hidden hidden size-11 shrink-0 hover:bg-transparent"
-            @mousedown.prevent
-            @click="fieldOpen ? closeField() : openField()"
-          >
-            <template #leadingIcon
-              ><EldraIcon :name="fieldOpen ? 'x' : 'search'" size="lg"
-            /></template>
-          </Button>
-          <Link
-            v-if="shop && !account.signInUnavailable.value"
-            href="/account"
-            :as="EldraRouterLink"
-            :underline="false"
-            :class="TOOL"
-            class="compact:hidden"
-            :classes="{ label: 'inline-flex items-center gap-2' }"
-          >
-            <EldraIcon name="user" size="lg" /><span :class="WORD">{{ t('header.account') }}</span>
-          </Link>
+          <span class="header-slot grid shrink-0 *:[grid-area:1/1]">
+            <Link
+              v-if="shop && !account.signInUnavailable.value"
+              href="/account"
+              :as="EldraRouterLink"
+              :underline="false"
+              :class="TOOL"
+              class="not-mid:header-leaves"
+              :classes="{ label: 'inline-flex items-center gap-2' }"
+            >
+              <EldraIcon name="user" size="md" /><span :class="WORD">{{
+                t('header.account')
+              }}</span>
+            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              icon-only
+              data-search
+              :label="fieldOpen ? t('ui.closeSearch') : t('searchBar.submit')"
+              class="header-comes mid:hidden inline-flex size-11 hover:bg-transparent"
+              @mousedown.prevent
+              @click="fieldOpen ? closeField() : openField()"
+            >
+              <template #leadingIcon
+                ><EldraIcon :name="fieldOpen ? 'x' : 'search'" size="md"
+              /></template>
+            </Button>
+          </span>
           <Button
             v-if="shop"
             type="button"
@@ -201,7 +220,7 @@ const WORD = 'sr-only mid:not-sr-only compact:sr-only';
             :classes="{ label: 'inline-flex items-center gap-2' }"
             @click="openCart"
           >
-            <EldraIcon name="shopping-bag" size="lg" /><span :class="WORD">{{
+            <EldraIcon name="shopping-bag" size="md" /><span :class="WORD">{{
               t('header.cart')
             }}</span>
             <span
@@ -210,30 +229,26 @@ const WORD = 'sr-only mid:not-sr-only compact:sr-only';
               >{{ count }}</span
             >
           </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            icon-only
+            aria-haspopup="dialog"
+            :label="t('nav.products')"
+            class="menu-button mid:hidden size-11 shrink-0"
+            :class="fieldOpen && 'hidden!'"
+            @click="toggleMenu"
+          >
+            <template #leadingIcon><EldraIcon name="menu-2" size="md" /></template>
+          </Button>
         </div>
         <nav
           :aria-label="t('header.primary')"
-          class="header-row compact:contents mid:gap-7 mid:pb-5 flex items-center gap-3 pt-3 pb-4 max-[19rem]:flex-wrap"
+          class="header-row header-leaves mid:gap-7 mid:pt-2 mid:pb-3 flex items-center gap-3 pt-1 pb-2"
+          :class="fieldOpen && 'hidden'"
         >
-          <span ref="menuButton" class="shrink-0" :class="fieldOpen && 'hidden'">
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
-              class="menu-button compact:w-11 compact:gap-0 compact:px-0 compact:mid:w-auto compact:mid:gap-2 compact:mid:pr-5 compact:mid:pl-4 pr-5 pl-4 text-base"
-              @click="toggleMenu"
-            >
-              <template #leadingIcon
-                ><EldraIcon :name="panelOpen ? 'x' : 'menu-2'" size="lg"
-              /></template>
-              <span class="compact:sr-only compact:mid:not-sr-only">{{
-                panelOpen ? t('nav.close') : t('nav.products')
-              }}</span>
-            </Button>
-          </span>
-          <MenuPanel v-if="panelOpen" :departments="departments" :more="more" />
-          <ul class="wide:flex compact:hidden hidden items-center gap-7">
+          <ul class="wide:flex hidden items-center gap-7">
             <li v-for="(link, nth) in row" :key="nth">
               <Link
                 :href="link.href"
@@ -245,12 +260,7 @@ const WORD = 'sr-only mid:not-sr-only compact:sr-only';
               >
             </li>
           </ul>
-          <HoursLine
-            v-if="hours"
-            :link="hours"
-            :shop="data.hoursShop"
-            class="compact:hidden ml-auto"
-          />
+          <HoursLine v-if="hours" :link="hours" :shop="data.hoursShop" class="wide:ml-auto" />
         </nav>
       </Container>
       <MenuDrawer

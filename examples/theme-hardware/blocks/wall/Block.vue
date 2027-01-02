@@ -294,7 +294,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (width > 800px) {
+@media (width > 50rem) {
   .board {
     --peg-step: 32px;
     grid-template-columns: var(--wall-columns);
@@ -325,7 +325,7 @@ const areaOf = (index: number) => ({ '--wall-area': arrangement.value.phoneAreas
     padding: 44px 28px 28px;
   }
 }
-@media (width > 1100px) {
+@media (width > 68.75rem) {
   .board,
   .cards {
     min-height: 700px;

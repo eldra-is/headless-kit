@@ -15,6 +15,7 @@ const LINE = 'underline-hover flex min-h-11 items-center';
 
 <template>
   <Drawer
+    class="menu-still"
     v-model="open"
     side="right"
     width="100vw"

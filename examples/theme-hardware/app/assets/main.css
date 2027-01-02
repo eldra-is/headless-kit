@@ -43,8 +43,8 @@
 }
 
 /* The widths the design changes at. */
-@custom-variant mid (@media (width > 800px));
-@custom-variant wide (@media (width > 1100px));
+@custom-variant mid (@media (width > 50rem));
+@custom-variant wide (@media (width > 68.75rem));
 @custom-variant tiny (@media (width <= 360px));
 /* Inside the header while it is the small bar (`useStickyHeader`). */
 @custom-variant compact (&:is([data-compact], [data-compact] *));
@@ -64,7 +64,7 @@
 }
 @utility hung {
   filter: drop-shadow(5px 6px 0 var(--color-peg));
-  @media (width <= 800px) {
+  @media (width <= 50rem) {
     filter: drop-shadow(3px 4px 0 var(--color-peg));
   }
 }
@@ -172,7 +172,7 @@
   --hero-weight: 800;
   --hero-line: 0.96;
   --hero-tracking: -0.02em;
-  @media (width > 800px) {
+  @media (width > 50rem) {
     --eldra-text-display-size: 4rem;
     --eldra-text-h1-size: 4rem;
     --eldra-text-h2-size: 2.5rem;
@@ -340,6 +340,17 @@
   }
 }
 
+/* The small bar is the first row of the header. */
+.site-header {
+  --header-small: min(4rem, 20vw);
+  @media (width > 50rem) {
+    --header-small: 4.75rem;
+  }
+}
+.search-field [data-part='panel'] {
+  animation: none;
+}
+
 /* Large text on a phone: what stands side by side goes one under the other and a long word is broken, so
    that no page scrolls sideways. The width is in rem, which a phone at the usual size never goes under. */
 .site-header,
@@ -395,8 +406,23 @@
 /* With very large text on a phone the small bar is still one row: what grows with the text stops at a share
    of the window, which is at least 44 pixels for a button. */
 @container (width < 16rem) {
-  html [data-compact] > [data-part='root'] {
+  html [data-compact] [class*='header-leaves'] {
+    display: none;
+  }
+  .header-top {
+    column-gap: 0;
+  }
+  .header-top > a {
+    flex-basis: 100%;
+  }
+  html [data-compact] .header-top > a {
+    flex-basis: 0;
+  }
+  html [data-compact] .header-top {
+    flex-wrap: nowrap;
     column-gap: 1vw;
+    height: var(--header-small);
+    padding-block: 0;
   }
   html [data-compact] a svg {
     max-width: 12.5vw;
@@ -418,7 +444,7 @@
 
 /* Opened from its button in the small bar, the field shares the row with the button that closes it. What it
    finds is as wide as the bar. */
-@media (width <= 800px) {
+@media (width <= 50rem) {
   html [data-compact] .search-field [data-part='panel'] {
     width: calc(100vw - 2 * var(--eldra-gutter-mobile)) !important;
     max-width: none !important;
