@@ -100,7 +100,7 @@ watch(
 );
 
 const WORD =
-  'h-auto min-h-11 border-0 px-0 text-base font-medium text-inherit underline-hover hover:bg-transparent';
+  'h-auto min-h-11 border-0 px-0 text-base font-semibold text-inherit underline-hover hover:bg-transparent';
 const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hover:bg-transparent';
 </script>
 
@@ -121,7 +121,7 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
               v-if="!mounted || !opensMenu(department)"
               :href="department.link.href"
               :as="department.link.as"
-              class="underline-hover inline-flex min-h-11 items-center text-base font-medium text-inherit"
+              class="underline-hover inline-flex min-h-11 items-center text-base font-semibold text-inherit"
               >{{ department.link.label }}</Link
             >
             <Button

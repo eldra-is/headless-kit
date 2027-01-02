@@ -19,7 +19,7 @@ const otherLocales = computed(() => locales.supported.filter((tag) => tag !== lo
 const department = computed(() => props.departments[shown.value] ?? props.departments[0]);
 
 const WORD =
-  'h-auto min-h-11 border-0 px-0 text-base font-medium text-inherit bg-transparent! underline-hover';
+  'h-auto min-h-11 border-0 px-0 text-base font-semibold text-inherit bg-transparent! underline-hover';
 const SMALL = 'underline-hover inline-flex min-h-11 items-center text-base';
 </script>
 
