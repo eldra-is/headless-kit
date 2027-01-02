@@ -147,7 +147,8 @@ function openCart(): void {
 }
 const TOOL =
   'min-w-11 min-h-11 inline-flex items-center justify-center gap-2 px-0 text-base font-semibold whitespace-nowrap';
-const WORD = 'sr-only mid:not-sr-only';
+/** By the room the header has in rem, so that larger text leaves the icons and not the words. */
+const WORD = 'sr-only @min-[50.0625rem]:not-sr-only';
 </script>
 
 <template>
