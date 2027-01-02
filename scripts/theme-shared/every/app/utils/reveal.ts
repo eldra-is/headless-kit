@@ -3,9 +3,7 @@ const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 const RISE = { duration: 1200, easing: EASE };
 /** Slower to start than the rise, or a part is there before the eye is. */
 const FADE = { duration: 900, easing: 'cubic-bezier(0.4, 0, 0.4, 1)' };
-/** A waiting part is faint and not gone: it brightens, and the foot of the window is never empty. */
-const FAINT = 0.4;
-const FROM = 'clamp(1.5rem, 4vw, 3rem)';
+const FROM = 'clamp(3rem, 8vw, 5.5rem)';
 /** Between two parts that come into view together, and for no more than this many of them. */
 const STEP = 110;
 const MAX_STEPS = 4;
@@ -148,7 +146,7 @@ export function startReveal(): () => void {
   }
 
   function hold(part: HTMLElement): Animation[] {
-    const animations = [part.animate([{ opacity: FAINT }, {}], { ...FADE, fill: 'backwards' })];
+    const animations = [part.animate([{ opacity: 0 }, {}], { ...FADE, fill: 'backwards' })];
     // A photo that fills its section stays on the section's edges.
     if (getComputedStyle(part).position !== 'absolute')
       animations.push(
