@@ -1,5 +1,6 @@
 {
   "brandText": "Your shop",
+  "menuStyle": "side",
   "links": [
     {
       "kind": "url",

@@ -1416,10 +1416,22 @@
           }
         },
         {
+          "fieldId": "menuStyle",
+          "name": "Menu style",
+          "type": "select",
+          "helpText": "side: a side menu from the left, for a shop with many categories. panel: all of them at once under the header, for a few.",
+          "metadata": {
+            "options": [
+              "side",
+              "panel"
+            ]
+          }
+        },
+        {
           "fieldId": "menuItems",
           "name": "Categories in the menu",
           "type": "list",
-          "helpText": "Up to 6.",
+          "helpText": "Up to 20 in the side menu, and 6 in the panel.",
           "metadata": {
             "item": {
               "fieldId": "item",
@@ -1479,7 +1491,7 @@
                     "fieldId": "links",
                     "name": "Links under it",
                     "type": "list",
-                    "helpText": "Up to 5.",
+                    "helpText": "Up to 20 in the side menu, and 5 in the panel.",
                     "metadata": {
                       "item": {
                         "fieldId": "link",
@@ -1552,6 +1564,7 @@
       ],
       "mock": {
         "brandText": "Your shop",
+        "menuStyle": "side",
         "menuItems": [],
         "menuLinks": [
           {

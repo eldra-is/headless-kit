@@ -20,12 +20,14 @@ import HoursLine from './parts/HoursLine.vue';
 import MenuDrawer from './parts/MenuDrawer.vue';
 import MenuPanel from './parts/MenuPanel.vue';
 import SearchField from './parts/SearchField.vue';
+import SideMenu from './parts/SideMenu.vue';
 
-const MAX_DEPARTMENTS = 6;
+/** How many departments and links under each: a side menu has room for many. */
+const MOST = { side: { items: 20, under: 20 }, panel: { items: 6, under: 8 } } as const;
+const MAX_IN_ROW = 6;
 const MAX_LINKS = 4;
-const MAX_UNDER = 8;
-/** From this width the menu is a panel under the header; below it, a drawer. */
-const WIDE = '(width > 68.75rem)';
+/** From this width the menu is the one of its style; below it, a drawer. */
+const WIDE = { side: '(width > 50rem)', panel: '(width > 68.75rem)' } as const;
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
 /** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
@@ -36,8 +38,9 @@ const editing = useEditing();
 const { account, cart, route } = useStorefront();
 const { themeLink, themeLinks } = useThemeLinks();
 
+const style = computed(() => (data.value.menuStyle === 'panel' ? 'panel' : 'side'));
 const departments = computed<MenuDepartment[]>(() =>
-  (data.value.departments ?? []).slice(0, MAX_DEPARTMENTS).flatMap((department) => {
+  (data.value.departments ?? []).slice(0, MOST[style.value].items).flatMap((department) => {
     const link = themeLink(department.link);
     if (link === null || link.label === '') return [];
     return [
@@ -45,7 +48,7 @@ const departments = computed<MenuDepartment[]>(() =>
         link,
         picture: department.picture?.url,
         pegboard: department.pegboard === true,
-        links: themeLinks(department.links).slice(0, MAX_UNDER),
+        links: themeLinks(department.links).slice(0, MOST[style.value].under),
       },
     ];
   })
@@ -58,7 +61,10 @@ const more = computed(() => {
   return own.length > 0 ? own : links.value;
 });
 const hours = computed(() => themeLink(data.value.hoursLink));
-const row = computed(() => [...links.value, ...departments.value.map(({ link }) => link)]);
+const row = computed(() => [
+  ...links.value,
+  ...departments.value.slice(0, MAX_IN_ROW).map(({ link }) => link),
+]);
 const everyDepartment = computed(() =>
   departments.value.flatMap((department) => [...department.links, department.link])
 );
@@ -68,12 +74,14 @@ function isCurrent(href: string): boolean {
 }
 
 const panelOpen = ref(false);
+const sideOpen = ref(false);
 const drawerOpen = ref(false);
 const root = ref<HTMLElement | null>(null);
 const menuButton = ref<HTMLElement | null>(null);
 function toggleMenu(): void {
-  if (window.matchMedia(WIDE).matches) panelOpen.value = !panelOpen.value;
-  else drawerOpen.value = true;
+  if (!window.matchMedia(WIDE[style.value]).matches) drawerOpen.value = true;
+  else if (style.value === 'side') sideOpen.value = true;
+  else panelOpen.value = !panelOpen.value;
 }
 /** The search field of the small bar on a phone, which has room for its button only. */
 const fieldOpen = ref(false);
@@ -103,7 +111,7 @@ const {
 } = useStickyHeader({
   bar: root,
   sticky: () => data.value.sticky !== false,
-  inUse: () => panelOpen.value || drawerOpen.value || fieldOpen.value,
+  inUse: () => panelOpen.value || sideOpen.value || drawerOpen.value || fieldOpen.value,
   scrollPadding: '6rem',
   shrinks: true,
 });
@@ -117,6 +125,7 @@ watch(
   () => route.path,
   () => {
     panelOpen.value = false;
+    sideOpen.value = false;
     drawerOpen.value = false;
     fieldOpen.value = false;
   }
@@ -161,7 +170,8 @@ const WORD = 'sr-only mid:not-sr-only';
               type="button"
               variant="primary"
               size="sm"
-              :aria-expanded="panelOpen || drawerOpen ? 'true' : 'false'"
+              :aria-haspopup="style === 'side' ? 'dialog' : undefined"
+              :aria-expanded="panelOpen || sideOpen || drawerOpen ? 'true' : 'false'"
               class="menu-button pr-5 pl-4 text-base"
               @click="toggleMenu"
             >
@@ -263,6 +273,7 @@ const WORD = 'sr-only mid:not-sr-only';
           <HoursLine v-if="hours" :link="hours" :shop="data.hoursShop" class="wide:ml-auto" />
         </nav>
       </Container>
+      <SideMenu v-if="style === 'side'" v-model="sideOpen" :items="departments" :more="more" />
       <MenuDrawer
         v-model="drawerOpen"
         :departments="departments"

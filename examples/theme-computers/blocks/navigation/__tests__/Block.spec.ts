@@ -16,7 +16,7 @@ beforeEach(() => phone(false));
 afterEach(() => vi.unstubAllGlobals());
 
 function mountHeader(
-  data: Record<string, unknown> = preview,
+  data: Record<string, unknown> = { ...preview, menuStyle: 'panel' },
   { locale = 'en-US', storefront = createDemoStorefront() } = {}
 ) {
   const options = mountOptions({ entry: { id: 'nav', data } }, { locale });
@@ -49,7 +49,7 @@ describe('the header', () => {
 
   it('has no axe violation in either language, closed or open', async () => {
     for (const locale of ['en-US', 'is-IS']) {
-      for (const data of [mock, preview]) {
+      for (const data of [mock, preview].map((one) => ({ ...one, menuStyle: 'panel' }))) {
         const header = mountHeader(data, { locale });
         expect(await axe(header.element)).toHaveNoViolations();
         await menu(header).trigger('click');
@@ -141,5 +141,53 @@ describe('the header', () => {
     await flushPromises();
     expect(header.find('[role=listbox]').exists()).toBe(false);
     expect(document.activeElement).toBe(field.element);
+  });
+});
+
+describe('the side menu', () => {
+  const opened = () => document.querySelector<HTMLElement>('dialog[open]')!;
+  const row = (word: string) =>
+    [...opened().querySelectorAll<HTMLElement>('.side-row')].find(
+      (one) => one.textContent!.trim() === word
+    )!;
+
+  it('is what the button opens, and a category opens what is under it beside the list', async () => {
+    const header = mountHeader(preview);
+    menu(header).element.focus();
+    await menu(header).trigger('click');
+    await flushPromises();
+    expect(menu(header).attributes('aria-expanded')).toBe('true');
+    expect(opened().textContent).not.toContain('For school');
+    row('Laptops').click();
+    await flushPromises();
+    expect(row('Laptops').getAttribute('aria-expanded')).toBe('true');
+    expect(opened().textContent).toContain('For school');
+    expect(await axe(opened())).toHaveNoViolations();
+    const stops = [...opened().querySelectorAll<HTMLElement>('a[href], button')];
+    expect(stops[stops.indexOf(row('Laptops')) + 1]!.textContent).toContain('All laptops');
+    row('Sound').click();
+    await flushPromises();
+    expect(opened().textContent).not.toContain('For school');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await flushPromises();
+    expect(opened()).toBeNull();
+    expect(document.activeElement).toBe(menu(header).element);
+    header.unmount();
+  });
+
+  it('has room for twenty categories, where the panel has six', async () => {
+    const menuItems = Array.from({ length: 24 }, (_, nth) => ({
+      ...preview.menuItems[0]!,
+      label: `Category ${nth + 1}`,
+    }));
+    const side = mountHeader({ ...preview, menuItems });
+    await menu(side).trigger('click');
+    await flushPromises();
+    expect(opened().querySelectorAll('.side-row')).toHaveLength(20);
+    side.unmount();
+    const panel = mountHeader({ ...preview, menuItems, menuStyle: 'panel' });
+    await menu(panel).trigger('click');
+    expect(panel.findAll('[data-menu] + nav h2')).toHaveLength(6);
+    panel.unmount();
   });
 });

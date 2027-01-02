@@ -18,6 +18,7 @@ function mountHeader(data: Record<string, unknown> = preview, locale = 'en-US'):
     attachTo: document.body,
   });
 }
+const PANEL = { ...preview, menuStyle: 'panel' };
 const menuButton = (header: VueWrapper) =>
   header.get<HTMLButtonElement>('.menu-button[aria-expanded]');
 const panel = (header: VueWrapper) => header.find('.header-top nav');
@@ -38,7 +39,7 @@ afterEach(() => {
 
 describe('the menu on a wide screen', () => {
   it('opens under the header, and has no axe violation', async () => {
-    const header = mountHeader();
+    const header = mountHeader(PANEL);
     expect(panel(header).exists()).toBe(false);
     await menuButton(header).trigger('click');
     expect(menuButton(header).attributes('aria-expanded')).toBe('true');
@@ -47,7 +48,7 @@ describe('the menu on a wide screen', () => {
   });
 
   it('closes on Escape and gives the focus back to its button', async () => {
-    const header = mountHeader();
+    const header = mountHeader(PANEL);
     await menuButton(header).trigger('click');
     panel(header).get('a:not([tabindex="-1"])').element.focus();
     await panel(header).trigger('keydown', { key: 'Escape' });
@@ -56,14 +57,14 @@ describe('the menu on a wide screen', () => {
   });
 
   it('closes on a click beside it', async () => {
-    const header = mountHeader();
+    const header = mountHeader(PANEL);
     await menuButton(header).trigger('click');
     await header.get('.bg-overlay').trigger('click');
     expect(panel(header).exists()).toBe(false);
   });
 
   it('closes when the focus leaves the header, and not when it moves inside it', async () => {
-    const header = mountHeader();
+    const header = mountHeader(PANEL);
     const outside = document.body.appendChild(document.createElement('button'));
     await menuButton(header).trigger('click');
     menuButton(header).element.focus();
@@ -74,6 +75,31 @@ describe('the menu on a wide screen', () => {
     await flushPromises();
     expect(panel(header).exists()).toBe(false);
     outside.remove();
+  });
+});
+
+describe('the side menu', () => {
+  it('is what the button opens, and a department opens what is under it beside the list', async () => {
+    const header = mountHeader();
+    menuButton(header).element.focus();
+    await menuButton(header).trigger('click');
+    await flushPromises();
+    const dialog = document.querySelector<HTMLElement>('dialog[open]')!;
+    const tools = [...dialog.querySelectorAll<HTMLElement>('.side-row')].find((one) =>
+      one.textContent!.includes('Tools')
+    )!;
+    expect(dialog.textContent).not.toContain('Hammers');
+    tools.click();
+    await flushPromises();
+    expect(tools.getAttribute('aria-expanded')).toBe('true');
+    const stops = [...dialog.querySelectorAll<HTMLElement>('a[href], button')];
+    expect(stops[stops.indexOf(tools) + 1]!.textContent).toContain('All in Tools');
+    expect(dialog.textContent).toContain('Hammers');
+    expect(await axe(dialog)).toHaveNoViolations();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await flushPromises();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    expect(document.activeElement).toBe(menuButton(header).element);
   });
 });
 

@@ -19,12 +19,13 @@ import type { MenuItem } from './parts/menu';
 import MenuDrawer from './parts/MenuDrawer.vue';
 import MenuPanel from './parts/MenuPanel.vue';
 import SearchField from './parts/SearchField.vue';
+import SideMenu from './parts/SideMenu.vue';
 
-const MAX_ITEMS = 6;
-const MAX_UNDER = 5;
+/** How many categories and links under each: a side menu has room for many. */
+const MOST = { side: { items: 20, under: 20 }, panel: { items: 6, under: 5 } } as const;
 const MAX_LINKS = 4;
 /** Below this width the menu fills the screen. */
-const PHONE = '(width < 40rem)';
+const PHONE = { side: '(width < 48rem)', panel: '(width < 40rem)' } as const;
 
 const props = defineProps<{ entry: EldraBlockEntry<'navigation'> & { shop?: boolean } }>();
 /** `NotFound.vue` says `false` on a site that sells nothing: no account, wishlist or cart. */
@@ -35,8 +36,9 @@ const editing = useEditing();
 const { account, cart, route } = useStorefront();
 const { themeLink, themeLinks } = useThemeLinks();
 
+const style = computed(() => (data.value.menuStyle === 'panel' ? 'panel' : 'side'));
 const items = computed<MenuItem[]>(() =>
-  (data.value.menuItems ?? []).slice(0, MAX_ITEMS).flatMap((item) => {
+  (data.value.menuItems ?? []).slice(0, MOST[style.value].items).flatMap((item) => {
     const link = themeLink(item.link, item.label);
     if (link === null || link.label === '') return [];
     return [
@@ -44,13 +46,13 @@ const items = computed<MenuItem[]>(() =>
         link,
         picture: item.picture?.url,
         allLabel: authorText(item.allLabel) || t('nav.seeAll'),
-        links: themeLinks(item.links).slice(0, MAX_UNDER),
+        links: themeLinks(item.links).slice(0, MOST[style.value].under),
       },
     ];
   })
 );
 const menu = useShopMenu();
-watch(items, (now) => (menu.value = now), { immediate: true });
+watch(items, (now) => (menu.value = now.slice(0, MOST.panel.items)), { immediate: true });
 const more = computed(() =>
   themeLinks(data.value.menuLinks)
     .filter(({ href }) => shop.value || !isOfShop(href))
@@ -60,11 +62,13 @@ const more = computed(() =>
 const shops = computed(() => themeLink(data.value.shopsLink));
 
 const panelOpen = ref(false);
+const sideOpen = ref(false);
 const drawerOpen = ref(false);
 const searching = ref(false);
 const root = ref<HTMLElement | null>(null);
 async function toggleMenu(): Promise<void> {
-  if (window.matchMedia(PHONE).matches) drawerOpen.value = true;
+  if (window.matchMedia(PHONE[style.value]).matches) drawerOpen.value = true;
+  else if (style.value === 'side') sideOpen.value = true;
   else panelOpen.value = !panelOpen.value;
   if (!panelOpen.value) return;
   await nextTick();
@@ -102,7 +106,8 @@ const {
 } = useStickyHeader({
   bar: root,
   sticky: () => data.value.sticky !== false,
-  inUse: () => panelOpen.value || drawerOpen.value || searching.value || fieldOpen.value,
+  inUse: () =>
+    panelOpen.value || sideOpen.value || drawerOpen.value || searching.value || fieldOpen.value,
   scrollPadding: '6rem',
   shrinks: true,
 });
@@ -111,6 +116,7 @@ watch(
   () => route.path,
   () => {
     panelOpen.value = false;
+    sideOpen.value = false;
     drawerOpen.value = false;
     fieldOpen.value = false;
   }
@@ -160,7 +166,8 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           type="button"
           variant="primary"
           data-menu
-          :aria-expanded="panelOpen ? 'true' : 'false'"
+          :aria-haspopup="style === 'side' ? 'dialog' : undefined"
+          :aria-expanded="panelOpen || sideOpen ? 'true' : 'false'"
           class="menu-button bg-text text-background hover:bg-text mid:inline-flex underline-hover hidden justify-self-start px-[22px] font-semibold"
           :class="(searching || fieldOpen) && 'hidden!'"
           @click="toggleMenu"
@@ -258,6 +265,7 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
           >
         </nav>
       </Container>
+      <SideMenu v-if="style === 'side'" v-model="sideOpen" :items="items" :more="more" />
       <MenuDrawer v-model="drawerOpen" :items="items" :more="more" />
       <div
         v-if="panelOpen || searching"
