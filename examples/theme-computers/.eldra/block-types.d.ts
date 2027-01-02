@@ -140,6 +140,7 @@ declare global {
     navigation: {
       brandText: string;
       brandLogo?: EldraMedia;
+      menuStyle?: 'side' | 'panel';
       menuItems?: Array<{ label?: string; link: EldraLink; picture?: EldraMedia; allLabel?: string; links?: Array<EldraLink> }>;
       menuLinks?: Array<EldraLink>;
       shopsLink?: EldraLink;

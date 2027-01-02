@@ -202,6 +202,7 @@ declare global {
       brandText: string;
       brandLogo?: EldraMedia;
       links?: Array<EldraLink>;
+      menuStyle?: 'side' | 'panel';
       departments?: Array<{ link: EldraLink; picture?: EldraMedia; pegboard?: boolean; links?: Array<EldraLink> }>;
       moreLinks?: Array<EldraLink>;
       hoursLink?: EldraLink;
