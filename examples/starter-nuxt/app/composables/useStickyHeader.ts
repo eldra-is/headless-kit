@@ -248,11 +248,13 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     barAttributes: computed(() => ({
       class: pinned.value && [
         'fixed top-0 right-(--eldra-scrollbar-width,0px) left-0 z-30',
-        'motion-safe:transition-[translate,color] motion-safe:duration-base motion-safe:ease-out',
+        // Slow enough to be seen: in the short, quick-starting one of a button it looks like a jump.
+        'motion-safe:[transition:translate_500ms_cubic-bezier(0.32,0.72,0,1),color_var(--eldra-duration-base)_var(--ease-out)]',
         hidden.value && '-translate-y-full',
       ],
       'data-pinned': pinned.value ? '' : undefined,
       'data-compact': compact.value ? '' : undefined,
+      'data-away': pinned.value && hidden.value ? '' : undefined,
     })),
     /** For the box around it, which keeps the whole header's room in the page. */
     placeStyle: computed(() =>

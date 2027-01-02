@@ -1,9 +1,10 @@
 import type { StoryObj } from '@storybook/vue3-vite';
 import { Link } from '@eldrajs/ui';
-import { h, provide } from 'vue';
+import { h, onBeforeUnmount, onMounted, provide } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EldraRouterLink from '../../app/components/EldraRouterLink.vue';
 import { CURRENT_PAGE_KEY, useCurrentPage } from '../../app/composables/useCurrentPage';
+import { startReveal } from '../../app/utils/reveal';
 import { renderPageFixtureRegions, type PageFixture } from './pageBlocks';
 
 /**
@@ -22,6 +23,9 @@ export function pageStory(page: unknown): StoryObj {
         const { t } = useI18n();
         const outer = useCurrentPage();
         provide(CURRENT_PAGE_KEY, { ...outer, title: fixture.title, path: path ?? outer.path });
+        let stop = (): void => {};
+        onMounted(() => (stop = startReveal()));
+        onBeforeUnmount(() => stop());
         return () => [
           h(
             Link,

@@ -265,6 +265,16 @@
   row-gap: 1.375rem;
 }
 
+/* Every move of the site settles slowly, as the sheets of a phone do; `reveal.ts` has the same curve. */
+:root {
+  --eldra-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    --eldra-duration-fast: 200ms;
+    --eldra-duration-base: 350ms;
+    --eldra-duration-slow: 500ms;
+  }
+}
+
 @layer components {
   .site-header {
     --bar-in: 0.5rem;
@@ -371,6 +381,23 @@
   }
 
   /* The phone menu is there at once, and gone at once. */
+  /* On its way out of a small screen and back it fades a little too: each part by itself, because the blur
+     behind the bar goes out at once under a parent that is not fully there. */
+  .site-header[data-pinned] > :not(dialog) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 400ms linear;
+    }
+  }
+  .site-header[data-away] {
+    & > :not(dialog) {
+      opacity: 0.3;
+    }
+    &::before,
+    &::after {
+      opacity: 0 !important;
+      transition: opacity 400ms linear;
+    }
+  }
   .site-header [data-part='drawer'] {
     opacity: 1 !important;
     translate: none !important;

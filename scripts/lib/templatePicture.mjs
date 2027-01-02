@@ -14,6 +14,7 @@ export async function writePicture(themeDir, file, look = null) {
   try {
     const height = (WIDTH * PICTURE.height) / PICTURE.width;
     const page = await storybook.browser.newPage({
+      reducedMotion: 'reduce',
       viewport: { width: WIDTH, height: Math.round(height) },
     });
     await storybook.show(page, 'pages-home--default', look);
