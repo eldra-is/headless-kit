@@ -25,6 +25,10 @@ html[data-eldra-look='bold'] {
   --veil-2: color-mix(in srgb, var(--color-background) 20%, transparent);
   --veil-1: color-mix(in srgb, var(--color-background) 6%, transparent);
   --screen: 100svh;
+  /* Above the picture the two of them fill the window together. */
+  &:has(.header-above) {
+    --screen: calc(100svh - 6.25rem);
+  }
   /* A photo from edge to edge is seen whole under the floating bar. */
   --wide-photo: max(18rem, min(66.6667cqw, 90svh, 64rem));
 

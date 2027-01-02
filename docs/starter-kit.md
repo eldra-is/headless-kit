@@ -257,17 +257,21 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
 - **A fixed bar that does not widen** when a dialog opens: it pads itself with
   `var(--eldra-scrollbar-width, 0px)`, which `@eldrajs/ui` sets while a modal hides the scrollbar.
 - **Following the page** is `app/composables/useStickyHeader.ts`, which the starter and the kit's
-  themes share, behind the block's `sticky` switch ("Stick to top on scroll", on by default). The
+  themes share. The starter has it behind the block's `sticky` switch ("Stick to top on scroll", on by
+  default), and the other themes behind the field `scroll`: `stays`, `returns` or `page`. The
   starter's whole header slides away on the way down and comes back on the way up. With
   `shrinks: true`, as in the themes, the header becomes one low bar once the page has moved 40 pixels
   and is whole again at the top: on a large screen the bar stays, on a phone it goes on the way down
-  and comes back on the way up. It is the same markup in both sizes, marked `data-compact`, so a theme
+  and comes back on the way up. `returns` makes it do that on every screen. It is the same markup in
+  both sizes, marked `data-compact`, so a theme
   styles the bar with `@custom-variant compact (&:is([data-compact], [data-compact] *))`. Keyboard
   focus in the header and whatever the block names as `inUse` (an open menu, drawer or search) keep
   it in place. `--eldra-header-height` on `<html>` is how much of the window it covers now: a part of
   a page that is itself `sticky` adds it to its own `top`.
   Nothing that stays in the header moves between the two sizes. What only the whole header has gets
   `header-leaves`, what only the low bar has `header-comes`, and both fade where they stand;
+  `bar-floats` beside `header-still` makes the low bar a rounded one with air around it (the field
+  `barShape`); a header whose menu opens under it says so with `data-panel`.
   `header-still` draws the ground and the line under it, with the low size in `--header-small`
   (`shared.css`). A bar that floats is a layer of its own that fades in at its final size, under words
   that stand on the page's own edges, and it may be a little see-through where the words still have

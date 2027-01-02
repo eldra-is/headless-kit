@@ -105,11 +105,12 @@ const {
   onFocusOut: onBarFocusOut,
 } = useStickyHeader({
   bar: root,
-  sticky: () => data.value.sticky !== false,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () =>
     panelOpen.value || sideOpen.value || drawerOpen.value || searching.value || fieldOpen.value,
   scrollPadding: '6rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 watch(searching, (isSearching) => isSearching && (panelOpen.value = false));
 watch(
@@ -143,7 +144,8 @@ const INSIDE = { label: 'flex flex-col items-center gap-[3px]' };
       ref="root"
       v-bind="barAttributes"
       class="site-header header-still @container"
-      :class="!placeStyle && 'relative z-20'"
+      :class="[!placeStyle && 'relative z-20', data.barShape === 'floating' && 'bar-floats']"
+      :data-panel="panelOpen || searching || fieldOpen ? '' : undefined"
       @keydown.esc="closePanel"
       @focusin="onFocusIn"
       @focusout="onFocusOut"

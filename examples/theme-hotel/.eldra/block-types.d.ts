@@ -97,7 +97,10 @@ declare global {
       ctaLabel?: string;
       cta?: EldraLink;
       phone?: string;
-      sticky?: boolean;
+      menuStyle?: 'row' | 'button';
+      scroll?: 'stays' | 'returns' | 'page';
+      barShape?: 'floating' | 'full';
+      overPicture?: boolean;
     };
     nearby: {
       heading: string;

@@ -16,6 +16,8 @@ export interface StickyHeaderOptions {
    * on the way down. At the very top that bar lies where the header is, and turns back into it.
    */
   shrinks?: boolean;
+  /** With `shrinks`: on every screen the header does what it otherwise does on a small one only. */
+  returns?: () => boolean;
 }
 
 /** A trackpad settling is no change of direction. */
@@ -78,7 +80,8 @@ export function useStickyHeader(options: StickyHeaderOptions) {
   /** It has just left the page's flow, out of view: the slide begins with the next move. */
   const leaving = ref(false);
   /** A part of the page, where it stands. */
-  const resting = computed(() => pinned.value && small.value && !compact.value);
+  const goes = computed(() => small.value || options.returns?.() === true);
+  const resting = computed(() => pinned.value && goes.value && !compact.value);
   const height = ref<number | null>(null);
   const wholeHeight = ref<number | null>(null);
   let lastScrollY = 0;
@@ -121,12 +124,12 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     scrolled.value = y > 0;
     const way = direction(y);
     if (!pinned.value) return;
-    const wholeAt = small.value ? 1 : WHOLE_AT;
-    const shrinksAt = small.value ? (wholeHeight.value ?? 0) : SHRINKS_AT;
+    const wholeAt = goes.value ? 1 : WHOLE_AT;
+    const shrinksAt = goes.value ? (wholeHeight.value ?? 0) : SHRINKS_AT;
     const next = compact.value ? y >= wholeAt : y > shrinksAt;
     const turns = next !== compact.value && !inUse() && keepsFocus(next);
     if (turns) compact.value = next;
-    if (!compact.value || !small.value) hiddenByScroll.value = false;
+    if (!compact.value || !goes.value) hiddenByScroll.value = false;
     else if (turns) {
       hiddenByScroll.value = true;
       leaving.value = true;
@@ -257,7 +260,7 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     };
     onMounted(() => {
       pin();
-      watch(sticky, pin);
+      watch([sticky, () => options.returns?.()], pin);
       watch(inUse, (used) => !used && shrinkSoon());
     });
   }

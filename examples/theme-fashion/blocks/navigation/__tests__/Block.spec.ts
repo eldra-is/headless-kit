@@ -64,6 +64,16 @@ describe('the menu', () => {
     expect(grounds).toEqual(['accent', 'second', 'second']);
   });
 
+  it('has the departments only behind the menu button when the shop asks for it', async () => {
+    const wrapper = await mountHeader({ ...preview, menuStyle: 'button' });
+    const names = wrapper.findAll('.header-lead button, .header-lead a').map((one) => one.text());
+    expect(names).toContain('Menu');
+    expect(names).not.toContain('Men');
+    await button(wrapper, 'Menu').trigger('click');
+    await flushPromises();
+    expect(inMenu(opened()!)).toContain('Everything for women');
+  });
+
   it('closes on Escape and gives the focus back', async () => {
     const wrapper = await mountHeader();
     const women = button(wrapper, 'Women');

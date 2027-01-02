@@ -42,6 +42,17 @@ describe('navigation', () => {
     expect(document.activeElement).toBe(toggle().element);
   });
 
+  it('keeps the links behind the menu button on every screen when the hotel asks for it', () => {
+    const places = () => wrapper.findAll('a[href="/rooms"]').length;
+    wrapper = mountHotel(Block, data);
+    expect(places()).toBe(2);
+    expect(toggle().classes()).toContain('@big:hidden');
+    wrapper.unmount();
+    wrapper = mountHotel(Block, { ...data, menuStyle: 'button' });
+    expect(places()).toBe(1);
+    expect(toggle().classes()).not.toContain('@big:hidden');
+  });
+
   it('names the other language in that language', () => {
     wrapper = mountHotel(Block, data, {
       locales: {

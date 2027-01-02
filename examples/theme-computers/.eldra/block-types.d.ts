@@ -144,7 +144,8 @@ declare global {
       menuItems?: Array<{ label?: string; link: EldraLink; picture?: EldraMedia; allLabel?: string; links?: Array<EldraLink> }>;
       menuLinks?: Array<EldraLink>;
       shopsLink?: EldraLink;
-      sticky?: boolean;
+      scroll?: 'stays' | 'returns' | 'page';
+      barShape?: 'full' | 'floating';
     };
     'order-status': {
       variant?: 'default';

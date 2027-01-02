@@ -86,10 +86,11 @@ function openSearch(event: MouseEvent): void {
 }
 const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
   bar: root,
-  sticky: () => data.value.sticky !== false,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () => menuOpen.value || searchOpen.value,
   scrollPadding: '6rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 const hasDrawer = computed(() => cart.drawerAvailable.value);
 function openCart(): void {
@@ -103,6 +104,7 @@ watch(
   }
 );
 
+const inRow = computed(() => data.value.menuStyle !== 'button');
 const WORD =
   'h-auto min-h-11 border-0 px-0 text-base font-semibold text-inherit underline-hover hover:bg-transparent';
 const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hover:bg-transparent';
@@ -114,12 +116,16 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
       ref="root"
       v-bind="barAttributes"
       class="site-header tiny:gap-x-0 grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-2"
+      :class="[
+        data.barShape === 'full' && 'bar-full',
+        data.overPicture === false && 'header-above',
+      ]"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
       <ShopWordSource :name="data.brandText" />
       <nav class="header-lead" :aria-label="t('nav.primary')">
-        <ul class="@roomy:flex hidden flex-wrap gap-x-5">
+        <ul v-if="inRow" class="@roomy:flex hidden flex-wrap gap-x-5">
           <li v-for="(department, index) in departments" :key="index">
             <Link
               v-if="!mounted || !opensMenu(department)"
@@ -140,6 +146,16 @@ const ICON = 'header-icon relative size-11 @roomy:w-[2.5625rem] text-inherit hov
             >
           </li>
         </ul>
+        <Button
+          v-if="!inRow"
+          type="button"
+          variant="ghost"
+          aria-haspopup="dialog"
+          :class="WORD"
+          class="@max-roomy:hidden"
+          @click="openMenu(0)"
+          >{{ t('nav.menu') }}</Button
+        >
         <Button
           type="button"
           variant="ghost"

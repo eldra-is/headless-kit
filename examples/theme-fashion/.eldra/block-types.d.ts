@@ -126,7 +126,10 @@ declare global {
       menuItems?: Array<{ label?: string; link: EldraLink; links?: Array<EldraLink>; pictures?: Array<{ label?: string; link: EldraLink; picture?: EldraMedia }>; colour?: 'accent' | 'second' | 'third' }>;
       menuLinks?: Array<EldraLink>;
       searchLinks?: Array<EldraLink>;
-      sticky?: boolean;
+      menuStyle?: 'row' | 'button';
+      scroll?: 'stays' | 'returns' | 'page';
+      barShape?: 'floating' | 'full';
+      overPicture?: boolean;
     };
     'order-status': {
       variant?: 'default';

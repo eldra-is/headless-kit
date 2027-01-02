@@ -57,6 +57,12 @@ const press = async (key: string) => {
 };
 
 describe('the menu', () => {
+  it('has the sections in the header, or only in the menu', () => {
+    const inHeader = (one: ReturnType<typeof draw>) => one.wrapper.findAll('header nav a').length;
+    expect(inHeader(draw())).toBeGreaterThan(0);
+    expect(inHeader(draw({ menuStyle: 'button' }))).toBe(0);
+  });
+
   it('opens under the header, keeps the focus on its button and closes with Escape', async () => {
     const { wrapper, button, main } = draw();
     const menu = button('Menu');

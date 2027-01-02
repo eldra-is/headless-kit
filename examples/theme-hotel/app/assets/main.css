@@ -364,14 +364,27 @@
     }
   }
 
+  /* From one side of the window to the other: as much air under what stands in it as above. */
+  .site-header.bar-full {
+    --bar-in: 0.25rem;
+    --bar-foot: var(--bar-in);
+    &::after {
+      inset: 0;
+      border-radius: 0;
+      box-shadow: 0 1px 0 var(--color-border);
+    }
+    /* No round corner to fit: the button ends where the page does. */
+    --bar-side: var(--button-gap);
+  }
+
   /* The header lies on the picture that opens a page: nothing under it, and white words on a shade as deep
      as they are. The page says it by what it holds, so it is right before any script has run. */
   :root:is(
-    [data-eldra-look='bold']:has(
-      #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
-    ),
-    :has(#main [data-hotel-opening='picture']:first-child:not(#main :not(:first-child) *))
-  ) {
+      [data-eldra-look='bold']:has(
+        #main [data-hotel-opening]:first-child:not(#main :not(:first-child) *)
+      ),
+      :has(#main [data-hotel-opening='picture']:first-child:not(#main :not(:first-child) *))
+    ):not(:has(.header-above)) {
     /* The shade belongs to the top of the page and not to the header, so it stays on the photo when the
        header is the bar. */
     & .header-place {

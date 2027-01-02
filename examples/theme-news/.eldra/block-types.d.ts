@@ -100,7 +100,9 @@ declare global {
       menuLinks?: Array<EldraLink>;
       moreLinks?: Array<EldraLink>;
       showSearch?: boolean;
-      sticky?: boolean;
+      menuStyle?: 'row' | 'button';
+      scroll?: 'stays' | 'returns' | 'page';
+      barShape?: 'full' | 'floating';
     };
     quote: {
       variant: 'centered' | 'with-image';

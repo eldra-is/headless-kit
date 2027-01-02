@@ -50,10 +50,11 @@ const panel = useHeaderPanel<'menu' | 'search'>(header);
 const { open, room } = panel;
 const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
   bar: header,
-  sticky: () => data.value.sticky !== false,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () => open.value !== null,
   scrollPadding: '6rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 watch(
   () => page.path,
@@ -74,18 +75,20 @@ const TOOL =
       v-bind="barAttributes"
       class="site-header @container"
       :class="[!placeStyle && 'relative', open && 'z-40']"
+      :data-panel="open ? '' : undefined"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
       <div
-        class="header-still mid:[--header-small:4.5rem] broad:[--header-small:initial] relative z-2"
+        class="header-still mid:[--header-small:4.5rem] broad:[--header-small:initial] mid:[--bar-edge:max(2.5rem,50%-37.5rem)] relative z-2 [--bar-edge:1.25rem]"
+        :class="data.barShape === 'floating' && 'bar-floats'"
       >
         <div
           class="header-row broad:flex-nowrap broad:min-h-18 broad:gap-x-11 broad:py-0 mid:flex-wrap mid:gap-x-8 mid:px-10 mid:pt-3.5 mid:pb-1.5 mx-auto flex min-h-16 max-w-[80rem] flex-wrap items-center gap-x-5 px-5"
         >
           <BrandName :name="brand" :logo="data.brandLogo" />
           <nav
-            v-if="links.length > 0"
+            v-if="links.length > 0 && data.menuStyle !== 'button'"
             :aria-label="t('nav.sections')"
             class="broad:order-none broad:basis-auto mid:block not-broad:header-leaves order-3 hidden flex-1 basis-full"
           >

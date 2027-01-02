@@ -63,25 +63,30 @@ const root = ref<HTMLElement | null>(null);
 const drawerOpen = ref(false);
 const { barAttributes, placeStyle, onFocusIn, onFocusOut } = useStickyHeader({
   bar: root,
-  sticky: () => data.value.sticky !== false,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () => drawerOpen.value,
   scrollPadding: '7rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 
-const MENU_CLASSES = {
-  nav: 'hidden @big:block',
+const inRow = computed(() => data.value.menuStyle !== 'button');
+/** On a large screen the lines of the menu start under the name. */
+const wide =
+  '@big:px-[max(var(--eldra-gutter-desktop),50%-var(--page-width)/2+var(--eldra-gutter-desktop))]';
+const menuClasses = computed(() => ({
+  nav: inRow.value ? 'hidden @big:block' : 'hidden',
   list: 'gap-x-5 gap-y-2',
   link: 'swipe-line-self text-body min-h-11 px-0 font-semibold hover:bg-transparent',
   toggle:
-    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline @big:hidden',
+    'text-body -mr-2 h-11 w-auto gap-2 px-2 font-semibold hover:bg-transparent hover:underline ' +
+    (inRow.value ? '@big:hidden' : '@big:mr-0'),
   drawer: 'bg-background border-t-0',
-  drawerBody: 'px-[var(--eldra-gutter-mobile)] @tablet:px-[var(--eldra-gutter-tablet)]',
+  drawerBody: `px-[var(--eldra-gutter-mobile)] @tablet:px-[var(--eldra-gutter-tablet)] ${wide}`,
   drawerItem: 'border-t border-b-0 border-border',
   drawerLink: 'font-heading min-h-16 py-2 text-[1.875rem] font-normal',
-  drawerFooter:
-    'mt-0 items-start gap-3 bg-background px-[var(--eldra-gutter-mobile)] pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]',
-};
+  drawerFooter: `${wide} mt-0 items-start gap-3 bg-background px-[var(--eldra-gutter-mobile)] pt-6 pb-8 @tablet:px-[var(--eldra-gutter-tablet)]`,
+}));
 </script>
 
 <template>
@@ -90,6 +95,10 @@ const MENU_CLASSES = {
       ref="root"
       v-bind="barAttributes"
       class="site-header text-text @container"
+      :class="[
+        data.barShape === 'full' && 'bar-full',
+        data.overPicture === false && 'header-above',
+      ]"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
@@ -124,9 +133,9 @@ const MENU_CLASSES = {
             :items="links"
             :link-as="EldraRouterLink"
             :aria-label="t('header.primary')"
-            collapse-below="@content"
+            :collapse-below="inRow ? '@content' : 'always'"
             drawer-mode="inline"
-            :classes="MENU_CLASSES"
+            :classes="menuClasses"
           >
             <template #toggle="{ open }">
               {{ open ? t('nav.close') : t('nav.open') }}
@@ -138,7 +147,7 @@ const MENU_CLASSES = {
                 v-bind="cta.to"
                 variant="primary"
                 size="lg"
-                class="button-fits w-full"
+                class="button-fits @big:hidden w-full"
                 @click="close"
                 >{{ cta.label }}</Button
               >
@@ -171,7 +180,8 @@ const MENU_CLASSES = {
             :hreflang="language.tag"
             variant="standalone"
             :underline="false"
-            class="swipe-line @big:inline-flex hidden min-h-11 items-center font-semibold"
+            :class="inRow && '@big:inline-flex'"
+            class="swipe-line hidden min-h-11 items-center font-semibold"
             >{{ language.name }}</Link
           >
           <Button

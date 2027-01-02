@@ -10,9 +10,10 @@ const previews = import.meta.glob<Record<string, unknown>>('../../blocks/navigat
 });
 
 /** What `../stickyHeader.browser.spec.ts` opens: the theme's header, and a page of links under it.
- *  The event `next-page` changes the page without a reload. */
+ *  The event `next-page` changes the page without a reload, and `?data=` is other settings of the header. */
+const settings = JSON.parse(new URLSearchParams(location.search).get('data') ?? '{}');
 const { props, global } = mountOptions({
-  entry: { id: 'header', data: { ...mock, ...Object.values(previews)[0] } },
+  entry: { id: 'header', data: { ...mock, ...Object.values(previews)[0], ...settings } },
 });
 const LINKS = 80;
 /** Read late, as a page of the site is: the next one is set up while the one before it still stands. */

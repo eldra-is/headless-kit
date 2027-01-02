@@ -110,10 +110,11 @@ const {
   onFocusOut: onBarFocusOut,
 } = useStickyHeader({
   bar: root,
-  sticky: () => data.value.sticky !== false,
+  sticky: () => data.value.scroll !== 'page',
   inUse: () => panelOpen.value || sideOpen.value || drawerOpen.value || fieldOpen.value,
   scrollPadding: '6rem',
   shrinks: true,
+  returns: () => data.value.scroll === 'returns',
 });
 function closePanel(): void {
   if (fieldOpen.value) void closeField();
@@ -150,7 +151,8 @@ const WORD = 'sr-only mid:not-sr-only';
       ref="root"
       v-bind="barAttributes"
       class="site-header header-still @container"
-      :class="!placeStyle && 'relative z-20'"
+      :class="[!placeStyle && 'relative z-20', data.barShape === 'floating' && 'bar-floats']"
+      :data-panel="panelOpen || fieldOpen ? '' : undefined"
       @keydown.esc="closePanel"
       @focusin="onFocusIn"
       @focusout="onFocusOut"

@@ -207,7 +207,8 @@ declare global {
       moreLinks?: Array<EldraLink>;
       hoursLink?: EldraLink;
       hoursShop?: string;
-      sticky?: boolean;
+      scroll?: 'stays' | 'returns' | 'page';
+      barShape?: 'full' | 'floating';
     };
     'order-status': {
       variant?: 'default';
