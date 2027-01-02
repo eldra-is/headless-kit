@@ -1,6 +1,35 @@
 /* The rules the theme's own code depends on, whatever it looks like: how the theme looks is
    `main.css`. Every theme of the kit carries this file as it is. */
 
+/* The widths and gutters of Studio's theme settings (`containers` of `tokens.json`) reach every block: its
+   `Container` reads the package's own names, and these are what they say. What has no `Container` around it,
+   the header for one, keeps to the wide one. `--page-width` is that width for a sum: a wide container without
+   a limit (`none`) is no length, and the property then has the initial value of its registration. */
+@property --page-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 100000px;
+}
+:root {
+  --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
+  --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
+  --eldra-container-wide: var(--eldra-container-wide-max-width, 80rem);
+  --page-width: var(--eldra-container-wide);
+  --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1rem);
+  --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 1rem);
+  --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 1rem);
+}
+.eldra\:eldra-container-narrow {
+  --eldra-gutter-mobile: var(--eldra-container-narrow-gutter-mobile);
+  --eldra-gutter-tablet: var(--eldra-container-narrow-gutter-tablet);
+  --eldra-gutter-desktop: var(--eldra-container-narrow-gutter-normal);
+}
+.eldra\:eldra-container-content {
+  --eldra-gutter-mobile: var(--eldra-container-content-gutter-mobile);
+  --eldra-gutter-tablet: var(--eldra-container-content-gutter-tablet);
+  --eldra-gutter-desktop: var(--eldra-container-content-gutter-normal);
+}
+
 /* Hides the native scrollbar on a scroll-snap carousel track while keeping
    it scrollable by wheel, trackpad, touch and keyboard (the track keeps
    `tabindex="0"` and its own ArrowLeft/ArrowRight handling — see

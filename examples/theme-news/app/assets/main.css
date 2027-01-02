@@ -42,6 +42,12 @@
     --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2.5rem);
   }
 }
+@media (width < 50.0625rem) {
+  .eldra\:eldra-container-narrow,
+  .eldra\:eldra-container-content {
+    --eldra-gutter-tablet: var(--eldra-gutter-mobile);
+  }
+}
 
 /* The two widths the layout changes at, of the block and not of the window. */
 @custom-variant mid (@container (min-width: 50.0625rem));

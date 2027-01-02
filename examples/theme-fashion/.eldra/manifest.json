@@ -3567,14 +3567,6 @@
             "surface": "#f4f2ef"
           },
           "containers": {
-            "full": {
-              "maxWidth": "none",
-              "gutter": {
-                "normal": "2.25rem",
-                "tablet": "2.25rem",
-                "mobile": "1.5rem"
-              }
-            },
             "wide": {
               "maxWidth": "100rem",
               "gutter": {

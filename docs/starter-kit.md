@@ -80,7 +80,12 @@ ratios). `border-strong` is the boundary of an interactive control, which the de
 is deliberately too light to be; `focus`/`focus-inner` are the two rings of the focus indicator;
 `overlay` is the dialog scrim, written as an 8-digit hex because Core's token validator takes hex
 or `oklch()`, never `rgba()`. Containers: `narrow` (40rem), `content` (64rem), `wide` (80rem),
-`full`. Fonts and spacing are not Studio-editable yet (Core's descriptor-token ingest rejects them
+`full`. Studio's theme settings change each one's maximum width and its desktop, tablet and mobile
+gutters, and `app/assets/shared.css` carries all of them to the blocks: a `Container` takes the
+width and gutters of its own preset, and what stands outside one (the header) takes those of
+`wide`. `test/containerSettings.browser.spec.ts` tries every field. A theme never writes a page
+width of its own; for a sum it reads `--page-width`, which is a length even where the wide width is
+`none`. Fonts and spacing are not Studio-editable yet (Core's descriptor-token ingest rejects them
 today).
 
 Each id becomes `--eldra-color-<id>`, which is the name `@eldrajs/ui`'s components read, so there

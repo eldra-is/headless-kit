@@ -91,8 +91,6 @@
   --part-small: 4.5rem;
   --part-large: 7.5rem;
   /* Every block's `Container` pads by these, so a change of the widths in Studio reaches them. */
-  --eldra-container-narrow: var(--eldra-container-narrow-max-width, 40rem);
-  --eldra-container-content: var(--eldra-container-content-max-width, 64rem);
   --eldra-container-wide: var(--eldra-container-wide-max-width, 100rem);
   --eldra-gutter-mobile: var(--eldra-container-wide-gutter-mobile, 1.5rem);
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
@@ -308,7 +306,7 @@
       @container (width >= 64rem) {
         --side: calc(var(--eldra-gutter-desktop) - var(--button-gap));
       }
-      inset: var(--bar-in) max(var(--side), 50% - var(--eldra-container-wide) / 2 + var(--side))
+      inset: var(--bar-in) max(var(--side), 50% - var(--page-width) / 2 + var(--side))
         var(--bar-foot);
       border-radius: var(--bar-radius);
       /* A little see-through: words on it keep 4.5:1 on black and on white behind it, without the blur. */

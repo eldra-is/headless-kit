@@ -177,8 +177,6 @@ dialog [data-part='close'] svg {
   /* The package leaves out the top half between two blocks on the same ground. */
   --eldra-section-md: 4.5rem;
   --eldra-section-lg: 4.5rem;
-  --eldra-gutter-mobile: 1rem;
-  /* Every block's `Container` pads by these two, so a change of the gutters in Studio reaches them. */
   --eldra-gutter-tablet: var(--eldra-container-wide-gutter-tablet, 2rem);
   --eldra-gutter-desktop: var(--eldra-container-wide-gutter-normal, 2rem);
   --price-ink: var(--color-text);
