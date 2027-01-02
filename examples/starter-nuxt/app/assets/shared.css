@@ -78,6 +78,77 @@
   }
 }
 
+/* A header that gets lower once the page is scrolled: what stays in it does not move, and what leaves
+   fades where it stands. Its low size is `--header-small`, and without one it has the same height in both. */
+@utility header-still {
+  background-color: var(--color-background);
+  &::before,
+  &::after {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+    content: '';
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--eldra-duration-base) var(--ease-out);
+    }
+  }
+  &::before {
+    z-index: -1;
+    top: 0;
+    height: var(--header-whole, 100%);
+    background: inherit;
+  }
+  &::after {
+    top: calc(var(--header-small, 100%) - 1px);
+    height: 1px;
+    background: var(--color-border);
+    opacity: 0;
+  }
+  &:is([data-compact], [data-compact] *) {
+    height: var(--header-small);
+    &::before {
+      opacity: 0;
+    }
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+/* `--header-part` tells `useStickyHeader` that the keyboard must not be left on a part that went. */
+@utility header-leaves {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--eldra-duration-base) var(--ease-out),
+      visibility var(--eldra-duration-base);
+  }
+  &:is([data-compact] *) {
+    --header-part: gone;
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@utility header-comes {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--eldra-duration-base) var(--ease-out),
+      visibility var(--eldra-duration-base);
+  }
+  &:not([data-compact] *) {
+    --header-part: gone;
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+/* A menu or a search opened from the header is there at once, and gone at once. */
+@utility menu-still {
+  &,
+  &::backdrop,
+  & > [data-part='panel'] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Words that lie on a photo are read on any photo, a white one too: a black shade that is even behind the
    words and runs out past them along a curve, so it has no edge. It belongs to the element the words are
    in, which has to be positioned and have a `z-index` of its own. `--shade` is how dark it is, `--shade-run`

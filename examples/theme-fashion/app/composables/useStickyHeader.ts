@@ -103,7 +103,9 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     const active = document.activeElement;
     if (!focusWithin.value || element === null || active === null) return true;
     element.toggleAttribute('data-compact', next);
-    const seen = active.getClientRects().length > 0;
+    const seen =
+      active.getClientRects().length > 0 &&
+      getComputedStyle(active).getPropertyValue('--header-part').trim() !== 'gone';
     element.toggleAttribute('data-compact', !next);
     return seen;
   }
@@ -254,7 +256,9 @@ export function useStickyHeader(options: StickyHeaderOptions) {
     })),
     /** For the box around it, which keeps the whole header's room in the page. */
     placeStyle: computed(() =>
-      pinned.value && wholeHeight.value !== null ? { height: `${wholeHeight.value}px` } : undefined
+      pinned.value && wholeHeight.value !== null
+        ? { height: `${wholeHeight.value}px`, '--header-whole': `${wholeHeight.value}px` }
+        : undefined
     ),
   };
 }

@@ -261,8 +261,13 @@ Studio link tree, and hands the links, their mega-menus and the narrow-screen dr
   focus in the header and whatever the block names as `inUse` (an open menu, drawer or search) keep
   it in place. `--eldra-header-height` on `<html>` is how much of the window it covers now: a part of
   a page that is itself `sticky` adds it to its own `top`.
-  In a theme whose low bar floats, the words keep the same room to both of its ends, measured to the
-  letter and to an icon's drawing rather than to its button (`test/support/ink.ts` measures it).
+  Nothing that stays in the header moves between the two sizes. What only the whole header has gets
+  `header-leaves`, what only the low bar has `header-comes`, and both fade where they stand;
+  `header-still` draws the ground and the line under it, with the low size in `--header-small`
+  (`shared.css`). A bar that floats is a layer of its own that fades in at its final size, under words
+  that stand on the page's own edges, and it may be a little see-through where the words still have
+  4.5:1 with black and with white behind it (`test/support/headerLayer.ts` measures it). A menu or a
+  search opened from the header is there at once: `menu-still`.
 - **Words on a photo** are read on any photo a merchant picks, a white one too. `shared.css` has the
   black fade for it: `@apply shade-from-top` for a header over a photo and `shade-from-bottom` for
   words at its foot, with `--shade` for how dark it is. `test/support/contrast.ts` measures the

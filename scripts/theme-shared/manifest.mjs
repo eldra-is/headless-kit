@@ -66,6 +66,7 @@ export const EVERY = [
   'test/setup.ts',
   'test/support/axe.ts',
   'test/support/contrast.ts',
+  'test/support/headerLayer.ts',
   'test/support/ink.ts',
   'test/support/deadLinks.ts',
   'test/support/dialog.ts',
