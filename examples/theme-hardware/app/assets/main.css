@@ -93,6 +93,8 @@
 /* The theme's look on top of the package's: type, shape and control size. Every value is one of the
    package's `--eldra-*` variables, so its components follow with no class overridden. */
 :root {
+  /* A shop one looks things up in: what comes in does so at once (`app/utils/reveal.ts`). */
+  --reveal-pace: 0.35;
   color-scheme: light;
   --eldra-font-heading: Gabarito, Figtree, Arial, sans-serif;
   --eldra-font-body: Figtree, Arial, sans-serif;
@@ -449,7 +451,7 @@
 .side-menu {
   --eldra-drawer-slide: 100%;
   --eldra-drawer-from-opacity: 1;
-  --eldra-drawer-enter-duration: 450ms;
+  --eldra-drawer-enter-duration: 300ms;
   & > [data-drawer-panel] {
     @media (prefers-reduced-motion: no-preference) {
       transition-property: translate, opacity, width;
@@ -468,7 +470,7 @@
   }
   & .side-arrow {
     @media (prefers-reduced-motion: no-preference) {
-      transition: translate 250ms cubic-bezier(0.32, 0.72, 0, 1);
+      transition: translate 180ms cubic-bezier(0.32, 0.72, 0, 1);
     }
   }
   &[aria-expanded='true'] .side-arrow {
@@ -477,7 +479,7 @@
 }
 .side-under {
   @media (prefers-reduced-motion: no-preference) {
-    animation: side-under 450ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: side-under 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 }
 @keyframes side-under {

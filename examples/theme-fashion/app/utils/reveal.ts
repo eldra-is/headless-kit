@@ -1,14 +1,19 @@
+/**
+ * A theme whose pages are for finding things quickly sets `--reveal-pace` on `:root` under 1: every time and
+ * distance here is multiplied by it.
+ */
+const PACE = '--reveal-pace';
 /** Starts fast and settles slowly, as the sheets of a phone do. `--eldra-ease-out` of a theme is the same. */
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 const RISE = { duration: 1200, easing: EASE };
 /** Slower to start than the rise, or a part is there before the eye is. */
 const FADE = { duration: 900, easing: 'cubic-bezier(0.4, 0, 0.4, 1)' };
-const FROM = 'clamp(3rem, 8vw, 5.5rem)';
+const FROM = `calc(clamp(3rem, 8vw, 5.5rem) * var(${PACE}, 1))`;
 /** Between two parts that come into view together, and for no more than this many of them. */
 const STEP = 110;
 const MAX_STEPS = 4;
-/** How far up the window the edge is that a part has to pass: where it is looked at, not where it comes in. */
-const EDGE = '0px 0px -16% 0px';
+/** How far up the window, in percent, a part has to come: where it is looked at, not where it comes in. */
+const EDGE = 16;
 
 const BLOCK = '[data-eldra-block]';
 
@@ -103,6 +108,8 @@ export function startReveal(): () => void {
   )
     return () => {};
 
+  const pace =
+    Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(PACE)) || 1;
   const seen = new WeakSet<Element>();
   const waiting = new Map<HTMLElement, Animation[][]>();
 
@@ -118,7 +125,7 @@ export function startReveal(): () => void {
     const parts = [...waiting.keys()].filter(entered).flatMap(release);
     parts.forEach((animations, index) => {
       for (const animation of animations) {
-        animation.effect?.updateTiming({ delay: Math.min(index, MAX_STEPS) * STEP });
+        animation.effect?.updateTiming({ delay: Math.min(index, MAX_STEPS) * STEP * pace });
         animation.play();
       }
     });
@@ -136,7 +143,7 @@ export function startReveal(): () => void {
       const reached = new Set(entries.filter((at) => at.isIntersecting).map((at) => at.target));
       if (reached.size > 0) play((gate) => reached.has(gate));
     },
-    { rootMargin: EDGE }
+    { rootMargin: `0px 0px ${-EDGE * pace}% 0px` }
   );
   /** At the very end of a page the last parts can never reach the edge. */
   function atEnd(): void {
@@ -146,11 +153,21 @@ export function startReveal(): () => void {
   }
 
   function hold(part: HTMLElement): Animation[] {
-    const animations = [part.animate([{ opacity: 0 }, {}], { ...FADE, fill: 'backwards' })];
+    const animations = [
+      part.animate([{ opacity: 0 }, {}], {
+        ...FADE,
+        duration: FADE.duration * pace,
+        fill: 'backwards',
+      }),
+    ];
     // A photo that fills its section stays on the section's edges.
     if (getComputedStyle(part).position !== 'absolute')
       animations.push(
-        part.animate([{ translate: `0 ${FROM}` }, {}], { ...RISE, fill: 'backwards' })
+        part.animate([{ translate: `0 ${FROM}` }, {}], {
+          ...RISE,
+          duration: RISE.duration * pace,
+          fill: 'backwards',
+        })
       );
     for (const animation of animations) animation.pause();
     return animations;
